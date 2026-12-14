@@ -1,0 +1,1229 @@
+---
+title: "Clarify API: Lists"
+sidebarTitle: "Lists"
+description: "Clarify API reference for Lists: 12 `clarify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lists.create`
+
+Creates a list on the given object type. A `dynamic` list derives its membership from the SQL `query`; a `static` list starts empty. Returns the created list.
+
+**Risk:** `write`
+
+```ts
+await corsair.clarify.api.lists.create({
+	object: 'deal',
+	title: 'Enterprise deals',
+	emoji: '🏢',
+	description: 'Open deals with enterprise accounts.',
+	layout: 'table',
+	type: 'dynamic',
+	query: { sql: 'SELECT * FROM deal WHERE amount >= 50000' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `title` | `string` | Yes | The display name of the list. |
+| `emoji` | `string \| null` | No | The emoji shown next to the list, or `null` for none. |
+| `description` | `string` | Yes | A short description of the list. |
+| `layout` | `table \| board \| grid` | Yes | How the list is rendered in the app: `table`, `board`, or `grid`. A `grid` list shows as a table where the grid is not offered. |
+| `options` | `object` | No | View-level display options such as column widths and layout. |
+| `query` | `object \| null` | No | For dynamic lists, the SQL query that defines membership; `null` for static and default lists. |
+| `rank` | `number` | No | The sort position of the list; defaults to appending after existing lists. |
+| `type` | `dynamic \| static` | Yes | The list type: `dynamic` (membership derives from `query`) or `static` (an explicit set of records). |
+| `state` | `draft \| published` | No | Whether the list is created as a `draft` or `published`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  segmentedByInBoard?: string,
+  showFieldNamesInBoard?: boolean,
+  columnWidths?: Record<string, number>,
+  columnMetrics?: Record<string, string>,
+  hiddenBoardColumns?: Record<string, (string | null)[]>,
+  hiddenPrimaryCell?: boolean,
+  lookalike?: {
+    seeds: {
+      value: string,
+      label: string,
+      domain?: string
+    }[],
+    strictness: number,
+    conditionSql: string[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  sql: string,
+  nlq?: string,
+  version?: number,
+  slow?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      entity?: string | null,
+      title?: string | null,
+      emoji?: string | null | null,
+      description?: string | null,
+      type?: string | null,
+      state?: string | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      owner_id?: string | null | null,
+      rank?: number | null,
+      applied_version_id?: string | null | null,
+      filter_fields?: string[] | null | null,
+      list_evaluation_status?: string | null,
+      list_evaluation_started_at?: string | null | null,
+      last_list_evaluation_at?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null,
+      _created_at?: string | null,
+      _created_by?: string | null,
+      effective_access_level?: string | null,
+      is_owner?: boolean | null,
+      can_manage_access?: boolean | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Permanently deletes a list. The object’s default list and the last remaining list on an object cannot be deleted. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.lists.delete({ object: 'person', list: 'priority-accounts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+
+
+
+**Output:** `any \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+any | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportRows
+
+`lists.exportRows`
+
+Streams the rows of a list as a `text/csv` file download. The first row is a header of field names. Pass a `sql` statement in the body to export a custom query instead of the list’s own rows.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.lists.exportRows({ object: 'person', list: 'priority-accounts', sql: 'SELECT * FROM deal WHERE amount >= 50000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `sql` | `string` | No | Overrides the list’s own query with a custom SQL statement selecting the rows to export. Defaults to the list’s query. |
+| `search` | `object` | No | Full-text search applied on top of the list’s rows. |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  query?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Returns a single list by ID as a JSON:API resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.lists.get({ object: 'person', list: 'priority-accounts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      entity?: string | null,
+      title?: string | null,
+      emoji?: string | null | null,
+      description?: string | null,
+      type?: string | null,
+      state?: string | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      owner_id?: string | null | null,
+      rank?: number | null,
+      applied_version_id?: string | null | null,
+      filter_fields?: string[] | null | null,
+      list_evaluation_status?: string | null,
+      list_evaluation_started_at?: string | null | null,
+      last_list_evaluation_at?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null,
+      _created_at?: string | null,
+      _created_by?: string | null,
+      effective_access_level?: string | null,
+      is_owner?: boolean | null,
+      can_manage_access?: boolean | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`lists.list`
+
+Returns the lists defined on an object type as a paginated JSON:API collection. Dynamic lists are excluded unless you pass a matching `filter`.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.lists.list({ object: 'person' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `page` | `object` | No | Offset pagination, e.g. `page[offset]=0&page[limit]=100`. |
+| `sortOrder` | `object` | No | Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. |
+| `filter` | `object` | No | Nested filter object, e.g. `filter[type]=static&filter[state]=published`. |
+| `search` | `string` | No | Case-insensitive substring match against the list title. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrder full type">
+
+```text
+{
+  column: string,
+  dir: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  type?: dynamic | static | default,
+  state?: draft | published,
+  _created_by?: string,
+  id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      entity?: string | null,
+      title?: string | null,
+      emoji?: string | null | null,
+      description?: string | null,
+      type?: string | null,
+      state?: string | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      owner_id?: string | null | null,
+      rank?: number | null,
+      applied_version_id?: string | null | null,
+      filter_fields?: string[] | null | null,
+      list_evaluation_status?: string | null,
+      list_evaluation_started_at?: string | null | null,
+      last_list_evaluation_at?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null,
+      _created_at?: string | null,
+      _created_by?: string | null,
+      effective_access_level?: string | null,
+      is_owner?: boolean | null,
+      can_manage_access?: boolean | null
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listWorkspace
+
+`lists.listWorkspace`
+
+Returns every list across all object types in the workspace as a paginated JSON:API collection. Filter by object type with `filter[entity]`. Dynamic lists are excluded unless you pass a matching `filter`.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.lists.listWorkspace({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object` | No | Offset pagination, e.g. `page[offset]=0&page[limit]=100`. |
+| `sortOrder` | `object` | No | Sort order, e.g. `sortOrder[column]=_created_at&sortOrder[dir]=DESC`. |
+| `filter` | `object` | No | Nested filter object, e.g. `filter[entity]=deal&filter[type]=static`. |
+| `search` | `string` | No | Case-insensitive substring match against the list title. |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  offset?: number,
+  limit?: number
+}
+```
+</Accordion>
+
+<Accordion title="sortOrder full type">
+
+```text
+{
+  column: string,
+  dir: ASC | DESC
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  type?: dynamic | static | default,
+  state?: draft | published,
+  _created_by?: string,
+  entity?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: {
+    next?: string | null | null,
+    prev?: string | null | null
+  } | null,
+  meta?: {
+    total_records?: number | null,
+    total_pages?: number | null
+  } | null,
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      entity?: string | null,
+      title?: string | null,
+      emoji?: string | null | null,
+      description?: string | null,
+      type?: string | null,
+      state?: string | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      owner_id?: string | null | null,
+      rank?: number | null,
+      applied_version_id?: string | null | null,
+      filter_fields?: string[] | null | null,
+      list_evaluation_status?: string | null,
+      list_evaluation_started_at?: string | null | null,
+      last_list_evaluation_at?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null,
+      _created_at?: string | null,
+      _created_by?: string | null,
+      effective_access_level?: string | null,
+      is_owner?: boolean | null,
+      can_manage_access?: boolean | null
+    } | null,
+    relationships?: {
+    } | null
+  }[] | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`lists.publish`
+
+Publishes a draft list, making it visible to its audience. Returns the updated list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.lists.publish({ object: 'person', list: 'priority-accounts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      entity?: string | null,
+      title?: string | null,
+      emoji?: string | null | null,
+      description?: string | null,
+      type?: string | null,
+      state?: string | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      owner_id?: string | null | null,
+      rank?: number | null,
+      applied_version_id?: string | null | null,
+      filter_fields?: string[] | null | null,
+      list_evaluation_status?: string | null,
+      list_evaluation_started_at?: string | null | null,
+      last_list_evaluation_at?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null,
+      _created_at?: string | null,
+      _created_by?: string | null,
+      effective_access_level?: string | null,
+      is_owner?: boolean | null,
+      can_manage_access?: boolean | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unpublish
+
+`lists.unpublish`
+
+Reverts a published list to draft state. Returns the updated list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.lists.unpublish({ object: 'person', list: 'priority-accounts' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      entity?: string | null,
+      title?: string | null,
+      emoji?: string | null | null,
+      description?: string | null,
+      type?: string | null,
+      state?: string | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      owner_id?: string | null | null,
+      rank?: number | null,
+      applied_version_id?: string | null | null,
+      filter_fields?: string[] | null | null,
+      list_evaluation_status?: string | null,
+      list_evaluation_started_at?: string | null | null,
+      last_list_evaluation_at?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null,
+      _created_at?: string | null,
+      _created_by?: string | null,
+      effective_access_level?: string | null,
+      is_owner?: boolean | null,
+      can_manage_access?: boolean | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## versions.apply
+
+`lists.versions.apply`
+
+Copies the version’s query, layout, and options onto the list and records it as the applied version. Publishes the list too unless `publish` is `false`. Returns the updated list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.lists.versions.apply({
+	object: 'person',
+	list: 'priority-accounts',
+	version: '42',
+	publish: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `version` | `string` | Yes | The unique ID of the list version. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `publish` | `boolean` | No | Whether to also publish the list after applying the version. Defaults to `true`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      user_id?: string | null,
+      entity?: string | null,
+      title?: string | null,
+      emoji?: string | null | null,
+      description?: string | null,
+      type?: string | null,
+      state?: string | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      owner_id?: string | null | null,
+      rank?: number | null,
+      applied_version_id?: string | null | null,
+      filter_fields?: string[] | null | null,
+      list_evaluation_status?: string | null,
+      list_evaluation_started_at?: string | null | null,
+      last_list_evaluation_at?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null,
+      _created_at?: string | null,
+      _created_by?: string | null,
+      effective_access_level?: string | null,
+      is_owner?: boolean | null,
+      can_manage_access?: boolean | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## versions.create
+
+`lists.versions.create`
+
+Creates a draft version of a list with its own query, layout, and options. The list itself does not change until the version is applied. Returns the created version.
+
+**Risk:** `write`
+
+```ts
+await corsair.clarify.api.lists.versions.create({
+	object: 'deal',
+	list: 'priority-accounts',
+	query: { sql: 'SELECT * FROM deal WHERE amount >= 50000' },
+	layout: 'table',
+	options: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `query` | `object \| null` | No | The SQL query the list uses once this version is applied, or `null` for no query. |
+| `layout` | `table \| board \| grid` | No | How the list is rendered once this version is applied: `table`, `board`, or `grid`. A `grid` list shows as a table where the grid is not offered. |
+| `options` | `object` | No | View-level display options such as column widths and layout. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  sql: string,
+  nlq?: string,
+  version?: number,
+  slow?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  segmentedByInBoard?: string,
+  showFieldNamesInBoard?: boolean,
+  columnWidths?: Record<string, number>,
+  columnMetrics?: Record<string, string>,
+  hiddenBoardColumns?: Record<string, (string | null)[]>,
+  hiddenPrimaryCell?: boolean,
+  lookalike?: {
+    seeds: {
+      value: string,
+      label: string,
+      domain?: string
+    }[],
+    strictness: number,
+    conditionSql: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      list_id?: string | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      _created_at?: string | null,
+      _created_by?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## versions.get
+
+`lists.versions.get`
+
+Returns a draft version of a list by ID as a JSON:API resource. A version holds a query, layout, and options that can later be applied to the list.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.lists.versions.get({ object: 'person', list: 'priority-accounts', version: '42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `version` | `string` | Yes | The unique ID of the list version. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      list_id?: string | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      _created_at?: string | null,
+      _created_by?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## versions.update
+
+`lists.versions.update`
+
+Applies a partial update to a list version: only the fields present in the body are changed. The list itself does not change until the version is applied. Returns the updated version.
+
+**Risk:** `write`
+
+```ts
+await corsair.clarify.api.lists.versions.update({
+	object: 'person',
+	list: 'priority-accounts',
+	version: '42',
+	layout: 'board',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | The object type: a built-in entity (`person`, `company`, `deal`, …) or a custom object (`c_*`). |
+| `list` | `string` | Yes | The unique ID of the list. |
+| `version` | `string` | Yes | The unique ID of the list version. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `query` | `object \| null` | No | The SQL query the list uses once this version is applied, or `null` for no query. |
+| `layout` | `table \| board \| grid` | No | How the list is rendered once this version is applied: `table`, `board`, or `grid`. A `grid` list shows as a table where the grid is not offered. |
+| `options` | `object` | No | View-level display options such as column widths and layout. |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  sql: string,
+  nlq?: string,
+  version?: number,
+  slow?: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  segmentedByInBoard?: string,
+  showFieldNamesInBoard?: boolean,
+  columnWidths?: Record<string, number>,
+  columnMetrics?: Record<string, string>,
+  hiddenBoardColumns?: Record<string, (string | null)[]>,
+  hiddenPrimaryCell?: boolean,
+  lookalike?: {
+    seeds: {
+      value: string,
+      label: string,
+      domain?: string
+    }[],
+    strictness: number,
+    conditionSql: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    type?: string | null,
+    id?: string | null,
+    attributes?: {
+      _id?: string | null,
+      list_id?: string | null,
+      query?: {
+        sql?: string | null,
+        nlq?: string | null,
+        version?: number | null,
+        slow?: boolean | null
+      } | null | null,
+      layout?: string | null,
+      options?: {
+        segmentedByInBoard?: string | null,
+        showFieldNamesInBoard?: boolean | null,
+        columnWidths?: Record<string, number> | null,
+        columnMetrics?: Record<string, string> | null,
+        hiddenBoardColumns?: Record<string, (string | null)[]> | null,
+        hiddenPrimaryCell?: boolean | null,
+        lookalike?: {
+          seeds?: {
+            value?: string | null,
+            label?: string | null,
+            domain?: string | null
+          }[] | null,
+          strictness?: number | null,
+          conditionSql?: string[] | null
+        } | null
+      } | null,
+      _created_at?: string | null,
+      _created_by?: string | null | null,
+      _updated_at?: string | null,
+      _updated_by?: string | null | null
+    } | null,
+    relationships?: {
+    } | null
+  } | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

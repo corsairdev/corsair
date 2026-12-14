@@ -1,0 +1,660 @@
+---
+title: "Phrase Strings API: Projects"
+sidebarTitle: "Projects"
+description: "Phrase Strings API reference for Projects: 5 `phrase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Phrase Strings API reference](/plugins/phrase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Create a new project in the given account. When `source_project_id` is supplied, the new project is created as a clone of that project. All locales, keys, and translations are copied asynchronously after the response is returned, so they may not be available immediately. Settings from the source project are inherited unless explicitly overridden in the request; in clone mode, the `shares_translation_memory` field is ignored and inherited from the source. `shares_translation_memory` defaults to `true` when omitted on a non-clone create.
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.projects.create({ name: 'checkout-flow' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the project |
+| `main_format` | `string` | No | Main file format specified by its API Extension name. Used for locale downloads if no format is specified. For API Extension names of available file formats see [Format Guide](https://support.phrase.com/hc/en-us/sections/6111343326364) or our [Formats API Endpoint](/en/api/strings/formats/list-formats). |
+| `media` | `string` | No | (Optional) Main technology stack used in the project. It affects for example the suggested placeholder style. Predefined values include: `Ruby`, `JavaScript`, `AngularJS`, `React`, `iOS`, `Android`, `Python`, `PHP`, `Java`, `Go`, `Windows Phone`, `Rails`, `Node.js`, `.NET`, `Django`, `Symfony`, `Yii Framework`, `Zend Framework`, `Apple App Store Description`, `Google Play Description`, but it can also take any other value. |
+| `shares_translation_memory` | `boolean` | No | Indicates whether the project should share the account's translation memory |
+| `tm_ids` | `string[]` | No | List of TMS translation memory IDs, used to provide reference translations for the AI translation agent. |
+| `term_base_ids` | `string[]` | No | List of TMS term base IDs, used to ensure consistent terminology for the AI translation agent. |
+| `project_image` | `string \| object \| custom` | No | Image to identify the project |
+| `remove_project_image` | `boolean` | No | Indicates whether the project image should be deleted. |
+| `account_id` | `string` | No | Account ID to specify the actual account the project should be created in. Required if the requesting user is a member of multiple accounts. |
+| `point_of_contact` | `string` | No | (Optional) User ID of the point of contact for the project. |
+| `source_project_id` | `string` | No | When a source project ID is given, a clone of that project will be created, including all locales, keys and translations as well as the main project settings if they are not defined otherwise through the params. |
+| `workflow` | `string` | No | (Optional) Review Workflow. "simple" / "review". [Read more](https://support.phrase.com/hc/en-us/articles/5784094755484) |
+| `machine_translation_enabled` | `boolean` | No | (Optional) Enable machine translation support in the project. Required for Pre-Translation |
+| `enable_branching` | `boolean` | No | (Optional) Enable branching in the project |
+| `protect_master_branch` | `boolean` | No | (Optional) Protect the master branch in project where branching is enabled |
+| `enable_all_data_type_translation_keys_for_translators` | `boolean` | No | (Optional) Otherwise, translators are not allowed to edit translations other than strings |
+| `enable_icu_message_format` | `boolean` | No | (Optional) We can validate and highlight your ICU messages. [Read more](https://support.phrase.com/hc/en-us/articles/5822319545116) |
+| `zero_plural_form_enabled` | `boolean` | No | (Optional) Displays the input fields for the 'ZERO' plural form for every key as well although only some languages require the 'ZERO' explicitly. |
+| `autotranslate_enabled` | `boolean` | No | (Optional) Autopilot, requires machine_translation_enabled. [Read more](https://support.phrase.com/hc/en-us/articles/5822187934364) |
+| `autotranslate_check_new_translation_keys` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_check_new_uploads` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_check_new_locales` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_mark_as_unverified` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_use_machine_translation` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_use_translation_memory` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_overwrite_unverified_translations` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `fallback_for_unverified_translations` | `boolean` | No | (Optional) When enabled, the fallback locale's translation is used on export for unverified translations in addition to empty ones. Requires a fallback locale to be configured on the locale. |
+| `autocomplete_job_enabled` | `boolean` | No | (Optional) Enable autocomplete-job behavior so that newly created keys and locales are automatically added to in-progress jobs. |
+| `job_locking_enabled` | `boolean` | No | (Optional) When enabled, translations are locked once a job moves into review. |
+| `smart_suggest_enabled` | `boolean` | No | (Optional) Enable Smart Suggest for the project. Defaults to `true` when omitted. |
+| `smart_suggest_use_glossary` | `boolean` | No | (Optional) Allow Smart Suggest to source suggestions from the project glossary. Defaults to `true` when omitted. |
+| `smart_suggest_use_machine_translation` | `boolean` | No | (Optional) Allow Smart Suggest to source suggestions from machine translation. Defaults to `true` when omitted. |
+| `translation_keys_sort_collation` | `general_ci \| unicode_ci` | No | (Optional) Collation used when sorting translation keys alphabetically. Defaults to `unicode_ci` when omitted. |
+| `default_encoding` | `UTF-8 \| UTF-16 \| UTF-16BE \| UTF-16LE \| ISO-8859-1` | No | (Optional) Sets the default encoding for Uploads. If you leave it empty, we will try to guess it automatically for you when you Upload a file. You can still override this value by setting the [`file_encoding`](/en/api/strings/uploads/upload-a-new-file) parameter for Uploads. |
+| `cldr_version` | `string` | No | (Optional) CLDR plural-rule version used by the project. Pass `legacy` for pre-CLDR pluralization behaviour, or a CLDR version string such as `cldr48`. Also used as the default version for the ICU skeleton endpoint (`POST /icu/skeleton`) when its own `cldr_version` parameter is omitted. |
+| `placeholder_styles` | `string[]` | No | (Optional) List of placeholder styles enabled for the project. |
+| `content_group_id` | `string \| null` | No | Identifier of a Content group to connect to this project. The group must be a user group within the account's organization; system groups are not allowed. Omit to create the project without a content group. |
+
+<AccordionGroup>
+<Accordion title="project_image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string & string \| null` | No | — |
+| `main_format` | `string \| null` | No | — |
+| `project_image_url` | `string \| null` | No | — |
+| `media` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `space` | `object \| null` | No | — |
+| `point_of_contact` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `shares_translation_memory` | `boolean \| null` | No | — |
+| `machine_translation_enabled` | `boolean \| null` | No | — |
+| `zero_plural_form_enabled` | `boolean \| null` | No | — |
+| `enable_all_data_type_translation_keys_for_translators` | `boolean \| null` | No | — |
+| `enable_icu_message_format` | `boolean \| null` | No | — |
+| `enable_branching` | `boolean \| null` | No | — |
+| `protect_master_branch` | `boolean \| null` | No | — |
+| `autotranslate_enabled` | `boolean \| null` | No | — |
+| `autotranslate_check_new_translation_keys` | `boolean \| null` | No | — |
+| `autotranslate_check_new_uploads` | `boolean \| null` | No | — |
+| `autotranslate_check_new_locales` | `boolean \| null` | No | — |
+| `autotranslate_mark_as_unverified` | `boolean \| null` | No | — |
+| `autotranslate_use_machine_translation` | `boolean \| null` | No | — |
+| `autotranslate_use_translation_memory` | `boolean \| null` | No | — |
+| `autotranslate_overwrite_unverified_translations` | `boolean \| null` | No | — |
+| `fallback_for_unverified_translations` | `boolean \| null` | No | — |
+| `autocomplete_job_enabled` | `boolean \| null` | No | — |
+| `default_encoding` | `string \| null` | No | — |
+| `cldr_version` | `string \| null` | No | — |
+| `translation_keys_sort_collation` | `string \| null` | No | — |
+| `job_locking_enabled` | `boolean \| null` | No | — |
+| `placeholder_styles` | `string[] \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `note` | `object \| null` | No | — |
+| `content_group_id` | `string \| null \| null` | No | Identifier of the Content group connected to this project. Returns null when no content group is set. For branch projects, the value is inherited from the main project. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="space full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="point_of_contact full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  base_project_id?: string | null,
+  branch_project_id?: string | null,
+  name?: string | null,
+  base?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  merged_at?: string | null,
+  merged_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  state?: string | null,
+  child_branches?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Delete an existing project. Associated repository syncs and OTA distributions are removed. A `project:delete` event is dispatched.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.phrase.api.projects.delete({ id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Phrase Strings accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get details on a single project.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.projects.get({ id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string & string \| null` | No | — |
+| `main_format` | `string \| null` | No | — |
+| `project_image_url` | `string \| null` | No | — |
+| `media` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `space` | `object \| null` | No | — |
+| `point_of_contact` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `shares_translation_memory` | `boolean \| null` | No | — |
+| `machine_translation_enabled` | `boolean \| null` | No | — |
+| `zero_plural_form_enabled` | `boolean \| null` | No | — |
+| `enable_all_data_type_translation_keys_for_translators` | `boolean \| null` | No | — |
+| `enable_icu_message_format` | `boolean \| null` | No | — |
+| `enable_branching` | `boolean \| null` | No | — |
+| `protect_master_branch` | `boolean \| null` | No | — |
+| `autotranslate_enabled` | `boolean \| null` | No | — |
+| `autotranslate_check_new_translation_keys` | `boolean \| null` | No | — |
+| `autotranslate_check_new_uploads` | `boolean \| null` | No | — |
+| `autotranslate_check_new_locales` | `boolean \| null` | No | — |
+| `autotranslate_mark_as_unverified` | `boolean \| null` | No | — |
+| `autotranslate_use_machine_translation` | `boolean \| null` | No | — |
+| `autotranslate_use_translation_memory` | `boolean \| null` | No | — |
+| `autotranslate_overwrite_unverified_translations` | `boolean \| null` | No | — |
+| `fallback_for_unverified_translations` | `boolean \| null` | No | — |
+| `autocomplete_job_enabled` | `boolean \| null` | No | — |
+| `default_encoding` | `string \| null` | No | — |
+| `cldr_version` | `string \| null` | No | — |
+| `translation_keys_sort_collation` | `string \| null` | No | — |
+| `job_locking_enabled` | `boolean \| null` | No | — |
+| `placeholder_styles` | `string[] \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `note` | `object \| null` | No | — |
+| `content_group_id` | `string \| null \| null` | No | Identifier of the Content group connected to this project. Returns null when no content group is set. For branch projects, the value is inherited from the main project. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="space full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="point_of_contact full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  base_project_id?: string | null,
+  branch_project_id?: string | null,
+  name?: string | null,
+  base?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  merged_at?: string | null,
+  merged_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  state?: string | null,
+  child_branches?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List all projects the current user has access to. When the `account_id` query parameter is omitted, the response includes projects across every account the user is a member of. Pass `account_id` to scope the results to a single account.
+
+**Risk:** `read`
+
+```ts
+await corsair.phrase.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Limit on the number of objects to be returned, between 1 and 100. 25 by default |
+| `account_id` | `string` | No | Filter by Account ID |
+| `sort_by` | `name_asc \| name_desc \| updated_at_asc \| updated_at_desc \| space_asc \| space_desc` | No | Sort projects. Valid values are `name_asc`, `name_desc`, `updated_at_asc`, `updated_at_desc`, `space_asc`, and `space_desc`. The trailing direction segment is optional; if omitted or invalid, projects are sorted ascending. Any other value is ignored and the default ordering is returned. |
+| `filters` | `favorites[]` | No | Filter projects. The only supported value is `favorites`, which restricts the results to projects the current user has starred. |
+| `q` | `string` | No | Search query. The only supported syntax is `name:<text>` — for example `name:android` returns projects whose name matches `android` (case-insensitive substring). Any value that does not match the `name:` prefix is ignored. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  main_format?: string | null,
+  project_image_url?: string | null,
+  media?: string | null,
+  account?: {
+    id?: string | null,
+    name?: string | null,
+    slug?: string | null,
+    company?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    company_logo_url?: string | null
+  } | null,
+  space?: {
+    id?: string | null,
+    name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    projects_count?: number | null
+  } | null,
+  point_of_contact?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Update an existing project, including its review workflow, pre-translation/autotranslate rules, and machine-translation configuration (see workflow, machine_translation_enabled, and the autotranslate_* fields below).
+
+**Risk:** `write`
+
+```ts
+await corsair.phrase.api.projects.update({ id: '9f8e7d6c5b4a39281706f5e4d3c2b1a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID |
+| `account_id` | `string` | No | (Optional) ID of an account the requesting user belongs to. Used only to disambiguate the request context; the project itself cannot be moved between accounts through this endpoint. |
+| `name` | `string` | No | (Optional) Name of the project |
+| `point_of_contact` | `string \| null` | No | (Optional) User ID of the point of contact for the project. Pass `null` or an empty string to unset. The Phrase CLI drops `null` values before sending, so use an empty string there. |
+| `main_format` | `string` | No | (Optional) Main file format specified by its API Extension name. Used for locale downloads if no format is specified. For API Extension names of available file formats see [Format Guide](https://support.phrase.com/hc/en-us/sections/6111343326364) or our [Formats API Endpoint](#formats). |
+| `media` | `string` | No | (Optional) Main technology stack used in the project. It affects for example the suggested placeholder style. Predefined values include: `Ruby`, `JavaScript`, `AngularJS`, `React`, `iOS`, `Android`, `Python`, `PHP`, `Java`, `Go`, `Windows Phone`, `Rails`, `Node.js`, `.NET`, `Django`, `Symfony`, `Yii Framework`, `Zend Framework`, `Apple App Store Description`, `Google Play Description`, but it can also take any other value. |
+| `shares_translation_memory` | `boolean` | No | (Optional) Indicates whether the project should share the account's translation memory |
+| `tm_ids` | `string[]` | No | List of TMS translation memory IDs, used to provide reference translations for the AI translation agent. |
+| `term_base_ids` | `string[]` | No | List of TMS term base IDs, used to ensure consistent terminology for the AI translation agent. |
+| `project_image` | `string \| object \| custom` | No | (Optional) Image to identify the project |
+| `remove_project_image` | `boolean` | No | (Optional) Indicates whether the project image should be deleted. |
+| `workflow` | `string` | No | (Optional) Review Workflow. "simple" / "review". [Read more](https://support.phrase.com/hc/en-us/articles/5784094755484) |
+| `machine_translation_enabled` | `boolean` | No | (Optional) Enable machine translation support in the project. Required for Pre-Translation |
+| `enable_branching` | `boolean` | No | (Optional) Enable branching in the project |
+| `protect_master_branch` | `boolean` | No | (Optional) Protect the master branch in project where branching is enabled |
+| `enable_all_data_type_translation_keys_for_translators` | `boolean` | No | (Optional) Otherwise, translators are not allowed to edit translations other than strings |
+| `enable_icu_message_format` | `boolean` | No | (Optional) We can validate and highlight your ICU messages. [Read more](https://support.phrase.com/hc/en-us/articles/5822319545116) |
+| `zero_plural_form_enabled` | `boolean` | No | (Optional) Displays the input fields for the 'ZERO' plural form for every key as well although only some languages require the 'ZERO' explicitly. |
+| `autotranslate_enabled` | `boolean` | No | (Optional) Autopilot, requires machine_translation_enabled. [Read more](https://support.phrase.com/hc/en-us/articles/5822187934364) |
+| `autotranslate_check_new_translation_keys` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_check_new_uploads` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_check_new_locales` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_mark_as_unverified` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_use_machine_translation` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_use_translation_memory` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `autotranslate_overwrite_unverified_translations` | `boolean` | No | (Optional) Requires autotranslate_enabled to be true |
+| `fallback_for_unverified_translations` | `boolean` | No | (Optional) When enabled, the fallback locale's translation is used on export for unverified translations in addition to empty ones. Requires a fallback locale to be configured on the locale. |
+| `default_encoding` | `UTF-8 \| UTF-16 \| UTF-16BE \| UTF-16LE \| ISO-8859-1` | No | (Optional) Sets the default encoding for Uploads. If you leave it empty, we will try to guess it automatically for you when you Upload a file. You can still override this value by setting the [`file_encoding`](/en/api/strings/uploads/upload-a-new-file) parameter for Uploads. |
+| `placeholder_styles` | `string[]` | No | (Optional) List of placeholder styles enabled for the project. |
+| `autocomplete_job_enabled` | `boolean` | No | (Optional) Enable autocomplete-job behavior so that newly created keys and locales are automatically added to in-progress jobs. |
+| `job_locking_enabled` | `boolean` | No | (Optional) When enabled, translations are locked once a job moves into review. |
+| `smart_suggest_enabled` | `boolean` | No | (Optional) Enable Smart Suggest for the project. |
+| `smart_suggest_use_glossary` | `boolean` | No | (Optional) Allow Smart Suggest to source suggestions from the project glossary. |
+| `smart_suggest_use_machine_translation` | `boolean` | No | (Optional) Allow Smart Suggest to source suggestions from machine translation. |
+| `translation_keys_sort_collation` | `general_ci \| unicode_ci` | No | (Optional) Collation used when sorting translation keys alphabetically. |
+| `cldr_version` | `string` | No | (Optional) CLDR plural-rule version used by the project. Pass `legacy` for pre-CLDR pluralization behaviour, or a CLDR version string such as `cldr48`. Also used as the default version for the ICU skeleton endpoint (`POST /icu/skeleton`) when its own `cldr_version` parameter is omitted. |
+| `content_group_id` | `string \| null` | No | Identifier of a Content group to connect to this project. Send an empty string to remove the content group. The group must be a user group within the account's organization; system groups are not allowed. Omitting this field leaves the content group unchanged. An unchanged value is not re-verified against Control Hub. |
+
+<AccordionGroup>
+<Accordion title="project_image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string & string \| null` | No | — |
+| `main_format` | `string \| null` | No | — |
+| `project_image_url` | `string \| null` | No | — |
+| `media` | `string \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `space` | `object \| null` | No | — |
+| `point_of_contact` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `shares_translation_memory` | `boolean \| null` | No | — |
+| `machine_translation_enabled` | `boolean \| null` | No | — |
+| `zero_plural_form_enabled` | `boolean \| null` | No | — |
+| `enable_all_data_type_translation_keys_for_translators` | `boolean \| null` | No | — |
+| `enable_icu_message_format` | `boolean \| null` | No | — |
+| `enable_branching` | `boolean \| null` | No | — |
+| `protect_master_branch` | `boolean \| null` | No | — |
+| `autotranslate_enabled` | `boolean \| null` | No | — |
+| `autotranslate_check_new_translation_keys` | `boolean \| null` | No | — |
+| `autotranslate_check_new_uploads` | `boolean \| null` | No | — |
+| `autotranslate_check_new_locales` | `boolean \| null` | No | — |
+| `autotranslate_mark_as_unverified` | `boolean \| null` | No | — |
+| `autotranslate_use_machine_translation` | `boolean \| null` | No | — |
+| `autotranslate_use_translation_memory` | `boolean \| null` | No | — |
+| `autotranslate_overwrite_unverified_translations` | `boolean \| null` | No | — |
+| `fallback_for_unverified_translations` | `boolean \| null` | No | — |
+| `autocomplete_job_enabled` | `boolean \| null` | No | — |
+| `default_encoding` | `string \| null` | No | — |
+| `cldr_version` | `string \| null` | No | — |
+| `translation_keys_sort_collation` | `string \| null` | No | — |
+| `job_locking_enabled` | `boolean \| null` | No | — |
+| `placeholder_styles` | `string[] \| null` | No | — |
+| `branch` | `object \| null` | No | — |
+| `note` | `object \| null` | No | — |
+| `content_group_id` | `string \| null \| null` | No | Identifier of the Content group connected to this project. Returns null when no content group is set. For branch projects, the value is inherited from the main project. |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  slug?: string | null,
+  company?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  company_logo_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="space full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  projects_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="point_of_contact full type">
+
+```text
+{
+  id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  gravatar_uid?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  base_project_id?: string | null,
+  branch_project_id?: string | null,
+  name?: string | null,
+  base?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  merged_at?: string | null,
+  merged_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  created_by?: {
+    id?: string | null,
+    username?: string | null,
+    name?: string | null,
+    gravatar_uid?: string | null
+  } | null,
+  state?: string | null,
+  child_branches?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="note full type">
+
+```text
+{
+  id?: string | null,
+  body?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

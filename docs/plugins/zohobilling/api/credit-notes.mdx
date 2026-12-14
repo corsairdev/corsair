@@ -1,0 +1,492 @@
+---
+title: "Zoho Billing API: Credit Notes"
+sidebarTitle: "Credit Notes"
+description: "Zoho Billing API reference for Credit Notes: 7 `zohobilling.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Billing API reference](/plugins/zohobilling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## applyCreditNoteToInvoices
+
+`creditNotes.applyCreditNoteToInvoices`
+
+Apply Credits to Multiple Invoices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.creditNotes.applyCreditNoteToInvoices({
+	creditnote_id: '460000000026049',
+	invoices: [{ invoice_id: '460000000026049', amount_applied: 1 }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditnote_id` | `string` | Yes | Unique identifier of the credit note. |
+| `organization_id` | `string` | Yes | — |
+| `invoices` | `object[]` | Yes | List of invoices for which the credit note has been raised. Each entry contains &lt;code&gt;invoice_id&lt;/code&gt; and &lt;code&gt;amount&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id: string,
+  amount_applied: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `invoices` | `object[] \| null` | No | List of invoices for which the credit note has been raised. Each entry contains &lt;code&gt;invoice_id&lt;/code&gt; and &lt;code&gt;amount&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="invoices full type">
+
+```text
+{
+  invoice_id?: string | null,
+  amount_applied?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## convertCreditNoteToOpen
+
+`creditNotes.convertCreditNoteToOpen`
+
+Open a voided credit note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.creditNotes.convertCreditNoteToOpen({ creditnote_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditnote_id` | `string` | Yes | Unique identifier of the credit note. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`creditNotes.create`
+
+Create a credit note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.creditNotes.create({
+	customer_id: '460000000026049',
+	date: '2026-04-09',
+	creditnote_number: 'Zylker Orders',
+	creditnote_items: [{ code: 'ZYLKER', quantity: 1, price: 1 }],
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | — |
+| `customer_id` | `string` | Yes | Customer ID of the customer for whom the credit note is raised. |
+| `contact_persons` | `string[]` | No | Contact Persons associated with the credit note. |
+| `date` | `string` | Yes | The date on which credit note is raised. |
+| `exchange_rate` | `string` | No | Exchange rate for the currency associated with the customer. |
+| `creditnote_items` | `object[]` | Yes | List of items involved in the credit note. This contains &lt;code&gt;item_id&lt;/code&gt;, &lt;code&gt;description&lt;/code&gt;, &lt;code&gt;quantity&lt;/code&gt;, &lt;code&gt;price&lt;/code&gt; and &lt;code&gt;item_total&lt;/code&gt;. |
+| `creditnote_number` | `string` | Yes | Unique number generated (starts with CN) which will be displayed in the interface and credit notes. |
+| `ignore_auto_number_generation` | `boolean` | No | Set to true if you need to provide your own credit note number. |
+| `reference_number` | `string` | No | Reference number generated for the payment. A string of your choice can also be used as the reference number. |
+| `custom_fields` | `object[]` | No | Additional fields for the Credit-Notes. |
+| `notes` | `string` | No | A short note for the credit note. |
+| `terms` | `string` | No | Terms & condition to be displayed in the credit note. |
+| `template_id` | `string` | No | Unique ID of the creditnote template |
+| `tax_treatment` | `string` | No | VAT treatment for the invoice .Choose whether the contact falls under: &lt;/br&gt;&lt;code&gt;home_country_mexico&lt;/code&gt;,&lt;code&gt;border_region_mexico&lt;/code&gt;,&lt;code&gt;non_mexico&lt;/code&gt; supported only for &lt;b&gt;MX&lt;/b&gt;. |
+| `cfdi_usage` | `string` | No | Choose CFDI Usage. Allowed values:&lt;/br&gt;&lt;code&gt;acquisition_of_merchandise&lt;/code&gt;, &lt;code&gt;return_discount_bonus&lt;/code&gt;, &lt;code&gt;general_expense&lt;/code&gt;, &lt;code&gt;buildings&lt;/code&gt;, &lt;code&gt;furniture_office_equipment&lt;/code&gt;, &lt;code&gt;transport_equipment&lt;/code&gt;, &lt;code&gt;computer_equipmentdye_molds_tools&lt;/code&gt;, &lt;code&gt;telephone_communication&lt;/code&gt;, &lt;code&gt;satellite_communication&lt;/code&gt;, &lt;code&gt;other_machinery_equipment&lt;/code&gt;, &lt;code&gt;hospital_expense&lt;/code&gt;, &lt;code&gt;medical_expense_disability&lt;/code&gt;, &lt;code&gt;funeral_expense&lt;/code&gt;, &lt;code&gt;donation&lt;/code&gt;, &lt;code&gt;interest_mortage_loans&lt;/code&gt;, &lt;code&gt;contribution_sar&lt;/code&gt;, &lt;code&gt;medical_expense_insurance_pormium&lt;/code&gt;, &lt;code&gt;school_transportation_expense&lt;/code&gt;, &lt;code&gt;deposit_saving_account&lt;/code&gt;, &lt;code&gt;payment_educational_service&lt;/code&gt;, &lt;code&gt;no_tax_effect&lt;/code&gt;, &lt;code&gt;payment&lt;/code&gt;, &lt;code&gt;payroll&lt;/code&gt;. |
+| `cfdi_reference_type` | `string` | No | Choose CFDI Reference Type. Allowed values:&lt;/br&gt;&lt;code&gt;return_of_merchandise&lt;/code&gt;, &lt;code&gt;substitution_previous_cfdi&lt;/code&gt;, &lt;code&gt;transfer_of_goods&lt;/code&gt;, &lt;code&gt;invoice_generated_from_order&lt;/code&gt;, &lt;code&gt;cfdi_for_advance&lt;/code&gt;. |
+
+<AccordionGroup>
+<Accordion title="creditnote_items full type">
+
+```text
+{
+  description?: string,
+  code: string,
+  account_id?: string,
+  quantity: number,
+  tags?: {
+    tag_id?: string,
+    tag_option_id?: string
+  }[],
+  item_custom_fields?: {
+    label?: string,
+    value?: string
+  }[],
+  tax_id?: string,
+  tds_tax_id?: string,
+  tax_exemption_id?: string,
+  tax_exemption_code?: string,
+  price: number,
+  sat_item_key_code?: string,
+  unitkey_code?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  label?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `credit_note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  creditnote_id?: string | null,
+  creditnote_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null,
+  reference_number?: string | null,
+  email?: string | null,
+  total?: number | null,
+  balance?: number | null,
+  creditnote_items?: {
+    item_id?: string | null,
+    description?: string | null,
+    code?: string | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    name?: string | null,
+    type?: number | null,
+    account_id?: string | null,
+    account_name?: string | null,
+    quantity?: number | null,
+    tax_id?: string | null,
+    tds_tax_id?: string | null,
+    price?: number | null,
+    item_total?: number | null,
+    sat_item_key_code?: string | null,
+    unitkey_code?: string | null
+  }[] | null,
+  invoices?: {
+    invoice_id?: string | null,
+    invoice_number?: string | null,
+    amount?: number | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  notes?: string | null,
+  terms?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`creditNotes.delete`
+
+Delete a credit note.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohobilling.api.creditNotes.delete({ creditnote_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditnote_id` | `string` | Yes | Unique identifier of the credit note. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## emailCreditNote
+
+`creditNotes.emailCreditNote`
+
+Email a credit note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.creditNotes.emailCreditNote({
+	creditnote_id: '460000000026049',
+	to_mail_ids: ['patricia@zylker.com'],
+	subject: 'Zylker Orders',
+	body: 'Approved for the next release.',
+	organization_id: '460000000026049',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditnote_id` | `string` | Yes | Unique identifier of the credit note. |
+| `organization_id` | `string` | Yes | — |
+| `customer_id` | `string` | No | Customer ID of the customer for whom the credit note is raised. |
+| `attachments` | `string \| object \| custom` | No | The files to be attached with the email. |
+| `to_mail_ids` | `string[]` | Yes | The email IDs to which the credit note is to be mailed. |
+| `cc_mail_ids` | `string[]` | No | The email IDs that have to be copied when the credit note is to be mailed. |
+| `subject` | `string` | Yes | The subject of the email. |
+| `body` | `string` | Yes | The body of the email. |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`creditNotes.get`
+
+Retreive a credit note.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohobilling.api.creditNotes.get({ creditnote_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditnote_id` | `string` | Yes | Unique identifier of the credit note. |
+| `organization_id` | `string` | Yes | — |
+| `print` | `boolean` | No | Export credit note pdf with default print option. Allowed Values: &lt;code&gt;true&lt;/code&gt;, &lt;code&gt;false&lt;/code&gt; |
+| `accept` | `string` | No | Specifies the format in which to retrieve credit note details. Allowed values are json, pdf, and html. The default format is html. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `credit_note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="credit_note full type">
+
+```text
+{
+  creditnote_id?: string | null,
+  creditnote_number?: string | null,
+  date?: string | null,
+  status?: string | null,
+  customer_id?: string | null,
+  customer_name?: string | null,
+  custom_fields?: {
+    index?: number | null,
+    value?: string | null,
+    label?: string | null,
+    data_type?: string | null
+  }[] | null,
+  reference_number?: string | null,
+  email?: string | null,
+  total?: number | null,
+  balance?: number | null,
+  creditnote_items?: {
+    item_id?: string | null,
+    description?: string | null,
+    code?: string | null,
+    tags?: {
+      tag_id?: string | null,
+      tag_option_id?: string | null
+    }[] | null,
+    item_custom_fields?: {
+      label?: string | null,
+      value?: string | null
+    }[] | null,
+    name?: string | null,
+    type?: number | null,
+    account_id?: string | null,
+    account_name?: string | null,
+    quantity?: number | null,
+    tax_id?: string | null,
+    tds_tax_id?: string | null,
+    price?: number | null,
+    item_total?: number | null,
+    sat_item_key_code?: string | null,
+    unitkey_code?: string | null
+  }[] | null,
+  invoices?: {
+    invoice_id?: string | null,
+    invoice_number?: string | null,
+    amount?: number | null
+  }[] | null,
+  taxes?: {
+    tax_id?: string | null,
+    tax_name?: string | null,
+    tax_amount?: string | null
+  }[] | null,
+  currency_code?: string | null,
+  currency_symbol?: string | null,
+  created_time?: string | null,
+  updated_time?: string | null,
+  template_id?: string | null,
+  template_name?: string | null,
+  notes?: string | null,
+  terms?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## voidCreditNote
+
+`creditNotes.voidCreditNote`
+
+Void a credit note in Zoho Billing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohobilling.api.creditNotes.voidCreditNote({ creditnote_id: '460000000026049', organization_id: '460000000026049' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `creditnote_id` | `string` | Yes | Unique identifier of the credit note. |
+| `organization_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

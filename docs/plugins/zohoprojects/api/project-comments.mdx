@@ -1,0 +1,194 @@
+---
+title: "Zoho Projects API: Project Comments"
+sidebarTitle: "Project Comments"
+description: "Zoho Projects API reference for Project Comments: 5 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`projectComments.addComment`
+
+Add a comment to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projectComments.addComment({ portal_id: '123456789', project_id: '123456789', content: 'Quarterly inventory report' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `content` | `string` | Yes | Enter the comment. |
+| `attachment_ids` | `string[]` | No | Specify the attachment Id's. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## delete
+
+`projectComments.delete`
+
+Delete Comment in a Project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.projectComments.delete({ portal_id: '123456789', project_id: '123456789', comment_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified project. You can obtain it from the [Get Comments API](projects/project_comments#projects-project_comments-get_comments) (the "id" field in the response). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`projectComments.get`
+
+Fetch Single Comment Detail.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.projectComments.get({ portal_id: '123456789', project_id: '123456789', comment_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified project. You can obtain it from the [Get Comments API](projects/project_comments#projects-project_comments-get_comments) (the "id" field in the response). |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getComments
+
+`projectComments.getComments`
+
+Retrieve comments from a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.projectComments.getComments({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Specify the number of entries per page. |
+| `sort_by` | `string` | No | Sorts by ascending&lt;code&gt;ASC&lt;/code&gt; or descending&lt;code&gt;DESC&lt;/code&gt; based on &lt;b&gt;created_time&lt;/b&gt; or &lt;b&gt;last_updated_time&lt;/b&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comments` | `object[] \| null` | No | Comments posted on the project. |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="comments full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  per_page?: number | null,
+  has_next_page?: boolean | null,
+  count?: number | null,
+  page?: number | null,
+  sort_order?: {
+    ascending?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projectComments.update`
+
+Modify an existing comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.projectComments.update({
+	portal_id: '123456789',
+	project_id: '123456789',
+	comment_id: '123456789',
+	content: 'Quarterly inventory report',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `comment_id` | `string` | Yes | Unique, immutable identifier of the comment within the specified project. You can obtain it from the [Get Comments API](projects/project_comments#projects-project_comments-get_comments) (the "id" field in the response). |
+| `content` | `string` | Yes | Enter the comment |
+| `attachment_ids` | `string[]` | No | Specify the attachment Id's. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `delete_attachment_ids` | `string[]` | No | Specify the ID of the deleted attachment. You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output:** `any`
+
+
+---
+

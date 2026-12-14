@@ -1,0 +1,696 @@
+---
+title: "Procore API: Group"
+sidebarTitle: "Group"
+description: "Procore API reference for Group: 11 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkCreateInLayer
+
+`group.bulkCreateInLayer`
+
+Bulk-create groups in a layer. Create multiple groups in a single layer atomically. Replaces the N-round-trip pattern of looping the per-item POST /groups endpoint. Needs approval: it can change who can see the record (visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.group.bulkCreateInLayer({
+	company_id: '8',
+	project_id: '6778',
+	layer_id: '676783',
+	groups: [{ name: 'Group A' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  name: string,
+  order_index?: number,
+  color?: string,
+  visibility?: boolean,
+  settings?: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  layer_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  visibility?: boolean | null,
+  order_index?: number | string | null,
+  color?: string | number | null,
+  settings?: Record<string, any> | null,
+  editable?: boolean | null,
+  allow_delete?: boolean | null,
+  system_generated_read_only?: boolean | null,
+  layer_type?: string | null,
+  sub_context_type_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createNew
+
+`group.createNew`
+
+Create a new group within a layer Takes `company_id`, `project_id`, `layer_id`, `name`; optional `order_index`, `color`, `visibility`, `settings`. Needs approval: it can change who can see the record (visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.group.createNew({
+	company_id: '8',
+	project_id: '6778',
+	layer_id: '676783',
+	name: 'Group A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `name` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+| `order_index` | `number` | No | — |
+| `color` | `string` | No | — |
+| `visibility` | `boolean` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  layer_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  visibility?: boolean | null,
+  order_index?: number | string | null,
+  color?: string | number | null,
+  settings?: Record<string, any> | null,
+  editable?: boolean | null,
+  allow_delete?: boolean | null,
+  system_generated_read_only?: boolean | null,
+  layer_type?: string | null,
+  sub_context_type_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`group.delete`
+
+Delete group. Delete a group (markups in this group will need to be moved or deleted)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.group.delete({ company_id: '8', project_id: '6778', group_id: '50779' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `group_id` | `string` | Yes | Unique identifier of the group |
+| `delete_resources` | `boolean` | No | When true, also delete associated resources (markups) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | number | null,
+  resource_id?: string | number | null,
+  resource_type?: string | number | null,
+  error_code?: string | number | null,
+  error_details?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findCreate
+
+`group.findCreate`
+
+Find or create a group. Return the non-deleted group with this name in the layer, or create it. An existing group is returned unchanged. Responds 201 when created and 200 when found. Needs approval: it can change who can see the record (visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.group.findCreate({
+	company_id: '8',
+	project_id: '6778',
+	layer_id: '676783',
+	name: 'Group A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `layer_id` | `string` | Yes | — |
+| `order_index` | `number` | No | — |
+| `color` | `string` | No | — |
+| `visibility` | `boolean` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `layer_id` | `string \| number \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `visibility` | `boolean \| null` | No | — |
+| `order_index` | `number \| string \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `settings` | `Record<string, any> \| null` | No | — |
+| `editable` | `boolean \| null` | No | — |
+| `allow_delete` | `boolean \| null` | No | — |
+| `system_generated_read_only` | `boolean \| null` | No | — |
+| `layer_type` | `string \| null` | No | — |
+| `sub_context_type_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getAccessibleForAuthenticatedUserBy
+
+`group.getAccessibleForAuthenticatedUserBy`
+
+Get accessible groups for authenticated user by context. Retrieve all groups accessible to the authenticated user for a given context type and ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.group.getAccessibleForAuthenticatedUserBy({
+	company_id: '8',
+	project_id: '6778',
+	context_type: '505743',
+	context_type_id: '505743',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `context_type` | `string` | Yes | Context type (e.g. document_revision) |
+| `context_type_id` | `string` | Yes | Context type identifier |
+| `layer_id` | `string` | No | Optional layer ID to filter groups by |
+| `scope_type` | `string` | No | Attachment scope. Submittals send prostore. |
+| `scope_id` | `string` | No | Prostore file id when scope_type is prostore. |
+| `page` | `number` | No | Page number for pagination (1-based) |
+| `per_page` | `number` | No | Number of items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getById
+
+`group.getById`
+
+Get group by ID. Retrieve a specific group by its ID Takes `company_id`, `project_id`, `group_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.group.getById({ company_id: '8', project_id: '6778', group_id: '50779' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `group_id` | `string` | Yes | Unique identifier of the group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  layer_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  visibility?: boolean | null,
+  order_index?: number | string | null,
+  color?: string | number | null,
+  settings?: Record<string, any> | null,
+  editable?: boolean | null,
+  allow_delete?: boolean | null,
+  system_generated_read_only?: boolean | null,
+  layer_type?: string | null,
+  sub_context_type_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForCompany
+
+`group.getForCompany`
+
+Get company-level Groups. Returns all accessible company-level groups with pagination and filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.group.getForCompany({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `page` | `number` | No | Page number for pagination (1-based) |
+| `per_page` | `number` | No | Number of items per page (max 5000 for ids_only) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_before?: string,
+  updated_at?: string,
+  id?: string,
+  context_id?: string,
+  context_type_id?: string,
+  subcontext_type_id?: string,
+  scope_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForLayer
+
+`group.getForLayer`
+
+Get groups for layer. Retrieve all groups within a specific layer with pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.group.getForLayer({ company_id: '8', project_id: '6778', layer_id: '676783' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `layer_id` | `string` | Yes | Unique identifier of the layer |
+| `page` | `number` | No | Page number for pagination (1-based) |
+| `per_page` | `number` | No | Number of items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`group.list`
+
+Get Groups. Returns all accessible groups with pagination and filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.group.list({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `page` | `number` | No | Page number for pagination (1-based) |
+| `per_page` | `number` | No | Number of items per page (max 5000 for ids_only) |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  created_before?: string,
+  updated_at?: string,
+  id?: string,
+  context_id?: string,
+  context_type_id?: string,
+  subcontext_type_id?: string,
+  scope_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`group.update`
+
+Update group. Update an existing group Takes `company_id`, `project_id`, `group_id`; optional `name`, `layer_id`, `order_index`, `color`, `visibility`. Needs approval: it can change who can see the record (visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.group.update({
+	company_id: '8',
+	project_id: '6778',
+	group_id: '50779',
+	name: 'Group A',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `group_id` | `string` | Yes | Unique identifier of the group |
+| `name` | `string` | No | — |
+| `layer_id` | `string` | No | — |
+| `order_index` | `number` | No | — |
+| `color` | `string` | No | — |
+| `visibility` | `boolean` | No | — |
+| `settings` | `Record<string, any>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  layer_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  visibility?: boolean | null,
+  order_index?: number | string | null,
+  color?: string | number | null,
+  settings?: Record<string, any> | null,
+  editable?: boolean | null,
+  allow_delete?: boolean | null,
+  system_generated_read_only?: boolean | null,
+  layer_type?: string | null,
+  sub_context_type_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrderRank
+
+`group.updateOrderRank`
+
+Update group order rank. Update a group's position using midpoint ranking with float values.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.group.updateOrderRank({
+	company_id: '8',
+	project_id: '6778',
+	group_id: '50779',
+	order_index: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier of the company |
+| `project_id` | `string` | Yes | Unique identifier of the project |
+| `group_id` | `string` | Yes | Unique identifier of the group |
+| `order_index` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  layer_id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  created_by_id?: string | number | null,
+  deleted?: boolean | null,
+  visibility?: boolean | null,
+  order_index?: number | string | null,
+  color?: string | number | null,
+  settings?: Record<string, any> | null,
+  editable?: boolean | null,
+  allow_delete?: boolean | null,
+  system_generated_read_only?: boolean | null,
+  layer_type?: string | null,
+  sub_context_type_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

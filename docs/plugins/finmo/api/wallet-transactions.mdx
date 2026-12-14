@@ -1,0 +1,164 @@
+---
+title: "Finmo API: Wallet Transactions"
+sidebarTitle: "Wallet Transactions"
+description: "Finmo API reference for Wallet Transactions: 2 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`walletTransactions.get`
+
+Retrieve the details of a specific Wallet Transaction using the Wallet Transaction ID (```w_txn_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.walletTransactions.get({ wallet_transaction_id: 'w_txn_f423eb4f84bc4d98a1403e8d2eeb42f1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_transaction_id` | `string` | Yes | Wallet transaction reference number (w_txn_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  event_description?: string | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  event_type?: string | null,
+  invoice_id?: string | null,
+  is_settled?: boolean | null,
+  is_to_be_settled?: boolean | null,
+  org_id?: string | null,
+  revenue_recognization_batch_id?: string | null,
+  revenue_recognization_status?: string | null,
+  running_actual_balance?: number | null,
+  running_available_balance?: number | null,
+  scope?: string | null,
+  settled_at?: string | null | null,
+  settlement_id?: string | null | null,
+  settlement_status?: string | null,
+  tag?: string | null | null,
+  to_be_settled_at?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  wallet_account_id?: string | null,
+  wallet_id?: string | null,
+  wallet_transaction_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`walletTransactions.list`
+
+In Finmo, everything revolves around the concept of wallets and transaction ledgers. While collecting funds from customers, they can be deposited into the organization’s Payin wallet or the customer wallets. For Payouts, the Payout wallet needs to be funded to transfer funds either locally or cross-border. All successful transactions (such as Payin, Payout, refund, etc.) with a status of ```COMPLETED``` will affect the balance of the wallet. These transactions will appear under Wallet Transactions. Transactions with a status of ```PENDING```, ```CANCELLE.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.walletTransactions.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | Fetch all wallet transactions by Customer_id |
+| `wallet_id` | `string` | No | Fetch all wallet transactions by wallet_id. You can pass the wallet_id of Payin, Payout, Fee or Customer wallet |
+| `type` | `DEBIT \| CREDIT \| RESERVE \| RELEASE` | No | Type of Wallet Transaction (Debit, Credit, Reserve, Release) |
+| `event_type` | `PAYIN \| PAYOUT \| REFUND \| VIRTUAL_ACCOUNT` | No | Event Type (PAYIN, PAYOUT, REFUND, VIRTUAL_ACCOUNT) |
+| `tag` | `string` | No | Tag (FEES). This will fetch all fee transactions |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transaction record per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  description?: string | null,
+  event_description?: string | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  event_type?: string | null,
+  invoice_id?: string | null,
+  is_settled?: boolean | null,
+  is_to_be_settled?: boolean | null,
+  org_id?: string | null,
+  revenue_recognization_batch_id?: string | null,
+  revenue_recognization_status?: string | null,
+  running_actual_balance?: number | null,
+  running_available_balance?: number | null,
+  scope?: string | null,
+  settled_at?: string | null | null,
+  settlement_id?: string | null | null,
+  settlement_status?: string | null,
+  tag?: string | null | string[] | null,
+  to_be_settled_at?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  wallet_account_id?: string | null,
+  wallet_id?: string | null,
+  wallet_transaction_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

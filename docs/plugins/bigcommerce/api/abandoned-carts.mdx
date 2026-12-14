@@ -1,0 +1,306 @@
+---
+title: "BigCommerce API: Abandoned Carts"
+sidebarTitle: "Abandoned Carts"
+description: "BigCommerce API reference for Abandoned Carts: 5 `bigcommerce.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BigCommerce API reference](/plugins/bigcommerce/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`abandonedCarts.get`
+
+Get Abandoned Cart. BigCommerce GET /v3/abandoned-carts/&#123;token&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.abandonedCarts.get({ token: 'abandoned-cart-reference' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string` | Yes | Unique cart `UUID`. Unique cart `UUID` token that is generated for abandoned cart emails. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Response metadata |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  cart_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getChannelSettings
+
+`abandonedCarts.getChannelSettings`
+
+Get Channel Abandoned Cart Settings. BigCommerce GET /v3/abandoned-carts/settings/channels/&#123;channel_id&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.abandonedCarts.getChannelSettings({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The channel ID of the settings overrides |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings overrides related to the abandoned cart functionality of a store for a channel |
+| `meta` | `object \| null` | No | Response metadata |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_notification?: boolean | null | null,
+  email_customer_until_cart_is_recovered?: boolean | null | null,
+  marketing_emails_require_customer_consent?: boolean | null | null,
+  email_merchant_when_cart_is_converted?: boolean | null | null,
+  email_merchant_when_cart_is_abandoned?: boolean | null | null,
+  merchant_email_address?: string | null | null,
+  merchant_abandoned_cart_email_frequency_type?: string | null | null,
+  merchant_abandoned_cart_digest_email_frequency?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getGlobalSettings
+
+`abandonedCarts.getGlobalSettings`
+
+Get Global Abandoned Cart Settings. BigCommerce GET /v3/abandoned-carts/settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcommerce.api.abandonedCarts.getGlobalSettings({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings related to the abandoned cart functionality of a store |
+| `meta` | `object \| null` | No | Response metadata |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_notification?: boolean | null,
+  email_customer_until_cart_is_recovered?: boolean | null,
+  marketing_emails_require_customer_consent?: boolean | null,
+  email_merchant_when_cart_is_converted?: boolean | null,
+  email_merchant_when_cart_is_abandoned?: boolean | null,
+  merchant_email_address?: string | null,
+  merchant_abandoned_cart_email_frequency_type?: string | null,
+  merchant_abandoned_cart_digest_email_frequency?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannelSettings
+
+`abandonedCarts.updateChannelSettings`
+
+Update Channel Abandoned Cart Settings. BigCommerce PUT /v3/abandoned-carts/settings/channels/&#123;channel_id&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.abandonedCarts.updateChannelSettings({ channel_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel_id` | `number` | Yes | The channel ID of the settings overrides |
+| `enable_notification` | `boolean \| null` | No | Indicates whether or not abandoned cart notification is on. If it is null, it means there is no override for the specified channel. |
+| `email_customer_until_cart_is_recovered` | `boolean \| null` | No | Indicates whether or not a customer should continue to receive abandoned cart emails until their cart is recovered. If it is null, it means there is no override for the specified channel. |
+| `marketing_emails_require_customer_consent` | `boolean \| null` | No | Indicates whether or not a customer should receive abandoned cart emails based on their consent. If it is null, it means there is no override for the specified channel. By default customers will not receive emails. |
+| `email_merchant_when_cart_is_converted` | `boolean \| null` | No | Indicates whether or not a merchant should receive a notification email when a cart is converted into an order. If it is null, it means there is no override for the specified channel. |
+| `email_merchant_when_cart_is_abandoned` | `boolean \| null` | No | Indicates whether or not a merchant should receive a notification email when a cart is abandoned. If it is null, it means there is no override for the specified channel. |
+| `merchant_email_address` | `string \| null` | No | The email address for receiving merchant notifications. If it is null, it means there is no override for the specified channel. |
+| `merchant_abandoned_cart_email_frequency_type` | `digest \| individual \| null` | No | Indicates whether to send an email for every abandoned cart or to send a digest email after X number of abandoned carts. If it is null, it means there is no override for the specified channel. |
+| `merchant_abandoned_cart_digest_email_frequency` | `number \| null` | No | The number of abandoned carts to accumulate before a digest email is sent to a merchant. If it is null, it means there is no override for the specified channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings overrides related to the abandoned cart functionality of a store for a channel |
+| `meta` | `object \| null` | No | Response metadata |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_notification?: boolean | null | null,
+  email_customer_until_cart_is_recovered?: boolean | null | null,
+  marketing_emails_require_customer_consent?: boolean | null | null,
+  email_merchant_when_cart_is_converted?: boolean | null | null,
+  email_merchant_when_cart_is_abandoned?: boolean | null | null,
+  merchant_email_address?: string | null | null,
+  merchant_abandoned_cart_email_frequency_type?: string | null | null,
+  merchant_abandoned_cart_digest_email_frequency?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateGlobalSettings
+
+`abandonedCarts.updateGlobalSettings`
+
+Update Global Abandoned Cart Settings. BigCommerce PUT /v3/abandoned-carts/settings.
+
+**Risk:** `write`
+
+```ts
+await corsair.bigcommerce.api.abandonedCarts.updateGlobalSettings({
+	email_customer_until_cart_is_recovered: true,
+	marketing_emails_require_customer_consent: true,
+	email_merchant_when_cart_is_converted: true,
+	email_merchant_when_cart_is_abandoned: true,
+	merchant_email_address: 'ada@example.com',
+	merchant_abandoned_cart_email_frequency_type: 'digest',
+	merchant_abandoned_cart_digest_email_frequency: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enable_notification` | `boolean` | No | Indicates whether or not abandoned cart notification is on |
+| `email_customer_until_cart_is_recovered` | `boolean` | Yes | Indicates whether or not a customer should continue to receive abandoned cart emails until their cart is recovered |
+| `marketing_emails_require_customer_consent` | `boolean` | Yes | Indicates whether or not a customer should receive abandoned cart emails based on their consent. By default customers will not receive emails |
+| `email_merchant_when_cart_is_converted` | `boolean` | Yes | Indicates whether or not a merchant should receive a notification email when a cart is converted into an order |
+| `email_merchant_when_cart_is_abandoned` | `boolean` | Yes | Indicates whether or not a merchant should receive a notification email when a cart is abandoned |
+| `merchant_email_address` | `string` | Yes | The email address for receiving merchant notifications |
+| `merchant_abandoned_cart_email_frequency_type` | `digest \| individual` | Yes | Indicates whether to send an email for every abandoned cart, or to send a digest email after X number of abandoned carts |
+| `merchant_abandoned_cart_digest_email_frequency` | `number` | Yes | The number of abandoned carts to accumulate before a digest email is sent to a merchant |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Represents all settings related to the abandoned cart functionality of a store |
+| `meta` | `object \| null` | No | Response metadata |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enable_notification?: boolean | null,
+  email_customer_until_cart_is_recovered?: boolean | null,
+  marketing_emails_require_customer_consent?: boolean | null,
+  email_merchant_when_cart_is_converted?: boolean | null,
+  email_merchant_when_cart_is_abandoned?: boolean | null,
+  merchant_email_address?: string | null,
+  merchant_abandoned_cart_email_frequency_type?: string | null,
+  merchant_abandoned_cart_digest_email_frequency?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

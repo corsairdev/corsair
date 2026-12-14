@@ -1,0 +1,412 @@
+---
+title: "HiBob API: Equities"
+sidebarTitle: "Equities"
+description: "HiBob API reference for Equities: 5 `hibob.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HiBob API reference](/plugins/hibob/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`equities.create`
+
+Creates a new equity grant for a given employee
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.equities.create({ id: '1001', quantity: 1, equityType: 'RSU' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `quantity` | `number` | Yes | The number of equities granted. |
+| `equityType` | `string` | Yes | The type of the grant. |
+| `vestingCommencementDate` | `string \| null` | No | Vesting commencement date. |
+| `consentNumber` | `string \| null` | No | Consent number. |
+| `grantDate` | `string \| null` | No | Date the equity was granted. |
+| `optionExpiration` | `string \| null` | No | Date the options expire. |
+| `exercisePrice` | `object \| null` | No | Exercise price for the grant. |
+| `vestingTerm` | `string \| null` | No | Terms for exercising this grant. |
+| `taxPlan` | `string \| null` | No | Tax plan associated with the grant. |
+| `specialTerms` | `string \| null` | No | Special terms associated with the grant. |
+| `grantType` | `string \| null` | No | Grant type. One of: Initial Grant, Merit Grant |
+| `vestingSchedule` | `number \| null` | No | The vesting schedule ID assigned to this grant. |
+| `grantNumber` | `number \| null` | No | The Grant number for employee. |
+| `grantStatus` | `string \| null` | No | Grant status. one of: Granted, Pending Approval |
+| `grantAmount` | `object \| null` | No | Total grant amount in currency. |
+| `change` | `object` | No | Details of the last change to this entry. |
+| `customColumns` | `object` | No | Custom column values for this entry, keyed by column id. |
+
+<AccordionGroup>
+<Accordion title="exercisePrice full type">
+
+```text
+{
+  value: number,
+  currency: string
+} | null
+```
+</Accordion>
+
+<Accordion title="grantAmount full type">
+
+```text
+{
+  value: number,
+  currency: string
+} | null
+```
+</Accordion>
+
+<Accordion title="change full type">
+
+```text
+{
+  reason?: string,
+  changedBy?: string,
+  changedById?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## delete
+
+`equities.delete`
+
+Deletes an equity grant for an employee
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.hibob.api.equities.delete({ id: '1001', entry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `entry_id` | `number` | Yes | The Entry ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`equities.list`
+
+Returns a list of equity grants for a given employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.equities.list({ id: '1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `values` | `object[] \| null` | No | — |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  id?: number | null,
+  quantity?: number | null,
+  equityType?: string | null,
+  vestingCommencementDate?: string | null | null,
+  consentNumber?: string | null | null,
+  grantDate?: string | null | null,
+  optionExpiration?: string | null | null,
+  exercisePrice?: {
+    value?: number | null,
+    currency?: string | null
+  } | null | null,
+  vestingTerm?: string | null | null,
+  taxPlan?: string | null | null,
+  specialTerms?: string | null | null,
+  grantType?: string | null | null,
+  vestingSchedule?: number | null | null,
+  grantNumber?: number | null | null,
+  grantStatus?: string | null | null,
+  grantAmount?: {
+    value?: number | null,
+    currency?: string | null
+  } | null | null,
+  change?: {
+    reason?: string | null,
+    changedBy?: string | null,
+    changedById?: string | null | null
+  } | null,
+  customColumns?: {
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployees
+
+`equities.listForEmployees`
+
+Returns equity table entries for all employees or a specific list of employees. Each entry in &lt;code&gt;values&lt;/code&gt; uses the same schema as &lt;a href="https://apidocs.hibob.com/reference/get_people-id-equities" target="_blank"&gt;List the employee's equity grants&lt;/a&gt;.&lt;br /&gt; &lt;br /&gt; You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint.&lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Required permissions&lt;/b&gt;** &lt;br /&gt; People's Data &gt; People's fields &gt; Payroll / Equity — View (or the equivalent table-level permission under People's fields).&lt;br /&gt; **For the employees**: People's Data &gt; Access data for &gt; Make sure the employees are in the list. Employees that are not listed and were specifically requested will be listed under &lt;code&gt;errors&lt;/code&gt; in the response. &lt;br /&gt; &lt;br /&gt; **&lt;b&gt;Pagination&lt;/b&gt;** &lt;br /&gt; This endpoint uses cursor-based pagination to handle large numbers of table entries. To learn more, see &lt;a href="https://api
+
+**Risk:** `read`
+
+```ts
+await corsair.hibob.api.equities.listForEmployees({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the number of table entries to include on each page of the results. |
+| `cursor` | `string` | No | A marker representing the first item on the next page to read. Make sure to URL encode this value before you send it as a query parameter. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/pagination" target="_blank"&gt;Pagination in Bob's API&lt;/a&gt;. |
+| `employeeIds` | `string` | No | Comma separated list of employee ids. Maximum employees per request: 200. If this parameter is not passed, the API will return table entries for all the employees for which the service user has the permission for. You can fetch employee IDs using the &lt;a href="https://apidocs.hibob.com/reference/post_people-search" target="_blank"&gt;People search&lt;/a&gt; endpoint. |
+| `includeArchived` | `boolean` | No | By default (false), archived columns are excluded from the response. When set to true, archived columns are included. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | Equity table entries grouped by employee. |
+| `response_metadata` | `object \| null` | No | Pagination metadata for the bulk response. |
+| `errors` | `object[] \| null` | No | Permission errors for employees that were requested but could not be read. In the live JSON payload this is an object keyed by employee ID (`{ "<employeeId>": { "error", "message" } }`); documented as an array of entries (same pattern as other bulk employee-table responses) so the schema stays strict without `additionalProperties`. |
+| `restricted_columns` | `object \| null` | No | Indicates which columns were filtered from the response due to field-level permissions. This object is only present when the service user has partial column permissions. To learn more, see &lt;a href="https://apidocs.hibob.com/docs/employee-data-api-field-level-permissions#detecting-restricted-columns-in-api-responses" target="_blank"&gt;Field level permissions&lt;/a&gt;. |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  employeeId?: string | null,
+  values?: {
+    id?: number | null,
+    quantity?: number | null,
+    equityType?: string | null,
+    vestingCommencementDate?: string | null | null,
+    consentNumber?: string | null | null,
+    grantDate?: string | null | null,
+    optionExpiration?: string | null | null,
+    exercisePrice?: {
+      value?: number | null,
+      currency?: string | null
+    } | null | null,
+    vestingTerm?: string | null | null,
+    taxPlan?: string | null | null,
+    specialTerms?: string | null | null,
+    grantType?: string | null | null,
+    vestingSchedule?: number | null | null,
+    grantNumber?: number | null | null,
+    grantStatus?: string | null | null,
+    grantAmount?: {
+      value?: number | null,
+      currency?: string | null
+    } | null | null,
+    change?: {
+      reason?: string | null,
+      changedBy?: string | null,
+      changedById?: string | null | null
+    } | null,
+    customColumns?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="response_metadata full type">
+
+```text
+{
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  employeeId?: string | null,
+  error?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="restricted_columns full type">
+
+```text
+{
+  no_view_permission?: string[] | null,
+  no_view_history_permission?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`equities.update`
+
+This endpoint updates an entry in the employee’s equity table.&lt;br&gt; &lt;p&gt;Note that the entire equities entry will be overwritten with the data provided in your payload. Any columns not included in the payload will be cleared (set to empty values).&lt;/p&gt;
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hibob.api.equities.update({
+	id: '1001',
+	entry_id: 1,
+	quantity: 1,
+	equityType: 'RSU',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Employee ID |
+| `entry_id` | `number` | Yes | The entry ID to update. |
+| `quantity` | `number` | Yes | The number of equities granted. |
+| `equityType` | `string` | Yes | The type of the grant. |
+| `vestingCommencementDate` | `string \| null` | No | Vesting commencement date. |
+| `consentNumber` | `string \| null` | No | Consent number. |
+| `grantDate` | `string \| null` | No | Date the equity was granted. |
+| `optionExpiration` | `string \| null` | No | Date the options expire. |
+| `exercisePrice` | `object \| null` | No | Exercise price for the grant. |
+| `vestingTerm` | `string \| null` | No | Terms for exercising this grant. |
+| `taxPlan` | `string \| null` | No | Tax plan associated with the grant. |
+| `specialTerms` | `string \| null` | No | Special terms associated with the grant. |
+| `grantType` | `string \| null` | No | Grant type. One of: Initial Grant, Merit Grant |
+| `vestingSchedule` | `number \| null` | No | The vesting schedule ID assigned to this grant. |
+| `grantNumber` | `number \| null` | No | The Grant number for employee. |
+| `grantStatus` | `string \| null` | No | Grant status. one of: Granted, Pending Approval |
+| `grantAmount` | `object \| null` | No | Total grant amount in currency. |
+| `change` | `object` | No | Details of the last change to this entry. |
+| `customColumns` | `object` | No | Custom column values for this entry, keyed by column id. |
+
+<AccordionGroup>
+<Accordion title="exercisePrice full type">
+
+```text
+{
+  value: number,
+  currency: string
+} | null
+```
+</Accordion>
+
+<Accordion title="grantAmount full type">
+
+```text
+{
+  value: number,
+  currency: string
+} | null
+```
+</Accordion>
+
+<Accordion title="change full type">
+
+```text
+{
+  reason?: string,
+  changedBy?: string,
+  changedById?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customColumns full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | HiBob accepted the call; it answered with no body. |
+
+
+
+---
+

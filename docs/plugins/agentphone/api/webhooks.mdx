@@ -1,0 +1,289 @@
+---
+title: "AgentPhone API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "AgentPhone API reference for Webhooks: 7 `agentphone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [AgentPhone API reference](/plugins/agentphone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhooks.delete`
+
+Remove the master webhook for this account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.webhooks.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output:** `any`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get the master webhook configuration for this account.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.webhooks.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `contextLimit` | `number \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## getAllTimeStats
+
+`webhooks.getAllTimeStats`
+
+Lightweight all-time delivery counts using indexed COUNT queries.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.webhooks.getAllTimeStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `success` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `successRate` | `number \| null` | No | — |
+
+
+
+---
+
+## getDeliveryStats
+
+`webhooks.getDeliveryStats`
+
+Aggregated delivery stats for the account's webhooks over the last N hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.webhooks.getDeliveryStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hours` | `number` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `success` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `pending` | `number \| null` | No | — |
+| `successRate` | `number \| null` | No | — |
+| `byEventType` | `Record<string, Record<string, number>> \| null` | No | — |
+| `byHour` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="byHour full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeliveries
+
+`webhooks.listDeliveries`
+
+Get paginated webhook delivery attempts for all account webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.agentphone.api.webhooks.listDeliveries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `hours` | `number \| null` | No | — |
+| `subAccountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  messageId?: string | null | null,
+  eventType?: string | null | null,
+  channel?: string | null | null,
+  status?: string | null,
+  httpStatus?: number | null | null,
+  errorMessage?: string | null | null,
+  responseBody?: string | null | null,
+  attemptCount?: number | null,
+  lastAttemptAt?: string | null | null,
+  nextRetryAt?: string | null | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Send a test webhook to verify the endpoint is working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.agentphone.api.webhooks.test({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| null` | No | Agent ID to include in the test payload |
+| `subAccountId` | `string` | No | — |
+| `payload` | `object \| null` | No | Optional overrides for the synthetic agent.message a test delivery carries. Everything is optional and defaults to the historical sample values, so a bare POST behaves exactly as before. Overrides let a handler that routes on `to` / `from` (one webhook serving many sub-accounts) exercise its real path without buying a number first. The event only ever goes to the calling account's own configured webhook, so `to` is just a string here. |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  message?: string | null,
+  channel?: sms | imessage | mms | whatsapp | rcs | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+
+## upsert
+
+`webhooks.upsert`
+
+Save the account-level webhook. Store the signing secret returned by AgentPhone and update the webhook handler whenever the secret changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.agentphone.api.webhooks.upsert({ url: 'https://example.com/hooks/agentphone' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subAccountId` | `string` | No | — |
+| `url` | `string` | Yes | — |
+| `contextLimit` | `number \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `secret` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `contextLimit` | `number \| null` | No | — |
+| `timeout` | `number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+

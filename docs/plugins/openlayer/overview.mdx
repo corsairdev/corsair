@@ -1,0 +1,127 @@
+---
+title: "Openlayer plugin"
+sidebarTitle: "Overview"
+description: "Review Openlayer project versions, production pipelines and failing tests."
+---
+
+Use **Openlayer** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a workspace API key. Page through lists using page and perPage. For [signed deliveries](https://docs.openlayer.com/security/webhooks/verify-signatures), store one project UUID with set_webhook_id and its subscription signing secret with set_webhook_secret. Preserve rawBody and deduplicate by webhook-id. Subscribe to project events and tests.result.updated. See the [API reference](https://docs.openlayer.com/api-reference/openapi.yaml) and [provider terms](https://www.openlayer.com/terms).
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+Reads retry temporary HTTP 429 responses up to three times. They honor Retry-After and return waits over 30 seconds or exhausted daily and monthly quotas to the caller.
+Direct deliveries require the signing secret and the original raw body. When Corsair authenticates a verified Hub delivery, the receiver checks the payload and stored webhook ID without a local signing secret.
+
+**What you get:**
+
+- 10 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/openlayer better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/openlayer better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/openlayer better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/openlayer better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { openlayer } from '@corsair-dev/openlayer';
+
+export const corsair = createCorsair({
+	plugins: [
+		openlayer(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `openlayer({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'openlayer',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Browse projects by name or task by page**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.openlayer.api.projects.list({ page: 1, perPage: 10 });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/openlayer/api) reference._
+
+
+See the full list on the [API](/plugins/openlayer/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/openlayer/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/openlayer/api">
+    Every `openlayer.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/openlayer/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

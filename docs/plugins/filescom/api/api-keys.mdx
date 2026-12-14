@@ -1,0 +1,423 @@
+---
+title: "Files.com API: Api Keys"
+sidebarTitle: "Api Keys"
+description: "Files.com API reference for Api Keys: 8 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`apiKeys.create`
+
+Create API Key (POST /api/rest/v1/api_keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.apiKeys.create({ name: 'Project Alpha' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `description` | `string` | No | User-supplied description of API key. |
+| `expires_at` | `string` | No | API Key expiration date |
+| `name` | `string` | Yes | Internal name for the API Key. For your use. |
+| `aws_style_credentials` | `boolean` | No | If `true`, this API key will be usable with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `path` | `string` | No | Restricts the file and folder operations made with this key, meaning the files, folders, and file_actions endpoints, to the specified folder and its descendants, including copy and move destinations. For `GET /file_migrations/{id}`, a key with a path can read only migrations it started. Does not grant access beyond the owning user's permissions. Optional for `files_only` keys and required for `office_integration` keys, which need a path the owning user can read. Keys with any other permission set cannot have a path. |
+| `permission_set` | `none \| full \| desktop_app \| sync_app \| office_integration \| mobile_app \| files_only` | No | Permissions for this API Key. Keys with the `desktop_app` permission set only have the ability to do the functions provided in our Desktop App (File and Share Link operations). Keys with the `mobile_app` permission set can only perform the functions provided by our Mobile App (File and Share Link operations). Keys with the `office_integration` permission set are auto generated, and automatically expire, to allow users to interact with office integration platforms. Keys with the `files_only` permission set can use only the files, folders, and file_actions endpoints, excluding the GPG Encrypt and GPG Decrypt file actions, where they perform file operations as a full-access file user in the key's workspace scope, along with `GET /file_migrations/{id}` and `GET /api_key`. On the migration lookup, any key with a `path` can read only migrations it started. Without a `path`, user-owned keys retain user-scoped access; site-wide Workspace-bound keys can read only migrations whose source and destination are both in their Workspace. Every `files_only` key is Workspace-bound, including Workspace `0`, as is a full-access key in a named Workspace. A full-access site-wide key in the default Workspace retains Site-wide migration access. Migrations outside the caller's visibility return `not-found`. Keys with `files_only` cannot use site admin, workspace admin, folder admin, group admin, partner admin, or billing privileges from the owning user. Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key. |
+| `workspace_id` | `number` | No | Workspace ID for this API Key. `0` means the default workspace. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | API Key ID |
+| `descriptive_label` | `string \| null` | No | Unique label that describes this API key. Useful for external systems where you may have API keys from multiple accounts and want a human-readable label for each key. |
+| `description` | `string \| null` | No | User-supplied description of API key. |
+| `created_at` | `string \| null` | No | Time which API Key was created |
+| `expires_at` | `string \| null` | No | API Key expiration date |
+| `key` | `string \| null` | No | API Key actual key string |
+| `aws_style_credentials` | `boolean \| null` | No | If `true`, this API key will be usable with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_access_key_id` | `string \| null` | No | AWS Access Key ID to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_secret_key` | `string \| null` | No | AWS Secret Key to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `last_use_at` | `string \| null` | No | API Key last used - note this value is only updated once per 3 hour period, so the 'actual' time of last use may be up to 3 hours later than this timestamp. |
+| `name` | `string \| null` | No | Internal name for the API Key. For your use. |
+| `permission_set` | `string \| null` | No | Permissions for this API Key. Keys with the `desktop_app` permission set only have the ability to do the functions provided in our Desktop App (File and Share Link operations). Keys with the `mobile_app` permission set can only perform the functions provided by our Mobile App (File and Share Link operations). Keys with the `office_integration` permission set are auto generated, and automatically expire, to allow users to interact with office integration platforms. Keys with the `files_only` permission set can use only the files, folders, and file_actions endpoints, excluding the GPG Encrypt and GPG Decrypt file actions, where they perform file operations as a full-access file user in the key's workspace scope, along with `GET /file_migrations/{id}` and `GET /api_key`. On the migration lookup, any key with a `path` can read only migrations it started. Without a `path`, user-owned keys retain user-scoped access; site-wide Workspace-bound keys can read only migrations whose source and destination are both in their Workspace. Every `files_only` key is Workspace-bound, including Workspace `0`, as is a full-access key in a named Workspace. A full-access site-wide key in the default Workspace retains Site-wide migration access. Migrations outside the caller's visibility return `not-found`. Keys with `files_only` cannot use site admin, workspace admin, folder admin, group admin, partner admin, or billing privileges from the owning user. Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key. |
+| `platform` | `string \| null` | No | If this API key represents a Desktop app, what platform was it created on? |
+| `site_id` | `number \| null` | No | Site ID |
+| `site_name` | `string \| null` | No | Site Name |
+| `url` | `string \| null` | No | URL for API host. |
+| `user_id` | `number \| null` | No | User ID for the owner of this API Key. May be blank for Site-wide API Keys. |
+| `workspace_id` | `number \| null` | No | Workspace ID for this API Key. `0` means the default workspace. |
+
+
+
+---
+
+## delete
+
+`apiKeys.delete`
+
+Delete API Key (DELETE /api/rest/v1/api_keys/&#123;id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.apiKeys.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Api Key ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteCurrent
+
+`apiKeys.deleteCurrent`
+
+Delete current API key. (Requires current API connection to be using an API key.).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.filescom.api.apiKeys.deleteCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Files.com accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`apiKeys.get`
+
+Show API Key (GET /api/rest/v1/api_keys/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.apiKeys.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Api Key ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | API Key ID |
+| `descriptive_label` | `string \| null` | No | Unique label that describes this API key. Useful for external systems where you may have API keys from multiple accounts and want a human-readable label for each key. |
+| `description` | `string \| null` | No | User-supplied description of API key. |
+| `created_at` | `string \| null` | No | Time which API Key was created |
+| `expires_at` | `string \| null` | No | API Key expiration date |
+| `key` | `string \| null` | No | API Key actual key string |
+| `aws_style_credentials` | `boolean \| null` | No | If `true`, this API key will be usable with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_access_key_id` | `string \| null` | No | AWS Access Key ID to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_secret_key` | `string \| null` | No | AWS Secret Key to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `last_use_at` | `string \| null` | No | API Key last used - note this value is only updated once per 3 hour period, so the 'actual' time of last use may be up to 3 hours later than this timestamp. |
+| `name` | `string \| null` | No | Internal name for the API Key. For your use. |
+| `permission_set` | `string \| null` | No | Permissions for this API Key. Keys with the `desktop_app` permission set only have the ability to do the functions provided in our Desktop App (File and Share Link operations). Keys with the `mobile_app` permission set can only perform the functions provided by our Mobile App (File and Share Link operations). Keys with the `office_integration` permission set are auto generated, and automatically expire, to allow users to interact with office integration platforms. Keys with the `files_only` permission set can use only the files, folders, and file_actions endpoints, excluding the GPG Encrypt and GPG Decrypt file actions, where they perform file operations as a full-access file user in the key's workspace scope, along with `GET /file_migrations/{id}` and `GET /api_key`. On the migration lookup, any key with a `path` can read only migrations it started. Without a `path`, user-owned keys retain user-scoped access; site-wide Workspace-bound keys can read only migrations whose source and destination are both in their Workspace. Every `files_only` key is Workspace-bound, including Workspace `0`, as is a full-access key in a named Workspace. A full-access site-wide key in the default Workspace retains Site-wide migration access. Migrations outside the caller's visibility return `not-found`. Keys with `files_only` cannot use site admin, workspace admin, folder admin, group admin, partner admin, or billing privileges from the owning user. Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key. |
+| `platform` | `string \| null` | No | If this API key represents a Desktop app, what platform was it created on? |
+| `site_id` | `number \| null` | No | Site ID |
+| `site_name` | `string \| null` | No | Site Name |
+| `url` | `string \| null` | No | URL for API host. |
+| `user_id` | `number \| null` | No | User ID for the owner of this API Key. May be blank for Site-wide API Keys. |
+| `workspace_id` | `number \| null` | No | Workspace ID for this API Key. `0` means the default workspace. |
+
+
+
+---
+
+## getCurrent
+
+`apiKeys.getCurrent`
+
+Show information about current API key. (Requires current API connection to be using an API key.).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.apiKeys.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | API Key ID |
+| `descriptive_label` | `string \| null` | No | Unique label that describes this API key. Useful for external systems where you may have API keys from multiple accounts and want a human-readable label for each key. |
+| `description` | `string \| null` | No | User-supplied description of API key. |
+| `created_at` | `string \| null` | No | Time which API Key was created |
+| `expires_at` | `string \| null` | No | API Key expiration date |
+| `key` | `string \| null` | No | API Key actual key string |
+| `aws_style_credentials` | `boolean \| null` | No | If `true`, this API key will be usable with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_access_key_id` | `string \| null` | No | AWS Access Key ID to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_secret_key` | `string \| null` | No | AWS Secret Key to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `last_use_at` | `string \| null` | No | API Key last used - note this value is only updated once per 3 hour period, so the 'actual' time of last use may be up to 3 hours later than this timestamp. |
+| `name` | `string \| null` | No | Internal name for the API Key. For your use. |
+| `permission_set` | `string \| null` | No | Permissions for this API Key. Keys with the `desktop_app` permission set only have the ability to do the functions provided in our Desktop App (File and Share Link operations). Keys with the `mobile_app` permission set can only perform the functions provided by our Mobile App (File and Share Link operations). Keys with the `office_integration` permission set are auto generated, and automatically expire, to allow users to interact with office integration platforms. Keys with the `files_only` permission set can use only the files, folders, and file_actions endpoints, excluding the GPG Encrypt and GPG Decrypt file actions, where they perform file operations as a full-access file user in the key's workspace scope, along with `GET /file_migrations/{id}` and `GET /api_key`. On the migration lookup, any key with a `path` can read only migrations it started. Without a `path`, user-owned keys retain user-scoped access; site-wide Workspace-bound keys can read only migrations whose source and destination are both in their Workspace. Every `files_only` key is Workspace-bound, including Workspace `0`, as is a full-access key in a named Workspace. A full-access site-wide key in the default Workspace retains Site-wide migration access. Migrations outside the caller's visibility return `not-found`. Keys with `files_only` cannot use site admin, workspace admin, folder admin, group admin, partner admin, or billing privileges from the owning user. Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key. |
+| `platform` | `string \| null` | No | If this API key represents a Desktop app, what platform was it created on? |
+| `site_id` | `number \| null` | No | Site ID |
+| `site_name` | `string \| null` | No | Site Name |
+| `url` | `string \| null` | No | URL for API host. |
+| `user_id` | `number \| null` | No | User ID for the owner of this API Key. May be blank for Site-wide API Keys. |
+| `workspace_id` | `number \| null` | No | Workspace ID for this API Key. `0` means the default workspace. |
+
+
+
+---
+
+## list
+
+`apiKeys.list`
+
+List API Keys (GET /api/rest/v1/api_keys).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.apiKeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number` | No | User ID. Provide a value of `0` to operate the current session's user. |
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `site_id` and `workspace_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `aws_style_credentials` and `expires_at`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `expires_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `expires_at`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `expires_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `expires_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  descriptive_label?: string | null,
+  description?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  key?: string | null,
+  aws_style_credentials?: boolean | null,
+  aws_access_key_id?: string | null,
+  aws_secret_key?: string | null,
+  last_use_at?: string | null,
+  name?: string | null,
+  permission_set?: string | null,
+  platform?: string | null,
+  site_id?: number | null,
+  site_name?: string | null,
+  url?: string | null,
+  user_id?: number | null,
+  workspace_id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`apiKeys.update`
+
+Update API Key (PATCH /api/rest/v1/api_keys/&#123;id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.apiKeys.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Api Key ID. |
+| `description` | `string` | No | User-supplied description of API key. |
+| `expires_at` | `string` | No | API Key expiration date |
+| `name` | `string` | No | Internal name for the API Key. For your use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | API Key ID |
+| `descriptive_label` | `string \| null` | No | Unique label that describes this API key. Useful for external systems where you may have API keys from multiple accounts and want a human-readable label for each key. |
+| `description` | `string \| null` | No | User-supplied description of API key. |
+| `created_at` | `string \| null` | No | Time which API Key was created |
+| `expires_at` | `string \| null` | No | API Key expiration date |
+| `key` | `string \| null` | No | API Key actual key string |
+| `aws_style_credentials` | `boolean \| null` | No | If `true`, this API key will be usable with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_access_key_id` | `string \| null` | No | AWS Access Key ID to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_secret_key` | `string \| null` | No | AWS Secret Key to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `last_use_at` | `string \| null` | No | API Key last used - note this value is only updated once per 3 hour period, so the 'actual' time of last use may be up to 3 hours later than this timestamp. |
+| `name` | `string \| null` | No | Internal name for the API Key. For your use. |
+| `permission_set` | `string \| null` | No | Permissions for this API Key. Keys with the `desktop_app` permission set only have the ability to do the functions provided in our Desktop App (File and Share Link operations). Keys with the `mobile_app` permission set can only perform the functions provided by our Mobile App (File and Share Link operations). Keys with the `office_integration` permission set are auto generated, and automatically expire, to allow users to interact with office integration platforms. Keys with the `files_only` permission set can use only the files, folders, and file_actions endpoints, excluding the GPG Encrypt and GPG Decrypt file actions, where they perform file operations as a full-access file user in the key's workspace scope, along with `GET /file_migrations/{id}` and `GET /api_key`. On the migration lookup, any key with a `path` can read only migrations it started. Without a `path`, user-owned keys retain user-scoped access; site-wide Workspace-bound keys can read only migrations whose source and destination are both in their Workspace. Every `files_only` key is Workspace-bound, including Workspace `0`, as is a full-access key in a named Workspace. A full-access site-wide key in the default Workspace retains Site-wide migration access. Migrations outside the caller's visibility return `not-found`. Keys with `files_only` cannot use site admin, workspace admin, folder admin, group admin, partner admin, or billing privileges from the owning user. Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key. |
+| `platform` | `string \| null` | No | If this API key represents a Desktop app, what platform was it created on? |
+| `site_id` | `number \| null` | No | Site ID |
+| `site_name` | `string \| null` | No | Site Name |
+| `url` | `string \| null` | No | URL for API host. |
+| `user_id` | `number \| null` | No | User ID for the owner of this API Key. May be blank for Site-wide API Keys. |
+| `workspace_id` | `number \| null` | No | Workspace ID for this API Key. `0` means the default workspace. |
+
+
+
+---
+
+## updateCurrent
+
+`apiKeys.updateCurrent`
+
+Update current API key. (Requires current API connection to be using an API key.).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filescom.api.apiKeys.updateCurrent({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expires_at` | `string` | No | API Key expiration date |
+| `name` | `string` | No | Internal name for the API Key. For your use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | API Key ID |
+| `descriptive_label` | `string \| null` | No | Unique label that describes this API key. Useful for external systems where you may have API keys from multiple accounts and want a human-readable label for each key. |
+| `description` | `string \| null` | No | User-supplied description of API key. |
+| `created_at` | `string \| null` | No | Time which API Key was created |
+| `expires_at` | `string \| null` | No | API Key expiration date |
+| `key` | `string \| null` | No | API Key actual key string |
+| `aws_style_credentials` | `boolean \| null` | No | If `true`, this API key will be usable with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_access_key_id` | `string \| null` | No | AWS Access Key ID to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `aws_secret_key` | `string \| null` | No | AWS Secret Key to use with AWS-compatible endpoints, such as our Inbound S3-compatible endpoint. |
+| `last_use_at` | `string \| null` | No | API Key last used - note this value is only updated once per 3 hour period, so the 'actual' time of last use may be up to 3 hours later than this timestamp. |
+| `name` | `string \| null` | No | Internal name for the API Key. For your use. |
+| `permission_set` | `string \| null` | No | Permissions for this API Key. Keys with the `desktop_app` permission set only have the ability to do the functions provided in our Desktop App (File and Share Link operations). Keys with the `mobile_app` permission set can only perform the functions provided by our Mobile App (File and Share Link operations). Keys with the `office_integration` permission set are auto generated, and automatically expire, to allow users to interact with office integration platforms. Keys with the `files_only` permission set can use only the files, folders, and file_actions endpoints, excluding the GPG Encrypt and GPG Decrypt file actions, where they perform file operations as a full-access file user in the key's workspace scope, along with `GET /file_migrations/{id}` and `GET /api_key`. On the migration lookup, any key with a `path` can read only migrations it started. Without a `path`, user-owned keys retain user-scoped access; site-wide Workspace-bound keys can read only migrations whose source and destination are both in their Workspace. Every `files_only` key is Workspace-bound, including Workspace `0`, as is a full-access key in a named Workspace. A full-access site-wide key in the default Workspace retains Site-wide migration access. Migrations outside the caller's visibility return `not-found`. Keys with `files_only` cannot use site admin, workspace admin, folder admin, group admin, partner admin, or billing privileges from the owning user. Both GPG file actions and every other endpoint deny them with `not-authorized/api-key-only-for-file-operations`. Folder-configured GPG encryption and decryption still apply to files uploaded with a `files_only` key. |
+| `platform` | `string \| null` | No | If this API key represents a Desktop app, what platform was it created on? |
+| `site_id` | `number \| null` | No | Site ID |
+| `site_name` | `string \| null` | No | Site Name |
+| `url` | `string \| null` | No | URL for API host. |
+| `user_id` | `number \| null` | No | User ID for the owner of this API Key. May be blank for Site-wide API Keys. |
+| `workspace_id` | `number \| null` | No | Workspace ID for this API Key. `0` means the default workspace. |
+
+
+
+---
+

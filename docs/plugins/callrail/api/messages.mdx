@@ -1,0 +1,99 @@
+---
+title: "CallRail API: Messages"
+sidebarTitle: "Messages"
+description: "CallRail API reference for Messages: 1 `callrail.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [CallRail API reference](/plugins/callrail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`messages.send`
+
+Send a Text Message in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.messages.send({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	tracking_number: '2025550159',
+	customer_phone_number: '2025550143',
+	content: 'Thanks for contacting Acme.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | Yes | An ID indicating which company the message belongs to. |
+| `tracking_number` | `string` | Yes | Tracking phone number used to send this message to the customer. Must be a valid 10 digit US or Canadian number. Note: `tracking_number` is optional if there is an existing conversation with the `customer_phone_number` specified in the request. |
+| `customer_phone_number` | `string` | Yes | The customer’s phone number this message will be delivered to. Must be a valid 10 digit US or Canadian number. |
+| `content` | `string` | Yes | Message body being sent to the customer. This string must be limited to 140 characters. |
+| `media_url` | `string` | No | A publicly accessible URL pointing to the media file to attach to the message. When provided, the message will be sent as MMS. Supported media types are JPEG, PNG, and GIF. Maximum file size is 5MB. |
+| `media_file` | `string \| object \| custom` | No | A media file uploaded via `multipart/form-data` to attach to the message. When provided, the message will be sent as MMS. Supported media types are JPEG, PNG, and GIF. Maximum file size is 5MB. |
+
+<AccordionGroup>
+<Accordion title="media_file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `company_id` | `string \| null` | No | — |
+| `initial_tracker_id` | `string \| null` | No | — |
+| `current_tracker_id` | `string \| null` | No | — |
+| `customer_name` | `string \| null` | No | — |
+| `customer_phone_number` | `string \| null` | No | — |
+| `initial_tracking_number` | `string \| null` | No | — |
+| `current_tracking_number` | `string \| null` | No | — |
+| `last_message_at` | `any \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `company_time_zone` | `string \| null` | No | — |
+| `formatted_customer_phone_number` | `string \| null` | No | — |
+| `formatted_initial_tracking_number` | `string \| null` | No | — |
+| `formatted_current_tracking_number` | `string \| null` | No | — |
+| `formatted_customer_name` | `string \| null` | No | — |
+| `recent_messages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recent_messages full type">
+
+```text
+{
+  direction?: string | null,
+  content?: string | null,
+  created_at?: string | null,
+  type?: string | null,
+  media_urls?: any[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

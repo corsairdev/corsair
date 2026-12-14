@@ -1,0 +1,821 @@
+---
+title: "Plaid API: Link"
+sidebarTitle: "Link"
+description: "Plaid API reference for Link: 2 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## token.create
+
+`link.token.create`
+
+Create Link Token (POST /link/token/create).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.link.token.create({
+	client_name: 'Northwind',
+	language: 'en',
+	country_codes: ['US'],
+	user: { client_user_id: 'northwind-customer-78214' },
+	products: ['transactions'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_name` | `string` | Yes | The name of your application, as it should be displayed in Link. Maximum length of 30 characters. If a value longer than 30 characters is provided, Link will display "This Application" instead. |
+| `language` | `string` | Yes | The language that Link should be displayed in. When initializing with Identity Verification, this field is not used; for more details, see [Identity Verification supported languages](https://plaid.com/docs/identity-verification/#supported-languages). Supported languages are: - Danish (`'da'`) - Dutch (`'nl'`) - English (`'en'`) - Estonian (`'et'`) - French (`'fr'`) - German (`'de'`) - Haitian Creole (`'ht'`) - Hindi (`'hi'`) - Italian (`'it'`) - Latvian (`'lv'`) - Lithuanian (`'lt'`) - Norwegian Bokmål (`'nb'`) - Polish (`'pl'`) - Portuguese (`'pt'`) - Romanian (`'ro'`) - Spanish (`'es'`) - Swedish (`'sv'`) - Vietnamese (`'vi'`) When using a Link customization, the language configured here must match the setting in the customization, or the customization will not be applied. |
+| `country_codes` | `(US \| GB \| ES \| NL \| FR \| IE \| CA \| DE \| IT \| PL \| DK \| NO \| SE \| EE \| LT \| LV \| PT \| BE \| AT \| FI)[]` | Yes | Specify an array of Plaid-supported country codes using the ISO-3166-1 alpha-2 country code standard. Institutions from all listed countries will be shown. For a complete mapping of supported products by country, see [What Plaid products are supported in each country and region?](https://support.plaid.com/hc/en-us/articles/27895826947735-What-Plaid-products-are-supported-in-each-country-and-region). For access to additional countries beyond what you have been approved for, [contact sales](https://plaid.com/contact/), your account manager, or support. If using Identity Verification, `country_codes` should be set to the country where your company is based, not the country where your user is located. For all other products, `country_codes` represents the location of your user's financial institution. If Link is launched with multiple country codes, every product you specify, in any product array, must be enabled for your account in all of the listed countries; otherwise, the request fails with an `INVALID_PRODUCT` error. While all countries are enabled by default in Sandbox, in Production only the countries you have requested access for are shown. To request access to additional countries, [file a product access Support ticket](https://dashboard.plaid.com/support/new/product-and-development/product-troubleshooting/request-product-access) via the Plaid dashboard. If using a Link customization, make sure the country codes in the customization match those specified in `country_codes`, or the customization may not be applied. If using the Auth features Instant Match, Instant Micro-deposits, Same-Day Micro-deposits, or Automated Micro-deposits, `country_codes` must be set to `['US']`. If using Database Auth, `country_codes` must be set to `['US']` or `['CA']`. |
+| `user` | `object` | No | An object specifying information about the end user who will be linking their account. **Required** if `user_id` isn't included. |
+| `user_id` | `string` | No | A `user_id` generated using `/user/create`. Required for integrations that began using Plaid Protect, Multi-Item Link, or Plaid Check Consumer Report after December 10, 2025. Required for new integrations that use Payment Initiation, Variable Recurring Payments, or Virtual Accounts. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). One of either the `user_id` or the `user` field is required. |
+| `products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[] \| null` | No | List of Plaid product(s) that the linked Item must support. If launching Link in update mode, should be omitted (unless you are using update mode to add a credit product, such as Assets, Statements, Income, or Plaid Check Consumer Report, to an existing Item); at least one `product` is required otherwise. To maximize the number of institutions and accounts available, initialize Link with the minimal product set required for your use case, as the products specified will limit which institutions and account types will be available to your users in Link. Only institutions that support *all* requested products can be selected; if a user attempts to select an institution that does not support a listed product, a "Connectivity not supported" error message will appear in Link. For each specified product, the Item connected by the user must contain at least one compatible account. For details on compatible product / account type combinations, see [the account type/product support matrix](https://plaid.com/docs/api/accounts/#account-type--product-support-matrix). To add products without limiting the institution list or account types, use the [`optional_products`](https://plaid.com/docs/api/link/#link-token-create-request-optional-products) or [`required_if_supported_products`](https://plaid.com/docs/api/link/#link-token-create-request-required-if-supported-products) fields. Products can also be added to an Item by calling the product endpoint after obtaining an access token; this may require the product to be listed in the [`additional_consented_products`](https://plaid.com/docs/api/link/#link-token-create-request-additional-consented-products) array. For details, see [Choosing when to initialize products](https://plaid.com/docs/link/initializing-products/). `balance` is *not* a valid value, the Balance product does not require explicit initialization and will automatically be initialized when any other product is initialized. Note that, unless you have opted to disable Instant Match support, institutions that support Instant Match will also be shown in Link if `auth` is specified as a product, even though these institutions do not contain `auth` in their product array. In Production, you will be billed for each product that you specify when initializing Link. Note that a product cannot be removed from an Item once the Item has been initialized with that product. To stop billing on an Item for subscription-based products, such as Liabilities, Investments, and Transactions, remove the Item via `/item/remove`. |
+| `required_if_supported_products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[] \| null` | No | List of Plaid product(s) you wish to use only if the institution and account(s) selected by the user support the product. Institutions that do not support these products will still be shown in Link. The products will only be extracted and billed if the user selects an institution and account type that supports them. There should be no overlap between this array and the `products`, `optional_products`, or `additional_consented_products` arrays. The `products` array must have at least one product. For more details on using this feature, see [Required if Supported Products](https://plaid.com/docs/link/initializing-products/#required-if-supported-products). |
+| `optional_products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[] \| null` | No | List of Plaid product(s) that will enhance the consumer's use case, but that your app can function without. Plaid will attempt to fetch data for these products on a best-effort basis, and failure to support these products will not affect Item creation. There should be no overlap between this array and the `products`, `required_if_supported_products`, or `additional_consented_products` arrays. The `products` array must have at least one product. For more details on using this feature, see [Optional Products](https://plaid.com/docs/link/initializing-products/#optional-products). |
+| `additional_consented_products` | `(assets \| auth \| balance \| balance_plus \| beacon \| identity \| identity_match \| investments \| investments_auth \| liabilities \| payment_initiation \| identity_verification \| transactions \| credit_details \| income \| income_verification \| standing_orders \| transfer \| employment \| recurring_transactions \| transactions_refresh \| signal \| statements \| processor_payments \| processor_identity \| profile \| cra_base_report \| cra_income_insights \| cra_partner_insights \| cra_network_insights \| cra_cashflow_insights \| cra_monitoring \| cra_lend_score \| cra_plaid_credit_score \| cra_qualify \| cra_home_lending \| cra_lend_score_complete \| cra_income_complete \| cra_home_lending_voa \| layer \| pay_by_bank \| protect_linked_bank \| protect_transactions)[] \| null` | No | List of additional Plaid product(s) you wish to collect consent for to support your use case. These products will not be billed until you start using them by calling the relevant endpoints. `balance` is *not* a valid value, the Balance product does not require explicit initialization and will automatically have consent collected. Institutions that do not support these products will still be shown in Link. There should be no overlap between this array and the `products`, `required_if_supported_products`, or `optional_products` arrays. If you include `signal` in `additional_consented_products`, you will need to call [`/signal/prepare`](https://plaid.com/docs/api/products/signal/#signalprepare) before calling `/signal/evaluate` for the first time on an Item in order to get the most accurate results. For more details, see [`/signal/prepare`](https://plaid.com/docs/api/products/signal/#signalprepare). |
+| `webhook` | `string` | No | The destination URL to which any webhooks should be sent. Note that webhooks for Payment Initiation (e-wallet transactions only), Transfer, Bank Transfer (including Auth micro-deposit notification webhooks), Monitor, and Identity Verification are configured via the Dashboard instead. In update mode, this field will not have an effect; to update the webhook receiver endpoint for an existing Item, use `/item/webhook/update` instead. |
+| `access_token` | `string \| null` | No | The `access_token` associated with the Item to update or reference, used when updating, modifying, or accessing an existing `access_token`. Used when launching Link in update mode, when completing the Same-Day Micro-deposit (manual) flow, or (optionally) when initializing Link for a returning user as part of the Transfer UI flow. |
+| `access_tokens` | `string[]` | No | A list of access tokens associated with the items to update in Link update mode for the Assets product. Using this instead of the `access_token` field allows the updating of multiple items at once. This feature is in closed beta, please contact your account manager for more info. |
+| `link_customization_name` | `string` | No | The name of the Link customization from the Plaid Dashboard to be applied to Link. If not specified, the `default` customization will be used. When using a Link customization, the language in the customization must match the language selected via the `language` parameter, and the countries in the customization should match the country codes selected via `country_codes`. |
+| `appearance_mode` | `LIGHT \| DARK \| SYSTEM \| null` | No | Enum representing the desired appearance mode for Link, used to force light or dark modes or set Link to change depending on user system settings. Currently in closed beta. |
+| `redirect_uri` | `string` | No | A URI indicating the destination where a user should be forwarded after completing the Link flow; used to support OAuth authentication flows when launching Link in the browser or another app. The `redirect_uri` should not contain any query parameters. When used in Production, must be an https URI. Note that any redirect URI must also be added to the Allowed redirect URIs list in the [developer dashboard](https://dashboard.plaid.com/team/api). If initializing on Android, `android_package_name` must be specified instead and `redirect_uri` should be left blank. |
+| `android_package_name` | `string` | No | The name of your app's Android package. Required if using the `link_token` to initialize Link on Android. Any package name specified here must also be added to the Allowed Android package names setting on the [developer dashboard](https://dashboard.plaid.com/team/api). When creating a `link_token` for initializing Link on other platforms, `android_package_name` must be left blank and `redirect_uri` should be used instead. |
+| `institution_data` | `object` | No | A map containing data used to highlight institutions in Link. |
+| `card_switch` | `object` | No | A map containing data to pass in for the Card Switch flow. |
+| `account_filters` | `object` | No | By default, Link will provide limited account filtering: it will only display Institutions that are compatible with all products supplied in the `products` parameter of `/link/token/create`, and, if `auth` is specified in the `products` array, will also filter out accounts other than `checking`, `savings`, and `cash management` accounts on the Account Select pane. You can further limit the accounts shown in Link by using `account_filters` to specify the account subtypes to be shown in Link. Only the specified subtypes will be shown. This filtering applies to both the Account Select view (if enabled) and the Institution Select view. Institutions that do not support the selected subtypes will be omitted from Link. To indicate that all subtypes should be shown, use the value `"all"`. If the `account_filters` filter is used, any account type for which a filter is not specified will be entirely omitted from Link. For a full list of valid types and subtypes, see the [Account schema](https://plaid.com/docs/api/accounts#account-type-schema). The filter may or may not impact the list of accounts shown by the institution in the OAuth account selection flow, depending on the specific institution. If the user selects excluded account subtypes in the OAuth flow, these accounts will not be added to the Item. If the user selects only excluded account subtypes, the link attempt will fail and the user will be prompted to try again. |
+| `eu_config` | `object` | No | Configuration parameters for EU flows |
+| `institution_id` | `string` | No | Used for certain legacy use cases |
+| `payment_configuration` | `object` | No | Specifies options for initializing Link for use with the Pay By Bank flow. This is an optional field to configure the user experience, and currently requires the amount field to be set. |
+| `payment_initiation` | `object` | No | Specifies options for initializing Link for use with the Payment Initiation (Europe) product. This field is required if `payment_initiation` is included in the `products` array. Either `payment_id` or `consent_id` must be provided. |
+| `employment` | `object` | No | Specifies options for initializing Link for use with the Employment product. This field is required if `employment` is included in the `products` array. |
+| `income_verification` | `object` | No | Specifies options for initializing Link for use with the Income product. This field is required if `income_verification` is included in the `products` array. |
+| `base_report` | `object` | No | Specifies options for initializing Link for use with the Base Report product. This field is required if `assets` is included in the `products` array and the client is CRA-enabled. |
+| `credit_partner_insights` | `object` | No | Specifies options for initializing Link for use with the Credit Partner Insights product. |
+| `cra_options` | `object` | No | Specifies options for initializing Link for use with Plaid Check products |
+| `cra_report_parameter` | `object` | No | Specifies the report parameters for Plaid Check products, mirroring the parameters accepted on `/cra/report/create`. |
+| `consumer_report_permissible_purpose` | `ACCOUNT_REVIEW_CREDIT \| ACCOUNT_REVIEW_NON_CREDIT \| EXTENSION_OF_CREDIT \| LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING \| LEGITIMATE_BUSINESS_NEED_OTHER \| WRITTEN_INSTRUCTION_PREQUALIFICATION \| WRITTEN_INSTRUCTION_OTHER \| ELIGIBILITY_FOR_GOVT_BENEFITS \| INSURANCE_UNDERWRITING \| SECONDARY_INVESTOR` | No | Describes the reason you are generating a Consumer Report for this user. When calling `/link/token/create`, this field is required when using Plaid Check (CRA) products; invalid if not using Plaid Check (CRA) products. `ACCOUNT_REVIEW_CREDIT`: In connection with a consumer credit transaction for the review or collection of an account pursuant to FCRA Section 604(a)(3)(A). `ACCOUNT_REVIEW_NON_CREDIT`: For a legitimate business need of the information to review a non-credit account provided primarily for personal, family, or household purposes to determine whether the consumer continues to meet the terms of the account pursuant to FCRA Section 604(a)(3)(F)(ii). `EXTENSION_OF_CREDIT`: In connection with a credit transaction initiated by and involving the consumer pursuant to FCRA Section 604(a)(3)(A). `LEGITIMATE_BUSINESS_NEED_TENANT_SCREENING`: For a legitimate business need in connection with a business transaction initiated by the consumer primarily for personal, family, or household purposes in connection with a property rental assessment pursuant to FCRA Section 604(a)(3)(F)(i). `LEGITIMATE_BUSINESS_NEED_OTHER`: For a legitimate business need in connection with a business transaction made primarily for personal, family, or household initiated by the consumer pursuant to FCRA Section 604(a)(3)(F)(i). `WRITTEN_INSTRUCTION_PREQUALIFICATION`: In accordance with the written instructions of the consumer pursuant to FCRA Section 604(a)(2), to evaluate an application's profile to make an offer to the consumer. `WRITTEN_INSTRUCTION_OTHER`: In accordance with the written instructions of the consumer pursuant to FCRA Section 604(a)(2), such as when an individual agrees to act as a guarantor or assumes personal liability for a consumer, business, or commercial loan. `ELIGIBILITY_FOR_GOVT_BENEFITS`: In connection with an eligibility determination for a government benefit where the entity is required to consider an applicant's financial status pursuant to FCRA Section 604(a)(3)(D). `INSURANCE_UNDERWRITING`: In connection with the underwriting of insurance involving the consumer pursuant to FCRA Section 604(a)(3)(C). `SECONDARY_INVESTOR`: As a potential investor or servicer, or current insurer, in connection with a valuation of, or an assessment of the credit or prepayment risks associated with, an existing credit obligation pursuant to FCRA Section 604(a)(3)(E). |
+| `auth` | `object` | No | Specifies options for initializing Link for use with the Auth product. This field can be used to enable or disable extended Auth flows for the resulting Link session. Omitting any field will result in a default that can be configured by your account manager. The default behavior described in the documentation is the default behavior that will apply if you have not requested your account manager to apply a different default. If you have enabled the [Dashboard Account Verification pane](https://dashboard.plaid.com/account-verification), the settings enabled there will override any settings in this object. |
+| `transfer` | `object` | No | Specifies options for initializing Link for use with the Transfer product. |
+| `update` | `object` | No | Specifies options for initializing Link for [update mode](https://plaid.com/docs/link/update-mode). |
+| `identity_verification` | `object` | No | Specifies option for initializing Link for use with the Identity Verification product. |
+| `statements` | `object` | No | Specifies options for initializing Link for use with the Statements product. This field is required for the statements product. |
+| `third_party_user_token` | `string` | No | A third party user token associated with the current user. |
+| `investments` | `object` | No | Configuration parameters for the Investments product |
+| `investments_auth` | `object` | No | Configuration parameters for the Investments Move product. Masked Number Match and Stated Account Number default to `true` when omitted. Manual Entry defaults to `false`. |
+| `hosted_link` | `object` | No | Configuration parameters for Hosted Link. To enable the session for Hosted Link, send this object in the request. It can be empty. |
+| `transactions` | `object` | No | Configuration parameters for the Transactions product |
+| `cashflow_report` | `object` | No | Configuration parameters for the Cashflow Report product. Currently in closed beta. |
+| `cra_enabled` | `boolean` | No | If `true`, request a CRA connection. Defaults to `false`. |
+| `identity` | `object` | No | Identity object used to specify document upload |
+| `financekit_supported` | `boolean` | No | If `true`, indicates that client supports linking FinanceKit / AppleCard items. Defaults to `false`. |
+| `enable_multi_item_link` | `boolean` | No | If `true`, enable linking multiple items in the same Link session. Defaults to `false`. |
+| `user_token` | `string` | No | A user token generated using `/user/create`. Any Item created during the Link session will be associated with the user. Integrations that began using Plaid Protect, Multi-Item Link, or Plaid Check Consumer Report before December 10, 2025 use this field instead of the `user_id`. |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  client_user_id: string,
+  legal_name?: string,
+  name?: (
+    {
+      given_name: string,
+      family_name: string
+    } | null
+  )& any,
+  phone_number?: string,
+  phone_number_verified_time?: string | null,
+  email_address?: string,
+  email_address_verified_time?: string | null,
+  ssn?: string,
+  date_of_birth?: string | null,
+  address?: (
+    {
+      street?: string | null,
+      street2?: string | null,
+      city?: string | null,
+      region?: string | null,
+      postal_code?: string | null,
+      country: string
+    } | null
+  )& any,
+  id_number?: (
+    {
+      value: string,
+      type: ar_dni | au_drivers_license | au_passport | br_cpf | ca_sin | cl_run | cn_resident_card | co_nit | dk_cpr | eg_national_id | es_dni | es_nie | hk_hkid | in_pan | in_epic | it_cf | jo_civil_id | jp_my_number | ke_huduma_namba | kw_civil_id | mx_curp | mx_rfc | my_nric | ng_nin | nz_drivers_license | om_civil_id | ph_psn | pl_pesel | ro_cnp | sa_national_id | se_pin | sg_nric | tr_tc_kimlik | us_ssn | us_ssn_last_4 | za_smart_id
+    } | null
+  )& any
+}
+```
+</Accordion>
+
+<Accordion title="institution_data full type">
+
+```text
+{
+  routing_number?: string,
+  institution_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="card_switch full type">
+
+```text
+{
+  card_bin: string
+}
+```
+</Accordion>
+
+<Accordion title="account_filters full type">
+
+```text
+{
+  depository?: {
+    account_subtypes: (checking | savings | hsa | cd | money market | paypal | prepaid | cash management | ebt | limited purpose checking | all)[],
+    limited_purpose_types?: (RENT_MORTGAGE | AUTO_LOAN | GENERAL_PURPOSE)[]
+  },
+  credit?: {
+    account_subtypes: (credit card | paypal | all)[]
+  },
+  loan?: {
+    account_subtypes: (auto | business | commercial | commercial line of credit | construction | consumer | home equity | home equity loan | loan | mortgage | overdraft | line of credit | student | other | all)[]
+  },
+  investment?: {
+    account_subtypes: (529 | 530a | 401a | 401k | 403B | 457b | brokerage | cash isa | crypto exchange | education savings account | fhsa | fixed annuity | gic | health reimbursement arrangement | hsa | ira | isa | keogh | lif | life insurance | line of credit | lira | lrif | lrsp | mutual fund | non-custodial wallet | non-taxable brokerage account | other | other annuity | other insurance | pension | prediction market | prif | profit sharing plan | qshr | rdsp | resp | retirement | rlif | roth | roth 401k | roth 403B | roth 457b | roth pension | roth profit sharing plan | roth thrift savings plan | rrif | rrsp | sarsep | sep ira | simple ira | sipp | stock plan | thrift savings plan | tfsa | trust | ugma | utma | variable annuity | all)[]
+  },
+  other?: {
+    account_subtypes: (other | all)[]
+  }
+}
+```
+</Accordion>
+
+<Accordion title="eu_config full type">
+
+```text
+{
+  headless?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="payment_configuration full type">
+
+```text
+{
+  amount: string,
+  description?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_initiation full type">
+
+```text
+{
+  payment_id?: string,
+  consent_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="employment full type">
+
+```text
+{
+  employment_source_types?: (bank | payroll)[],
+  bank_employment?: {
+    days_requested: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="income_verification full type">
+
+```text
+{
+  income_verification_id?: string,
+  asset_report_id?: string,
+  access_tokens?: string[] | null,
+  income_source_types?: (bank | payroll)[],
+  bank_income?: {
+    days_requested: number,
+    enable_multiple_items?: boolean | null
+  },
+  payroll_income?: {
+    flow_types?: (payroll_digital_income | payroll_document_income)[] | null,
+    is_update_mode?: boolean,
+    item_id_to_update?: string | null,
+    parsing_config?: (ocr | risk_signals)[] | null
+  },
+  stated_income_sources?: {
+    employer?: string,
+    category?: OTHER | SALARY | UNEMPLOYMENT | CASH | GIG_ECONOMY | RENTAL | CHILD_SUPPORT | MILITARY | RETIREMENT | LONG_TERM_DISABILITY | BANK_INTEREST,
+    pay_per_cycle?: number,
+    pay_annual?: number,
+    pay_type?: UNKNOWN | GROSS | NET,
+    pay_frequency?: UNKNOWN | WEEKLY | BIWEEKLY | SEMI_MONTHLY | MONTHLY
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="base_report full type">
+
+```text
+{
+  days_requested: number,
+  client_report_id?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="credit_partner_insights full type">
+
+```text
+{
+  days_requested?: number
+}
+```
+</Accordion>
+
+<Accordion title="cra_options full type">
+
+```text
+{
+  days_requested: number,
+  days_required?: number,
+  client_report_id?: string | null,
+  partner_insights?: {
+    prism_versions?: {
+      firstdetect?: 3 | null,
+      detect?: 4 | 4.1 | null,
+      cashscore?: 3 | 4 | 4.1 | 3_lite | null,
+      extend?: 4 | 4.1 | null,
+      insights?: 3 | 4 | 4.1 | null
+    } | null,
+    fico?: {
+      fico_lender_id: string,
+      lender_application_id: string,
+      ultrafico_score_requests: {
+        ultrafico_score_version: 1.0,
+        fico_scoring_request_id?: string,
+        request_correlation_id?: string,
+        base_fico_score: {
+          bureau: EQUIFAX | EXPERIAN | TRANSUNION,
+          score: number,
+          reason_codes?: string[],
+          reason_code_1?: string | null,
+          reason_code_2?: string | null,
+          reason_code_3?: string | null,
+          reason_code_4?: string | null,
+          did_inquiries_adversely_affect_score?: boolean | null,
+          base_fico_score_version: 8 | 9 | 10 | 10T
+        }
+      }[]
+    } | null
+  },
+  base_report?: {
+    client_report_id?: string | null,
+    gse_options?: {
+      report_types: (VOA | EMPLOYMENT_REFRESH)[]
+    } | null,
+    require_identity?: boolean | null,
+    home_lending_report_options?: {
+      reports_requested: (VOA | EMPLOYMENT_REFRESH | INCOME)[],
+      employment_refresh_options?: {
+        days_requested: number
+      } | null
+    } | null,
+    exclude_transactions?: boolean | null,
+    base_report_version?: V1 | V2 | null
+  },
+  cashflow_insights?: {
+    attributes_version?: v1.0 | v2.0 | CFI1 | null
+  },
+  lend_score?: {
+    lend_score_version?: v2.0 | LS1 | null
+  },
+  network_insights?: {
+    network_insights_version?: NI1 | null
+  },
+  include_investments?: boolean | null,
+  income_insights?: {
+    income_insights_filter?: {
+      included_categories: string[],
+      excluded_categories?: string[]
+    } | null,
+    income_insights_version: II2 | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="cra_report_parameter full type">
+
+```text
+{
+  scope: (PLAID_NETWORK | CLIENT_USER)& any,
+  decision_stage: PREQUALIFICATION | DECISIONING | SERVICING,
+  client_report_id?: string | null,
+  days_requested?: number | null,
+  days_required?: number | null,
+  include_investments?: boolean | null,
+  include_identity_match?: boolean | null,
+  products?: (
+    {
+      product: cra_base_report,
+      version: string,
+      options?: {
+        require_identity?: boolean | null,
+        exclude_transactions?: boolean | null
+      } | null
+    } | {
+      product: cra_cashflow_insights,
+      version: string
+    } | {
+      product: cra_home_lending,
+      version: string
+    } | {
+      product: cra_home_lending_voa,
+      version: string,
+      options?: {
+        report_format?: VOA | EMPLOYMENT_REFRESH
+      } | null
+    } | {
+      product: cra_income_insights,
+      version: string,
+      options?: {
+        income_insights_filter?: {
+          included_categories: string[],
+          excluded_categories?: string[]
+        } | null
+      } | null
+    } | {
+      product: cra_lend_score,
+      version: string,
+      options?: {
+        variants?: (GENERALIST | AUTO | MORTGAGE | SHORT_TERM_LOANS | ARC)[]
+      } | null
+    } | {
+      product: cra_network_insights,
+      version: string
+    } | {
+      product: cra_prism,
+      version: string,
+      options: {
+        cashscore?: 3 | 4 | 4.1 | null,
+        insights?: 3 | 4 | 4.1 | null,
+        detect?: 4 | 4.1 | null,
+        extend?: 4 | 4.1 | null
+      }
+    } | {
+      product: cra_ultrafico,
+      version: string,
+      options: {
+        fico_lender_id: string,
+        lender_application_id: string,
+        ultrafico_score_requests: {
+          ultrafico_score_version: 1.0,
+          request_correlation_id?: string,
+          fico_scoring_request_id?: string,
+          base_fico_score: {
+            bureau: EQUIFAX | EXPERIAN | TRANSUNION,
+            score: number,
+            reason_codes: string[],
+            did_inquiries_adversely_affect_score?: boolean | null,
+            base_fico_score_version: 8 | 9 | 10 | 10T
+          }
+        }[]
+      }
+    } | {
+      product: cra_qualify,
+      version: string
+    } | {
+      product: cra_lend_score_complete,
+      version: string,
+      options?: {
+        variants?: (GENERALIST | AUTO | MORTGAGE | SHORT_TERM_LOANS | ARC)[]
+      } | null
+    } | {
+      product: cra_income_complete,
+      version: string,
+      options?: {
+        income_insights_filter?: {
+          included_categories: string[],
+          excluded_categories?: string[]
+        } | null
+      } | null
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="auth full type">
+
+```text
+{
+  auth_type_select_enabled?: boolean,
+  automated_microdeposits_enabled?: boolean,
+  instant_match_enabled?: boolean,
+  same_day_microdeposits_enabled?: boolean,
+  instant_microdeposits_enabled?: boolean,
+  reroute_to_credentials?: OFF | OPTIONAL | FORCED,
+  database_match_enabled?: boolean,
+  database_insights_enabled?: boolean,
+  flow_type?: FLEXIBLE_AUTH,
+  sms_microdeposits_verification_enabled?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="transfer full type">
+
+```text
+{
+  intent_id?: string,
+  authorization_id?: string,
+  payment_profile_token?: string
+}
+```
+</Accordion>
+
+<Accordion title="update full type">
+
+```text
+{
+  account_selection_enabled?: boolean,
+  reauthorization_enabled?: boolean,
+  user?: boolean,
+  item_ids?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="identity_verification full type">
+
+```text
+{
+  template_id: string,
+  consent?: boolean,
+  gave_consent?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="statements full type">
+
+```text
+{
+  start_date: string,
+  end_date: string
+}
+```
+</Accordion>
+
+<Accordion title="investments full type">
+
+```text
+{
+  allow_unverified_crypto_wallets?: boolean,
+  allow_manual_entry?: boolean,
+  async_update?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="investments_auth full type">
+
+```text
+{
+  manual_entry_enabled?: boolean | null,
+  masked_number_match_enabled?: boolean | null,
+  stated_account_number_enabled?: boolean | null,
+  rollover_401k_enabled?: boolean | null
+}
+```
+</Accordion>
+
+<Accordion title="hosted_link full type">
+
+```text
+{
+  delivery_method?: sms | email,
+  completion_redirect_uri?: string,
+  url_lifetime_seconds?: number,
+  is_mobile_app?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  days_requested?: number
+}
+```
+</Accordion>
+
+<Accordion title="cashflow_report full type">
+
+```text
+{
+  days_requested?: number
+}
+```
+</Accordion>
+
+<Accordion title="identity full type">
+
+```text
+{
+  is_document_upload?: boolean,
+  account_ids?: string[],
+  parsing_configs?: (ocr | risk_signals)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_token` | `string \| null` | No | A `link_token`, which can be supplied to Link in order to initialize it and receive a `public_token`, which can be exchanged for an `access_token`. |
+| `expiration` | `string \| null` | No | The expiration date and time for the `link_token`, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format. By default, a `link_token` created to generate a `public_token` that will be exchanged for a new `access_token` expires after 4 hours, and a `link_token` created for an existing Item (such as when updating an existing `access_token` by launching Link in update mode) expires after 30 minutes. If using [Hosted Link](https://plaid.com/docs/link/hosted-link/), the `link_token` will expire at the same time as the Hosted Link URL, and you can customize the duration using the `hosted_link.url_lifetime_seconds` option in the request. If using Link Delivery (beta), the `link_token` will expire by default after 24 hours if sent via SMS and after 7 days if sent via email. If using Identity Verification, Link token expiration will not be enforced; an Identity Verification Link session can be created with an expired Link token. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+| `hosted_link_url` | `string \| null` | No | A URL of a Plaid-hosted Link flow that will use the Link token returned by this request. Only present if the session is enabled for Hosted Link. To enable the session for Hosted Link, send a `hosted_link` object in the request. |
+| `user_id` | `string \| null` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+
+
+
+---
+
+## token.get
+
+`link.token.get`
+
+Get Link Token (POST /link/token/get).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.link.token.get({ link_token: 'link-sandbox-af1a0311-da53-4636-b754-dd15cc058176' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_token` | `string` | Yes | A `link_token` from a previous invocation of `/link/token/create` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_token` | `string \| null` | No | A `link_token`, which can be supplied to Link in order to initialize it and receive a `public_token`, which can be exchanged for an `access_token`. |
+| `created_at` | `string \| null \| null` | No | The creation timestamp for the `link_token`, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format. |
+| `expiration` | `string \| null \| null` | No | The expiration timestamp for the `link_token`, in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format. |
+| `link_sessions` | `object[] \| null` | No | Information about Link sessions created using this `link_token`. Session data will be provided for up to six hours after the session has ended. |
+| `metadata` | `object \| null` | No | An object specifying the arguments originally provided to the `/link/token/create` call. |
+| `user_id` | `string \| null` | No | A unique user identifier, created by `/user/create`. Integrations that began using `/user/create` after December 10, 2025 use this field to identify a user instead of the `user_token`. For more details, see [New User APIs](https://plaid.com/docs/api/users/user-apis). |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="link_sessions full type">
+
+```text
+{
+  link_session_id?: string | null,
+  started_at?: string | null,
+  finished_at?: string | null | null,
+  on_success?: {
+    public_token?: string | null,
+    metadata?: {
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null,
+      accounts?: {
+        id?: string | null,
+        name?: string | null,
+        mask?: string | null | null,
+        type?: string | null,
+        subtype?: string | null,
+        verification_status?: string | null | null,
+        class_type?: string | null | null
+      }[] | null,
+      link_session_id?: string | null,
+      session_group_id?: string | null,
+      transfer_status?: string | null | null
+    } | null | null
+  } | null | null,
+  on_exit?: {
+    error?: {
+      error_type?: string | null,
+      error_code?: string | null,
+      error_code_reason?: string | null | null,
+      error_message?: string | null,
+      display_message?: string | null | null,
+      request_id?: string | null,
+      causes?: any[] | null,
+      status?: number | null | null,
+      documentation_url?: string | null,
+      suggested_action?: string | null | null,
+      required_account_subtypes?: string[] | null,
+      provided_account_subtypes?: string[] | null
+    } | null | null,
+    metadata?: {
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null,
+      status?: string | null,
+      link_session_id?: string | null,
+      request_id?: string | null
+    } | null | null
+  } | null | null,
+  exit?: {
+    error?: {
+      error_type?: string | null,
+      error_code?: string | null,
+      error_code_reason?: string | null | null,
+      error_message?: string | null,
+      display_message?: string | null | null,
+      request_id?: string | null,
+      causes?: any[] | null,
+      status?: number | null | null,
+      documentation_url?: string | null,
+      suggested_action?: string | null | null,
+      required_account_subtypes?: string[] | null,
+      provided_account_subtypes?: string[] | null
+    } | null | null,
+    metadata?: {
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null,
+      status?: string | null,
+      link_session_id?: string | null,
+      request_id?: string | null
+    } | null | null
+  } | null | null,
+  events?: {
+    event_name?: string | null,
+    timestamp?: string | null,
+    event_id?: string | null,
+    event_metadata?: {
+      error_code?: string | null,
+      error_message?: string | null,
+      error_type?: string | null,
+      exit_status?: string | null,
+      institution_id?: string | null,
+      institution_name?: string | null,
+      institution_search_query?: string | null,
+      request_id?: string | null,
+      mfa_type?: string | null,
+      view_name?: string | null,
+      selection?: string | null,
+      brand_name?: string | null,
+      match_reason?: string | null,
+      routing_number?: string | null,
+      account_number_mask?: string | null
+    } | null
+  }[] | null,
+  results?: {
+    item_add_results?: {
+      public_token?: string | null,
+      accounts?: {
+        id?: string | null,
+        name?: string | null,
+        mask?: string | null | null,
+        type?: string | null,
+        subtype?: string | null,
+        verification_status?: string | null | null,
+        class_type?: string | null | null
+      }[] | null,
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null
+    }[] | null,
+    cra_item_add_results?: {
+      item_id?: string | null,
+      accounts?: {
+        id?: string | null,
+        name?: string | null,
+        mask?: string | null | null,
+        type?: string | null,
+        subtype?: string | null,
+        verification_status?: string | null | null,
+        class_type?: string | null | null
+      }[] | null,
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null
+    }[] | null,
+    cra_update_results?: {
+      item_id?: string | null,
+      accounts?: {
+        id?: string | null,
+        name?: string | null,
+        mask?: string | null | null,
+        type?: string | null,
+        subtype?: string | null,
+        verification_status?: string | null | null,
+        class_type?: string | null | null
+      }[] | null,
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null
+    }[] | null,
+    bank_income_results?: {
+      status?: string | null,
+      item_id?: string | null,
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null
+    }[] | null,
+    payroll_income_results?: {
+      num_paystubs_retrieved?: number | null,
+      num_w2s_retrieved?: number | null,
+      institution?: {
+        name?: string | null,
+        institution_id?: string | null
+      } | null | null
+    }[] | null,
+    document_income_results?: {
+      num_paystubs_uploaded?: number | null,
+      num_w2s_uploaded?: number | null,
+      num_bank_statements_uploaded?: number | null,
+      num_1099s_uploaded?: number | null,
+      num_i20s_uploaded?: number | null
+    } | null | null,
+    cra_document_upload_results?: {
+      num_bank_statements_uploaded?: number | null
+    } | null,
+    cra_report_results?: {
+      report_id?: string & any | null | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  initial_products?: string[] | null,
+  webhook?: string | null | null,
+  country_codes?: string[] | null,
+  language?: string | null | null,
+  institution_data?: {
+    routing_number?: string | null,
+    institution_id?: string | null
+  } | null | null,
+  account_filters?: {
+    depository?: {
+      account_subtypes?: string[] | null,
+      limited_purpose_types?: string[] | null
+    } | null | null,
+    credit?: {
+      account_subtypes?: string[] | null
+    } | null | null,
+    loan?: {
+      account_subtypes?: string[] | null
+    } | null | null,
+    investment?: {
+      account_subtypes?: string[] | null
+    } | null | null
+  } | null | null,
+  redirect_uri?: string | null | null,
+  client_name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

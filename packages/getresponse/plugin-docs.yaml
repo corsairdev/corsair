@@ -1,0 +1,464 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from GetResponse's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: GetResponse
+domain: getresponse.com
+category: marketing
+description: "Manage GetResponse contacts, lists (campaigns), tags, custom fields, newsletters, autoresponders, ecommerce data and statistics through APIv3 (219 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create an API key in GetResponse under **Tools > Integrations and API > API** and pass it in `key` or store it as `api_key`; it goes out as `X-Auth-Token: api-key <key>`. GetResponse expires keys that go unused for 90 days. The `key`, `environment` and `domain` options cover the default tenant only: a named tenant always uses the values stored for it.
+
+  GetResponse MAX accounts live on their own API host: set `environment` to `max-us` (api3.getresponse360.com) or `max-pl` (api3.getresponse360.pl) and `domain` to the account's custom domain, which goes out in the `X-Domain` header on every call. OAuth 2 (`oauth_2`) uses your own GetResponse app (registered at app.getresponse.com/authorizations) and covers standard accounts; MAX accounts connect with an API key.
+
+  "Campaigns" are GetResponse's contact lists. A list returns one page as `{ items, currentPage, totalPages, totalCount }`: `items` is GetResponse's array and the other three come from its `CurrentPage`, `TotalPages` and `TotalCount` headers. Pass `page` (from 1) and `perPage` (up to 1000, 100 by default); a page past the last one has no items. Filter a list with its `query[...]` fields (several combine with AND), sort it with its `sort[...]` fields (`ASC` or `DESC`, several allowed) and trim each item with `fields`. GetResponse allows 30,000 calls per 10 minutes, 80 per second and 10 at once per account; newsletters.create is capped at 256 calls a day.
+
+  **Webhooks.** GetResponse signs nothing: create the webhook in GetResponse (**Tools > Webhooks**) with a `secret` query parameter of your own on its URL, e.g. `https://your-app.com/api/webhook?secret=<value>`. Deliveries without the matching secret get 401. For the default tenant, pass the secret in the `webhookSecret` option; every other tenant stores its own with `corsair.withTenant('<tenant>').getresponse.keys.set_webhook_signature('<value>')` (several secrets separated by commas or new lines are all accepted while one replaces another; a space is part of a secret, so a passphrase is compared whole). A delivery reaches its tenant through `tenantId` on the URL (`?tenantId=<tenant>&secret=<value>`), or, without one, through the body's `account.accountId`: an OAuth sign-in stores the account id as `account_id`, and an API-key tenant sets it with `keys.set_account_id('<accountId>')` (from accounts.get). The sign-in lookup is best effort: if GetResponse's accounts call fails then, the sign-in still succeeds without the link, so `?tenantId=` on the URL always routes and `keys.set_account_id` repairs it. Handlers answer `{"status": "OK"}`, which GetResponse needs to stop retrying; a batch that mixes in an event type this plugin doesn't know is still answered, and only the known events reach their handlers. These webhooks parse Tools > Webhooks deliveries only: the legacy callbacks callbacks.update sets are GET query strings they don't handle.
+examples:
+  read:
+    path: contacts.list
+    title: Find a contact by email
+    args: {"query[email]": "jane.smith@gmail.com", "perPage": 10}
+  write:
+    path: tags.create
+    title: Add a tag
+    args: {"name": "webinar_attendee"}
+apiExamples:
+  abTests.cancel:
+    args: {"abTestId": "A3r"}
+  abTests.chooseWinner:
+    args: {"abTestId": "A3r", "variantId": "VTB"}
+  abTests.create:
+    args: {"name": "Spring sale subject test", "campaign": {"campaignId": "3Va2e"}, "fromField": {"fromFieldId": "TTzW"}, "deliverySettings": {"sendOn": {"sendingType": "now"}, "winnerMode": "automatic", "winningCriteria": "open", "samplingPercentage": 20, "samplingTime": "P0Y0M0DT5H30M0S"}, "variants": ["Spring sale starts today", "Our spring collection is here"], "sendSettings": {"selectedCampaigns": ["3Va2e"]}, "content": {"html": "<h1>Spring sale</h1><p>Our spring collection is here.</p>", "plain": "Spring sale. Our spring collection is here."}}
+  abTests.delete:
+    args: {"abTestId": "A3r"}
+  abTests.get:
+    args: {"abTestId": "A3r"}
+  abTests.list:
+    args: {}
+  accounts.get:
+    args: {}
+  accounts.getBadge:
+    args: {}
+  accounts.getBilling:
+    args: {}
+  accounts.getBlocklist:
+    args: {}
+  accounts.getSendingLimits:
+    args: {}
+  accounts.listIndustries:
+    args: {}
+  accounts.listLoginHistory:
+    args: {}
+  accounts.listTimezones:
+    args: {}
+  accounts.update:
+    args: {"firstName": "John", "lastName": "Smith", "companyName": "MyBigCompany", "phone": "+00155555555"}
+  accounts.updateBadge:
+    args: {"status": "enabled"}
+  accounts.updateBlocklist:
+    args: {"masks": ["jack@contoso.com", "@spammer.net"], "additionalFlags": "add"}
+  addresses.create:
+    args: {"countryCode": "POL", "name": "some_shipping_address", "firstName": "John", "lastName": "Doe", "address1": "Arkonska 6", "city": "Gdansk", "zip": "80-387"}
+  addresses.delete:
+    args: {"addressId": "k9"}
+  addresses.get:
+    args: {"addressId": "k9"}
+  addresses.list:
+    args: {}
+  addresses.update:
+    args: {"addressId": "k9", "countryCode": "POL", "name": "some_shipping_address", "city": "Gdansk", "zip": "80-387"}
+  autoresponders.create:
+    args: {"name": "Welcome day 1", "subject": "Welcome to Monster market", "campaignId": "3Va2e", "status": "enabled", "fromField": {"fromFieldId": "TTzW"}, "content": {"html": "<h1>Spring sale</h1><p>Our spring collection is here.</p>", "plain": "Spring sale. Our spring collection is here."}, "sendSettings": {"type": "delay", "timeTravel": "false"}, "triggerSettings": {"dayOfCycle": 1, "selectedCampaigns": ["3Va2e"]}}
+  autoresponders.delete:
+    args: {"autoresponderId": "Q"}
+  autoresponders.get:
+    args: {"autoresponderId": "Q"}
+  autoresponders.getStatistics:
+    args: {"autoresponderId": "Q"}
+  autoresponders.getThumbnail:
+    args: {"autoresponderId": "Q"}
+  autoresponders.list:
+    args: {}
+  autoresponders.listStatistics:
+    args: {}
+  autoresponders.update:
+    args: {"autoresponderId": "Q", "name": "Message 2", "subject": "test12", "campaignId": "3Va2e", "status": "enabled"}
+  callbacks.disable:
+    args: {}
+  callbacks.get:
+    args: {}
+  callbacks.update:
+    args: {"url": "https://acme.com/callback"}
+  campaigns.create:
+    args: {"name": "spring_customers", "languageCode": "EN", "optinTypes": {"api": "double"}}
+  campaigns.get:
+    args: {"campaignId": "3Va2e"}
+  campaigns.getBalanceStatistics:
+    args: {"query[campaignId]": "3Va2e"}
+  campaigns.getBlocklist:
+    args: {"campaignId": "3Va2e"}
+  campaigns.getListSizeStatistics:
+    args: {"query[campaignId]": "3Va2e"}
+  campaigns.getLocationStatistics:
+    args: {"query[campaignId]": "3Va2e"}
+  campaigns.getOriginStatistics:
+    args: {"query[campaignId]": "3Va2e"}
+  campaigns.getRemovalStatistics:
+    args: {"query[campaignId]": "3Va2e"}
+  campaigns.getSubscriptionStatistics:
+    args: {"query[campaignId]": "3Va2e"}
+  campaigns.getSummaryStatistics:
+    args: {}
+  campaigns.list:
+    args: {}
+  campaigns.listContacts:
+    args: {"campaignId": "3Va2e"}
+  campaigns.update:
+    args: {"campaignId": "3Va2e", "name": "spring_customers_2026"}
+  campaigns.updateBlocklist:
+    args: {"campaignId": "3Va2e", "masks": ["jack@contoso.com"], "additionalFlags": "add"}
+  carts.create:
+    args: {"shopId": "pf3", "contactId": "pV3r", "totalPrice": 59.99, "currency": "USD", "selectedVariants": [{"variantId": "VTB", "quantity": 1, "price": 49.99, "priceTax": 59.99}]}
+  carts.delete:
+    args: {"shopId": "pf3", "cartId": "V"}
+  carts.get:
+    args: {"shopId": "pf3", "cartId": "V"}
+  carts.list:
+    args: {"shopId": "pf3"}
+  carts.update:
+    args: {"shopId": "pf3", "cartId": "V", "totalPrice": 119.98, "selectedVariants": [{"variantId": "VTB", "quantity": 2, "price": 99.98, "priceTax": 119.98}]}
+  categories.create:
+    args: {"shopId": "pf3", "name": "Headwear", "parentId": "amh", "isDefault": true, "url": "https://contoso.com/category/446"}
+  categories.delete:
+    args: {"shopId": "pf3", "categoryId": "C3s"}
+  categories.get:
+    args: {"shopId": "pf3", "categoryId": "C3s"}
+  categories.list:
+    args: {"shopId": "pf3"}
+  categories.update:
+    args: {"shopId": "pf3", "categoryId": "C3s", "name": "Headwear", "parentId": "amh", "isDefault": true, "url": "https://contoso.com/category/446"}
+  clickTracks.get:
+    args: {"clickTrackId": "C12t"}
+  clickTracks.list:
+    args: {}
+  contacts.create:
+    args: {"ipAddress": "1.2.3.4", "openTrackingConsent": true, "email": "john.doe@acme.com", "campaign": {"campaignId": "3Va2e"}}
+  contacts.createMany:
+    args: {"campaignId": "3Va2e", "contacts": [{"email": "john.doe@acme.com"}]}
+  contacts.delete:
+    args: {"contactId": "pV3r"}
+  contacts.get:
+    args: {"contactId": "pV3r"}
+  contacts.list:
+    args: {}
+  contacts.listActivities:
+    args: {"contactId": "pV3r"}
+  contacts.listConsents:
+    args: {"contactId": "pV3r"}
+  contacts.update:
+    args: {"contactId": "pV3r", "name": "John Doe", "email": "john.doe@acme.com", "dayOfCycle": "42", "scoring": 8}
+  contacts.upsertCustomFields:
+    args: {"contactId": "pV3r", "customFieldValues": [{"customFieldId": "pas", "value": ["18-35"]}]}
+  contacts.upsertTags:
+    args: {"contactId": "pV3r", "tags": [{"tagId": "vBd5"}]}
+  customEvents.create:
+    args: {"name": "sample_custom_event"}
+  customEvents.delete:
+    args: {"customEventId": "hp2"}
+  customEvents.get:
+    args: {"customEventId": "hp2"}
+  customEvents.list:
+    args: {}
+  customEvents.trigger:
+    args: {"name": "lesson_finished", "contactId": "pV3r"}
+  customEvents.update:
+    args: {"customEventId": "hp2", "name": "sample_custom_event"}
+  customFields.create:
+    args: {"name": "office_phone_number", "type": "phone", "format": "text", "hidden": "false", "values": ["+48600100200"]}
+  customFields.delete:
+    args: {"customFieldId": "pas"}
+  customFields.get:
+    args: {"customFieldId": "pas"}
+  customFields.list:
+    args: {}
+  customFields.update:
+    args: {"customFieldId": "pas", "hidden": "false", "values": ["+48600100200"]}
+  customReports.create:
+    args: {"name": "My new custom report", "type": "subscription_rejections", "scheduling": {"frequency": "one_time", "startDate": "2024-01-01", "endDate": "2024-01-15"}}
+  customReports.downloadFile:
+    args: {"customReportId": "cRi"}
+  customReports.get:
+    args: {"customReportId": "r7Kd"}
+  customReports.list:
+    args: {}
+  ecommerce.getPerformanceStatistics:
+    args: {}
+  ecommerce.getRevenueStatistics:
+    args: {}
+  files.create:
+    args: {"content": "dGVzdCBjb250ZW50", "name": "image", "extension": "jpg", "folder": {"folderId": "4a9f"}}
+  files.delete:
+    args: {"fileId": "6Yh"}
+  files.get:
+    args: {"fileId": "6Yh"}
+  files.getQuota:
+    args: {}
+  files.list:
+    args: {}
+  folders.create:
+    args: {"name": "sample folder"}
+  folders.delete:
+    args: {"folderId": "Pa5"}
+  folders.list:
+    args: {}
+  forms.get:
+    args: {"formId": "pL4e"}
+  forms.list:
+    args: {}
+  forms.listVariants:
+    args: {"formId": "pL4e"}
+  fromFields.create:
+    args: {"email": "jsmith@acme.com", "name": "John Smith"}
+  fromFields.delete:
+    args: {"fromFieldId": "TTzW"}
+  fromFields.get:
+    args: {"fromFieldId": "TTzW"}
+  fromFields.list:
+    args: {}
+  fromFields.setDefault:
+    args: {"fromFieldId": "TTzW"}
+  gdprFields.get:
+    args: {"gdprFieldId": "MtY"}
+  gdprFields.list:
+    args: {}
+  images.list:
+    args: {}
+  images.upload:
+    args: {"file": {"base64": "R0lGODlhAQABAAAAACw=", "filename": "spring-banner.gif", "contentType": "image/gif"}}
+  imports.create:
+    args: {"campaignId": "3Va2e", "contacts": [["jane.smith@contoso.com"]], "fieldMapping": ["email"]}
+  imports.get:
+    args: {"importId": "o6gE"}
+  imports.list:
+    args: {}
+  landingPages.get:
+    args: {"lpsId": "ce84fabc-1349-4992-a2d7-0c44c5534128"}
+  landingPages.getPerformance:
+    args: {"lpsId": "ce84fabc-1349-4992-a2d7-0c44c5534128"}
+  landingPages.list:
+    args: {}
+  legacyForms.get:
+    args: {"webformId": "3Va2e"}
+  legacyForms.list:
+    args: {}
+  legacyLandingPages.get:
+    args: {"landingPageId": "avYn"}
+  legacyLandingPages.list:
+    args: {}
+  metaFields.create:
+    args: {"shopId": "pf3", "name": "Shoe size", "value": "11", "valueType": "integer", "description": "Description of this meta field"}
+  metaFields.delete:
+    args: {"shopId": "pf3", "metaFieldId": "hgF"}
+  metaFields.get:
+    args: {"shopId": "pf3", "metaFieldId": "hgF"}
+  metaFields.list:
+    args: {"shopId": "pf3"}
+  metaFields.update:
+    args: {"shopId": "pf3", "metaFieldId": "hgF", "name": "Shoe size", "value": "11", "valueType": "integer"}
+  newsletters.cancel:
+    args: {"newsletterId": "N"}
+  newsletters.create:
+    args: {"name": "Spring sale", "subject": "Spring sale starts today", "fromField": {"fromFieldId": "TTzW"}, "campaign": {"campaignId": "3Va2e"}, "content": {"html": "<h1>Spring sale</h1><p>Our spring collection is here.</p>", "plain": "Spring sale. Our spring collection is here."}, "sendSettings": {"selectedCampaigns": ["3Va2e"], "timeTravel": "false", "perfectTiming": "false"}}
+  newsletters.delete:
+    args: {"newsletterId": "N"}
+  newsletters.get:
+    args: {"newsletterId": "N"}
+  newsletters.getStatistics:
+    args: {"newsletterId": "N"}
+  newsletters.getThumbnail:
+    args: {"newsletterId": "N"}
+  newsletters.list:
+    args: {}
+  newsletters.listStatistics:
+    args: {}
+  newsletters.sendDraft:
+    args: {"messageId": "N", "sendSettings": {"selectedCampaigns": ["3Va2e"], "timeTravel": "false", "perfectTiming": "false"}}
+  orders.create:
+    args: {"shopId": "pf3", "contactId": "pV3r", "orderUrl": "https://contoso.com/orders/order446", "externalId": "DH71239", "totalPrice": 716, "currency": "PLN", "selectedVariants": [{"variantId": "VTB", "price": 840, "priceTax": 428, "quantity": 2}]}
+  orders.delete:
+    args: {"shopId": "pf3", "orderId": "fOh"}
+  orders.get:
+    args: {"shopId": "pf3", "orderId": "fOh"}
+  orders.list:
+    args: {"shopId": "pf3"}
+  orders.update:
+    args: {"shopId": "pf3", "orderId": "fOh", "contactId": "pV3r", "orderUrl": "https://contoso.com/orders/order446", "externalId": "DH71239", "totalPrice": 716}
+  popups.get:
+    args: {"popupId": "ce84fabc-1349-4992-a2d7-0c44c5534128"}
+  popups.getPerformance:
+    args: {"popupId": "ce84fabc-1349-4992-a2d7-0c44c5534128"}
+  popups.list:
+    args: {}
+  predefinedFields.create:
+    args: {"name": "my_predefined_field_123", "value": "my value", "campaign": {"campaignId": "3Va2e"}}
+  predefinedFields.delete:
+    args: {"predefinedFieldId": "6neM"}
+  predefinedFields.get:
+    args: {"predefinedFieldId": "6neM"}
+  predefinedFields.list:
+    args: {}
+  predefinedFields.update:
+    args: {"predefinedFieldId": "6neM", "value": "my_new_value"}
+  productVariants.create:
+    args: {"shopId": "pf3", "productId": "9I", "name": "Red Monster Cap", "url": "https://contoso.com/products-variants/986", "sku": "SKU-1254-56-457-5689", "price": 20, "priceTax": 27.5}
+  productVariants.delete:
+    args: {"shopId": "pf3", "productId": "9I", "variantId": "VTB"}
+  productVariants.get:
+    args: {"shopId": "pf3", "productId": "9I", "variantId": "VTB"}
+  productVariants.list:
+    args: {"shopId": "pf3", "productId": "9I"}
+  productVariants.update:
+    args: {"shopId": "pf3", "productId": "9I", "variantId": "VTB", "price": 18, "priceTax": 22.14}
+  products.create:
+    args: {"shopId": "pf3", "name": "Monster Cap", "type": "Headwear", "vendor": "GetResponse", "variants": [{"name": "Monster Cap - red", "sku": "CAP-RED-01", "price": 20, "priceTax": 24.6}]}
+  products.delete:
+    args: {"shopId": "pf3", "productId": "9I"}
+  products.get:
+    args: {"shopId": "pf3", "productId": "9I"}
+  products.list:
+    args: {"shopId": "pf3"}
+  products.update:
+    args: {"shopId": "pf3", "productId": "9I", "name": "Monster Cap", "type": "Headwear"}
+  products.upsertCategories:
+    args: {"shopId": "pf3", "productId": "9I", "categories": [{"categoryId": "C3s"}]}
+  products.upsertMetaFields:
+    args: {"shopId": "pf3", "productId": "9I", "metaFields": [{"metaFieldId": "hgF"}]}
+  rssNewsletters.create:
+    args: {"rssFeedUrl": "http://blog.getresponse.com", "subject": "New on our blog", "name": "blog_digest", "status": "enabled", "fromField": {"fromFieldId": "TTzW"}, "content": {"html": "<h1>Spring sale</h1><p>Our spring collection is here.</p>", "plain": "Spring sale. Our spring collection is here."}, "sendSettings": {"frequency": "asap", "filter": "recent", "selectedCampaigns": ["3Va2e"]}}
+  rssNewsletters.delete:
+    args: {"rssNewsletterId": "dGer"}
+  rssNewsletters.get:
+    args: {"rssNewsletterId": "dGer"}
+  rssNewsletters.getStatistics:
+    args: {"rssNewsletterId": "dGer"}
+  rssNewsletters.list:
+    args: {}
+  rssNewsletters.listStatistics:
+    args: {}
+  rssNewsletters.update:
+    args: {"rssNewsletterId": "dGer", "status": "disabled"}
+  searchContacts.create:
+    args: {"subscribersType": ["subscribed"], "sectionLogicOperator": "or", "section": [{"campaignIdsList": ["tamqY"], "logicOperator": "or", "subscriberCycle": ["receiving_autoresponder", "not_receiving_autoresponder"], "subscriptionDate": "all_time", "conditions": [{"conditionType": "crm", "pipelineScope": "PSVq", "stageScope": "all"}]}], "name": "custom test filter"}
+  searchContacts.delete:
+    args: {"searchContactId": "pV3r"}
+  searchContacts.get:
+    args: {"searchContactId": "pV3r"}
+  searchContacts.list:
+    args: {}
+  searchContacts.listContacts:
+    args: {"searchContactId": "pV3r"}
+  searchContacts.search:
+    args: {"subscribersType": ["subscribed"], "sectionLogicOperator": "or", "section": [{"campaignIdsList": ["tamqY"], "logicOperator": "or", "subscriberCycle": ["receiving_autoresponder", "not_receiving_autoresponder"], "subscriptionDate": "all_time", "conditions": [{"conditionType": "crm", "pipelineScope": "PSVq", "stageScope": "all"}]}]}
+  searchContacts.update:
+    args: {"searchContactId": "pV3r", "subscribersType": ["subscribed"], "sectionLogicOperator": "or", "section": [{"campaignIdsList": ["tamqY"], "logicOperator": "or", "subscriberCycle": ["receiving_autoresponder", "not_receiving_autoresponder"], "subscriptionDate": "all_time", "conditions": [{"conditionType": "crm", "pipelineScope": "PSVq", "stageScope": "all"}]}], "name": "custom test filter"}
+  searchContacts.upsertCustomFields:
+    args: {"searchContactId": "pV3r", "customFieldValues": [{"customFieldId": "pas", "value": ["18-35"]}]}
+  shops.create:
+    args: {"name": "Monster market", "locale": "PL", "currency": "PLN"}
+  shops.delete:
+    args: {"shopId": "pf3"}
+  shops.get:
+    args: {"shopId": "pf3"}
+  shops.list:
+    args: {}
+  shops.update:
+    args: {"shopId": "pf3", "name": "Monster market outlet"}
+  sms.get:
+    args: {"smsId": "N"}
+  sms.getStatistics:
+    args: {"smsId": "N"}
+  sms.list:
+    args: {}
+  sms.listSenderNames:
+    args: {}
+  sms.send:
+    args: {"name": "New message", "content": "Sample SMS content", "recipientsType": "contacts", "sendSettings": {"senderNameId": "SnId", "contacts": {"phoneNumberCustomFieldId": "c2", "selectedCampaigns": ["cZx"]}}}
+  smsAutomations.get:
+    args: {"smsId": "N"}
+  smsAutomations.list:
+    args: {}
+  splitTests.get:
+    args: {"splittestId": "9I"}
+  splitTests.list:
+    args: {}
+  subscriptionConfirmations.listBodies:
+    args: {"languageCode": "en"}
+  subscriptionConfirmations.listSubjects:
+    args: {"languageCode": "en"}
+  suppressions.create:
+    args: {"name": "suppression-name"}
+  suppressions.delete:
+    args: {"suppressionId": "pypF"}
+  suppressions.get:
+    args: {"suppressionId": "pypF"}
+  suppressions.list:
+    args: {}
+  suppressions.update:
+    args: {"suppressionId": "pypF", "name": "suppression-name", "masks": ["@acme.com"]}
+  tags.create:
+    args: {"name": "Mój tag-1"}
+  tags.delete:
+    args: {"tagId": "vBd5"}
+  tags.get:
+    args: {"tagId": "vBd5"}
+  tags.list:
+    args: {}
+  taxes.create:
+    args: {"shopId": "pf3", "name": "VAT", "rate": 23}
+  taxes.delete:
+    args: {"shopId": "pf3", "taxId": "Sk"}
+  taxes.get:
+    args: {"shopId": "pf3", "taxId": "Sk"}
+  taxes.list:
+    args: {"shopId": "pf3"}
+  taxes.update:
+    args: {"shopId": "pf3", "taxId": "Sk", "name": "VAT", "rate": 23}
+  tracking.get:
+    args: {}
+  tracking.listFacebookPixels:
+    args: {}
+  transactionalEmailTemplates.create:
+    args: {"subject": "Order Confirmation - Example Shop"}
+  transactionalEmailTemplates.delete:
+    args: {"transactionalEmailTemplateId": "abc"}
+  transactionalEmailTemplates.get:
+    args: {"transactionalEmailTemplateId": "abc"}
+  transactionalEmailTemplates.list:
+    args: {}
+  transactionalEmailTemplates.update:
+    args: {"transactionalEmailTemplateId": "abc", "subject": "Order Confirmation - Example Shop"}
+  transactionalEmails.get:
+    args: {"transactionalEmailId": "tE9x"}
+  transactionalEmails.getStatistics:
+    args: {"query[groupBy]": "total"}
+  transactionalEmails.list:
+    args: {}
+  transactionalEmails.send:
+    args: {"fromField": {"fromFieldId": "TTzW"}, "recipients": {"to": {"email": "john.doe@acme.com"}}, "contentType": "direct", "subject": "Order Confirmation - Example Shop", "content": {"plain": "Your order has been confirmed. Thank you for shopping with us!", "html": "<h1>Your order has been confirmed</h1><strong>Thank you for shopping with us!</strong>"}}
+  webinars.get:
+    args: {"webinarId": "yK6d"}
+  webinars.list:
+    args: {}
+  websites.get:
+    args: {"websiteId": "ce84fabc-1349-4992-a2d7-0c44c5534128"}
+  websites.getPerformance:
+    args: {"websiteId": "ce84fabc-1349-4992-a2d7-0c44c5534128"}
+  websites.list:
+    args: {}
+  workflows.get:
+    args: {"workflowId": "3Va2e"}
+  workflows.list:
+    args: {}
+  workflows.update:
+    args: {"workflowId": "3Va2e", "status": "active"}

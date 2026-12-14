@@ -1,0 +1,1044 @@
+---
+title: "Procore API: Change Order Packages"
+sidebarTitle: "Change Order Packages"
+description: "Procore API reference for Change Order Packages: 4 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`changeOrderPackages.create`
+
+Create Change Order Package. Project-level: takes the project id. Needs approval: it can execute, approve, void or record payment on a financial record (executed).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.changeOrderPackages.create({
+	change_order: { status: 'draft' },
+	project_id: 345357,
+	contract_id: 64545,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | Yes | ID of the parent contract this change order package belongs to. |
+| `change_order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="change_order full type">
+
+```text
+{
+  status?: draft | not_pricing | pricing | pending | revised | proceeding | not_proceeding | pending_billable | no_charge | approved | rejected | void,
+  title?: string,
+  description?: string,
+  schedule_impact_amount?: number,
+  origin_code?: string,
+  origin_data?: string,
+  origin_id?: string,
+  paid_date?: string,
+  invoiced_date?: string,
+  due_date?: string,
+  executed?: boolean,
+  signed_change_order_received_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `contract_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `executed` | `boolean \| null` | No | — |
+| `grand_total` | `string \| number \| null` | No | — |
+| `invoiced_date` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `origin_code` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+| `paid_date` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `review_notes` | `string \| number \| null` | No | — |
+| `reviewed_at` | `string \| number \| null` | No | — |
+| `revised_substantial_completion_date` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `schedule_impact_amount` | `number \| string \| null` | No | — |
+| `signed_change_order_received_date` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `designated_reviewer` | `object \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="designated_reviewer full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviewer full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  position?: number | string | null,
+  description?: string | number | null,
+  quantity?: string | number | null,
+  uom?: string | number | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null | null,
+    created_at?: string | number | null | null,
+    deleted_at?: string | number | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null | null,
+    origin_id?: string | number | null | null,
+    parent?: {
+      id?: number | string | null | null
+    } | null,
+    position?: number | string | null | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null | null,
+    updated_at?: string | number | null | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_data?: string | number | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  unit_cost?: string | number | null,
+  holder?: {
+    id?: number | string | null,
+    holder_type?: string | number | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  markup_line_items?: {
+    id?: number | string | null,
+    amount?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    markup?: {
+      id?: number | string | null,
+      position?: number | string | null,
+      markup_set?: string | number | null,
+      name?: string | number | null,
+      percentage?: string | number | null,
+      compounds_markups_above?: boolean | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      destination_cost_code?: {
+        origin_id?: string | number | null,
+        origin_data?: string | number | null
+      } | null,
+      destination_line_item_type?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null,
+        base_type?: string | null,
+        origin_data?: string | number | null,
+        origin_id?: string | number | null | null
+      } | null,
+      desitination_budget_line_item_id?: number | string | null,
+      destination_sub_job?: {
+        origin_id?: string | number | null,
+        origin_data?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null
+      } | null
+    } | null,
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null
+  }[] | null,
+  currency_configuration?: {
+    currency_iso_code?: string | number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | number | null | null,
+  currency_iso_code?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`changeOrderPackages.get`
+
+Show Change Order Package. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.changeOrderPackages.get({ id: 541915, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | No | ID of the contract to scope change order packages to (a Prime, Purchase Order, or Work Order Contract). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `contract_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `executed` | `boolean \| null` | No | — |
+| `grand_total` | `string \| number \| null` | No | — |
+| `invoiced_date` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `origin_code` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+| `paid_date` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `review_notes` | `string \| number \| null` | No | — |
+| `reviewed_at` | `string \| number \| null` | No | — |
+| `revised_substantial_completion_date` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `schedule_impact_amount` | `number \| string \| null` | No | — |
+| `signed_change_order_received_date` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `designated_reviewer` | `object \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="designated_reviewer full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviewer full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  position?: number | string | null,
+  description?: string | number | null,
+  quantity?: string | number | null,
+  uom?: string | number | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  holder?: {
+    id?: number | string | null,
+    holder_type?: string | number | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  markup_line_items?: {
+    id?: number | string | null,
+    amount?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    markup?: {
+      id?: number | string | null,
+      position?: number | string | null,
+      markup_set?: string | number | null,
+      name?: string | number | null,
+      percentage?: string | number | null,
+      compounds_markups_above?: boolean | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      wbs_code_id?: number | string | null,
+      destination_cost_code?: {
+        origin_id?: string | number | null,
+        origin_data?: string | number | null
+      } | null,
+      destination_line_item_type?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null,
+        base_type?: string | null,
+        origin_data?: string | number | null,
+        origin_id?: string | number | null | null
+      } | null,
+      desitination_budget_line_item_id?: number | string | null,
+      destination_sub_job?: {
+        origin_id?: string | number | null,
+        origin_data?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null
+      } | null
+    } | null,
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null
+  }[] | null,
+  currency_configuration?: {
+    currency_iso_code?: string | number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | number | null | null,
+  currency_iso_code?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`changeOrderPackages.list`
+
+List Change Order Packages. Project-level: takes the project id.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.changeOrderPackages.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | No | ID of the contract to scope change order packages to (a Prime, Purchase Order, or Work Order Contract). |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  id?: number[],
+  created_at?: string,
+  updated_at?: string,
+  reviewed_at?: string,
+  due_date?: string,
+  include_deleted?: only | with,
+  invoiced_date?: string,
+  paid_date?: string,
+  signed_change_order_received_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  contract?: {
+    vendor?: {
+      id?: number | string | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  contract_id?: number | string | null,
+  created_at?: string | number | null,
+  created_by_id?: number | string | null,
+  deleted_at?: string | number | null,
+  due_date?: string | number | null,
+  executed?: boolean | null,
+  invoiced_date?: string | number | null,
+  number?: string | number | null,
+  origin_code?: string | number | null,
+  origin_data?: string | number | null,
+  origin_id?: string | number | null,
+  paid_date?: string | number | null,
+  reviewed_at?: string | number | null,
+  signed_change_order_received_date?: string | number | null,
+  status?: string | null,
+  title?: string | number | null,
+  updated_at?: string | number | null,
+  revision?: number | string | null,
+  grand_total?: string | number | null,
+  designated_reviewer?: {
+    id?: number | string | null,
+    login?: string | number | null,
+    name?: string | number | null
+  } | null,
+  currency_configuration?: {
+    base_currency_iso_code?: string | number | null | null,
+    currency_iso_code?: string | number | null | null
+  } | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null,
+      variant?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`changeOrderPackages.update`
+
+Update Change Order Package. Project-level: takes the project id. Needs approval: it can execute, approve, void or record payment on a financial record (executed).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.changeOrderPackages.update({
+	id: 541915,
+	change_order: { status: 'draft' },
+	project_id: 345357,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `contract_id` | `number` | No | ID of the parent contract this change order package belongs to. |
+| `change_order` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="change_order full type">
+
+```text
+{
+  status?: draft | not_pricing | pricing | pending | revised | proceeding | not_proceeding | pending_billable | no_charge | approved | rejected | void,
+  title?: string,
+  description?: string,
+  schedule_impact_amount?: number,
+  origin_code?: string,
+  origin_data?: string,
+  origin_id?: string,
+  paid_date?: string,
+  invoiced_date?: string,
+  due_date?: string,
+  executed?: boolean,
+  signed_change_order_received_date?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `contract_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `deleted_at` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `executed` | `boolean \| null` | No | — |
+| `grand_total` | `string \| number \| null` | No | — |
+| `invoiced_date` | `string \| number \| null` | No | — |
+| `number` | `string \| number \| null` | No | — |
+| `origin_code` | `string \| number \| null` | No | — |
+| `origin_data` | `string \| number \| null` | No | — |
+| `origin_id` | `string \| number \| null` | No | — |
+| `paid_date` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `review_notes` | `string \| number \| null` | No | — |
+| `reviewed_at` | `string \| number \| null` | No | — |
+| `revised_substantial_completion_date` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `schedule_impact_amount` | `number \| string \| null` | No | — |
+| `signed_change_order_received_date` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `creator` | `object \| null` | No | — |
+| `designated_reviewer` | `object \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `line_items` | `object[] \| null` | No | — |
+| `currency_configuration` | `object \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="creator full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="designated_reviewer full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reviewer full type">
+
+```text
+{
+  id?: number | string | null,
+  login?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  filename?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="line_items full type">
+
+```text
+{
+  id?: number | string | null,
+  position?: number | string | null,
+  description?: string | number | null,
+  quantity?: string | number | null,
+  uom?: string | number | null,
+  total_amount?: string | number | null,
+  extended_amount?: string | number | null,
+  unit_cost?: string | number | null,
+  cost_code?: {
+    id?: number | string | null | null,
+    full_code?: string | number | null,
+    name?: string | number | null
+  } | {
+    id?: number | string | null,
+    biller?: string | number | null,
+    biller_id?: number | string | null,
+    biller_type?: string | null,
+    biller_origin_id?: string | number | null | null,
+    budgeted?: boolean | null,
+    code?: string | number | null,
+    created_at?: string | number | null,
+    deleted_at?: string | number | null,
+    full_code?: string | number | null,
+    name?: string | number | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null,
+    parent?: {
+      id?: number | string | null
+    } | null,
+    position?: number | string | null,
+    sortable_code?: string | number | null,
+    standard_cost_code_id?: number | string | null,
+    standard_cost_code_list_id?: number | string | null | null,
+    updated_at?: string | number | null,
+    line_item_types?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      code?: string | number | null,
+      base_type?: string | null,
+      origin_id?: string | number | null | null
+    }[] | null
+  } | null,
+  wbs_code?: {
+    id?: number | string | null,
+    flat_code?: string | number | null,
+    description?: string | number | null
+  } | null,
+  holder?: {
+    id?: number | string | null,
+    holder_type?: string | number | null
+  } | null,
+  line_item_type?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    code?: string | number | null,
+    base_type?: string | null,
+    origin_data?: string | number | null,
+    origin_id?: string | number | null | null
+  } | null,
+  markup_line_items?: {
+    id?: number | string | null,
+    amount?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    markup?: {
+      id?: number | string | null,
+      position?: number | string | null,
+      markup_set?: string | number | null,
+      name?: string | number | null,
+      percentage?: string | number | null,
+      compounds_markups_above?: boolean | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      wbs_code_id?: number | string | null,
+      destination_cost_code?: {
+        origin_id?: string | number | null,
+        origin_data?: string | number | null
+      } | null,
+      destination_line_item_type?: {
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null,
+        base_type?: string | null,
+        origin_data?: string | number | null,
+        origin_id?: string | number | null | null
+      } | null,
+      desitination_budget_line_item_id?: number | string | null,
+      destination_sub_job?: {
+        origin_id?: string | number | null,
+        origin_data?: string | number | null,
+        created_at?: string | number | null,
+        updated_at?: string | number | null,
+        id?: number | string | null,
+        name?: string | number | null,
+        code?: string | number | null
+      } | null
+    } | null,
+    currency_configuration?: {
+      currency_iso_code?: string | number | null | null
+    } | null
+  }[] | null,
+  currency_configuration?: {
+    currency_iso_code?: string | number | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency_configuration full type">
+
+```text
+{
+  base_currency_iso_code?: string | number | null | null,
+  currency_iso_code?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null,
+    variant?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

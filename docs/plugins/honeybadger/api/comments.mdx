@@ -1,0 +1,338 @@
+---
+title: "Honeybadger API: Comments"
+sidebarTitle: "Comments"
+description: "Honeybadger API reference for Comments: 5 `honeybadger.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Honeybadger API reference](/plugins/honeybadger/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`comments.create`
+
+Comment on a fault; `@mentions` notify the named project members
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.comments.create({ project_id: 'Xk9mZp', fault_id: '12345', body: 'Rolled back, watching.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `body` | `string` | Yes | The comment text. `@mentions` notify the named project members. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fault_id: string,
+  author?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  body?: string | null,
+  source?: string | null,
+  event?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Permanently delete a comment from a fault
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.honeybadger.api.comments.delete({ project_id: 'Xk9mZp', fault_id: '12345', comment_id: 'Cm7pLx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `comment_id` | `string` | Yes | The comment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `true` | Yes | — |
+| `project_id` | `string` | Yes | — |
+| `fault_id` | `string` | Yes | — |
+| `comment_id` | `string` | Yes | — |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Read one comment on a fault, with its author and body
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.comments.get({ project_id: 'Xk9mZp', fault_id: '12345', comment_id: 'Cm7pLx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `comment_id` | `string` | Yes | The comment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fault_id: string,
+  author?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  body?: string | null,
+  source?: string | null,
+  event?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`comments.list`
+
+List a fault's comments newest first, paging backwards with a cursor
+
+**Risk:** `read`
+
+```ts
+await corsair.honeybadger.api.comments.list({ project_id: 'Xk9mZp', fault_id: '12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `limit` | `number` | No | Maximum items to return, 1 to 100. Defaults to 25. |
+| `before` | `string` | No | Cursor for older comments. |
+| `after` | `string` | No | Cursor for newer comments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fault_id: string,
+  author?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  body?: string | null,
+  source?: string | null,
+  event?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  has_older?: boolean,
+  has_newer?: boolean,
+  oldest_cursor?: string | null,
+  newest_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string,
+  older?: string | null,
+  newer?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Replace the text of a comment on a fault; other comment fields cannot be changed
+
+**Risk:** `write`
+
+```ts
+await corsair.honeybadger.api.comments.update({ project_id: 'Xk9mZp', fault_id: '12345', comment_id: 'Cm7pLx', body: 'Fixed in 2.4.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The project ID. |
+| `fault_id` | `string` | Yes | The fault ID. |
+| `comment_id` | `string` | Yes | The comment ID. |
+| `body` | `string` | Yes | The new comment text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | Request metadata. Quote `request_id` when contacting support. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  fault_id: string,
+  author?: {
+    id?: string | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  body?: string | null,
+  source?: string | null,
+  event?: string | null,
+  created_at?: string | null,
+  links?: {
+    web: string
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

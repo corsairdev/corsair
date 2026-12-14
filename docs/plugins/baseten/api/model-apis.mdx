@@ -1,0 +1,332 @@
+---
+title: "Baseten API: Model Apis"
+sidebarTitle: "Model Apis"
+description: "Baseten API reference for Model Apis: 4 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`modelApis.get`
+
+Gets a Model API. Returns model metadata with added-model details for teams where you can invoke Model APIs. Legacy Default Team fields remain deprecated but unchanged. Pass team_ids to narrow team details; unauthorized teams cause a 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.modelApis.get({ model_api_name: 'deepseek-ai/DeepSeek-V4.1-Flash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_api_name` | `string` | Yes | — |
+| `team_ids` | `string[]` | No | Select teams for added-model details, repeated once per team. Defaults to all teams where you can invoke Model APIs. Any unauthorized team causes a 403. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier of the Model API. Stable, URL-safe slug used as the public identifier. |
+| `display_name` | `string \| null` | No | Human-readable name of the Model API. |
+| `description` | `string \| null` | No | Description of the Model API. |
+| `model_family` | `string \| null \| null` | No | Family the underlying model belongs to. |
+| `release_date` | `string \| null` | No | Date the Model API was made available. |
+| `invoke_url` | `string \| null` | No | Base URL for invoking the Model API. OpenAI-shaped routes (e.g. /v1/chat/completions) live underneath this host. |
+| `context_length` | `number \| null` | No | The model's context window length, in tokens. |
+| `cost_per_million_input_tokens` | `number \| string \| null \| null` | No | Deprecated and will be removed in a future version. Legacy effective input-token price. Use team_details pricing instead. Retained during migration; null when pricing is unavailable. |
+| `cost_per_million_cached_input_tokens` | `number \| string \| null \| null` | No | Effective cost per million cached input tokens, in dollars. Null when pricing is unavailable or the Model API has no cached input price. |
+| `cost_per_million_output_tokens` | `number \| string \| null \| null` | No | Deprecated and will be removed in a future version. Legacy effective output-token price. Use team_details pricing instead. Retained during migration; null when pricing is unavailable. |
+| `rate_limits` | `object[] \| null` | No | Deprecated and will be removed in a future version. Legacy Default Team effective limits, independent of team_ids, or catalog defaults when not added or unauthorized. Use team_details for team limits; this field is not the org-pool limit view. |
+| `org_details` | `object \| null` | No | Deprecated and will be removed in a future version. Legacy Default Team state, independent of team_ids. Use team_details instead. Null when not added or unauthorized. |
+| `team_details` | `object[] \| null` | No | Added Model API details for authorized teams, ordered by team ID. Empty when no team in the selected scope has added this Model API. |
+
+<AccordionGroup>
+<Accordion title="rate_limits full type">
+
+```text
+{
+  type?: string | null,
+  unit?: string | null,
+  threshold?: number | null,
+  is_pooled?: boolean | null,
+  service_tier?: string | null,
+  baseline_threshold?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="org_details full type">
+
+```text
+{
+  added_at?: string | null,
+  last_used_at?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="team_details full type">
+
+```text
+{
+  id?: string | null,
+  team_id?: string | null,
+  team_name?: string | null,
+  added_at?: string | null,
+  last_used_at?: string | null | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    is_pooled?: boolean | null,
+    service_tier?: string | null,
+    baseline_threshold?: number | null
+  }[] | null,
+  cost_per_million_input_tokens?: number | string | null | null,
+  cost_per_million_output_tokens?: number | string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`modelApis.getMetrics`
+
+Gets the metrics for a Model API. Gets the metrics for a Model API in the given time range for the teams you can manage, with each series labeled by team_id. Organization admins receive organization-wide metrics by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.modelApis.getMetrics({ model_api_name: 'deepseek-ai/DeepSeek-V4.1-Flash' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_api_name` | `string` | Yes | — |
+| `mode` | `CURRENT \| SUMMARY \| SERIES` | No | How metric values are aggregated over the request. |
+| `start_epoch_millis` | `number \| null` | No | Epoch millis timestamp to start fetching metrics. Defaults to one hour before the end. |
+| `end_epoch_millis` | `number \| null` | No | Epoch millis timestamp to end fetching metrics. Defaults to the current time. The window between start and end must not exceed 7 days. |
+| `metrics` | `string[]` | No | Names of the metrics to return; see https://docs.baseten.co/observability/export-metrics/supported-metrics for the available names. When omitted, a default set is returned: baseten_model_api_inference_requests_total, baseten_model_api_incoming_inference_requests_total, and baseten_model_api_tokens_total. Unknown names are rejected; valid names that are not enabled for your organization are omitted from the response. |
+| `team_ids` | `string[]` | No | Return only metrics for these teams, repeated once per team. Defaults to all teams you can manage. Any unauthorized team causes a 403. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_epoch_millis` | `number \| null` | No | Start of the returned window. |
+| `end_epoch_millis` | `number \| null` | No | End of the returned window. |
+| `mode` | `string \| null` | No | How metric values are aggregated over the request. |
+| `step_seconds` | `number \| null \| null` | No | Seconds per step; populated only in SERIES mode, null otherwise. |
+| `metric_descriptors` | `object[] \| null` | No | Descriptors for each metric; position defines the values index. |
+| `metric_values` | `object[] \| null` | No | Metric values per time step covering the window. In summary mode this always contains exactly one value set spanning the whole window. |
+
+<AccordionGroup>
+<Accordion title="metric_descriptors full type">
+
+```text
+{
+  name?: string | null,
+  unit_hint?: string | null,
+  kind?: string | null,
+  label_sets?: Record<string, string>[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metric_values full type">
+
+```text
+{
+  start_epoch_millis?: number | null,
+  values?: (number | null)[][] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`modelApis.getUsage`
+
+Gets Model APIs token usage in time buckets. Returns Model APIs token usage for the teams you can manage as a series of contiguous time buckets, broken down by the dimensions you pass in group_by.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.modelApis.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `string \| null` | No | Start of the query range (ISO 8601, UTC), inclusive. Snapped down to the start of its bucket. Required on the first page, and ignored when you pass a cursor. |
+| `end_time` | `string \| null` | No | End of the query range (ISO 8601, UTC), exclusive. Defaults to the current time. |
+| `bucket_width` | `1m \| 1h \| 1d` | No | — |
+| `group_by` | `(api_key \| user \| model \| team)[]` | No | Dimensions to break usage down by, repeated once per dimension: api_key, user, model, or team. Defaults to model. |
+| `api_keys` | `string[]` | No | Return only usage for these API key prefixes, repeated once per prefix. |
+| `user_ids` | `string[]` | No | Return only usage attributed to these user IDs, repeated once per ID. |
+| `models` | `string[]` | No | Return only usage for these models, repeated once per model. |
+| `team_ids` | `string[]` | No | Return only usage for these teams, repeated once per team. Defaults to all teams you can manage. |
+| `limit` | `number \| null` | No | Number of time buckets to return. Defaults and maximums depend on bucket_width: 1d defaults to 7 and allows 31, 1h defaults to 24 and allows 168, 1m defaults to 60 and allows 1440. |
+| `cursor` | `string \| null` | No | Opaque cursor from the pagination.cursor field of a previous response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  start_time?: string | null,
+  end_time?: string | null,
+  results?: {
+    api_key_prefix?: string | null | null,
+    user_id?: string | null | null,
+    model?: string | null | null,
+    team_id?: string | null | null,
+    input_tokens?: number | null,
+    cached_input_tokens?: number | null,
+    uncached_input_tokens?: number | null,
+    output_tokens?: number | null,
+    request_count?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`modelApis.list`
+
+Lists Model APIs. Lists model metadata with added-model details for teams where you can invoke Model APIs. Legacy Default Team fields remain deprecated but unchanged. Pass team_ids to narrow team details; unauthorized teams cause a 403. added_only=true returns models added by any team in scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.modelApis.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string \| null` | No | Opaque cursor returned by a previous page. Omit to fetch the first page. |
+| `limit` | `number` | No | Maximum number of items to return. |
+| `team_ids` | `string[]` | No | Select teams for added-model details, filtering, and ordering, repeated once per team. Defaults to all teams where you can invoke Model APIs. Any unauthorized team causes a 403. |
+| `added_only` | `boolean` | No | When true, restrict the result to Model APIs added by any team where you can invoke Model APIs. Explicit team_ids narrow this to the selected teams. Defaults to the full visible catalog. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  model_family?: string | null | null,
+  release_date?: string | null,
+  invoke_url?: string | null,
+  context_length?: number | null,
+  cost_per_million_input_tokens?: number | string | null | null,
+  cost_per_million_cached_input_tokens?: number | string | null | null,
+  cost_per_million_output_tokens?: number | string | null | null,
+  rate_limits?: {
+    type?: string | null,
+    unit?: string | null,
+    threshold?: number | null,
+    is_pooled?: boolean | null,
+    service_tier?: string | null,
+    baseline_threshold?: number | null
+  }[] | null,
+  org_details?: {
+    added_at?: string | null,
+    last_used_at?: string | null | null
+  } | null | null,
+  team_details?: {
+    id?: string | null,
+    team_id?: string | null,
+    team_name?: string | null,
+    added_at?: string | null,
+    last_used_at?: string | null | null,
+    rate_limits?: {
+      type?: string | null,
+      unit?: string | null,
+      threshold?: number | null,
+      is_pooled?: boolean | null,
+      service_tier?: string | null,
+      baseline_threshold?: number | null
+    }[] | null,
+    cost_per_million_input_tokens?: number | string | null | null,
+    cost_per_million_output_tokens?: number | string | null | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,216 @@
+---
+title: "Signeasy API: Originals"
+sidebarTitle: "Originals"
+description: "Signeasy API reference for Originals: 5 `signeasy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Signeasy API reference](/plugins/signeasy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`originals.delete`
+
+Delete an original. There's no undo, so download a copy first if you might need it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signeasy.api.originals.delete({ original_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `original_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Signeasy accepted the call. |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## download
+
+`originals.download`
+
+Download an original. It always comes back as a PDF, whatever format you uploaded.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.originals.download({ original_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `original_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`originals.get`
+
+Get the name and timestamps of one original by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.originals.get({ original_file_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `original_file_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_time` | `number \| null` | No | — |
+| `id` | `number \| null` | No | — |
+| `last_modified_time` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`originals.list`
+
+List every original in the account, with each file's ID, name, and timestamps.
+
+**Risk:** `read`
+
+```ts
+await corsair.signeasy.api.originals.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  created_time?: number | null,
+  id?: number | null,
+  last_modified_time?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`originals.upload`
+
+Upload a document as an original so you can send it for signature or sign it yourself. Send it as `multipart/form-data`, up to 25 MB. The `id` you get back is what the envelope endpoints take as a source. An empty file returns 400 `empty_file`. A file named `.pdf` that isn't a valid PDF returns 400 `invalid_file`. A corrupted file in another format can still return 500. A password-protected PDF uploads, but you can't send it, so remove the password first.
+
+**Risk:** `write`
+
+```ts
+await corsair.signeasy.api.originals.upload({
+	file: { base64: 'JVBERi0xLjQKJSVFT0YK', filename: 'agreement.pdf', contentType: 'application/pdf' },
+	name: 'agreement.pdf',
+	rename_if_exists: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | The file object of the source document. The maximum file size per document is 25 MB. Please use multipart form upload. Base64 upload is not supported. |
+| `name` | `string` | Yes | The name with the **correct extension** of the source document. As a security measure the `/, :, *, \\, <, >, \|` characters are not allowed in the `name` property in the API request. |
+| `rename_if_exists` | `boolean` | Yes | If this is set to `true` and a request is made, if a document with the same name exists already, the current file in the request will be renamed. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  created_time?: number | null,
+  id?: number | null,
+  last_modified_time?: number | null,
+  name?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

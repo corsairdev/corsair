@@ -1,0 +1,315 @@
+---
+title: "Productlane API: Projects"
+sidebarTitle: "Projects"
+description: "Productlane API reference for Projects: 6 `productlane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Productlane API reference](/plugins/productlane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProject
+
+`projects.createProject`
+
+Create a project, synced to Linear. Requires Linear to be connected and the projects:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.projects.createProject({ name: 'sample-id', team_id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `state` | `backlog \| planned \| started \| completed \| canceled` | No | — |
+| `team_id` | `string` | Yes | — |
+| `linear_status_id` | `string` | No | — |
+| `is_visible` | `boolean` | No | — |
+| `portal_instance_ids` | `string[]` | No | — |
+
+description is limited to 255 characters. Color, when supplied, is #RGB or #RRGGBB.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `color` | `string \| null` | Yes | — |
+| `icon` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `progress` | `number \| null` | Yes | — |
+| `sort_order` | `number` | Yes | — |
+| `total_score` | `number` | Yes | — |
+| `is_visible` | `boolean \| null` | Yes | — |
+| `portal_instance_ids` | `string[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `linear_project_id` | `string \| null` | Yes | — |
+| `linear_team_ids` | `string[]` | Yes | — |
+| `linear_team_names` | `string[]` | Yes | — |
+
+
+
+---
+
+## deleteProject
+
+`projects.deleteProject`
+
+Archive the project in Linear and soft-delete it locally. Linear failures are logged but do not block the local soft-delete. Requires the projects:write scope.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productlane.api.projects.deleteProject({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `true` | Yes | — |
+
+
+
+---
+
+## getProject
+
+`projects.getProject`
+
+Fetch a project by id. Requires the projects:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.projects.getProject({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `color` | `string \| null` | Yes | — |
+| `icon` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `progress` | `number \| null` | Yes | — |
+| `sort_order` | `number` | Yes | — |
+| `total_score` | `number` | Yes | — |
+| `is_visible` | `boolean \| null` | Yes | — |
+| `portal_instance_ids` | `string[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `linear_project_id` | `string \| null` | Yes | — |
+| `linear_team_ids` | `string[]` | Yes | — |
+| `linear_team_names` | `string[]` | Yes | — |
+
+
+
+---
+
+## listProjects
+
+`projects.listProjects`
+
+List roadmap projects in the workspace. Cursor-paginated. Requires the projects:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.projects.listProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `state` | `backlog \| planned \| started \| completed \| canceled` | No | — |
+| `name_contains` | `string` | No | — |
+| `linear_team_id` | `string` | No | — |
+| `portal_instance_id` | `string` | No | — |
+| `visibility` | `visible \| hidden \| pending` | No | — |
+| `sort` | `created_at \| total_score` | No | — |
+| `created_after` | `string` | No | — |
+| `created_before` | `string` | No | — |
+| `updated_after` | `string` | No | — |
+| `updated_before` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description: string | null,
+  color: string | null,
+  icon: string | null,
+  state: string | null,
+  progress: number | null,
+  sort_order: number,
+  total_score: number,
+  is_visible: boolean | null,
+  portal_instance_ids: string[],
+  created_at: string,
+  updated_at: string,
+  linear_project_id: string | null,
+  linear_team_ids: string[],
+  linear_team_names: string[]
+}[]
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor: string | null,
+  has_more: boolean,
+  limit: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`projects.listStatuses`
+
+List Linear project statuses configured at the organization level. Requires Linear to be connected and the projects:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.productlane.api.projects.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  type: string,
+  color: string,
+  position: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProject
+
+`projects.updateProject`
+
+Update a project, synced to Linear. Linear sync failures are logged but do not block the local update. Requires the projects:write scope.
+
+**Risk:** `write`
+
+```ts
+await corsair.productlane.api.projects.updateProject({ id: 'sample-id' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `state` | `backlog \| planned \| started \| completed \| canceled` | No | — |
+| `linear_status_id` | `string` | No | — |
+| `is_visible` | `boolean` | No | — |
+| `portal_instance_ids` | `string[]` | No | — |
+
+description is limited to 255 characters. Color, when supplied, is #RGB or #RRGGBB.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | Yes | — |
+| `color` | `string \| null` | Yes | — |
+| `icon` | `string \| null` | Yes | — |
+| `state` | `string \| null` | Yes | — |
+| `progress` | `number \| null` | Yes | — |
+| `sort_order` | `number` | Yes | — |
+| `total_score` | `number` | Yes | — |
+| `is_visible` | `boolean \| null` | Yes | — |
+| `portal_instance_ids` | `string[]` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `linear_project_id` | `string \| null` | Yes | — |
+| `linear_team_ids` | `string[]` | Yes | — |
+| `linear_team_names` | `string[]` | Yes | — |
+
+
+
+---
+

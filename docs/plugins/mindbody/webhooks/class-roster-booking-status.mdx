@@ -1,0 +1,76 @@
+---
+title: "Mindbody webhooks: Class Roster Booking Status"
+sidebarTitle: "Class Roster Booking Status"
+description: "Mindbody webhooks for Class Roster Booking Status: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Updated
+
+`classRosterBookingStatus.updated`
+
+Mindbody sends this event when a booking is altered in a way that does not result in it being cancelled. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `classRosterBookingStatus.updated` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  locationId?: number | null,
+  classId?: number | null,
+  classRosterBookingId?: number | null,
+  classDateTime?: string | null,
+  signedInStatus?: string | null,
+  staffId?: number | null,
+  clientId?: string | null,
+  clientUniqueId?: number | null,
+  clientFirstName?: string | null,
+  clientLastName?: string | null,
+  clientEmail?: string | null,
+  clientPhone?: string | null,
+  itemId?: number | null,
+  itemName?: string | null,
+  itemSiteId?: number | null,
+  clientPassId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        classRosterBookingStatus: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

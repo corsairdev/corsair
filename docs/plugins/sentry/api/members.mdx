@@ -1,0 +1,819 @@
+---
+title: "Sentry API: Members"
+sidebarTitle: "Members"
+description: "Sentry API reference for Members: 8 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`members.add`
+
+Add a Member to an Organization. Add or invite a member to an organization. Token scopes (any one): member:admin, member:invite, member:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.members.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `email` | `string` | Yes | The email address to send the invitation to. |
+| `role` | `member \| admin \| manager \| owner` | No | Deprecated, use `orgRole`. The organization-level role to assign. * `member` - Member * `admin` - Admin * `manager` - Manager * `owner` - Owner |
+| `orgRole` | `billing \| member \| manager \| owner \| admin` | No | The organization-level role of the new member. Roles include: * `billing` - Can manage payment and compliance details. * `member` - Can view and act on events, as well as view most other data within the organization. * `manager` - Has full management access to all teams and projects. Can also manage the organization's membership. * `owner` - Has unrestricted access to the organization, its... |
+| `teams` | `any[]` | No | Deprecated, use `teamRoles`. Slugs of teams to add the member to. |
+| `teamRoles` | `object[] \| null` | No | The team and team-roles assigned to the member. Team roles can be either: - `contributor` - Can view and act on issues. Depending on organization settings, they can also add team members. - `admin` - Has full management access to their team's membership and projects. |
+| `sendInvite` | `boolean` | No | Whether or not to send an invite notification through email. Defaults to True. |
+| `reinvite` | `boolean` | No | Whether or not to re-invite a user who has already been invited to the organization. Defaults to True. |
+| `regenerate` | `boolean` | No | Reissue the invite token, invalidating any previously sent invite link. |
+
+<AccordionGroup>
+<Accordion title="teamRoles full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalUsers` | `object[] \| null` | No | Users in external providers, such as Slack or GitHub, linked to the member's user. Included only when requested |
+| `id` | `string \| null` | No | Organization member ID |
+| `email` | `string \| null` | No | Email address of the member's user, or the invited email address if they have no account yet |
+| `name` | `string \| null` | No | Display name of the member's user, or their email address if they have no account yet |
+| `user` | `object \| null` | No | The member's user. Null for invited members without an account, or if the user can't be found |
+| `orgRole` | `string \| null` | No | ID of the member's organization role |
+| `pending` | `boolean \| null` | No | Whether the member has no user account linked yet, as with an invite that hasn't been accepted |
+| `expired` | `boolean \| null` | No | Whether the member's invite has expired |
+| `flags` | `object \| null` | No | Member flags |
+| `dateCreated` | `string \| null` | No | When the member was added or invited |
+| `inviteStatus` | `approved \| requested_to_be_invited \| requested_to_join \| string \| null \| null \| null` | No | Invite status |
+| `inviterName` | `string \| null \| null` | No | Name of the user who invited the member, or null |
+
+<AccordionGroup>
+<Accordion title="externalUsers full type">
+
+```text
+(
+  {
+    externalId?: string | null,
+    userId?: string | null,
+    teamId?: string | null,
+    id?: string | null,
+    provider?: string | null,
+    externalName?: string | null,
+    integrationId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  identities?: (
+    {
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  idp:provisioned?: boolean | null,
+  idp:role-restricted?: boolean | null,
+  sso:linked?: boolean | null,
+  sso:invalid?: boolean | null,
+  member-limit:restricted?: boolean | null,
+  partnership:restricted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addToTeam
+
+`members.addToTeam`
+
+Add an Organization Member to a Team. This request can return various success codes depending on the context of the team: - **`201`**: The member has been successfully added. - **`202`**: The member needs permission to join the team and an access request has been generated. - **`204`**: The member is already on the team. Token scopes (any one): org:read, org:write, team:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.members.addToTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the organization member to add to the team |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Team ID |
+| `slug` | `string \| null` | No | Team slug, unique within the organization |
+| `name` | `string \| null` | No | Display name of the team |
+| `dateCreated` | `string \| null \| null` | No | When the team was created (ISO 8601) |
+| `isMember` | `boolean \| null` | No | Whether the requesting user is a member of the team |
+| `teamRole` | `string \| null \| null` | No | The requesting user's role in the team |
+| `flags` | `object \| null` | No | Team flags. idp:provisioned is true when the team is managed by an identity provider through SCIM |
+| `access` | `(string \| null)[] \| null` | No | Scopes the requesting user has on the team through their team role. Empty if the user has no access |
+| `hasAccess` | `boolean \| null` | No | Whether the requesting user can access the team, as a member, through open membership or through an organization role with access to all teams |
+| `isPending` | `boolean \| null` | No | Whether the requesting user has a pending request to join the team |
+| `memberCount` | `number \| null` | No | Number of members in the team |
+| `avatar` | `object \| null` | No | Team avatar |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType?: letter_avatar | upload | gravatar | string | null,
+  avatarUuid?: string | null | null,
+  avatarUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`members.delete`
+
+Delete an Organization Member. Remove an organization member. Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sentry.api.members.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the member to delete. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`members.get`
+
+Retrieve an Organization Member. Retrieve an organization member's details. Response will be a pending invite if it has been approved by organization owners or managers but is waiting to be accepted by the invitee. Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.members.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the organization member. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalUsers` | `object[] \| null` | No | Users in external providers, such as Slack or GitHub, linked to the member's user. Included only when requested |
+| `role` | `string \| null` | No | Deprecated. Use orgRole |
+| `roleName` | `string \| null` | No | Deprecated. Name of the member's organization role |
+| `id` | `string \| null` | No | Organization member ID |
+| `email` | `string \| null` | No | Email address of the member's user, or the invited email address if they have no account yet |
+| `name` | `string \| null` | No | Display name of the member's user, or their email address if they have no account yet |
+| `user` | `object \| null` | No | The member's user. Null for invited members without an account, or if the user can't be found |
+| `orgRole` | `string \| null` | No | ID of the member's organization role |
+| `pending` | `boolean \| null` | No | Whether the member has no user account linked yet, as with an invite that hasn't been accepted |
+| `expired` | `boolean \| null` | No | Whether the member's invite has expired |
+| `flags` | `object \| null` | No | Member flags |
+| `dateCreated` | `string \| null` | No | When the member was added or invited |
+| `inviteStatus` | `approved \| requested_to_be_invited \| requested_to_join \| string \| null \| null \| null` | No | Invite status |
+| `inviterName` | `string \| null \| null` | No | Name of the user who invited the member, or null |
+| `teams` | `(string \| null)[] \| null` | No | Deprecated. Slugs of the active teams the member belongs to. Use teamRoles |
+| `teamRoles` | `object[] \| null` | No | Active teams the member belongs to, with the member's role in each |
+| `isOnlyOwner` | `boolean \| null` | No | Whether the member is the only owner of the organization |
+| `orgRoleList` | `object[] \| null` | No | Organization roles, with whether the requesting user can assign each one |
+| `teamRoleList` | `object[] \| null` | No | Team roles available in the organization |
+
+<AccordionGroup>
+<Accordion title="externalUsers full type">
+
+```text
+(
+  {
+    externalId?: string | null,
+    userId?: string | null,
+    teamId?: string | null,
+    id?: string | null,
+    provider?: string | null,
+    externalName?: string | null,
+    integrationId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  identities?: (
+    {
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  idp:provisioned?: boolean | null,
+  idp:role-restricted?: boolean | null,
+  sso:linked?: boolean | null,
+  sso:invalid?: boolean | null,
+  member-limit:restricted?: boolean | null,
+  partnership:restricted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="teamRoles full type">
+
+```text
+(
+  {
+    teamSlug?: string | null,
+    role?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="orgRoleList full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    desc?: string | null,
+    scopes?: (string | null)[] | null,
+    allowed?: boolean | null,
+    isAllowed?: boolean | null,
+    isRetired?: boolean | null,
+    isTeamRolesAllowed?: boolean | null,
+    is_global?: boolean | null,
+    isGlobal?: boolean | null,
+    minimumTeamRole?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="teamRoleList full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    desc?: string | null,
+    scopes?: (string | null)[] | null,
+    allowed?: boolean | null,
+    isAllowed?: boolean | null,
+    isRetired?: boolean | null,
+    isTeamRolesAllowed?: boolean | null,
+    isMinimumRoleFor?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List an Organization's Members. List all organization members. Response includes pending invites that are approved by organization owners or managers but waiting to be accepted by the invitee. Token scopes (any one): member:admin, member:read, member:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `query` | `string` | No | Limit results to members matching the given query. `id, `user.id`, ... are supported prefixes match on: `id`, `user.id`, `email`, `role`, `scope`, `isInvited`, `ssoLinked`, `has2fa`, `hasExternalUsers`. For example, `query=user.id:1234`. An unrecognized field returns no results. |
+| `cursor` | `string` | No | A pointer to the last object fetched and its sort order; used to retrieve the next or previous results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | Pass as `cursor` to read the next page; null on the last page. |
+| `hasMore` | `boolean \| null` | No | True when Sentry has another page after this one. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    externalUsers?: (
+      {
+        externalId?: string | null,
+        userId?: string | null,
+        teamId?: string | null,
+        id?: string | null,
+        provider?: string | null,
+        externalName?: string | null,
+        integrationId?: string | null
+      } | null
+    )[] | null,
+    id?: string | null,
+    email?: string | null,
+    name?: string | null,
+    user?: {
+      identities?: (
+        {
+        } | null
+      )[] | null,
+      avatar?: {
+      } | null,
+      authenticators?: (
+        {
+        } | null
+      )[] | null,
+      canReset2fa?: boolean | null,
+      id?: string | null,
+      name?: string | null,
+      username?: string | null,
+      email?: string | null,
+      avatarUrl?: string | null,
+      isActive?: boolean | null,
+      isSuspended?: boolean | null,
+      hasPasswordAuth?: boolean | null,
+      isManaged?: boolean | null,
+      dateJoined?: string | null,
+      lastLogin?: string | null | null,
+      has2fa?: boolean | null,
+      lastActive?: string | null | null,
+      isSuperuser?: boolean | null,
+      isStaff?: boolean | null,
+      experiments?: {
+      } | null,
+      emails?: (
+        {
+          id?: string | null,
+          email?: string | null,
+          is_verified?: boolean | null
+        } | null
+      )[] | null
+    } | null | null,
+    orgRole?: string | null,
+    pending?: boolean | null,
+    expired?: boolean | null,
+    flags?: {
+      idp:provisioned?: boolean | null,
+      idp:role-restricted?: boolean | null,
+      sso:linked?: boolean | null,
+      sso:invalid?: boolean | null,
+      member-limit:restricted?: boolean | null,
+      partnership:restricted?: boolean | null
+    } | null,
+    dateCreated?: string | null,
+    inviteStatus?: approved | requested_to_be_invited | requested_to_join | string | null | null | null,
+    inviterName?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeFromTeam
+
+`members.removeFromTeam`
+
+Delete an Organization Member from a Team. Delete an organization member from a team. Note the permission scopes vary depending on the type of authorization token. The following table outlines the accepted scopes. Token scopes (any one): org:admin, org:read, org:write, team:admin.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.members.removeFromTeam({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the organization member to delete from the team |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Team ID |
+| `slug` | `string \| null` | No | Team slug, unique within the organization |
+| `name` | `string \| null` | No | Display name of the team |
+| `dateCreated` | `string \| null \| null` | No | When the team was created (ISO 8601) |
+| `isMember` | `boolean \| null` | No | Whether the requesting user is a member of the team |
+| `teamRole` | `string \| null \| null` | No | The requesting user's role in the team |
+| `flags` | `object \| null` | No | Team flags. idp:provisioned is true when the team is managed by an identity provider through SCIM |
+| `access` | `(string \| null)[] \| null` | No | Scopes the requesting user has on the team through their team role. Empty if the user has no access |
+| `hasAccess` | `boolean \| null` | No | Whether the requesting user can access the team, as a member, through open membership or through an organization role with access to all teams |
+| `isPending` | `boolean \| null` | No | Whether the requesting user has a pending request to join the team |
+| `memberCount` | `number \| null` | No | Number of members in the team |
+| `avatar` | `object \| null` | No | Team avatar |
+
+<AccordionGroup>
+<Accordion title="flags full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="avatar full type">
+
+```text
+{
+  avatarType?: letter_avatar | upload | gravatar | string | null,
+  avatarUuid?: string | null | null,
+  avatarUrl?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Update an Organization Member's Roles. Update a member's organization-level (https://docs.sentry.io/organization/membership/#organization-level-roles) and team-level (https://docs.sentry.io/organization/membership/#team-level-roles) roles. Token scopes (any one): member:admin, member:invite, member:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.members.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the member to update. |
+| `orgRole` | `billing \| member \| manager \| owner \| admin` | No | The organization role of the member. The options are: * `billing` - Can manage payment and compliance details. * `member` - Can view and act on events, as well as view most other data within the organization. * `manager` - Has full management access to all teams and projects. Can also manage the organization's membership. * `owner` - Has unrestricted access to the organization, its data, and... |
+| `teamRoles` | `object[] \| null` | No | Configures the team role of the member. The two roles are: - `contributor` - Can view and act on issues. Depending on organization settings, they can also add team members. - `admin` - Has full management access to their team's membership and projects. ``json { "teamRoles": [ { "teamSlug": "ancient-gabelers", "role": "admin" }, { "teamSlug": "powerful-abolitionist", "role": "contributor" } ] } `` |
+
+<AccordionGroup>
+<Accordion title="teamRoles full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalUsers` | `object[] \| null` | No | Users in external providers, such as Slack or GitHub, linked to the member's user. Included only when requested |
+| `role` | `string \| null` | No | Deprecated. Use orgRole |
+| `roleName` | `string \| null` | No | Deprecated. Name of the member's organization role |
+| `id` | `string \| null` | No | Organization member ID |
+| `email` | `string \| null` | No | Email address of the member's user, or the invited email address if they have no account yet |
+| `name` | `string \| null` | No | Display name of the member's user, or their email address if they have no account yet |
+| `user` | `object \| null` | No | The member's user. Null for invited members without an account, or if the user can't be found |
+| `orgRole` | `string \| null` | No | ID of the member's organization role |
+| `pending` | `boolean \| null` | No | Whether the member has no user account linked yet, as with an invite that hasn't been accepted |
+| `expired` | `boolean \| null` | No | Whether the member's invite has expired |
+| `flags` | `object \| null` | No | Member flags |
+| `dateCreated` | `string \| null` | No | When the member was added or invited |
+| `inviteStatus` | `approved \| requested_to_be_invited \| requested_to_join \| string \| null \| null \| null` | No | Invite status |
+| `inviterName` | `string \| null \| null` | No | Name of the user who invited the member, or null |
+| `teams` | `(string \| null)[] \| null` | No | Deprecated. Slugs of the active teams the member belongs to. Use teamRoles |
+| `teamRoles` | `object[] \| null` | No | Active teams the member belongs to, with the member's role in each |
+| `isOnlyOwner` | `boolean \| null` | No | Whether the member is the only owner of the organization |
+| `orgRoleList` | `object[] \| null` | No | Organization roles, with whether the requesting user can assign each one |
+| `teamRoleList` | `object[] \| null` | No | Team roles available in the organization |
+
+<AccordionGroup>
+<Accordion title="externalUsers full type">
+
+```text
+(
+  {
+    externalId?: string | null,
+    userId?: string | null,
+    teamId?: string | null,
+    id?: string | null,
+    provider?: string | null,
+    externalName?: string | null,
+    integrationId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  identities?: (
+    {
+    } | null
+  )[] | null,
+  avatar?: {
+    avatarType?: letter_avatar | upload | gravatar | string | null,
+    avatarUuid?: string | null | null,
+    avatarUrl?: string | null | null
+  } | null,
+  authenticators?: (
+    {
+    } | null
+  )[] | null,
+  canReset2fa?: boolean | null,
+  id?: string | null,
+  name?: string | null,
+  username?: string | null,
+  email?: string | null,
+  avatarUrl?: string | null,
+  isActive?: boolean | null,
+  isSuspended?: boolean | null,
+  hasPasswordAuth?: boolean | null,
+  isManaged?: boolean | null,
+  dateJoined?: string | null,
+  lastLogin?: string | null | null,
+  has2fa?: boolean | null,
+  lastActive?: string | null | null,
+  isSuperuser?: boolean | null,
+  isStaff?: boolean | null,
+  experiments?: {
+  } | null,
+  emails?: (
+    {
+      id?: string | null,
+      email?: string | null,
+      is_verified?: boolean | null
+    } | null
+  )[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="flags full type">
+
+```text
+{
+  idp:provisioned?: boolean | null,
+  idp:role-restricted?: boolean | null,
+  sso:linked?: boolean | null,
+  sso:invalid?: boolean | null,
+  member-limit:restricted?: boolean | null,
+  partnership:restricted?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="teamRoles full type">
+
+```text
+(
+  {
+    teamSlug?: string | null,
+    role?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="orgRoleList full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    desc?: string | null,
+    scopes?: (string | null)[] | null,
+    allowed?: boolean | null,
+    isAllowed?: boolean | null,
+    isRetired?: boolean | null,
+    isTeamRolesAllowed?: boolean | null,
+    is_global?: boolean | null,
+    isGlobal?: boolean | null,
+    minimumTeamRole?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="teamRoleList full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    desc?: string | null,
+    scopes?: (string | null)[] | null,
+    allowed?: boolean | null,
+    isAllowed?: boolean | null,
+    isRetired?: boolean | null,
+    isTeamRolesAllowed?: boolean | null,
+    isMinimumRoleFor?: string | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateTeamRole
+
+`members.updateTeamRole`
+
+Update an Organization Member's Team Role. The relevant organization member must already be a part of the team. Note that for organization admins, managers, and owners, they are automatically granted a minimum team role of `admin` on all teams they are part of. Read more about team roles (https://docs.sentry.io/product/teams/roles/). Token scopes (any one): member:admin, member:read, member:write, org:admin, org:read, org:write, team:admin, team:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.members.updateTeamRole({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `member_id` | `string` | Yes | The ID of the organization member to change |
+| `team_id_or_slug` | `string` | Yes | The ID or slug of the team the resource belongs to. |
+| `teamRole` | `contributor \| admin` | No | The team-level role to switch to. Valid roles include: * `contributor` - Contributors can view and act on events, as well as view most other data within the team's projects. * `admin` - Admin privileges on the team. They can create and remove projects, and can manage the team's memberships. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isActive` | `boolean \| null` | No | Whether the team membership is active. An inactive membership removes the team from the member's default list, but the member can rejoin without a request |
+| `teamRole` | `contributor \| admin \| string \| null` | No | ID of the member's team role |
+
+
+
+---
+

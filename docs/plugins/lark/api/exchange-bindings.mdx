@@ -1,0 +1,107 @@
+---
+title: "Lark API: Exchange Bindings"
+sidebarTitle: "Exchange Bindings"
+description: "Lark API reference for Exchange Bindings: 3 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exchangeBindings.create`
+
+Bind Exchange account to Lark account. This API is used to connect an Exchange account to a Lark account. After the connection is created, you can import calendar data from Exchange. It binds a Microsoft Exchange account and syncs its calendars. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:calendar:readonly`, `calendar:exchange.bindings:create`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.exchangeBindings.create({ admin_account: 'email_admin_example@outlook.com', exchange_account: 'email_account_example@outlook.com', user_id: 'ou_xxxxxxxxxxxxxxxxxx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `admin_account` | `string` | No | The admin account of Exchange. |
+| `exchange_account` | `string` | No | The Exchange account that needs to be bound. |
+| `user_id` | `string` | No | User ID, that is, the Lark account ID bound to the Exchange account. For more information, see User-related IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_account` | `string \| null` | No | The admin account of Exchange. |
+| `exchange_account` | `string \| null` | No | The Exchange account that needs to be bound. |
+| `user_id` | `string \| null` | No | User ID, that is, the Lark account ID bound to the Exchange account. |
+| `status` | `string \| null` | No | Sync status of Exchange account. Values: `doing`: The calendar is being synced.; `cal_done`: Calendar sync is complete.; `timespan_done`: The data for the recent period of time has been synced.; `done`: Event sync is complete.; `err`: Synchronization error. |
+| `exchange_binding_id` | `string \| null` | No | The unique identification ID bound to Exchange is the unique identification ID of the admin account, Exchange account, and user triplet. You can use this ID to query the binding relationship, calendar synchronization status, or unbind the relationship. |
+
+
+
+---
+
+## delete
+
+`exchangeBindings.delete`
+
+Unbind the Exchange account. This API is used to disconnect an Exchange account from a Lark account. The Exchange account can be connected to other Lark accounts only after it is disconnected. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar`, `calendar:exchange.bindings:delete`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.exchangeBindings.delete({ exchange_binding_id: 'ZW1haWxfYWRtaW5fZXhhbXBsZUBvdXRsb29rLmNvbSBlbWFpbF9hY2NvdW50X2V4YW1wbGVAb3V0bG9vay5jb20=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange_binding_id` | `string` | Yes | The unique identification ID bound to Exchange. When calling Bind Exchange Account to Lark Account, the exchange_binding_id can be obtained from the returned result. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## get
+
+`exchangeBindings.get`
+
+Query the binding status of the Exchange account. This API is used to query the connection status of an Exchange account, as well as whether calendar data is synced from Exchange. Needs a user token: the `oauth_2` sign-in. Scopes (any one): `calendar:calendar:readonly`, `calendar:exchange.bindings:read`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.exchangeBindings.get({ exchange_binding_id: 'ZW1haWxfYWRtaW5fZXhhbXBsZUBvdXRsb29rLmNvbSBlbWFpbF9hY2NvdW50X2V4YW1wbGVAb3V0bG9vay5jb20=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `exchange_binding_id` | `string` | Yes | The unique identification ID bound to Exchange. When calling Bind Exchange Account to Lark Account, the exchange_binding_id can be obtained from the returned result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin_account` | `string \| null` | No | The admin account of Exchange. |
+| `exchange_account` | `string \| null` | No | The Exchange account that needs to be bound. |
+| `user_id` | `string \| null` | No | User ID, that is, the Lark account ID bound to the Exchange account. For more information, see User-related IDs. |
+| `status` | `string \| null` | No | Sync status of Exchange account. Values: `doing`: The calendar is being synced.; `cal_done`: Calendar sync is complete.; `timespan_done`: The data for the recent period of time has been synced.; `done`: Event sync is complete.; `err`: Synchronization error. |
+| `exchange_binding_id` | `string \| null` | No | The unique identification ID bound to Exchange, which can be used for subsequent queries or unbinding Exchange. |
+
+
+
+---
+

@@ -1,0 +1,1204 @@
+---
+title: "SmartRecruiters API: Events"
+sidebarTitle: "Events"
+description: "SmartRecruiters API reference for Events: 16 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addApplicants
+
+`events.addApplicants`
+
+Add applicants to event pool. Use this endpoint to add applicants event applicants pool. Applicants added to an event can be sent the event invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.events.addApplicants({
+	eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	applicantIds: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `applicantIds` | `string[]` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  applicationId?: string | null,
+  createdAt?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addSessionApplicants
+
+`events.addSessionApplicants`
+
+Add applicants from event pool to session. Use this endpoint to add applicants to session. Applicants added to a session can be sent the session invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.events.addSessionApplicants({
+	eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	sessionId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	applicantIds: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `applicantIds` | `string[]` | Yes | — |
+| `allowOverbooking` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  applicants?: {
+    id?: string | null,
+    eventId?: string | null,
+    sessionId?: string | null,
+    applicantId?: string | null,
+    status?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addSessionInterviewers
+
+`events.addSessionInterviewers`
+
+Add interviewers to event's session. Use this endpoint to add interviewers to session. Interviewers added to a session are scheduled for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.events.addSessionInterviewers({
+	eventId: '4d2c8e1a-7b3f-4a9d-8e6c-5b1a2f3e4d5c',
+	sessionId: '6e5d4c3b-2a19-4f8e-9d7c-6b5a4f3e2d1c',
+	interviewers: ['5f3a1c9e2b7d4e8a6c0f1b2d'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `interviewers` | `string[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`events.create`
+
+Create event. Use this endpoint to create event.
+
+**Risk:** `write`
+
+```ts
+await corsair.smartrecruiters.api.events.create({
+	title: 'Backend engineering hiring day',
+	hiringState: 'INTERVIEW',
+	jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
+	organizerId: '5f3a1c9e2b7d4e8a6c0f1b2d',
+	timezone: 'America/New_York',
+	sessions: [{
+		title: 'Morning session',
+		format: 'VIDEO',
+		start: '2026-04-09T14:00:00Z',
+		end: '2026-04-09T16:00:00Z',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | — |
+| `title` | `string` | Yes | — |
+| `eventHiringState` | `object` | No | — |
+| `hiringState` | `string` | Yes | — |
+| `recruitmentStep` | `string` | No | — |
+| `applicantIds` | `string[]` | No | — |
+| `sessions` | `object[]` | Yes | — |
+| `advanceTimeMinutes` | `number` | No | — |
+| `invitations` | `object` | No | — |
+| `reminders` | `object[]` | No | — |
+| `jobId` | `string` | Yes | — |
+| `timezone` | `string` | Yes | — |
+| `notesForInterviewers` | `string` | No | — |
+| `organizerId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventHiringState full type">
+
+```text
+{
+  stage: string,
+  step?: string
+}
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  title: string,
+  format: string,
+  location?: string,
+  capacity?: number,
+  start: string,
+  end: string,
+  interviewerIds?: string[],
+  resources?: {
+    name: string,
+    email?: string
+  }[],
+  notesForInterviewers?: string,
+  videoMeetingOrganizerId?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  email?: {
+    subject: string,
+    content: string,
+    bccEmployeeIds?: string[]
+  },
+  sms?: {
+    content: string,
+    confirmationMessage: string
+  },
+  whatsApp?: {
+    enabled?: boolean
+  },
+  line?: {
+    content: string,
+    confirmationMessage: string
+  },
+  repeat?: {
+    intervalInMinutes?: number,
+    count?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  channel: SMS | WHATS_APP | EMAIL,
+  advanceTimesInMinutes: number[],
+  message?: {
+    content: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `eventHiringState` | `object \| null` | No | — |
+| `hiringState` | `string \| null` | No | — |
+| `recruitmentStep` | `string \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `advanceTimeMinutes` | `number \| null` | No | — |
+| `invitations` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creatorId` | `string \| null` | No | — |
+| `cancelled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventHiringState full type">
+
+```text
+{
+  stage?: string | null,
+  step?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  capacity?: number | null,
+  attendance?: number | null,
+  start?: string | null,
+  end?: string | null,
+  location?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  email?: {
+    subject?: string | null,
+    content?: string | null,
+    bccEmployeeIds?: string[] | null
+  } | null,
+  sms?: {
+    content?: string | null,
+    confirmationMessage?: string | null
+  } | null,
+  whatsApp?: {
+    enabled?: boolean | null
+  } | null,
+  line?: {
+    content?: string | null,
+    confirmationMessage?: string | null
+  } | null,
+  repeat?: {
+    intervalInMinutes?: number | null,
+    count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  advanceTimesInMinutes?: number[] | null,
+  channel?: string | null,
+  message?: {
+    subject?: string | null,
+    content?: string | null,
+    bccEmployeeIds?: string[] | null,
+    attachmentIds?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Delete event. Use this endpoint to delete event.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartrecruiters.api.events.delete({ eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteSession
+
+`events.deleteSession`
+
+Delete event's session. Use this endpoint to delete session.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartrecruiters.api.events.deleteSession({ eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', sessionId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`events.get`
+
+Get event's details. Use this endpoint to fetch event details.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.events.get({ eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `eventHiringState` | `object \| null` | No | — |
+| `hiringState` | `string \| null` | No | — |
+| `recruitmentStep` | `string \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `advanceTimeMinutes` | `number \| null` | No | — |
+| `invitations` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creatorId` | `string \| null` | No | — |
+| `cancelled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventHiringState full type">
+
+```text
+{
+  stage?: string | null,
+  step?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  capacity?: number | null,
+  attendance?: number | null,
+  start?: string | null,
+  end?: string | null,
+  location?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  email?: {
+    subject?: string | null,
+    content?: string | null,
+    bccEmployeeIds?: string[] | null
+  } | null,
+  sms?: {
+    content?: string | null,
+    confirmationMessage?: string | null
+  } | null,
+  whatsApp?: {
+    enabled?: boolean | null
+  } | null,
+  line?: {
+    content?: string | null,
+    confirmationMessage?: string | null
+  } | null,
+  repeat?: {
+    intervalInMinutes?: number | null,
+    count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  advanceTimesInMinutes?: number[] | null,
+  channel?: string | null,
+  message?: {
+    subject?: string | null,
+    content?: string | null,
+    bccEmployeeIds?: string[] | null,
+    attachmentIds?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSession
+
+`events.getSession`
+
+Get event's session details. Use this endpoint to get session details.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.events.getSession({ eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', sessionId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `capacity` | `number \| null` | No | — |
+| `attendance` | `number \| null` | No | — |
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `interviewerIds` | `object[] \| null` | No | — |
+| `resources` | `object[] \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="interviewerIds full type">
+
+```text
+{
+  id?: string | null,
+  employeeId?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resources full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  email?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  id?: string | null,
+  advanceTimesInMinutes?: number | null,
+  channel?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Get job's events. Use this endpoint to fetch job events.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.events.list({ jobId: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', state: 'PAST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Job ID |
+| `state` | `PAST \| ACTIVE` | Yes | Event state |
+| `page` | `number` | No | Page number beginning from 0 |
+| `pageSize` | `number` | No | Page size default is 10 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `contents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listApplicants
+
+`events.listApplicants`
+
+Get all applicants (both event-applicants-pool and session-applicants) for specified event. Use this endpoint to fetch all of the event's applicants.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.events.listApplicants({ eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `applicationId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## listForApplication
+
+`events.listForApplication`
+
+Get application events. Use this endpoint to fetch application events.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.events.listForApplication({ applicationId: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90', state: 'PAST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | Application ID |
+| `state` | `PAST \| ACTIVE` | Yes | Event state |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  title?: string | null,
+  eventHiringState?: {
+    stage?: string | null,
+    step?: string | null
+  } | null,
+  recruitmentStep?: string | null,
+  sessions?: {
+    id?: string | null,
+    title?: string | null,
+    location?: string | null,
+    capacity?: number | null,
+    attendance?: number | null,
+    start?: string | null,
+    end?: string | null,
+    interviewerIds?: {
+      id?: string | null,
+      employeeId?: string | null,
+      status?: string | null
+    }[] | null,
+    resources?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      status?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    reminders?: {
+      id?: string | null,
+      advanceTimesInMinutes?: number | null,
+      channel?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  advanceTimeMinutes?: number | null,
+  invitations?: {
+    email?: {
+      subject?: string | null,
+      content?: string | null,
+      bccEmployeeIds?: string[] | null
+    } | null,
+    sms?: {
+      content?: string | null,
+      confirmationMessage?: string | null
+    } | null,
+    whatsApp?: {
+      enabled?: boolean | null
+    } | null,
+    line?: {
+      content?: string | null,
+      confirmationMessage?: string | null
+    } | null,
+    repeat?: {
+      intervalInMinutes?: number | null,
+      count?: number | null
+    } | null
+  } | null,
+  jobId?: string | null,
+  timezone?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  cancelled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForCandidate
+
+`events.listForCandidate`
+
+Get candidate events. Use this endpoint to candidate events.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.events.listForCandidate({ profileId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', state: 'PAST' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profileId` | `string` | Yes | Candidate profile ID |
+| `state` | `PAST \| ACTIVE` | Yes | Event state |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  title?: string | null,
+  eventHiringState?: {
+    stage?: string | null,
+    step?: string | null
+  } | null,
+  recruitmentStep?: string | null,
+  sessions?: {
+    id?: string | null,
+    title?: string | null,
+    location?: string | null,
+    capacity?: number | null,
+    attendance?: number | null,
+    start?: string | null,
+    end?: string | null,
+    interviewerIds?: {
+      id?: string | null,
+      employeeId?: string | null,
+      status?: string | null
+    }[] | null,
+    resources?: {
+      id?: string | null,
+      name?: string | null,
+      email?: string | null,
+      status?: string | null
+    }[] | null,
+    createdAt?: string | null,
+    reminders?: {
+      id?: string | null,
+      advanceTimesInMinutes?: number | null,
+      channel?: string | null,
+      status?: string | null
+    }[] | null
+  }[] | null,
+  advanceTimeMinutes?: number | null,
+  invitations?: {
+    email?: {
+      subject?: string | null,
+      content?: string | null,
+      bccEmployeeIds?: string[] | null
+    } | null,
+    sms?: {
+      content?: string | null,
+      confirmationMessage?: string | null
+    } | null,
+    whatsApp?: {
+      enabled?: boolean | null
+    } | null,
+    line?: {
+      content?: string | null,
+      confirmationMessage?: string | null
+    } | null,
+    repeat?: {
+      intervalInMinutes?: number | null,
+      count?: number | null
+    } | null
+  } | null,
+  jobId?: string | null,
+  timezone?: string | null,
+  createdAt?: string | null,
+  creatorId?: string | null,
+  cancelled?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPoolApplicants
+
+`events.listPoolApplicants`
+
+Get event's applicants. Use this endpoint to fetch event applicants.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.events.listPoolApplicants({ eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `page` | `number` | No | — |
+| `pageSize` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `pageSize` | `number \| null` | No | — |
+| `totalPages` | `number \| null` | No | — |
+| `totalElements` | `number \| null` | No | — |
+| `contents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveSessionApplicants
+
+`events.moveSessionApplicants`
+
+Move applicants from session to session. Use this endpoint to move applicants from one session to another. Moved applicants can be sent the session update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.events.moveSessionApplicants({
+	eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	sessionId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	applicantIds: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+	fromSessionId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `fromSessionId` | `string` | Yes | — |
+| `applicantIds` | `string[]` | Yes | — |
+| `allowOverbooking` | `boolean` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  applicants?: {
+    id?: string | null,
+    eventId?: string | null,
+    sessionId?: string | null,
+    applicantId?: string | null,
+    status?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeSessionInterviewers
+
+`events.removeSessionInterviewers`
+
+Remove interviewers from event's session. Use this endpoint to remove interviewers from session.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.events.removeSessionInterviewers({
+	eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	sessionId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	interviewers: ['3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `sessionId` | `string` | Yes | — |
+| `interviewers` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`events.update`
+
+Update event. Use this endpoint to update event. Applicants and interviewers already in the event can be sent the update.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.events.update({ eventId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', hiringState: 'INTERVIEW', title: 'Senior Backend Engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string` | Yes | — |
+| `title` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `eventHiringState` | `object` | No | — |
+| `hiringState` | `string` | Yes | — |
+| `recruitmentStep` | `string` | No | — |
+| `advanceTimeMinutes` | `number` | No | — |
+| `invitations` | `object` | No | — |
+| `reminders` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventHiringState full type">
+
+```text
+{
+  stage: string,
+  step?: string
+}
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  email?: {
+    subject: string,
+    content: string,
+    bccEmployeeIds?: string[]
+  },
+  sms?: {
+    content: string,
+    confirmationMessage: string
+  },
+  whatsApp?: {
+    enabled?: boolean
+  },
+  line?: {
+    content: string,
+    confirmationMessage: string
+  },
+  repeat?: {
+    intervalInMinutes?: number,
+    count?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  channel: SMS | WHATS_APP | EMAIL,
+  advanceTimesInMinutes: number[],
+  message?: {
+    content: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `eventHiringState` | `object \| null` | No | — |
+| `hiringState` | `string \| null` | No | — |
+| `recruitmentStep` | `string \| null` | No | — |
+| `sessions` | `object[] \| null` | No | — |
+| `advanceTimeMinutes` | `number \| null` | No | — |
+| `invitations` | `object \| null` | No | — |
+| `reminders` | `object[] \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `creatorId` | `string \| null` | No | — |
+| `cancelled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="eventHiringState full type">
+
+```text
+{
+  stage?: string | null,
+  step?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sessions full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null,
+  capacity?: number | null,
+  attendance?: number | null,
+  start?: string | null,
+  end?: string | null,
+  location?: string | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  email?: {
+    subject?: string | null,
+    content?: string | null,
+    bccEmployeeIds?: string[] | null
+  } | null,
+  sms?: {
+    content?: string | null,
+    confirmationMessage?: string | null
+  } | null,
+  whatsApp?: {
+    enabled?: boolean | null
+  } | null,
+  line?: {
+    content?: string | null,
+    confirmationMessage?: string | null
+  } | null,
+  repeat?: {
+    intervalInMinutes?: number | null,
+    count?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="reminders full type">
+
+```text
+{
+  advanceTimesInMinutes?: number[] | null,
+  channel?: string | null,
+  message?: {
+    subject?: string | null,
+    content?: string | null,
+    bccEmployeeIds?: string[] | null,
+    attachmentIds?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,424 @@
+---
+title: "Trigger.dev API: Deployments"
+sidebarTitle: "Deployments"
+description: "Trigger.dev API reference for Deployments: 7 `triggerdev.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Trigger.dev API reference](/plugins/triggerdev/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clearSkewThreshold
+
+`deployments.clearSkewThreshold`
+
+Clear skew protection threshold.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.triggerdev.api.deployments.clearSkewThreshold({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string` | No | A task id. Clears that task's own threshold and leaves the environment's. Leave it out to clear the environment's threshold and leave each task's. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentVersion` | `string \| null \| null` | No | The current deployment's version, or null when nothing is current. |
+| `threshold` | `object \| null` | No | The environment's skew protection threshold, or null when none is set. |
+| `tasks` | `object \| null` | No | Each task's own skew protection threshold, by task id. Empty when no task has one. |
+
+<AccordionGroup>
+<Accordion title="threshold full type">
+
+```text
+{
+  version?: string | null,
+  deploymentId?: string | null | null,
+  setAt?: string | null,
+  setBy?: {
+    type?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+Record<string, {
+  version?: string | null,
+  deploymentId?: string | null | null,
+  setAt?: string | null,
+  setBy?: {
+    type?: string | null
+  } | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`deployments.get`
+
+Get deployment in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.deployments.get({ deploymentId: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deploymentId` | `string` | Yes | The deployment ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deployment ID |
+| `status` | `string \| null` | No | The current status of the deployment |
+| `contentHash` | `string \| null` | No | Hash of the deployment content |
+| `shortCode` | `string \| null` | No | The short code for the deployment |
+| `version` | `string \| null` | No | The deployment version (e.g., "20250228.1") |
+| `imageReference` | `string \| null \| null` | No | Reference to the deployment image |
+| `imagePlatform` | `string \| null` | No | Platform of the deployment image |
+| `externalId` | `string \| null` | No | The external deployment id this deployment was deployed under (`--external-id`), used by version skew protection to pin runs. Absent if the deployment was deployed without one |
+| `externalBuildData` | `object \| null` | No | External build data if applicable |
+| `errorData` | `object \| null` | No | Error data if the deployment failed |
+| `worker` | `object \| null` | No | Worker information if available |
+
+<AccordionGroup>
+<Accordion title="externalBuildData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="errorData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="worker full type">
+
+```text
+{
+  id?: string | null,
+  version?: string | null,
+  tasks?: {
+    id?: string | null,
+    slug?: string | null,
+    filePath?: string | null,
+    exportName?: string | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getLatest
+
+`deployments.getLatest`
+
+Get latest deployment.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.deployments.getLatest({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deployment ID |
+| `status` | `string \| null` | No | The current status of the deployment |
+| `contentHash` | `string \| null` | No | Hash of the deployment content |
+| `shortCode` | `string \| null` | No | The short code for the deployment |
+| `version` | `string \| null` | No | The deployment version (e.g., "20250228.1") |
+| `imageReference` | `string \| null \| null` | No | Reference to the deployment image |
+| `errorData` | `object \| null` | No | Error data if the deployment failed |
+
+<AccordionGroup>
+<Accordion title="errorData full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSkewThreshold
+
+`deployments.getSkewThreshold`
+
+Get skew protection threshold.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.deployments.getSkewThreshold({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentVersion` | `string \| null \| null` | No | The current deployment's version, or null when nothing is current. |
+| `threshold` | `object \| null` | No | The environment's skew protection threshold, or null when none is set. |
+| `tasks` | `object \| null` | No | Each task's own skew protection threshold, by task id. Empty when no task has one. |
+
+<AccordionGroup>
+<Accordion title="threshold full type">
+
+```text
+{
+  version?: string | null,
+  deploymentId?: string | null | null,
+  setAt?: string | null,
+  setBy?: {
+    type?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+Record<string, {
+  version?: string | null,
+  deploymentId?: string | null | null,
+  setAt?: string | null,
+  setBy?: {
+    type?: string | null
+  } | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deployments.list`
+
+List deployments in Trigger.dev.
+
+**Risk:** `read`
+
+```ts
+await corsair.triggerdev.api.deployments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page[after]` | `string` | No | The deployment ID to start the search from, to get the next page. |
+| `page[size]` | `number` | No | The number of deployments to return (default 20, min 5, max 100). |
+| `status` | `PENDING \| BUILDING \| DEPLOYING \| DEPLOYED \| FAILED \| CANCELED \| TIMED_OUT` | No | Filter deployments by status. |
+| `period` | `string` | No | Filter deployments created within this period (e.g. 1d, 7d, 3h). |
+| `from` | `string` | No | Filter deployments created on or after this date (ISO 8601). |
+| `to` | `string` | No | Filter deployments created on or before this date (ISO 8601). Only applied when `from` is also provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdAt?: string | null,
+  shortCode?: string | null,
+  version?: string | null,
+  runtime?: string | null | null,
+  runtimeVersion?: string | null | null,
+  status?: string | null,
+  deployedAt?: string | null | null,
+  git?: {
+  } | null | null,
+  error?: {
+  } | null | null,
+  externalId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promote
+
+`deployments.promote`
+
+Promote deployment in Trigger.dev.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.triggerdev.api.deployments.promote({ version: '20250501.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | The deployment version to promote (e.g., "20250228.1"). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The deployment ID |
+| `version` | `string \| null` | No | The deployment version (e.g., "20250228.1") |
+| `shortCode` | `string \| null` | No | The short code for the deployment |
+| `skewProtectionThresholdCleared` | `object \| null` | No | Present when the promoted version is below a skew protection threshold (the environment's, or a task's own), which the promote cleared. |
+
+<AccordionGroup>
+<Accordion title="skewProtectionThresholdCleared full type">
+
+```text
+{
+  threshold?: {
+    version?: string | null
+  } | null | null,
+  tasks?: Record<string, {
+    version?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSkewThreshold
+
+`deployments.setSkewThreshold`
+
+Set skew protection threshold.
+
+**Risk:** `write`
+
+```ts
+await corsair.triggerdev.api.deployments.setSkewThreshold({ version: '20250501.1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `string` | Yes | A deployed version in this environment, at or below the current deployment (e.g. "20261109.22"). |
+| `task` | `string` | No | A task id. The threshold then covers only that task's sessions, and the task must exist in the current deployment. Leave it out to cover every session in the environment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentVersion` | `string \| null \| null` | No | The current deployment's version, or null when nothing is current. |
+| `threshold` | `object \| null` | No | The environment's skew protection threshold, or null when none is set. |
+| `tasks` | `object \| null` | No | Each task's own skew protection threshold, by task id. Empty when no task has one. |
+
+<AccordionGroup>
+<Accordion title="threshold full type">
+
+```text
+{
+  version?: string | null,
+  deploymentId?: string | null | null,
+  setAt?: string | null,
+  setBy?: {
+    type?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+Record<string, {
+  version?: string | null,
+  deploymentId?: string | null | null,
+  setAt?: string | null,
+  setBy?: {
+    type?: string | null
+  } | null | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

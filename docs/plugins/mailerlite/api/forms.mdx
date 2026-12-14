@@ -1,0 +1,416 @@
+---
+title: "MailerLite API: Forms"
+sidebarTitle: "Forms"
+description: "MailerLite API reference for Forms: 5 `mailerlite.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerLite API reference](/plugins/mailerlite/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`forms.delete`
+
+MailerLite delete forms.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailerlite.api.forms.delete({ formId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`forms.get`
+
+MailerLite get forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.forms.get({ formId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  slug?: string | null,
+  name?: string | null,
+  type?: popup | embedded | promotion | null,
+  conversions_count?: number | null,
+  opens_count?: number | null,
+  visitors?: number | null,
+  conversion_rate?: number | {
+    float?: number,
+    string: string
+  } | null,
+  last_registration_at?: string | null,
+  settings?: Record<string, JsonValue> | JsonValue[] | null,
+  active?: boolean | null,
+  is_broken?: boolean | null,
+  has_content?: boolean | null,
+  can?: {
+    update?: boolean
+  },
+  used_in_automations?: boolean | null,
+  warnings?: string[] | null,
+  double_optin?: boolean | null,
+  screenshot_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+MailerLite list forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.forms.list({ type: 'popup' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `popup \| embedded \| promotion` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  filter[
+    name
+  ]?: string,
+  sort?: created_at | name | conversions_count | opens_count | visitors | conversion_rate | last_registration_at | -created_at | -name | -conversions_count | -opens_count | -visitors | -conversion_rate | -last_registration_at
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  slug?: string | null,
+  name?: string | null,
+  type?: popup | embedded | promotion | null,
+  conversions_count?: number | null,
+  opens_count?: number | null,
+  visitors?: number | null,
+  conversion_rate?: number | {
+    float?: number,
+    string: string
+  } | null,
+  last_registration_at?: string | null,
+  settings?: Record<string, JsonValue> | JsonValue[] | null,
+  active?: boolean | null,
+  is_broken?: boolean | null,
+  has_content?: boolean | null,
+  can?: {
+    update?: boolean
+  },
+  used_in_automations?: boolean | null,
+  warnings?: string[] | null,
+  double_optin?: boolean | null,
+  screenshot_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribers
+
+`forms.subscribers`
+
+MailerLite subscribers forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailerlite.api.forms.subscribers({ formId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+| `query` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  filter[
+    status
+  ]?: active | unsubscribed | unconfirmed | bounced | junk,
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object` | No | — |
+| `meta` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  email?: string,
+  status?: active | unsubscribed | unconfirmed | bounced | junk,
+  source?: string | null,
+  sent?: number | null,
+  opens_count?: number | null,
+  clicks_count?: number | null,
+  open_rate?: number | null,
+  click_rate?: number | null,
+  ip_address?: string | null,
+  subscribed_at?: string | null,
+  unsubscribed_at?: string | null,
+  opted_in_at?: string | null,
+  optin_ip?: string | null,
+  deleted_at?: string | null,
+  forget_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  fields?: Record<string, string | number | boolean | null>,
+  groups?: {
+    id: string | number,
+    name?: string | null,
+    active_count?: number | null,
+    sent_count?: number | null,
+    opens_count?: number | null,
+    clicks_count?: number | null,
+    open_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    click_rate?: number | {
+      float?: number,
+      string: string
+    } | null,
+    total?: number | null,
+    unsubscribed_count?: number | null,
+    unconfirmed_count?: number | null,
+    bounced_count?: number | null,
+    junk_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number,
+  last_page?: number,
+  per_page?: number,
+  total?: number,
+  next_cursor?: string | null,
+  prev_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`forms.update`
+
+MailerLite update forms.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailerlite.api.forms.update({
+	formId: '1',
+	body: { name: 'Newsletter form' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  slug?: string | null,
+  name?: string | null,
+  type?: popup | embedded | promotion | null,
+  conversions_count?: number | null,
+  opens_count?: number | null,
+  visitors?: number | null,
+  conversion_rate?: number | {
+    float?: number,
+    string: string
+  } | null,
+  last_registration_at?: string | null,
+  settings?: Record<string, JsonValue> | JsonValue[] | null,
+  active?: boolean | null,
+  is_broken?: boolean | null,
+  has_content?: boolean | null,
+  can?: {
+    update?: boolean
+  },
+  used_in_automations?: boolean | null,
+  warnings?: string[] | null,
+  double_optin?: boolean | null,
+  screenshot_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

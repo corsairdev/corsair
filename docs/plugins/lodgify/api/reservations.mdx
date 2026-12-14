@@ -1,0 +1,2347 @@
+---
+title: "Lodgify API: Reservations"
+sidebarTitle: "Reservations"
+description: "Lodgify API reference for Reservations: 38 `lodgify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lodgify API reference](/plugins/lodgify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bookBooking
+
+`reservations.bookBooking`
+
+Confirm a booking and update its availability
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.bookBooking({ id: 501, requestPayment: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `requestPayment` | `boolean` | No | — |
+
+Sets a booking to Booked and updates availability. Optional `requestPayment` is sent as a query parameter.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## checkIn
+
+`reservations.checkIn`
+
+Set the check-in time using the v2 API
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.checkIn({ id: 501, time: '15:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `time` | `string` | Yes | — |
+
+Sends `{ time }` to the v2 route. The time is interpreted in the property's local timezone.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## checkInV1
+
+`reservations.checkInV1`
+
+Set the check-in time using the legacy v1 API
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.checkInV1({ id: 501, time: '15:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `time` | `string` | Yes | — |
+
+Sends `{ time }` to the legacy v1 route. The time is interpreted in the property's local timezone.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## checkOut
+
+`reservations.checkOut`
+
+Set the check-out time using the v2 API
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.checkOut({ id: 501, time: '11:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `time` | `string` | Yes | — |
+
+Sends `{ time }` to the v2 route. The time is interpreted in the property's local timezone.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## checkOutV1
+
+`reservations.checkOutV1`
+
+Set the check-out time using the legacy v1 API
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.checkOutV1({ id: 501, time: '11:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `time` | `string` | Yes | — |
+
+Sends `{ time }` to the legacy v1 route. The time is interpreted in the property's local timezone.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## create
+
+`reservations.create`
+
+Create a new reservation or booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.create({
+	property_id: 101,
+	arrival: '2026-06-01T00:00:00Z',
+	departure: '2026-06-07T00:00:00Z',
+	rooms: [{
+		room_type_id: 201,
+		guest_breakdown: { adults: 2 },
+	}],
+	guest: {
+		guest_name: { first_name: 'Jane', last_name: 'Doe' },
+		email: 'jane@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `property_id` | `number` | Yes | — |
+| `arrival` | `string` | Yes | — |
+| `departure` | `string` | Yes | — |
+| `rooms` | `object[]` | Yes | — |
+| `guest` | `object` | No | — |
+| `status` | `Open \| Booked \| Declined \| Tentative` | No | — |
+| `source_text` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `payment_address` | `string \| null` | No | — |
+| `payment_website_id` | `number \| null` | No | — |
+| `bookability` | `InstantBooking \| BookingRequest \| EnquiryOnly` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `ip_created` | `string \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+| `from` | `number` | No | — |
+
+Creates a v1 booking and returns its integer ID. Optional `from` upgrades an existing enquiry and is sent as a query parameter. Lodgify documents at least one room; each provided room requires `guest_breakdown`. A provided guest object requires `guest_name`. Initial messages and `ip_created` are supported. If `total` is non-null, `currency_code` is required; omit `total` or set it to null to let Lodgify calculate the quote.
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  room_type_id: number,
+  guest_breakdown: {
+    adults?: number,
+    children?: number,
+    infants?: number,
+    pets?: number
+  },
+  people?: number,
+  key_code?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  guest_name: {
+    first_name?: string | null,
+    last_name?: string | null
+  },
+  name?: string | null,
+  external_id?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  has_temporary_phone_numbers?: boolean,
+  suggested_door_code?: string | null,
+  locale?: string | null,
+  street_address1?: string | null,
+  street_address2?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  state?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  subject?: string | null,
+  message?: string | null,
+  type?: Owner | Comment | Renter,
+  send_notification?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## createCallMeBack
+
+`reservations.createCallMeBack`
+
+Create a call-back enquiry and notify the property owner
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.createCallMeBack({
+	date: '2026-06-01',
+	time: 15,
+	guest_breakdown: { adults: 2 },
+	property_id: 101,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | — |
+| `time_zone_info_id` | `string \| null` | No | — |
+| `time` | `number` | No | — |
+| `duration` | `number` | No | — |
+| `notes` | `string \| null` | No | — |
+| `source_text` | `string \| null` | No | — |
+| `source_address` | `string \| null` | No | — |
+| `arrival` | `string \| null` | No | — |
+| `departure` | `string \| null` | No | — |
+| `guest_breakdown` | `object` | Yes | — |
+| `people` | `number \| null` | No | — |
+| `property_id` | `number \| null` | No | — |
+| `room_type_id` | `number \| null` | No | — |
+| `guest` | `object` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `has_privacy_consent` | `boolean \| null` | No | — |
+| `ip_created` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+
+Creates an enquiry and emails the owner. The scheduled hour uses a 0–23 integer, and `guest_breakdown` is required.
+
+<AccordionGroup>
+<Accordion title="guest_breakdown full type">
+
+```text
+{
+  adults?: number,
+  children?: number,
+  infants?: number,
+  pets?: number
+}
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  guest_name: {
+    first_name?: string | null,
+    last_name?: string | null
+  },
+  name?: string | null,
+  external_id?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  has_temporary_phone_numbers?: boolean,
+  suggested_door_code?: string | null,
+  locale?: string | null,
+  street_address1?: string | null,
+  street_address2?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  state?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  subject?: string | null,
+  message?: string | null,
+  type?: Owner | Comment | Renter,
+  send_notification?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## createEnquiry
+
+`reservations.createEnquiry`
+
+Create a guest enquiry with guest and stay details
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.createEnquiry({
+	guest_breakdown: { adults: 2 },
+	property_id: 101,
+	guest: {
+		guest_name: { first_name: 'Jane' },
+		email: 'jane@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `arrival` | `string \| null` | No | — |
+| `departure` | `string \| null` | No | — |
+| `guest_breakdown` | `object` | Yes | — |
+| `people` | `number \| null` | No | — |
+| `property_id` | `number \| null` | No | — |
+| `room_type_id` | `number \| null` | No | — |
+| `guest` | `object` | No | — |
+| `messages` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `has_privacy_consent` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `thread_id` | `string \| null` | No | — |
+
+Creates a v1 enquiry and returns its integer ID. Lodgify requires `guest_breakdown`; guest details are nested in the documented `guest` model.
+
+<AccordionGroup>
+<Accordion title="guest_breakdown full type">
+
+```text
+{
+  adults?: number,
+  children?: number,
+  infants?: number,
+  pets?: number
+}
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  guest_name: {
+    first_name?: string | null,
+    last_name?: string | null
+  },
+  name?: string | null,
+  external_id?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  has_temporary_phone_numbers?: boolean,
+  suggested_door_code?: string | null,
+  locale?: string | null,
+  street_address1?: string | null,
+  street_address2?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  state?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="messages full type">
+
+```text
+{
+  subject?: string | null,
+  message?: string | null,
+  type?: Owner | Comment | Renter,
+  send_notification?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## createQuote
+
+`reservations.createQuote`
+
+Create a quote for a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.createQuote({
+	id: 501,
+	is_policy_active: true,
+	promotion_code: 'SUMMER',
+	add_ons: [{ add_on_id: 301, units: 1 }],
+	room_types: [{ room_type_id: 201 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `is_policy_active` | `boolean` | No | — |
+| `promotion_code` | `string \| null` | No | — |
+| `add_ons` | `object[] \| null` | No | — |
+| `room_types` | `object[] \| null` | No | — |
+
+Creates a quote and returns its integer ID. The optional `custom_fee_amount` Money1 field is not exposed because Lodgify's OpenAPI schema has no fields.
+
+<AccordionGroup>
+<Accordion title="add_ons full type">
+
+```text
+{
+  add_on_id: number,
+  units?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="room_types full type">
+
+```text
+{
+  room_type_id: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `number`
+
+
+---
+
+## declineBooking
+
+`reservations.declineBooking`
+
+Decline a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.declineBooking({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Sets a booking status to Declined.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## declineEnquiry
+
+`reservations.declineEnquiry`
+
+Decline an enquiry
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.declineEnquiry({ id: 502 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Sets an enquiry status to Declined.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteBooking
+
+`reservations.deleteBooking`
+
+Move a booking to the trash
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.deleteBooking({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Moves a booking to the trash; use `recoverBooking` to restore it.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteEnquiry
+
+`reservations.deleteEnquiry`
+
+Move an enquiry to the trash
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.deleteEnquiry({ id: 502 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Moves an enquiry to the trash; use `recoverEnquiry` to restore it.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## deleteMany
+
+`reservations.deleteMany`
+
+Move a batch of bookings and enquiries to the trash
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.deleteMany({});
+```
+
+**Input:** `object[]`
+
+Accepts an array of booking/enquiry `{ id, type }` entries and moves them to the trash.
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: number,
+  type: Booking | Enquiry
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`reservations.get`
+
+Get reservation or booking details by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.get({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns the strict v2 BookingDto, including embedded guest, room, quote, transaction, and check-in/out information. Money values use the documented empty closed object schema.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `user_id` | `number` | No | — |
+| `arrival` | `string` | No | — |
+| `departure` | `string` | No | — |
+| `property_id` | `number` | No | — |
+| `rooms` | `object[] \| null` | No | — |
+| `guest` | `object` | No | — |
+| `language` | `string \| null` | No | — |
+| `status` | `Open \| Tentative \| Booked \| Declined` | No | — |
+| `is_unavailable` | `boolean` | No | — |
+| `is_overbooked` | `boolean` | No | — |
+| `tentative_expires_at` | `string \| null` | No | — |
+| `source` | `Manual \| OH \| NineFlats \| Airbnb \| AirbnbIntegration \| HomeAway \| BookingCom \| Expedia \| ICal \| Email \| FacebookMessenger \| PublicApi \| Other` | No | — |
+| `source_text` | `string \| null` | No | — |
+| `created_from_ip` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `canceled_at` | `string \| null` | No | — |
+| `is_new` | `boolean` | No | — |
+| `is_deleted` | `boolean` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `total_amount` | `object` | No | — |
+| `subtotals` | `object` | No | — |
+| `amount_paid` | `object` | No | — |
+| `amount_due` | `object` | No | — |
+| `quote` | `object` | No | — |
+| `transactions` | `object[] \| null` | No | — |
+| `damage_protection` | `object[] \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `thread_uid` | `string` | No | — |
+| `external_booking` | `string \| null` | No | — |
+| `check_in` | `object` | No | — |
+| `check_out` | `object` | No | — |
+| `upgraded_enquiry_id` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  room_type_id?: number,
+  guest_breakdown: {
+    adults?: number,
+    children?: number,
+    infants?: number,
+    pets?: number
+  },
+  people?: number,
+  key_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="guest full type">
+
+```text
+{
+  name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  has_temporary_phone?: boolean,
+  country_code?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="total_amount full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="subtotals full type">
+
+```text
+{
+  stay?: {
+  },
+  promotions?: {
+  },
+  fees?: {
+  },
+  taxes?: {
+  },
+  addons?: {
+  },
+  vat?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="amount_paid full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="amount_due full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="quote full type">
+
+```text
+{
+  id?: number,
+  policy?: {
+    name?: string | null,
+    payments?: string | null,
+    cancellation?: string | null,
+    damage_deposit?: string | null
+  },
+  status?: Null | NotScheduled | NotSent | Agreed | CancelledByOwner | CancelledByGuest | Rejected | Deactivated | ExpiredByGuest | ExpiredByOwner | PendingForOwner | PendingForGuest | PendingForPayment | RedirectedToOffsitePayment | ChangeRequested | Changed | Disconnected,
+  scheduled_transactions?: {
+    id?: number,
+    type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund,
+    status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided,
+    amount?: {
+    },
+    due_at?: string | null
+  }[] | null,
+  scheduled_damage_protection?: {
+    id?: number,
+    type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund,
+    status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided,
+    amount?: {
+    },
+    due_at?: string | null
+  }[] | null,
+  room_type_items?: {
+    room_type_id?: number,
+    subtotal?: {
+    },
+    prices?: {
+      type?: string | null,
+      amount?: {
+      },
+      description?: string | null
+    }[] | null
+  }[] | null,
+  addon_items?: {
+    type?: string | null,
+    amount?: {
+    },
+    description?: string | null
+  }[] | null,
+  other_items?: {
+    type?: string | null,
+    amount?: {
+    },
+    description?: string | null
+  }[] | null,
+  vat_items?: {
+    type?: string | null,
+    amount?: {
+    },
+    description?: string | null
+  }[] | null,
+  rental_contract_uid?: {
+    hash?: string,
+    uid?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: number,
+  type?: Payment | Refund | Authorization | Void | Capture,
+  status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown,
+  payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe,
+  description?: string | null,
+  amount?: {
+  },
+  processed_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="damage_protection full type">
+
+```text
+{
+  id?: number,
+  type?: Payment | Refund | Authorization | Void | Capture,
+  status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown,
+  payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe,
+  description?: string | null,
+  amount?: {
+  },
+  processed_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="check_in full type">
+
+```text
+{
+  time?: string | null,
+  initiator?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="check_out full type">
+
+```text
+{
+  time?: string | null,
+  initiator?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBookingV1
+
+`reservations.getBookingV1`
+
+Get full legacy v1 booking details by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.getBookingV1({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns full legacy v1 booking details, including guest and check-in/out fields. Key-code values are returned to the caller but never logged.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `booking_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `source_text` | `string \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `arrival` | `string \| null` | No | — |
+| `departure` | `string \| null` | No | — |
+| `people` | `number \| null` | No | — |
+| `total_guest_breakdown` | `object \| null` | No | — |
+| `property_id` | `number \| null` | No | — |
+| `property_name` | `string \| null` | No | — |
+| `rooms` | `object[] \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `is_replied` | `boolean` | No | — |
+| `updated_at` | `string` | No | — |
+| `is_deleted` | `boolean` | No | — |
+| `date_deleted` | `string \| null` | No | — |
+| `total_amount` | `number \| null` | No | — |
+| `total_paid` | `number` | No | — |
+| `amount_to_pay` | `number \| null` | No | — |
+| `thread_uid` | `string` | No | — |
+| `currency` | `object` | No | — |
+| `upgraded_enquiry_id` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `payment_address` | `string \| null` | No | — |
+| `payment_website_id` | `number \| null` | No | — |
+| `check_in` | `object` | No | — |
+| `check_out` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="guest full type">
+
+```text
+{
+  guest_name?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  },
+  name?: string | null,
+  external_id?: string | null,
+  email?: string | null,
+  phone_numbers?: string[] | null,
+  has_temporary_phone_numbers?: boolean,
+  suggested_door_code?: string | null,
+  phone?: string | null,
+  locale?: string | null,
+  street_address1?: string | null,
+  street_address2?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  state?: string | null,
+  id?: string | null,
+  country_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_guest_breakdown full type">
+
+```text
+{
+  adults?: number,
+  children?: number,
+  infants?: number,
+  pets?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="rooms full type">
+
+```text
+{
+  room_type_id?: number,
+  guest_breakdown?: {
+    adults?: number,
+    children?: number,
+    infants?: number,
+    pets?: number
+  },
+  people?: number,
+  key_code?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  id?: number,
+  code?: string | null,
+  name?: string | null,
+  euro_forex?: number,
+  symbol?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="check_in full type">
+
+```text
+{
+  time?: string | null,
+  initiator?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="check_out full type">
+
+```text
+{
+  time?: string | null,
+  initiator?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEnquiry
+
+`reservations.getEnquiry`
+
+Get guest enquiry details by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.getEnquiry({ id: 502 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns v1 enquiry details and its embedded guest record.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `booking_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `source_text` | `string \| null` | No | — |
+| `guest` | `object \| null` | No | — |
+| `arrival` | `string \| null` | No | — |
+| `departure` | `string \| null` | No | — |
+| `people` | `number \| null` | No | — |
+| `total_guest_breakdown` | `object \| null` | No | — |
+| `property_id` | `number \| null` | No | — |
+| `property_name` | `string \| null` | No | — |
+| `rooms` | `object[] \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `is_replied` | `boolean` | No | — |
+| `updated_at` | `string` | No | — |
+| `is_deleted` | `boolean` | No | — |
+| `date_deleted` | `string \| null` | No | — |
+| `total_amount` | `number \| null` | No | — |
+| `total_paid` | `number` | No | — |
+| `amount_to_pay` | `number \| null` | No | — |
+| `thread_uid` | `string` | No | — |
+| `currency` | `object` | No | — |
+| `upgraded_enquiry_id` | `number \| null` | No | — |
+| `upgraded_booking_id` | `number \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `payment_address` | `string \| null` | No | — |
+| `payment_website_id` | `number \| null` | No | — |
+| `check_in` | `object` | No | — |
+| `check_out` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="guest full type">
+
+```text
+{
+  guest_name?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    full_name?: string | null
+  },
+  name?: string | null,
+  external_id?: string | null,
+  email?: string | null,
+  phone_numbers?: string[] | null,
+  has_temporary_phone_numbers?: boolean,
+  suggested_door_code?: string | null,
+  phone?: string | null,
+  locale?: string | null,
+  street_address1?: string | null,
+  street_address2?: string | null,
+  city?: string | null,
+  country_code?: string | null,
+  postal_code?: string | null,
+  state?: string | null,
+  id?: string | null,
+  country_name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="total_guest_breakdown full type">
+
+```text
+{
+  adults?: number,
+  children?: number,
+  infants?: number,
+  pets?: number
+} | null
+```
+</Accordion>
+
+<Accordion title="rooms full type">
+
+```text
+{
+  room_type_id?: number,
+  guest_breakdown?: {
+    adults?: number,
+    children?: number,
+    infants?: number,
+    pets?: number
+  },
+  people?: number,
+  key_code?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  id?: number,
+  code?: string | null,
+  name?: string | null,
+  euro_forex?: number,
+  symbol?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="check_in full type">
+
+```text
+{
+  time?: string | null,
+  initiator?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="check_out full type">
+
+```text
+{
+  time?: string | null,
+  initiator?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getExternalBookings
+
+`reservations.getExternalBookings`
+
+List external bookings associated with a booking
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.getExternalBookings({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns external-channel records for the booking; provider content is not logged.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_bookings` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="external_bookings full type">
+
+```text
+{
+  created_at?: string,
+  content?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentLink
+
+`reservations.getPaymentLink`
+
+Get the next booking payment link using the v2 API
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.getPaymentLink({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns the next v2 booking payment link. The URL is not included in logs.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## getPaymentLinkV1
+
+`reservations.getPaymentLinkV1`
+
+Get the current quote payment link using the v1 API
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.getPaymentLinkV1({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns the current v1 quote payment link. The URL is not included in logs.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## getQuote
+
+`reservations.getQuote`
+
+Get the current quote associated with a booking
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.getQuote({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns the current v1 booking quote. Lodgify defines Money amounts as empty closed objects in OpenAPI; the output validates that exact documented shape.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `arrival` | `string \| null` | No | — |
+| `departure` | `string \| null` | No | — |
+| `property_id` | `number` | No | — |
+| `status` | `string \| null` | No | — |
+| `currency` | `object` | No | — |
+| `amount_gross` | `object` | No | — |
+| `amount_net` | `object` | No | — |
+| `date_cancelled` | `string \| null` | No | — |
+| `amount_cancelled` | `object` | No | — |
+| `date_agreed` | `string \| null` | No | — |
+| `is_policy_active` | `boolean` | No | — |
+| `rate_policy_name` | `string \| null` | No | — |
+| `expiration_hours` | `number \| null` | No | — |
+| `guest_expiration_hours` | `number \| null` | No | — |
+| `owner_expiration_hours` | `number \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `rental_agreement` | `string \| null` | No | — |
+| `rental_agreement_accepted` | `boolean` | No | — |
+| `room_type_items` | `object[] \| null` | No | — |
+| `add_on_items` | `object[] \| null` | No | — |
+| `other_items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  id?: number,
+  code?: string | null,
+  name?: string | null,
+  euro_forex?: number,
+  symbol?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="amount_gross full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="amount_net full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="amount_cancelled full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="room_type_items full type">
+
+```text
+{
+  room_type_id?: number,
+  subtotal?: {
+  },
+  subtotal_details?: {
+    net_amount?: {
+    },
+    gross_amount?: {
+    }
+  },
+  prices?: {
+    type?: string | null,
+    amount?: {
+    },
+    amount_details?: {
+      net_amount?: {
+      },
+      gross_amount?: {
+      }
+    },
+    description?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="add_on_items full type">
+
+```text
+{
+  type?: string | null,
+  amount?: {
+  },
+  amount_details?: {
+    net_amount?: {
+    },
+    gross_amount?: {
+    }
+  },
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="other_items full type">
+
+```text
+{
+  type?: string | null,
+  amount?: {
+  },
+  amount_details?: {
+    net_amount?: {
+    },
+    gross_amount?: {
+    }
+  },
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`reservations.list`
+
+List reservations and bookings
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.list({
+	page: 1,
+	size: 10,
+	includeCount: true,
+	includeTransactions: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `stayFilter` | `Upcoming \| Current \| Historic \| All \| ArrivalDate \| DepartureDate` | No | — |
+| `updatedSince` | `string` | No | — |
+| `includeCount` | `boolean` | No | — |
+| `includeTransactions` | `boolean` | No | — |
+| `includeExternal` | `boolean` | No | — |
+| `includeQuoteDetails` | `boolean` | No | — |
+| `trash` | `False \| True \| All` | No | — |
+| `stayFilterDate` | `string` | No | — |
+
+V2 booking pagination uses `page` and `size`; supported filters include `stayFilter`, `stayFilterDate`, `updatedSince`, `trash`, and response detail flags. Lodgify's OpenAPI Money values are empty closed objects and are validated as documented.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  user_id?: number,
+  arrival?: string,
+  departure?: string,
+  property_id?: number,
+  rooms?: {
+    room_type_id?: number,
+    guest_breakdown: {
+      adults?: number,
+      children?: number,
+      infants?: number,
+      pets?: number
+    },
+    people?: number,
+    key_code?: string | null
+  }[] | null,
+  guest?: {
+    name?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    has_temporary_phone?: boolean,
+    country_code?: string | null
+  },
+  language?: string | null,
+  status?: Open | Tentative | Booked | Declined,
+  is_unavailable?: boolean,
+  is_overbooked?: boolean,
+  tentative_expires_at?: string | null,
+  source?: Manual | OH | NineFlats | Airbnb | AirbnbIntegration | HomeAway | BookingCom | Expedia | ICal | Email | FacebookMessenger | PublicApi | Other,
+  source_text?: string | null,
+  created_from_ip?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  canceled_at?: string | null,
+  is_new?: boolean,
+  is_deleted?: boolean,
+  currency_code?: string | null,
+  total_amount?: {
+  },
+  subtotals?: {
+    stay?: {
+    },
+    promotions?: {
+    },
+    fees?: {
+    },
+    taxes?: {
+    },
+    addons?: {
+    },
+    vat?: {
+    }
+  },
+  amount_paid?: {
+  },
+  amount_due?: {
+  },
+  quote?: {
+    id?: number,
+    policy?: {
+      name?: string | null,
+      payments?: string | null,
+      cancellation?: string | null,
+      damage_deposit?: string | null
+    },
+    status?: Null | NotScheduled | NotSent | Agreed | CancelledByOwner | CancelledByGuest | Rejected | Deactivated | ExpiredByGuest | ExpiredByOwner | PendingForOwner | PendingForGuest | PendingForPayment | RedirectedToOffsitePayment | ChangeRequested | Changed | Disconnected,
+    scheduled_transactions?: {
+      id?: number,
+      type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund,
+      status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided,
+      amount?: {
+      },
+      due_at?: string | null
+    }[] | null,
+    scheduled_damage_protection?: {
+      id?: number,
+      type?: PrePayment | InterimPayment | BalancePayment | PrecedingPayment | Cancellation | DamageDepositAuthorization | DamageDepositVoid | SecurityDepositCharge | SecurityDepositRefund,
+      status?: Scheduled | Overdue | Pending | Partial | Completing | Aborted | Paid | Refunded | Authorized | Voided,
+      amount?: {
+      },
+      due_at?: string | null
+    }[] | null,
+    room_type_items?: {
+      room_type_id?: number,
+      subtotal?: {
+      },
+      prices?: {
+        type?: string | null,
+        amount?: {
+        },
+        description?: string | null
+      }[] | null
+    }[] | null,
+    addon_items?: {
+      type?: string | null,
+      amount?: {
+      },
+      description?: string | null
+    }[] | null,
+    other_items?: {
+      type?: string | null,
+      amount?: {
+      },
+      description?: string | null
+    }[] | null,
+    vat_items?: {
+      type?: string | null,
+      amount?: {
+      },
+      description?: string | null
+    }[] | null,
+    rental_contract_uid?: {
+      hash?: string,
+      uid?: string
+    }
+  },
+  transactions?: {
+    id?: number,
+    type?: Payment | Refund | Authorization | Void | Capture,
+    status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown,
+    payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe,
+    description?: string | null,
+    amount?: {
+    },
+    processed_at?: string | null
+  }[] | null,
+  damage_protection?: {
+    id?: number,
+    type?: Payment | Refund | Authorization | Void | Capture,
+    status?: Requested | Processing | Done | Failed | Canceled | Abandoned | Unknown,
+    payment_type?: None | PaypalWallet | BankAccount | StripeSpreedly | Payyo | AuthorizeNetSpreedly | BraintreeSpreedly | PayPalProSpreedly | PciProxy | SpreedlyTestSpreedly | StripeSca | LodgifyPaymentsStripe,
+    description?: string | null,
+    amount?: {
+    },
+    processed_at?: string | null
+  }[] | null,
+  notes?: string | null,
+  thread_uid?: string,
+  external_booking?: string | null,
+  check_in?: {
+    time?: string | null,
+    initiator?: string | null
+  },
+  check_out?: {
+    time?: string | null,
+    initiator?: string | null
+  },
+  upgraded_enquiry_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInbox
+
+`reservations.listInbox`
+
+List bookings and enquiries in the Lodgify inbox
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.listInbox({ offset: 0, limit: 10, propertyId: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `status` | `string` | No | — |
+| `trash` | `boolean` | No | — |
+| `propertyId` | `number` | No | — |
+| `periodStart` | `string` | No | — |
+| `periodEnd` | `string` | No | — |
+| `modifiedSince` | `string` | No | — |
+
+The v1 inbox returns a paged result with `offset`, `limit` (maximum 50), `total`, `next`, and `previous`. Results may include bookings and enquiries.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `total` | `number` | Yes | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  type?: string | null,
+  booking_type?: string | null,
+  status?: string | null,
+  source?: string | null,
+  source_text?: string | null,
+  guest?: {
+    guest_name?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      full_name?: string | null
+    },
+    name?: string | null,
+    external_id?: string | null,
+    email?: string | null,
+    phone_numbers?: string[] | null,
+    has_temporary_phone_numbers?: boolean,
+    suggested_door_code?: string | null,
+    phone?: string | null,
+    locale?: string | null,
+    street_address1?: string | null,
+    street_address2?: string | null,
+    city?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    state?: string | null,
+    id?: string | null,
+    country_name?: string | null
+  } | null,
+  arrival?: string | null,
+  departure?: string | null,
+  people?: number | null,
+  total_guest_breakdown?: {
+    adults?: number,
+    children?: number,
+    infants?: number,
+    pets?: number
+  } | null,
+  property_id?: number | null,
+  property_name?: string | null,
+  rooms?: {
+    room_type_id?: number,
+    guest_breakdown?: {
+      adults?: number,
+      children?: number,
+      infants?: number,
+      pets?: number
+    },
+    people?: number,
+    key_code?: string | null,
+    name?: string | null
+  }[] | null,
+  created_at?: string,
+  is_replied?: boolean,
+  updated_at?: string,
+  is_deleted?: boolean,
+  date_deleted?: string | null,
+  total_amount?: number | null,
+  total_paid?: number,
+  amount_to_pay?: number | null,
+  thread_uid?: string,
+  upgraded_enquiry_id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markBookingNotReplied
+
+`reservations.markBookingNotReplied`
+
+Mark a booking as not replied
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.markBookingNotReplied({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Marks one booking as not replied.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## markBookingReplied
+
+`reservations.markBookingReplied`
+
+Mark a booking as replied
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.markBookingReplied({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Marks one booking as replied.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## markEnquiryNotReplied
+
+`reservations.markEnquiryNotReplied`
+
+Mark an enquiry as not replied
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.markEnquiryNotReplied({ id: 502 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Marks one enquiry as not replied.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## markEnquiryReplied
+
+`reservations.markEnquiryReplied`
+
+Mark an enquiry as replied
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.markEnquiryReplied({ id: 502 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Marks one enquiry as replied.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## markManyNotReplied
+
+`reservations.markManyNotReplied`
+
+Mark a batch of bookings and enquiries as not replied
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.markManyNotReplied({});
+```
+
+**Input:** `object[]`
+
+Accepts an array of booking/enquiry `{ id, type }` entries and marks them not replied.
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: number,
+  type: Booking | Enquiry
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `undefined`
+
+
+---
+
+## markManyReplied
+
+`reservations.markManyReplied`
+
+Mark a batch of bookings and enquiries as replied
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.markManyReplied({});
+```
+
+**Input:** `object[]`
+
+Accepts an array of booking/enquiry `{ id, type }` entries and marks them replied.
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: number,
+  type: Booking | Enquiry
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output:** `undefined`
+
+
+---
+
+## recoverBooking
+
+`reservations.recoverBooking`
+
+Restore a booking from the trash
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.recoverBooking({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Restores a booking previously moved to the trash.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## recoverEnquiry
+
+`reservations.recoverEnquiry`
+
+Restore an enquiry from the trash
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.recoverEnquiry({ id: 502 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Restores an enquiry previously moved to the trash.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## reopenBooking
+
+`reservations.reopenBooking`
+
+Reopen a booking and release its booked availability
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.reopenBooking({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Reopens the booking and may make previously reserved availability bookable.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## reopenEnquiry
+
+`reservations.reopenEnquiry`
+
+Reopen an enquiry
+
+**Risk:** `write`
+
+```ts
+await corsair.lodgify.api.reservations.reopenEnquiry({ id: 502 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Sets an enquiry status to Open.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## requestPayment
+
+`reservations.requestPayment`
+
+Send a guest a payment request for a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.requestPayment({ id: 501 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Requests payment and triggers an email to the guest.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## tentativeBooking
+
+`reservations.tentativeBooking`
+
+Set a booking to tentative and optionally request payment
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.tentativeBooking({ id: 501, requestPayment: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `requestPayment` | `boolean` | No | — |
+
+Sets a booking status to Tentative. Optional `requestPayment` is sent as a query parameter.
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## unreadCount
+
+`reservations.unreadCount`
+
+Get the count of unread booking and enquiry messages
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.reservations.unreadCount({});
+```
+
+**Input:** _empty object_
+
+Returns the integer count from the v1 `/reservation/not_read` endpoint.
+
+
+**Output:** `number`
+
+
+---
+
+## updateBooking
+
+`reservations.updateBooking`
+
+Update documented details for a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.updateBooking({
+	id: 501,
+	booking: { status: 'Tentative', note: 'Arrival details supplied by guest' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `booking` | `object` | Yes | — |
+
+Sends only fields present in the strict `booking` object. Lodgify notes that not every booking field can be updated through this endpoint.
+
+<AccordionGroup>
+<Accordion title="booking full type">
+
+```text
+{
+  id?: number,
+  type?: string | null,
+  booking_type?: string | null,
+  status?: string | null,
+  source?: string | null,
+  source_text?: string | null,
+  guest?: {
+    id?: string | null,
+    country_name?: string | null,
+    guest_name: {
+      first_name?: string | null,
+      last_name?: string | null
+    },
+    name?: string | null,
+    external_id?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    phone_numbers?: string[] | null,
+    has_temporary_phone_numbers?: boolean,
+    suggested_door_code?: string | null,
+    locale?: string | null,
+    street_address1?: string | null,
+    street_address2?: string | null,
+    city?: string | null,
+    country_code?: string | null,
+    postal_code?: string | null,
+    state?: string | null
+  },
+  arrival?: string | null,
+  departure?: string | null,
+  people?: number | null,
+  property_id?: number | null,
+  property_name?: string | null,
+  rooms?: {
+    room_type_id: number,
+    guest_breakdown: {
+      adults?: number,
+      children?: number,
+      infants?: number,
+      pets?: number
+    },
+    people?: number,
+    key_code?: string | null
+  }[] | null,
+  created_at?: string,
+  is_replied?: boolean,
+  updated_at?: string,
+  is_deleted?: boolean,
+  date_deleted?: string | null,
+  total_amount?: number | null,
+  total_paid?: number,
+  amount_to_pay?: number | null,
+  thread_uid?: string,
+  currency?: {
+    id?: number,
+    code?: string | null,
+    name?: string | null,
+    euro_forex?: number,
+    symbol?: string | null
+  },
+  note?: string | null,
+  messages?: {
+    subject?: string | null,
+    message?: string | null,
+    type?: Owner | Comment | Renter,
+    send_notification?: boolean
+  }[] | null,
+  payment_type?: string | null,
+  payment_address?: string | null,
+  payment_website_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateKeyCodes
+
+`reservations.updateKeyCodes`
+
+Change the access codes for rooms in a booking
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lodgify.api.reservations.updateKeyCodes({
+	id: 501,
+	rooms: [],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `rooms` | `object[] \| null` | No | — |
+
+Updates access key codes by room type. Returned or submitted codes are not included in event logs.
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  room_type_id?: number,
+  key_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rooms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rooms full type">
+
+```text
+{
+  room_type_id?: number,
+  key_code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,99 @@
+---
+title: "Greenhouse API: Job Interviews"
+sidebarTitle: "Job Interviews"
+description: "Greenhouse API reference for Job Interviews: 1 `greenhouse.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Greenhouse API reference](/plugins/greenhouse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`jobInterviews.list`
+
+Lists the interview slots on jobs' interview plans, each belonging to a job interview stage. Pass a slot's `id` as `job_interview_id` to `POST /v3/interviews`. A slot's `summary` and `instructions` are copied when the slot is added. For the current Interview Prep, read `exercises` from `GET /v3/interview_kits`. Pass nextCursor as cursor by itself to fetch the next page. Requires harvest:job_interviews:list.
+
+**Risk:** `read`
+
+```ts
+await corsair.greenhouse.api.jobInterviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor link for pagination from previous page response header. Do not use any other parameters when using this. |
+| `per_page` | `number` | No | Number of results per page |
+| `ids` | `number[]` | No | Comma separated list |
+| `created_at` | `object` | No | — |
+| `updated_at` | `object` | No | — |
+| `job_interview_stage_ids` | `number[]` | No | Comma separated list |
+| `job_ids` | `number[]` | No | Return only interview slots belonging to these job (hiring plan) ids. Each slot is configured on a single job's interview plan. |
+| `fields` | `(active \| created_at \| duration \| id \| instructions \| job_id \| job_interview_stage_id \| name \| require_scorecard \| scheduling_type \| sort_order \| summary \| updated_at)[]` | No | Comma separated list of fields to return |
+| `active` | `boolean` | No | Filter by whether the slot is on the job's current interview plan. Omit to return both active and inactive slots; pass `true` to restrict to the current plan or `false` to return only retired slots. |
+| `scheduling_type` | `none \| needs_scheduling \| take_home_test \| offer` | No | Filter by how the slot is fulfilled. `needs_scheduling` for calendared interviews, `take_home_test` for asynchronous tests, `offer` for the offer step, `none` for feedback-only slots. |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gte?: string,
+  lte?: string,
+  gt?: string,
+  lt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  job_interview_stage_id?: number | null,
+  job_id?: number | null,
+  sort_order?: number | null,
+  scheduling_type?: string | null | null,
+  duration?: number | null | null,
+  summary?: string | null | null,
+  instructions?: string | null | null,
+  name?: string | null,
+  active?: boolean | null,
+  require_scorecard?: boolean | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

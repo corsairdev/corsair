@@ -1,0 +1,312 @@
+---
+title: "Files.com API: As2Incoming Messages"
+sidebarTitle: "As2Incoming Messages"
+description: "Files.com API reference for As2Incoming Messages: 3 `filescom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Files.com API reference](/plugins/filescom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`as2IncomingMessages.get`
+
+Show AS2 Incoming Message.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.as2IncomingMessages.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | As2 Incoming Message ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of this AS2 incoming message record. |
+| `replayed_from_message_id` | `number \| null` | No | ID of the incoming message record this message was replayed from. Empty for messages received directly from a trading partner. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this AS2 Incoming Message. |
+| `as2_partner_id` | `number \| null` | No | Id of the AS2 Partner associated with this message. |
+| `as2_station_id` | `number \| null` | No | Id of the AS2 Station associated with this message. |
+| `uuid` | `string \| null` | No | UUID assigned to this message. |
+| `content_type` | `string \| null` | No | Content Type header of the incoming message. |
+| `http_headers` | `object \| null` | No | HTTP Headers sent with this message. |
+| `processing_result` | `string \| null` | No | Result of processing. |
+| `processing_result_description` | `string \| null` | No | Result of processing description. |
+| `mic` | `string \| null` | No | AS2 Message Integrity Check |
+| `mic_algo` | `string \| null` | No | AS2 Message Integrity Check Algorithm Used |
+| `as2_to` | `string \| null` | No | AS2 TO header of message |
+| `as2_from` | `string \| null` | No | AS2 FROM header of message |
+| `message_id` | `string \| null` | No | AS2 Message Id |
+| `subject` | `string \| null` | No | AS2 Subject Header |
+| `date` | `string \| null` | No | Date Header |
+| `body_size` | `string \| null` | No | Encrypted Payload Body Size |
+| `attachment_filename` | `string \| null` | No | Filename of the file being received. |
+| `ip` | `string \| null` | No | IP Address of the Sender |
+| `created_at` | `string \| null` | No | Message creation date/time |
+| `http_response_code` | `string \| null` | No | HTTP Response Code sent for this message |
+| `http_response_headers` | `object \| null` | No | HTTP Headers sent for this message. |
+| `recipient_serial` | `string \| null` | No | Incoming Message Recipient(the Client Cert used to encrypt this message)'s serial |
+| `hex_recipient_serial` | `string \| null` | No | Incoming Message Recipient(the Client Cert used to encrypt this message)'s serial in hex format. |
+| `recipient_issuer` | `string \| null` | No | Incoming Message Recipient(the Client Cert used to encrypt this message)'s issuer |
+| `message_received` | `boolean \| null` | No | Message body received? |
+| `message_decrypted` | `boolean \| null` | No | Message decrypted successfully? |
+| `message_signature_verified` | `boolean \| null` | No | Message signature verified? |
+| `message_processing_success` | `boolean \| null` | No | Message processed successfully? |
+| `message_mdn_returned` | `boolean \| null` | No | MDN returned? |
+| `encrypted_uri` | `string \| null` | No | URL to download the encrypted signed smime that is to sent as AS2 body |
+| `smime_signed_uri` | `string \| null` | No | URL to download the file contents as smime with signature |
+| `smime_uri` | `string \| null` | No | URL to download the file contents encoded as smime |
+| `raw_uri` | `string \| null` | No | URL to download the original file contents |
+| `mdn_response_uri` | `string \| null` | No | URL to download the http response body |
+
+<AccordionGroup>
+<Accordion title="http_headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="http_response_headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`as2IncomingMessages.list`
+
+List AS2 Incoming Messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.filescom.api.as2IncomingMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Used for pagination. When a list request has more records available, cursors are provided in the response headers `X-Files-Cursor-Next` and `X-Files-Cursor-Prev`. Send one of those cursor value here to resume an existing list from the next available record. Note: many of our SDKs have iterator methods that will automatically handle cursor-based pagination. |
+| `per_page` | `number` | No | Number of records to show per page. (Max: 10000, 1,000 or less is recommended). |
+| `sort_by` | `object` | No | If set, sort records by the specified field in either `asc` or `desc` direction. Valid fields are `workspace_id`, `created_at` or `as2_partner_id`. |
+| `filter` | `object` | No | If set, return records where the specified field is equal to the supplied value. Valid fields are `created_at`, `as2_station_id`, `workspace_id`, `replayed_from_message_id` or `as2_partner_id`. Valid field combinations are `[ as2_station_id, created_at ]`, `[ workspace_id, created_at ]`, `[ replayed_from_message_id, created_at ]`, `[ as2_partner_id, created_at ]`, `[ workspace_id, as2_station_id ]`, `[ workspace_id, replayed_from_message_id ]`, `[ workspace_id, as2_partner_id ]`, `[ workspace_id, as2_station_id, created_at ]`, `[ workspace_id, replayed_from_message_id, created_at ]` or `[ workspace_id, as2_partner_id, created_at ]`. |
+| `filter_gt` | `object` | No | If set, return records where the specified field is greater than the supplied value. Valid fields are `created_at`. |
+| `filter_gteq` | `object` | No | If set, return records where the specified field is greater than or equal the supplied value. Valid fields are `created_at`. |
+| `filter_lt` | `object` | No | If set, return records where the specified field is less than the supplied value. Valid fields are `created_at`. |
+| `filter_lteq` | `object` | No | If set, return records where the specified field is less than or equal the supplied value. Valid fields are `created_at`. |
+
+<AccordionGroup>
+<Accordion title="sort_by full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_gteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lt full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="filter_lteq full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as cursor to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  replayed_from_message_id?: number | null,
+  workspace_id?: number | null,
+  as2_partner_id?: number | null,
+  as2_station_id?: number | null,
+  uuid?: string | null,
+  content_type?: string | null,
+  http_headers?: {
+  } | null,
+  processing_result?: string | null,
+  processing_result_description?: string | null,
+  mic?: string | null,
+  mic_algo?: string | null,
+  as2_to?: string | null,
+  as2_from?: string | null,
+  message_id?: string | null,
+  subject?: string | null,
+  date?: string | null,
+  body_size?: string | null,
+  attachment_filename?: string | null,
+  ip?: string | null,
+  created_at?: string | null,
+  http_response_code?: string | null,
+  http_response_headers?: {
+  } | null,
+  recipient_serial?: string | null,
+  hex_recipient_serial?: string | null,
+  recipient_issuer?: string | null,
+  message_received?: boolean | null,
+  message_decrypted?: boolean | null,
+  message_signature_verified?: boolean | null,
+  message_processing_success?: boolean | null,
+  message_mdn_returned?: boolean | null,
+  encrypted_uri?: string | null,
+  smime_signed_uri?: string | null,
+  smime_uri?: string | null,
+  raw_uri?: string | null,
+  mdn_response_uri?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replay.create
+
+`as2IncomingMessages.replay.create`
+
+Replay AS2 Incoming Message.
+
+**Risk:** `write`
+
+```ts
+await corsair.filescom.api.as2IncomingMessages.replay.create({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | As2 Incoming Message ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of this AS2 incoming message record. |
+| `replayed_from_message_id` | `number \| null` | No | ID of the incoming message record this message was replayed from. Empty for messages received directly from a trading partner. |
+| `workspace_id` | `number \| null` | No | ID of the Workspace associated with this AS2 Incoming Message. |
+| `as2_partner_id` | `number \| null` | No | Id of the AS2 Partner associated with this message. |
+| `as2_station_id` | `number \| null` | No | Id of the AS2 Station associated with this message. |
+| `uuid` | `string \| null` | No | UUID assigned to this message. |
+| `content_type` | `string \| null` | No | Content Type header of the incoming message. |
+| `http_headers` | `object \| null` | No | HTTP Headers sent with this message. |
+| `processing_result` | `string \| null` | No | Result of processing. |
+| `processing_result_description` | `string \| null` | No | Result of processing description. |
+| `mic` | `string \| null` | No | AS2 Message Integrity Check |
+| `mic_algo` | `string \| null` | No | AS2 Message Integrity Check Algorithm Used |
+| `as2_to` | `string \| null` | No | AS2 TO header of message |
+| `as2_from` | `string \| null` | No | AS2 FROM header of message |
+| `message_id` | `string \| null` | No | AS2 Message Id |
+| `subject` | `string \| null` | No | AS2 Subject Header |
+| `date` | `string \| null` | No | Date Header |
+| `body_size` | `string \| null` | No | Encrypted Payload Body Size |
+| `attachment_filename` | `string \| null` | No | Filename of the file being received. |
+| `ip` | `string \| null` | No | IP Address of the Sender |
+| `created_at` | `string \| null` | No | Message creation date/time |
+| `http_response_code` | `string \| null` | No | HTTP Response Code sent for this message |
+| `http_response_headers` | `object \| null` | No | HTTP Headers sent for this message. |
+| `recipient_serial` | `string \| null` | No | Incoming Message Recipient(the Client Cert used to encrypt this message)'s serial |
+| `hex_recipient_serial` | `string \| null` | No | Incoming Message Recipient(the Client Cert used to encrypt this message)'s serial in hex format. |
+| `recipient_issuer` | `string \| null` | No | Incoming Message Recipient(the Client Cert used to encrypt this message)'s issuer |
+| `message_received` | `boolean \| null` | No | Message body received? |
+| `message_decrypted` | `boolean \| null` | No | Message decrypted successfully? |
+| `message_signature_verified` | `boolean \| null` | No | Message signature verified? |
+| `message_processing_success` | `boolean \| null` | No | Message processed successfully? |
+| `message_mdn_returned` | `boolean \| null` | No | MDN returned? |
+| `encrypted_uri` | `string \| null` | No | URL to download the encrypted signed smime that is to sent as AS2 body |
+| `smime_signed_uri` | `string \| null` | No | URL to download the file contents as smime with signature |
+| `smime_uri` | `string \| null` | No | URL to download the file contents encoded as smime |
+| `raw_uri` | `string \| null` | No | URL to download the original file contents |
+| `mdn_response_uri` | `string \| null` | No | URL to download the http response body |
+
+<AccordionGroup>
+<Accordion title="http_headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="http_response_headers full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

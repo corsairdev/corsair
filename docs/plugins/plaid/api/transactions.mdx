@@ -1,0 +1,817 @@
+---
+title: "Plaid API: Transactions"
+sidebarTitle: "Transactions"
+description: "Plaid API reference for Transactions: 5 `plaid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Plaid API reference](/plugins/plaid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrich
+
+`transactions.enrich`
+
+Enrich locally-held transaction data.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transactions.enrich({
+	account_type: 'depository',
+	transactions: [{
+		id: '54350110fedcbaf01234ffee',
+		description: 'New connections are temporarily unavailable.',
+		amount: 1,
+		direction: 'INFLOW',
+		iso_currency_code: 'USD',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_type` | `string` | Yes | The account type for the requested transactions (either `depository` or `credit`). |
+| `transactions` | `object[]` | Yes | An array of transaction objects to be enriched by Plaid. Maximum of 100 transactions per request. |
+| `options` | `object` | No | An optional object to be used with the request. |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  id: string,
+  user_id?: string,
+  client_user_id?: string,
+  client_account_id?: string,
+  account_type?: string,
+  account_subtype?: string,
+  description: string,
+  amount: number,
+  direction: INFLOW | OUTFLOW,
+  iso_currency_code: string,
+  location?: {
+    country?: string,
+    region?: string,
+    city?: string,
+    address?: string,
+    postal_code?: string
+  },
+  mcc?: string,
+  date_posted?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  include_legacy_category?: boolean,
+  personal_finance_category_version?: v1 | v2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enriched_transactions` | `object[] \| null` | No | A list of enriched transactions. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="enriched_transactions full type">
+
+```text
+{
+  id?: string | null,
+  client_user_id?: string | null,
+  client_account_id?: string | null,
+  account_type?: string | null,
+  account_subtype?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  direction?: string | null,
+  iso_currency_code?: string | null,
+  enrichments?: {
+    check_number?: string | null | null,
+    counterparties?: {
+      name?: string | null,
+      entity_id?: string | null | null,
+      type?: string | null,
+      website?: string | null | null,
+      logo_url?: string | null | null,
+      confidence_level?: string | null | null,
+      phone_number?: string | null | null,
+      account_numbers?: {
+        bacs?: {
+          account?: string | null | null,
+          sort_code?: string | null | null
+        } | null | null,
+        international?: {
+          iban?: string | null | null,
+          bic?: string | null | null
+        } | null | null
+      } | null | null
+    }[] | null,
+    entity_id?: string | null | null,
+    legacy_category_id?: string | null | null,
+    legacy_category?: string[] | null | null,
+    location?: {
+      address?: string | null | null,
+      city?: string | null | null,
+      region?: string | null | null,
+      postal_code?: string | null | null,
+      country?: string | null | null,
+      lat?: number | null | null,
+      lon?: number | null | null,
+      store_number?: string | null | null
+    } | null,
+    logo_url?: string | null | null,
+    merchant_name?: string | null | null,
+    payment_channel?: string | null,
+    phone_number?: string | null | null,
+    personal_finance_category?: {
+      primary?: string | null,
+      detailed?: string | null,
+      confidence_level?: string | null | null,
+      version?: string | null
+    } | null | null,
+    personal_finance_category_icon_url?: string | null,
+    website?: string | null | null
+  } | null,
+  client_customization?: {
+    custom_entity_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`transactions.get`
+
+Get transaction data.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transactions.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==', start_date: '2026-01-01', end_date: '2026-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object` | No | An optional object to be used with the request. If specified, `options` must not be `null`. |
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `start_date` | `string` | Yes | The earliest date for which data should be returned. Dates should be formatted as YYYY-MM-DD. Plaid returns all transaction history stored for the Item (up to 2 years prior to the initial linking of the Item). |
+| `end_date` | `string` | Yes | The latest date for which data should be returned. Dates should be formatted as YYYY-MM-DD. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  account_ids?: string[],
+  count?: number,
+  offset?: number,
+  include_original_description?: boolean | null,
+  include_personal_finance_category_beta?: boolean,
+  include_personal_finance_category?: boolean,
+  include_logo_and_counterparty_beta?: boolean,
+  personal_finance_category_version?: v1 | v2,
+  days_requested?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[] \| null` | No | An array containing the `accounts` associated with the Item for which transactions are being returned. Each transaction can be mapped to its corresponding account via the `account_id` field. |
+| `transactions` | `object[] \| null` | No | An array containing transactions from the account. Transactions are returned in reverse chronological order, with the most recent at the beginning of the array. The maximum number of transactions returned is determined by the `count` parameter. |
+| `total_transactions` | `number \| null` | No | The total number of transactions available within the date range specified. If `total_transactions` is larger than the size of the `transactions` array, more transactions are available and can be fetched via manipulating the `offset` parameter. |
+| `item` | `object \| null` | No | Metadata about the Item. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  balances?: {
+    available?: number | null | null,
+    current?: number | null | null,
+    limit?: number | null | null,
+    iso_currency_code?: string | null | null,
+    unofficial_currency_code?: string | null | null,
+    last_updated_datetime?: string | null | null
+  } | null,
+  mask?: string | null | null,
+  name?: string | null,
+  official_name?: string | null | null,
+  type?: string | null,
+  subtype?: string | null | null,
+  verification_status?: string | null,
+  verification_name?: string | null,
+  verification_insights?: {
+    name_match_score?: number | null | null,
+    network_status?: {
+      has_numbers_match?: boolean | null,
+      is_numbers_match_verified?: boolean | null
+    } | null | null,
+    previous_returns?: {
+      has_previous_administrative_return?: boolean | null
+    } | null | null,
+    account_number_format?: string | null
+  } | null | null,
+  persistent_account_id?: string | null,
+  apy?: number | null | null,
+  holder_category?: string | null | null,
+  paired_account_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transactions full type">
+
+```text
+{
+  account_id?: string | null,
+  amount?: number | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  category?: string[] | null | null,
+  category_id?: string | null | null,
+  check_number?: string | null | null,
+  date?: string | null,
+  location?: {
+    address?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    lat?: number | null | null,
+    lon?: number | null | null,
+    store_number?: string | null | null
+  } | null,
+  name?: string | null,
+  merchant_name?: string | null | null,
+  original_description?: string | null | null,
+  payment_meta?: {
+    reference_number?: string | null | null,
+    ppd_id?: string | null | null,
+    payee?: string | null | null,
+    by_order_of?: string | null | null,
+    payer?: string | null | null,
+    payment_method?: string | null | null,
+    payment_processor?: string | null | null,
+    reason?: string | null | null
+  } | null,
+  pending?: boolean | null,
+  pending_transaction_id?: string | null | null,
+  account_owner?: string | null | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null,
+  logo_url?: string | null | null,
+  website?: string | null | null,
+  authorized_date?: string | null | null,
+  authorized_datetime?: string | null | null,
+  datetime?: string | null | null,
+  payment_channel?: string | null,
+  personal_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null,
+    version?: string | null
+  } | null | null,
+  business_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null
+  } | null | null,
+  transaction_code?: string | null | null,
+  personal_finance_category_icon_url?: string | null,
+  counterparties?: {
+    name?: string | null,
+    entity_id?: string | null | null,
+    type?: string | null,
+    website?: string | null | null,
+    logo_url?: string | null | null,
+    confidence_level?: string | null | null,
+    account_numbers?: {
+      bacs?: {
+        account?: string | null | null,
+        sort_code?: string | null | null
+      } | null | null,
+      international?: {
+        iban?: string | null | null,
+        bic?: string | null | null
+      } | null | null
+    } | null | null
+  }[] | null,
+  merchant_entity_id?: string | null | null,
+  merchant_category_code?: string | null | null,
+  running_balance?: number | null | null,
+  client_customization?: {
+    custom_entity_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="item full type">
+
+```text
+{
+  item_id?: string | null,
+  institution_id?: string | null | null,
+  institution_name?: string | null | null,
+  webhook?: string | null | null,
+  auth_method?: string | null | null,
+  error?: {
+    error_type?: string | null,
+    error_code?: string | null,
+    error_code_reason?: string | null | null,
+    error_message?: string | null,
+    display_message?: string | null | null,
+    request_id?: string | null,
+    causes?: any[] | null,
+    status?: number | null | null,
+    documentation_url?: string | null,
+    suggested_action?: string | null | null,
+    required_account_subtypes?: string[] | null,
+    provided_account_subtypes?: string[] | null
+  } | null | null,
+  available_products?: string[] | null,
+  billed_products?: string[] | null,
+  products?: string[] | null,
+  consented_products?: string[] | null,
+  consent_expiration_time?: string | null | null,
+  update_type?: string | null,
+  paired_item_id?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## recurring.get
+
+`transactions.recurring.get`
+
+Fetch recurring transaction streams.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transactions.recurring.get({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `options` | `object` | No | An optional object to be used with the request. If specified, `options` must not be `null`. |
+| `account_ids` | `string[]` | No | An optional list of `account_ids` to retrieve for the Item. Retrieves all active accounts on item if no `account_id`s are provided. Note: An error will be returned if a provided `account_id` is not associated with the Item. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  include_personal_finance_category?: boolean,
+  personal_finance_category_version?: v1 | v2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inflow_streams` | `object[] \| null` | No | An array of inflow transaction streams. |
+| `outflow_streams` | `object[] \| null` | No | An array of expense transaction streams. |
+| `updated_datetime` | `string \| null` | No | Timestamp in [ISO 8601](https://wikipedia.org/wiki/ISO_8601) format (`YYYY-MM-DDTHH:mm:ssZ`) indicating the last time transaction streams for the given account were updated on |
+| `personal_finance_category_version` | `string \| null` | No | Indicates which version of the personal finance category taxonomy is being used. [View PFCv2 and PFCv1 taxonomies](https://plaid.com/documents/pfc-taxonomy-all.csv). If you enabled Transactions or Enrich before December 3, 2025 you will receive the `v1` taxonomy by default and may request `v2` by explicitly setting this field to `v2` in the request. If you enabled Transactions or Enrich on or after December 3, 2025, you may only receive the `v2` taxonomy. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="inflow_streams full type">
+
+```text
+{
+  account_id?: string | null,
+  stream_id?: string | null,
+  category?: string[] | null | null,
+  category_id?: string | null | null,
+  description?: string | null,
+  merchant_name?: string | null | null,
+  first_date?: string | null,
+  last_date?: string | null,
+  predicted_next_date?: string | null | null,
+  frequency?: string | null,
+  transaction_ids?: string[] | null,
+  average_amount?: {
+    amount?: number | null,
+    iso_currency_code?: string | null | null,
+    unofficial_currency_code?: string | null | null
+  } | null,
+  last_amount?: {
+    amount?: number | null,
+    iso_currency_code?: string | null | null,
+    unofficial_currency_code?: string | null | null
+  } | null,
+  is_active?: boolean | null,
+  status?: string | null,
+  personal_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null,
+    version?: string | null
+  } | null | null,
+  is_user_modified?: boolean | null,
+  last_user_modified_datetime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="outflow_streams full type">
+
+```text
+{
+  account_id?: string | null,
+  stream_id?: string | null,
+  category?: string[] | null | null,
+  category_id?: string | null | null,
+  description?: string | null,
+  merchant_name?: string | null | null,
+  first_date?: string | null,
+  last_date?: string | null,
+  predicted_next_date?: string | null | null,
+  frequency?: string | null,
+  transaction_ids?: string[] | null,
+  average_amount?: {
+    amount?: number | null,
+    iso_currency_code?: string | null | null,
+    unofficial_currency_code?: string | null | null
+  } | null,
+  last_amount?: {
+    amount?: number | null,
+    iso_currency_code?: string | null | null,
+    unofficial_currency_code?: string | null | null
+  } | null,
+  is_active?: boolean | null,
+  status?: string | null,
+  personal_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null,
+    version?: string | null
+  } | null | null,
+  is_user_modified?: boolean | null,
+  last_user_modified_datetime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`transactions.refresh`
+
+Refresh transaction data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.plaid.api.transactions.refresh({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+
+
+---
+
+## sync
+
+`transactions.sync`
+
+Get incremental transaction updates on an Item.
+
+**Risk:** `read`
+
+```ts
+await corsair.plaid.api.transactions.sync({ access_token: 'pda-RDdg0TUCB0FB25_UPIlnhA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_token` | `string` | Yes | The access token associated with the Item for which data is being requested. |
+| `cursor` | `string` | No | The cursor value represents the last update requested. Providing it will cause the response to only return changes after this update. If omitted, the entire history of updates will be returned, starting with the first-added transactions on the Item. The cursor also accepts the special value of `"now"`, which can be used to fast-forward the cursor as part of migrating an existing Item from `/transactions/get` to `/transactions/sync`. For more information, see the [Transactions sync migration guide](https://plaid.com/docs/transactions/sync-migration/). Note that using the `"now"` value is not supported for any use case other than migrating existing Items from `/transactions/get`. The upper-bound length of this cursor is 256 characters of base64. |
+| `count` | `number` | No | The number of transaction updates to fetch. |
+| `options` | `object` | No | An optional object to be used with the request. If specified, `options` must not be `null`. |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  include_original_description?: boolean | null,
+  include_personal_finance_category?: boolean,
+  include_logo_and_counterparty_beta?: boolean,
+  personal_finance_category_version?: v1 | v2,
+  days_requested?: number,
+  account_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions_update_status` | `string \| null` | No | A description of the update status for transaction pulls of an Item. This field contains the same information provided by transactions webhooks, and may be helpful for webhook troubleshooting or when recovering from missed webhooks. `TRANSACTIONS_UPDATE_STATUS_UNKNOWN`: Unable to fetch transactions update status for Item. `NOT_READY`: The Item is pending transaction pull. `INITIAL_UPDATE_COMPLETE`: Initial pull for the Item is complete, historical pull is pending. `HISTORICAL_UPDATE_COMPLETE`: Both initial and historical pull for Item are complete. |
+| `accounts` | `object[] \| null` | No | An array of accounts at a financial institution associated with the transactions in this response. Only accounts that have associated transactions will be shown. For example, `investment`-type accounts will be omitted. |
+| `added` | `object[] \| null` | No | Transactions that have been added to the Item since `cursor` ordered by ascending last modified time. |
+| `modified` | `object[] \| null` | No | Transactions that have been modified on the Item since `cursor` ordered by ascending last modified time. |
+| `removed` | `object[] \| null` | No | Transactions that have been removed from the Item since `cursor` ordered by ascending last modified time. |
+| `next_cursor` | `string \| null` | No | Cursor used for fetching any future updates after the latest update provided in this response. The cursor obtained after all pages have been pulled (indicated by `has_more` being `false`) will be valid for at least 1 year. This cursor should be persisted for later calls. If transactions are not yet available, this will be an empty string. If `account_id` is included in the request, the returned cursor will reflect updates for that specific account. |
+| `has_more` | `boolean \| null` | No | Represents if more than requested count of transaction updates exist. If true, the additional updates can be fetched by making an additional request with `cursor` set to `next_cursor`. If `has_more` is true, it's important to pull all available pages, to make it less likely for underlying data changes to conflict with pagination. |
+| `request_id` | `string \| null` | No | A unique identifier for the request, which can be used for troubleshooting. This identifier, like all Plaid identifiers, is case sensitive. |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  account_id?: string | null,
+  balances?: {
+    available?: number | null | null,
+    current?: number | null | null,
+    limit?: number | null | null,
+    iso_currency_code?: string | null | null,
+    unofficial_currency_code?: string | null | null,
+    last_updated_datetime?: string | null | null
+  } | null,
+  mask?: string | null | null,
+  name?: string | null,
+  official_name?: string | null | null,
+  type?: string | null,
+  subtype?: string | null | null,
+  verification_status?: string | null,
+  verification_name?: string | null,
+  verification_insights?: {
+    name_match_score?: number | null | null,
+    network_status?: {
+      has_numbers_match?: boolean | null,
+      is_numbers_match_verified?: boolean | null
+    } | null | null,
+    previous_returns?: {
+      has_previous_administrative_return?: boolean | null
+    } | null | null,
+    account_number_format?: string | null
+  } | null | null,
+  persistent_account_id?: string | null,
+  apy?: number | null | null,
+  holder_category?: string | null | null,
+  paired_account_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="added full type">
+
+```text
+{
+  account_id?: string | null,
+  amount?: number | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  category?: string[] | null | null,
+  category_id?: string | null | null,
+  check_number?: string | null | null,
+  date?: string | null,
+  location?: {
+    address?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    lat?: number | null | null,
+    lon?: number | null | null,
+    store_number?: string | null | null
+  } | null,
+  name?: string | null,
+  merchant_name?: string | null | null,
+  original_description?: string | null | null,
+  payment_meta?: {
+    reference_number?: string | null | null,
+    ppd_id?: string | null | null,
+    payee?: string | null | null,
+    by_order_of?: string | null | null,
+    payer?: string | null | null,
+    payment_method?: string | null | null,
+    payment_processor?: string | null | null,
+    reason?: string | null | null
+  } | null,
+  pending?: boolean | null,
+  pending_transaction_id?: string | null | null,
+  account_owner?: string | null | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null,
+  logo_url?: string | null | null,
+  website?: string | null | null,
+  authorized_date?: string | null | null,
+  authorized_datetime?: string | null | null,
+  datetime?: string | null | null,
+  payment_channel?: string | null,
+  personal_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null,
+    version?: string | null
+  } | null | null,
+  business_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null
+  } | null | null,
+  transaction_code?: string | null | null,
+  personal_finance_category_icon_url?: string | null,
+  counterparties?: {
+    name?: string | null,
+    entity_id?: string | null | null,
+    type?: string | null,
+    website?: string | null | null,
+    logo_url?: string | null | null,
+    confidence_level?: string | null | null,
+    account_numbers?: {
+      bacs?: {
+        account?: string | null | null,
+        sort_code?: string | null | null
+      } | null | null,
+      international?: {
+        iban?: string | null | null,
+        bic?: string | null | null
+      } | null | null
+    } | null | null
+  }[] | null,
+  merchant_entity_id?: string | null | null,
+  merchant_category_code?: string | null | null,
+  running_balance?: number | null | null,
+  client_customization?: {
+    custom_entity_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="modified full type">
+
+```text
+{
+  account_id?: string | null,
+  amount?: number | null,
+  iso_currency_code?: string | null | null,
+  unofficial_currency_code?: string | null | null,
+  category?: string[] | null | null,
+  category_id?: string | null | null,
+  check_number?: string | null | null,
+  date?: string | null,
+  location?: {
+    address?: string | null | null,
+    city?: string | null | null,
+    region?: string | null | null,
+    postal_code?: string | null | null,
+    country?: string | null | null,
+    lat?: number | null | null,
+    lon?: number | null | null,
+    store_number?: string | null | null
+  } | null,
+  name?: string | null,
+  merchant_name?: string | null | null,
+  original_description?: string | null | null,
+  payment_meta?: {
+    reference_number?: string | null | null,
+    ppd_id?: string | null | null,
+    payee?: string | null | null,
+    by_order_of?: string | null | null,
+    payer?: string | null | null,
+    payment_method?: string | null | null,
+    payment_processor?: string | null | null,
+    reason?: string | null | null
+  } | null,
+  pending?: boolean | null,
+  pending_transaction_id?: string | null | null,
+  account_owner?: string | null | null,
+  transaction_id?: string | null,
+  transaction_type?: string | null,
+  logo_url?: string | null | null,
+  website?: string | null | null,
+  authorized_date?: string | null | null,
+  authorized_datetime?: string | null | null,
+  datetime?: string | null | null,
+  payment_channel?: string | null,
+  personal_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null,
+    version?: string | null
+  } | null | null,
+  business_finance_category?: {
+    primary?: string | null,
+    detailed?: string | null,
+    confidence_level?: string | null | null
+  } | null | null,
+  transaction_code?: string | null | null,
+  personal_finance_category_icon_url?: string | null,
+  counterparties?: {
+    name?: string | null,
+    entity_id?: string | null | null,
+    type?: string | null,
+    website?: string | null | null,
+    logo_url?: string | null | null,
+    confidence_level?: string | null | null,
+    account_numbers?: {
+      bacs?: {
+        account?: string | null | null,
+        sort_code?: string | null | null
+      } | null | null,
+      international?: {
+        iban?: string | null | null,
+        bic?: string | null | null
+      } | null | null
+    } | null | null
+  }[] | null,
+  merchant_entity_id?: string | null | null,
+  merchant_category_code?: string | null | null,
+  running_balance?: number | null | null,
+  client_customization?: {
+    custom_entity_id?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="removed full type">
+
+```text
+{
+  transaction_id?: string | null,
+  account_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,585 @@
+---
+title: "Jinko API: Cars"
+sidebarTitle: "Cars"
+description: "Jinko API reference for Cars: 4 `jinko.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Jinko API reference](/plugins/jinko/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commitCancellation
+
+`cars.commitCancellation`
+
+Commit the previous preview’s quote_id after customer authorization. Set manual_ok when the preview requires manual handling.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.jinko.api.cars.commitCancellation({ booking_ref: 'JNK-8PT9VS', last_name: 'Doe', quote_id: 'ccl_2f7c9a4e8b1d4c6f9e3a5b7d1c2e4f6a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | Yes | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `intent` | `object` | No | — |
+| `quote_id` | `string` | Yes | The `quote_id` from a preceding car_cancel_preview. Binds the commit to the fee the customer saw. |
+| `reason` | `string` | No | Optional free-text cancellation reason. |
+| `manual_ok` | `boolean` | No | Send `true` to commit a preview that answered `manual_required: true`. The cancellation is then recorded for a Jinko agent — NOTHING is sent to the rental company by this call — and the answer is `state: pending` with `refund_pending_review: true`; the agent completes it and settles the refund by hand, and car_cancel_status reports the outcome. Without the flag such a commit is refused 409 `manual_required`, so a customer is never put in an agent queue unasked: send it only once the customer has agreed to that. On a preview that can be committed online the flag changes nothing. |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `string \| null` | No | The quote this cancellation was committed against. |
+| `cancellation_id` | `string \| null` | No | Deprecated: use `quote_id` instead. Same value. |
+| `state` | `string \| null` | No | `confirmed` — cancelled and the refund issued or on its way. `pending` — recorded but not finished: the platform is still completing it, or (with `refund_pending_review: true`) a Jinko agent has it; read car_cancel_status, do not commit again. `rejected` — the rental company declined; the booking still stands and `rejected_reason` says why. `failed` — the attempt did not complete; read car_cancel_status before trying again. |
+| `fee_known` | `boolean \| null` | No | — |
+| `fee` | `object \| null` | No | — |
+| `paid` | `object \| null` | No | — |
+| `refund_amount` | `object \| null` | No | — |
+| `refund_pending_review` | `boolean \| null` | No | true means the booking IS cancelled (or, with `state: pending`, recorded for a Jinko agent) but the refund needs a person before it is issued — do not quote `refund_amount` as final. |
+| `stripe_refund_id` | `string \| null` | No | Deprecated. An internal payment reference. |
+| `rejected_reason` | `string \| null` | No | — |
+| `completed_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fee full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paid full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refund_amount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCancellation
+
+`cars.getCancellation`
+
+Check the status of a car rental cancellation.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.cars.getCancellation({ booking_ref: 'JNK-8PT9VS', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | Yes | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `string \| null` | No | The quote this cancellation was committed against. |
+| `cancellation_id` | `string \| null` | No | Deprecated: use `quote_id` instead. Same value. |
+| `state` | `string \| null` | No | The same words as car_cancel_commit: `preview` (quoted, never committed), `pending` (recorded, not finished — the platform or a Jinko agent still has it), `confirmed`, `rejected`, `failed`. |
+| `fee_known` | `boolean \| null` | No | — |
+| `fee` | `object \| null` | No | — |
+| `paid` | `object \| null` | No | — |
+| `refund_amount` | `object \| null` | No | — |
+| `refund_pending_review` | `boolean \| null` | No | — |
+| `stripe_refund_id` | `string \| null` | No | Deprecated. An internal payment reference. |
+| `rejected_reason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fee full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paid full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="refund_amount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewCancellation
+
+`cars.previewCancellation`
+
+Preview the cost of cancelling a car rental booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jinko.api.cars.previewCancellation({ booking_ref: 'JNK-8PT9VS', last_name: 'Doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_ref` | `string` | Yes | Jinko booking reference. Call get_booking first, then select its booked_item_id for servicing. |
+| `booked_item_id` | `string` | No | The booked item, from get_booking items[].booked_item_id. Preserved across exchanges. Omit only when the booking has exactly one item of the requested domain; otherwise a 409 returns items to choose from. |
+| `last_name` | `string` | No | Required for guest lookup. A credential that owns the booking may omit it; ownership is checked by the platform. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quote_id` | `string \| null` | No | This preview’s quote. Pass it as `quote_id` to car_cancel_commit — it binds the commit to the fee quoted here. Treat as an opaque string; the format may evolve. |
+| `cancellation_id` | `string \| null` | No | Deprecated: use `quote_id` instead. Same value. |
+| `cancellable` | `boolean \| null` | No | — |
+| `fee_known` | `boolean \| null` | No | false means the fee could not be established — UNKNOWN, not free. Render as "we will confirm the fee". |
+| `fee_type` | `string \| null` | No | — |
+| `fee` | `object \| null` | No | — |
+| `paid` | `object \| null` | No | — |
+| `refund_amount` | `object \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `non_refundable` | `boolean \| null` | No | — |
+| `refund_pending_review` | `boolean \| null` | No | true means the refund figure is right but will be issued by hand rather than automatically (the rental was changed after it was paid for). The cancellation itself still goes through online; not a failure. |
+| `refund_review_reason` | `string \| null` | No | Why a person is involved, whenever `manual_required` or `refund_pending_review` is true, in words the customer can be shown. Where the reason would be the supplier’s own words — as on a `cancellable: false` preview of a rental that cannot be cancelled at all — it reads “This request needs manual handling by Jinko support.” |
+| `manual_required` | `boolean \| null` | No | true means this cancellation cannot be completed online — the fee could not be established, the rental was changed after it was paid for, or the fee is in another currency or above the rental. `cancellable` is false, no refund figure is given and `refund_review_reason` says why. It is not a dead end: car_cancel_commit takes this `quote_id` with `manual_ok: true`, which records the cancellation for a Jinko agent to complete and answers `state: pending` with `refund_pending_review: true`. Without the flag such a commit is refused 409 `manual_required`, so a customer is never put in an agent queue unasked. Absent (or false) on every quote that can be committed online. |
+| `expires_at` | `string \| null` | No | When this preview stops being committable (RFC 3339). A commit after it is refused 409 `QUOTE_EXPIRED`; preview again. Absent where the quote carries no deadline. |
+
+<AccordionGroup>
+<Accordion title="fee full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paid full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+
+<Accordion title="refund_amount full type">
+
+```text
+{
+  value?: number | null,
+  currency?: string | null,
+  decimal_places?: number | null,
+  display?: string | null
+}& any | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`cars.search`
+
+Search live car rental offers.
+
+**Risk:** `read`
+
+```ts
+await corsair.jinko.api.cars.search({
+	pick_up: { airport_code: 'LYS', date_time: '2026-09-12T10:00:00' },
+	drop_off_date_time: '2026-09-15T10:00:00',
+	driver_age: 30,
+	residence_country: 'FR',
+	currency: 'EUR',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pick_up` | `object` | Yes | — |
+| `drop_off` | `object` | No | Where the car is returned. Omit for a round trip (return to the pick-up branch) and set `drop_off_date_time` instead. |
+| `drop_off_date_time` | `string` | No | Drop-off date-time for a round trip, branch-local. Required when `drop_off` is omitted. |
+| `driver_age` | `number` | Yes | Driver's age at pick-up (18-99). Pricing and availability are age-dependent. |
+| `residence_country` | `string` | Yes | Driver's country of residence, ISO 3166-1 alpha-2. Rates and inclusions vary by residence. |
+| `currency` | `string` | No | ISO 4217 display currency. Defaults to USD. |
+| `lang` | `string` | No | BCP-47 language tag for vehicle and branch text. |
+| `max_results` | `number` | No | How many offers to return, in `sort` order (default 50, at most 500). `total_found` says how many the search found. |
+| `sort` | `price` | No | Offer order. `price` (the default): `price.pay_now`, cheapest first. |
+| `intent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pick_up full type">
+
+```text
+{
+  date_time: string,
+  airport_code?: string,
+  place?: string,
+  geo?: {
+    latitude: number,
+    longitude: number,
+    range: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="drop_off full type">
+
+```text
+{
+  date_time?: string,
+  airport_code?: string,
+  place?: string,
+  geo?: {
+    latitude: number,
+    longitude: number,
+    range: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="intent full type">
+
+```text
+{
+  user_intent?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offers` | `object[] \| null` | No | In `sort` order: by default `price.pay_now`, cheapest first. |
+| `total_found` | `number \| null` | No | How many offers the search found. More than the number of `offers` when `max_results` cut the list; ask for more, or narrow the search. |
+| `currency` | `string \| null` | No | — |
+| `resolved_place` | `object \| null` | No | How a free-text `place` was interpreted. Echoed so the caller can confirm the resolution. |
+| `alternatives` | `object[] \| null` | No | Other places the free-text `place` may have meant, beside the offers — the other cities named "Portland", the other boroughs of "New York". Search one with `place` set to its `place`. |
+| `candidates` | `object[] \| null` | No | Returned instead of offers when a free-text `place` names a region or cannot be pinned down. Retry with `place` set to a candidate's `place`. |
+| `warnings` | `object[] \| null` | No | Notices about the search itself. `place_ambiguous`: the `place` needs a retry with a candidate. `place_widened`: nothing near a landmark or address had offers, so the nearest airport or city was searched instead; `resolved_place` names it. |
+
+<AccordionGroup>
+<Accordion title="offers full type">
+
+```text
+{
+  trip_item_token?: string | null,
+  offer_id?: string | null,
+  vehicle?: {
+    acriss_code?: string | null,
+    name?: string | null,
+    category?: string | null,
+    type?: string | null,
+    transmission?: string | null,
+    fuel_type?: string | null,
+    seats?: string | null,
+    doors?: string | null,
+    big_suitcases?: number | null,
+    small_suitcases?: number | null,
+    air_conditioned?: boolean | null,
+    built_in_gps?: boolean | null,
+    model_guaranteed?: boolean | null,
+    supplier_code?: string | null,
+    images?: {
+      url?: string | null
+    }[] | null
+  } | null,
+  package?: {
+    name?: string | null,
+    code?: string | null,
+    supplier_name?: string | null,
+    supplier_code?: string | null,
+    fuel_policy?: string | null,
+    mileage_unlimited?: boolean | null,
+    mileage_allowance?: string | null,
+    inclusions?: (any | null)[] | null,
+    coverages?: {
+      name?: string | null,
+      excess?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      } | null,
+      included_in_vehicle_price?: boolean | null,
+      mandatory?: boolean | null,
+      paid_at?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      } | null
+    }[] | null,
+    fees?: {
+      name?: string | null,
+      included_in_vehicle_price?: boolean | null,
+      mandatory?: boolean | null,
+      paid_at?: string | null,
+      price?: {
+        value?: number | null,
+        currency?: string | null,
+        decimal_places?: number | null,
+        display?: string | null
+      } | null
+    }[] | null
+  } | null,
+  pick_up?: {
+    name?: string | null,
+    address?: string | null,
+    city?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    date_time?: string | null,
+    time_zone?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    opening_hours?: string | null,
+    out_of_hours?: boolean | null,
+    requires_flight_number?: string | null,
+    terminals?: string[] | null,
+    is_meet_and_greet?: boolean | null
+  } | null,
+  drop_off?: {
+    name?: string | null,
+    address?: string | null,
+    city?: string | null,
+    country?: string | null,
+    phone?: string | null,
+    date_time?: string | null,
+    time_zone?: string | null,
+    latitude?: number | null,
+    longitude?: number | null,
+    opening_hours?: string | null,
+    out_of_hours?: boolean | null,
+    requires_flight_number?: string | null,
+    terminals?: string[] | null,
+    is_meet_and_greet?: boolean | null
+  } | null,
+  price?: {
+    pay_now?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    due_at_desk?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    estimated_total?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null,
+    deposit?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    }& any | null
+  } | null,
+  driver_age_range?: {
+    min?: number | null,
+    max?: number | null
+  } | null,
+  on_request?: boolean | null,
+  cancellation_fees?: {
+    type?: string | null,
+    fee?: {
+      value?: number | null,
+      currency?: string | null,
+      decimal_places?: number | null,
+      display?: string | null
+    } | null,
+    non_refundable?: boolean | null,
+    applicable_from?: string | null,
+    applicable_to?: string | null,
+    applicable_now?: boolean | null,
+    seconds_before_pick_up?: number | null
+  }[] | null,
+  expires_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="resolved_place full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  city?: string | null,
+  country?: string | null,
+  place?: string | null,
+  source?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="alternatives full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  city?: string | null,
+  country?: string | null,
+  place?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="candidates full type">
+
+```text
+{
+  name?: string | null,
+  kind?: string | null,
+  city?: string | null,
+  country?: string | null,
+  place?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="warnings full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

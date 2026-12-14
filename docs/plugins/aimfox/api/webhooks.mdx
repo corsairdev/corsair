@@ -1,0 +1,210 @@
+---
+title: "Aimfox API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Aimfox API reference for Webhooks: 4 `aimfox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aimfox API reference](/plugins/aimfox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+This POST request creates a new webhook in your workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.webhooks.create({
+	name: 'Aimfox Webhook',
+	events: ['account_logged_in'],
+	url: 'https://example.com/aimfox-events',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | Webhook name, at most 255 characters. Spaces at the start and end are removed, and a name of only spaces is rejected. |
+| `events` | `(account_logged_in \| account_logged_out \| new_connection \| view \| connect \| accepted \| inmail \| message \| new_reply \| reply \| inmail_reply \| lead_label_added \| campaign_ended \| campaign_created \| campaign_started \| inbox_event \| campaign_reply)[]` | Yes | — |
+| `url` | `string` | Yes | `http` or `https` URL that receives the event payloads, up to 500 characters. It can't contain a username or password: send credentials in `headers` instead. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  webhook?: {
+    id?: string | null,
+    workspace_id?: string | null,
+    name?: string | null,
+    events?: string[] | null,
+    url?: string | null,
+    account_id?: any | null | null,
+    deleted?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    integration?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+This DELETE request removes a specific webhook from your workspace. Deleting a webhook that's already deleted returns `200` again, so a retry is safe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.webhooks.delete({ webhook_id: '6b36b919-79ab-4656-84ea-e23a9f840df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`webhooks.list`
+
+This GET request retrieves all webhooks associated with your workspace, including each webhook's attributes and configuration details.
+
+**Risk:** `read`
+
+```ts
+await corsair.aimfox.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  webhooks?: {
+    id?: string | null,
+    workspace_id?: string | null,
+    name?: string | null,
+    events?: string[] | null,
+    url?: string | null,
+    account_id?: any | null | null,
+    deleted?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    integration?: boolean | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`webhooks.update`
+
+This PATCH request updates an existing webhook in your workspace and returns the updated webhook. A deleted webhook returns `404`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aimfox.api.webhooks.update({
+	webhook_id: '6b36b919-79ab-4656-84ea-e23a9f840df9',
+	name: 'CRM Sync',
+	events: ['account_logged_out'],
+	url: 'https://example.com/aimfox-events',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `name` | `string` | No | Webhook name, at most 255 characters. Spaces at the start and end are removed, and a name of only spaces is rejected. |
+| `events` | `(account_logged_in \| account_logged_out \| new_connection \| view \| connect \| accepted \| inmail \| message \| new_reply \| reply \| inmail_reply \| lead_label_added \| campaign_ended \| campaign_created \| campaign_started \| inbox_event \| campaign_reply)[]` | No | — |
+| `url` | `string` | No | `http` or `https` URL that receives the event payloads, up to 500 characters. It can't contain a username or password: send credentials in `headers` instead. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  webhook?: {
+    id?: string | null,
+    workspace_id?: string | null,
+    name?: string | null,
+    events?: string[] | null,
+    url?: string | null,
+    account_id?: any | null | null,
+    deleted?: boolean | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    integration?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

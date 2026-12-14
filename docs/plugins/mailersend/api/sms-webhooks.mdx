@@ -1,0 +1,304 @@
+---
+title: "MailerSend API: Sms Webhooks"
+sidebarTitle: "Sms Webhooks"
+description: "MailerSend API reference for Sms Webhooks: 5 `mailersend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MailerSend API reference](/plugins/mailersend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`smsWebhooks.create`
+
+Create a SMS webhook. Requires `url`, `name`, `events`, `sms_number_id` in the body; returns the record: `id`, `url`, `events`, `name`, `enabled`, `created_at` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.smsWebhooks.create({
+	url: 'https://example.com/webhooks/mailersend-sms',
+	name: 'corsair-plugin-test',
+	events: ['sms.sent', 'sms.delivered', 'sms.failed'],
+	sms_number_id: '7z3m5jgrogdpyo6n',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Limits: Max: `191`, unique |
+| `name` | `string` | Yes | Limits: Max: `191` |
+| `events` | `string[]` | Yes | — |
+| `enabled` | `boolean` | No | — |
+| `sms_number_id` | `string` | Yes | Existing hashed SMS number ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `signing_secret_stored` | `boolean \| null` | No | True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into `keys.set_webhook_signature`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sms_number?: {
+    id?: string | null,
+    telephone_number?: string | null,
+    paused?: boolean | null,
+    created_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`smsWebhooks.delete`
+
+Delete a SMS webhook. Answers 204 with no body.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mailersend.api.smsWebhooks.delete({ sms_webhook_id: 'aaui13enl12f2vzn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MailerSend accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`smsWebhooks.get`
+
+Retrieve information about a single SMS webhook.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.smsWebhooks.get({ sms_webhook_id: 'aaui13enl12f2vzn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sms_number?: {
+    id?: string | null,
+    telephone_number?: string | null,
+    paused?: boolean | null,
+    created_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`smsWebhooks.list`
+
+Retrieve information about SMS webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailersend.api.smsWebhooks.list({ sms_number_id: '7z3m5jgrogdpyo6n' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_number_id` | `string` | Yes | — |
+| `limit` | `number` | No | Default: `25` Limits: Min: `10`, Max: `100` |
+| `page` | `number` | No | Limits: Min: `1` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sms_number?: {
+    id?: string | null,
+    telephone_number?: string | null,
+    paused?: boolean | null,
+    created_at?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: any | null,
+  next?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  from?: number | null,
+  last_page?: number | null,
+  links?: {
+    url?: string | null,
+    label?: string | null,
+    page?: number | null,
+    active?: boolean | null
+  }[] | null,
+  path?: string | null,
+  per_page?: number | null,
+  to?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`smsWebhooks.update`
+
+Update a SMS webhook. Takes `url`, `name`, `events`, `enabled` in the body; returns the record: `id`, `url`, `events`, `name`, `enabled`, `created_at` and more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailersend.api.smsWebhooks.update({ sms_webhook_id: 'aaui13enl12f2vzn', name: 'corsair-plugin-test' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sms_webhook_id` | `string` | Yes | — |
+| `url` | `string` | No | Limits: Max: `191` |
+| `name` | `string` | No | Limits: Max: `191` |
+| `events` | `string[]` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `signing_secret_stored` | `boolean \| null` | No | True when MailerSend's answer carried the signing secret it generated and Corsair stored it on this tenant, where the webhook check reads it; the secret itself is never returned. False when no secret came back or it could not be stored: copy it from the MailerSend dashboard into `keys.set_webhook_signature`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  events?: string[] | null,
+  name?: string | null,
+  enabled?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sms_number?: {
+    id?: string | null,
+    telephone_number?: string | null,
+    paused?: boolean | null,
+    created_at?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

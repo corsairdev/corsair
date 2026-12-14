@@ -1,0 +1,375 @@
+---
+title: "Avalara API: Data Sources"
+sidebarTitle: "Data Sources"
+description: "Avalara API reference for Data Sources: 6 `avalara.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Avalara API reference](/plugins/avalara/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataSources.create`
+
+Create one or more datasource objects. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.dataSources.create({
+	companyId: 1,
+	items: [{
+		companyId: 12345,
+		source: 'Amazon v2 Extractor',
+		instance: '407746e2-d431-474e-b315-8f7ec877748c',
+		isEnabled: false,
+		isSynced: false,
+		isAuthorized: false,
+		name: 'TestName',
+		externalState: 'Test Path',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The id of the company you which to create the datasources |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  companyId: number,
+  source: string,
+  instance?: string,
+  isEnabled?: boolean,
+  isSynced?: boolean,
+  isAuthorized?: boolean,
+  lastSyncedDate?: string,
+  recalculate?: boolean,
+  name?: string,
+  externalState?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  source?: string | null,
+  instance?: string | null,
+  isEnabled?: boolean | null,
+  isSynced?: boolean | null,
+  isAuthorized?: boolean | null,
+  lastSyncedDate?: string | null,
+  createdUserId?: number | null,
+  createdDate?: string | null,
+  modifiedUserId?: number | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  recalculate?: boolean | null,
+  name?: string | null,
+  externalState?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`dataSources.delete`
+
+Marks the existing datasource for a company as deleted. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.avalara.api.dataSources.delete({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The id of the company the datasource belongs to. |
+| `id` | `number` | Yes | The id of the datasource you wish to delete. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code?: string | null,
+  number?: number | null,
+  message?: string | null,
+  description?: string | null,
+  faultCode?: string | null,
+  faultSubCode?: string | null,
+  helpLink?: string | null,
+  refersTo?: string | null,
+  severity?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`dataSources.get`
+
+Retrieve the data source by its unique ID number. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.dataSources.get({ companyId: 1, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | — |
+| `id` | `number` | Yes | data source id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the datasource. |
+| `companyId` | `number \| null` | No | The id of the company to which the datasource belongs to. |
+| `source` | `string \| null` | No | The extractor/connector id. |
+| `instance` | `string \| null` | No | The unique ID number of this connection. |
+| `isEnabled` | `boolean \| null` | No | The connection using the connection_id is enabled. The customer is responsible to enable or disable. |
+| `isSynced` | `boolean \| null` | No | If all the information has been transferred from the extractor to the database. |
+| `isAuthorized` | `boolean \| null` | No | True if this data source is authorized. |
+| `lastSyncedDate` | `string \| null` | No | The date when the information was last synched. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `deletedDate` | `string \| null` | No | The date when this record was deleted. |
+| `recalculate` | `boolean \| null` | No | Specifies whether transactions created by this data source needs to re-calculate tax or not |
+| `name` | `string \| null` | No | Specifies the name of the extractor |
+| `externalState` | `string \| null` | No | Specifies any implementation-specific information along with the DataSource.This field has no internal meaning in AvaTax and is purely for the convenience of the DataSource API user |
+
+
+
+---
+
+## list
+
+`dataSources.list`
+
+Gets multiple datasource objects for a given company. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.dataSources.list({ companyId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The id of the company you wish to retrieve the datasources. |
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* isEnabled, isSynced, isAuthorized, name, externalState |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  source?: string | null,
+  instance?: string | null,
+  isEnabled?: boolean | null,
+  isSynced?: boolean | null,
+  isAuthorized?: boolean | null,
+  lastSyncedDate?: string | null,
+  createdUserId?: number | null,
+  createdDate?: string | null,
+  modifiedUserId?: number | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  recalculate?: boolean | null,
+  name?: string | null,
+  externalState?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`dataSources.listAll`
+
+Get multiple datasource objects across all companies. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `read`
+
+```ts
+await corsair.avalara.api.dataSources.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | A filter statement to identify specific records to retrieve. For more information on filtering, see [Filtering in REST](http://developer.avalara.com/avatax/filtering-in-rest/).&lt;br /&gt;*Not filterable:* isEnabled, isSynced, isAuthorized, name, externalState |
+| `top` | `number` | No | If nonzero, return no more than this number of results. Used with `$skip` to provide pagination for large datasets. Unless otherwise specified, the maximum number of records that can be returned from an API call is 1,000 records. |
+| `skip` | `number` | No | If nonzero, skip this number of results before returning data. Used with `$top` to provide pagination for large datasets. |
+| `orderBy` | `string` | No | A comma separated list of sort statements in the format `(fieldname) [ASC\|DESC]`, for example `id ASC`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@recordsetCount` | `number \| null` | No | — |
+| `value` | `object[] \| null` | No | — |
+| `@nextLink` | `string \| null` | No | — |
+| `pageKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id?: number | null,
+  companyId?: number | null,
+  source?: string | null,
+  instance?: string | null,
+  isEnabled?: boolean | null,
+  isSynced?: boolean | null,
+  isAuthorized?: boolean | null,
+  lastSyncedDate?: string | null,
+  createdUserId?: number | null,
+  createdDate?: string | null,
+  modifiedUserId?: number | null,
+  modifiedDate?: string | null,
+  deletedDate?: string | null,
+  recalculate?: boolean | null,
+  name?: string | null,
+  externalState?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dataSources.update`
+
+Updates a datasource for a company. Needs one of these Avalara subscriptions: AvaTaxPro, BasicReturns.
+
+**Risk:** `write`
+
+```ts
+await corsair.avalara.api.dataSources.update({
+	companyId: 1,
+	id: 1,
+	source: 'Amazon v2 Extractor',
+	instance: '407746e2-d431-474e-b315-8f7ec877748c',
+	isEnabled: false,
+	isSynced: false,
+	isAuthorized: false,
+	name: 'TestName',
+	externalState: 'Test Path',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `number` | Yes | The id of the company the datasource belongs to. |
+| `id` | `number` | Yes | The id of the datasource you wish to delete. |
+| `source` | `string` | Yes | The extractor/connector id. |
+| `instance` | `string` | No | The unique ID number of this connection. |
+| `isEnabled` | `boolean` | No | The connection using the connection_id is enabled. The customer is responsible to enable or disable. |
+| `isSynced` | `boolean` | No | If all the information has been transferred from the extractor to the database. |
+| `isAuthorized` | `boolean` | No | True if this data source is authorized. |
+| `lastSyncedDate` | `string` | No | The date when the information was last synched. |
+| `recalculate` | `boolean` | No | Specifies whether transactions created by this data source needs to re-calculate tax or not |
+| `name` | `string` | No | Specifies the name of the extractor |
+| `externalState` | `string` | No | Specifies any implementation-specific information along with the DataSource.This field has no internal meaning in AvaTax and is purely for the convenience of the DataSource API user |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The id of the datasource. |
+| `companyId` | `number \| null` | No | The id of the company to which the datasource belongs to. |
+| `source` | `string \| null` | No | The extractor/connector id. |
+| `instance` | `string \| null` | No | The unique ID number of this connection. |
+| `isEnabled` | `boolean \| null` | No | The connection using the connection_id is enabled. The customer is responsible to enable or disable. |
+| `isSynced` | `boolean \| null` | No | If all the information has been transferred from the extractor to the database. |
+| `isAuthorized` | `boolean \| null` | No | True if this data source is authorized. |
+| `lastSyncedDate` | `string \| null` | No | The date when the information was last synched. |
+| `createdUserId` | `number \| null` | No | The User ID of the user who created this record. |
+| `createdDate` | `string \| null` | No | The date when this record was created. |
+| `modifiedUserId` | `number \| null` | No | The user ID of the user who last modified this record. |
+| `modifiedDate` | `string \| null` | No | The date/time when this record was last modified. |
+| `deletedDate` | `string \| null` | No | The date when this record was deleted. |
+| `recalculate` | `boolean \| null` | No | Specifies whether transactions created by this data source needs to re-calculate tax or not |
+| `name` | `string \| null` | No | Specifies the name of the extractor |
+| `externalState` | `string \| null` | No | Specifies any implementation-specific information along with the DataSource.This field has no internal meaning in AvaTax and is purely for the convenience of the DataSource API user |
+
+
+
+---
+

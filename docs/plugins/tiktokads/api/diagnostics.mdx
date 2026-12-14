@@ -1,0 +1,320 @@
+---
+title: "TikTok Ads API: Diagnostics"
+sidebarTitle: "Diagnostics"
+description: "TikTok Ads API reference for Diagnostics: 5 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCatalogProductTask
+
+`diagnostics.createCatalogProductTask`
+
+Use this endpoint to create an asynchronous download task for catalog product diagnostic information. After the task is created, use /diagnostic/catalog/product/task/get/ to download the resulting CSV file. Permission scope: DPA Catalog Management &gt; Diagnostic &gt; Diagnostic.
+
+**Risk:** `write`
+
+```ts
+await corsair.tiktokads.api.diagnostics.createCatalogProductTask({ catalog_id: '7034567890123456789', bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | ID of a catalog that you have permission to access. |
+| `bc_id` | `string` | Yes | ID of a Business Center that either owns the catalog, or has been granted access to it as an asset. |
+| `feed_id` | `string` | No | Feed ID. If not specified, the ID of the default feed for the catalog will be used. To retrieve the diagnostics for all feeds for the catalog, set this field to `ALL`. To obtain feed IDs for a catalog, use /catalog/feed/get/. |
+| `lang` | `string` | No | The language you want to set for the returned catalog diagnostic information. Default value: `en`. To find out the enum values, refer to the Enum values for `lang` section below. |
+| `issue_id` | `string` | No | The ID of the issue you want to download the diagnostic information for. You need to specify the ID of a downloadable issue, which can be selected from the Downloadable issues section below. If not specified, the diagnostics for all detected issues will be returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  task_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCatalog
+
+`diagnostics.getCatalog`
+
+Use this endpoint to retrieve diagnostic information synchronously for your catalog products. - If issues are detected in your catalog, the most recent diagnostic information may be generated for the previous day. This delay is because of the one-day delay in catalog diagnostic data, which is based on UTC+0 Time. Permission scope: DPA Catalog Management &gt; Diagnostic &gt; Diagnostic.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.diagnostics.getCatalog({ catalog_id: '690b68c7-7caf-52a6-8b6a-af0833e15752', bc_id: '7023456789012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | ID of a catalog that you have permission to access. |
+| `bc_id` | `string` | Yes | ID of a Business Center that either owns the catalog, or has been granted access to it as an asset. |
+| `feed_id` | `string` | No | Feed ID. If not specified, the ID of the default feed for the catalog will be used. To retrieve the diagnostics for all feeds for the catalog, set this field to `ALL`. To obtain feed IDs for a catalog, use /catalog/feed/get/. |
+| `filtering` | `object` | No | Filtering conditions. |
+| `lang` | `string` | No | The language you want to set for the returned `issue_title` and `reason_and_suggestion`. Default value: `en`. To find out the enum values, refer to the Enum values for `lang` section below. |
+| `page` | `number` | No | Current page number. Default value: 1. Value range: ≥1. |
+| `page_size` | `number` | No | Page size. Default value: 10. Value range: [1, 20]. |
+
+<AccordionGroup>
+<Accordion title="filtering full type">
+
+```text
+{
+  issue_level?: string,
+  issue_category?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  diagnostic_date?: any | null,
+  issues?: (
+    {
+      issue_id?: any | null,
+      issue_title?: any | null,
+      reason_and_suggestion?: any | null,
+      issue_level?: any | null,
+      issue_category?: any | null,
+      issue_product_field?: any | null,
+      affected_product_count?: any | null,
+      affected_product_percentage?: any | null,
+      example_affected_products?: (
+        {
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCatalogEventsourceIssue
+
+`diagnostics.getCatalogEventsourceIssue`
+
+Use this endpoint to retrieve diagnostic information for the event sources that are bound to your catalog. Permission scope: DPA Catalog Management &gt; Event Source Bind &gt; Read Event Source Bind.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.diagnostics.getCatalogEventsourceIssue({
+	bc_id: '7023456789012345678',
+	catalog_id: '7034567890123456789',
+	event_source_type: 'PIXEL',
+	pixel_code: 'BU35TSQHT2A1QT375GMG',
+	event_type: 'VIEW_CONTENT',
+	time_range: 'LAST_30_DAYS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To get the list of Business Centers that you can access, use /bc/get/. |
+| `catalog_id` | `string` | Yes | Catalog ID. To get the catalogs under a Business Center, use /catalog/get/. |
+| `event_source_type` | `string` | Yes | The event source type. Enum values: - `APP`: App. Pass `app_id` at the same time. - `PIXEL`: Pixel. Pass `pixel_code` at the same time. |
+| `app_id` | `string` | No | Required when `event_source_type` is set to `APP`. The App ID. To retrieve the App IDs that are bound to your catalog (`catalog_id`), use /catalog/eventsource_bind/get/. |
+| `pixel_code` | `string` | No | Required when `event_source_type` is set to `PIXEL`. The Pixel code. To retrieve the Pixel codes that are bound to your catalog (`catalog_id`), use /catalog/eventsource_bind/get/.. |
+| `event_type` | `string` | No | The event type that you want to retrieve data for. Enum values: - `VIEW_CONTENT`: View Content. - `ADD_TO_CART`: Add to Cart. - `PURCHASE`: Complete Payment. Default value: `VIEW_CONTENT`. |
+| `time_range` | `string` | No | The time range that you want to retrieve data for. Enum values: - `YESTERDAY`: Yesterday. - `LAST_7_DAYS`: Last 7 days. - `LAST_30_DAYS`: Last 30 days. Default value: `LAST_7_DAYS`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      diagnostic_result?: any | null,
+      level?: any | null,
+      diagnostic_solution?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCatalogEventsourceMetric
+
+`diagnostics.getCatalogEventsourceMetric`
+
+Use this endpoint to retrieve the trend of app events or pixel events received, identify the number of events available for retargeting, and obtain the catalog match rate of your catalog. Permission scope: DPA Catalog Management &gt; Event Source Bind &gt; Read Event Source Bind.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.diagnostics.getCatalogEventsourceMetric({
+	bc_id: '7023456789012345678',
+	catalog_id: '7034567890123456789',
+	event_source_type: 'PIXEL',
+	pixel_code: 'BU35TSQHT2A1QT375GMG',
+	time_range: 'LAST_7_DAYS',
+	event_type: 'PURCHASE',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bc_id` | `string` | Yes | Business Center ID. To get the list of Business Centers that you can access, use /bc/get/. |
+| `catalog_id` | `string` | Yes | Catalog ID. To get the catalogs under a Business Center, use /catalog/get/. |
+| `event_source_type` | `string` | Yes | The event source type. Enum values: - `APP`: App. Pass `app_id` at the same time. - `PIXEL`: Pixel. Pass `pixel_code` at the same time. |
+| `app_id` | `string` | No | Required when `event_source_type` is set to `APP`. The App ID. To retrieve the App IDs that are bound to your catalog (`catalog_id`), use /catalog/eventsource_bind/get/. |
+| `pixel_code` | `string` | No | Required when `event_source_type` is set to `PIXEL`. The Pixel code. To retrieve the Pixel codes that are bound to your catalog (`catalog_id`), use /catalog/eventsource_bind/get/.. |
+| `event_type` | `string` | No | The event type that you want to retrieve data for. Enum values: - `VIEW_CONTENT`: View Content. - `ADD_TO_CART`: Add to Cart. - `PURCHASE`: Complete Payment. Default value: `VIEW_CONTENT`. |
+| `time_range` | `string` | No | The time range that you want to retrieve data for. Enum values: - `YESTERDAY`: Yesterday. - `LAST_7_DAYS`: Last 7 days. - `LAST_30_DAYS`: Last 30 days. Default value: `LAST_7_DAYS`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      available_type?: any | null,
+      event_details?: (
+        {
+          date?: any | null,
+          count?: any | null,
+          percentage?: any | null
+        } | null
+      )[] | null | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCatalogProductTask
+
+`diagnostics.getCatalogProductTask`
+
+Use this endpoint to download a CSV file of catalog product diagnostic information. Note that the CSV file only returns the Product ID (`product_id`), SKU ID (`sku_id` / `hotel_id` / `flight_id` / `destination_id`), Item title (`title`), Issue title (`issue_title`), Severity (`issue_level`), and Source (feed name) for each issue. Permission scope: DPA Catalog Management &gt; Diagnostic &gt; Diagnostic.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.diagnostics.getCatalogProductTask({ catalog_id: '7034567890123456789', bc_id: '7023456789012345678', task_id: '7089012345678901234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `catalog_id` | `string` | Yes | Catalog ID that you used to create the download task for catalog diagnostic information. |
+| `bc_id` | `string` | Yes | Business Center ID that you used to create the download task for catalog diagnostic information. |
+| `task_id` | `string` | Yes | ID of the download task for catalog diagnostic information. To obtain the ID, use /diagnostic/catalog/product/task/create/. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: any | null,
+  diagnostic_file_url?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1770 @@
+---
+title: "DataScope API reference"
+sidebarTitle: "API"
+description: "API reference for the DataScope plugin in Corsair: every `datascope.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Answers
+
+### changeStatus
+
+`answers.changeStatus`
+
+Set the status of a form answer by form name and answer code.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datascope.api.answers.changeStatus({ form_name: 'Inspection', form_code: 'CHECK-102', form_state_id: 4522 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_name` | `string` | Yes | — |
+| `form_code` | `string` | Yes | — |
+| `form_state_id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `form_answer` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="form_answer full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`answers.list`
+
+Page through form answers with optional custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.answers.list({
+	date_modified: true,
+	order_date: true,
+	limit: 50,
+	custom_fields: 'answers_data_in_array',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | — |
+| `user_id` | `number` | No | — |
+| `location_id` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `page` | `number` | No | — |
+| `since` | `string` | No | — |
+| `version` | `v1 \| v2 \| v3 \| v4 \| v5` | No | — |
+| `custom_fields` | `string` | No | — |
+| `days_limit` | `number` | No | — |
+| `date_modified` | `boolean` | No | — |
+| `order_date` | `boolean` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  form_name?: string | null,
+  form_code?: string | null,
+  code?: string | null,
+  form_state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  form_id?: number | null,
+  form_answer_id?: number | null,
+  answers?: {
+  }[] | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFlat
+
+`answers.listFlat`
+
+List form answers with question names as result fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.answers.listFlat({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | — |
+| `user_id` | `number` | No | — |
+| `location_id` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `date_modified` | `boolean` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  form_name?: string | null,
+  form_code?: string | null,
+  code?: string | null,
+  form_state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  form_id?: number | null,
+  form_answer_id?: number | null,
+  answers?: {
+  }[] | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listStatuses
+
+`answers.listStatuses`
+
+List account-defined answers statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.answers.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  key?: number | string | null,
+  identifier?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listWithMetadata
+
+`answers.listWithMetadata`
+
+List form answers and nested question metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.answers.listWithMetadata({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | No | — |
+| `user_id` | `number` | No | — |
+| `location_id` | `number` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  form_name?: string | null,
+  form_code?: string | null,
+  code?: string | null,
+  form_state?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  form_id?: number | null,
+  form_answer_id?: number | null,
+  answers?: {
+  }[] | null | null,
+  latitude?: number | null | null,
+  longitude?: number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateQuestion
+
+`answers.updateQuestion`
+
+Change an answer to a named form question.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.answers.updateQuestion({
+	form_name: 1,
+	form_code: 'volunteer',
+	question_name: 'volunteer',
+	question_value: 'volunteer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_name` | `number \| string` | Yes | — |
+| `form_code` | `string` | Yes | — |
+| `question_name` | `string` | Yes | — |
+| `question_value` | `string` | Yes | — |
+| `subform_index` | `number` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: string,
+  form_answer: {
+  }
+} | {
+  status: string,
+  form_answer: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Assets
+
+### create
+
+`assets.create`
+
+Create an asset.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.assets.create({
+	name: 'Create an asset',
+	asset_type_id: 1,
+	custom_fields: [{ asset_type_field_id: 1, value: 'volunteer' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `code` | `string` | No | — |
+| `asset_type_id` | `number` | Yes | — |
+| `custom_fields` | `object[]` | Yes | — |
+| `location_id` | `number` | No | — |
+| `category` | `string` | No | — |
+| `purchase_date` | `string` | No | — |
+| `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  asset_type_field_id: number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: number,
+  code: string,
+  name: string,
+  status: string,
+  blocked: boolean,
+  asset_type: {
+    id: number,
+    name: string | null
+  },
+  location: {
+    id: number,
+    name: string,
+    code: string
+  } | null,
+  category: string | null,
+  model: string | null,
+  manufacturer: string | null,
+  purchase_date: string | null,
+  description: string | null,
+  created_at: string,
+  updated_at: string,
+  custom_fields: {
+    asset_type_field_id: number,
+    name: string,
+    field_type: string,
+    value: string
+  }[],
+  meters: {
+    meter_id: number,
+    name: string | null,
+    unit: string,
+    last_measurement: {
+      value: string,
+      measured_at: string,
+      unit: string
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`assets.get`
+
+Get an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.assets.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: number,
+  code: string,
+  name: string,
+  status: string,
+  blocked: boolean,
+  asset_type: {
+    id: number,
+    name: string | null
+  },
+  location: {
+    id: number,
+    name: string,
+    code: string
+  } | null,
+  category: string | null,
+  model: string | null,
+  manufacturer: string | null,
+  purchase_date: string | null,
+  description: string | null,
+  created_at: string,
+  updated_at: string,
+  custom_fields: {
+    asset_type_field_id: number,
+    name: string,
+    field_type: string,
+    value: string
+  }[],
+  meters: {
+    meter_id: number,
+    name: string | null,
+    unit: string,
+    last_measurement: {
+      value: string,
+      measured_at: string,
+      unit: string
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`assets.list`
+
+List assets.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.assets.list({ include_decommissioned: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_type_id` | `number \| string` | No | — |
+| `code` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `include_decommissioned` | `boolean \| string` | No | — |
+| `limit` | `number \| string` | No | — |
+| `location_id` | `number` | No | — |
+| `modified_since` | `string` | No | — |
+| `q` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+| `limit` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  id: number,
+  code: string,
+  name: string,
+  status: string,
+  blocked: boolean,
+  asset_type: {
+    id: number,
+    name: string | null
+  },
+  location: {
+    id: number,
+    name: string,
+    code: string
+  } | null,
+  category: string | null,
+  model: string | null,
+  manufacturer: string | null,
+  purchase_date: string | null,
+  description: string | null,
+  created_at: string,
+  updated_at: string,
+  custom_fields: {
+    asset_type_field_id: number,
+    name: string,
+    field_type: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`assets.update`
+
+Update an asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datascope.api.assets.update({ description: 'Update an asset', id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string` | No | — |
+| `category` | `string` | No | — |
+| `description` | `string` | No | — |
+| `custom_fields` | `object[]` | No | — |
+| `location_id` | `any \| null` | No | — |
+| `code` | `string` | No | — |
+| `status` | `string` | No | — |
+| `asset_type_id` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  asset_type_field_id: number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  id: number,
+  code: string,
+  name: string,
+  status: string,
+  blocked: boolean,
+  asset_type: {
+    id: number,
+    name: string | null
+  },
+  location: {
+    id: number,
+    name: string,
+    code: string
+  } | null,
+  category: string | null,
+  model: string | null,
+  manufacturer: string | null,
+  purchase_date: string | null,
+  description: string | null,
+  created_at: string,
+  updated_at: string,
+  custom_fields: {
+    asset_type_field_id: number,
+    name: string,
+    field_type: string,
+    value: string
+  }[],
+  meters: {
+    meter_id: number,
+    name: string | null,
+    unit: string,
+    last_measurement: {
+      value: string,
+      measured_at: string,
+      unit: string
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Forms
+
+### getResponseSchema
+
+`forms.getResponseSchema`
+
+Get the response schema for a form.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.forms.getResponseSchema({ formId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `formId` | `number \| string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`forms.list`
+
+List forms available to this connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.forms.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  key?: string | null,
+  label?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## List Items
+
+### create
+
+`listItems.create`
+
+Create a list element.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.listItems.create({
+	list_object: { name: 'Create a list element' },
+	metadata_type: 'volunteer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata_type` | `string` | Yes | — |
+| `list_object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list_object full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  code?: string,
+  attribute1?: string,
+  attribute2?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `code` | `string \| null \| null` | No | — |
+| `attribute1` | `string \| null \| null` | No | — |
+| `attribute2` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### get
+
+`listItems.get`
+
+Get one element of a named list.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.listItems.get({ metadata_type: 'volunteer', metadata_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata_type` | `string` | Yes | — |
+| `metadata_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `code` | `string \| null \| null` | No | — |
+| `attribute1` | `string \| null \| null` | No | — |
+| `attribute2` | `string \| null \| null` | No | — |
+
+
+
+---
+
+### list
+
+`listItems.list`
+
+List elements in a named list.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.listItems.list({ metadata_type: 'volunteer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata_type` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null | null,
+  description?: string | null | null,
+  code?: string | null | null,
+  attribute1?: string | null | null,
+  attribute2?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`listItems.update`
+
+Update a list element.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.listItems.update({
+	list_object: { description: 'Update a list element' },
+	id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `list_object` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list_object full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  code?: string,
+  attribute1?: string,
+  attribute2?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `code` | `string \| null \| null` | No | — |
+| `attribute1` | `string \| null \| null` | No | — |
+| `attribute2` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## Lists
+
+### create
+
+`lists.create`
+
+Create a reference list.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.lists.create({
+	list: { name: 'Create a reference list', code: 'volunteer', list_type: 'standard' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  code: string,
+  list_type: standard | percent | price
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `list_type` | `string \| null` | No | — |
+| `length` | `number \| null` | No | — |
+
+
+
+---
+
+### replaceItems
+
+`lists.replaceItems`
+
+Replace list elements and deactivate omitted entries.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.datascope.api.lists.replaceItems({
+	metadata_type: 'volunteer',
+	name: 'Replace list elements and deactivate omitted entries',
+	list_objects: [{ code: 'volunteer', name: 'Replace list elements and deactivate omitted entries' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata_type` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `list_objects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list_objects full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  code: string,
+  attribute1?: string,
+  attribute2?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `list_type` | `string \| null` | No | — |
+| `length` | `number \| null` | No | — |
+
+
+
+---
+
+### update
+
+`lists.update`
+
+Update a reference list.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.lists.update({
+	list: { description: 'Update a reference list' },
+	id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  code?: string,
+  list_type?: standard | percent | price
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `list_type` | `string \| null` | No | — |
+| `length` | `number \| null` | No | — |
+
+
+
+---
+
+## Locations
+
+### create
+
+`locations.create`
+
+Create a location.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.locations.create({
+	location: { name: 'Create a location' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  code?: string,
+  address?: string,
+  city?: string,
+  country?: string,
+  phone?: string,
+  company_code?: string,
+  company_name?: string,
+  email?: string,
+  latitude?: number | string,
+  longitude?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `code` | `string \| null \| null` | No | — |
+| `address` | `string \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `company_code` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `latitude` | `number \| string \| null \| null` | No | — |
+| `longitude` | `number \| string \| null \| null` | No | — |
+
+
+
+---
+
+### list
+
+`locations.list`
+
+List locations visible to the connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.locations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null | null,
+  description?: string | null | null,
+  code?: string | null | null,
+  address?: string | null | null,
+  city?: string | null | null,
+  country?: string | null | null,
+  phone?: string | null | null,
+  company_code?: string | null | null,
+  company_name?: string | null | null,
+  email?: string | null | null,
+  latitude?: number | string | null | null,
+  longitude?: number | string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`locations.update`
+
+Update a location.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.locations.update({
+	location: { description: 'Update a location' },
+	id: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `location` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  code?: string,
+  address?: string,
+  city?: string,
+  country?: string,
+  phone?: string,
+  company_code?: string,
+  company_name?: string,
+  email?: string,
+  latitude?: number | string,
+  longitude?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `code` | `string \| null \| null` | No | — |
+| `address` | `string \| null \| null` | No | — |
+| `city` | `string \| null \| null` | No | — |
+| `country` | `string \| null \| null` | No | — |
+| `phone` | `string \| null \| null` | No | — |
+| `company_code` | `string \| null \| null` | No | — |
+| `company_name` | `string \| null \| null` | No | — |
+| `email` | `string \| null \| null` | No | — |
+| `latitude` | `number \| string \| null \| null` | No | — |
+| `longitude` | `number \| string \| null \| null` | No | — |
+
+
+
+---
+
+## Measurements
+
+### create
+
+`measurements.create`
+
+Register a measurement.
+
+**Risk:** `write`
+
+```ts
+await corsair.datascope.api.measurements.create({ meter_id: 1, value: 1, asset_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `number` | Yes | — |
+| `meter_id` | `number` | Yes | — |
+| `value` | `number` | Yes | — |
+| `measured_at` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `measurement` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="measurement full type">
+
+```text
+{
+  id: number,
+  meter_id: number,
+  value: string,
+  unit: string,
+  measured_at: string,
+  created_at: string,
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`measurements.list`
+
+List the measurements of an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.measurements.list({ asset_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_id` | `number \| string` | Yes | — |
+| `cursor` | `number` | No | — |
+| `limit` | `string \| number` | No | — |
+| `meter_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `measurements` | `object[]` | Yes | — |
+| `next_cursor` | `number \| null` | Yes | Id of the last reading returned. `null` when the asset has no readings yet and no cursor was sent: call again later without a cursor. |
+| `limit` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="measurements full type">
+
+```text
+{
+  id: number,
+  meter_id: number,
+  value: string,
+  unit: string,
+  measured_at: string | null,
+  created_at: string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Signatures
+
+### list
+
+`signatures.list`
+
+Page through signature request status and signer progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.signatures.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `signature_requests` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="signature_requests full type">
+
+```text
+{
+  form_signature_request_id?: number | null,
+  form_answer_id?: number | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  signers?: {
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tasks
+
+### assign
+
+`tasks.assign`
+
+Schedule a form task for a user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datascope.api.tasks.assign({ form_id: 101, user_id: 102, date: '2026-12-15 09:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | Yes | — |
+| `date` | `string` | No | — |
+| `gap` | `number` | No | — |
+| `mandatory` | `for_nobody \| for_one \| for_everyone` | No | — |
+| `late_response_allowed` | `boolean` | No | — |
+| `l_code` | `string` | No | — |
+| `location_name` | `string` | No | — |
+| `location_address` | `string` | No | — |
+| `l_phone` | `string` | No | — |
+| `l_email` | `string` | No | — |
+| `c_name` | `string` | No | — |
+| `c_code` | `string` | No | — |
+| `latitude` | `string` | No | — |
+| `longitude` | `string` | No | — |
+| `task_instruction` | `string` | No | — |
+| `code` | `string` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result: string,
+  task?: {
+  } | null
+} | {
+  form_id: number | string,
+  user_id: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`tasks.get`
+
+Get a task assignment by its internal ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.tasks.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `assign_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `form_name` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tasks.list`
+
+List task assignments by date and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `status` | `completed \| incomplete \| assigned \| accepted \| rejected` | No | — |
+| `location_id` | `number` | No | — |
+| `user_email` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_assigns` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `limit` | `number` | Yes | — |
+| `offset` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task_assigns full type">
+
+```text
+{
+  id: number,
+  assign_id?: string | null,
+  status?: string | null,
+  start_time?: string | null,
+  form_name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tickets
+
+### create
+
+`tickets.create`
+
+Create a ticket and assign users.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.datascope.api.tickets.create({
+	name: 'Inspect loading dock',
+	description: 'Check the overhead door',
+	expiration_date: '2026-12-15 09:00',
+	assignees: [102],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author_email` | `string` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `expiration_date` | `string` | Yes | — |
+| `location_name` | `string` | No | — |
+| `creation_date` | `string` | No | — |
+| `location_id` | `number \| string` | No | — |
+| `type` | `number \| string` | No | — |
+| `status` | `open \| in_progress \| paused \| closed` | No | — |
+| `priority` | `low \| medium \| high \| critical` | No | — |
+| `assignees` | `string \| (number \| string)[]` | Yes | — |
+| `invitees` | `string \| (number \| string)[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  finding?: {
+  } | null
+} | {
+  finding: {
+    id: string,
+    code?: number | null,
+    name?: string | null,
+    description?: string | null,
+    status?: string | null,
+    priority?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`tickets.get`
+
+Get a ticket by its document ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.tickets.get({ id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `code` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`tickets.list`
+
+List tickets by date or associated asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.tickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `status` | `open \| in_progress \| paused \| closed` | No | — |
+| `task_form_id` | `number` | No | — |
+| `asset_id` | `number \| string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  code?: number | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  priority?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTypes
+
+`tickets.listTypes`
+
+List available ticket types.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.tickets.listTypes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Users
+
+### list
+
+`users.list`
+
+List users visible to the connection.
+
+**Risk:** `read`
+
+```ts
+await corsair.datascope.api.users.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  type?: string | null,
+  user_key?: number | null,
+  identifier?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

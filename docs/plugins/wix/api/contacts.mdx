@@ -1,0 +1,424 @@
+---
+title: "Wix API: Contacts"
+sidebarTitle: "Contacts"
+description: "Wix API reference for Contacts: 7 `wix.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLabels
+
+`contacts.addLabels`
+
+Tool to add labels to a Wix contact using the Labels API. Use when you need to categorize or tag contacts with specific labels like 'contacts.customers' or 'contacts.contacted-me'.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.contacts.addLabels({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `contactId` | `string` | Yes | — |
+| `labelKeys` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `revision` | `string` | No | — |
+
+
+
+---
+
+## bulkUpdate
+
+`contacts.bulkUpdate`
+
+Tool to bulk update multiple contacts with specified field values. Use when you need to update the same field(s) across multiple contacts matching a filter or search criteria. Only fields specified in fieldMask.paths will be updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.contacts.bulkUpdate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `info` | `object` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `search` | `string` | No | — |
+| `fieldMask` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  id?: string,
+  revision?: string
+}
+```
+</Accordion>
+
+<Accordion title="fieldMask full type">
+
+```text
+{
+  paths: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | No | — |
+| `bulkActionMetadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  revision?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number,
+  totalFailures?: number,
+  undetailedFailures?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+Tool to retrieve a list of up to 1,000 contacts per request from Wix. Use when you need to fetch contact information with support for pagination and field filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.contacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | No | — |
+| `pagingMetadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string,
+  revision?: string | number,
+  createdDate?: string,
+  updatedDate?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number,
+  offset?: number,
+  total?: number,
+  tooManyToCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFacets
+
+`contacts.listFacets`
+
+Tool to list facets from the site's Contact List. Facets include labels, subscription statuses (email and SMS), and membership statuses. Use when you need to retrieve available contact categorization options with their counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.contacts.listFacets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `facets` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="facets full type">
+
+```text
+{
+  id?: string,
+  revision?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`contacts.query`
+
+Tool to retrieve up to 1,000 Wix contacts with advanced filtering, sorting, and pagination. Use when you need to search for specific contacts or retrieve contacts with custom field selections.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.contacts.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contacts` | `object[]` | No | — |
+| `pagingMetadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string,
+  revision?: string | number,
+  createdDate?: string,
+  updatedDate?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingMetadata full type">
+
+```text
+{
+  count?: number,
+  offset?: number,
+  total?: number,
+  tooManyToCount?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryFacets
+
+`contacts.queryFacets`
+
+Tool to retrieve facets from the site's contact list by filter. Facets include labels and subscription statuses with aggregated contact counts. Use when you need to get contact segmentation data.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.contacts.queryFacets({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `filter` | `Record<string, JsonValue>` | No | — |
+| `sort` | `object[]` | No | — |
+| `paging` | `object` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `fields` | `string[]` | No | — |
+| `fieldsets` | `string[]` | No | — |
+| `search` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  fieldName: string,
+  order?: ASC | DESC
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `facets` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="facets full type">
+
+```text
+{
+  id?: string,
+  revision?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlabel
+
+`contacts.unlabel`
+
+Tool to remove labels from a contact in the Wix CRM system. Use when you need to unlabel a contact by removing specific label keys. This triggers a Contact Updated event in the Wix system.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.contacts.unlabel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `contactId` | `string` | Yes | — |
+| `labelKeys` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `revision` | `string` | No | — |
+
+
+
+---
+

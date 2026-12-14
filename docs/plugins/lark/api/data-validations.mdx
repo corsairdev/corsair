@@ -1,0 +1,193 @@
+---
+title: "Lark API: Data Validations"
+sidebarTitle: "Data Validations"
+description: "Lark API reference for Data Validations: 4 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dataValidations.create`
+
+Set Drop-down List. This API can be used to set drop-down list for cells based on the "spreadsheetToken" and "range". One request works for up to 5000 rows and 100 columns. When there are existing values in the cell, the valid values will be converted to the option. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.dataValidations.create({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	range: 'yuNGtr!A2:A100',
+	dataValidationType: 'list',
+	dataValidation: {
+		conditionValues: ['2', '89', '3', '2'],
+		options: {
+			multipleValues: true,
+			highlightValidData: true,
+			colors: ['#1FB6C1', '#F006C2', '#FB16C3', '#FFB6C1'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `range` | `string` | Yes | Query range, includes the sheetId range and cell range. Four indexing methods are supported. For details, see Sheets Developer's Guide. |
+| `dataValidationType` | `string` | Yes | The "list" of the drop-down |
+| `dataValidation` | `object` | No | Drop-down rule properties |
+
+<AccordionGroup>
+<Accordion title="dataValidation full type">
+
+```text
+{
+  conditionValues: string[],
+  options?: {
+    multipleValues?: boolean,
+    highlightValidData?: boolean,
+    colors?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## deleteMany
+
+`dataValidations.deleteMany`
+
+Remove the Drop-down List in the Specific Range. The API can be used to remove the drop-down list of the cells according to "spreadsheetToken" and "range", and the values of the cells still exist not in the format of option. A single remove request does not work for over 5000 cells. The maximum number of single request ranges is 100. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.dataValidations.deleteMany({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	dataValidationRanges: [{ range: '4d30c6!A10:C10' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `dataValidationRanges` | `object[]` | No | Range array, each range is processed separately and cannot exceed 5,000 cells. The failure of one range does not impact other ranges. The return results give the execution results of each range. |
+
+<AccordionGroup>
+<Accordion title="dataValidationRanges full type">
+
+```text
+{
+  range: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`dataValidations.list`
+
+Query Drop-down List in the Specific Range. The API can be used to query drop-down list settings according to "spreadsheetToken" and "range".One request works for up to 5000 rows and 100 columns. Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `read`
+
+```ts
+await corsair.lark.api.dataValidations.list({ spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ', range: 'Q7PlXT!A1:B2', dataValidationType: 'list' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `range` | `string` | Yes | Query range, includes the sheetId range and cell range. Four indexing methods are supported. For details, see Sheets Developer's Guide. |
+| `dataValidationType` | `string` | Yes | The "list" of the drop-down |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`dataValidations.update`
+
+Update Drop-down List Setting. The API can be used to update the the drop-down list settings based on "spreadsheetToken", "sheetId", and "dataValidationId". Scopes (any one): `drive:drive`, `sheets:spreadsheet`.
+
+**Risk:** `write`
+
+```ts
+await corsair.lark.api.dataValidations.update({
+	spreadsheetToken: 'shtcngNygNfuqhxTBf588jwgWbJ',
+	sheetId: 'Q7PlXT',
+	dataValidationId: '1',
+	ranges: ['BzY8T5!A1:A2', 'BzY8T5!B1:B1'],
+	dataValidationType: 'list',
+	dataValidation: {
+		conditionValues: ['1', '2', '4', '2'],
+		options: {
+			multipleValues: false,
+			highlightValidData: true,
+			colors: ['#1FB6C1', '#1006C2', '#FB16C3', '#FFB6C1'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spreadsheetToken` | `string` | Yes | Spreadsheet token. For more information about how to obtain the token, see Sheets Developer's Guide. |
+| `sheetId` | `string` | Yes | The unique identifier of the sheet |
+| `dataValidationId` | `string` | Yes | The drop-down list (data validation) id, from querying the drop-down lists. |
+| `ranges` | `string[]` | Yes | Update to Range Handling for Dropdown Lists. When updating a range, note that if the specified range does not currently have a dropdown list configured, the update will effectively create a new dropdown list for that range. |
+| `dataValidationType` | `string` | Yes | The "list" of the drop-down |
+| `dataValidation` | `object` | No | Drop-down rule properties |
+
+<AccordionGroup>
+<Accordion title="dataValidation full type">
+
+```text
+{
+  conditionValues: string[],
+  options?: {
+    multipleValues?: boolean,
+    highlightValidData?: boolean,
+    colors?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+

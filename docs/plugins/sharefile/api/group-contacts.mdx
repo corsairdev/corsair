@@ -1,0 +1,188 @@
+---
+title: "ShareFile API: Group Contacts"
+sidebarTitle: "Group Contacts"
+description: "ShareFile API reference for Group Contacts: 3 `sharefile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [ShareFile API reference](/plugins/sharefile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMany
+
+`groupContacts.addMany`
+
+Adds a list of contacts to a group The contact list may contain either contact ID (same as User ID) or Email.
+
+**Risk:** `write`
+
+```ts
+await corsair.sharefile.api.groupContacts.addMany({
+	id: 'g00000000-0000-0000-0000-000000000000',
+	contacts: [{ Email: 'user.one@domain.com' }, { Id: 'abcd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  Email?: string,
+  Id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  Company?: string | null,
+  TotalSharedFiles?: number | null,
+  Contacted?: number | null,
+  FullName?: string | null,
+  ReferredBy?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  DateCreated?: string | null,
+  FullNameShort?: string | null,
+  IsConfirmed?: boolean | null,
+  IsDeleted?: boolean | null,
+  AffiliatedPartnerUserId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groupContacts.list`
+
+Retrieves the Contacts navigation property of a Group.
+
+**Risk:** `read`
+
+```ts
+await corsair.sharefile.api.groupContacts.list({ id: 'g00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `$top` | `number` | No | — |
+| `$skip` | `number` | No | — |
+| `$select` | `string` | No | — |
+| `$expand` | `string` | No | — |
+| `$filter` | `string` | No | — |
+| `$orderby` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[] \| null` | No | — |
+| `odata.nextLink` | `string \| null \| null` | No | — |
+| `odata.count` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  Id?: string | null,
+  Company?: string | null,
+  TotalSharedFiles?: number | null,
+  Contacted?: number | null,
+  FullName?: string | null,
+  ReferredBy?: string | null,
+  FirstName?: string | null,
+  LastName?: string | null,
+  DateCreated?: string | null,
+  FullNameShort?: string | null,
+  IsConfirmed?: boolean | null,
+  IsDeleted?: boolean | null,
+  AffiliatedPartnerUserId?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMany
+
+`groupContacts.removeMany`
+
+Removes contacts from a group The contact list may contain either contact ID (same as User ID) or Email. This method will ignore missing references in the provided list - i.e., if an email in the contacts list is not present in the group, it will be ignored. The method will not enforce that ID and Email match inside a single Contact instance: Id will be looked up first, then Email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sharefile.api.groupContacts.removeMany({
+	id: 'g00000000-0000-0000-0000-000000000000',
+	contacts: [{ Email: 'user.one@domain.com' }, { Id: 'abcd' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ShareFile id identifier. |
+| `contacts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  Email?: string,
+  Id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Sharefile accepted the call; it answered with no body. |
+
+
+
+---
+

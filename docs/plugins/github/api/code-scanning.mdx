@@ -1,0 +1,3858 @@
+---
+title: "GitHub API: Code Scanning"
+sidebarTitle: "Code Scanning"
+description: "GitHub API reference for Code Scanning: 25 `github.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GitHub API reference](/plugins/github/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commitAutofix
+
+`codeScanning.commitAutofix`
+
+Commit an autofix for a code scanning alert. Commits an autofix for a code scanning alert from the repository's default branch. GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.commitAutofix({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies an alert. You can find this at the end of the URL for a code scanning alert within GitHub, and in the `number` field in the response from the `GET /repos/{owner}/{repo}/code-scanning/alerts` operation. |
+| `target_ref` | `string` | No | The Git reference of target branch for the commit. Branch needs to already exist. For more information, see "[Git References](https://git-scm.com/book/en/v2/Git-Internals-Git-References)" in the Git documentation. |
+| `message` | `string` | No | Commit message to be used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_ref` | `string \| null` | No | The Git reference of target branch for the commit. For more information, see "[Git References](https://git-scm.com/book/en/v2/Git-Internals-Git-References)" in the Git documentation. |
+| `sha` | `string \| null` | No | SHA of commit with autofix. |
+
+
+
+---
+
+## createAutofix
+
+`codeScanning.createAutofix`
+
+Create an autofix for a code scanning alert. Creates an autofix for a code scanning alert from the repository's default branch. GitHub App permission: security_events (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.createAutofix({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies an alert. You can find this at the end of the URL for a code scanning alert within GitHub, and in the `number` field in the response from the `GET /repos/{owner}/{repo}/code-scanning/alerts` operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `pending \| error \| success \| outdated \| string \| null` | No | The status of an autofix. |
+| `description` | `string \| null \| null` | No | The description of an autofix. |
+| `started_at` | `string \| null` | No | The start time of an autofix in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+
+
+
+---
+
+## createVariantAnalysis
+
+`codeScanning.createVariantAnalysis`
+
+Create a CodeQL variant analysis. Creates a new CodeQL variant analysis, which will run a CodeQL query against one or more repositories. GitHub App permission: contents (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.createVariantAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `language` | `actions \| cpp \| csharp \| go \| java \| javascript \| python \| ruby \| rust \| swift` | Yes | The language targeted by the CodeQL query |
+| `query_pack` | `string` | Yes | A Base64-encoded tarball containing a CodeQL query and all its dependencies |
+| `repositories` | `string[]` | No | List of repository names (in the form `owner/repo-name`) to run the query against. Precisely one property from `repositories`, `repository_lists` and `repository_owners` is required. |
+| `repository_lists` | `string[]` | No | List of repository lists to run the query against. Precisely one property from `repositories`, `repository_lists` and `repository_owners` is required. |
+| `repository_owners` | `string[]` | No | List of organization or user names whose repositories the query should be run against. Precisely one property from `repositories`, `repository_lists` and `repository_owners` is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the variant analysis. |
+| `controller_repo` | `object \| null` | No | A GitHub repository. |
+| `actor` | `object \| null` | No | A GitHub user. |
+| `query_language` | `actions \| cpp \| csharp \| go \| java \| javascript \| python \| ruby \| rust \| swift \| string \| null` | No | The language targeted by the CodeQL query |
+| `query_pack_url` | `string \| null` | No | The download url for the query pack. |
+| `created_at` | `string \| null` | No | The date and time at which the variant analysis was created, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `updated_at` | `string \| null` | No | The date and time at which the variant analysis was last updated, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `completed_at` | `string \| null \| null` | No | The date and time at which the variant analysis was completed, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. Will be null if the variant analysis has not yet completed or this information is not available. |
+| `status` | `in_progress \| succeeded \| failed \| cancelled \| string \| null` | No | — |
+| `actions_workflow_run_id` | `number \| null` | No | The GitHub Actions workflow run used to execute this variant analysis. This is only available if the workflow run has started. |
+| `failure_reason` | `no_repos_queried \| actions_workflow_run_failed \| internal_error \| string \| null` | No | The reason for a failure of the variant analysis. This is only available if the variant analysis has failed. |
+| `scanned_repositories` | `object[] \| null` | No | — |
+| `skipped_repositories` | `object \| null` | No | Information about repositories that were skipped from processing. This information is only available to the user that initiated the variant analysis. |
+
+<AccordionGroup>
+<Accordion title="controller_repo full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  hooks_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scanned_repositories full type">
+
+```text
+(
+  {
+    repository?: {
+      id?: number | null,
+      name?: string | null,
+      full_name?: string | null,
+      private?: boolean | null,
+      stargazers_count?: number | null,
+      updated_at?: string | null | null
+    } | null,
+    analysis_status?: pending | in_progress | succeeded | failed | canceled | timed_out | string | null,
+    result_count?: number | null,
+    artifact_size_in_bytes?: number | null,
+    failure_message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="skipped_repositories full type">
+
+```text
+{
+  access_mismatch_repos?: {
+    repository_count?: number | null,
+    repositories?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        full_name?: string | null,
+        private?: boolean | null,
+        stargazers_count?: number | null,
+        updated_at?: string | null | null
+      } | null
+    )[] | null
+  } | null,
+  not_found_repos?: {
+    repository_count?: number | null,
+    repository_full_names?: (string | null)[] | null
+  } | null,
+  no_codeql_db_repos?: {
+    repository_count?: number | null,
+    repositories?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        full_name?: string | null,
+        private?: boolean | null,
+        stargazers_count?: number | null,
+        updated_at?: string | null | null
+      } | null
+    )[] | null
+  } | null,
+  over_limit_repos?: {
+    repository_count?: number | null,
+    repositories?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        full_name?: string | null,
+        private?: boolean | null,
+        stargazers_count?: number | null,
+        updated_at?: string | null | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAnalysis
+
+`codeScanning.deleteAnalysis`
+
+Delete a code scanning analysis from a repository. Deletes a specified code scanning analysis from a repository. GitHub App permission: security_events (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.codeScanning.deleteAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `analysis_id` | `number \| string` | Yes | The ID of the analysis, as returned from the `GET /repos/{owner}/{repo}/code-scanning/analyses` operation. |
+| `confirm_delete` | `string \| null` | No | Allow deletion if the specified analysis is the last in a set. If you attempt to delete the final analysis in a set without setting this parameter to `true`, you'll get a 400 response with the message: `Analysis is last of its type and deletion may result in the loss of historical alert data. Please specify confirm_delete.` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_analysis_url` | `string \| null \| null` | No | Next deletable analysis in chain, without last analysis deletion confirmation |
+| `confirm_delete_url` | `string \| null \| null` | No | Next deletable analysis in chain, with last analysis deletion confirmation |
+
+
+
+---
+
+## deleteCodeqlDatabase
+
+`codeScanning.deleteCodeqlDatabase`
+
+Delete a CodeQL database. Deletes a CodeQL database for a language in a repository. GitHub App permission: contents (write).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.github.api.codeScanning.deleteCodeqlDatabase({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `language` | `string` | Yes | The language of the CodeQL database. |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## getAiScanEnablement
+
+`codeScanning.getAiScanEnablement`
+
+Get AI Scan enablement for a repository. Gets whether AI Scan is enabled for a repository. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getAiScanEnablement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pr_scan` | `enabled \| disabled \| string \| null` | No | Whether AI Scan on pull requests is enabled for the repository. |
+| `repository_scan` | `enabled \| disabled \| string \| null` | No | Whether the full repository AI Scan is enabled for the repository. |
+
+
+
+---
+
+## getAiScanEnablementForOrg
+
+`codeScanning.getAiScanEnablementForOrg`
+
+Get the AI Scan setting for an organization. Gets the AI Scan setting stored on an organization. GitHub App permission: organization_administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getAiScanEnablementForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pr_scan` | `enabled \| disabled \| string \| null` | No | Whether AI Scan on pull requests is enabled for the organization. The organization setting respects enterprise policy, and repositories inherit it: when disabled, repositories cannot enable AI Scan; when enabled, repositories can still opt out. |
+| `repository_scan` | `enabled \| disabled \| string \| null` | No | Whether the full repository AI Scan is enabled for the organization. The organization setting respects enterprise policy, and repositories inherit it: when disabled, repositories cannot enable the full repository AI Scan; when enabled, repositories can still opt out. |
+
+
+
+---
+
+## getAlert
+
+`codeScanning.getAlert`
+
+Get a code scanning alert. Gets a single code scanning alert. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getAlert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies an alert. You can find this at the end of the URL for a code scanning alert within GitHub, and in the `number` field in the response from the `GET /repos/{owner}/{repo}/code-scanning/alerts` operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| null` | No | The security alert number. |
+| `created_at` | `string \| null` | No | The time that the alert was created in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `updated_at` | `string \| null` | No | The time that the alert was last updated in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `url` | `string \| null` | No | The REST API URL of the alert resource. |
+| `html_url` | `string \| null` | No | The GitHub URL of the alert resource. |
+| `instances_url` | `string \| null` | No | The REST API URL for fetching the list of instances for an alert. |
+| `state` | `open \| dismissed \| fixed \| string \| null \| null` | No | State of a code scanning alert. |
+| `fixed_at` | `string \| null \| null` | No | The time that the alert was no longer detected and was considered fixed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_by` | `object \| null` | No | A GitHub user. |
+| `dismissed_at` | `string \| null \| null` | No | The time that the alert was dismissed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_reason` | `false positive \| won't fix \| used in tests \| mitigated \| string \| null \| null` | No | **Required when the state is dismissed.** The reason for dismissing or closing the alert. |
+| `dismissed_comment` | `string \| null \| null` | No | The dismissal comment associated with the dismissal of the alert. |
+| `rule` | `object \| null` | No | — |
+| `tool` | `object \| null` | No | — |
+| `most_recent_instance` | `object \| null` | No | — |
+| `dismissal_approved_by` | `object \| null` | No | A GitHub user. |
+| `assignees` | `object[] \| null` | No | — |
+| `linked_pull_requests` | `object[] \| null` | No | Pull requests linked to this alert. |
+| `linked_issues` | `object[] \| null` | No | Issues linked to this alert. |
+
+<AccordionGroup>
+<Accordion title="dismissed_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  severity?: none | note | warning | error | string | null | null,
+  security_severity_level?: low | medium | high | critical | string | null | null,
+  description?: string | null,
+  full_description?: string | null,
+  tags?: (string | null)[] | null | null,
+  help?: string | null | null,
+  help_uri?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tool full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null | null,
+  guid?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="most_recent_instance full type">
+
+```text
+{
+  ref?: string | null,
+  analysis_key?: string | null,
+  environment?: string | null,
+  category?: string | null,
+  state?: open | dismissed | fixed | string | null | null,
+  commit_sha?: string | null,
+  message?: {
+    text?: string | null,
+    markdown?: string | null
+  } | null,
+  location?: {
+    path?: string | null,
+    start_line?: number | null,
+    end_line?: number | null,
+    start_column?: number | null,
+    end_column?: number | null
+  } | null,
+  html_url?: string | null,
+  classifications?: (source | generated | test | library | string | null | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dismissal_approved_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="linked_pull_requests full type">
+
+```text
+(
+  {
+    url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    html_url?: string | null,
+    diff_url?: string | null,
+    patch_url?: string | null,
+    issue_url?: string | null,
+    commits_url?: string | null,
+    review_comments_url?: string | null,
+    review_comment_url?: string | null,
+    comments_url?: string | null,
+    statuses_url?: string | null,
+    number?: number | null,
+    state?: string | null,
+    locked?: boolean | null,
+    title?: string | null,
+    user?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    body?: string | null | null,
+    labels?: (
+      {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        name?: string | null,
+        description?: string | null,
+        color?: string | null,
+        default?: boolean | null,
+        archived_by?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null | null
+      } | null
+    )[] | null,
+    milestone?: {
+      url?: string | null,
+      html_url?: string | null,
+      labels_url?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      number?: number | null,
+      state?: open | closed | string | null,
+      title?: string | null,
+      description?: string | null | null,
+      creator?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null,
+      open_issues?: number | null,
+      closed_issues?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      closed_at?: string | null | null,
+      due_on?: string | null | null
+    } | null | null,
+    active_lock_reason?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    merged_at?: string | null | null,
+    merge_commit_sha?: string | null | null,
+    assignee?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    assignees?: (
+      {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null
+    )[] | null,
+    requested_reviewers?: (
+      {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null
+    )[] | null,
+    requested_teams?: (
+      {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        description?: string | null | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        permission?: string | null,
+        permissions?: {
+          pull?: boolean | null,
+          triage?: boolean | null,
+          push?: boolean | null,
+          maintain?: boolean | null,
+          admin?: boolean | null
+        } | null,
+        url?: string | null,
+        html_url?: string | null,
+        members_url?: string | null,
+        repositories_url?: string | null,
+        type?: enterprise | organization | string | null,
+        access_source?: direct | organization | enterprise | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null,
+        parent?: {
+          id?: number | null,
+          node_id?: string | null,
+          url?: string | null,
+          members_url?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          permission?: string | null,
+          privacy?: string | null,
+          notification_setting?: string | null,
+          html_url?: string | null,
+          repositories_url?: string | null,
+          slug?: string | null,
+          ldap_dn?: string | null,
+          type?: enterprise | organization | string | null,
+          organization_id?: number | null,
+          enterprise_id?: number | null
+        } | null | null
+      } | null
+    )[] | null,
+    head?: {
+      label?: string | null,
+      ref?: string | null,
+      repo?: {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        full_name?: string | null,
+        license?: {
+          key?: string | null,
+          name?: string | null,
+          url?: string | null | null,
+          spdx_id?: string | null | null,
+          node_id?: string | null,
+          html_url?: string | null
+        } | null | null,
+        forks?: number | null,
+        permissions?: {
+          admin?: boolean | null,
+          pull?: boolean | null,
+          triage?: boolean | null,
+          push?: boolean | null,
+          maintain?: boolean | null
+        } | null,
+        owner?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null,
+        private?: boolean | null,
+        html_url?: string | null,
+        description?: string | null | null,
+        fork?: boolean | null,
+        url?: string | null,
+        archive_url?: string | null,
+        assignees_url?: string | null,
+        blobs_url?: string | null,
+        branches_url?: string | null,
+        collaborators_url?: string | null,
+        comments_url?: string | null,
+        commits_url?: string | null,
+        compare_url?: string | null,
+        contents_url?: string | null,
+        contributors_url?: string | null,
+        deployments_url?: string | null,
+        downloads_url?: string | null,
+        events_url?: string | null,
+        forks_url?: string | null,
+        git_commits_url?: string | null,
+        git_refs_url?: string | null,
+        git_tags_url?: string | null,
+        git_url?: string | null,
+        issue_comment_url?: string | null,
+        issue_events_url?: string | null,
+        issues_url?: string | null,
+        keys_url?: string | null,
+        labels_url?: string | null,
+        languages_url?: string | null,
+        merges_url?: string | null,
+        milestones_url?: string | null,
+        notifications_url?: string | null,
+        pulls_url?: string | null,
+        releases_url?: string | null,
+        ssh_url?: string | null,
+        stargazers_url?: string | null,
+        statuses_url?: string | null,
+        subscribers_url?: string | null,
+        subscription_url?: string | null,
+        tags_url?: string | null,
+        teams_url?: string | null,
+        trees_url?: string | null,
+        clone_url?: string | null,
+        mirror_url?: string | null | null,
+        hooks_url?: string | null,
+        svn_url?: string | null,
+        homepage?: string | null | null,
+        language?: string | null | null,
+        forks_count?: number | null,
+        stargazers_count?: number | null,
+        watchers_count?: number | null,
+        size?: number | null,
+        default_branch?: string | null,
+        open_issues_count?: number | null,
+        is_template?: boolean | null,
+        topics?: (string | null)[] | null,
+        has_issues?: boolean | null,
+        has_projects?: boolean | null,
+        has_wiki?: boolean | null,
+        has_pages?: boolean | null,
+        has_downloads?: boolean | null,
+        has_discussions?: boolean | null,
+        has_pull_requests?: boolean | null,
+        pull_request_creation_policy?: all | collaborators_only | string | null,
+        archived?: boolean | null,
+        disabled?: boolean | null,
+        visibility?: string | null,
+        pushed_at?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        allow_rebase_merge?: boolean | null,
+        temp_clone_token?: string | null,
+        allow_squash_merge?: boolean | null,
+        allow_auto_merge?: boolean | null,
+        delete_branch_on_merge?: boolean | null,
+        allow_update_branch?: boolean | null,
+        use_squash_pr_title_as_default?: boolean | null,
+        squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+        squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+        merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+        merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+        allow_merge_commit?: boolean | null,
+        allow_forking?: boolean | null,
+        web_commit_signoff_required?: boolean | null,
+        open_issues?: number | null,
+        watchers?: number | null,
+        master_branch?: string | null,
+        starred_at?: string | null,
+        anonymous_access_enabled?: boolean | null,
+        code_search_index_status?: {
+          lexical_search_ok?: boolean | null,
+          lexical_commit_sha?: string | null
+        } | null
+      } | null,
+      sha?: string | null,
+      user?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null,
+    base?: {
+      label?: string | null,
+      ref?: string | null,
+      repo?: {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        full_name?: string | null,
+        license?: {
+          key?: string | null,
+          name?: string | null,
+          url?: string | null | null,
+          spdx_id?: string | null | null,
+          node_id?: string | null,
+          html_url?: string | null
+        } | null | null,
+        forks?: number | null,
+        permissions?: {
+          admin?: boolean | null,
+          pull?: boolean | null,
+          triage?: boolean | null,
+          push?: boolean | null,
+          maintain?: boolean | null
+        } | null,
+        owner?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null,
+        private?: boolean | null,
+        html_url?: string | null,
+        description?: string | null | null,
+        fork?: boolean | null,
+        url?: string | null,
+        archive_url?: string | null,
+        assignees_url?: string | null,
+        blobs_url?: string | null,
+        branches_url?: string | null,
+        collaborators_url?: string | null,
+        comments_url?: string | null,
+        commits_url?: string | null,
+        compare_url?: string | null,
+        contents_url?: string | null,
+        contributors_url?: string | null,
+        deployments_url?: string | null,
+        downloads_url?: string | null,
+        events_url?: string | null,
+        forks_url?: string | null,
+        git_commits_url?: string | null,
+        git_refs_url?: string | null,
+        git_tags_url?: string | null,
+        git_url?: string | null,
+        issue_comment_url?: string | null,
+        issue_events_url?: string | null,
+        issues_url?: string | null,
+        keys_url?: string | null,
+        labels_url?: string | null,
+        languages_url?: string | null,
+        merges_url?: string | null,
+        milestones_url?: string | null,
+        notifications_url?: string | null,
+        pulls_url?: string | null,
+        releases_url?: string | null,
+        ssh_url?: string | null,
+        stargazers_url?: string | null,
+        statuses_url?: string | null,
+        subscribers_url?: string | null,
+        subscription_url?: string | null,
+        tags_url?: string | null,
+        teams_url?: string | null,
+        trees_url?: string | null,
+        clone_url?: string | null,
+        mirror_url?: string | null | null,
+        hooks_url?: string | null,
+        svn_url?: string | null,
+        homepage?: string | null | null,
+        language?: string | null | null,
+        forks_count?: number | null,
+        stargazers_count?: number | null,
+        watchers_count?: number | null,
+        size?: number | null,
+        default_branch?: string | null,
+        open_issues_count?: number | null,
+        is_template?: boolean | null,
+        topics?: (string | null)[] | null,
+        has_issues?: boolean | null,
+        has_projects?: boolean | null,
+        has_wiki?: boolean | null,
+        has_pages?: boolean | null,
+        has_downloads?: boolean | null,
+        has_discussions?: boolean | null,
+        has_pull_requests?: boolean | null,
+        pull_request_creation_policy?: all | collaborators_only | string | null,
+        archived?: boolean | null,
+        disabled?: boolean | null,
+        visibility?: string | null,
+        pushed_at?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        allow_rebase_merge?: boolean | null,
+        temp_clone_token?: string | null,
+        allow_squash_merge?: boolean | null,
+        allow_auto_merge?: boolean | null,
+        delete_branch_on_merge?: boolean | null,
+        allow_update_branch?: boolean | null,
+        use_squash_pr_title_as_default?: boolean | null,
+        squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+        squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+        merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+        merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+        allow_merge_commit?: boolean | null,
+        allow_forking?: boolean | null,
+        web_commit_signoff_required?: boolean | null,
+        open_issues?: number | null,
+        watchers?: number | null,
+        master_branch?: string | null,
+        starred_at?: string | null,
+        anonymous_access_enabled?: boolean | null,
+        code_search_index_status?: {
+          lexical_search_ok?: boolean | null,
+          lexical_commit_sha?: string | null
+        } | null
+      } | null,
+      sha?: string | null,
+      user?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null,
+    _links?: {
+      comments?: {
+        href?: string | null
+      } | null,
+      commits?: {
+        href?: string | null
+      } | null,
+      statuses?: {
+        href?: string | null
+      } | null,
+      html?: {
+        href?: string | null
+      } | null,
+      issue?: {
+        href?: string | null
+      } | null,
+      review_comments?: {
+        href?: string | null
+      } | null,
+      review_comment?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+    auto_merge?: {
+      enabled_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      merge_method?: merge | squash | rebase | string | null,
+      commit_title?: string | null,
+      commit_message?: string | null
+    } | null | null,
+    stack?: {
+      base?: {
+        ref?: string | null,
+        sha?: string | null
+      } | null,
+      size?: number | null,
+      position?: number | null,
+      id?: number | null,
+      number?: number | null
+    } | null | null,
+    draft?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="linked_issues full type">
+
+```text
+(
+  {
+    number?: number | null,
+    title?: string | null,
+    state?: string | null,
+    url?: string | null,
+    html_url?: string | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      hooks_url?: string | null
+    } | null,
+    issue_type?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_enabled?: boolean | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAnalysis
+
+`codeScanning.getAnalysis`
+
+Get a code scanning analysis for a repository. Gets a specified code scanning analysis for a repository. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `analysis_id` | `number \| string` | Yes | The ID of the analysis, as returned from the `GET /repos/{owner}/{repo}/code-scanning/analyses` operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ref` | `string \| null` | No | The Git reference, formatted as `refs/pull//merge`, `refs/pull//head`, `refs/heads/` or simply ``. |
+| `commit_sha` | `string \| null` | No | The SHA of the commit to which the analysis you are uploading relates. |
+| `analysis_key` | `string \| null` | No | Identifies the configuration under which the analysis was executed. For example, in GitHub Actions this includes the workflow filename and job name. |
+| `environment` | `string \| null` | No | Identifies the variable values associated with the environment in which this analysis was performed. |
+| `category` | `string \| null` | No | Identifies the configuration under which the analysis was executed. Used to distinguish between multiple analyses for the same tool and commit, but performed on different languages or different parts of the code. |
+| `error` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | The time that the analysis was created in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `results_count` | `number \| null` | No | The total number of results in the analysis. |
+| `rules_count` | `number \| null` | No | The total number of rules used in the analysis. |
+| `id` | `number \| null` | No | Unique identifier for this analysis. |
+| `url` | `string \| null` | No | The REST API URL of the analysis resource. |
+| `sarif_id` | `string \| null` | No | An identifier for the upload. |
+| `tool` | `object \| null` | No | — |
+| `deletable` | `boolean \| null` | No | — |
+| `warning` | `string \| null` | No | Warning generated when processing the analysis |
+
+<AccordionGroup>
+<Accordion title="tool full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null | null,
+  guid?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutofix
+
+`codeScanning.getAutofix`
+
+Get the status of an autofix for a code scanning alert. Gets the status and description of an autofix for a code scanning alert on the repository's default branch. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getAutofix({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies an alert. You can find this at the end of the URL for a code scanning alert within GitHub, and in the `number` field in the response from the `GET /repos/{owner}/{repo}/code-scanning/alerts` operation. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `pending \| error \| success \| outdated \| string \| null` | No | The status of an autofix. |
+| `description` | `string \| null \| null` | No | The description of an autofix. |
+| `started_at` | `string \| null` | No | The start time of an autofix in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+
+
+
+---
+
+## getCodeqlDatabase
+
+`codeScanning.getCodeqlDatabase`
+
+Get a CodeQL database for a repository. Gets a CodeQL database for a language in a repository. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getCodeqlDatabase({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `language` | `string` | Yes | The language of the CodeQL database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the CodeQL database. |
+| `name` | `string \| null` | No | The name of the CodeQL database. |
+| `language` | `string \| null` | No | The language of the CodeQL database. |
+| `uploader` | `object \| null` | No | A GitHub user. |
+| `content_type` | `string \| null` | No | The MIME type of the CodeQL database file. |
+| `size` | `number \| null` | No | The size of the CodeQL database file in bytes. |
+| `created_at` | `string \| null` | No | The date and time at which the CodeQL database was created, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `updated_at` | `string \| null` | No | The date and time at which the CodeQL database was last updated, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `url` | `string \| null` | No | The URL at which to download the CodeQL database. The `Accept` header must be set to the value of the `content_type` property. |
+| `commit_oid` | `string \| null \| null` | No | The commit SHA of the repository at the time the CodeQL database was created. |
+
+<AccordionGroup>
+<Accordion title="uploader full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDefaultSetup
+
+`codeScanning.getDefaultSetup`
+
+Get a code scanning default setup configuration. Gets a code scanning default setup configuration. GitHub App permission: administration (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getDefaultSetup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `configured \| not-configured \| string \| null` | No | Code scanning default setup has been configured or not. |
+| `languages` | `(actions \| c-cpp \| csharp \| go \| java-kotlin \| javascript-typescript \| javascript \| python \| ruby \| typescript \| swift \| string \| null)[] \| null` | No | Languages to be analyzed. |
+| `runner_type` | `standard \| labeled \| string \| null \| null` | No | Runner type to be used. |
+| `runner_label` | `string \| null \| null` | No | Runner label to be used if the runner type is labeled. |
+| `query_suite` | `default \| extended \| string \| null` | No | CodeQL query suite to be used. |
+| `threat_model` | `remote \| remote_and_local \| string \| null` | No | Threat model to be used for code scanning analysis. Use `remote` to analyze only network sources and `remote_and_local` to include local sources like filesystem access, command-line arguments, database reads, environment variable and standard input. |
+| `updated_at` | `string \| null \| null` | No | Timestamp of latest configuration update. |
+| `schedule` | `weekly \| string \| null \| null` | No | The frequency of the periodic analysis. |
+
+
+
+---
+
+## getSarif
+
+`codeScanning.getSarif`
+
+Get information about a SARIF upload. Gets information about a SARIF upload, including the status and the URL of the analysis that was uploaded so that you can retrieve details of the analysis. For more information, see "[Get a code scanning analysis for a repository](https://docs.github.com/rest/code-scanning/code-scanning#get-a-code-scanning-analysis-for-a-repository)." GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getSarif({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `sarif_id` | `string` | Yes | The SARIF ID obtained after uploading. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processing_status` | `pending \| complete \| failed \| string \| null` | No | `pending` files have not yet been processed, while `complete` means results from the SARIF have been stored. `failed` files have either not been processed at all, or could only be partially processed. |
+| `analyses_url` | `string \| null \| null` | No | The REST API URL for getting the analyses associated with the upload. |
+| `errors` | `(string \| null)[] \| null \| null` | No | Any errors that ocurred during processing of the delivery. |
+
+
+
+---
+
+## getVariantAnalysis
+
+`codeScanning.getVariantAnalysis`
+
+Get the summary of a CodeQL variant analysis. Gets the summary of a CodeQL variant analysis. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getVariantAnalysis({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `codeql_variant_analysis_id` | `number \| string` | Yes | The unique identifier of the variant analysis. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | The ID of the variant analysis. |
+| `controller_repo` | `object \| null` | No | A GitHub repository. |
+| `actor` | `object \| null` | No | A GitHub user. |
+| `query_language` | `actions \| cpp \| csharp \| go \| java \| javascript \| python \| ruby \| rust \| swift \| string \| null` | No | The language targeted by the CodeQL query |
+| `query_pack_url` | `string \| null` | No | The download url for the query pack. |
+| `created_at` | `string \| null` | No | The date and time at which the variant analysis was created, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `updated_at` | `string \| null` | No | The date and time at which the variant analysis was last updated, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. |
+| `completed_at` | `string \| null \| null` | No | The date and time at which the variant analysis was completed, in ISO 8601 format':' YYYY-MM-DDTHH:MM:SSZ. Will be null if the variant analysis has not yet completed or this information is not available. |
+| `status` | `in_progress \| succeeded \| failed \| cancelled \| string \| null` | No | — |
+| `actions_workflow_run_id` | `number \| null` | No | The GitHub Actions workflow run used to execute this variant analysis. This is only available if the workflow run has started. |
+| `failure_reason` | `no_repos_queried \| actions_workflow_run_failed \| internal_error \| string \| null` | No | The reason for a failure of the variant analysis. This is only available if the variant analysis has failed. |
+| `scanned_repositories` | `object[] \| null` | No | — |
+| `skipped_repositories` | `object \| null` | No | Information about repositories that were skipped from processing. This information is only available to the user that initiated the variant analysis. |
+
+<AccordionGroup>
+<Accordion title="controller_repo full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  hooks_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="actor full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="scanned_repositories full type">
+
+```text
+(
+  {
+    repository?: {
+      id?: number | null,
+      name?: string | null,
+      full_name?: string | null,
+      private?: boolean | null,
+      stargazers_count?: number | null,
+      updated_at?: string | null | null
+    } | null,
+    analysis_status?: pending | in_progress | succeeded | failed | canceled | timed_out | string | null,
+    result_count?: number | null,
+    artifact_size_in_bytes?: number | null,
+    failure_message?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="skipped_repositories full type">
+
+```text
+{
+  access_mismatch_repos?: {
+    repository_count?: number | null,
+    repositories?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        full_name?: string | null,
+        private?: boolean | null,
+        stargazers_count?: number | null,
+        updated_at?: string | null | null
+      } | null
+    )[] | null
+  } | null,
+  not_found_repos?: {
+    repository_count?: number | null,
+    repository_full_names?: (string | null)[] | null
+  } | null,
+  no_codeql_db_repos?: {
+    repository_count?: number | null,
+    repositories?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        full_name?: string | null,
+        private?: boolean | null,
+        stargazers_count?: number | null,
+        updated_at?: string | null | null
+      } | null
+    )[] | null
+  } | null,
+  over_limit_repos?: {
+    repository_count?: number | null,
+    repositories?: (
+      {
+        id?: number | null,
+        name?: string | null,
+        full_name?: string | null,
+        private?: boolean | null,
+        stargazers_count?: number | null,
+        updated_at?: string | null | null
+      } | null
+    )[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVariantAnalysisRepoTask
+
+`codeScanning.getVariantAnalysisRepoTask`
+
+Get the analysis status of a repository in a CodeQL variant analysis. Gets the analysis status of a repository in a CodeQL variant analysis. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.getVariantAnalysisRepoTask({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the controller repository. |
+| `codeql_variant_analysis_id` | `number \| string` | Yes | The ID of the variant analysis. |
+| `repo_owner` | `string` | Yes | The account owner of the variant analysis repository. The name is not case sensitive. |
+| `repo_name` | `string` | Yes | The name of the variant analysis repository. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repository` | `object \| null` | No | A GitHub repository. |
+| `analysis_status` | `pending \| in_progress \| succeeded \| failed \| canceled \| timed_out \| string \| null` | No | The new status of the CodeQL variant analysis repository task. |
+| `artifact_size_in_bytes` | `number \| null` | No | The size of the artifact. This is only available for successful analyses. |
+| `result_count` | `number \| null` | No | The number of results in the case of a successful analysis. This is only available for successful analyses. |
+| `failure_message` | `string \| null` | No | The reason of the failure of this repo task. This is only available if the repository task has failed. |
+| `database_commit_sha` | `string \| null` | No | The SHA of the commit the CodeQL database was built against. This is only available for successful analyses. |
+| `source_location_prefix` | `string \| null` | No | The source location prefix to use. This is only available for successful analyses. |
+| `artifact_url` | `string \| null` | No | The URL of the artifact. This is only available for successful analyses. |
+
+<AccordionGroup>
+<Accordion title="repository full type">
+
+```text
+{
+  id?: number | null,
+  node_id?: string | null,
+  name?: string | null,
+  full_name?: string | null,
+  owner?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null,
+  private?: boolean | null,
+  html_url?: string | null,
+  description?: string | null | null,
+  fork?: boolean | null,
+  url?: string | null,
+  archive_url?: string | null,
+  assignees_url?: string | null,
+  blobs_url?: string | null,
+  branches_url?: string | null,
+  collaborators_url?: string | null,
+  comments_url?: string | null,
+  commits_url?: string | null,
+  compare_url?: string | null,
+  contents_url?: string | null,
+  contributors_url?: string | null,
+  deployments_url?: string | null,
+  downloads_url?: string | null,
+  events_url?: string | null,
+  forks_url?: string | null,
+  git_commits_url?: string | null,
+  git_refs_url?: string | null,
+  git_tags_url?: string | null,
+  issue_comment_url?: string | null,
+  issue_events_url?: string | null,
+  issues_url?: string | null,
+  keys_url?: string | null,
+  labels_url?: string | null,
+  languages_url?: string | null,
+  merges_url?: string | null,
+  milestones_url?: string | null,
+  notifications_url?: string | null,
+  pulls_url?: string | null,
+  releases_url?: string | null,
+  stargazers_url?: string | null,
+  statuses_url?: string | null,
+  subscribers_url?: string | null,
+  subscription_url?: string | null,
+  tags_url?: string | null,
+  teams_url?: string | null,
+  trees_url?: string | null,
+  hooks_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAlertInstances
+
+`codeScanning.listAlertInstances`
+
+List instances of a code scanning alert. Lists all instances of the specified code scanning alert. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.listAlertInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies an alert. You can find this at the end of the URL for a code scanning alert within GitHub, and in the `number` field in the response from the `GET /repos/{owner}/{repo}/code-scanning/alerts` operation. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `ref` | `string` | No | The Git reference for the results you want to list. The `ref` for a branch can be formatted either as `refs/heads/` or simply ``. To reference a pull request use `refs/pull//merge`. |
+| `pr` | `number` | No | The number of the pull request for the results you want to list. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    ref?: string | null,
+    analysis_key?: string | null,
+    environment?: string | null,
+    category?: string | null,
+    state?: open | fixed | string | null | null,
+    commit_sha?: string | null,
+    message?: {
+      text?: string | null
+    } | null,
+    location?: {
+      path?: string | null,
+      start_line?: number | null,
+      end_line?: number | null,
+      start_column?: number | null,
+      end_column?: number | null
+    } | null,
+    html_url?: string | null,
+    classifications?: (source | generated | test | library | string | null | null)[] | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAlertsForOrg
+
+`codeScanning.listAlertsForOrg`
+
+List code scanning alerts for an organization. Lists code scanning alerts for the default branch for all eligible repositories in an organization. Eligible repositories are repositories that are owned by organizations that you own or for which you are a security manager. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.listAlertsForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `tool_name` | `string` | No | The name of a code scanning tool. Only results by this tool will be listed. You can specify the tool by using either `tool_name` or `tool_guid`, but not both. |
+| `tool_guid` | `string \| null` | No | The GUID of a code scanning tool. Only results by this tool will be listed. Note that some code scanning tools may not include a GUID in their analysis data. You can specify the tool by using either `tool_guid` or `tool_name`, but not both. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `state` | `open \| closed \| dismissed \| fixed` | No | If specified, only code scanning alerts with this state will be returned. |
+| `sort` | `created \| updated` | No | The property by which to sort the results. |
+| `severity` | `critical \| high \| medium \| low \| warning \| note \| error` | No | If specified, only code scanning alerts with this severity will be returned. |
+| `assignees` | `string` | No | Filter alerts by assignees. Provide a comma-separated list of user handles (e.g., `octocat` or `octocat,hubot`). Use `*` to list alerts with at least one assignee or `none` to list alerts with no assignees. |
+
+
+
+**Output:** `object \| null[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  number?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  html_url?: string | null,
+  instances_url?: string | null,
+  state?: open | dismissed | fixed | string | null | null,
+  fixed_at?: string | null | null,
+  dismissed_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  dismissed_at?: string | null | null,
+  dismissed_reason?: false positive | won't fix | used in tests | mitigated | string | null | null,
+  dismissed_comment?: string | null | null,
+  rule?: {
+    id?: string | null | null,
+    name?: string | null,
+    severity?: none | note | warning | error | string | null | null,
+    security_severity_level?: low | medium | high | critical | string | null | null,
+    description?: string | null,
+    full_description?: string | null,
+    tags?: (string | null)[] | null | null,
+    help?: string | null | null,
+    help_uri?: string | null | null
+  } | null,
+  tool?: {
+    name?: string | null,
+    version?: string | null | null,
+    guid?: string | null | null
+  } | null,
+  most_recent_instance?: {
+    ref?: string | null,
+    analysis_key?: string | null,
+    environment?: string | null,
+    category?: string | null,
+    state?: open | dismissed | fixed | string | null | null,
+    commit_sha?: string | null,
+    message?: {
+      text?: string | null,
+      markdown?: string | null
+    } | null,
+    location?: {
+      path?: string | null,
+      start_line?: number | null,
+      end_line?: number | null,
+      start_column?: number | null,
+      end_column?: number | null
+    } | null,
+    html_url?: string | null,
+    classifications?: (source | generated | test | library | string | null | null)[] | null
+  } | null,
+  repository?: {
+    id?: number | null,
+    node_id?: string | null,
+    name?: string | null,
+    full_name?: string | null,
+    owner?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    private?: boolean | null,
+    html_url?: string | null,
+    description?: string | null | null,
+    fork?: boolean | null,
+    url?: string | null,
+    archive_url?: string | null,
+    assignees_url?: string | null,
+    blobs_url?: string | null,
+    branches_url?: string | null,
+    collaborators_url?: string | null,
+    comments_url?: string | null,
+    commits_url?: string | null,
+    compare_url?: string | null,
+    contents_url?: string | null,
+    contributors_url?: string | null,
+    deployments_url?: string | null,
+    downloads_url?: string | null,
+    events_url?: string | null,
+    forks_url?: string | null,
+    git_commits_url?: string | null,
+    git_refs_url?: string | null,
+    git_tags_url?: string | null,
+    issue_comment_url?: string | null,
+    issue_events_url?: string | null,
+    issues_url?: string | null,
+    keys_url?: string | null,
+    labels_url?: string | null,
+    languages_url?: string | null,
+    merges_url?: string | null,
+    milestones_url?: string | null,
+    notifications_url?: string | null,
+    pulls_url?: string | null,
+    releases_url?: string | null,
+    stargazers_url?: string | null,
+    statuses_url?: string | null,
+    subscribers_url?: string | null,
+    subscription_url?: string | null,
+    tags_url?: string | null,
+    teams_url?: string | null,
+    trees_url?: string | null,
+    hooks_url?: string | null
+  } | null,
+  dismissal_approved_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null
+} | null[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAlertsForRepo
+
+`codeScanning.listAlertsForRepo`
+
+List code scanning alerts for a repository. Lists code scanning alerts. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.listAlertsForRepo({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `tool_name` | `string` | No | The name of a code scanning tool. Only results by this tool will be listed. You can specify the tool by using either `tool_name` or `tool_guid`, but not both. |
+| `tool_guid` | `string \| null` | No | The GUID of a code scanning tool. Only results by this tool will be listed. Note that some code scanning tools may not include a GUID in their analysis data. You can specify the tool by using either `tool_guid` or `tool_name`, but not both. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `ref` | `string` | No | The Git reference for the results you want to list. The `ref` for a branch can be formatted either as `refs/heads/` or simply ``. To reference a pull request use `refs/pull//merge`. |
+| `pr` | `number` | No | The number of the pull request for the results you want to list. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `before` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results before this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `after` | `string` | No | A cursor, as given in the [Link header](https://docs.github.com/rest/guides/using-pagination-in-the-rest-api#using-link-headers). If specified, the query only searches for results after this cursor. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `sort` | `created \| updated` | No | The property by which to sort the results. |
+| `state` | `open \| closed \| dismissed \| fixed` | No | If specified, only code scanning alerts with this state will be returned. |
+| `severity` | `critical \| high \| medium \| low \| warning \| note \| error` | No | If specified, only code scanning alerts with this severity will be returned. |
+| `assignees` | `string` | No | Filter alerts by assignees. Provide a comma-separated list of user handles (e.g., `octocat` or `octocat,hubot`). Use `*` to list alerts with at least one assignee or `none` to list alerts with no assignees. |
+
+
+
+**Output:** `object \| null[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  number?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  url?: string | null,
+  html_url?: string | null,
+  instances_url?: string | null,
+  state?: open | dismissed | fixed | string | null | null,
+  fixed_at?: string | null | null,
+  dismissed_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  dismissed_at?: string | null | null,
+  dismissed_reason?: false positive | won't fix | used in tests | mitigated | string | null | null,
+  dismissed_comment?: string | null | null,
+  rule?: {
+    id?: string | null | null,
+    name?: string | null,
+    severity?: none | note | warning | error | string | null | null,
+    security_severity_level?: low | medium | high | critical | string | null | null,
+    description?: string | null,
+    full_description?: string | null,
+    tags?: (string | null)[] | null | null,
+    help?: string | null | null,
+    help_uri?: string | null | null
+  } | null,
+  tool?: {
+    name?: string | null,
+    version?: string | null | null,
+    guid?: string | null | null
+  } | null,
+  most_recent_instance?: {
+    ref?: string | null,
+    analysis_key?: string | null,
+    environment?: string | null,
+    category?: string | null,
+    state?: open | dismissed | fixed | string | null | null,
+    commit_sha?: string | null,
+    message?: {
+      text?: string | null,
+      markdown?: string | null
+    } | null,
+    location?: {
+      path?: string | null,
+      start_line?: number | null,
+      end_line?: number | null,
+      start_column?: number | null,
+      end_column?: number | null
+    } | null,
+    html_url?: string | null,
+    classifications?: (source | generated | test | library | string | null | null)[] | null
+  } | null,
+  dismissal_approved_by?: {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null | null,
+  assignees?: (
+    {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null
+  )[] | null,
+  linked_pull_requests?: (
+    {
+      number?: number | null,
+      id?: number | null,
+      repository?: {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        full_name?: string | null,
+        owner?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null,
+        private?: boolean | null,
+        html_url?: string | null,
+        description?: string | null | null,
+        fork?: boolean | null,
+        url?: string | null,
+        archive_url?: string | null,
+        assignees_url?: string | null,
+        blobs_url?: string | null,
+        branches_url?: string | null,
+        collaborators_url?: string | null,
+        comments_url?: string | null,
+        commits_url?: string | null,
+        compare_url?: string | null,
+        contents_url?: string | null,
+        contributors_url?: string | null,
+        deployments_url?: string | null,
+        downloads_url?: string | null,
+        events_url?: string | null,
+        forks_url?: string | null,
+        git_commits_url?: string | null,
+        git_refs_url?: string | null,
+        git_tags_url?: string | null,
+        issue_comment_url?: string | null,
+        issue_events_url?: string | null,
+        issues_url?: string | null,
+        keys_url?: string | null,
+        labels_url?: string | null,
+        languages_url?: string | null,
+        merges_url?: string | null,
+        milestones_url?: string | null,
+        notifications_url?: string | null,
+        pulls_url?: string | null,
+        releases_url?: string | null,
+        stargazers_url?: string | null,
+        statuses_url?: string | null,
+        subscribers_url?: string | null,
+        subscription_url?: string | null,
+        tags_url?: string | null,
+        teams_url?: string | null,
+        trees_url?: string | null,
+        hooks_url?: string | null
+      } | null,
+      title?: string | null,
+      state?: open | closed | merged | string | null,
+      merged_at?: string | null | null,
+      html_url?: string | null,
+      url?: string | null,
+      draft?: boolean | null
+    } | null
+  )[] | null,
+  linked_issues?: (
+    {
+      number?: number | null,
+      title?: string | null,
+      state?: string | null,
+      url?: string | null,
+      html_url?: string | null,
+      repository?: {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        full_name?: string | null,
+        owner?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null,
+        private?: boolean | null,
+        html_url?: string | null,
+        description?: string | null | null,
+        fork?: boolean | null,
+        url?: string | null,
+        archive_url?: string | null,
+        assignees_url?: string | null,
+        blobs_url?: string | null,
+        branches_url?: string | null,
+        collaborators_url?: string | null,
+        comments_url?: string | null,
+        commits_url?: string | null,
+        compare_url?: string | null,
+        contents_url?: string | null,
+        contributors_url?: string | null,
+        deployments_url?: string | null,
+        downloads_url?: string | null,
+        events_url?: string | null,
+        forks_url?: string | null,
+        git_commits_url?: string | null,
+        git_refs_url?: string | null,
+        git_tags_url?: string | null,
+        issue_comment_url?: string | null,
+        issue_events_url?: string | null,
+        issues_url?: string | null,
+        keys_url?: string | null,
+        labels_url?: string | null,
+        languages_url?: string | null,
+        merges_url?: string | null,
+        milestones_url?: string | null,
+        notifications_url?: string | null,
+        pulls_url?: string | null,
+        releases_url?: string | null,
+        stargazers_url?: string | null,
+        statuses_url?: string | null,
+        subscribers_url?: string | null,
+        subscription_url?: string | null,
+        tags_url?: string | null,
+        teams_url?: string | null,
+        trees_url?: string | null,
+        hooks_url?: string | null
+      } | null,
+      issue_type?: {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        description?: string | null | null,
+        color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+        created_at?: string | null,
+        updated_at?: string | null,
+        is_enabled?: boolean | null
+      } | null | null
+    } | null
+  )[] | null
+} | null[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCodeqlDatabases
+
+`codeScanning.listCodeqlDatabases`
+
+List CodeQL databases for a repository. Lists the CodeQL databases that are available in a repository. GitHub App permission: contents (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.listCodeqlDatabases({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: number | null,
+    name?: string | null,
+    language?: string | null,
+    uploader?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null,
+    content_type?: string | null,
+    size?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    url?: string | null,
+    commit_oid?: string | null | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRecentAnalyses
+
+`codeScanning.listRecentAnalyses`
+
+List code scanning analyses for a repository. Lists the details of all code scanning analyses for a repository, starting with the most recent. The response is paginated and you can use the `page` and `per_page` parameters to list the analyses you're interested in. By default 30 analyses are listed per page. GitHub App permission: security_events (read).
+
+**Risk:** `read`
+
+```ts
+await corsair.github.api.codeScanning.listRecentAnalyses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `tool_name` | `string` | No | The name of a code scanning tool. Only results by this tool will be listed. You can specify the tool by using either `tool_name` or `tool_guid`, but not both. |
+| `tool_guid` | `string \| null` | No | The GUID of a code scanning tool. Only results by this tool will be listed. Note that some code scanning tools may not include a GUID in their analysis data. You can specify the tool by using either `tool_guid` or `tool_name`, but not both. |
+| `page` | `number` | No | The page number of the results to fetch. For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `per_page` | `number` | No | The number of results per page (max 100). For more information, see "[Using pagination in the REST API](https://docs.github.com/rest/using-the-rest-api/using-pagination-in-the-rest-api)." |
+| `pr` | `number` | No | The number of the pull request for the results you want to list. |
+| `ref` | `string` | No | The Git reference for the analyses you want to list. The `ref` for a branch can be formatted either as `refs/heads/` or simply ``. To reference a pull request use `refs/pull//merge`. |
+| `sarif_id` | `string` | No | Filter analyses belonging to the same SARIF upload. |
+| `direction` | `asc \| desc` | No | The direction to sort the results by. |
+| `sort` | `created` | No | The property by which to sort the results. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    ref?: string | null,
+    commit_sha?: string | null,
+    analysis_key?: string | null,
+    environment?: string | null,
+    category?: string | null,
+    error?: string | null,
+    created_at?: string | null,
+    results_count?: number | null,
+    rules_count?: number | null,
+    id?: number | null,
+    url?: string | null,
+    sarif_id?: string | null,
+    tool?: {
+      name?: string | null,
+      version?: string | null | null,
+      guid?: string | null | null
+    } | null,
+    deletable?: boolean | null,
+    warning?: string | null
+  } | null
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAiScanEnablement
+
+`codeScanning.updateAiScanEnablement`
+
+Update AI Scan enablement for a repository. Updates whether AI Scan is enabled for a repository. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.updateAiScanEnablement({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `pr_scan` | `enabled \| disabled` | No | Whether to enable or disable AI Scan on pull requests for the repository. |
+| `repository_scan` | `enabled \| disabled` | No | Whether to enable or disable the full repository AI Scan for the repository. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pr_scan` | `enabled \| disabled \| string \| null` | No | Whether AI Scan on pull requests is enabled for the repository. |
+| `repository_scan` | `enabled \| disabled \| string \| null` | No | Whether the full repository AI Scan is enabled for the repository. |
+
+
+
+---
+
+## updateAiScanEnablementForOrg
+
+`codeScanning.updateAiScanEnablementForOrg`
+
+Update the AI Scan setting for an organization. Updates the AI Scan setting stored on an organization. GitHub App permission: organization_administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.updateAiScanEnablementForOrg({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | Yes | The organization name. The name is not case sensitive. |
+| `pr_scan` | `enabled \| disabled` | No | Whether AI Scan on pull requests is enabled for the organization. Organization respects enterprise policy. Disabled organizations prevent repositories from enabling AI Scan. Enabled organizations enable AI Scan for their repositories, but individual repositories can opt out. |
+| `repository_scan` | `enabled \| disabled` | No | Whether the full repository AI Scan is enabled for the organization. Organization respects enterprise policy. Disabled organizations prevent repositories from enabling the full repository AI Scan. Enabled organizations enable it for their repositories, but individual repositories can opt out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pr_scan` | `enabled \| disabled \| string \| null` | No | Whether AI Scan on pull requests is enabled for the organization. The organization setting respects enterprise policy, and repositories inherit it: when disabled, repositories cannot enable AI Scan; when enabled, repositories can still opt out. |
+| `repository_scan` | `enabled \| disabled \| string \| null` | No | Whether the full repository AI Scan is enabled for the organization. The organization setting respects enterprise policy, and repositories inherit it: when disabled, repositories cannot enable the full repository AI Scan; when enabled, repositories can still opt out. |
+
+
+
+---
+
+## updateAlert
+
+`codeScanning.updateAlert`
+
+Update a code scanning alert. Updates the status of a single code scanning alert. OAuth app tokens and personal access tokens (classic) need the `security_events` scope to use this endpoint with private or public repositories, or the `public_repo` scope to use this endpoint with only public repositories. GitHub App permission: security_events (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.updateAlert({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `alert_number` | `number` | Yes | The number that identifies an alert. You can find this at the end of the URL for a code scanning alert within GitHub, and in the `number` field in the response from the `GET /repos/{owner}/{repo}/code-scanning/alerts` operation. |
+| `state` | `open \| dismissed` | No | Sets the state of the code scanning alert. You must provide `dismissed_reason` when you set the state to `dismissed`. |
+| `dismissed_reason` | `false positive \| won't fix \| used in tests \| mitigated \| null` | No | **Required when the state is dismissed.** The reason for dismissing or closing the alert. |
+| `dismissed_comment` | `string \| null` | No | The dismissal comment associated with the dismissal of the alert. |
+| `create_request` | `boolean` | No | If `true`, attempt to create an alert dismissal request. |
+| `assignees` | `string[]` | No | The list of users to assign to the code scanning alert. An empty array unassigns all previous assignees from the alert. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| null` | No | The security alert number. |
+| `created_at` | `string \| null` | No | The time that the alert was created in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `updated_at` | `string \| null` | No | The time that the alert was last updated in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `url` | `string \| null` | No | The REST API URL of the alert resource. |
+| `html_url` | `string \| null` | No | The GitHub URL of the alert resource. |
+| `instances_url` | `string \| null` | No | The REST API URL for fetching the list of instances for an alert. |
+| `state` | `open \| dismissed \| fixed \| string \| null \| null` | No | State of a code scanning alert. |
+| `fixed_at` | `string \| null \| null` | No | The time that the alert was no longer detected and was considered fixed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_by` | `object \| null` | No | A GitHub user. |
+| `dismissed_at` | `string \| null \| null` | No | The time that the alert was dismissed in ISO 8601 format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `dismissed_reason` | `false positive \| won't fix \| used in tests \| mitigated \| string \| null \| null` | No | **Required when the state is dismissed.** The reason for dismissing or closing the alert. |
+| `dismissed_comment` | `string \| null \| null` | No | The dismissal comment associated with the dismissal of the alert. |
+| `rule` | `object \| null` | No | — |
+| `tool` | `object \| null` | No | — |
+| `most_recent_instance` | `object \| null` | No | — |
+| `dismissal_approved_by` | `object \| null` | No | A GitHub user. |
+| `assignees` | `object[] \| null` | No | — |
+| `linked_pull_requests` | `object[] \| null` | No | Pull requests linked to this alert. |
+| `linked_issues` | `object[] \| null` | No | Issues linked to this alert. |
+
+<AccordionGroup>
+<Accordion title="dismissed_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | null | null,
+  name?: string | null,
+  severity?: none | note | warning | error | string | null | null,
+  security_severity_level?: low | medium | high | critical | string | null | null,
+  description?: string | null,
+  full_description?: string | null,
+  tags?: (string | null)[] | null | null,
+  help?: string | null | null,
+  help_uri?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tool full type">
+
+```text
+{
+  name?: string | null,
+  version?: string | null | null,
+  guid?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="most_recent_instance full type">
+
+```text
+{
+  ref?: string | null,
+  analysis_key?: string | null,
+  environment?: string | null,
+  category?: string | null,
+  state?: open | dismissed | fixed | string | null | null,
+  commit_sha?: string | null,
+  message?: {
+    text?: string | null,
+    markdown?: string | null
+  } | null,
+  location?: {
+    path?: string | null,
+    start_line?: number | null,
+    end_line?: number | null,
+    start_column?: number | null,
+    end_column?: number | null
+  } | null,
+  html_url?: string | null,
+  classifications?: (source | generated | test | library | string | null | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dismissal_approved_by full type">
+
+```text
+{
+  name?: string | null | null,
+  email?: string | null | null,
+  login?: string | null,
+  id?: number | null,
+  node_id?: string | null,
+  avatar_url?: string | null,
+  gravatar_id?: string | null | null,
+  url?: string | null,
+  html_url?: string | null,
+  followers_url?: string | null,
+  following_url?: string | null,
+  gists_url?: string | null,
+  starred_url?: string | null,
+  subscriptions_url?: string | null,
+  organizations_url?: string | null,
+  repos_url?: string | null,
+  events_url?: string | null,
+  received_events_url?: string | null,
+  type?: string | null,
+  site_admin?: boolean | null,
+  starred_at?: string | null,
+  user_view_type?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+(
+  {
+    name?: string | null | null,
+    email?: string | null | null,
+    login?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    avatar_url?: string | null,
+    gravatar_id?: string | null | null,
+    url?: string | null,
+    html_url?: string | null,
+    followers_url?: string | null,
+    following_url?: string | null,
+    gists_url?: string | null,
+    starred_url?: string | null,
+    subscriptions_url?: string | null,
+    organizations_url?: string | null,
+    repos_url?: string | null,
+    events_url?: string | null,
+    received_events_url?: string | null,
+    type?: string | null,
+    site_admin?: boolean | null,
+    starred_at?: string | null,
+    user_view_type?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="linked_pull_requests full type">
+
+```text
+(
+  {
+    url?: string | null,
+    id?: number | null,
+    node_id?: string | null,
+    html_url?: string | null,
+    diff_url?: string | null,
+    patch_url?: string | null,
+    issue_url?: string | null,
+    commits_url?: string | null,
+    review_comments_url?: string | null,
+    review_comment_url?: string | null,
+    comments_url?: string | null,
+    statuses_url?: string | null,
+    number?: number | null,
+    state?: string | null,
+    locked?: boolean | null,
+    title?: string | null,
+    user?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    body?: string | null | null,
+    labels?: (
+      {
+        id?: number | null,
+        node_id?: string | null,
+        url?: string | null,
+        name?: string | null,
+        description?: string | null,
+        color?: string | null,
+        default?: boolean | null,
+        archived_by?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null | null
+      } | null
+    )[] | null,
+    milestone?: {
+      url?: string | null,
+      html_url?: string | null,
+      labels_url?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      number?: number | null,
+      state?: open | closed | string | null,
+      title?: string | null,
+      description?: string | null | null,
+      creator?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null,
+      open_issues?: number | null,
+      closed_issues?: number | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      closed_at?: string | null | null,
+      due_on?: string | null | null
+    } | null | null,
+    active_lock_reason?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    closed_at?: string | null | null,
+    merged_at?: string | null | null,
+    merge_commit_sha?: string | null | null,
+    assignee?: {
+      name?: string | null | null,
+      email?: string | null | null,
+      login?: string | null,
+      id?: number | null,
+      node_id?: string | null,
+      avatar_url?: string | null,
+      gravatar_id?: string | null | null,
+      url?: string | null,
+      html_url?: string | null,
+      followers_url?: string | null,
+      following_url?: string | null,
+      gists_url?: string | null,
+      starred_url?: string | null,
+      subscriptions_url?: string | null,
+      organizations_url?: string | null,
+      repos_url?: string | null,
+      events_url?: string | null,
+      received_events_url?: string | null,
+      type?: string | null,
+      site_admin?: boolean | null,
+      starred_at?: string | null,
+      user_view_type?: string | null
+    } | null | null,
+    assignees?: (
+      {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null
+    )[] | null,
+    requested_reviewers?: (
+      {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null
+    )[] | null,
+    requested_teams?: (
+      {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        slug?: string | null,
+        description?: string | null | null,
+        privacy?: string | null,
+        notification_setting?: string | null,
+        permission?: string | null,
+        permissions?: {
+          pull?: boolean | null,
+          triage?: boolean | null,
+          push?: boolean | null,
+          maintain?: boolean | null,
+          admin?: boolean | null
+        } | null,
+        url?: string | null,
+        html_url?: string | null,
+        members_url?: string | null,
+        repositories_url?: string | null,
+        type?: enterprise | organization | string | null,
+        access_source?: direct | organization | enterprise | string | null,
+        organization_id?: number | null,
+        enterprise_id?: number | null,
+        parent?: {
+          id?: number | null,
+          node_id?: string | null,
+          url?: string | null,
+          members_url?: string | null,
+          name?: string | null,
+          description?: string | null | null,
+          permission?: string | null,
+          privacy?: string | null,
+          notification_setting?: string | null,
+          html_url?: string | null,
+          repositories_url?: string | null,
+          slug?: string | null,
+          ldap_dn?: string | null,
+          type?: enterprise | organization | string | null,
+          organization_id?: number | null,
+          enterprise_id?: number | null
+        } | null | null
+      } | null
+    )[] | null,
+    head?: {
+      label?: string | null,
+      ref?: string | null,
+      repo?: {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        full_name?: string | null,
+        license?: {
+          key?: string | null,
+          name?: string | null,
+          url?: string | null | null,
+          spdx_id?: string | null | null,
+          node_id?: string | null,
+          html_url?: string | null
+        } | null | null,
+        forks?: number | null,
+        permissions?: {
+          admin?: boolean | null,
+          pull?: boolean | null,
+          triage?: boolean | null,
+          push?: boolean | null,
+          maintain?: boolean | null
+        } | null,
+        owner?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null,
+        private?: boolean | null,
+        html_url?: string | null,
+        description?: string | null | null,
+        fork?: boolean | null,
+        url?: string | null,
+        archive_url?: string | null,
+        assignees_url?: string | null,
+        blobs_url?: string | null,
+        branches_url?: string | null,
+        collaborators_url?: string | null,
+        comments_url?: string | null,
+        commits_url?: string | null,
+        compare_url?: string | null,
+        contents_url?: string | null,
+        contributors_url?: string | null,
+        deployments_url?: string | null,
+        downloads_url?: string | null,
+        events_url?: string | null,
+        forks_url?: string | null,
+        git_commits_url?: string | null,
+        git_refs_url?: string | null,
+        git_tags_url?: string | null,
+        git_url?: string | null,
+        issue_comment_url?: string | null,
+        issue_events_url?: string | null,
+        issues_url?: string | null,
+        keys_url?: string | null,
+        labels_url?: string | null,
+        languages_url?: string | null,
+        merges_url?: string | null,
+        milestones_url?: string | null,
+        notifications_url?: string | null,
+        pulls_url?: string | null,
+        releases_url?: string | null,
+        ssh_url?: string | null,
+        stargazers_url?: string | null,
+        statuses_url?: string | null,
+        subscribers_url?: string | null,
+        subscription_url?: string | null,
+        tags_url?: string | null,
+        teams_url?: string | null,
+        trees_url?: string | null,
+        clone_url?: string | null,
+        mirror_url?: string | null | null,
+        hooks_url?: string | null,
+        svn_url?: string | null,
+        homepage?: string | null | null,
+        language?: string | null | null,
+        forks_count?: number | null,
+        stargazers_count?: number | null,
+        watchers_count?: number | null,
+        size?: number | null,
+        default_branch?: string | null,
+        open_issues_count?: number | null,
+        is_template?: boolean | null,
+        topics?: (string | null)[] | null,
+        has_issues?: boolean | null,
+        has_projects?: boolean | null,
+        has_wiki?: boolean | null,
+        has_pages?: boolean | null,
+        has_downloads?: boolean | null,
+        has_discussions?: boolean | null,
+        has_pull_requests?: boolean | null,
+        pull_request_creation_policy?: all | collaborators_only | string | null,
+        archived?: boolean | null,
+        disabled?: boolean | null,
+        visibility?: string | null,
+        pushed_at?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        allow_rebase_merge?: boolean | null,
+        temp_clone_token?: string | null,
+        allow_squash_merge?: boolean | null,
+        allow_auto_merge?: boolean | null,
+        delete_branch_on_merge?: boolean | null,
+        allow_update_branch?: boolean | null,
+        use_squash_pr_title_as_default?: boolean | null,
+        squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+        squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+        merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+        merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+        allow_merge_commit?: boolean | null,
+        allow_forking?: boolean | null,
+        web_commit_signoff_required?: boolean | null,
+        open_issues?: number | null,
+        watchers?: number | null,
+        master_branch?: string | null,
+        starred_at?: string | null,
+        anonymous_access_enabled?: boolean | null,
+        code_search_index_status?: {
+          lexical_search_ok?: boolean | null,
+          lexical_commit_sha?: string | null
+        } | null
+      } | null,
+      sha?: string | null,
+      user?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null,
+    base?: {
+      label?: string | null,
+      ref?: string | null,
+      repo?: {
+        id?: number | null,
+        node_id?: string | null,
+        name?: string | null,
+        full_name?: string | null,
+        license?: {
+          key?: string | null,
+          name?: string | null,
+          url?: string | null | null,
+          spdx_id?: string | null | null,
+          node_id?: string | null,
+          html_url?: string | null
+        } | null | null,
+        forks?: number | null,
+        permissions?: {
+          admin?: boolean | null,
+          pull?: boolean | null,
+          triage?: boolean | null,
+          push?: boolean | null,
+          maintain?: boolean | null
+        } | null,
+        owner?: {
+          name?: string | null | null,
+          email?: string | null | null,
+          login?: string | null,
+          id?: number | null,
+          node_id?: string | null,
+          avatar_url?: string | null,
+          gravatar_id?: string | null | null,
+          url?: string | null,
+          html_url?: string | null,
+          followers_url?: string | null,
+          following_url?: string | null,
+          gists_url?: string | null,
+          starred_url?: string | null,
+          subscriptions_url?: string | null,
+          organizations_url?: string | null,
+          repos_url?: string | null,
+          events_url?: string | null,
+          received_events_url?: string | null,
+          type?: string | null,
+          site_admin?: boolean | null,
+          starred_at?: string | null,
+          user_view_type?: string | null
+        } | null,
+        private?: boolean | null,
+        html_url?: string | null,
+        description?: string | null | null,
+        fork?: boolean | null,
+        url?: string | null,
+        archive_url?: string | null,
+        assignees_url?: string | null,
+        blobs_url?: string | null,
+        branches_url?: string | null,
+        collaborators_url?: string | null,
+        comments_url?: string | null,
+        commits_url?: string | null,
+        compare_url?: string | null,
+        contents_url?: string | null,
+        contributors_url?: string | null,
+        deployments_url?: string | null,
+        downloads_url?: string | null,
+        events_url?: string | null,
+        forks_url?: string | null,
+        git_commits_url?: string | null,
+        git_refs_url?: string | null,
+        git_tags_url?: string | null,
+        git_url?: string | null,
+        issue_comment_url?: string | null,
+        issue_events_url?: string | null,
+        issues_url?: string | null,
+        keys_url?: string | null,
+        labels_url?: string | null,
+        languages_url?: string | null,
+        merges_url?: string | null,
+        milestones_url?: string | null,
+        notifications_url?: string | null,
+        pulls_url?: string | null,
+        releases_url?: string | null,
+        ssh_url?: string | null,
+        stargazers_url?: string | null,
+        statuses_url?: string | null,
+        subscribers_url?: string | null,
+        subscription_url?: string | null,
+        tags_url?: string | null,
+        teams_url?: string | null,
+        trees_url?: string | null,
+        clone_url?: string | null,
+        mirror_url?: string | null | null,
+        hooks_url?: string | null,
+        svn_url?: string | null,
+        homepage?: string | null | null,
+        language?: string | null | null,
+        forks_count?: number | null,
+        stargazers_count?: number | null,
+        watchers_count?: number | null,
+        size?: number | null,
+        default_branch?: string | null,
+        open_issues_count?: number | null,
+        is_template?: boolean | null,
+        topics?: (string | null)[] | null,
+        has_issues?: boolean | null,
+        has_projects?: boolean | null,
+        has_wiki?: boolean | null,
+        has_pages?: boolean | null,
+        has_downloads?: boolean | null,
+        has_discussions?: boolean | null,
+        has_pull_requests?: boolean | null,
+        pull_request_creation_policy?: all | collaborators_only | string | null,
+        archived?: boolean | null,
+        disabled?: boolean | null,
+        visibility?: string | null,
+        pushed_at?: string | null | null,
+        created_at?: string | null | null,
+        updated_at?: string | null | null,
+        allow_rebase_merge?: boolean | null,
+        temp_clone_token?: string | null,
+        allow_squash_merge?: boolean | null,
+        allow_auto_merge?: boolean | null,
+        delete_branch_on_merge?: boolean | null,
+        allow_update_branch?: boolean | null,
+        use_squash_pr_title_as_default?: boolean | null,
+        squash_merge_commit_title?: PR_TITLE | COMMIT_OR_PR_TITLE | string | null,
+        squash_merge_commit_message?: PR_BODY | COMMIT_MESSAGES | BLANK | string | null,
+        merge_commit_title?: PR_TITLE | MERGE_MESSAGE | string | null,
+        merge_commit_message?: PR_BODY | PR_TITLE | BLANK | string | null,
+        allow_merge_commit?: boolean | null,
+        allow_forking?: boolean | null,
+        web_commit_signoff_required?: boolean | null,
+        open_issues?: number | null,
+        watchers?: number | null,
+        master_branch?: string | null,
+        starred_at?: string | null,
+        anonymous_access_enabled?: boolean | null,
+        code_search_index_status?: {
+          lexical_search_ok?: boolean | null,
+          lexical_commit_sha?: string | null
+        } | null
+      } | null,
+      sha?: string | null,
+      user?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null | null
+    } | null,
+    _links?: {
+      comments?: {
+        href?: string | null
+      } | null,
+      commits?: {
+        href?: string | null
+      } | null,
+      statuses?: {
+        href?: string | null
+      } | null,
+      html?: {
+        href?: string | null
+      } | null,
+      issue?: {
+        href?: string | null
+      } | null,
+      review_comments?: {
+        href?: string | null
+      } | null,
+      review_comment?: {
+        href?: string | null
+      } | null,
+      self?: {
+        href?: string | null
+      } | null
+    } | null,
+    author_association?: COLLABORATOR | CONTRIBUTOR | FIRST_TIMER | FIRST_TIME_CONTRIBUTOR | MANNEQUIN | MEMBER | NONE | OWNER | string | null,
+    auto_merge?: {
+      enabled_by?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      merge_method?: merge | squash | rebase | string | null,
+      commit_title?: string | null,
+      commit_message?: string | null
+    } | null | null,
+    stack?: {
+      base?: {
+        ref?: string | null,
+        sha?: string | null
+      } | null,
+      size?: number | null,
+      position?: number | null,
+      id?: number | null,
+      number?: number | null
+    } | null | null,
+    draft?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="linked_issues full type">
+
+```text
+(
+  {
+    number?: number | null,
+    title?: string | null,
+    state?: string | null,
+    url?: string | null,
+    html_url?: string | null,
+    repository?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      full_name?: string | null,
+      owner?: {
+        name?: string | null | null,
+        email?: string | null | null,
+        login?: string | null,
+        id?: number | null,
+        node_id?: string | null,
+        avatar_url?: string | null,
+        gravatar_id?: string | null | null,
+        url?: string | null,
+        html_url?: string | null,
+        followers_url?: string | null,
+        following_url?: string | null,
+        gists_url?: string | null,
+        starred_url?: string | null,
+        subscriptions_url?: string | null,
+        organizations_url?: string | null,
+        repos_url?: string | null,
+        events_url?: string | null,
+        received_events_url?: string | null,
+        type?: string | null,
+        site_admin?: boolean | null,
+        starred_at?: string | null,
+        user_view_type?: string | null
+      } | null,
+      private?: boolean | null,
+      html_url?: string | null,
+      description?: string | null | null,
+      fork?: boolean | null,
+      url?: string | null,
+      archive_url?: string | null,
+      assignees_url?: string | null,
+      blobs_url?: string | null,
+      branches_url?: string | null,
+      collaborators_url?: string | null,
+      comments_url?: string | null,
+      commits_url?: string | null,
+      compare_url?: string | null,
+      contents_url?: string | null,
+      contributors_url?: string | null,
+      deployments_url?: string | null,
+      downloads_url?: string | null,
+      events_url?: string | null,
+      forks_url?: string | null,
+      git_commits_url?: string | null,
+      git_refs_url?: string | null,
+      git_tags_url?: string | null,
+      issue_comment_url?: string | null,
+      issue_events_url?: string | null,
+      issues_url?: string | null,
+      keys_url?: string | null,
+      labels_url?: string | null,
+      languages_url?: string | null,
+      merges_url?: string | null,
+      milestones_url?: string | null,
+      notifications_url?: string | null,
+      pulls_url?: string | null,
+      releases_url?: string | null,
+      stargazers_url?: string | null,
+      statuses_url?: string | null,
+      subscribers_url?: string | null,
+      subscription_url?: string | null,
+      tags_url?: string | null,
+      teams_url?: string | null,
+      trees_url?: string | null,
+      hooks_url?: string | null
+    } | null,
+    issue_type?: {
+      id?: number | null,
+      node_id?: string | null,
+      name?: string | null,
+      description?: string | null | null,
+      color?: gray | blue | green | yellow | orange | red | pink | purple | string | null | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      is_enabled?: boolean | null
+    } | null | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDefaultSetup
+
+`codeScanning.updateDefaultSetup`
+
+Update a code scanning default setup configuration. Updates a code scanning default setup configuration. GitHub App permission: administration (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.updateDefaultSetup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `state` | `configured \| not-configured` | No | The desired state of code scanning default setup. |
+| `runner_type` | `standard \| labeled` | No | Runner type to be used. |
+| `runner_label` | `string \| null` | No | Runner label to be used if the runner type is labeled. |
+| `query_suite` | `default \| extended` | No | CodeQL query suite to be used. |
+| `threat_model` | `remote \| remote_and_local` | No | Threat model to be used for code scanning analysis. Use `remote` to analyze only network sources and `remote_and_local` to include local sources like filesystem access, command-line arguments, database reads, environment variable and standard input. |
+| `languages` | `(actions \| c-cpp \| csharp \| go \| java-kotlin \| javascript-typescript \| python \| ruby \| swift)[]` | No | CodeQL languages to be analyzed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  run_id?: number | null,
+  run_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadSarif
+
+`codeScanning.uploadSarif`
+
+Upload an analysis as SARIF data. Uploads SARIF data containing the results of a code scanning analysis to make the results available in a repository. For troubleshooting information, see "[Troubleshooting SARIF uploads](https://docs.github.com/code-security/code-scanning/troubleshooting-sarif)." GitHub App permission: security_events (write).
+
+**Risk:** `write`
+
+```ts
+await corsair.github.api.codeScanning.uploadSarif({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | The account owner of the repository. The name is not case sensitive. |
+| `repo` | `string` | Yes | The name of the repository without the `.git` extension. The name is not case sensitive. |
+| `commit_sha` | `string` | Yes | The SHA of the commit to which the analysis you are uploading relates. |
+| `ref` | `string` | Yes | The full Git reference, formatted as `refs/heads/`, `refs/tags/`, `refs/pull//merge`, or `refs/pull//head`. |
+| `sarif` | `string` | Yes | A Base64 string representing the SARIF file to upload. You must first compress your SARIF file using [`gzip`](http://www.gnu.org/software/gzip/manual/gzip.html) and then translate the contents of the file into a Base64 encoding string. For more information, see "[SARIF support for code scanning](https://docs.github.com/code-security/secure-coding/sarif-support-for-code-scanning)." |
+| `checkout_uri` | `string` | No | The base directory used in the analysis, as it appears in the SARIF file. This property is used to convert file paths from absolute to relative, so that alerts can be mapped to their correct location in the repository. |
+| `started_at` | `string` | No | The time that the analysis run began. This is a timestamp in [ISO 8601](https://en.wikipedia.org/wiki/ISO_8601) format: `YYYY-MM-DDTHH:MM:SSZ`. |
+| `tool_name` | `string` | No | The name of the tool used to generate the code scanning analysis. If this parameter is not used, the tool name defaults to "API". If the uploaded SARIF contains a tool GUID, this will be available for filtering using the `tool_guid` parameter of operations such as `GET /repos/{owner}/{repo}/code-scanning/alerts`. |
+| `validate` | `boolean` | No | Whether the SARIF file will be validated according to the code scanning specifications. This parameter is intended to help integrators ensure that the uploaded SARIF files are correctly rendered by code scanning. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | An identifier for the upload. |
+| `url` | `string \| null` | No | The REST API URL for checking the status of the upload. |
+
+
+
+---
+

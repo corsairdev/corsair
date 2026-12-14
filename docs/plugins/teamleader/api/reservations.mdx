@@ -1,0 +1,263 @@
+---
+title: "Teamleader Focus API: Reservations"
+sidebarTitle: "Reservations"
+description: "Teamleader Focus API reference for Reservations: 4 `teamleader.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Teamleader Focus API reference](/plugins/teamleader/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`reservations.create`
+
+Create a new reservation. Needs `plannable_item_id`, `date`, `duration`, `assignee`. Answers with the new record's `id` and `type`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.reservations.create({
+	plannable_item_id: '46156648-87c6-478d-8aa7-1dc3a00dacab',
+	date: '2024-01-12',
+	duration: { value: 60, unit: 'minutes' },
+	assignee: { type: 'user', id: 'b38ebb9b-6e46-4bf4-a1e2-af747d6b64ae' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plannable_item_id` | `string` | Yes | — |
+| `date` | `string` | Yes | — |
+| `duration` | `object` | Yes | — |
+| `assignee` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="duration full type">
+
+```text
+{
+  unit?: minutes,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & (team | user),
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    type?: string | null
+  } | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`reservations.delete`
+
+Delete a reservation. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.teamleader.api.reservations.delete({ id: '019a3012-c800-7109-ae63-0ab5bcd3b484' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`reservations.list`
+
+Lists all reservations that match the optional filters provided. Takes `filter`, `page`. Filters: `plannable_item_ids`, `project_ids`, `work_type_ids`, `start_date`, `end_date`, `assignees`, `sources`, `source_types` and more. Paged with `page.size` (20 by default) and `page.number`.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamleader.api.reservations.list({
+	filter: {
+		plannable_item_ids: ['46156648-87c6-478d-8aa7-1dc3a00dacab'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | — |
+| `page` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  plannable_item_ids?: string[],
+  project_ids?: string[],
+  work_type_ids?: string[],
+  start_date?: string,
+  end_date?: string,
+  assignees?: {
+    type: string & (team | user),
+    id: string
+  }[],
+  sources?: {
+    id?: string,
+    type?: string & (call | closingDay | dayOffType | externalEvent | meeting | task)
+  }[],
+  source_types?: (call | closingDay | dayOffType | externalEvent | meeting | task)[],
+  term?: string
+}
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  size?: number,
+  number?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    plannable_item?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null,
+    date?: string | null,
+    duration?: {
+      unit?: string | null,
+      value?: number | null
+    } | null,
+    assignee?: {
+      type?: string & string | null,
+      id?: string | null
+    } | null,
+    origin?: {
+      id?: string | null,
+      type?: string & string | null
+    } | null
+  }[] | null
+}& any
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`reservations.update`
+
+Update an existing reservation. Needs `id`. Teamleader answers 204 with no body; the plugin returns `{ success: true }`.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamleader.api.reservations.update({
+	id: '019a3012-c800-7109-ae63-0ab5bcd3b484',
+	date: '2024-01-01',
+	duration: { value: 120, unit: 'minutes' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `date` | `string` | No | — |
+| `duration` | `object` | No | — |
+| `assignee` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="duration full type">
+
+```text
+{
+  unit?: minutes,
+  value?: number
+}
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  type: string & (team | user),
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Teamleader accepted the call; it answered with no body. |
+
+
+
+---
+

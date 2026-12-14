@@ -1,0 +1,674 @@
+---
+title: "Lodgify API: Properties"
+sidebarTitle: "Properties"
+description: "Lodgify API reference for Properties: 9 `lodgify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lodgify API reference](/plugins/lodgify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`properties.get`
+
+Get property details by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.get({ id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `wid` | `number` | No | — |
+| `includeInOut` | `boolean` | No | — |
+
+Returns property details. Optional `wid` and `includeInOut` parameters are forwarded to Lodgify.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `internal_name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `address` | `string \| null` | No | — |
+| `hide_address` | `boolean` | No | — |
+| `zip` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `has_addons` | `boolean` | No | — |
+| `has_agreement` | `boolean` | No | — |
+| `agreement_text` | `string \| null` | No | — |
+| `agreement_url` | `string \| null` | No | — |
+| `contact` | `object` | No | — |
+| `rating` | `number` | No | — |
+| `price_unit_in_days` | `number` | No | — |
+| `min_price` | `number` | No | — |
+| `original_min_price` | `number` | No | — |
+| `max_price` | `number` | No | — |
+| `original_max_price` | `number` | No | — |
+| `rooms` | `object[] \| null` | No | — |
+| `in_out_max_date` | `string` | No | — |
+| `in_out` | `object` | No | — |
+| `currency_code` | `string \| null` | No | — |
+| `created_at` | `string` | No | — |
+| `updated_at` | `string` | No | — |
+| `is_active` | `boolean` | No | — |
+| `subscription_plans` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  spoken_languages?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="rooms full type">
+
+```text
+{
+  id: number,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="in_out full type">
+
+```text
+{
+  is_restricted?: boolean,
+  check_in?: {
+    date?: string,
+    for?: string | null
+  }[] | null,
+  check_out?: {
+    date?: string,
+    for?: string | null
+  }[] | null,
+  not_available?: {
+    date?: string,
+    for?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAddons
+
+`properties.getAddons`
+
+Get available add-ons for a property and date range
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.getAddons({
+	id: 101,
+	start: '2026-06-01T00:00:00Z',
+	end: '2026-06-10T00:00:00Z',
+	rid: 201,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `rid` | `number` | No | — |
+
+Returns available add-ons for the property. Optional stay dates and room type narrow the add-ons returned.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number,
+  name?: string | null,
+  description?: string | null,
+  charge_type?: string | null,
+  rate_type?: string | null,
+  max_quantity?: number | null,
+  frequency?: string | null,
+  percentage?: number | null,
+  amount?: number | null,
+  original_amount?: number | null,
+  image_url?: string | null,
+  currency?: {
+    id?: number,
+    code?: string | null,
+    name?: string | null,
+    euro_forex?: number,
+    symbol?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getDeleted
+
+`properties.getDeleted`
+
+List IDs of properties deleted since a given date
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.getDeleted({ deletedSince: '2026-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedSince` | `string` | No | — |
+
+Returns integer property IDs deleted since the optional `deletedSince` date.
+
+
+
+**Output:** `number[]`
+
+
+---
+
+## getPayments
+
+`properties.getPayments`
+
+Get payment methods available for a property
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.getPayments({ id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+Returns the payment settings available to bookings for the specified property.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  payment_address?: string | null,
+  payment_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRooms
+
+`properties.getRooms`
+
+Get room types for a property
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.getRooms({ id: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `wid` | `number` | No | — |
+
+Returns room-type details for the property. Optional website-localized `wid` is forwarded to Lodgify.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  images?: {
+    text?: string | null,
+    url?: string | null
+  }[] | null,
+  amenities?: Record<string, any> | null,
+  description?: string | null,
+  breakfast_included?: boolean,
+  has_parking?: boolean,
+  adults_only?: boolean,
+  pets_allowed?: boolean | null,
+  show_additional_key_facts?: boolean,
+  id: number,
+  name?: string | null,
+  image_url?: string | null,
+  max_people?: number,
+  units?: number,
+  has_wifi?: boolean,
+  has_meal_plan?: boolean,
+  bedrooms?: number,
+  bathrooms?: number,
+  area_unit?: string | null,
+  area?: number,
+  min_price?: number,
+  original_min_price?: number,
+  max_price?: number,
+  original_max_price?: number,
+  price_unit_in_days?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRoomV1
+
+`properties.getRoomV1`
+
+Get legacy v1 room details within a property
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.getRoomV1({ id: 101, rid: 201, wid: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `rid` | `number` | Yes | — |
+| `wid` | `number` | No | — |
+
+Returns one legacy room record. The room path parameter is named `rid` in the v1 contract; optional `wid` is forwarded. The amenities value schema is absent from OpenAPI and is therefore preserved as an opaque map.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `images` | `object[] \| null` | No | — |
+| `amenities` | `Record<string, any> \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `breakfast_included` | `boolean` | No | — |
+| `has_parking` | `boolean` | No | — |
+| `adults_only` | `boolean` | No | — |
+| `pets_allowed` | `boolean \| null` | No | — |
+| `show_additional_key_facts` | `boolean` | No | — |
+| `id` | `number` | No | — |
+| `name` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `max_people` | `number` | No | — |
+| `units` | `number` | No | — |
+| `has_wifi` | `boolean` | No | — |
+| `has_meal_plan` | `boolean` | No | — |
+| `bedrooms` | `number` | No | — |
+| `bathrooms` | `number` | No | — |
+| `area_unit` | `string \| null` | No | — |
+| `area` | `number` | No | — |
+| `min_price` | `number` | No | — |
+| `original_min_price` | `number` | No | — |
+| `max_price` | `number` | No | — |
+| `original_max_price` | `number` | No | — |
+| `price_unit_in_days` | `number` | No | — |
+| `currency` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="images full type">
+
+```text
+{
+  text?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  id?: number,
+  code?: string | null,
+  name?: string | null,
+  euro_forex?: number,
+  symbol?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getV1
+
+`properties.getV1`
+
+Get legacy v1 property details by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.getV1({ id: 101, maxDate: '2026-12-01T00:00:00Z', wid: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `maxDate` | `string` | No | — |
+| `wid` | `number` | No | — |
+
+Returns the legacy v1 property model. `maxDate` and `wid` are optional query parameters.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `name` | `string \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `image_url` | `string \| null` | No | — |
+| `has_addons` | `boolean` | No | — |
+| `has_agreement` | `boolean` | No | — |
+| `agreement_text` | `string \| null` | No | — |
+| `agreement_url` | `string \| null` | No | — |
+| `owner` | `object` | No | — |
+| `rating` | `number` | No | — |
+| `price_unit_in_days` | `number` | No | — |
+| `min_price` | `number` | No | — |
+| `original_min_price` | `number` | No | — |
+| `max_price` | `number` | No | — |
+| `original_max_price` | `number` | No | — |
+| `rooms` | `object[] \| null` | No | — |
+| `in_out_max_date` | `string` | No | — |
+| `in_out` | `object` | No | — |
+| `currency` | `object` | No | — |
+| `subscription_plans` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  spoken_languages?: string[] | null
+}
+```
+</Accordion>
+
+<Accordion title="rooms full type">
+
+```text
+{
+  id?: number,
+  name?: string | null,
+  image_url?: string | null,
+  max_people?: number,
+  units?: number,
+  has_wifi?: boolean,
+  has_meal_plan?: boolean,
+  bedrooms?: number,
+  bathrooms?: number,
+  area_unit?: string | null,
+  area?: number,
+  min_price?: number,
+  original_min_price?: number,
+  max_price?: number,
+  original_max_price?: number,
+  price_unit_in_days?: number,
+  currency?: {
+    id?: number,
+    code?: string | null,
+    name?: string | null,
+    euro_forex?: number,
+    symbol?: string | null
+  }
+}[] | null
+```
+</Accordion>
+
+<Accordion title="in_out full type">
+
+```text
+{
+  is_restricted?: boolean,
+  check_in?: {
+    date?: string,
+    for?: string | null
+  }[] | null,
+  check_out?: {
+    date?: string,
+    for?: string | null
+  }[] | null,
+  not_available?: {
+    date?: string,
+    for?: string | null
+  }[] | null
+}
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  id?: number,
+  code?: string | null,
+  name?: string | null,
+  euro_forex?: number,
+  symbol?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`properties.list`
+
+List vacation rental properties
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.list({ page: 1, size: 10, includeCount: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `wid` | `number` | No | — |
+| `updatedSince` | `string` | No | — |
+| `includeCount` | `boolean` | No | — |
+| `includeInOut` | `boolean` | No | — |
+
+Returns a page of properties using Lodgify v2 pagination parameters. Optional `wid`, `updatedSince`, `includeCount`, and `includeInOut` parameters are forwarded.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: number,
+  name?: string | null,
+  internal_name?: string | null,
+  description?: string | null,
+  latitude?: number,
+  longitude?: number,
+  address?: string | null,
+  hide_address?: boolean,
+  zip?: string | null,
+  city?: string | null,
+  state?: string | null,
+  country_code?: string | null,
+  country?: string | null,
+  image_url?: string | null,
+  has_addons?: boolean,
+  has_agreement?: boolean,
+  agreement_text?: string | null,
+  agreement_url?: string | null,
+  contact?: {
+    spoken_languages?: string[] | null
+  },
+  rating?: number,
+  price_unit_in_days?: number,
+  min_price?: number,
+  original_min_price?: number,
+  max_price?: number,
+  original_max_price?: number,
+  rooms?: {
+    id: number,
+    name?: string | null
+  }[] | null,
+  in_out_max_date?: string,
+  in_out?: {
+    is_restricted?: boolean,
+    check_in?: {
+      date?: string,
+      for?: string | null
+    }[] | null,
+    check_out?: {
+      date?: string,
+      for?: string | null
+    }[] | null,
+    not_available?: {
+      date?: string,
+      for?: string | null
+    }[] | null
+  },
+  currency_code?: string | null,
+  created_at?: string,
+  updated_at?: string,
+  is_active?: boolean,
+  subscription_plans?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV1
+
+`properties.listV1`
+
+List completed properties using the v1 API
+
+**Risk:** `read`
+
+```ts
+await corsair.lodgify.api.properties.listV1({ wid: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wid` | `number` | No | — |
+
+Returns the legacy v1 completed-property list. The API does not document pagination for this operation.
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number,
+  name?: string | null,
+  latitude?: number,
+  longitude?: number,
+  rooms?: {
+    id: number,
+    name?: string | null
+  }[] | null,
+  subscription_plans?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

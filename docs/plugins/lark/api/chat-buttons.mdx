@@ -1,0 +1,97 @@
+---
+title: "Lark API: Chat Buttons"
+sidebarTitle: "Chat Buttons"
+description: "Lark API reference for Chat Buttons: 1 `lark.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## update
+
+`chatButtons.update`
+
+Update feed card button. It changes the buttons shown in the users' chats. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `im:app_feed_card:write`. Rate limit: 10 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.chatButtons.update({
+	user_ids: ['ou_88553eda9014c201e6969b478895c223'],
+	chat_id: 'oc_a0553eda9014c201e6969b478895c230',
+	buttons: {
+		buttons: [{
+			multi_url: {
+				url: 'https://www.larksuite.com/',
+				android_url: 'https://www.larksuite.com/',
+				ios_url: 'https://www.larksuite.com/',
+				pc_url: 'https://www.larksuite.com/',
+			},
+			action_type: 'url_page',
+			text: { text: 'text' },
+			button_type: 'default',
+			action_map: { foo: 'bar' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_ids` | `string[]` | No | User ids |
+| `chat_id` | `string` | Yes | chat id |
+| `buttons` | `object` | No | buttons |
+
+<AccordionGroup>
+<Accordion title="buttons full type">
+
+```text
+{
+  buttons: {
+    multi_url?: {
+      url?: string,
+      android_url?: string,
+      ios_url?: string,
+      pc_url?: string
+    },
+    action_type: url_page | webhook,
+    text: {
+      text: string
+    },
+    button_type?: default | primary | success,
+    action_map?: Record<string, string>
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `failed_user_reasons` | `object[] \| null` | No | failed reason |
+
+<AccordionGroup>
+<Accordion title="failed_user_reasons full type">
+
+```text
+{
+  error_code?: number | null,
+  error_message?: string | null,
+  user_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

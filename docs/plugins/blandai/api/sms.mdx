@@ -1,0 +1,558 @@
+---
+title: "Bland AI API: Sms"
+sidebarTitle: "Sms"
+description: "Bland AI API reference for Sms: 11 `blandai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bland AI API reference](/plugins/blandai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`sms.analyze`
+
+Answer questions and extract information from an SMS conversation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sms.analyze({ schema_id: 'schema_789', conversation_id: 'conv_123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | The ID of the citation schema to use for extracting variables from the SMS conversation. |
+| `conversation_id` | `string` | Yes | The ID of the SMS conversation to analyze. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | The response data containing analysis results. |
+| `errors` | `any[] \| null` | No | An array of error objects. Empty array when the request is successful. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  conversation_id?: string | null,
+  schema_id?: string | null,
+  schema_name?: string | null,
+  variables_extracted?: number | null,
+  extracted_variables?: {
+    customer_name?: string | null,
+    preferred_time?: string | null,
+    service_type?: string | null,
+    urgency?: string | null,
+    budget_range?: string | null
+  } | null,
+  citations?: {
+    variable?: string | null,
+    message?: string | null,
+    confidence?: number | null
+  }[] | null,
+  messages_processed?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## clearConversation
+
+`sms.clearConversation`
+
+Hides all messages in an SMS conversation from the AI's future responses (without permanently deleting them). For development/debugging. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sms.clearConversation({ to: '+14155550108', from: '+14155550109' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | Yes | One of the phone numbers in the conversation. |
+| `from` | `string` | Yes | The other phone number in the conversation. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getA2pStatus
+
+`sms.getA2pStatus`
+
+Check the status of an A2P registration. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sms.getA2pStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registration_id` | `string` | No | The `registration_id` for the a2p registration. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## listMessages
+
+`sms.listMessages`
+
+Get the list of SMS messages for a given conversation. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sms.listMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `to` | `string` | No | The `to` number in the conversation. This is the number you *do not* own. |
+| `from` | `string` | No | The `from` number in the conversation. This is the number you *do* own. **Please note any ordering of numbers will work** |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `string \| null` | No | — |
+
+
+
+---
+
+## listNumbers
+
+`sms.listNumbers`
+
+Retrieve all phone numbers configured for SMS, along with their configuration and conversation counts. Pass `?channel=whatsapp` or `?channel=imessage` to return WhatsApp or iMessage configurations instead of SMS. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.
+
+**Risk:** `read`
+
+```ts
+await corsair.blandai.api.sms.listNumbers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | A list of phone numbers with SMS configurations. |
+| `errors` | `any \| null \| null` | No | Always `null` on success. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phone_number?: string | null,
+  sms_config?: {
+    webhook?: string | null,
+    request_data?: {
+      ref?: string | null
+    } | null,
+    time_out?: number | null,
+    timeout_message?: string | null,
+    warning_time?: number | null,
+    warning_message?: string | null,
+    messaging_service_sid?: string | null,
+    objective?: string | null,
+    tools?: string[] | null,
+    temperature?: number | null,
+    pathway_id?: string | null,
+    pathway_version?: string | null,
+    start_node_id?: string | null,
+    restart_after_end_call?: boolean | null,
+    timezone?: string | null,
+    citation_schema_ids?: string[] | null,
+    disposition_ids?: string[] | null,
+    summary_prompt?: string | null
+  } | null,
+  conversation_count?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registerA2p
+
+`sms.registerA2p`
+
+Learn how to register your A2P brand using our API. This guide covers all you need to know about making a POST request, including required parameters, error handling, and response expectations. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access. # Registering an A2P Brand via API. This documentation provides detailed information on how to register an Application-to-Person (A2P) brand by making a POST request to our API. The process involves submitting your brand's details for registration and verification purposes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sms.registerA2p({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## send
+
+`sms.send`
+
+Send an SMS message from an agent to a user. This creates or resumes a conversation and triggers processing workflows. SMS is available on Enterprise plans and on the Agent Phone Plan (https://docs.bland.ai/platform/agent-phone-plan). WhatsApp and iMessage are Enterprise only. Contact your Bland representative for Enterprise access. Sends a real text message from one of your Bland numbers. Send `idempotency_key` (the `idempotency-key` header) to make a retry safe. One attempt only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sms.send({ user_number: '+14155550100', agent_number: '+14155550123', agent_message: 'Hi Jordan, this is Northwind Dental confirming your visit tomorrow at 3 pm.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | A unique key to prevent duplicate message sends. When provided, repeated requests with the same key will return successfully but will not send an additional message or incur extra charges. Useful for safely retrying failed requests without risk of double-sending. |
+| `user_number` | `string` | Yes | The E.164 formatted phone number of the user receiving the message. |
+| `agent_number` | `string` | Yes | The E.164 formatted phone number used to send the message (must belong to the authenticated account). |
+| `agent_message` | `string` | No | The content of the SMS message to send. If not passed in, the message is generated from the conversation's pathway, persona, or `objective`, or from the number's prompt. |
+| `objective` | `string` | No | The goal of this conversation, for example "Book a haircut for Tuesday afternoon and confirm the price." Replies in the conversation are generated from it instead of the number's prompt, and so is the first message when you omit `agent_message`. Up to 20,000 characters. A later send to the same conversation with a new `objective` replaces it, and a send without one keeps it. Set `new_conversation` to `true` to start a thread without it. A `persona_id` or `pathway_id`, on the request or on the number, takes priority: those replies don't use the objective. So does a V2 agent attached to the number. An objective that is not a string, is empty, or is longer than 20,000 characters is rejected with a `400` and error code `INVALID_OBJECTIVE`. |
+| `request_data` | `Record<string, any>` | No | Optional metadata to associate with the conversation or message. Used for custom routing or analytics. |
+| `new_conversation` | `boolean` | No | Allows you to create a new conversation, archiving the existing conversation and ignores existing sms messages. |
+| `persona_id` | `string` | No | UUID of a persona to use for this conversation. When provided, the persona's configuration is applied instead of the number's SMS config. Use `persona_version` to select which version to use. Cannot be used as a substitute for `agent_number`. The agent number must still belong to your account. The persona_id controls *how* the conversation is handled, not *which number* sends it. The send also assigns `agent_number` to this persona, and the assignment stays after the send. Later texts and calls to the number run the persona. If the number was attached to a V2 agent, it no longer runs that agent. To text from an agent, attach the number to the agent and omit `persona_id`. See [V2 agents](#v2-agents). |
+| `persona_version` | `string` | No | Which version of the persona to use. Allowed values: `"production"` (default), `"draft"`. |
+| `persona_settings` | `object` | No | Per-dispatch persona overrides. Takes priority over any pathway settings on the persona version or the `pathway_id` field below. |
+| `pathway_id` | `string` | No | ID of the pathway to use for generating the SMS response. If `persona_id` is provided, this is used as a pathway override within the persona context (lower priority than `persona_settings`). On a number attached to a V2 agent, replies run the agent, not this pathway. If this pathway has a migration split, a new conversation can run on the split's agent instead. See [V2 agents](#v2-agents). |
+| `pathway_version` | `number` | No | Version of the pathway to use. |
+| `start_node_id` | `string` | No | ID of the specific node within the pathway to start from. |
+| `webhook` | `string` | No | This overrides the webhook for the conversation, instead of using the webhook attached to the phone number. |
+| `metadata` | `Record<string, any>` | No | Custom metadata to attach to the conversation. This data is returned in all webhook payloads (message and status webhooks), making it useful for correlating conversations with your internal systems. |
+| `disposition_ids` | `string[]` | No | An array of outcome IDs to run when the conversation ends. If omitted, the outcomes configured on the SMS number are used. If provided, overrides the number's configuration. See [Outcomes](https://docs.bland.ai/tutorials/outcomes) for details. Not applied on a conversation that runs a V2 agent: the API drops these IDs without an error. The agent's [Dispositions](https://docs.bland.ai/agents/dispositions#coming-from-citations-and-outcomes) run instead. |
+| `citation_schema_ids` | `string[]` | No | An array of citation schema IDs to extract when the conversation ends. If omitted, the citation schemas configured on the SMS number are used. If provided, overrides the number's configuration. See [Citations](https://docs.bland.ai/enterprise-features/citations) for details. Not applied on a conversation that runs a V2 agent: the API drops these IDs without an error. |
+| `channel` | `string` | No | The channel to send the message on. Defaults to "sms". Allowed values: "sms", "whatsapp", "imessage". For numbers provisioned for iMessage, the channel is auto-derived from the number's configuration, so you don't need to set this explicitly. See [iMessage](https://docs.bland.ai/tutorials/messaging/imessage) for details. |
+| `content_sid` | `string` | No | The Twilio SID of the content to send, usually in HXXXX format. |
+| `content_variables` | `Record<string, any>` | No | The variables to send with the content. Example: |
+| `time_out` | `number` | No | Per-conversation timeout override, in seconds. When the user goes silent for this long after an agent message, the timeout flow fires (warning message and/or conversation end). Takes priority over the `time_out` on the number's sms_config/whatsapp_config. Persists on the conversation, so subsequent turns use the same override until another `/send` or `/create` replaces it. |
+| `timeout_message` | `string` | No | Per-conversation override for the message sent when the timeout fires. Takes priority over `timeout_message` on sms_config/whatsapp_config. |
+| `warning_time` | `number` | No | Per-conversation override for how long, in seconds, to wait before sending the warning message. Must be less than `time_out`; the request is rejected with `INVALID_TIMEOUT_CONFIG` otherwise. Takes priority over `warning_time` on sms_config/whatsapp_config. |
+| `warning_message` | `string` | No | Per-conversation override for the warning message sent at `warning_time`. Takes priority over `warning_message` on sms_config/whatsapp_config. |
+
+<AccordionGroup>
+<Accordion title="persona_settings full type">
+
+```text
+{
+  pathway_id?: string,
+  pathway_version?: number,
+  start_node_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | An object confirming the message was accepted for delivery. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  message?: string | null,
+  conversation_id?: string | null,
+  message_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendBatch
+
+`sms.sendBatch`
+
+Send SMS messages to a large list of recipients from a pre-uploaded CSV file. Processing is handled asynchronously via a background workflow. Enterprise Feature - SMS batch sending is only available on Enterprise plans. Contact your Bland representative for access. Each conversation runs whatever `agent_number` is assigned to. A batch takes no pathway, persona, or agent of its own, and migration splits don't apply to it. To send a batch from a V2 agent, attach `agent_number` to the agent with Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach). If that agent's Messages channel is turned off, for the agent or for this number, the request fails with `403` and error code `CHANNEL_DISABLED`. Sends a real text message to every recipient.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sms.sendBatch({
+	file_id: 'file_abc123',
+	global: { agent_number: '+14155550107' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_id` | `string` | Yes | The ID of a previously uploaded CSV file containing recipient phone numbers. The file must have been uploaded with `file_type: "batches"`. See [Before You Begin](#before-you-begin-upload-your-csv) above. |
+| `global` | `object` | Yes | Default SMS parameters applied to every message in the batch. |
+| `column_mapping` | `Record<string, any>` | No | Maps column names in your CSV to SMS send parameter names. Use this when your CSV column names don't match the expected field names. Use this to map non-phone columns to `request_data` or other SMS parameters. **Note:** `phone_number` cannot be used as a target. The phone number column in your CSV must be named `phone_number` exactly. Map columns to `request_data` to make them available as pathway variables: Only `request_data` is supported as a target. Per-recipient fields like `pathway_id` or `persona_id` cannot be overridden from the CSV. Alternatively, use dot notation column names in your CSV directly (e.g. `request_data.customer_name`) to avoid needing `column_mapping` at all. |
+
+<AccordionGroup>
+<Accordion title="global full type">
+
+```text
+{
+  agent_number: string,
+  agent_message?: string,
+  request_data?: Record<string, any>,
+  metadata?: Record<string, any>,
+  disposition_ids?: string[],
+  citation_schema_ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Confirmation that the batch was accepted for processing. |
+| `errors` | `any[] \| null \| null` | No | `null` on success, or a list of error objects if the request failed. |
+| `file_id` | `string \| null` | No | — |
+| `global` | `object \| null` | No | — |
+| `column_mapping` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  batch_id?: string | null,
+  workflow_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="global full type">
+
+```text
+{
+  agent_number?: string | null,
+  agent_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="column_mapping full type">
+
+```text
+{
+  customer_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfig
+
+`sms.updateConfig`
+
+Update the SMS configuration for a phone number owned by the authenticated user. Updating a number's messaging settings requires an Enterprise plan or an Agent Phone Plan. This endpoint doesn't attach a number to a V2 agent. It has no `agent_id` parameter and drops one without an error. To run an agent on the number, use Attach Numbers to Agent (https://docs.bland.ai/api-v2/post/agents-id-inbound-attach). On a number attached to an agent or a persona, replies don't use `objective`, `tools`, `temperature`, `pathway_id`, `pathway_version`, or `start_node_id`. `webhook`, the timeout fields, and `summary_prompt` still apply. `disposition_ids` and `citation_schema_ids` don't run on a conversation that runs an agent. The agent's Dispositions (https://docs.bland.ai/agents/dispositions) run instead. Marked destructive (X63): `webhook` receives every agent reply on the number with the chat history.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sms.updateConfig({ phone_number: '+14155550110' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | Yes | The E.164 formatted phone number to update (must belong to the authenticated user). |
+| `webhook` | `string` | No | When the agent sends a response, we’ll send the message details in a POST request to the URL you specify here, along with chat history. |
+| `request_data` | `Record<string, any> \| any[]` | No | Request data fields are available to the AI agent during the call when referenced in the associated pathway or task. |
+| `time_out` | `number` | No | Maximum time to wait for a user response, in seconds, before the timeout flow fires. Default is no timeout. Can be overridden per-conversation via `/v1/sms/send` or `/v1/sms/create`. |
+| `timeout_action` | `string` | No | What to do when the timeout fires. Allowed values depend on your configuration (e.g. `"send_sms"` to send `timeout_message`). |
+| `timeout_message` | `string` | No | Message sent when the timeout fires. Can be overridden per-conversation via `/v1/sms/send` or `/v1/sms/create`. |
+| `warning_time` | `number` | No | Seconds to wait before sending the warning message. Must be less than `time_out`, otherwise the update is rejected. Can be overridden per-conversation via `/v1/sms/send` or `/v1/sms/create`. |
+| `warning_message` | `string` | No | Message sent at `warning_time`. Can be overridden per-conversation via `/v1/sms/send` or `/v1/sms/create`. |
+| `messaging_service_sid` | `string` | No | Twilio Messaging Service SID, if set. |
+| `objective` | `string` | No | Assistant system prompt or conversational goal. |
+| `tools` | `any[]` | No | List of tools available to the assistant. |
+| `temperature` | `number` | No | The model’s temperature setting, controlling creativity. |
+| `pathway_id` | `string` | No | The ID of the linked conversational pathway (if any). |
+| `pathway_version` | `string` | No | The specific version of the pathway to use. |
+| `start_node_id` | `string` | No | Entry point node ID for the pathway. |
+| `restart_after_end_call` | `boolean` | No | When `true`, a new conversation is automatically started if the user texts after the current conversation has ended. When `false`, subsequent messages are stored in the ended conversation without triggering a new reply. |
+| `timezone` | `string` | No | The timezone used for time-based variables in the conversation (e.g. `"America/New_York"`). |
+| `summary_prompt` | `string` | No | Custom prompt used to generate a conversation summary when the conversation ends. When set, an AI-generated summary is included in the status webhook and stored on the conversation. |
+| `disposition_ids` | `string[]` | No | An array of outcome IDs to run when conversations end on this number. See [Outcomes](https://docs.bland.ai/tutorials/outcomes). |
+| `citation_schema_ids` | `string[]` | No | An array of citation schema IDs to extract when conversations end on this number. See [Citations](https://docs.bland.ai/enterprise-features/citations). |
+| `auto_reply_enabled` | `boolean` | No | For SMS, true enables inbound auto-replies; false stores incoming messages without replying. Omit to keep the setting. REST callers can target WhatsApp with `channel="whatsapp"`; the `update_sms_number_config` MCP tool cannot target WhatsApp. iMessage (including Linq numbers) ignores this field and returns success without applying it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Contains a confirmation message and the updated SMS configuration. |
+| `errors` | `object[] \| null` | No | `null` on success. If an error occurs, this will be an array of error objects. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | null,
+  sms_config?: {
+    webhook?: any | null | null,
+    request_data?: any[] | null,
+    time_out?: any | null | null,
+    timeout_action?: any | null | null,
+    timeout_message?: any | null | null,
+    warning_time?: any | null | null,
+    warning_message?: any | null | null,
+    messaging_service_sid?: any | null | null,
+    objective?: string | null,
+    tools?: any[] | null,
+    temperature?: number | null,
+    pathway_id?: any | null | null,
+    pathway_version?: any | null | null,
+    start_node_id?: any | null | null,
+    restart_after_end_call?: boolean | null,
+    timezone?: any | null | null,
+    summary_prompt?: any | null | null,
+    disposition_ids?: any | null | null,
+    citation_schema_ids?: any | null | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | null,
+  error?: string | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNumber
+
+`sms.updateNumber`
+
+Update your SMS agent's configuration. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access.
+
+**Risk:** `write`
+
+```ts
+await corsair.blandai.api.sms.updateNumber({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | No | The phone number to update. |
+| `channel` | `string` | No | The channel whose configuration to update. Defaults to `"sms"`. Allowed values: `"sms"`, `"whatsapp"`, `"imessage"`. For numbers provisioned for iMessage, the channel is auto-derived from the number's configuration, so you don't have to pass it. See [iMessage](https://docs.bland.ai/tutorials/messaging/imessage). |
+| `prompt` | `string` | No | The prompt for the AI to use when replying. |
+| `ignore_keywords` | `any[]` | No | Pass in an array of strings, that if present, the AI should not respond to. Set to `null` to disable. |
+| `temperature` | `number` | No | The temperature for prompt and underlying model. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## updateWebhook
+
+`sms.updateWebhook`
+
+Update the webhook for a given phone number. Enterprise Feature - SMS is only available on Enterprise plans. Contact your Bland representative for access. Marked destructive (X63): the URL receives every SMS event on the number (incoming messages, agent replies, status changes).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blandai.api.sms.updateWebhook({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone_number` | `string` | No | The phone number to update. |
+| `webhook` | `string` | No | The webhook URL to receive SMS events. Webhooks fire for incoming messages, outgoing agent responses, and conversation status changes (ended, timeout, opt-out, read receipts). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

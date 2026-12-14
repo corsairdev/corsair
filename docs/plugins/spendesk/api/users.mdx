@@ -1,0 +1,555 @@
+---
+title: "Spendesk API: Users"
+sidebarTitle: "Users"
+description: "Spendesk API reference for Users: 9 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMany
+
+`users.createMany`
+
+Allowed Scopes: `experimental:user:manage` Create users in the company the token resolves to, and send each of them an invitation. Only active admins and account owners can perform this operation, and users can only be created with the `requester` or `controller` role. Send an array of 1 to 50 users; a single object outside an array is rejected with a 400. Users are created one after the other, and a user that fails does not prevent the others from being created: each one gets its own `outcome` in `items`, in request order, also when the array has a single user. Creating never updates an existing user. Retrying a request is safe: users created by an earlier attempt come back as `emailUnavailable`, without their id, so read them back with the list of users. The whole request is refused, and nobody is created, when the company has no seat left for the users to create (409), or when it is churned or managed by an HRIS integration (403).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.users.createMany({
+	items: [{ email: 'ada@example.com', firstName: 'Jamie', lastName: 'Murphy' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `items` | `object[]` | Yes | Array of users to create (1 to 50). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  costCenter?: string,
+  email: string,
+  firstName: string,
+  lastName: string,
+  manager?: string,
+  role?: requester | controller,
+  spendingPolicy?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items?: (
+    {
+      outcome?: string | null,
+      user?: {
+        email?: string | null,
+        id?: string | null,
+        status?: string | null
+      } | null
+    } | {
+      details?: {
+        email?: string | null
+      } | null,
+      outcome?: string | null,
+      reason?: string | null
+    }
+  )[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivate
+
+`users.deactivate`
+
+Allowed Scopes: `experimental:user:manage` Deactivate (offboard) a user from the company the token resolves to. Only admins and account owners can perform this operation. Scoped to that company: the user's membership, roles and delegations for the company are removed, cards/subscriptions are handled downstream, and the user is fully removed only if this was their last company. Cannot deactivate an organisation or account owner, or a user with pending transfers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.users.deactivate({ userId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user to deactivate. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  outcome?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`users.get`
+
+Allowed Scopes: `user:read` Retrieves a member (user) by its ID, whatever its status (`active`, `pending` or `archived`): a user invited with `POST /v2/users` is found right away, as `pending`. User data is cached for up to 20 minutes. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 20 minutes to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.users.get({ id: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `(manager \| costCenter \| teams \| spendingPolicy)[]` | No | Extra related data to embed on the user. Each value costs one additional lookup per request, so it is opt-in. Repeat the parameter for multiple values (e.g. `include=manager&include=teams`). |
+| `id` | `string` | Yes | ID of the user to retrieve. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  companyId?: string | null,
+  costCenter?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  email?: string | null | null,
+  firstName?: string | null | null,
+  id?: string | null,
+  lastName?: string | null | null,
+  manager?: {
+    email?: string | null | null,
+    id?: string | null
+  } | null | null,
+  roles?: string[] | null,
+  spendingPolicy?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  status?: string | null,
+  teams?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`users.list`
+
+Allowed Scopes: `user:read` Returns members (users) of the Spendesk entity (company). User data is cached for up to 20 minutes. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 20 minutes to appear.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `ids` | `string[]` | No | User IDs to filter by. |
+| `status` | `active \| archived \| pending` | No | The user status to filter for. |
+| `include` | `(manager \| costCenter \| teams \| spendingPolicy)[]` | No | Extra related data to embed on each user. Each value costs one additional lookup per request, so it is opt-in. Repeat the parameter for multiple values (e.g. `include=manager&include=teams`). |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    costCenter?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    email?: string | null | null,
+    firstName?: string | null | null,
+    id?: string | null,
+    lastName?: string | null | null,
+    manager?: {
+      email?: string | null | null,
+      id?: string | null
+    } | null | null,
+    roles?: string[] | null,
+    spendingPolicy?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    status?: string | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForCompany
+
+`users.listForCompany`
+
+Allowed Scopes: `user:read` Returns members (users) of the given company. Useful for organisations with multiple companies (entities): a single organisation-level token can list the users of any company it owns by passing its `companyId`. User data is cached for up to 20 minutes. Changes made through the API are returned by subsequent reads; changes made in Spendesk can take up to 20 minutes to appear. A 403 means the token's organisation does not own `companyId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.users.listForCompany({ companyId: 'olal1n9o5bsbyb' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `ids` | `string[]` | No | User IDs to filter by. |
+| `status` | `active \| archived \| pending` | No | The user status to filter for. |
+| `include` | `(manager \| costCenter \| teams \| spendingPolicy)[]` | No | Extra related data to embed on each user. Each value costs one additional lookup per request, so it is opt-in. Repeat the parameter for multiple values (e.g. `include=manager&include=teams`). |
+| `companyId` | `string` | Yes | Company ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    costCenter?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    email?: string | null | null,
+    firstName?: string | null | null,
+    id?: string | null,
+    lastName?: string | null | null,
+    manager?: {
+      email?: string | null | null,
+      id?: string | null
+    } | null | null,
+    roles?: string[] | null,
+    spendingPolicy?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    status?: string | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setCostCenter
+
+`users.setCostCenter`
+
+Allowed Scopes: `experimental:user:manage` Set the default cost center of a user of the company the token resolves to, or clear it with `null`. The cost centers feature must be enabled, and the cost center must be an active cost center of that company. Setting the same cost center again changes nothing, and when several updates of the user's cost center happen at the same time, the last one wins. Users who are admin, account owner or travel manager in the company cannot be updated, and companies whose users are managed by an HRIS integration are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.users.setCostCenter({ userId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf', costCenterId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user to update. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `costCenterId` | `string \| null` | Yes | ID of the cost center to set as the user's default, or `null` to clear it. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    costCenter?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    id?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setManager
+
+`users.setManager`
+
+Allowed Scopes: `experimental:user:manage` Set the manager of a user of the company the token resolves to, by `managerId` or by `managerEmail` (exactly one of them), or remove it by sending `null`. The reporting managers feature must be enabled, and the manager must be another member of that company. A user has at most one manager: setting a new one replaces the previous one, and setting the same one again changes nothing. When another update of the user's manager happens at the same time and leaves them with a different manager, `409` is returned: read the user again before retrying. Users who are admin, account owner or travel manager in the company cannot be updated, and companies whose users are managed by an HRIS integration are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.users.setManager({ userId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user to update. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `managerEmail` | `string \| null` | No | Email of the manager, or `null` to remove the manager. |
+| `managerId` | `string \| null` | No | ID of the manager, or `null` to remove the manager. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    manager?: {
+      email?: string | null | null,
+      id?: string | null
+    } | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setRole
+
+`users.setRole`
+
+Allowed Scopes: `experimental:user:role:manage` Make a user of the company the token resolves to a `requester` or a `controller` in that company: the user gets that role and loses the other one. Only users whose roles in the company are `requester` and/or `controller` can be changed, and never the user the token acts on behalf of, so the `admin` and `accountOwner` roles are never granted or removed. Companies whose users are managed by an HRIS integration are refused. Send the user's roles as you last read them (`roles` on the user) in `currentRoles`: the change is only applied if they still are the user's roles. Otherwise, because the roles were changed in the meantime, `409` is returned and nothing changes: read the user again and decide whether to retry. Asking for the role the user already has changes nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.users.setRole({
+	userId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf',
+	role: 'requester',
+	currentRoles: ['requester'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user to update. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `currentRoles` | `(requester \| controller \| admin \| accountOwner \| travelManager)[]` | Yes | The user's roles in the company, as you last read them. |
+| `role` | `requester \| controller` | Yes | The role the user gets in the company. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    roles?: string[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`users.update`
+
+Allowed Scopes: `experimental:user:manage` Partially update the profile of a user of the company the token resolves to. Only `firstName` and `lastName` can be updated; changing the email is not supported through the API. Names are shared by every company of the organisation, so the change is visible in all of them, and the user's sessions are kept. Users who are admin, account owner or travel manager in any company of the organisation cannot be updated, and companies whose users are managed by an HRIS integration are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.spendesk.api.users.update({ userId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | ID of the user to update. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+| `firstName` | `string` | No | The user's first name. |
+| `lastName` | `string` | No | The user's last name. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    companyId?: string | null,
+    costCenter?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    email?: string | null | null,
+    firstName?: string | null | null,
+    id?: string | null,
+    lastName?: string | null | null,
+    manager?: {
+      email?: string | null | null,
+      id?: string | null
+    } | null | null,
+    roles?: string[] | null,
+    spendingPolicy?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    status?: string | null,
+    teams?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

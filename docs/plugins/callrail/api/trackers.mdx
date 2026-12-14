@@ -1,0 +1,457 @@
+---
+title: "CallRail API: Trackers"
+sidebarTitle: "Trackers"
+description: "CallRail API reference for Trackers: 5 `callrail.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [CallRail API reference](/plugins/callrail/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`trackers.create`
+
+Create a source or session tracking number in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.trackers.create({
+	account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f',
+	company_id: 'COM8154748ae6bd4e278a7cddd38a662f4f',
+	name: 'Search intake',
+	type: 'session',
+	call_flow: {},
+	source: {
+		google: ['paid', 'organic'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `name` | `string \| string` | Yes | — |
+| `type` | `session \| source` | Yes | — |
+| `company_id` | `string` | Yes | An ID indicating which company the tracker belongs to. |
+| `call_flow` | `object` | Yes | — |
+| `message_flow` | `object` | No | An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information. |
+| `pool_size` | `number` | No | How many phone numbers to allocate to this tracker. Must be between 4 and 50. |
+| `pool_numbers` | `object` | No | An object describing constraints for provisioning tracking phone numbers. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md). |
+| `source` | `string \| object` | Yes | — |
+| `swap_targets` | `string[]` | No | The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used. |
+| `whisper_message` | `string \| string` | No | — |
+| `sms_enabled` | `boolean` | No | Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada. |
+| `tracking_number` | `object` | No | An object describing what constraints the tracking phone number should have. See [Requesting a Number](https://apidocs.callrail.com/v3/requesting-a-number.md). |
+| `campaign_name` | `string` | No | The Campaign Name for this tracker. This can only be set for source trackers. |
+
+<AccordionGroup>
+<Accordion title="call_flow full type">
+
+```text
+{
+} | {
+}
+```
+</Accordion>
+
+<Accordion title="message_flow full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="pool_numbers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+string | {
+} | {
+}
+```
+</Accordion>
+
+<Accordion title="tracking_number full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `destination_number` | `string \| null` | No | — |
+| `tracking_numbers` | `string[] \| null` | No | — |
+| `whisper_message` | `string \| null` | No | — |
+| `sms_supported` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `call_flow` | `object \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="call_flow full type">
+
+```text
+{
+  type?: string | null,
+  recording_enabled?: boolean | null,
+  destination_number?: string | null,
+  greeting_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  google?: string[] | null,
+  bing?: string[] | null,
+  yahoo?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`trackers.delete`
+
+Disabling a Tracker in CallRail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.callrail.api.trackers.delete({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'TRK8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tracker_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | CallRail accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`trackers.get`
+
+Retrieving a Single Tracker in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.trackers.get({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'TRK8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tracker_id` | `string` | Yes | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `destination_number` | `string \| null` | No | — |
+| `tracking_numbers` | `string[] \| null` | No | — |
+| `whisper_message` | `string \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `sms_supported` | `boolean \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `call_flow` | `object \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="call_flow full type">
+
+```text
+{
+  type?: string | null,
+  recording_enabled?: boolean | null,
+  destination_number?: string | null,
+  greeting_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  search_engine?: string | null,
+  search_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`trackers.list`
+
+Listing All Trackers in CallRail.
+
+**Risk:** `read`
+
+```ts
+await corsair.callrail.api.trackers.list({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `company_id` | `string` | No | Limit response to trackers belonging to a single company. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `sort` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `total_records` | `number \| null` | No | — |
+| `trackers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="trackers full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  status?: string | null,
+  destination_number?: string | null,
+  tracking_numbers?: string[] | null,
+  whisper_message?: any | null,
+  sms_enabled?: boolean | null,
+  sms_supported?: boolean | null,
+  company?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  call_flow?: {
+    type?: string | null,
+    recording_enabled?: boolean | null,
+    destination_number?: string | null,
+    greeting_text?: string | null
+  } | null,
+  source?: {
+    type?: string | null,
+    search_engine?: string | null,
+    search_type?: string | null
+  } | null,
+  created_at?: string | null,
+  disabled_at?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`trackers.update`
+
+Update a source or session tracking number in CallRail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.callrail.api.trackers.update({ account_id: 'ACC8154748ae6bd4e278a7cddd38a662f4f', tracker_id: 'TRK8154748ae6bd4e278a7cddd38a662f4f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | — |
+| `tracker_id` | `string` | Yes | — |
+| `name` | `string` | No | Name of the tracker. |
+| `pool_size` | `number` | No | The count of phone numbers to allocate to this pool. To prevent unexpected loss of live phone numbers, this size can only be increased. *Numbers may not be available immediately after updating pool size. |
+| `whisper_message` | `string` | No | A 'Whisper Message' is a short message that plays to the call recipient before the call is connected. The caller does not hear this message. If the whisper message contains `[source]`, it will whisper the detected source of the caller. |
+| `swap_targets` | `string[]` | No | The telephone number(s) to target for replacement on your website. When this Tracker applies, this number will be replaced with a tracking phone number. No formatting is required, as the script will search for all possible formats. If no swap targets are provided, the destination number will be used. |
+| `call_flow` | `object` | No | An object describing what happens to the customer's call. See [Configuring Call Flows](https://apidocs.callrail.com/v3/configuring-call-flows.md). |
+| `message_flow` | `object` | No | An object describing what happens when a tracking number receives a new inbound text message. `sms_enabled` must be `true` to use a message flow. See [Configuring message flows](https://apidocs.callrail.com/v3/configuring-message-flows.md) for more information. |
+| `source` | `string \| object` | No | — |
+| `sms_enabled` | `boolean` | No | Allows text messages to be sent and received by this tracker. This setting is currently only supported for local phone numbers in the US and Canada. |
+| `replace_tracking_number` | `string \| string` | No | — |
+| `campaign_name` | `string` | No | The Campaign Name for this tracker. This can only be set for source trackers. |
+
+<AccordionGroup>
+<Accordion title="call_flow full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="message_flow full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+string | {
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `destination_number` | `string \| null` | No | — |
+| `tracking_numbers` | `string[] \| null` | No | — |
+| `whisper_message` | `string \| null` | No | — |
+| `sms_supported` | `boolean \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `call_flow` | `object \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `disabled_at` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="call_flow full type">
+
+```text
+{
+  type?: string | null,
+  recording_enabled?: boolean | null,
+  destination_number?: string | null,
+  greeting_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  google?: string[] | null,
+  bing?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

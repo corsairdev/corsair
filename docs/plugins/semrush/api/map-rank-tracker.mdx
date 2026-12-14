@@ -1,0 +1,1009 @@
+---
+title: "Semrush API: Map Rank Tracker"
+sidebarTitle: "Map Rank Tracker"
+description: "Semrush API reference for Map Rank Tracker: 11 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## collect
+
+`mapRankTracker.collect`
+
+This method consumes Map Rank Tracker credits equal to the number of points in the grid, multiplied by the number of keywords in the Map Rank Tracker campaign. Requests to this method don’t use up API units. Spends Map Rank Tracker credits (grid points x keywords).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.mapRankTracker.collect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign to collect data for. |
+| `reportDate` | `string` | No | Specific timestamp to associate with this report (ISO 8601 format). If omitted, the current server time is used. |
+
+Spends Map Rank Tracker credits: grid points multiplied by the campaign's keywords. `mapRankTracker.limits` shows the remaining credits.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  collectingReportDate?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCampaign
+
+`mapRankTracker.createCampaign`
+
+Create a new Map Rank Tracker campaign to track a business’s visibility across a specific geographic area.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.mapRankTracker.createCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placeId` | `string` | Yes | The unique Google Place ID of the business to track. How to find a Place ID: To find a Place ID, use Google’s Place ID Finder tool. |
+| `keywords` | `string[]` | Yes | List of keywords to track. Min: 1 keyword Max: 100 keywords Max length per keyword: 255 characters |
+| `name` | `string` | No | Custom name for the campaign. If not provided, the business name associated with the placeId will be used. |
+| `gridSettings` | `object` | No | Configuration for generating the tracking grid. Cannot be used with points . |
+| `points` | `object[]` | No | Custom list of precise coordinates to track. Cannot be used with gridSettings . |
+| `collectingFrequency` | `object` | No | Configuration for automatic data collection. If omitted, manual collection is used. |
+
+<AccordionGroup>
+<Accordion title="gridSettings full type">
+
+```text
+{
+  template: string,
+  unit: string,
+  distance: number,
+  basePoint?: {
+    lat: number,
+    lng: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="points full type">
+
+```text
+{
+  index: number,
+  isEnabled?: boolean,
+  coordinates: {
+    lat: number,
+    lng: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="collectingFrequency full type">
+
+```text
+{
+  frequency: string,
+  interval: number,
+  positions: any[],
+  time?: string,
+  enable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sharingStatus?: {
+    accessType?: string | null,
+    ownerEmail?: string | null,
+    sharesCount?: number | null
+  } | null,
+  collectingFrequency?: {
+    frequency?: string | null,
+    positions?: number[] | null,
+    enable?: boolean | null
+  } | null,
+  keywords?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  gridSettings?: {
+    template?: string | null,
+    unit?: string | null,
+    distance?: number | null,
+    basePoint?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  } | null,
+  nextReportDate?: string | null,
+  points?: {
+    id?: string | null,
+    index?: number | null,
+    isEnabled?: boolean | null,
+    coordinates?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  }[] | null,
+  countryCode?: string | null,
+  business?: {
+    cid?: string | null,
+    placeIds?: string[] | null,
+    name?: string | null,
+    address?: string | null,
+    rating?: number | null,
+    reviewNumber?: number | null,
+    coordinates?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  status?: string | null,
+  statusUpdatedAt?: string | null,
+  projectMetrics?: {
+  } | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCampaign
+
+`mapRankTracker.deleteCampaign`
+
+Delete an existing Map Rank Tracker campaign identified by the campaignId. This action permanently removes the campaign and all collected data. Requests to this method don’t use up API units.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.mapRankTracker.deleteCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaign
+
+`mapRankTracker.getCampaign`
+
+Get detailed information about a specific Map Rank Tracker campaign identified by the campaignId. Requests to this method don’t use up API units. The Map Rank Tracker API requires a Version 4 API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.mapRankTracker.getCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  userId?: string | null,
+  collectingFrequency?: {
+    frequency?: string | null,
+    positions?: number[] | null,
+    enable?: boolean | null
+  } | null,
+  keywords?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  gridSettings?: {
+    template?: string | null,
+    unit?: string | null,
+    distance?: number | null,
+    basePoint?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  } | null,
+  lastReportDate?: string | null,
+  nextReportDate?: string | null,
+  reportDates?: string[] | null,
+  points?: {
+    id?: string | null,
+    index?: number | null,
+    isEnabled?: boolean | null,
+    coordinates?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  }[] | null,
+  countryCode?: string | null,
+  business?: {
+    cid?: string | null,
+    placeIds?: string[] | null,
+    name?: string | null,
+    address?: string | null,
+    rating?: number | null,
+    reviewNumber?: number | null,
+    coordinates?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  status?: string | null,
+  statusUpdatedAt?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## heatmap
+
+`mapRankTracker.heatmap`
+
+Get a heatmap report for a specific Map Rank Tracker campaign and keyword on a given date. Requests to this method don’t use up API units. The Map Rank Tracker API requires a Version 4 API key. Learn how to authorize requests ›
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.mapRankTracker.heatmap({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign. |
+| `keywordId` | `string` | Yes | Unique ID of the keyword. |
+| `cid` | `string` | No | Business ID. Either cid or placeIds must be specified. |
+| `placeIds` | `string` | No | List of unique place IDs associated with the business. Either cid or placeIds must be specified. |
+| `reportDate` | `string` | Yes | Date for which the heatmap report is generated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  date?: string | null,
+  positions?: {
+    point?: {
+      id?: string | null,
+      coordinates?: {
+        lat?: number | null,
+        lng?: number | null
+      } | null
+    } | null,
+    position?: number | null,
+    diff?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## keywordStatuses
+
+`mapRankTracker.keywordStatuses`
+
+Get detailed keyword-related information for a specific Map Rank Tracker campaign. Requests to this method don’t use up API units. The Map Rank Tracker API requires a Version 4 API key. Learn how to authorize requests ›
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.mapRankTracker.keywordStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign. |
+| `reportDate` | `string` | No | Date for which the heatmap report is generated. If not provided, the latest report date is used. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keywords?: {
+    keyword?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    status?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## limits
+
+`mapRankTracker.limits`
+
+Get the current usage and available limits for Map Rank Tracker campaigns and Map Rank Tracker credits for given user account. Requests to this method don’t use up API units. The Map Rank Tracker API requires a Version 4 API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.mapRankTracker.limits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  campaigns?: {
+    available?: number | null,
+    inUse?: number | null,
+    total?: number | null
+  } | null,
+  credits?: {
+    available?: number | null,
+    spentThisMonth?: number | null,
+    total?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCampaigns
+
+`mapRankTracker.listCampaigns`
+
+Get a paginated list of Map Rank Tracker campaigns with optional filtering based on the search query. Requests to this method don’t use up API units. The Map Rank Tracker API requires a Version 4 API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.mapRankTracker.listCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page index. Default value: 0. |
+| `size` | `number` | No | Size of the page to be returned. Default value: 10. |
+| `sort` | `string` | No | Field for sorting the result. Possible fields: createdAt, businessName. Possible directions: ASC, DESC.Example: sort=businessName,ASCDefault value: sort=createdAt,DESC |
+| `query` | `string` | No | Search query to filter campaigns by name or business address. Max. length: 255 characters. |
+| `onlyMarkedForRemoval` | `boolean` | No | If set to true, only campaigns marked for removal are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  content?: {
+    id?: string | null,
+    userId?: string | null,
+    keywordsNumber?: number | null,
+    pointsNumber?: number | null,
+    gridSettings?: {
+      template?: string | null,
+      unit?: string | null,
+      distance?: number | null,
+      basePoint?: {
+        lat?: number | null,
+        lng?: number | null
+      } | null
+    } | null,
+    countryCode?: string | null,
+    business?: {
+      cid?: string | null,
+      placeIds?: string[] | null,
+      name?: string | null,
+      address?: string | null,
+      rating?: number | null,
+      reviewNumber?: number | null,
+      coordinates?: {
+        lat?: number | null,
+        lng?: number | null
+      } | null
+    } | null,
+    projectMetrics?: {
+      averagePosition?: number | null,
+      averagePositionDiff?: number | null,
+      averageShareOfVoice?: number | null,
+      averageShareOfVoiceDiff?: number | null
+    } | null,
+    name?: string | null,
+    lastReportDate?: string | null,
+    status?: string | null,
+    createdAt?: string | null,
+    nextReportDate?: string | null
+  }[] | null,
+  pageable?: {
+    pageNumber?: number | null,
+    pageSize?: number | null,
+    sort?: {
+      empty?: boolean | null,
+      unsorted?: boolean | null,
+      sorted?: boolean | null
+    } | null,
+    offset?: number | null,
+    paged?: boolean | null,
+    unpaged?: boolean | null
+  } | null,
+  last?: boolean | null,
+  totalPages?: number | null,
+  totalElements?: number | null,
+  first?: boolean | null,
+  size?: number | null,
+  number?: number | null,
+  sort?: {
+    empty?: boolean | null,
+    unsorted?: boolean | null,
+    sorted?: boolean | null
+  } | null,
+  numberOfElements?: number | null,
+  empty?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## metrics
+
+`mapRankTracker.metrics`
+
+Get metrics such as average positions and shares of voice for a specific Map Rank Tracker campaign and keyword. Requests to this method don’t use up API units. The Map Rank Tracker API requires a Version 4 API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.mapRankTracker.metrics({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign. |
+| `keywordId` | `string` | Yes | Unique ID of the keyword. If you provide an incorrect keywordId, you will get the default values for average position (21) and share of voice (0). |
+| `cid` | `string` | No | Business ID. Either cid or place_ids must be specified. |
+| `place_ids` | `string` | No | List of unique place IDs associated with the business. Either cid or place_ids must be specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  average_positions?: Record<string, number | null> | null,
+  share_of_voices?: Record<string, number | null> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## topCompetitors
+
+`mapRankTracker.topCompetitors`
+
+Get the main business information and a list of the top competitors for a specific Map Rank Tracker campaign and keyword, including their average position and share of voice. Requests to this method don’t use up API units.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.mapRankTracker.topCompetitors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign. |
+| `keywordId` | `string` | Yes | Unique ID of the keyword. |
+| `reportDate` | `string` | Yes | Date and time in the ISO-8601 format for which the heatmap report was generated. If you provide an incorrect reportDate, you will get an empty list of competitors. |
+| `page` | `number` | No | Page index. Default value: 0. |
+| `size` | `number` | No | Size of the page to be returned. Default value: 10. |
+| `sort` | `string` | No | Field for sorting the results. Possible fields: averagePosition, name, rating, reviewNumber, shareOfVoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  business?: {
+    business?: {
+      cid?: string | null,
+      placeIds?: string[] | null,
+      name?: string | null,
+      address?: string | null,
+      rating?: number | null,
+      reviewNumber?: number | null,
+      coordinates?: {
+        lat?: number | null,
+        lng?: number | null
+      } | null
+    } | null,
+    averagePosition?: number | null,
+    shareOfVoice?: number | null
+  } | null,
+  competitors?: {
+    content?: {
+      business?: {
+        cid?: string | null,
+        placeIds?: string[] | null,
+        name?: string | null,
+        address?: string | null,
+        rating?: number | null,
+        reviewNumber?: number | null,
+        coordinates?: {
+          lat?: number | null,
+          lng?: number | null
+        } | null
+      } | null,
+      averagePosition?: number | null,
+      shareOfVoice?: number | null
+    }[] | null,
+    pageable?: {
+      pageNumber?: number | null,
+      pageSize?: number | null,
+      sort?: {
+        empty?: boolean | null,
+        unsorted?: boolean | null,
+        sorted?: boolean | null
+      } | null,
+      offset?: number | null,
+      paged?: boolean | null,
+      unpaged?: boolean | null
+    } | null,
+    last?: boolean | null,
+    totalPages?: number | null,
+    totalElements?: number | null,
+    first?: boolean | null,
+    size?: number | null,
+    number?: number | null,
+    sort?: {
+      empty?: boolean | null,
+      unsorted?: boolean | null,
+      sorted?: boolean | null
+    } | null,
+    numberOfElements?: number | null,
+    empty?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCampaign
+
+`mapRankTracker.updateCampaign`
+
+Update an existing Map Rank Tracker campaign. This is a PATCH request, meaning it performs a partial update. Only the fields explicitly included in the request payload will be modified. All other fields will remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.semrush.api.mapRankTracker.updateCampaign({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string` | Yes | Unique ID of the campaign to be updated (passed in the URL path). |
+| `keywords` | `string[]` | No | Optional. List of keywords to track. Providing this list will completely replace the campaign’s existing keywords. Max: 100 keywords Max length per keyword: 255 characters |
+| `name` | `string` | No | Optional. Custom name for the campaign. |
+| `gridSettings` | `object` | No | Optional. Configuration for generating a new tracking grid. Cannot be used with points . |
+| `points` | `object[]` | No | Optional. Custom list of precise coordinates to track. Cannot be used with gridSettings . |
+| `collectingFrequency` | `object` | No | Optional. Updated schedule settings for automatic data collection. |
+
+<AccordionGroup>
+<Accordion title="gridSettings full type">
+
+```text
+{
+  template: string,
+  unit: string,
+  distance: number,
+  basePoint?: {
+    lat: number,
+    lng: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="points full type">
+
+```text
+{
+  index: number,
+  isEnabled?: boolean,
+  coordinates: {
+    lat: number,
+    lng: number
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="collectingFrequency full type">
+
+```text
+{
+  frequency?: string,
+  interval?: number,
+  positions?: any[],
+  time?: string,
+  enable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  success?: boolean | null,
+  status_code?: number | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  sharingStatus?: {
+    accessType?: string | null,
+    ownerEmail?: string | null,
+    sharesCount?: number | null
+  } | null,
+  collectingFrequency?: {
+    frequency?: string | null,
+    positions?: number[] | null,
+    enable?: boolean | null
+  } | null,
+  keywords?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  gridSettings?: {
+    template?: string | null,
+    unit?: string | null,
+    distance?: number | null,
+    basePoint?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  } | null,
+  nextReportDate?: string | null,
+  points?: {
+    id?: string | null,
+    index?: number | null,
+    isEnabled?: boolean | null,
+    coordinates?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  }[] | null,
+  countryCode?: string | null,
+  business?: {
+    cid?: string | null,
+    placeIds?: string[] | null,
+    name?: string | null,
+    address?: string | null,
+    rating?: number | null,
+    reviewNumber?: number | null,
+    coordinates?: {
+      lat?: number | null,
+      lng?: number | null
+    } | null
+  } | null,
+  createdAt?: string | null,
+  status?: string | null,
+  statusUpdatedAt?: string | null,
+  projectMetrics?: {
+  } | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

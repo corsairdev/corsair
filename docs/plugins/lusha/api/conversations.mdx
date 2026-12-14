@@ -1,0 +1,204 @@
+---
+title: "Lusha API: Conversations"
+sidebarTitle: "Conversations"
+description: "Lusha API reference for Conversations: 2 `lusha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lusha API reference](/plugins/lusha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTranscript
+
+`conversations.getTranscript`
+
+Get Conversation Transcript. Returns the speaker-attributed, timestamped transcript of a single conversation. Billing: 1 credit per successful request via 'ci_transcript_analysis', including repeat requests for the same conversation. A '404' is never charged. While 'ci_transcript_analysis' isn't seeded on your account's pricebook, the endpoint stays free.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.conversations.getTranscript({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversationId` | `string` | Yes | Conversation identifier returned by Search Conversations. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number \| null` | No | — |
+| `conversationId` | `string \| number \| null` | No | — |
+| `segments` | `object[] \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  speaker?: string | null,
+  side?: string | null,
+  text?: string | null,
+  startTime?: string | null,
+  endTime?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`conversations.search`
+
+Search Conversations. Search the sales conversations recorded by Lusha Conversations for your account. Billing: 1 credit per block of up to 25 conversations returned (1–25 = 1, 26–50 = 2, 51–75 = 3, 76–100 = 4), via 'ci_meeting_data_export'. Charged on results returned, not the page size requested. A request that returns nothing is free.
+
+**Risk:** `read`
+
+```ts
+await corsair.lusha.api.conversations.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | Free-text search over transcript content. When present, the structural filters below are ignored. |
+| `conversationIds` | `string[]` | No | Return only these conversations. IDs that don't exist, are still processing, or belong to another account are omitted from the response rather than erroring. |
+| `dateFrom` | `string` | No | Earliest meeting date, inclusive (YYYY-MM-DD). |
+| `dateTo` | `string` | No | Latest meeting date, inclusive (YYYY-MM-DD). |
+| `contactNames` | `string[]` | No | Partial, case-insensitive match on participant names. Multiple values are ORed. |
+| `companyDomains` | `string[]` | No | Company domains of the external participants (e.g. acme.com). Matches on domain, not display name. Multiple values are ORed. |
+| `meetingTitles` | `string[]` | No | Partial, case-insensitive match on the meeting title. Multiple values are ORed. |
+| `page` | `number` | No | Page number, starting at 1. |
+| `pageSize` | `number` | No | Conversations per page. Values above 100 are rejected with 400 (not silently clamped). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| number \| null` | No | — |
+| `conversations` | `object[] \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="conversations full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  startTime?: string | null,
+  durationSeconds?: number | null,
+  durationFormatted?: string | null,
+  meetingType?: string | null,
+  isExternal?: boolean | null,
+  company?: {
+    name?: string | null,
+    domain?: string | null
+  } | null,
+  participants?: {
+    name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    isInternal?: boolean | null
+  }[] | null,
+  topicLabels?: string[] | null,
+  summary?: {
+    text?: string | null,
+    keyHighlights?: string[] | null,
+    actionItems?: {
+      text?: string | null,
+      owner?: string | null,
+      dueDate?: string | null
+    }[] | null,
+    nextSteps?: string[] | null,
+    risks?: {
+      text?: string | null,
+      severity?: string | null
+    }[] | null,
+    objections?: {
+      text?: string | null,
+      severity?: string | null
+    }[] | null,
+    competition?: {
+      name?: string | null,
+      context?: string | null,
+      sentiment?: string | null
+    }[] | null
+  } | null,
+  coaching?: {
+    overallScore?: number | null,
+    likelihoodOfSale?: number | null,
+    sections?: {
+      section?: string | null,
+      score?: number | null,
+      whatHappened?: string | null,
+      whatToKeep?: string[] | null,
+      whatToImprove?: string[] | null
+    }[] | null,
+    notes?: string | null
+  } | null,
+  chapters?: {
+    index?: number | null,
+    title?: string | null,
+    startTime?: string | null,
+    endTime?: string | null,
+    summary?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalItems?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  creditsCharged?: number | null,
+  resultsReturned?: number | null,
+  lowBalance?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

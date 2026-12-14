@@ -1,0 +1,349 @@
+---
+title: "Employment Hero API: Exit Interview"
+sidebarTitle: "Exit Interview"
+description: "Employment Hero API reference for Exit Interview: 6 `employmenthero.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Employment Hero API reference](/plugins/employmenthero/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`exitInterview.create`
+
+Exit Interviews.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.exitInterview.create({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Q3 2027 leavers',
+	member_ids: ['a1b2c3d4-e5f6-7890-abcd-ef1234567890'],
+	start_at: '2027-06-01T00:00:00Z',
+	questions: [{ text: 'What is the main reason you are leaving?', type: 'text' }, {
+		text: 'How would you rate your manager?',
+		type: 'single_choice',
+		options: ['Excellent', 'Good'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `name` | `string` | Yes | The name of the exit interview. Cannot be blank. |
+| `member_ids` | `string[]` | Yes | The IDs of the members to send the exit interview to. At least one ID is required. Each ID must belong to a member of the organisation. Duplicate IDs are removed. Unknown IDs return `422` and are listed in the error message. |
+| `start_at` | `string` | Yes | The date and time the exit interview starts, in ISO 8601 format, for example `2027-06-01T00:00:00Z`. |
+| `questions` | `object[]` | No | The questions of the exit interview, in the order given. Optional. At least one question is required before the exit interview can be published. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  text: string,
+  type: text | single_choice,
+  options?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`exitInterview.delete`
+
+Delete exit interview.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.employmenthero.api.exitInterview.delete({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', exit_interview_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `exit_interview_id` | `string` | Yes | The ID of the exit interview to delete. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`exitInterview.get`
+
+Get exit interview.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.exitInterview.get({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', exit_interview_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `exit_interview_id` | `string` | Yes | The ID of the exit interview. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: any | null,
+    name?: any | null,
+    status?: any | null,
+    total_responses?: any | null,
+    start_at?: any | null,
+    author?: any | null,
+    members?: any | null,
+    created_at?: any | null,
+    updated_at?: any | null,
+    questions?: {
+      id?: string | null,
+      text?: string | null,
+      type?: string | null,
+      order?: number | null,
+      options?: {
+        id?: string | null,
+        value?: string | null
+      }[] | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`exitInterview.list`
+
+Exit Interviews. Use page_index and item_per_page to page through the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.employmenthero.api.exitInterview.list({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `statuses` | `(draft \| pending \| published \| archived)[]` | No | Only return exit interviews with any of these statuses. Omit to return exit interviews of every status. |
+| `page_index` | `number` | No | Current page index |
+| `item_per_page` | `number` | No | Number of items per page |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    items?: {
+      id?: string | null,
+      name?: string | null,
+      status?: string | null,
+      total_responses?: number | null,
+      start_at?: string | null | null,
+      author?: {
+        id?: string | null | null,
+        full_name?: string | null
+      } | null,
+      members?: {
+        member_id?: string | null,
+        member_name?: string | null
+      }[] | null,
+      created_at?: string | null,
+      updated_at?: string | null
+    }[] | null,
+    page_index?: any | null,
+    item_per_page?: any | null,
+    total_items?: number | null,
+    total_pages?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publish
+
+`exitInterview.publish`
+
+Publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.exitInterview.publish({ organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7', exit_interview_id: 'ba967883-a3db-44a0-b807-bfac746599f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `exit_interview_id` | `string` | Yes | The ID of the exit interview to publish. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`exitInterview.update`
+
+Update exit interview.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.employmenthero.api.exitInterview.update({
+	organisation_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	exit_interview_id: 'ba967883-a3db-44a0-b807-bfac746599f7',
+	name: 'Q3 2027 leavers (revised)',
+	start_at: '2027-06-15T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organisation_id` | `string` | Yes | The ID of the organisation. |
+| `exit_interview_id` | `string` | Yes | The ID of the exit interview to update. |
+| `name` | `string` | No | The revised name of the exit interview. Cannot be blank. If omitted, the existing name is kept. |
+| `member_ids` | `string[]` | No | The full list of members to send the exit interview to. Replaces the existing list and cannot be empty. Each ID must belong to a member of the organisation. Unknown IDs return `422`. If omitted, the existing members are kept. |
+| `start_at` | `string` | No | The revised date and time the exit interview starts, in ISO 8601 format. If omitted, the existing start date is kept. |
+| `questions` | `object[]` | No | The full list of questions, in the order given. Replaces all existing questions. If omitted, the existing questions are kept. |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+  text: string,
+  type: text | single_choice,
+  options?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

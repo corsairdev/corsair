@@ -1,0 +1,178 @@
+---
+title: "Baseten API: Environment Groups"
+sidebarTitle: "Environment Groups"
+description: "Baseten API reference for Environment Groups: 3 `baseten.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Baseten API reference](/plugins/baseten/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`environmentGroups.get`
+
+Gets an environment group by name. Gets a single environment group by name. The team-scoped path targets the team in the path; the top-level path targets the caller's organization default team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environmentGroups.get({ env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `env_name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment group, matching the environment name it governs. |
+| `team_id` | `string \| null` | No | Unique identifier of the team the environment group belongs to. |
+| `team_name` | `string \| null` | No | Name of the team the environment group belongs to. |
+| `manage_access` | `object \| null` | No | Who is allowed to manage an environment group. |
+
+<AccordionGroup>
+<Accordion title="manage_access full type">
+
+```text
+{
+  is_restricted?: boolean | null,
+  users?: {
+    user_id?: string | null,
+    email?: string | null | null,
+    name?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environmentGroups.list`
+
+Lists environment groups. Lists environment groups. The team-scoped path targets the team in the path; the top-level path targets the caller's organization default team.
+
+**Risk:** `read`
+
+```ts
+await corsair.baseten.api.environmentGroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Items in this page. |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  team_id?: string | null,
+  team_name?: string | null,
+  manage_access?: {
+    is_restricted?: boolean | null,
+    users?: {
+      user_id?: string | null,
+      email?: string | null | null,
+      name?: string | null | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  cursor?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environmentGroups.update`
+
+Updates an environment group's restriction settings. Sets whether the environment is restricted and replaces the list of users granted manage access. The team-scoped path targets the team in the path; the top-level path targets the caller's organization default team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.baseten.api.environmentGroups.update({ env_name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `env_name` | `string` | Yes | — |
+| `manage_access` | `object \| null` | No | Manage-access settings to apply. Omit to leave manage access unchanged. |
+
+<AccordionGroup>
+<Accordion title="manage_access full type">
+
+```text
+{
+  is_restricted: boolean,
+  user_ids?: string[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Name of the environment group, matching the environment name it governs. |
+| `team_id` | `string \| null` | No | Unique identifier of the team the environment group belongs to. |
+| `team_name` | `string \| null` | No | Name of the team the environment group belongs to. |
+| `manage_access` | `object \| null` | No | Who is allowed to manage an environment group. |
+
+<AccordionGroup>
+<Accordion title="manage_access full type">
+
+```text
+{
+  is_restricted?: boolean | null,
+  users?: {
+    user_id?: string | null,
+    email?: string | null | null,
+    name?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,862 @@
+---
+title: "Chili Piper API: Integrations"
+sidebarTitle: "Integrations"
+description: "Chili Piper API reference for Integrations: 20 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getConnection
+
+`integrations.getConnection`
+
+[operation: integration-connection] READ-ONLY Fetch the org-level connection status for an integration. Returns the org-wide (tenant-level) connection status for a single integration. Uniform and CRM-agnostic (status only, no CRM-specific metadata); the org-level connection is the right surface for "is this integration connected" — not the per-user find-users view. Consistent with the in-app integrations UI: org-credential integrations (Salesforce, Hubspot, Slack, Gong, Outreach, Salesloft) report the single org connection read from the backing service directly; every other (per-user) integration is the roll-up of its per-user statuses — Connected when every connected user is Connected, otherwise the most-severe status among them. - integration (required): integration service name (e.g. "Salesforce", "Hubspot", "Google") → &#123;integration, status&#125; Note: status is one of Connected, InTrouble, Disconnected, NeverConnected; for a per-user integration NeverConnected means no user has a connection, for an org-credential integration it means the org has never connected it see: integration-find-users (per-user connection status).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getConnection({ integration: 'Google' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration` | `Google \| Microsoft \| Salesforce \| Hubspot \| Gong \| GoToMeeting \| MicrosoftTeams \| Outreach \| Salesloft \| Ringcentral \| Slack \| Webex \| Zoom \| Aircall \| GoogleCalendar \| GoogleMail \| GoogleSecondaryCalendar \| Marketo \| MicrosoftCalendar \| MicrosoftMail \| MicrosoftSecondaryCalendar \| MicrosoftTeamsBot \| MicrosoftTeamsVideoConference \| Twilio \| PhoneVerified` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  integration?: string | null,
+  status?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getGongUsers
+
+`integrations.getGongUsers`
+
+[operation: integration-gong-users] READ-ONLY Resolve CP user ids to their mapped Gong users (email). Resolves the given Chili Piper user ids to their mapped Gong users. Gong identifies users by email, so each mapped user is just the Gong email. Gong-only; use integration-salesforce-users / integration-hubspot-users for the CRMs. - userIds: Chili Piper user ids to resolve → &#123;UserId: &#123;email&#125;&#125; Note: response is a JSON object keyed by Chili Piper user id; unmapped users are omitted see: integration-find-users (CRM-agnostic mapping status), integration-gong-set-mappings (replace mappings).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getGongUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | Chili Piper user ids to resolve to their CRM user records. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  email?: string | null
+}> | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHubspotTenant
+
+`integrations.getHubspotTenant`
+
+[operation: integration-hubspot-tenant] READ-ONLY Fetch the connected HubSpot account's config (portal id, UI domain, account type). Fetches HubSpot-specific account configuration for the authenticated tenant — the connected account's portal id, UI domain, and account type. The tenant is inferred from the API key, so there are no inputs. HubSpot-only; use integration-salesforce-tenant for Salesforce. → &#123;portalId, uiDomain, accountType&#125; see: integration-find-users (CRM-agnostic connection status), integration-salesforce-tenant (Salesforce equivalent).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getHubspotTenant({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  portalId?: number | null,
+  uiDomain?: string | null,
+  accountType?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getHubspotUsers
+
+`integrations.getHubspotUsers`
+
+[operation: integration-hubspot-users] READ-ONLY Resolve CP user ids to their mapped HubSpot users (id, email). Resolves the given Chili Piper user ids to their mapped HubSpot users (HubSpot id and email). HubSpot does not expose name or active status. HubSpot-only; use integration-salesforce-users for Salesforce. - userIds: Chili Piper user ids to resolve → &#123;UserId: &#123;id, email&#125;&#125; Note: response is a JSON object keyed by Chili Piper user id; unmapped users are omitted see: integration-find-users (CRM-agnostic mapping status), integration-salesforce-users (Salesforce equivalent).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getHubspotUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | Chili Piper user ids to resolve to their CRM user records. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  id?: number | null
+}> | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSalesforceTenant
+
+`integrations.getSalesforceTenant`
+
+[operation: integration-salesforce-tenant] READ-ONLY Fetch the connected Salesforce org's config (instance URL, org id, sandbox flag). Fetches Salesforce-specific org configuration for the authenticated tenant — the connected org's instance URL, organization id, and whether it is a sandbox. The tenant is inferred from the API key, so there are no inputs. Salesforce-only; use integration-hubspot-tenant for HubSpot. → &#123;instanceUrl, organizationId, isSandbox&#125; see: integration-find-users (CRM-agnostic connection status), integration-hubspot-tenant (HubSpot equivalent).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getSalesforceTenant({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  instanceUrl?: string | null,
+  organizationId?: string | null,
+  isSandbox?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSalesforceUsers
+
+`integrations.getSalesforceUsers`
+
+[operation: integration-salesforce-users] READ-ONLY Resolve CP user ids to their mapped Salesforce users (id, email, name, active). Resolves the given Chili Piper user ids to their mapped Salesforce users, including the Salesforce id, email, display name, and active flag. Use it to spot deactivated Salesforce users behind CP mappings. Salesforce-only; use integration-hubspot-users for HubSpot. - userIds: Chili Piper user ids to resolve → &#123;UserId: &#123;id, email, name, active&#125;&#125; Note: response is a JSON object keyed by Chili Piper user id; unmapped users are omitted see: integration-find-users (CRM-agnostic mapping status), integration-hubspot-users (HubSpot equivalent).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getSalesforceUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | Chili Piper user ids to resolve to their CRM user records. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  active?: boolean | null
+}> | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSlackUsers
+
+`integrations.getSlackUsers`
+
+[operation: integration-slack-users] READ-ONLY Resolve CP user ids to their mapped Slack users (Slack id, email, name). Resolves the given Chili Piper user ids to their mapped Slack users — the linked Slack user id plus best-effort email and display name. Slack-only; use integration-salesforce-users / integration-hubspot-users for the CRMs. - userIds: Chili Piper user ids to resolve → &#123;UserId: &#123;id, email, name&#125;&#125; Note: response is a JSON object keyed by Chili Piper user id; unmapped users are omitted see: integration-find-users (CRM-agnostic mapping status), integration-slack-set-mappings (replace mappings).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getSlackUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | Chili Piper user ids to resolve to their CRM user records. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  email?: string | null,
+  name?: string | null
+}> | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTeamsUsers
+
+`integrations.getTeamsUsers`
+
+[operation: integration-teams-users] READ-ONLY Resolve CP user ids to their mapped Microsoft Teams users (Entra id, email, name). Resolves the given Chili Piper user ids to their mapped Microsoft Teams users — the linked Entra object id (aadObjectId) plus best-effort email and display name. Teams-only; use integration-salesforce-users / integration-hubspot-users for the CRMs. - userIds: Chili Piper user ids to resolve → &#123;UserId: &#123;id, email, name&#125;&#125; Note: response is a JSON object keyed by Chili Piper user id; unmapped users are omitted see: integration-find-users (CRM-agnostic mapping status), integration-teams-set-mappings (replace mappings).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.getTeamsUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userIds` | `string[]` | No | Chili Piper user ids to resolve to their CRM user records. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  email?: string | null,
+  name?: string | null
+}> | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSalesforceDuplicateRules
+
+`integrations.listSalesforceDuplicateRules`
+
+[operation: salesforce-duplicate-rule-list] READ-ONLY List the Salesforce duplicate rules usable in Matching Hub configs. Lists the duplicate rules defined in the tenant's connected Salesforce org for the given objects. Use developerName values in matching.salesforceDuplicateRules of matching-config-create/update. - dataObjects (req): one or more Salesforce objects, e.g. Lead, Contact, Account. → &#123;rules: [&#123;id, developerName, label, sobjectType, isActive, createdAt, lastModifiedAt&#125;], settingsPageUrlTemplate&#125; see: matching-config-update.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.listSalesforceDuplicateRules({
+	dataObjects: ['Lead'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataObjects` | `string[]` | Yes | Salesforce objects whose duplicate rules to list, e.g. Lead, Contact, Account. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rules?: {
+    id?: string | null,
+    developerName?: string | null,
+    label?: string | null,
+    sobjectType?: string | null,
+    isActive?: boolean | null,
+    createdAt?: string | null,
+    lastModifiedAt?: string | null
+  }[] | null,
+  settingsPageUrlTemplate?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSalesloftCadences
+
+`integrations.listSalesloftCadences`
+
+[operation: integration-salesloft-cadences] READ-ONLY List Salesloft cadences to find a cadenceId for integration-salesloft-add-to-cadence. Lists the tenant's Salesloft cadences so you can find the `cadenceId` to pass to integration-salesloft-add-to-cadence. Paginated. - page (opt, default 0), pageSize (opt, default 10) → &#123;results: [&#123;id, name, state, tags, teamCadence, shared, draft, archived, createdAt, updatedAt&#125;], total, page, pageSize&#125; Note: `id` is the cadence id to pass to integration-salesloft-add-to-cadence ⚠ 422 edge.salesloft-not-connected if Salesloft is not connected for the tenant (or its connection expired) see: integration-salesloft-add-to-cadence (add a prospect to a cadence).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.listSalesloftCadences({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: number | null,
+    name?: string | null,
+    state?: string | null,
+    tags?: string[] | null,
+    teamCadence?: boolean | null,
+    shared?: boolean | null,
+    draft?: boolean | null,
+    archived?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSalesloftCadencesSteps
+
+`integrations.listSalesloftCadencesSteps`
+
+[operation: integration-salesloft-cadence-steps] READ-ONLY List the steps of a Salesloft cadence to find a cadenceStepId. Lists the steps of a Salesloft cadence so you can find the `cadenceStepId` to pass to integration-salesloft-add-to-cadence (which otherwise starts at the cadence's first step). Paginated. - cadenceId (required): the cadence whose steps to list - page (opt, default 0), pageSize (opt, default 10) → &#123;results: [&#123;id, name, displayName, stepType, disabled, day, stepNumber, multitouchEnabled, createdAt, updatedAt&#125;], total, page, pageSize&#125; Note: `id` is the cadenceStepId; salesloft only sorts steps by created/updated time, not stepNumber ⚠ 422 edge.salesloft-not-connected if Salesloft is not connected for the tenant (or its connection expired) see: integration-salesloft-cadences (list cadences), integration-salesloft-add-to-cadence.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.listSalesloftCadencesSteps({ cadenceId: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadenceId` | `number` | Yes | Salesloft cadence id whose steps to list. |
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: number | null,
+    name?: string | null,
+    displayName?: string | null,
+    stepType?: string | null,
+    disabled?: boolean | null,
+    day?: number | null,
+    stepNumber?: number | null,
+    multitouchEnabled?: boolean | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSalesloftUsers
+
+`integrations.listSalesloftUsers`
+
+[operation: integration-salesloft-users] READ-ONLY List Salesloft users (for assignee resolution). Lists the tenant's Salesloft users — useful to resolve an assignee for integration-salesloft-add-to-cadence (whose assigneeEmail/assigneeCrmId default to the prospect's owner). Paginated. - page (opt, default 0), pageSize (opt, default 10) → &#123;results: [&#123;id, email, name, firstName, lastName, createdAt, updatedAt&#125;], total, page, pageSize&#125; ⚠ 422 edge.salesloft-not-connected if Salesloft is not connected for the tenant (or its connection expired) see: integration-salesloft-add-to-cadence.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.listSalesloftUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    id?: number | null,
+    email?: string | null,
+    name?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceGongUserMappings
+
+`integrations.replaceGongUserMappings`
+
+[operation: integration-gong-set-mappings] MUTATING — DESTRUCTIVE, IDEMPOTENT Strict full-replace of the CP↔Gong user mappings for the tenant. Replaces the ENTIRE set of Chili Piper ↔ Gong user mappings for the tenant with the submitted map. This is a strict full-replace, not a merge: any CP user NOT present in the map is left unmapped, and an empty map clears ALL Gong mappings for the tenant. Gong-only; use integration-salesforce-set-mappings / integration-hubspot-set-mappings for the CRMs. - body: a JSON object keyed by Chili Piper user id, whose value is the Gong user's email to map that CP user to (e.g. `{" ": "rep@example.com"}`); send `{}` to clear all mappings Note: Gong identifies users by email — the value is the Gong user's email, not a numeric id ⚠ atomic: if ANY submitted email does not resolve to a real Gong user, the WHOLE request is rejected (422) and nothing is changed ⚠ every key must be a Chili Piper user id of this tenant (look up ids with user-find); any unknown key → 422 edge.integration-mapping-unknown-users listing them, and nothing is changed → &#123;UserId: &#123;email&#125;&#125; Note: response echoes the resulting full mapping set (the same shape as integration-gong-users), so the caller sees exactly what is now mapped see: integration-gong-users (read current mappings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.integrations.replaceGongUserMappings({});
+```
+
+**Input:** `Record<string, string>`
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  email?: string | null
+}> | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceHubspotUserMappings
+
+`integrations.replaceHubspotUserMappings`
+
+[operation: integration-hubspot-set-mappings] MUTATING — DESTRUCTIVE, IDEMPOTENT Strict full-replace of the CP↔HubSpot user mappings for the tenant. Replaces the ENTIRE set of Chili Piper ↔ HubSpot user mappings for the tenant with the submitted map. This is a strict full-replace, not a merge: any CP user NOT present in the map is left unmapped, and an empty map clears ALL HubSpot mappings for the tenant. HubSpot-only; use integration-salesforce-set-mappings for Salesforce. - body: a JSON object keyed by Chili Piper user id, whose value is the bare HubSpot user id to map that CP user to (e.g. `{" ": 12345678}`); send `{}` to clear all mappings Note: only the bare HubSpot id is required — edge resolves each id against live HubSpot to fill in owner id, internal user id, and email ⚠ atomic: if ANY submitted HubSpot id does not resolve to a real HubSpot user (or the resolved user has no email), the WHOLE request is rejected (422) and nothing is changed ⚠ every key must be a Chili Piper user id of this tenant (look up ids with user-find); any unknown key → 422 edge.integration-mapping-unknown-users listing them, and nothing is changed → &#123;UserId: &#123;id, email&#125;&#125; Note: response echoes the resulting full mapping set (the same shape as integration-hubspot-users), so the caller sees exactly what is now mapped see: integration-hubspot-users (read current mappings), integration-salesforce-set-mappings (Salesforce equivalent).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.integrations.replaceHubspotUserMappings({});
+```
+
+**Input:** `Record<string, number>`
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  id?: number | null
+}> | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceSalesforceUserMappings
+
+`integrations.replaceSalesforceUserMappings`
+
+[operation: integration-salesforce-set-mappings] MUTATING — DESTRUCTIVE, IDEMPOTENT Strict full-replace of the CP↔Salesforce user mappings for the tenant. Replaces the ENTIRE set of Chili Piper ↔ Salesforce user mappings for the tenant with the submitted map. This is a strict full-replace, not a merge: any CP user NOT present in the map is left unmapped, and an empty map clears ALL Salesforce mappings for the tenant. Salesforce-only; use integration-hubspot-set-mappings for HubSpot. - body: a JSON object keyed by Chili Piper user id, whose value is the bare Salesforce user id to map that CP user to (e.g. `{" ": "0055g00000AbCdEfGh"}`); send `{}` to clear all mappings Note: only the bare Salesforce id is required — edge resolves each id against live Salesforce to fill in email, name, and active flag ⚠ each Salesforce id must be 15 or 18 alphanumeric characters, and the last 3 chars of an 18-char id must be a valid Salesforce case-checksum suffix (A-Z or 0-5, any case), else 400 edge.bad-request (nothing is changed) Note: ids are matched case-safely: a 15-char id and its 18-char form are the same user, and an 18-char id is read case-insensitively (its case comes from the suffix); ids are echoed and reported in the canonical 18-char form ⚠ atomic: if ANY submitted Salesforce id does not resolve to a real Salesforce user, the WHOLE request is rejected (422) and nothing is changed; if Salesforce itself rejects the lookup → 400 edge.salesforce-request-rejected with the Salesforce reason ⚠ every key must be a Chili Piper user id of this tenant (look up ids with user-find); any unknown key → 422 edge.integration-mapping-unknown-users listing them, and nothing is changed ⚠ each Salesforce user can be mapped to at most one CP user; the same Salesforce id (in any form) under two keys → 422 edge.integration-mapping-duplicate-crm-users naming the Salesforce id and its CP users, and nothing is changed ⚠ two Salesforce users that share one email cannot be mapped to different CP users → 422 edge.integration-mapping-duplicate-crm-email naming the email and the CP users, and nothing is changed → &#123;UserId: &#123;id, email, name, active&#125;&#125; Note: response echoes the resulting full mapping set (the same shape as integration-salesforce-users), so the caller sees exactly what is now mapped see: integration-salesforce-users (read current mappings), integration-hubspot-set-mappings (HubSpot equivalent).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.integrations.replaceSalesforceUserMappings({});
+```
+
+**Input:** `Record<string, string>`
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  email?: string | null,
+  id?: string | null,
+  name?: string | null,
+  active?: boolean | null
+}> | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceSlackUserMappings
+
+`integrations.replaceSlackUserMappings`
+
+[operation: integration-slack-set-mappings] MUTATING — DESTRUCTIVE, IDEMPOTENT Strict full-replace of the CP↔Slack user mappings for the tenant. Replaces the ENTIRE set of Chili Piper ↔ Slack user mappings for the tenant with the submitted map. This is a strict full-replace, not a merge: any CP user NOT present in the map is left unmapped, and an empty map clears ALL Slack mappings for the tenant. Slack-only; use integration-salesforce-set-mappings / integration-hubspot-set-mappings for the CRMs. - body: a JSON object keyed by Chili Piper user id, whose value is the Slack user id to map that CP user to (e.g. `{" ": "U01ABC2DE3F"}`); send `{}` to clear all mappings Note: only the bare Slack user id is required — edge validates it against the tenant's Slack users and fills in email and display name ⚠ atomic: if ANY submitted Slack user id is not a real Slack user for the tenant, the WHOLE request is rejected (422) and nothing is changed ⚠ every key must be a Chili Piper user id of this tenant (look up ids with user-find); any unknown key → 422 edge.integration-mapping-unknown-users listing them, and nothing is changed → &#123;UserId: &#123;id, email, name&#125;&#125; Note: response echoes the resulting full mapping set (the same shape as integration-slack-users), so the caller sees exactly what is now mapped see: integration-slack-users (read current mappings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.integrations.replaceSlackUserMappings({});
+```
+
+**Input:** `Record<string, string>`
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  email?: string | null,
+  name?: string | null
+}> | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceTeamsUserMappings
+
+`integrations.replaceTeamsUserMappings`
+
+[operation: integration-teams-set-mappings] MUTATING — DESTRUCTIVE, IDEMPOTENT Strict full-replace of the CP↔Microsoft Teams user mappings for the tenant. Replaces the ENTIRE set of Chili Piper ↔ Microsoft Teams user mappings for the tenant with the submitted map. This is a strict full-replace, not a merge: any CP user NOT present in the map is left unmapped, and an empty map clears ALL Teams mappings for the tenant. Teams-only; use integration-salesforce-set-mappings / integration-hubspot-set-mappings for the CRMs. - body: a JSON object keyed by Chili Piper user id, whose value is the Entra object id (aadObjectId) of the Teams user to map that CP user to (e.g. `{" ": "8b0f1c2d-3e4f-5a6b-7c8d-9e0f1a2b3c4d"}`); send `{}` to clear all mappings Note: only the bare Entra object id is required — edge validates it against the tenant's Microsoft directory and fills in email and display name ⚠ atomic: if ANY submitted object id is not a real Microsoft directory user, the WHOLE request is rejected (422) and nothing is changed ⚠ every key must be a Chili Piper user id of this tenant (look up ids with user-find); any unknown key → 422 edge.integration-mapping-unknown-users listing them, and nothing is changed → &#123;UserId: &#123;id, email, name&#125;&#125; Note: response echoes the resulting full mapping set (the same shape as integration-teams-users), so the caller sees exactly what is now mapped see: integration-teams-users (read current mappings).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.integrations.replaceTeamsUserMappings({});
+```
+
+**Input:** `Record<string, string>`
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  id?: string | null,
+  email?: string | null,
+  name?: string | null
+}> | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchSalesloftProspect
+
+`integrations.searchSalesloftProspect`
+
+[operation: integration-salesloft-prospect-find] READ-ONLY Look up a Salesloft prospect by email and/or CRM id. Looks up a single Salesloft prospect by email and/or CRM record id — use it to check whether a prospect already exists (and get their id) before enrolling them with integration-salesloft-add-to-cadence. At least one of email / crmId is required; email is preferred when both are given. - email (opt): prospect email to match - crmId (opt): prospect CRM record id to match → &#123;prospect: &#123;id, email, crmId, crmObjectType&#125;&#125; Note: `prospect` is null when no match is found ⚠ 400 if neither email nor crmId is provided; 422 edge.salesloft-not-connected if Salesloft is not connected for the tenant see: integration-salesloft-add-to-cadence.
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.searchSalesloftProspect({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Prospect email to match. |
+| `crmId` | `string` | No | Prospect CRM record id to match. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  prospect?: {
+    id?: number | null,
+    email?: string | null,
+    crmId?: string | null,
+    crmObjectType?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchUsers
+
+`integrations.searchUsers`
+
+[operation: integration-find-users] READ-ONLY Find users filtered by their integration connection status. Returns a paginated list of users with, per integration service, their connection status and CRM user-mapping status. Use this to audit who is disconnected, in trouble, or unmapped for a given integration (Salesforce, HubSpot, Google, etc.). Both maps come from the same aggregated source the in-app UI uses, for consistency. - integrations (opt): list of integration service names to include in the response (e.g. ["Salesforce","Google"]); omit to return all known connections/mappings for each user Note: when specified, users with no record for an integration are returned with connection status "NeverConnected" and mapping status "Unmapped" Note: "PhoneVerified" is a special dialer integration — its connection status reports whether the user has a verified outgoing caller id (Connected = can accept live calls, else NeverConnected). It is sourced from the dialer service, has no mapping status, and is only resolved when explicitly listed in `integrations` (never appears when `integrations` is omitted) - statuses (opt): filter to users who have at least one matching status across the requested integrations; supported values: Connected, InTrouble, Disconnected, NeverConnected (default: all) Note: NeverConnected requires `integrations` to be specified (returns 400 otherwise, since without a list of integrations there is no defined set to check against) - page (opt, default 0), pageSize (opt, default 10) → &#123;results: [&#123;userId, email, name, connections: &#123;IntegrationService: status&#125;, mappings: &#123;IntegrationService: status&#125;, notifiedAt&#125;], total, page, pageSize&#125; Note: `connections` maps integration service name to connection status (e.g. `{"Salesforce":"Disconnected","Google":"Connected"}`); `mappings` maps integration service name to CRM user-mapping status (Mapped or Unmapped); `notifiedAt` lists the last-notified time per integration if the user received a disconnection notification ⚠ in-memory filtering: the backend fetches up to 5000 users per call; tenants with more than 5000 users may receive incomplete results see: user-find-by-filter (general-purpose user search), user-read (full user profile by id).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.integrations.searchUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number. First page has index 0. |
+| `pageSize` | `number` | No | Number of items per page. Maximum is 50 |
+| `integrations` | `(Google \| Microsoft \| Salesforce \| Hubspot \| Gong \| GoToMeeting \| MicrosoftTeams \| Outreach \| Salesloft \| Ringcentral \| Slack \| Webex \| Zoom \| Aircall \| GoogleCalendar \| GoogleMail \| GoogleSecondaryCalendar \| Marketo \| MicrosoftCalendar \| MicrosoftMail \| MicrosoftSecondaryCalendar \| MicrosoftTeamsBot \| MicrosoftTeamsVideoConference \| Twilio \| PhoneVerified)[]` | No | Restrict results to users connected to these integration services. Omit for all. |
+| `statuses` | `(Connected \| InTrouble \| Disconnected \| NeverConnected)[]` | No | Restrict results to users whose connection status is one of these. Omit for all. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  results?: {
+    userId?: string | null,
+    email?: string | null,
+    name?: string | null,
+    connections?: Record<string, string> | null,
+    mappings?: Record<string, string> | null,
+    notifiedAt?: {
+      integrationType?: string | null,
+      notifiedAt?: string | null
+    }[] | null
+  }[] | null,
+  total?: number | null,
+  page?: number | null,
+  pageSize?: number | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSalesloftAddToCadence
+
+`integrations.updateSalesloftAddToCadence`
+
+[operation: integration-salesloft-add-to-cadence] MUTATING — has external side effects Add a prospect to a Salesloft cadence. Adds a prospect to a Salesloft cadence, resolving the prospect and assignee against Salesloft. The prospect is referenced by email and/or CRM record id (email is preferred when both are given); the assignee defaults to the prospect's owner and the cadence step defaults to the cadence's first step. Confirm-first by design — run it after a rep has confirmed the action, since it enrolls the prospect in a live cadence. - cadenceId (required): Salesloft cadence id to add the prospect to - prospectEmail / prospectCrmId (at least one required): who to add; email is preferred when both are supplied - assigneeEmail / assigneeCrmId (opt): the Salesloft user to own the membership; defaults to the prospect's owner - cadenceStepId (opt): step to start on; defaults to the cadence's first step → &#123;prospectId, userId, cadenceId&#125; Note: ids are the Salesloft-resolved prospect, assignee user, and cadence ⚠ writes to Salesloft: this enrolls the prospect in an active cadence and may trigger outreach — use confirm-first ⚠ 409 edge.salesloft-prospect-already-in-cadence if the prospect is already enrolled (nothing changes); 404 edge.salesloft-prospect-not-found if no prospect matches; 422 edge.salesloft-request-rejected if Salesloft rejects the request (e.g. invalid cadence or step, cadence has no steps, assignee does not own the cadence); 422 edge.salesloft-permission-denied if the Salesloft user that connected Chili Piper lacks a Salesloft permission; 422 edge.salesloft-not-connected if Salesloft is not connected see: integration-find-users (per-user integration connection status).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.integrations.updateSalesloftAddToCadence({ cadenceId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cadenceId` | `number` | Yes | Salesloft cadence id to add the prospect to. |
+| `prospectEmail` | `string` | No | Prospect email; preferred when both email and CRM id are supplied. At least one of prospectEmail / prospectCrmId is required. |
+| `prospectCrmId` | `string` | No | Prospect CRM record id (Salesforce/HubSpot), an alternative to email. At least one of prospectEmail / prospectCrmId is required. |
+| `assigneeEmail` | `string` | No | Email of the Salesloft user to own the cadence membership; defaults to the prospect's owner when omitted. |
+| `assigneeCrmId` | `string` | No | CRM record id of the assignee, an alternative to assigneeEmail. |
+| `cadenceStepId` | `number` | No | Cadence step to start on; defaults to the cadence's first step when omitted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  prospectId?: number | null,
+  userId?: number | null,
+  cadenceId?: number | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

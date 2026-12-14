@@ -1,0 +1,335 @@
+---
+title: "Zoho Cliq API: Folders"
+sidebarTitle: "Folders"
+description: "Zoho Cliq API reference for Folders: 7 `zohocliq.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Cliq API reference](/plugins/zohocliq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPinCategory
+
+`folders.createPinCategory`
+
+Create a chat folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.folders.createPinCategory({ title: 'Quarterly review' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Display title of the chat folder.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;255&lt;/code&gt; characters |
+| `symbol` | `string` | No | Emoji or zomoji symbol for the folder.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;50&lt;/code&gt; characters&lt;br&gt; Send an empty string to create the folder without a symbol. |
+| `chat_ids` | `string[]` | No | Optional list of chat IDs to pin within the folder.&lt;br&gt; &lt;b&gt;Maximum chat IDs:&lt;/b&gt; 100.&lt;br&gt; If provided, these chats will be pinned in the order specified. Otherwise, the folder will be created empty. |
+| `pin_above` | `string` | No | Numeric ID (digits only) of the chat folder above which the new folder should be placed. For positioning only. This must be a chat folder (category) ID, and a folder cannot be pinned above the default folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | Represents a pin folder (chat folder) object. Fields marked &lt;b&gt;conditional&lt;/b&gt; are only present when the matching &lt;code&gt;include_fields&lt;/code&gt; value is requested.&lt;br&gt;&lt;br&gt; &lt;b&gt;Note:&lt;/b&gt; The default folder only contains &lt;code&gt;category_id: "default"&lt;/code&gt; with no other fields. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category_id?: string | null,
+  title?: string | null,
+  symbol?: string | null,
+  state?: string | null,
+  chats?: {
+    chat_id?: string | null,
+    chat_type?: string | null,
+    name?: string | null,
+    participant_count?: number | null,
+    recipients_summary?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    last_message_info?: {
+      id?: string | null,
+      sender?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      time?: string | null,
+      type?: string | null,
+      content?: {
+        text?: string | null
+      } | null
+    } | null,
+    is_pinned?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deletePinCategory
+
+`folders.deletePinCategory`
+
+Delete a chat folder.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.folders.deletePinCategory({ category_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | Unique ID of the chat folder to delete. You can obtain this ID from the &lt;a href="/cliq/help/restapi/v3/mypins/#retrieve-chat-folders" target="_blank"&gt;Retrieve Chat Folders API&lt;/a&gt;, where &lt;code&gt;category_id&lt;/code&gt; represents the ID of the chat folder. |
+| `unpin_all` | `boolean` | No | Determines whether to unpin all chats within the folder instead of moving them to the default folder i.e., &lt;b&gt;My Pins&lt;/b&gt; section. &lt;br&gt;&lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;true&lt;/code&gt;: Unpin all chats within the folder instead of moving them to the default folder.&lt;/li&gt; &lt;li&gt;&lt;code&gt;false&lt;/code&gt; (default): Move chats pinned within the deleted folder to the default folder.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## getPinCategories
+
+`folders.getPinCategories`
+
+Retrieve chat folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocliq.api.folders.getPinCategories({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_fields` | `string` | No | Comma-separated list of additional fields to include for each pinned chat, sent as a single string with values joined by commas (for example, &lt;code&gt;chats,recipients_summary&lt;/code&gt;). By default, only basic details are returned for pinned chats, but you can specify additional fields as needed.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;60&lt;/code&gt; characters in total for the comma-separated string&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;3&lt;/code&gt;&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;chats&lt;/code&gt;: Includes the chats of the pin category.&lt;/li&gt; &lt;li&gt;&lt;code&gt;last_message_info&lt;/code&gt;: Includes the last message information of each chat.&lt;/li&gt; &lt;li&gt;&lt;code&gt;recipients_summary&lt;/code&gt;: Includes the summary of the recipients of each chat.&lt;/li&gt; &lt;/ul&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category_id?: string | null,
+  title?: string | null,
+  symbol?: string | null,
+  state?: string | null,
+  chats?: {
+    chat_id?: string | null,
+    chat_type?: string | null,
+    name?: string | null,
+    participant_count?: number | null,
+    recipients_summary?: {
+      id?: string | null,
+      name?: string | null
+    }[] | null,
+    last_message_info?: {
+      id?: string | null,
+      sender?: {
+        id?: string | null,
+        name?: string | null
+      } | null,
+      time?: string | null,
+      type?: string | null,
+      content?: {
+        text?: string | null
+      } | null
+    } | null,
+    is_pinned?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pinChat
+
+`folders.pinChat`
+
+Pin a chat to a chat folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.folders.pinChat({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique ID of the chat to pin. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+| `category_id` | `string` | No | Unique ID of the chat folder to pin the chat under. If omitted, the chat will be pinned under &lt;b&gt;My Pins&lt;/b&gt; section (default folder).&lt;br&gt;&lt;br&gt; To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/mypins/#retrieve-chat-folders" target="_blank"&gt;Retrieve Chat Folders API&lt;/a&gt;, where &lt;code&gt;category_id&lt;/code&gt; represents the ID of the chat folder. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id?: string | null,
+  category_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeChatsAcrossCategories
+
+`folders.removeChatsAcrossCategories`
+
+Remove pinned chats across chat folders.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.folders.removeChatsAcrossCategories({ chat_ids: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_ids` | `string` | Yes | Comma-separated list of chat IDs to unpin from all folders. For each provided chat ID, the chat will be removed from every folder it is currently pinned in.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;2524&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;25&lt;/code&gt; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+
+## unpinChat
+
+`folders.unpinChat`
+
+Unpin a chat in Zoho Cliq.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocliq.api.folders.unpinChat({ chat_id: '2890538000000012345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | Unique ID of the chat to unpin. To learn how to retrieve this ID, see &lt;a href="/cliq/help/restapi/v3/glossary/#CHAT_ID" target="_blank"&gt;CHAT_ID&lt;/a&gt; in the Glossary page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  chat_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePinCategory
+
+`folders.updatePinCategory`
+
+Modify a chat folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocliq.api.folders.updatePinCategory({ category_id: '3888833000000114027' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_id` | `string` | Yes | Unique ID of the chat folder to update. You can obtain this ID from the &lt;a href="/cliq/help/restapi/v3/mypins/#retrieve-chat-folders" target="_blank"&gt;Retrieve Chat Folders API&lt;/a&gt;, where &lt;code&gt;category_id&lt;/code&gt; represents the ID of the chat folder. |
+| `title` | `string` | No | Update title of the chat folder.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 255 characters. |
+| `symbol` | `string` | No | Update emoji or zomoji symbol for the folder.&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 50 characters.&lt;br&gt; Send an empty string to remove the symbol. |
+| `state` | `expanded \| collapsed` | No | Toggle the folder's expanded or collapsed state.&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;expanded&lt;/code&gt;: The folder is expanded to show its contents.&lt;/li&gt; &lt;li&gt;&lt;code&gt;collapsed&lt;/code&gt;: The folder is collapsed to hide its contents.&lt;/li&gt; &lt;/ul&gt; |
+| `chat_id` | `string` | No | Unique ID of the chat to be reordered within the chat folder. |
+| `pin_above` | `string \| string` | No | — |
+| `last_sync_time` | `any \| any` | No | — |
+| `chat_ids` | `string[]` | No | &lt;ul&gt; &lt;li&gt;Array of chat IDs that should be present in the chat folder, with a &lt;b&gt;maximum of 100 chats&lt;/b&gt;.&lt;/li&gt; &lt;li&gt;The provided list completely replaces the existing chats in the folder.&lt;/li&gt; &lt;li&gt;To add a new chat without removing existing ones, include both the existing and new chat IDs in the request.&lt;/li&gt; &lt;/ul&gt; Use the &lt;a href="/cliq/help/restapi/v3/mypins/#retrieve-chat-folders" target="_blank"&gt;Retrieve Chat Folders API&lt;/a&gt; to get the current list of pinned chats in a folder and then modify that list as needed and send it back in this request to update the folder's contents.&lt;br&gt;&lt;br&gt; For new Chat IDs, you can retrieve them from the &lt;a href="/cliq/help/restapi/v3/chats/#retrieve-all-direct-chats" target="_blank"&gt;List Chats API&lt;/a&gt; or &lt;a href="/cliq/help/restapi/v2/channels/#list-all-channels" target="_blank"&gt;List Channels API&lt;/a&gt; from the chat object returned in message payloads. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoCliq accepted the call; it answered with no body. |
+
+
+
+---
+

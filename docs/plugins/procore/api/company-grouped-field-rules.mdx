@@ -1,0 +1,530 @@
+---
+title: "Procore API: Company Grouped Field Rules"
+sidebarTitle: "Company Grouped Field Rules"
+description: "Procore API reference for Company Grouped Field Rules: 5 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createConditional
+
+`companyGroupedFieldRules.createConditional`
+
+Create Grouped Conditional Rule. Creates a grouped conditional-validation rule that expands into asset_type_ids x trigger_fields granular rules sharing one rule_group_id. Atomic: the whole group is validated for conflicts before any row is persisted.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyGroupedFieldRules.createConditional({
+	company_id: '8',
+	asset_type_ids: ['789886'],
+	rule_type: 'NAMING',
+	trigger_fields: ['Company grouped field rule trigger field'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `rule_type` | `NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA` | Yes | Rule type; must be MANDATORY, WARNING, or FORMULA |
+| `rule_group_id` | `string` | No | Optional caller-provided group id (unique within the company). When omitted the backend generates the next available id. |
+| `asset_type_ids` | `string[]` | Yes | Asset type ids the rule applies to. Send at least one entry; an omitted or empty list is rejected. A single null entry means 'all asset types'. Maximum 100 entries. |
+| `trigger_fields` | `string[]` | Yes | Trigger fields the rule applies to (e.g. installation_date). Send at least one entry. Maximum 100 entries. |
+| `conditions` | `object` | No | Conditions AST for a conditional-validation rule |
+| `is_active` | `boolean` | No | Whether the created rules are active |
+| `message` | `string` | No | Optional custom message shown when the rule fires; also used as the rule description |
+| `expression` | `string` | No | Infix expression for FORMULA grouped create. Required when rule_type is FORMULA. Maximum 512 characters. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  schema_version: number,
+  root: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: number | string | null,
+  rule_group_id?: string | number | null,
+  rule_type?: string | null,
+  asset_type_ids?: (string | number)[] | null,
+  trigger_field_ids?: (string | number)[] | null,
+  rule_name?: string | number | null,
+  description?: string | number | null,
+  conditions?: {
+    schema_version?: number | string | null,
+    root?: {
+    } | null
+  } | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | string | null,
+      value?: string | number | null,
+      field?: string | number | null,
+      fallback?: string | number | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | string | null,
+      start_value?: number | string | null,
+      char?: string | number | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | number | null
+    }[] | null
+  } | {
+    message?: string | number | null
+  } | {
+    schema_version?: number | string | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | number | null,
+    root?: {
+    } | null
+  } | null,
+  expression?: string | number | null,
+  is_active?: boolean | null,
+  granular_rule_count?: number | string | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | number | null,
+    cause?: string | number | null,
+    effect?: string | number | null,
+    remedy?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteConditional
+
+`companyGroupedFieldRules.deleteConditional`
+
+Delete Grouped Conditional Rule. Deletes all granular rules that share the given rule_group_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyGroupedFieldRules.deleteConditional({ company_id: '8', rule_group_id: '855896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `rule_group_id` | `string` | Yes | Group id of the rule to delete. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## duplicateConditional
+
+`companyGroupedFieldRules.duplicateConditional`
+
+Duplicate Grouped Conditional Rule. Copies a grouped conditional-validation rule under a new rule_group_id. The copy is created inactive (an editable draft), so it does not conflict with the source group.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyGroupedFieldRules.duplicateConditional({ company_id: '8', rule_group_id: '855896' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `rule_group_id` | `string` | Yes | Group id of the rule to duplicate. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: number | string | null,
+  rule_group_id?: string | number | null,
+  rule_type?: string | null,
+  asset_type_ids?: (string | number)[] | null,
+  trigger_field_ids?: (string | number)[] | null,
+  rule_name?: string | number | null,
+  description?: string | number | null,
+  conditions?: {
+    schema_version?: number | string | null,
+    root?: {
+    } | null
+  } | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | string | null,
+      value?: string | number | null,
+      field?: string | number | null,
+      fallback?: string | number | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | string | null,
+      start_value?: number | string | null,
+      char?: string | number | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | number | null
+    }[] | null
+  } | {
+    message?: string | number | null
+  } | {
+    schema_version?: number | string | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | number | null,
+    root?: {
+    } | null
+  } | null,
+  expression?: string | number | null,
+  is_active?: boolean | null,
+  granular_rule_count?: number | string | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | number | null,
+    cause?: string | number | null,
+    effect?: string | number | null,
+    remedy?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`companyGroupedFieldRules.list`
+
+List Grouped Field Rules. Lists grouped field rules (MANDATORY, WARNING, FORMULA) by rule_group_id. Omit rule_type to return all three. Optionally filter by repeated rule_type, asset_type_id, and trigger_field. A rule without a group id is returned as a singleton group.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.companyGroupedFieldRules.list({ company_id: '8' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `rule_type` | `(NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA)[]` | No | Optional repeatable rule-type filter. Accepted values are MANDATORY, WARNING, and FORMULA. Omit to return all grouped types. |
+| `asset_type_id` | `string` | No | Optional asset type id filter |
+| `trigger_field` | `string` | No | Optional trigger field filter |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: number | string | null,
+  rule_group_id?: string | number | null,
+  rule_type?: string | null,
+  asset_type_ids?: (string | number)[] | null,
+  trigger_field_ids?: (string | number)[] | null,
+  rule_name?: string | number | null,
+  description?: string | number | null,
+  conditions?: {
+    schema_version?: number | string | null,
+    root?: {
+    } | null
+  } | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | string | null,
+      value?: string | number | null,
+      field?: string | number | null,
+      fallback?: string | number | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | string | null,
+      start_value?: number | string | null,
+      char?: string | number | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | number | null
+    }[] | null
+  } | {
+    message?: string | number | null
+  } | {
+    schema_version?: number | string | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | number | null,
+    root?: {
+    } | null
+  } | null,
+  expression?: string | number | null,
+  is_active?: boolean | null,
+  granular_rule_count?: number | string | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | number | null,
+    cause?: string | number | null,
+    effect?: string | number | null,
+    remedy?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConditional
+
+`companyGroupedFieldRules.updateConditional`
+
+Update Grouped Conditional Rule. Reconciles a grouped conditional-validation rule against the desired asset_type_ids x trigger_fields set (adds new rows, removes dropped rows, re-validates retained rows). Atomic: any conflict/validation failure rejects the whole update.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.companyGroupedFieldRules.updateConditional({
+	company_id: '8',
+	rule_group_id: '855896',
+	asset_type_ids: ['789886'],
+	trigger_fields: ['Company grouped field rule trigger field'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `rule_group_id` | `string` | Yes | Group id of the rule to update. |
+| `accept_language` | `string` | No | Locale for localized response messages (for example: en, fr-FR, pseudo) |
+| `rule_type` | `NAMING \| FIELD_DEFAULTS \| VALIDATION \| CROSS_FIELD \| MANDATORY \| WARNING \| FORMULA` | No | Rule type; when provided must match the existing group's type (type is immutable). Accepted values are MANDATORY, WARNING, and FORMULA. |
+| `asset_type_ids` | `string[]` | Yes | Desired asset type ids. Send at least one entry; an omitted or empty list is rejected. A single null entry means 'all asset types'. Maximum 100 entries. |
+| `trigger_fields` | `string[]` | Yes | Desired trigger fields. Send at least one entry. Maximum 100 entries. |
+| `conditions` | `object` | No | Conditions AST for a conditional-validation rule |
+| `is_active` | `boolean` | No | Whether the group's rules are active |
+| `message` | `string` | No | Optional custom message shown when the rule fires; also used as the rule description |
+| `expression` | `string` | No | Infix expression for FORMULA grouped update. Maximum 512 characters. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  schema_version: number,
+  root: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  project_id?: number | string | null,
+  rule_group_id?: string | number | null,
+  rule_type?: string | null,
+  asset_type_ids?: (string | number)[] | null,
+  trigger_field_ids?: (string | number)[] | null,
+  rule_name?: string | number | null,
+  description?: string | number | null,
+  conditions?: {
+    schema_version?: number | string | null,
+    root?: {
+    } | null
+  } | null,
+  definition?: {
+    expression_fields?: {
+      type?: string | null,
+      order?: number | string | null,
+      value?: string | number | null,
+      field?: string | number | null,
+      fallback?: string | number | null,
+      skip_if_empty?: boolean | null,
+      dedupe_parent_segments?: boolean | null,
+      digits?: number | string | null,
+      start_value?: number | string | null,
+      char?: string | number | null
+    }[] | null
+  } | {
+    actions?: {
+      type?: string | null,
+      value?: {
+      } | null,
+      data_type?: string | null,
+      message?: string | number | null
+    }[] | null
+  } | {
+    message?: string | number | null
+  } | {
+    schema_version?: number | string | null,
+    mode?: string | null,
+    result_type?: string | null,
+    expression?: string | number | null,
+    root?: {
+    } | null
+  } | null,
+  expression?: string | number | null,
+  is_active?: boolean | null,
+  granular_rule_count?: number | string | null,
+  validation_errors?: {
+    code?: string | null,
+    severity?: string | number | null,
+    cause?: string | number | null,
+    effect?: string | number | null,
+    remedy?: string | number | null
+  }[] | null,
+  created_at?: string | number | null,
+  modified_at?: string | number | null,
+  created_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  modified_by?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

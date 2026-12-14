@@ -1,0 +1,767 @@
+---
+title: "MaintainX API: Meter Triggers"
+sidebarTitle: "Meter Triggers"
+description: "MaintainX API reference for Meter Triggers: 9 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meterTriggers.create`
+
+Create meter trigger
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.meterTriggers.create({
+	body: {
+		meterTrigger: {
+			meterId: 1,
+			amount: 1,
+			condition: 'DECREMENTED_BY',
+			name: 'x',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | The meter triger data |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  meterTrigger: {
+    meterId: number,
+    workOrderTemplateId?: number,
+    amount: number,
+    condition: DECREMENTED_BY | INCREMENTED_BY | IS_EQUAL | IS_GREATER | IS_LESS | INCREMENTED_BY_BASED_ON_LAST_READING | DECREMENTED_BY_BASED_ON_LAST_READING,
+    dataPoints?: {
+      numerator: number,
+      denominator: number
+    },
+    description?: string,
+    minDateForProcessing?: string,
+    name: string,
+    nextTriggerValue?: number,
+    period?: number | null
+  },
+  workOrderTemplate?: {
+    procedureTemplateId?: number | null,
+    saveProcedureAsTemplate?: boolean | null,
+    title?: string,
+    data?: {
+      assetId?: number | null,
+      assigneeIds?: number[],
+      description?: string | null,
+      dueDate?: {
+        type?: OFFSET,
+        offset?: number
+      } | null,
+      locationId?: number | null,
+      partsUsed?: {
+        partId?: number,
+        quantityUsed?: number,
+        locationId?: number | null,
+        copyOnRecurring?: NoCopy | Copy | Default
+      }[] | null,
+      priority?: NONE | LOW | MEDIUM | HIGH,
+      procedure?: {
+        id?: number,
+        title: string,
+        fields: {
+          label: string,
+          type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+          description?: string | null,
+          choices?: string[],
+          urls?: {
+            label?: string,
+            link: string
+          }[],
+          meterId?: number | null,
+          isDateAndTime?: boolean,
+          index?: number
+        }[]
+      } | null,
+      tagsIds?: number[],
+      teamIds?: number[],
+      title?: string,
+      vendorIds?: number[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Id of the meter trigger |
+
+
+
+---
+
+## delete
+
+`meterTriggers.delete`
+
+Delete meterTrigger
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.meterTriggers.delete({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## get
+
+`meterTriggers.get`
+
+Get meter trigger
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.meterTriggers.get({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  expand?: work_order_template[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterTrigger` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meterTrigger full type">
+
+```text
+{
+  id: number,
+  meterId: number,
+  organizationId: number,
+  amount: number,
+  condition: DECREMENTED_BY | INCREMENTED_BY | IS_EQUAL | IS_GREATER | IS_LESS | INCREMENTED_BY_BASED_ON_LAST_READING | DECREMENTED_BY_BASED_ON_LAST_READING,
+  createdAt: string,
+  creatorId: number,
+  dataPoints: {
+    numerator?: number,
+    denominator?: number
+  } | null,
+  deletedAt: string | null,
+  description: string | null,
+  minDateForProcessing: string | null,
+  name: string,
+  nextTriggerValue: number | null,
+  period: number | null,
+  state: INACTIVE | INSUFFICIENT_DATA | PENDING | STABLE | TRIGGERED,
+  updatedAt: string,
+  workOrderTemplateId: number | null,
+  workOrderTemplate?: {
+    id?: number,
+    createdAt?: string,
+    creatorId?: number | null,
+    deletedAt?: string | null,
+    organizationId?: number | null,
+    procedureTemplateId?: number | null,
+    title?: string,
+    updatedAt?: string | null,
+    data?: {
+      assetId?: number | null,
+      assigneeIds?: number[],
+      attachmentIds?: number[] | null,
+      description?: string | null,
+      dueDate?: {
+        type?: OFFSET,
+        offset?: number
+      } | null,
+      locationId?: number | null,
+      partsUsed?: {
+        id?: number,
+        name?: string,
+        description?: string | null,
+        area?: string | null,
+        unitCost?: number | null,
+        availableQuantity?: number,
+        minimumQuantity?: number,
+        barcode?: string | null,
+        quantityUsed?: number,
+        copyOnRecurring?: NoCopy | Copy | Default,
+        locationId?: number | null,
+        extraFields?: Record<string, string>
+      }[] | null,
+      priority?: NONE | LOW | MEDIUM | HIGH,
+      procedure?: {
+        title: string,
+        fields: {
+          id: number,
+          label: string,
+          type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+          description?: string | null,
+          choices?: string[] | null,
+          meterId?: number[] | null,
+          isDateAndTime?: boolean | null,
+          attachmentId?: number | null,
+          attachments?: {
+            id: number,
+            mimeType: string,
+            fileName: string,
+            url: string,
+            createdAt: string,
+            width?: number | null,
+            height?: number | null
+          }[],
+          urls?: {
+            label?: string,
+            link: string
+          }[]
+        }[]
+      } | null,
+      tagsIds?: number[],
+      teamIds?: number[],
+      thumbnailId?: number | null,
+      title?: string,
+      vendorIds?: number[]
+    }
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meterTriggers.list`
+
+List meter triggers
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.meterTriggers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  meters?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meterTriggers` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Meter Triggers. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Meter Triggers. |
+
+<AccordionGroup>
+<Accordion title="meterTriggers full type">
+
+```text
+{
+  id: number,
+  name: string,
+  meterId: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeWorkOrderTemplateAttachment
+
+`meterTriggers.removeWorkOrderTemplateAttachment`
+
+Remove meter trigger's work order template attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.maintainx.api.meterTriggers.removeWorkOrderTemplateAttachment({
+	path: { id: 1, filename: 'x' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## update
+
+`meterTriggers.update`
+
+Update meter trigger
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.meterTriggers.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | The meter trigger update data |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  meterTrigger?: {
+    meterId?: number,
+    workOrderTemplateId?: number,
+    amount?: number,
+    condition?: DECREMENTED_BY | INCREMENTED_BY | IS_EQUAL | IS_GREATER | IS_LESS | INCREMENTED_BY_BASED_ON_LAST_READING | DECREMENTED_BY_BASED_ON_LAST_READING,
+    dataPoints?: {
+      numerator: number,
+      denominator: number
+    },
+    description?: string,
+    minDateForProcessing?: string,
+    name?: string,
+    nextTriggerValue?: number,
+    period?: number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateWorkOrderTemplate
+
+`meterTriggers.updateWorkOrderTemplate`
+
+Update Meter Trigger's Work Order Template
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.meterTriggers.updateWorkOrderTemplate({
+	path: { id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  procedureTemplateId?: number | null,
+  saveProcedureAsTemplate?: boolean | null,
+  title?: string,
+  data?: {
+    assetId?: number | null,
+    assigneeIds?: number[],
+    description?: string | null,
+    dueDate?: {
+      type?: OFFSET,
+      offset?: number
+    } | null,
+    locationId?: number | null,
+    partsUsed?: {
+      partId?: number,
+      quantityUsed?: number,
+      locationId?: number | null,
+      copyOnRecurring?: NoCopy | Copy | Default
+    }[] | null,
+    priority?: NONE | LOW | MEDIUM | HIGH,
+    procedure?: {
+      id?: number,
+      title: string,
+      fields: {
+        label: string,
+        type: NUMBER | AMOUNT | TEXT | UNSUPPORTED | HEADING | FILE | SIGNATURE | MULTIPLE_CHOICE | INSPECTION_CHECK | YES_NO_NA | CHECKBOX | CHECKLIST | METER | DATE | CYCLE_COUNT,
+        description?: string | null,
+        choices?: string[],
+        urls?: {
+          label?: string,
+          link: string
+        }[],
+        meterId?: number | null,
+        isDateAndTime?: boolean,
+        index?: number
+      }[]
+    } | null,
+    tagsIds?: number[],
+    teamIds?: number[],
+    title?: string,
+    vendorIds?: number[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## updateWorkOrderTemplateAttachment
+
+`meterTriggers.updateWorkOrderTemplateAttachment`
+
+Update meter trigger's work order template attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.meterTriggers.updateWorkOrderTemplateAttachment({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+
+## updateWorkOrderTemplatesThumbnail
+
+`meterTriggers.updateWorkOrderTemplatesThumbnail`
+
+Update meter trigger's work order template's thumbnail
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.meterTriggers.updateWorkOrderTemplatesThumbnail({
+	path: { id: 1, filename: 'x' },
+	body: {
+		file: { base64: 'Zg==', filename: 'maintainx-fixture.bin', contentType: 'application/octet-stream' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number,
+  filename: string
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  file: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicUrl` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `fileKey` | `string` | No | — |
+
+
+
+---
+

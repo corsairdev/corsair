@@ -1,0 +1,877 @@
+---
+title: "Gitea API: Comments"
+sidebarTitle: "Comments"
+description: "Gitea API reference for Comments: 14 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attachments.create
+
+`comments.attachments.create`
+
+Create a comment attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.comments.attachments.create({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment: { base64: 'iVBORw0KGgo=', filename: 'screenshot.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment |
+| `name` | `string` | No | name of the attachment |
+| `attachment` | `string \| object \| custom` | Yes | attachment to upload |
+
+<AccordionGroup>
+<Accordion title="attachment full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_download_url` | `string \| null` | No | DownloadURL is the URL to download the attachment |
+| `created_at` | `string \| null` | No | Created is the time when the attachment was uploaded |
+| `download_count` | `number \| null` | No | DownloadCount is the number of times the attachment has been downloaded |
+| `id` | `number \| null` | No | ID is the unique identifier for the attachment |
+| `name` | `string \| null` | No | Name is the filename of the attachment |
+| `size` | `number \| null` | No | Size is the file size in bytes |
+| `uuid` | `string \| null` | No | UUID is the unique identifier for the attachment file |
+
+
+
+---
+
+## attachments.delete
+
+`comments.attachments.delete`
+
+Delete a comment attachment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.comments.attachments.delete({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment_id: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment |
+| `attachment_id` | `number` | Yes | id of the attachment to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## attachments.get
+
+`comments.attachments.get`
+
+Get a comment attachment
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.comments.attachments.get({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment_id: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment |
+| `attachment_id` | `number` | Yes | id of the attachment to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_download_url` | `string \| null` | No | DownloadURL is the URL to download the attachment |
+| `created_at` | `string \| null` | No | Created is the time when the attachment was uploaded |
+| `download_count` | `number \| null` | No | DownloadCount is the number of times the attachment has been downloaded |
+| `id` | `number \| null` | No | ID is the unique identifier for the attachment |
+| `name` | `string \| null` | No | Name is the filename of the attachment |
+| `size` | `number \| null` | No | Size is the file size in bytes |
+| `uuid` | `string \| null` | No | UUID is the unique identifier for the attachment file |
+
+
+
+---
+
+## attachments.list
+
+`comments.attachments.list`
+
+List comment's attachments
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.comments.attachments.list({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## attachments.update
+
+`comments.attachments.update`
+
+Edit a comment attachment
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.comments.attachments.update({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	attachment_id: 3,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment |
+| `attachment_id` | `number` | Yes | id of the attachment to edit |
+| `name` | `string` | No | Name is the new filename for the attachment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `browser_download_url` | `string \| null` | No | DownloadURL is the URL to download the attachment |
+| `created_at` | `string \| null` | No | Created is the time when the attachment was uploaded |
+| `download_count` | `number \| null` | No | DownloadCount is the number of times the attachment has been downloaded |
+| `id` | `number \| null` | No | ID is the unique identifier for the attachment |
+| `name` | `string \| null` | No | Name is the filename of the attachment |
+| `size` | `number \| null` | No | Size is the file size in bytes |
+| `uuid` | `string \| null` | No | UUID is the unique identifier for the attachment file |
+
+
+
+---
+
+## create
+
+`comments.create`
+
+Add a markdown comment to an issue or pull request
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.comments.create({
+	owner: 'ada',
+	repo: 'website',
+	index: 4,
+	body: 'Fixed in #5.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `index` | `number` | Yes | index of the issue |
+| `body` | `string` | Yes | Body is the comment text content |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | Attachments contains files attached to the comment |
+| `body` | `string \| null` | No | Body contains the comment text content |
+| `created_at` | `string \| null` | No | — |
+| `html_url` | `string \| null` | No | HTMLURL is the web URL for viewing the comment |
+| `id` | `number \| null` | No | ID is the unique identifier for the comment |
+| `issue_url` | `string \| null` | No | IssueURL is the API URL for the issue |
+| `original_author` | `string \| null` | No | OriginalAuthor is the original author name (for imported comments) |
+| `original_author_id` | `number \| null` | No | OriginalAuthorID is the original author ID (for imported comments) |
+| `pull_request_url` | `string \| null` | No | PRURL is the API URL for the pull request (if applicable) |
+| `updated_at` | `string \| null` | No | — |
+| `user` | `object \| null` | No | User represents a user |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+{
+  browser_download_url?: string | null,
+  created_at?: string | null,
+  download_count?: number | null,
+  id?: number | null,
+  name?: string | null,
+  size?: number | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`comments.delete`
+
+Delete a comment
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.comments.delete({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of comment to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`comments.get`
+
+Get a comment
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.comments.get({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assets?: {
+    browser_download_url?: string | null,
+    created_at?: string | null,
+    download_count?: number | null,
+    id?: number | null,
+    name?: string | null,
+    size?: number | null,
+    uuid?: string | null
+  }[] | null,
+  body?: string | null,
+  created_at?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  issue_url?: string | null,
+  original_author?: string | null,
+  original_author_id?: number | null,
+  pull_request_url?: string | null,
+  updated_at?: string | null,
+  user?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`comments.list`
+
+List every comment on an issue or pull request, oldest first, optionally within an updated-at window (this route takes no paging)
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.comments.list({ owner: 'ada', repo: 'website', index: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `index` | `number` | Yes | index of the issue |
+| `since` | `string` | No | if provided, only comments updated since the specified time are returned. |
+| `before` | `string` | No | if provided, only comments updated before the provided time are returned. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assets?: {
+    browser_download_url?: string | null,
+    created_at?: string | null,
+    download_count?: number | null,
+    id?: number | null,
+    name?: string | null,
+    size?: number | null,
+    uuid?: string | null
+  }[] | null,
+  body?: string | null,
+  created_at?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  issue_url?: string | null,
+  original_author?: string | null,
+  original_author_id?: number | null,
+  pull_request_url?: string | null,
+  updated_at?: string | null,
+  user?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForRepo
+
+`comments.listForRepo`
+
+List all comments in a repository, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.comments.listForRepo({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `since` | `string` | No | if provided, only comments updated since the provided time are returned. |
+| `before` | `string` | No | if provided, only comments updated before the provided time are returned. |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assets?: {
+    browser_download_url?: string | null,
+    created_at?: string | null,
+    download_count?: number | null,
+    id?: number | null,
+    name?: string | null,
+    size?: number | null,
+    uuid?: string | null
+  }[] | null,
+  body?: string | null,
+  created_at?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  issue_url?: string | null,
+  original_author?: string | null,
+  original_author_id?: number | null,
+  pull_request_url?: string | null,
+  updated_at?: string | null,
+  user?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactions.add
+
+`comments.reactions.add`
+
+Add a reaction to a comment of an issue
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.comments.reactions.add({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment to edit |
+| `content` | `string` | No | The reaction content (e.g., emoji or reaction type) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The reaction content (e.g., emoji or reaction type) |
+| `created_at` | `string \| null` | No | The date and time when the reaction was created |
+| `user` | `object \| null` | No | User represents a user |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar_url?: string | null,
+  created?: string | null,
+  description?: string | null,
+  email?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  full_name?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  is_admin?: boolean | null,
+  language?: string | null,
+  last_login?: string | null,
+  location?: string | null,
+  login?: string | null,
+  login_name?: string | null,
+  prohibit_login?: boolean | null,
+  restricted?: boolean | null,
+  source_id?: number | null,
+  starred_repos_count?: number | null,
+  type?: string | null,
+  visibility?: string | null,
+  website?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactions.list
+
+`comments.reactions.list`
+
+Get a list of reactions from a comment of an issue
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.comments.reactions.list({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment to edit |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: string | null,
+  user?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reactions.remove
+
+`comments.reactions.remove`
+
+Remove a reaction from a comment of an issue
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gitea.api.comments.reactions.remove({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment to edit |
+| `content` | `string` | No | The reaction content (e.g., emoji or reaction type) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`comments.update`
+
+Edit a comment
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.comments.update({
+	owner: 'ada',
+	repo: 'website',
+	id: 12,
+	body: 'Steps to reproduce: open /login in Safari 17.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the comment to edit |
+| `body` | `string` | Yes | Body is the updated comment text content |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  assets?: {
+    browser_download_url?: string | null,
+    created_at?: string | null,
+    download_count?: number | null,
+    id?: number | null,
+    name?: string | null,
+    size?: number | null,
+    uuid?: string | null
+  }[] | null,
+  body?: string | null,
+  created_at?: string | null,
+  html_url?: string | null,
+  id?: number | null,
+  issue_url?: string | null,
+  original_author?: string | null,
+  original_author_id?: number | null,
+  pull_request_url?: string | null,
+  updated_at?: string | null,
+  user?: {
+    active?: boolean | null,
+    avatar_url?: string | null,
+    created?: string | null,
+    description?: string | null,
+    email?: string | null,
+    followers_count?: number | null,
+    following_count?: number | null,
+    full_name?: string | null,
+    html_url?: string | null,
+    id?: number | null,
+    is_admin?: boolean | null,
+    language?: string | null,
+    last_login?: string | null,
+    location?: string | null,
+    login?: string | null,
+    login_name?: string | null,
+    prohibit_login?: boolean | null,
+    restricted?: boolean | null,
+    source_id?: number | null,
+    starred_repos_count?: number | null,
+    type?: string | null,
+    visibility?: string | null,
+    website?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,331 @@
+---
+title: "Mux API: Playback Restrictions"
+sidebarTitle: "Playback Restrictions"
+description: "Mux API reference for Playback Restrictions: 6 `mux.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`playbackRestrictions.create`
+
+Create a Playback Restriction.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.playbackRestrictions.create({
+	referrer: {
+		allowed_domains: ['northwind-alloweddomains'],
+	},
+	user_agent: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrer` | `object` | Yes | A list of domains allowed to play your videos. |
+| `user_agent` | `object` | Yes | Rules that control what user agents are allowed to play your videos. Please see [Using User-Agent HTTP header for validation](https://docs.mux.com/guides/secure-video-playback#using-user-agent-http-header-for-validation) for more details on this feature. |
+
+<AccordionGroup>
+<Accordion title="referrer full type">
+
+```text
+{
+  allowed_domains: string[],
+  allow_no_referrer?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="user_agent full type">
+
+```text
+{
+  allow_no_user_agent?: boolean,
+  allow_high_risk_user_agent?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  referrer?: {
+    allowed_domains?: string[] | null,
+    allow_no_referrer?: boolean | null
+  } | null,
+  user_agent?: {
+    allow_no_user_agent?: boolean | null,
+    allow_high_risk_user_agent?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`playbackRestrictions.delete`
+
+Delete a Playback Restriction.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mux.api.playbackRestrictions.delete({ PLAYBACK_RESTRICTION_ID: 'aa6f3524-7087-544f-ace0-d87e5abd5d0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PLAYBACK_RESTRICTION_ID` | `string` | Yes | ID of the Playback Restriction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Mux accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`playbackRestrictions.get`
+
+Retrieve a Playback Restriction.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.playbackRestrictions.get({ PLAYBACK_RESTRICTION_ID: 'aa6f3524-7087-544f-ace0-d87e5abd5d0a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PLAYBACK_RESTRICTION_ID` | `string` | Yes | ID of the Playback Restriction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  referrer?: {
+    allowed_domains?: string[] | null,
+    allow_no_referrer?: boolean | null
+  } | null,
+  user_agent?: {
+    allow_no_user_agent?: boolean | null,
+    allow_high_risk_user_agent?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`playbackRestrictions.list`
+
+List Playback Restrictions.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.playbackRestrictions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Offset by this many pages, of the size of `limit` |
+| `limit` | `number` | No | Number of items to include in the response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  referrer?: {
+    allowed_domains?: string[] | null,
+    allow_no_referrer?: boolean | null
+  } | null,
+  user_agent?: {
+    allow_no_user_agent?: boolean | null,
+    allow_high_risk_user_agent?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateReferrerDomainRestriction
+
+`playbackRestrictions.updateReferrerDomainRestriction`
+
+Update the Referrer Playback Restriction.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.playbackRestrictions.updateReferrerDomainRestriction({
+	PLAYBACK_RESTRICTION_ID: 'aa6f3524-7087-544f-ace0-d87e5abd5d0a',
+	allowed_domains: ['northwind-alloweddomains'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PLAYBACK_RESTRICTION_ID` | `string` | Yes | ID of the Playback Restriction. |
+| `allowed_domains` | `string[]` | Yes | List of domains allowed to play videos. Possible values are * `[]` Empty Array indicates deny video playback requests for all domains * `["*"]` A Single Wildcard `*` entry means allow video playback requests from any domain * `["*.example.com", "foo.com"]` A list of up to 10 domains or valid dns-style wildcards |
+| `allow_no_referrer` | `boolean` | No | A boolean to determine whether to allow or deny HTTP requests without `Referer` HTTP request header. Playback requests coming from non-web/native applications like iOS, Android or smart TVs will not have a `Referer` HTTP header. Set this value to `true` to allow these playback requests. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  referrer?: {
+    allowed_domains?: string[] | null,
+    allow_no_referrer?: boolean | null
+  } | null,
+  user_agent?: {
+    allow_no_user_agent?: boolean | null,
+    allow_high_risk_user_agent?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateUserAgentRestriction
+
+`playbackRestrictions.updateUserAgentRestriction`
+
+Update the User Agent Restriction.
+
+**Risk:** `write`
+
+```ts
+await corsair.mux.api.playbackRestrictions.updateUserAgentRestriction({ PLAYBACK_RESTRICTION_ID: 'aa6f3524-7087-544f-ace0-d87e5abd5d0a', allow_no_user_agent: true, allow_high_risk_user_agent: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PLAYBACK_RESTRICTION_ID` | `string` | Yes | ID of the Playback Restriction. |
+| `allow_no_user_agent` | `boolean` | Yes | Whether or not to allow views without a `User-Agent` HTTP request header. |
+| `allow_high_risk_user_agent` | `boolean` | Yes | Whether or not to allow high risk user agents. The high risk user agents are defined by Mux. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  referrer?: {
+    allowed_domains?: string[] | null,
+    allow_no_referrer?: boolean | null
+  } | null,
+  user_agent?: {
+    allow_no_user_agent?: boolean | null,
+    allow_high_risk_user_agent?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

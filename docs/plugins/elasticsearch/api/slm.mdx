@@ -1,0 +1,405 @@
+---
+title: "Elasticsearch API: Slm"
+sidebarTitle: "Slm"
+description: "Elasticsearch API reference for Slm: 9 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## lifecycle.delete
+
+`slm.lifecycle.delete`
+
+Delete a policy (DELETE /_slm/policy/&#123;policy_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.slm.lifecycle.delete({ policy_id: 'checkout-retention' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## lifecycle.execute
+
+`slm.lifecycle.execute`
+
+Run a policy (PUT /_slm/policy/&#123;policy_id&#125;/_execute).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.slm.lifecycle.execute({ policy_id: 'checkout-retention' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot_name` | `string \| null` | No | — |
+
+
+
+---
+
+## lifecycle.get
+
+`slm.lifecycle.get`
+
+Get policy information.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.slm.lifecycle.get({ policy_id: 'checkout-retention' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| string[]` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  in_progress?: {
+    name?: string | null,
+    start_time_millis?: number | null,
+    state?: string | null,
+    uuid?: string | null
+  } | null,
+  last_failure?: {
+    snapshot_name?: string | null,
+    time?: string | number | null
+  } | null,
+  last_success?: {
+    snapshot_name?: string | null,
+    time?: string | number | null
+  } | null,
+  modified_date?: string | number | null,
+  modified_date_millis?: number | null,
+  next_execution?: string | number | null,
+  next_execution_millis?: number | null,
+  policy?: {
+    config?: {
+      ignore_unavailable?: boolean | null,
+      indices?: string | string[] | null,
+      include_global_state?: boolean | null,
+      feature_states?: string[] | null,
+      metadata?: Record<string, {
+      }> | null,
+      partial?: boolean | null
+    } | null,
+    name?: string | null,
+    repository?: string | null,
+    retention?: {
+      expire_after?: string | string | string | null,
+      max_count?: number | null,
+      min_count?: number | null
+    } | null,
+    schedule?: string | null
+  } | null,
+  version?: number | null,
+  stats?: {
+    retention_deletion_time?: string | string | string | null,
+    retention_deletion_time_millis?: number | null,
+    retention_failed?: number | null,
+    retention_runs?: number | null,
+    retention_timed_out?: number | null,
+    policy?: string | null,
+    total_snapshots_deleted?: number | null,
+    total_snapshot_deletion_failures?: number | null,
+    total_snapshots_failed?: number | null,
+    total_snapshots_taken?: number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## lifecycle.replace
+
+`slm.lifecycle.replace`
+
+Create or update a policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.slm.lifecycle.replace({ policy_id: 'checkout-retention' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string` | Yes | — |
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `config` | `object` | No | Configuration for each snapshot created by the policy. |
+| `name` | `string` | No | Name automatically assigned to each snapshot created by the policy. Date math is supported. To prevent conflicting snapshot names, a UUID is automatically appended to each snapshot name. |
+| `repository` | `string` | No | Repository used to store snapshots created by this policy. This repository must exist prior to the policy’s creation. You can create a repository using the snapshot repository API. |
+| `retention` | `object` | No | Retention rules used to retain and delete snapshots created by the policy. |
+| `schedule` | `string` | No | Periodic or absolute schedule at which the policy creates snapshots. SLM applies schedule changes immediately. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  ignore_unavailable?: boolean,
+  indices?: string | string[],
+  include_global_state?: boolean,
+  feature_states?: string[],
+  metadata?: Record<string, {
+  }>,
+  partial?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="retention full type">
+
+```text
+{
+  expire_after: string | -1 | 0,
+  max_count: number,
+  min_count: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## retention.execute
+
+`slm.retention.execute`
+
+Run a retention policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.slm.retention.execute({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## start
+
+`slm.start`
+
+Start snapshot lifecycle management.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.slm.start({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## stats.get
+
+`slm.stats.get`
+
+Get snapshot lifecycle management statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.slm.stats.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | Period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `retention_deletion_time` | `string \| string \| string \| null` | No | — |
+| `retention_deletion_time_millis` | `number \| null` | No | — |
+| `retention_failed` | `number \| null` | No | — |
+| `retention_runs` | `number \| null` | No | — |
+| `retention_timed_out` | `number \| null` | No | — |
+| `total_snapshots_deleted` | `number \| null` | No | — |
+| `total_snapshot_deletion_failures` | `number \| null` | No | — |
+| `total_snapshots_failed` | `number \| null` | No | — |
+| `total_snapshots_taken` | `number \| null` | No | — |
+| `policy_stats` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="policy_stats full type">
+
+```text
+{
+  policy?: string | null,
+  snapshots_taken?: number | null,
+  snapshots_failed?: number | null,
+  snapshots_deleted?: number | null,
+  snapshot_deletion_failures?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status.get
+
+`slm.status.get`
+
+Get the snapshot lifecycle management status.
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.slm.status.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_mode` | `string \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`slm.stop`
+
+Stop snapshot lifecycle management.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.slm.stop({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `master_timeout` | `string \| -1 \| 0` | No | The period to wait for a connection to the master node. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+| `timeout` | `string \| -1 \| 0` | No | The period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. To indicate that the request should never timeout, set it to `-1`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+

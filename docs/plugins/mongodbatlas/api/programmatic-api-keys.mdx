@@ -1,0 +1,798 @@
+---
+title: "MongoDB Atlas API: Programmatic Api Keys"
+sidebarTitle: "Programmatic Api Keys"
+description: "MongoDB Atlas API reference for Programmatic Api Keys: 14 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGroupApiKey
+
+`programmaticApiKeys.addGroupApiKey`
+
+Assign One Organization API Key to One Project: assigns the specified organization API key to the specified project
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.addGroupApiKey({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	apiUserId: '5f43e7f0a1b2c3d4e5f60718',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key that you want to assign to one project. |
+| `body` | `object[]` | Yes | Explanatory text that describes this API key, the list of roles to grant this API key, or both. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roles?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## createGroupApiKey
+
+`programmaticApiKeys.createGroupApiKey`
+
+Create and Assign One Organization API Key to One Project: creates and assigns the specified organization API key to the specified project
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.createGroupApiKey({
+	groupId: '5f43e7f0a1b2c3d4e5f60718',
+	desc: 'example',
+	roles: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `desc` | `string` | Yes | Purpose or explanation provided when someone created this project API key. |
+| `roles` | `string[]` | Yes | List of roles to grant this API key. If you provide this list, provide a minimum of one role and ensure each role applies to this project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `desc` | `string \| null` | No | Purpose or explanation provided when someone created this organization API key. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this organization API key assigned to this project. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `privateKey` | `string \| null` | No | Redacted private key returned for this organization API key. This key displays unredacted when first created. |
+| `publicKey` | `string \| null` | No | Public API key value set for the specified organization API key. |
+| `roles` | `object[] \| null` | No | List that contains the roles that the API key needs to have. All roles you provide must be valid for the specified project or organization. Each request must include a minimum of one valid role. The resource returns all project and organization roles assigned to the API key. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrgAccessEntry
+
+`programmaticApiKeys.createOrgAccessEntry`
+
+Create One Access List Entry for One Organization API Key: creates the access list entries for the specified organization API key (paged with pageNum / itemsPerPage)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.createOrgAccessEntry({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	apiUserId: '5f43e7f0a1b2c3d4e5f60718',
+	body: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key for which you want to create a new access list entry. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cidrBlock?: string,
+  ipAddress?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cidrBlock?: string | null,
+  count?: number | null,
+  created?: string | null,
+  ipAddress?: string | null,
+  lastUsed?: string | null,
+  lastUsedAddress?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrgApiKey
+
+`programmaticApiKeys.createOrgApiKey`
+
+Create One Organization API Key: creates one API key for the specified organization
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.createOrgApiKey({
+	orgId: '5f43e7f0a1b2c3d4e5f60718',
+	desc: 'example',
+	roles: ['ORG_OWNER'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `desc` | `string` | Yes | Purpose or explanation provided when someone created this organization API key. |
+| `roles` | `(ORG_OWNER \| ORG_MEMBER \| ORG_GROUP_CREATOR \| ORG_BILLING_ADMIN \| ORG_BILLING_READ_ONLY \| ORG_STREAM_PROCESSING_ADMIN \| ORG_READ_ONLY \| null)[]` | Yes | List of roles to grant this API key. If you provide this list, provide a minimum of one role and ensure each role applies to this organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `desc` | `string \| null` | No | Purpose or explanation provided when someone created this organization API key. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this organization API key assigned to this project. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `privateKey` | `string \| null` | No | Redacted private key returned for this organization API key. This key displays unredacted when first created. |
+| `publicKey` | `string \| null` | No | Public API key value set for the specified organization API key. |
+| `roles` | `object[] \| null` | No | List that contains the roles that the API key needs to have. All roles you provide must be valid for the specified project or organization. Each request must include a minimum of one valid role. The resource returns all project and organization roles assigned to the API key. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteAccessEntry
+
+`programmaticApiKeys.deleteAccessEntry`
+
+Remove One Access List Entry for One Organization API Key: removes the specified access list entry from the specified organization API key
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.deleteAccessEntry({ orgId: '5f43e7f0a1b2c3d4e5f60718', apiUserId: '5f43e7f0a1b2c3d4e5f60718', ipAddress: '203.0.113.10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key for which you want to remove access list entries. |
+| `ipAddress` | `string` | Yes | One IP address or multiple IP addresses represented as one CIDR block to limit requests to API resources in the specified organization. When adding a CIDR block with a subnet mask, such as 192.0.2.0/24, use the URL-encoded value %2F for the forward slash /. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## deleteOrgApiKey
+
+`programmaticApiKeys.deleteOrgApiKey`
+
+Remove One Organization API Key: removes one organization API key from the specified organization
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.deleteOrgApiKey({ orgId: '5f43e7f0a1b2c3d4e5f60718', apiUserId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getOrgAccessEntry
+
+`programmaticApiKeys.getOrgAccessEntry`
+
+Return One Access List Entry for One Organization API Key: returns one access list entry for the specified organization API key
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.getOrgAccessEntry({ orgId: '5f43e7f0a1b2c3d4e5f60718', ipAddress: '203.0.113.10', apiUserId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `ipAddress` | `string` | Yes | One IP address or multiple IP addresses represented as one CIDR block to limit requests to API resources in the specified organization. When adding a CIDR block with a subnet mask, such as 192.0.2.0/24, use the URL-encoded value %2F for the forward slash /. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key for which you want to return access list entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cidrBlock` | `string \| null` | No | Range of IP addresses in Classless Inter-Domain Routing (CIDR) notation in the access list for the API key. |
+| `count` | `number \| null` | No | Total number of requests that have originated from the Internet Protocol (IP) address given as the value of the `lastUsedAddress` parameter. |
+| `created` | `string \| null` | No | Date and time when someone added the network addresses to the specified API access list. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `ipAddress` | `string \| null` | No | Network address in the access list for the API key. |
+| `lastUsed` | `string \| null` | No | Date and time when MongoDB Cloud received the most recent request that originated from this Internet Protocol version 4 or version 6 address. The resource returns this parameter when at least one request has originated from this IP address. MongoDB Cloud updates this parameter each time a client accesses the permitted resource. This parameter expresses its value in the ISO 8601 timestamp format in UTC. |
+| `lastUsedAddress` | `string \| null` | No | Network address that issued the most recent request to the API. This parameter requires the address to be expressed as one Internet Protocol version 4 or version 6 address. The resource returns this parameter after this IP address made at least one request. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgApiKey
+
+`programmaticApiKeys.getOrgApiKey`
+
+Return One Organization API Key: returns one organization API key
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.getOrgApiKey({ orgId: '5f43e7f0a1b2c3d4e5f60718', apiUserId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key that you want to update. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `desc` | `string \| null` | No | Purpose or explanation provided when someone created this organization API key. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this organization API key assigned to this project. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `privateKey` | `string \| null` | No | Redacted private key returned for this organization API key. This key displays unredacted when first created. |
+| `publicKey` | `string \| null` | No | Public API key value set for the specified organization API key. |
+| `roles` | `object[] \| null` | No | List that contains the roles that the API key needs to have. All roles you provide must be valid for the specified project or organization. Each request must include a minimum of one valid role. The resource returns all project and organization roles assigned to the API key. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroupApiKeys
+
+`programmaticApiKeys.listGroupApiKeys`
+
+Return All Organization API Keys Assigned to One Project: returns all organization API keys that you assigned to the specified project (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.listGroupApiKeys({ groupId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  desc?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  privateKey?: string | null,
+  publicKey?: string | null,
+  roles?: {
+    groupId?: string | null,
+    orgId?: string | null,
+    roleName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgAccessEntries
+
+`programmaticApiKeys.listOrgAccessEntries`
+
+Return All Access List Entries for One Organization API Key: returns all access list entries that you configured for the specified organization API key (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.listOrgAccessEntries({ orgId: '5f43e7f0a1b2c3d4e5f60718', apiUserId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key for which you want to return access list entries. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  cidrBlock?: string | null,
+  count?: number | null,
+  created?: string | null,
+  ipAddress?: string | null,
+  lastUsed?: string | null,
+  lastUsedAddress?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgApiKeys
+
+`programmaticApiKeys.listOrgApiKeys`
+
+Return All Organization API Keys: returns all organization API keys for the specified organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.listOrgApiKeys({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  desc?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  privateKey?: string | null,
+  publicKey?: string | null,
+  roles?: {
+    groupId?: string | null,
+    orgId?: string | null,
+    roleName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeGroupApiKey
+
+`programmaticApiKeys.removeGroupApiKey`
+
+Unassign One Organization API Key from One Project: removes one organization API key from the specified project
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.removeGroupApiKey({ groupId: '5f43e7f0a1b2c3d4e5f60718', apiUserId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key that you want to unassign from one project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## updateApiKeyRoles
+
+`programmaticApiKeys.updateApiKeyRoles`
+
+Update Organization API Key Roles for One Project: updates the roles of the organization API key that you specify for the project that you specify (paged with pageNum / itemsPerPage)
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.updateApiKeyRoles({ groupId: '5f43e7f0a1b2c3d4e5f60718', apiUserId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies your project. Use the [/groups](#tag/Projects/operation/listProjects) endpoint to retrieve all projects to which the authenticated user has access. **NOTE**: Groups and projects are synonymous terms. Your group id is the same as your project id. For existing groups, your group/project id remains the same. The resource and corresponding endpoints use the term groups. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key that you want to unassign from one project. |
+| `desc` | `string` | No | Purpose or explanation provided when someone creates this project API key. |
+| `roles` | `string[]` | No | List of roles to grant this API key. If you provide this list, provide a minimum of one role and ensure each role applies to this project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `desc` | `string \| null` | No | Purpose or explanation provided when someone created this organization API key. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this organization API key assigned to this project. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `privateKey` | `string \| null` | No | Redacted private key returned for this organization API key. This key displays unredacted when first created. |
+| `publicKey` | `string \| null` | No | Public API key value set for the specified organization API key. |
+| `roles` | `object[] \| null` | No | List that contains the roles that the API key needs to have. All roles you provide must be valid for the specified project or organization. Each request must include a minimum of one valid role. The resource returns all project and organization roles assigned to the API key. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrgApiKey
+
+`programmaticApiKeys.updateOrgApiKey`
+
+Update One Organization API Key: updates one organization API key in the specified organization
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.programmaticApiKeys.updateOrgApiKey({ orgId: '5f43e7f0a1b2c3d4e5f60718', apiUserId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `apiUserId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies this organization API key you want to update. |
+| `desc` | `string` | No | Purpose or explanation provided when someone creates this organization API key. |
+| `roles` | `(ORG_OWNER \| ORG_MEMBER \| ORG_GROUP_CREATOR \| ORG_BILLING_ADMIN \| ORG_BILLING_READ_ONLY \| ORG_STREAM_PROCESSING_ADMIN \| ORG_READ_ONLY \| null)[]` | No | List of roles to grant this API key. If you provide this list, provide a minimum of one role and ensure each role applies to this organization. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `desc` | `string \| null` | No | Purpose or explanation provided when someone created this organization API key. |
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies this organization API key assigned to this project. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `privateKey` | `string \| null` | No | Redacted private key returned for this organization API key. This key displays unredacted when first created. |
+| `publicKey` | `string \| null` | No | Public API key value set for the specified organization API key. |
+| `roles` | `object[] \| null` | No | List that contains the roles that the API key needs to have. All roles you provide must be valid for the specified project or organization. Each request must include a minimum of one valid role. The resource returns all project and organization roles assigned to the API key. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  groupId?: string | null,
+  orgId?: string | null,
+  roleName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

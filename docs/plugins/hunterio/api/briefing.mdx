@@ -1,0 +1,127 @@
+---
+title: "Hunter.io API: Briefing"
+sidebarTitle: "Briefing"
+description: "Hunter.io API reference for Briefing: 1 `hunterio.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Hunter.io API reference](/plugins/hunterio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`briefing.get`
+
+Get what needs attention today: counts of new lead and Monitored Signals events, new opportunities this week, and the credit balance, each with its follow-up call
+
+**Risk:** `read`
+
+```ts
+await corsair.hunterio.api.briefing.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since` | `string` | No | — |
+| `leads_since` | `string` | No | — |
+| `monitored_since` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  needs_attention: {
+    items: {
+      type: string,
+      status: string,
+      reason: string | null,
+      count: number | null,
+      count_exact: boolean | null,
+      next_call: {
+        endpoint: string,
+        params: Record<string, any>,
+        mcp_tool?: string | null,
+        charges_credits: boolean
+      } | null,
+      next_since: string | null
+    }[]
+  },
+  new_this_week: {
+    items: {
+      type: string,
+      status: string,
+      reason: string | null,
+      count: number | null,
+      count_exact: boolean | null,
+      next_call: {
+        endpoint: string,
+        params: Record<string, any>,
+        mcp_tool?: string | null,
+        charges_credits: boolean
+      } | null,
+      next_since: string | null
+    }[]
+  },
+  account: {
+    status: string,
+    plan_name: string | null,
+    plan_level: number | null,
+    reset_date: string | null,
+    requests: {
+      credits?: {
+        used?: number,
+        available?: number,
+        remaining?: number,
+        over_quota?: number
+      },
+      searches?: {
+        used?: number,
+        available?: number,
+        remaining?: number,
+        over_quota?: number
+      },
+      verifications?: {
+        used?: number,
+        available?: number,
+        remaining?: number,
+        over_quota?: number
+      }
+    } | null,
+    next_call: {
+      endpoint: string,
+      params: Record<string, any>,
+      mcp_tool?: string | null,
+      charges_credits: boolean
+    } | null
+  }
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  since: string,
+  next_since: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

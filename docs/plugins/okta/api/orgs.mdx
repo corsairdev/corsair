@@ -1,0 +1,134 @@
+---
+title: "Okta API: Orgs"
+sidebarTitle: "Orgs"
+description: "Okta API reference for Orgs: 1 `okta.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Okta API reference](/plugins/okta/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orgs.create`
+
+Create an org (POST /api/v1/orgs).
+
+**Risk:** `write`
+
+```ts
+await corsair.okta.api.orgs.create({
+	admin: {
+		profile: {
+			email: 'shr-ad-admin-01@example.com',
+			login: 'user@example.com',
+			firstName: 'Stan',
+			lastName: 'Smith',
+		},
+	},
+	edition: 'SKU',
+	name: 'api_token_name',
+	subdomain: 'my-child-org-1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin` | `object` | Yes | Profile and credential information for the first super admin user of the child org. If you plan to configure and manage the org programmatically, create a system user with a dedicated email address and a strong password. &gt; **Note:** If you don't provide `credentials`, the super admin user is prompted to set up their credentials when they sign in to the org for the first time. |
+| `edition` | `SKU` | Yes | Edition for the org. `SKU` is the only supported value. |
+| `name` | `string` | Yes | Unique name of the org. This name appears in the HTML `<title>` tag of the new org sign-in page. Only less than 4-width UTF-8 encoded characters are allowed. |
+| `subdomain` | `string` | Yes | Subdomain of the org. Must be unique and include no spaces. |
+| `website` | `string` | No | Default website for the org |
+
+<AccordionGroup>
+<Accordion title="admin full type">
+
+```text
+{
+  credentials?: {
+    password?: {
+      value?: string
+    },
+    recovery_question?: {
+      answer?: string,
+      question?: string
+    }
+  },
+  profile: {
+    firstName: string | null,
+    lastName: string | null,
+    email: string,
+    login: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `admin` | `object \| null` | No | Profile and credential information for the first super admin user of the child org. If you plan to configure and manage the org programmatically, create a system user with a dedicated email address and a strong password. &gt; **Note:** If you don't provide `credentials`, the super admin user is prompted to set up their credentials when they sign in to the org for the first time. |
+| `created` | `string \| null` | No | Timestamp when the org was created |
+| `edition` | `string \| null` | No | Edition for the org. `SKU` is the only supported value. |
+| `id` | `string \| null` | No | Org ID |
+| `lastUpdated` | `string \| null` | No | Timestamp when the org was last updated |
+| `name` | `string \| null` | No | Unique name of the org. This name appears in the HTML `<title>` tag of the new org sign-in page. Only less than 4-width UTF-8 encoded characters are allowed. |
+| `settings` | `object \| null` | No | Settings associated with the created org |
+| `status` | `string \| null` | No | Status of the org. `ACTIVE` is returned after the org is created. |
+| `subdomain` | `string \| null` | No | Subdomain of the org. Must be unique and include no spaces. |
+| `token` | `string \| null` | No | API token associated with the child org super admin account. Use this API token to provision resources (such as policies, apps, and groups) on the newly created child org. This token is revoked if the super admin account is deactivated. &gt; **Note:** If this API token expires, sign in to the Admin Console as the super admin user and create a new API token. See [Create an API token](https://developer.okta.com/docs/guides/create-an-api-token/). |
+| `tokenType` | `string \| null` | No | Type of returned `token`. See [Okta API tokens](https://developer.okta.com/docs/guides/create-an-api-token/main/#okta-api-tokens). |
+| `website` | `string \| null` | No | Default website for the org |
+| `_links` | `object \| null` | No | Specifies available link relations (see [Web Linking](https://www.rfc-editor.org/rfc/rfc8288)) using the [JSON Hypertext Application Language](https://datatracker.ietf.org/doc/html/draft-kelly-json-hal-06) specification |
+
+<AccordionGroup>
+<Accordion title="admin full type">
+
+```text
+{
+  credentials?: {
+    password?: {
+      value?: string | null
+    } | null,
+    recovery_question?: {
+      answer?: string | null,
+      question?: string | null
+    } | null
+  } | null,
+  profile?: {
+    firstName?: string | null | null,
+    lastName?: string | null | null,
+    email?: string | null,
+    login?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

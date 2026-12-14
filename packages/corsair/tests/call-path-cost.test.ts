@@ -161,7 +161,8 @@ describe('bound-account call path cost', () => {
 		const three = await cost(() =>
 			Promise.all([t.demo.api.note(), t.demo.api.note(), t.demo.api.note()]),
 		);
-		expect(three.queries).toBe(15);
+		// unchanged rows skip the UPDATE, so 3 per call instead of 5
+		expect(three.queries).toBe(9);
 	});
 
 	it('a settled read is never reused: a rotated token is seen by the next call', async () => {

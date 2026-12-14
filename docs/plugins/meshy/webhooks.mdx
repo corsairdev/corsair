@@ -1,0 +1,480 @@
+---
+title: "Meshy webhooks"
+sidebarTitle: "Webhooks"
+description: "Meshy incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Meshy plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/meshy/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `tasks`
+  - `canceled` (`tasks.canceled`)
+  - `failed` (`tasks.failed`)
+  - `inProgress` (`tasks.inProgress`)
+  - `succeeded` (`tasks.succeeded`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Tasks
+
+### Canceled
+
+`tasks.canceled`
+
+A task was canceled, with no result. The body is the v2 task object, as tasks.get returns it. Meshy can send the same update twice and out of order: handle each `id` and `status` pair once, and never let an `IN_PROGRESS` update replace a final status. Set the webhook to payload version v2; v1 bodies (and Creative Lab tasks, which stay v1) are not accepted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `CANCELED` | Yes | — |
+| `progress` | `number \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `started_at` | `number \| null` | No | — |
+| `finished_at` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `preceding_tasks` | `number \| null` | No | — |
+| `consumed_credits` | `number \| null` | No | — |
+| `task_error` | `object \| null` | No | — |
+| `input` | `object \| null` | Yes | — |
+| `output` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  doc_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  status: CANCELED,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  finished_at?: number | null,
+  expires_at?: number | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    doc_url?: string | null
+  } | null,
+  input: {
+  } | null,
+  output: {
+  } | null,
+  webhook_test: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+meshy({
+    webhookHooks: {
+        tasks: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`tasks.failed`
+
+A task failed; `task_error` says why, and its credits are refunded. The body is the v2 task object, as tasks.get returns it. Meshy can send the same update twice and out of order: handle each `id` and `status` pair once, and never let an `IN_PROGRESS` update replace a final status. Set the webhook to payload version v2; v1 bodies (and Creative Lab tasks, which stay v1) are not accepted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `FAILED` | Yes | — |
+| `progress` | `number \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `started_at` | `number \| null` | No | — |
+| `finished_at` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `preceding_tasks` | `number \| null` | No | — |
+| `consumed_credits` | `number \| null` | No | — |
+| `task_error` | `object \| null` | No | — |
+| `input` | `object \| null` | Yes | — |
+| `output` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  doc_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  status: FAILED,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  finished_at?: number | null,
+  expires_at?: number | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    doc_url?: string | null
+  } | null,
+  input: {
+  } | null,
+  output: {
+  } | null,
+  webhook_test: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+meshy({
+    webhookHooks: {
+        tasks: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### In Progress
+
+`tasks.inProgress`
+
+A task started running (`progress` is 50; read tasks.get for the live value). A task can finish without this update. The body is the v2 task object, as tasks.get returns it. Meshy can send the same update twice and out of order: handle each `id` and `status` pair once, and never let an `IN_PROGRESS` update replace a final status. Set the webhook to payload version v2; v1 bodies (and Creative Lab tasks, which stay v1) are not accepted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `IN_PROGRESS` | Yes | — |
+| `progress` | `number \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `started_at` | `number \| null` | No | — |
+| `finished_at` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `preceding_tasks` | `number \| null` | No | — |
+| `consumed_credits` | `number \| null` | No | — |
+| `task_error` | `object \| null` | No | — |
+| `input` | `object \| null` | Yes | — |
+| `output` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  doc_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  status: IN_PROGRESS,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  finished_at?: number | null,
+  expires_at?: number | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    doc_url?: string | null
+  } | null,
+  input: {
+  } | null,
+  output: {
+  } | null,
+  webhook_test: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+meshy({
+    webhookHooks: {
+        tasks: {
+            inProgress: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`tasks.succeeded`
+
+A task finished; its results are in `output`. The download URLs stop working at `expires_at`, 3 days after the task finished; `expires_at` is `null` for the three Text to 3D task types and on Enterprise plans, whose files are kept. The body is the v2 task object, as tasks.get returns it. Meshy can send the same update twice and out of order: handle each `id` and `status` pair once, and never let an `IN_PROGRESS` update replace a final status. Set the webhook to payload version v2; v1 bodies (and Creative Lab tasks, which stay v1) are not accepted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `status` | `SUCCEEDED` | Yes | — |
+| `progress` | `number \| null` | No | — |
+| `created_at` | `number \| null` | No | — |
+| `started_at` | `number \| null` | No | — |
+| `finished_at` | `number \| null` | No | — |
+| `expires_at` | `number \| null` | No | — |
+| `preceding_tasks` | `number \| null` | No | — |
+| `consumed_credits` | `number \| null` | No | — |
+| `task_error` | `object \| null` | No | — |
+| `input` | `object \| null` | Yes | — |
+| `output` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task_error full type">
+
+```text
+{
+  type?: string | null,
+  code?: string | null,
+  message?: string | null,
+  doc_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="input full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  id: string,
+  type: string,
+  status: SUCCEEDED,
+  progress?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  finished_at?: number | null,
+  expires_at?: number | null,
+  preceding_tasks?: number | null,
+  consumed_credits?: number | null,
+  task_error?: {
+    type?: string | null,
+    code?: string | null,
+    message?: string | null,
+    doc_url?: string | null
+  } | null,
+  input: {
+  } | null,
+  output: {
+  } | null,
+  webhook_test: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+meshy({
+    webhookHooks: {
+        tasks: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

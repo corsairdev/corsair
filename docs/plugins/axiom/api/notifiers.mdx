@@ -1,0 +1,771 @@
+---
+title: "Axiom API: Notifiers"
+sidebarTitle: "Notifiers"
+description: "Axiom API reference for Notifiers: 5 `axiom.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Axiom API reference](/plugins/axiom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notifiers.create`
+
+Creates a notifier: where monitor alerts go. `properties` holds exactly one channel (email addresses, a Slack, Microsoft Teams or Discord webhook, PagerDuty, OpsGenie, a webhook URL or a custom webhook with its own body and headers). Some channels need a paid plan: on the free Personal plan, PagerDuty and custom webhook notifiers answer 400 "feature not enabled" (live 2026-12-08).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.notifiers.create({
+	name: 'Checkout on-call Slack',
+	properties: {
+		slack: { slackUrl: 'https://hooks.slack.com/services/T0000000/B0000000/XXXXXXXXXXXXXXXXXXXXXXXX' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdByAgent` | `boolean` | No | true when the MCP server created this notifier |
+| `disabled` | `boolean` | No | Whether repeated delivery failures disabled the notifier. False when a user snoozed it with disabledUntil. Ignored on requests |
+| `disabledUntil` | `string` | No | ISO timestamp until which the notifier is disabled (null if enabled) |
+| `lastError` | `string` | No | The delivery error that disabled the notifier. Empty for email notifiers and when disabled is false. Ignored on requests |
+| `name` | `string` | Yes | Human-readable name for the notifier |
+| `properties` | `object` | Yes | Configuration options for different notification channels. Only one channel should be configured per notifier. |
+| `labelIds` | `string[]` | No | Existing label IDs; replaces assignments when supplied, clears with [], and preserves them when omitted or null. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  amp?: {
+    webhookUrl: string
+  },
+  chatgptWorkspaceAgent?: {
+    token: string,
+    triggerId: string
+  },
+  claudeCode?: {
+    routineId: string,
+    token: string
+  },
+  cursor?: {
+    token: string,
+    webhookUrl: string
+  },
+  customWebhook?: {
+    body: string,
+    headers?: Record<string, string>,
+    secretHeaders?: Record<string, string>,
+    url: string
+  },
+  discord?: {
+    discordChannel?: string,
+    discordToken?: string,
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    }
+  },
+  discordWebhook?: {
+    discordWebhookUrl?: string,
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    }
+  },
+  email?: {
+    emails?: string[],
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    }
+  },
+  jiraServiceManagement?: {
+    apiKey: string
+  },
+  microsoftTeams?: {
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    },
+    microsoftTeamsUrl?: string
+  },
+  opsgenie?: {
+    apiKey?: string,
+    isEU?: boolean
+  },
+  pagerduty?: {
+    routingKey?: string,
+    token?: string
+  },
+  slack?: {
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    },
+    slackUrl?: string
+  },
+  webhook?: {
+    url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Timestamp when the notifier was created |
+| `createdBy` | `string \| null` | No | Email or ID of the user who created the notifier |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this notifier |
+| `disabled` | `boolean \| null` | No | Whether repeated delivery failures disabled the notifier. False when a user snoozed it with disabledUntil. Ignored on requests |
+| `disabledUntil` | `string \| null` | No | ISO timestamp until which the notifier is disabled (null if enabled) |
+| `lastError` | `string \| null` | No | The delivery error that disabled the notifier. Empty for email notifiers and when disabled is false. Ignored on requests |
+| `name` | `string \| null` | No | Human-readable name for the notifier |
+| `properties` | `object \| null` | No | Configuration options for different notification channels. Only one channel should be configured per notifier. |
+| `updatedAt` | `string \| null` | No | Timestamp when the notifier was last updated |
+| `id` | `string \| null` | No | Unique identifier for the notifier |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this notifier. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this notifier. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  amp?: {
+    webhookUrl?: string | null
+  } | null,
+  chatgptWorkspaceAgent?: {
+    token?: string | null,
+    triggerId?: string | null
+  } | null,
+  claudeCode?: {
+    routineId?: string | null,
+    token?: string | null
+  } | null,
+  cursor?: {
+    token?: string | null,
+    webhookUrl?: string | null
+  } | null,
+  customWebhook?: {
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    secretHeaders?: Record<string, string> | null,
+    url?: string | null
+  } | null,
+  discord?: {
+    discordChannel?: string | null,
+    discordToken?: string | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  discordWebhook?: {
+    discordWebhookUrl?: string | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  email?: {
+    emails?: string[] | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  jiraServiceManagement?: {
+    apiKey?: string | null
+  } | null,
+  microsoftTeams?: {
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null,
+    microsoftTeamsUrl?: string | null
+  } | null,
+  opsgenie?: {
+    apiKey?: string | null,
+    isEU?: boolean | null
+  } | null,
+  pagerduty?: {
+    routingKey?: string | null,
+    token?: string | null
+  } | null,
+  slack?: {
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null,
+    slackUrl?: string | null
+  } | null,
+  webhook?: {
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`notifiers.delete`
+
+Permanently deletes a notifier and removes its label assignments.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.axiom.api.notifiers.delete({ id: 'z0NfJw64aKagPOBBIJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Notifier ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Axiom accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`notifiers.get`
+
+Retrieves a notifier by ID with its delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.notifiers.get({ id: 'z0NfJw64aKagPOBBIJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Notifier ID. |
+| `exclude` | `labels` | No | Exclude resolved label objects from the notifier response. The labelIds and labelNames fields are still returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Timestamp when the notifier was created |
+| `createdBy` | `string \| null` | No | Email or ID of the user who created the notifier |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this notifier |
+| `disabled` | `boolean \| null` | No | Whether repeated delivery failures disabled the notifier. False when a user snoozed it with disabledUntil. Ignored on requests |
+| `disabledUntil` | `string \| null` | No | ISO timestamp until which the notifier is disabled (null if enabled) |
+| `lastError` | `string \| null` | No | The delivery error that disabled the notifier. Empty for email notifiers and when disabled is false. Ignored on requests |
+| `name` | `string \| null` | No | Human-readable name for the notifier |
+| `properties` | `object \| null` | No | Configuration options for different notification channels. Only one channel should be configured per notifier. |
+| `updatedAt` | `string \| null` | No | Timestamp when the notifier was last updated |
+| `id` | `string \| null` | No | Unique identifier for the notifier |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this notifier. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this notifier. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  amp?: {
+    webhookUrl?: string | null
+  } | null,
+  chatgptWorkspaceAgent?: {
+    token?: string | null,
+    triggerId?: string | null
+  } | null,
+  claudeCode?: {
+    routineId?: string | null,
+    token?: string | null
+  } | null,
+  cursor?: {
+    token?: string | null,
+    webhookUrl?: string | null
+  } | null,
+  customWebhook?: {
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    secretHeaders?: Record<string, string> | null,
+    url?: string | null
+  } | null,
+  discord?: {
+    discordChannel?: string | null,
+    discordToken?: string | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  discordWebhook?: {
+    discordWebhookUrl?: string | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  email?: {
+    emails?: string[] | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  jiraServiceManagement?: {
+    apiKey?: string | null
+  } | null,
+  microsoftTeams?: {
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null,
+    microsoftTeamsUrl?: string | null
+  } | null,
+  opsgenie?: {
+    apiKey?: string | null,
+    isEU?: boolean | null
+  } | null,
+  pagerduty?: {
+    routingKey?: string | null,
+    token?: string | null
+  } | null,
+  slack?: {
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null,
+    slackUrl?: string | null
+  } | null,
+  webhook?: {
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notifiers.list`
+
+Lists all notifiers in the organization, sorted by name, with their delivery settings. Notifier properties come back as stored, not masked: a live check (2026-12-08) read a Slack webhook URL back in full. Treat Slack, Microsoft Teams, Discord and Amp webhook URLs, PagerDuty routing keys, OpsGenie and Jira Service Management API keys, Discord and agent tokens and custom webhook secret headers in the answer as secrets.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.notifiers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude` | `labels` | No | Exclude resolved label objects from each notifier response. The labelIds and labelNames fields are still returned. |
+| `label` | `string[]` | No | Filter by label names in your organization. Repeat the parameter for multiple names, for example ?label=prod&label=team-a. Names match case-insensitively after whitespace normalization; duplicates count once. Commas are part of a name, not separators. Reading resources never creates missing labels. |
+| `labelMatch` | `any \| all` | No | How to combine label names: any (the default) requires at least one requested label on a resource; all requires every requested label on that same resource. For example, ?label=prod&label=team-a matches either label, while ?label=prod&label=team-a&labelMatch=all requires both. Unknown names have no matches with any and make all return no resources. Without label parameters, labelMatch has no effect. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  createdByAgent?: boolean | null,
+  disabled?: boolean | null,
+  disabledUntil?: string | null,
+  lastError?: string | null,
+  name?: string | null,
+  properties?: {
+    amp?: {
+      webhookUrl?: string | null
+    } | null,
+    chatgptWorkspaceAgent?: {
+      token?: string | null,
+      triggerId?: string | null
+    } | null,
+    claudeCode?: {
+      routineId?: string | null,
+      token?: string | null
+    } | null,
+    cursor?: {
+      token?: string | null,
+      webhookUrl?: string | null
+    } | null,
+    customWebhook?: {
+      body?: string | null,
+      headers?: Record<string, string> | null,
+      secretHeaders?: Record<string, string> | null,
+      url?: string | null
+    } | null,
+    discord?: {
+      discordChannel?: string | null,
+      discordToken?: string | null,
+      messageTemplate?: {
+        body?: string | null,
+        title?: string | null
+      } | null
+    } | null,
+    discordWebhook?: {
+      discordWebhookUrl?: string | null,
+      messageTemplate?: {
+        body?: string | null,
+        title?: string | null
+      } | null
+    } | null,
+    email?: {
+      emails?: string[] | null,
+      messageTemplate?: {
+        body?: string | null,
+        title?: string | null
+      } | null
+    } | null,
+    jiraServiceManagement?: {
+      apiKey?: string | null
+    } | null,
+    microsoftTeams?: {
+      messageTemplate?: {
+        body?: string | null,
+        title?: string | null
+      } | null,
+      microsoftTeamsUrl?: string | null
+    } | null,
+    opsgenie?: {
+      apiKey?: string | null,
+      isEU?: boolean | null
+    } | null,
+    pagerduty?: {
+      routingKey?: string | null,
+      token?: string | null
+    } | null,
+    slack?: {
+      messageTemplate?: {
+        body?: string | null,
+        title?: string | null
+      } | null,
+      slackUrl?: string | null
+    } | null,
+    webhook?: {
+      url?: string | null
+    } | null
+  } | null,
+  updatedAt?: string | null,
+  id?: string | null,
+  labelIds?: string[] | null,
+  labelNames?: string[] | null,
+  labels?: {
+    color?: {
+      name?: string | null,
+      type?: string | null
+    } | null,
+    description?: string | null | null,
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`notifiers.update`
+
+Replaces a notifier's name, channel `properties`, and `disabledUntil` with the request body, so omitted fields are cleared.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axiom.api.notifiers.update({
+	id: 'z0NfJw64aKagPOBBIJ',
+	name: 'Checkout on-call Slack',
+	properties: {
+		slack: { slackUrl: 'https://hooks.slack.com/services/T0000000/B0000000/XXXXXXXXXXXXXXXXXXXXXXXX' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Notifier ID. |
+| `createdByAgent` | `boolean` | No | true when the MCP server created this notifier |
+| `disabled` | `boolean` | No | Whether repeated delivery failures disabled the notifier. False when a user snoozed it with disabledUntil. Ignored on requests |
+| `disabledUntil` | `string` | No | ISO timestamp until which the notifier is disabled (null if enabled) |
+| `lastError` | `string` | No | The delivery error that disabled the notifier. Empty for email notifiers and when disabled is false. Ignored on requests |
+| `name` | `string` | Yes | Human-readable name for the notifier |
+| `properties` | `object` | Yes | Configuration options for different notification channels. Only one channel should be configured per notifier. |
+| `labelIds` | `string[]` | No | Existing label IDs; replaces assignments when supplied, clears with [], and preserves them when omitted or null. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  amp?: {
+    webhookUrl: string
+  },
+  chatgptWorkspaceAgent?: {
+    token: string,
+    triggerId: string
+  },
+  claudeCode?: {
+    routineId: string,
+    token: string
+  },
+  cursor?: {
+    token: string,
+    webhookUrl: string
+  },
+  customWebhook?: {
+    body: string,
+    headers?: Record<string, string>,
+    secretHeaders?: Record<string, string>,
+    url: string
+  },
+  discord?: {
+    discordChannel?: string,
+    discordToken?: string,
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    }
+  },
+  discordWebhook?: {
+    discordWebhookUrl?: string,
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    }
+  },
+  email?: {
+    emails?: string[],
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    }
+  },
+  jiraServiceManagement?: {
+    apiKey: string
+  },
+  microsoftTeams?: {
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    },
+    microsoftTeamsUrl?: string
+  },
+  opsgenie?: {
+    apiKey?: string,
+    isEU?: boolean
+  },
+  pagerduty?: {
+    routingKey?: string,
+    token?: string
+  },
+  slack?: {
+    messageTemplate?: {
+      body?: string,
+      title?: string
+    },
+    slackUrl?: string
+  },
+  webhook?: {
+    url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string \| null` | No | Timestamp when the notifier was created |
+| `createdBy` | `string \| null` | No | Email or ID of the user who created the notifier |
+| `createdByAgent` | `boolean \| null` | No | true when the MCP server created this notifier |
+| `disabled` | `boolean \| null` | No | Whether repeated delivery failures disabled the notifier. False when a user snoozed it with disabledUntil. Ignored on requests |
+| `disabledUntil` | `string \| null` | No | ISO timestamp until which the notifier is disabled (null if enabled) |
+| `lastError` | `string \| null` | No | The delivery error that disabled the notifier. Empty for email notifiers and when disabled is false. Ignored on requests |
+| `name` | `string \| null` | No | Human-readable name for the notifier |
+| `properties` | `object \| null` | No | Configuration options for different notification channels. Only one channel should be configured per notifier. |
+| `updatedAt` | `string \| null` | No | Timestamp when the notifier was last updated |
+| `id` | `string \| null` | No | Unique identifier for the notifier |
+| `labelIds` | `string[] \| null` | No | IDs of labels assigned to this notifier. |
+| `labelNames` | `string[] \| null` | No | Names of assigned labels, including with exclude=labels; [] when unassigned. |
+| `labels` | `object[] \| null` | No | Resolved labels assigned to this notifier. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  amp?: {
+    webhookUrl?: string | null
+  } | null,
+  chatgptWorkspaceAgent?: {
+    token?: string | null,
+    triggerId?: string | null
+  } | null,
+  claudeCode?: {
+    routineId?: string | null,
+    token?: string | null
+  } | null,
+  cursor?: {
+    token?: string | null,
+    webhookUrl?: string | null
+  } | null,
+  customWebhook?: {
+    body?: string | null,
+    headers?: Record<string, string> | null,
+    secretHeaders?: Record<string, string> | null,
+    url?: string | null
+  } | null,
+  discord?: {
+    discordChannel?: string | null,
+    discordToken?: string | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  discordWebhook?: {
+    discordWebhookUrl?: string | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  email?: {
+    emails?: string[] | null,
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null
+  } | null,
+  jiraServiceManagement?: {
+    apiKey?: string | null
+  } | null,
+  microsoftTeams?: {
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null,
+    microsoftTeamsUrl?: string | null
+  } | null,
+  opsgenie?: {
+    apiKey?: string | null,
+    isEU?: boolean | null
+  } | null,
+  pagerduty?: {
+    routingKey?: string | null,
+    token?: string | null
+  } | null,
+  slack?: {
+    messageTemplate?: {
+      body?: string | null,
+      title?: string | null
+    } | null,
+    slackUrl?: string | null
+  } | null,
+  webhook?: {
+    url?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  color?: {
+    name?: string | null,
+    type?: string | null
+  } | null,
+  description?: string | null | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

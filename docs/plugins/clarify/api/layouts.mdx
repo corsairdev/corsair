@@ -1,0 +1,766 @@
+---
+title: "Clarify API: Layouts"
+sidebarTitle: "Layouts"
+description: "Clarify API reference for Layouts: 3 `clarify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clarify API reference](/plugins/clarify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`layouts.get`
+
+Returns a single layout by its ID. A layout defines the UI structure - navigation, record page regions - rendered for the workspace. An unknown list entity in the layout returns 404. For `app-navigation`, `scope=user` returns what the signed-in user sees: the workspace layout with their own hidden and reordered items applied, flagged-off links removed, and objects hidden from navigation dropped. `scope=user` on another layout, or without a signed-in user, returns 400.
+
+**Risk:** `read`
+
+```ts
+await corsair.clarify.api.layouts.get({ id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the layout. A record page layout is `record-page__{entity}`, for example `record-page__deal`. |
+| `scope` | `user \| workspace` | No | For `app-navigation` only. `user` addresses the signed-in user’s own navigation: the workspace layout with their changes applied. Defaults to `workspace`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  tree?: {
+    version: 2,
+    children?: {
+      id?: string | null,
+      type: NavGroup,
+      props?: {
+        name?: string | null,
+        key?: string | null,
+        hidden?: boolean | null
+      } | null,
+      children?: {
+        id?: string | null,
+        type: NavLink,
+        props?: {
+          entity?: string | null
+        } | {
+          route?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | {
+    version: 1,
+    children?: (
+      {
+        id?: string | null,
+        type: Tabs,
+        children?: {
+          id?: string | null,
+          type: Tab,
+          props?: {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            field?: string | null,
+            personField?: string | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            field?: string | null,
+            personField?: string | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            relationshipSlug?: string | null,
+            listId?: string | null | null,
+            versionId?: string | null | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | null
+        }[] | null
+      } | {
+        id?: string | null,
+        type: Widgets,
+        children?: {
+          id?: string | null,
+          type: FieldsWidget,
+          children?: {
+            id?: string | null,
+            type: Field,
+            props?: {
+              fieldSlug?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | {
+        id?: string | null,
+        type: Sidebar,
+        children?: (
+          {
+            id?: string | null,
+            type: FieldsGroup,
+            props?: {
+              name?: string | null
+            } | null,
+            children?: {
+              id?: string | null,
+              type: Field,
+              props?: {
+                fieldSlug?: string | null
+              } | null
+            }[] | null
+          } | {
+            id?: string | null,
+            type: MeetingParticipantsGroup,
+            props?: {
+              name?: string | null
+            } | null
+          } | {
+            id?: string | null,
+            type: MeetingRecording
+          } | {
+            id?: string | null,
+            type: RelatedLists
+          } | {
+            id?: string | null,
+            type: RelatedRecordsGroup,
+            props?: {
+              name?: string | null,
+              relationshipSlug?: string | null
+            } | null
+          }
+        )[] | null
+      } | {
+        id?: string | null,
+        type: Header,
+        children?: {
+          id?: string | null,
+          type: Field,
+          props?: {
+            fieldSlug?: string | null
+          } | null
+        }[] | null
+      }
+    )[] | null
+  } | {
+    version: 1,
+    children?: {
+      id?: string | null,
+      type: NavGroup,
+      props?: {
+        name?: string | null
+      } | null,
+      children?: {
+        id?: string | null,
+        type: NavLink,
+        props?: {
+          entity?: string | null,
+          listId?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  _created_by?: string | null | null,
+  _updated_by?: string | null | null,
+  _created_at?: string | null | null,
+  _updated_at?: string | null | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reset
+
+`layouts.reset`
+
+Restores the layout to its default `tree` and returns the resulting layout. Requires a workspace admin, except `app-navigation` with `scope=user`, which any member may call to drop their own navigation changes and returns what they see. An unknown list entity returns 404 and a concurrent edit returns 409. For `app-navigation`, an unchanged tree is not rewritten.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.clarify.api.layouts.reset({ id: 'a1b2c3d4-e5f6-4890-8bcd-1234567890ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the layout. A record page layout is `record-page__{entity}`, for example `record-page__deal`. |
+| `scope` | `user \| workspace` | No | For `app-navigation` only. `user` addresses the signed-in user’s own navigation: the workspace layout with their changes applied. Defaults to `workspace`. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  tree?: {
+    version: 2,
+    children?: {
+      id?: string | null,
+      type: NavGroup,
+      props?: {
+        name?: string | null,
+        key?: string | null,
+        hidden?: boolean | null
+      } | null,
+      children?: {
+        id?: string | null,
+        type: NavLink,
+        props?: {
+          entity?: string | null
+        } | {
+          route?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | {
+    version: 1,
+    children?: (
+      {
+        id?: string | null,
+        type: Tabs,
+        children?: {
+          id?: string | null,
+          type: Tab,
+          props?: {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            field?: string | null,
+            personField?: string | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            field?: string | null,
+            personField?: string | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            relationshipSlug?: string | null,
+            listId?: string | null | null,
+            versionId?: string | null | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | null
+        }[] | null
+      } | {
+        id?: string | null,
+        type: Widgets,
+        children?: {
+          id?: string | null,
+          type: FieldsWidget,
+          children?: {
+            id?: string | null,
+            type: Field,
+            props?: {
+              fieldSlug?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | {
+        id?: string | null,
+        type: Sidebar,
+        children?: (
+          {
+            id?: string | null,
+            type: FieldsGroup,
+            props?: {
+              name?: string | null
+            } | null,
+            children?: {
+              id?: string | null,
+              type: Field,
+              props?: {
+                fieldSlug?: string | null
+              } | null
+            }[] | null
+          } | {
+            id?: string | null,
+            type: MeetingParticipantsGroup,
+            props?: {
+              name?: string | null
+            } | null
+          } | {
+            id?: string | null,
+            type: MeetingRecording
+          } | {
+            id?: string | null,
+            type: RelatedLists
+          } | {
+            id?: string | null,
+            type: RelatedRecordsGroup,
+            props?: {
+              name?: string | null,
+              relationshipSlug?: string | null
+            } | null
+          }
+        )[] | null
+      } | {
+        id?: string | null,
+        type: Header,
+        children?: {
+          id?: string | null,
+          type: Field,
+          props?: {
+            fieldSlug?: string | null
+          } | null
+        }[] | null
+      }
+    )[] | null
+  } | {
+    version: 1,
+    children?: {
+      id?: string | null,
+      type: NavGroup,
+      props?: {
+        name?: string | null
+      } | null,
+      children?: {
+        id?: string | null,
+        type: NavLink,
+        props?: {
+          entity?: string | null,
+          listId?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  _created_by?: string | null | null,
+  _updated_by?: string | null | null,
+  _created_at?: string | null | null,
+  _updated_at?: string | null | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`layouts.update`
+
+Replaces the layout's `tree` and returns the updated layout. For list layouts (`list__<entity>`), folder names are trimmed of edge whitespace and zero-width characters, 1 to 100 characters, and unique ignoring case, a list sits in at most one folder, and each newly linked list must be a published dynamic list of that entity. Violations already in the stored tree do not block an edit, but new ones return 400, an unknown entity returns 404, and a concurrent edit returns 409. For `app-navigation`, a newly added unknown object returns 400, a newly added object hidden from navigation returns 400 `object_hidden_in_navigation`, and an unchanged tree is not rewritten.
+
+**Risk:** `write`
+
+```ts
+await corsair.clarify.api.layouts.update({
+	id: 'list__deal',
+	data: {
+		type: 'layout',
+		id: 'list__deal',
+		attributes: {
+			tree: {
+				version: 1,
+				children: [{
+					id: 'views',
+					type: 'NavGroup',
+					props: { name: 'Views' },
+					children: [{
+						id: 'all-deals',
+						type: 'NavLink',
+						props: { entity: 'deal', listId: '9d2c4e6f-8a1b-4c3d-9e5f-7a9b1c3d5e7f' },
+					}],
+				}],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The unique ID of the layout. A record page layout is `record-page__{entity}`, for example `record-page__deal`. |
+| `silent` | `boolean` | No | When true, suppresses in-app and Slack notifications for this mutation and batches its live updates, so open views can lag by up to 20 seconds. |
+| `data` | `object` | Yes | The changes to apply. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type: string,
+  id: string,
+  attributes: {
+    tree: {
+      version: 2,
+      children: {
+        id: string,
+        type: NavGroup,
+        props: {
+          name: string,
+          key: pinned | tools | objects | favorites | chats,
+          hidden?: boolean
+        },
+        children: {
+          id: string,
+          type: NavLink,
+          props: {
+            entity: string
+          } | {
+            route: home | inbox | tasks | calendar | library | skills | connectors | agents | lead-finder | campaigns | forms | workflows | signals | snippets
+          }
+        }[]
+      }[]
+    } | {
+      version: 1,
+      children: (
+        {
+          id: string,
+          type: Tabs,
+          children: {
+            id: string,
+            type: Tab,
+            props: {
+              kind: overview,
+              name: string
+            } | {
+              kind: emails,
+              name: string,
+              field?: string,
+              personField?: string,
+              label?: string
+            } | {
+              kind: meetings,
+              name: string,
+              field?: string,
+              personField?: string,
+              label?: string
+            } | {
+              kind: attachments,
+              name: string
+            } | {
+              kind: related-records,
+              name: string,
+              relationshipSlug: string,
+              listId?: string | null,
+              versionId?: string | null,
+              label?: string
+            } | {
+              kind: campaigns,
+              name: string
+            } | {
+              kind: notes,
+              name: string
+            } | {
+              kind: snippets,
+              name: string
+            }
+          }[]
+        } | {
+          id: string,
+          type: Widgets,
+          children: {
+            id: string,
+            type: FieldsWidget,
+            children: {
+              id: string,
+              type: Field,
+              props: {
+                fieldSlug: string
+              }
+            }[]
+          }[]
+        } | {
+          id: string,
+          type: Sidebar,
+          children: (
+            {
+              id: string,
+              type: FieldsGroup,
+              props: {
+                name: string
+              },
+              children: {
+                id: string,
+                type: Field,
+                props: {
+                  fieldSlug: string
+                }
+              }[]
+            } | {
+              id: string,
+              type: MeetingParticipantsGroup,
+              props: {
+                name: string
+              }
+            } | {
+              id: string,
+              type: MeetingRecording
+            } | {
+              id: string,
+              type: RelatedLists
+            } | {
+              id: string,
+              type: RelatedRecordsGroup,
+              props: {
+                name: string,
+                relationshipSlug: string
+              }
+            }
+          )[]
+        } | {
+          id: string,
+          type: Header,
+          children: {
+            id: string,
+            type: Field,
+            props: {
+              fieldSlug: string
+            }
+          }[]
+        }
+      )[]
+    } | {
+      version: 1,
+      children: {
+        id: string,
+        type: NavGroup,
+        props: {
+          name: string
+        },
+        children: {
+          id: string,
+          type: NavLink,
+          props: {
+            entity: string,
+            listId?: string
+          }
+        }[]
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  _id?: string | null,
+  tree?: {
+    version: 2,
+    children?: {
+      id?: string | null,
+      type: NavGroup,
+      props?: {
+        name?: string | null,
+        key?: string | null,
+        hidden?: boolean | null
+      } | null,
+      children?: {
+        id?: string | null,
+        type: NavLink,
+        props?: {
+          entity?: string | null
+        } | {
+          route?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | {
+    version: 1,
+    children?: (
+      {
+        id?: string | null,
+        type: Tabs,
+        children?: {
+          id?: string | null,
+          type: Tab,
+          props?: {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            field?: string | null,
+            personField?: string | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            field?: string | null,
+            personField?: string | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null,
+            relationshipSlug?: string | null,
+            listId?: string | null | null,
+            versionId?: string | null | null,
+            label?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | {
+            kind?: string | null,
+            name?: string | null
+          } | null
+        }[] | null
+      } | {
+        id?: string | null,
+        type: Widgets,
+        children?: {
+          id?: string | null,
+          type: FieldsWidget,
+          children?: {
+            id?: string | null,
+            type: Field,
+            props?: {
+              fieldSlug?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | {
+        id?: string | null,
+        type: Sidebar,
+        children?: (
+          {
+            id?: string | null,
+            type: FieldsGroup,
+            props?: {
+              name?: string | null
+            } | null,
+            children?: {
+              id?: string | null,
+              type: Field,
+              props?: {
+                fieldSlug?: string | null
+              } | null
+            }[] | null
+          } | {
+            id?: string | null,
+            type: MeetingParticipantsGroup,
+            props?: {
+              name?: string | null
+            } | null
+          } | {
+            id?: string | null,
+            type: MeetingRecording
+          } | {
+            id?: string | null,
+            type: RelatedLists
+          } | {
+            id?: string | null,
+            type: RelatedRecordsGroup,
+            props?: {
+              name?: string | null,
+              relationshipSlug?: string | null
+            } | null
+          }
+        )[] | null
+      } | {
+        id?: string | null,
+        type: Header,
+        children?: {
+          id?: string | null,
+          type: Field,
+          props?: {
+            fieldSlug?: string | null
+          } | null
+        }[] | null
+      }
+    )[] | null
+  } | {
+    version: 1,
+    children?: {
+      id?: string | null,
+      type: NavGroup,
+      props?: {
+        name?: string | null
+      } | null,
+      children?: {
+        id?: string | null,
+        type: NavLink,
+        props?: {
+          entity?: string | null,
+          listId?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  } | null,
+  _created_by?: string | null | null,
+  _updated_by?: string | null | null,
+  _created_at?: string | null | null,
+  _updated_at?: string | null | null
+} | {
+  success: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

@@ -1,0 +1,327 @@
+---
+title: "Omnisend API: Events"
+sidebarTitle: "Events"
+description: "Omnisend API reference for Events: 4 `omnisend.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Omnisend API reference](/plugins/omnisend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## defineSchema
+
+`events.defineSchema`
+
+Declare a custom event schema and its property types; a type, once declared, cannot change.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.events.defineSchema({ name: 'Spring sale', origin: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | No | Human-readable label. Required on POST; omit on PUT to keep the stored value. |
+| `name` | `string` | Yes | Machine-readable event name |
+| `origin` | `string` | Yes | Single origin the schema belongs to |
+| `properties` | `object` | No | Property tree keyed by property name. Required with at least one key on POST; on PUT only the keys present are merged. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+Record<string, {
+  description?: string,
+  displayName?: string,
+  group?: string,
+  properties?: Record<string, {
+    description?: string,
+    displayName?: string,
+    group?: string,
+    properties?: Record<string, (recursive)>,
+    type: string | stringList | integer | integerList | float | floatList | boolean | booleanList | date | dateList | struct | structList
+  }>,
+  type: string | stringList | integer | integerList | float | floatList | boolean | booleanList | date | dateList | struct | structList
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | The stored event after the write was applied |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  displayName?: string | null,
+  explicitlyDefined?: boolean | null,
+  name?: string | null,
+  origins?: string[] | null,
+  properties?: Record<string, {
+    description?: string | null,
+    displayName?: string | null,
+    explicitlyDefined?: boolean | null,
+    group?: string | null,
+    properties?: Record<string, {
+      description?: string | null,
+      displayName?: string | null,
+      explicitlyDefined?: boolean | null,
+      group?: string | null,
+      properties?: Record<string, (recursive)> | null,
+      type?: string | null
+    }> | null,
+    type?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## queryMetadata
+
+`events.queryMetadata`
+
+List the event schemas the brand knows, per category, with their declared property types.
+
+**Risk:** `read`
+
+```ts
+await corsair.omnisend.api.events.queryMetadata({ category: 'automations' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `automations \| events \| segments` | Yes | Event category, resolved against the requested Omnisend-Version |
+| `events` | `string[]` | No | Optional list of event names to filter by |
+| `excludeCustomEvents` | `boolean` | No | When true, brand-custom events are omitted. When false or omitted, custom events are included. Set this to `true` when only well-known events are needed, for a more predictable response size. |
+| `includeProperties` | `boolean` | No | When true, response items include the nested property tree. When false or omitted, only event-level metadata is returned. |
+| `origins` | `string[]` | No | Optional list of origins to filter by (OR-combined) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | List of event metadata entries |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  displayName?: string | null,
+  explicitlyDefined?: boolean | null,
+  name?: string | null,
+  origins?: string[] | null,
+  properties?: Record<string, {
+    description?: string | null,
+    displayName?: string | null,
+    explicitlyDefined?: boolean | null,
+    group?: string | null,
+    properties?: Record<string, {
+      description?: string | null,
+      displayName?: string | null,
+      explicitlyDefined?: boolean | null,
+      group?: string | null,
+      properties?: Record<string, (recursive)> | null,
+      type?: string | null
+    }> | null,
+    type?: string | null
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`events.send`
+
+Record an event for a contact, which creates or updates that contact and can trigger automations that email real customers. The event is queued (202) and append-only: it cannot be edited, read back or deleted. Omnisend's events guide asks for an origin on every event: use "api" unless your integration has its own origin.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.omnisend.api.events.send({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact` | `object` | No | Contact information, contact will be created or updated based on the data provided here. |
+| `eventID` | `string` | No | UUID of the event (v4, v5, v6, v7). Along with 'eventTime' used for historical event deduplication (not working on real-time events used for automations). If not provided, it will be generated automatically. |
+| `eventName` | `string` | No | Check event documentation to find what event names you need to specify for each event. |
+| `eventTime` | `string` | No | ISO 8601 timestamp. Accepts RFC 3339 (e.g. "2021-07-01T00:00:00Z") and the space-separated form "YYYY-MM-DD HH:MM:SS±HH:MM" (e.g. "2021-07-01 00:00:00+02:00"). Timestamps earlier than UTC midnight 10 years before the current date are rejected. Optional; defaults to current time. |
+| `eventVersion` | `string` | No | Required ONLY for recommended events. Check event documentation to find what version you need to specify for each event. For custom events you should leave it empty. |
+| `origin` | `string` | No | It should be based on the source of event API. If you are building platform or app integration it should have dedicated origin. Otherwise it should be "api". |
+| `properties` | `object` | No | Event properties, you can check events guides section to see what recommended properties you should provide for each event. Not providing recommending properties can result some of the features not working properly. |
+
+<AccordionGroup>
+<Accordion title="contact full type">
+
+```text
+{
+  address?: string,
+  birthdate?: string,
+  city?: string,
+  consents?: {
+    channel?: email | sms,
+    createdAt?: string,
+    ip?: string,
+    source?: string,
+    userAgent?: string
+  }[],
+  country?: string,
+  countryCode?: string,
+  customProperties?: {
+  },
+  email?: string,
+  firstName?: string,
+  gender?: m | f,
+  id?: string,
+  lastName?: string,
+  optIns?: {
+    channel?: email | sms,
+    createdAt?: string,
+    source?: string
+  }[],
+  optOuts?: {
+    channel?: email | sms,
+    createdAt?: string,
+    reason?: string,
+    source?: string
+  }[],
+  phone?: string,
+  postalCode?: string,
+  state?: string,
+  tags?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="properties full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Omnisend accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateSchema
+
+`events.updateSchema`
+
+Merge changes into an event schema; the properties present change and none are deleted, and a declared type cannot change.
+
+**Risk:** `write`
+
+```ts
+await corsair.omnisend.api.events.updateSchema({ name: 'Spring sale', origin: 'api' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | No | Human-readable label. Required on POST; omit on PUT to keep the stored value. |
+| `name` | `string` | Yes | Machine-readable event name |
+| `origin` | `string` | Yes | Single origin the schema belongs to |
+| `properties` | `object` | No | Property tree keyed by property name. Required with at least one key on POST; on PUT only the keys present are merged. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+Record<string, {
+  description?: string,
+  displayName?: string,
+  group?: string,
+  properties?: Record<string, {
+    description?: string,
+    displayName?: string,
+    group?: string,
+    properties?: Record<string, (recursive)>,
+    type: string | stringList | integer | integerList | float | floatList | boolean | booleanList | date | dateList | struct | structList
+  }>,
+  type: string | stringList | integer | integerList | float | floatList | boolean | booleanList | date | dateList | struct | structList
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object \| null` | No | The stored event after the write was applied |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  displayName?: string | null,
+  explicitlyDefined?: boolean | null,
+  name?: string | null,
+  origins?: string[] | null,
+  properties?: Record<string, {
+    description?: string | null,
+    displayName?: string | null,
+    explicitlyDefined?: boolean | null,
+    group?: string | null,
+    properties?: Record<string, {
+      description?: string | null,
+      displayName?: string | null,
+      explicitlyDefined?: boolean | null,
+      group?: string | null,
+      properties?: Record<string, (recursive)> | null,
+      type?: string | null
+    }> | null,
+    type?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

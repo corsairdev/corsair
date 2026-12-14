@@ -1,0 +1,885 @@
+---
+title: "Basecamp API: Projects And Templates"
+sidebarTitle: "Projects And Templates"
+description: "Basecamp API reference for Projects And Templates: 14 `basecamp.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Basecamp API reference](/plugins/basecamp/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectConstruction
+
+`projectsAndTemplates.createProjectConstruction`
+
+Tool to create a new project from a Basecamp template asynchronously. Use when you need to instantiate a project based on an existing template. Poll the returned URL to monitor construction progress until status becomes 'completed'.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.createProjectConstruction({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+| `project` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `project` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: number,
+  status: string,
+  created_at: string,
+  updated_at: string,
+  name: string,
+  description?: string | null,
+  purpose?: string,
+  start_date?: string,
+  end_date?: string | null,
+  clients_enabled?: boolean,
+  bookmark_url?: string,
+  url: string,
+  app_url: string,
+  dock?: {
+    id: string | number,
+    title: string | null,
+    name: string | null,
+    enabled: boolean | null,
+    position?: number | null,
+    url: string | null,
+    app_url: string | null
+  }[],
+  bookmarked?: boolean,
+  client_company?: {
+    id: number,
+    name: string
+  },
+  clientside?: {
+    url?: string,
+    app_url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProject
+
+`projectsAndTemplates.getProject`
+
+Tool to retrieve a specific project by its ID with complete details. Use when you need to get comprehensive information about a particular project including its status, metadata, and dock tools configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.getProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `purpose` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `clients_enabled` | `boolean` | No | — |
+| `bookmark_url` | `string` | No | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `dock` | `object[]` | No | — |
+| `bookmarked` | `boolean` | No | — |
+| `client_company` | `object` | No | — |
+| `clientside` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="dock full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  name: string,
+  enabled: boolean,
+  position?: number | null,
+  url: string,
+  app_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="client_company full type">
+
+```text
+{
+  id: number,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="clientside full type">
+
+```text
+{
+  url?: string,
+  app_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProjects
+
+`projectsAndTemplates.getProjects`
+
+Tool to retrieve a paginated list of projects visible to the current user, sorted by most recently created first. Use when you need to list all projects, filter by status (active/archived/trashed), or access project details.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.getProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status: string,
+  created_at: string,
+  updated_at: string,
+  name: string,
+  description?: string | null,
+  purpose?: string,
+  start_date?: string,
+  end_date?: string | null,
+  clients_enabled?: boolean,
+  bookmark_url?: string,
+  url: string,
+  app_url: string,
+  dock?: {
+    id: string | number,
+    title: string | null,
+    name: string | null,
+    enabled: boolean | null,
+    position?: number | null,
+    url: string | null,
+    app_url: string | null
+  }[],
+  bookmarked?: boolean,
+  client_company?: {
+    id: number,
+    name: string
+  },
+  clientside?: {
+    url?: string,
+    app_url?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProjectsByProjectId
+
+`projectsAndTemplates.getProjectsByProjectId`
+
+Tool to retrieve a single project by its ID with full details including dock tools. Use when you need to get information about a specific project that the user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.getProjectsByProjectId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `purpose` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `clients_enabled` | `boolean` | No | — |
+| `bookmark_url` | `string` | No | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `dock` | `object[]` | No | — |
+| `bookmarked` | `boolean` | No | — |
+| `client_company` | `object` | No | — |
+| `clientside` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="dock full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  name: string,
+  enabled: boolean,
+  position?: number | null,
+  url: string,
+  app_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="client_company full type">
+
+```text
+{
+  id: number,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="clientside full type">
+
+```text
+{
+  url?: string,
+  app_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplates
+
+`projectsAndTemplates.getTemplates`
+
+Tool to retrieve a paginated list of active templates visible to the current user, sorted by most recently created first. Use when you need to list templates or filter by status (active/archived/trashed).
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.getTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number,
+  status?: string,
+  created_at: string,
+  updated_at: string,
+  name: string,
+  description?: string | null,
+  url?: string,
+  app_url?: string,
+  dock?: {
+    id: string | number,
+    title: string | null,
+    name: string | null,
+    enabled: boolean | null,
+    position?: number | null,
+    url: string | null,
+    app_url: string | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getTemplatesByTemplateId
+
+`projectsAndTemplates.getTemplatesByTemplateId`
+
+Tool to retrieve a single template by its ID with full details including dock tools. Use when you need to get information about a specific template that the user has access to.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.getTemplatesByTemplateId({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `app_url` | `string` | No | — |
+| `dock` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="dock full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  name: string,
+  enabled: boolean,
+  position?: number | null,
+  url: string,
+  app_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemplatesProjectConstructions
+
+`projectsAndTemplates.getTemplatesProjectConstructions`
+
+Tool to retrieve the status of a project construction from a template. Use when you need to monitor the progress of a project being created from a template. Can be polled at intervals (no more than once per second) to track construction status.
+
+**Risk:** `read`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.getTemplatesProjectConstructions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+| `constructionId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `url` | `string` | No | — |
+| `project` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="project full type">
+
+```text
+{
+  id: number,
+  status: string,
+  created_at: string,
+  updated_at: string,
+  name: string,
+  description?: string | null,
+  purpose?: string,
+  start_date?: string,
+  end_date?: string | null,
+  clients_enabled?: boolean,
+  bookmark_url?: string,
+  url: string,
+  app_url: string,
+  dock?: {
+    id: string | number,
+    title: string | null,
+    name: string | null,
+    enabled: boolean | null,
+    position?: number | null,
+    url: string | null,
+    app_url: string | null
+  }[],
+  bookmarked?: boolean,
+  client_company?: {
+    id: number,
+    name: string
+  },
+  clientside?: {
+    url?: string,
+    app_url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postLineupMarkers
+
+`projectsAndTemplates.postLineupMarkers`
+
+Tool to create an account-wide marker that shows up in the Lineup. Use when you need to add a visual marker to highlight important dates or milestones across all projects.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.postLineupMarkers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `date` | `string` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## postProjects
+
+`projectsAndTemplates.postProjects`
+
+Tool to create a new project in Basecamp with a name and optional description. Use when you need to set up a new project workspace for team collaboration.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.postProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `purpose` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `clients_enabled` | `boolean` | No | — |
+| `bookmark_url` | `string` | No | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `dock` | `object[]` | No | — |
+| `bookmarked` | `boolean` | No | — |
+| `client_company` | `object` | No | — |
+| `clientside` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="dock full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  name: string,
+  enabled: boolean,
+  position?: number | null,
+  url: string,
+  app_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="client_company full type">
+
+```text
+{
+  id: number,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="clientside full type">
+
+```text
+{
+  url?: string,
+  app_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## postTemplates
+
+`projectsAndTemplates.postTemplates`
+
+Tool to create a new template in Basecamp with a name and optional description. Use when you need to set up a reusable project template for standardizing workflows.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.postTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `app_url` | `string` | No | — |
+| `dock` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="dock full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  name: string,
+  enabled: boolean,
+  position?: number | null,
+  url: string,
+  app_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putProjects
+
+`projectsAndTemplates.putProjects`
+
+Tool to update an existing project's name, description, access policy, or schedule in Basecamp. Use when you need to modify project details or settings. Note: name parameter is required; schedule dates must be provided as pairs (both start_date and end_date).
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.putProjects({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `admissions` | `string` | No | — |
+| `schedule_attributes` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="schedule_attributes full type">
+
+```text
+{
+  start_date?: string,
+  end_date?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `purpose` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `clients_enabled` | `boolean` | No | — |
+| `bookmark_url` | `string` | No | — |
+| `url` | `string` | Yes | — |
+| `app_url` | `string` | Yes | — |
+| `dock` | `object[]` | No | — |
+| `bookmarked` | `boolean` | No | — |
+| `client_company` | `object` | No | — |
+| `clientside` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="dock full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  name: string,
+  enabled: boolean,
+  position?: number | null,
+  url: string,
+  app_url: string
+}[]
+```
+</Accordion>
+
+<Accordion title="client_company full type">
+
+```text
+{
+  id: number,
+  name: string
+}
+```
+</Accordion>
+
+<Accordion title="clientside full type">
+
+```text
+{
+  url?: string,
+  app_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putTemplates
+
+`projectsAndTemplates.putTemplates`
+
+Tool to update a template's name and description in Basecamp. Use when you need to modify template metadata. Omitted parameters remain unchanged.
+
+**Risk:** `write`
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.putTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `status` | `string` | No | — |
+| `created_at` | `string` | Yes | — |
+| `updated_at` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string \| null` | No | — |
+| `url` | `string` | No | — |
+| `app_url` | `string` | No | — |
+| `dock` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="dock full type">
+
+```text
+{
+  id: number,
+  title: string | null,
+  name: string,
+  enabled: boolean,
+  position?: number | null,
+  url: string,
+  app_url: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trashProject
+
+`projectsAndTemplates.trashProject`
+
+Tool to mark a Basecamp project as trashed. Use when you need to trash a project. Trashed projects will be permanently deleted after 30 days.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.trashProject({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+
+## trashTemplate
+
+`projectsAndTemplates.trashTemplate`
+
+Tool to mark a template as trashed in Basecamp. Use when you need to soft-delete a template; it will be permanently removed after 30 days.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.basecamp.api.projectsAndTemplates.trashTemplate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `number` | Yes | — |
+
+
+
+**Output:** `undefined`
+
+
+---
+

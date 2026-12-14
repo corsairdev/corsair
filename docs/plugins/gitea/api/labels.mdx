@@ -1,0 +1,221 @@
+---
+title: "Gitea API: Labels"
+sidebarTitle: "Labels"
+description: "Gitea API reference for Labels: 5 `gitea.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Gitea API reference](/plugins/gitea/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`labels.create`
+
+Create a label
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.labels.create({
+	owner: 'ada',
+	repo: 'website',
+	name: 'website',
+	color: '#e11d21',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `color` | `string` | Yes | — |
+| `description` | `string` | No | Description provides additional context about the label's purpose |
+| `exclusive` | `boolean` | No | — |
+| `is_archived` | `boolean` | No | — |
+| `name` | `string` | Yes | Name is the display name for the new label |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Description provides additional context about the label's purpose |
+| `exclusive` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | ID is the unique identifier for the label |
+| `is_archived` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | Name is the display name of the label |
+| `url` | `string \| null` | No | URL is the API endpoint for accessing this label |
+
+
+
+---
+
+## delete
+
+`labels.delete`
+
+Delete a label
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gitea.api.labels.delete({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the label to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Gitea accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`labels.get`
+
+Get a single label
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.labels.get({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the label to get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Description provides additional context about the label's purpose |
+| `exclusive` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | ID is the unique identifier for the label |
+| `is_archived` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | Name is the display name of the label |
+| `url` | `string \| null` | No | URL is the API endpoint for accessing this label |
+
+
+
+---
+
+## list
+
+`labels.list`
+
+Get all of a repository's labels, one page at a time
+
+**Risk:** `read`
+
+```ts
+await corsair.gitea.api.labels.list({ owner: 'ada', repo: 'website' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `page` | `number` | No | page number of results to return (1-based) |
+| `limit` | `number` | No | page size of results |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | One page of results. |
+| `next_page` | `number \| null` | Yes | The page to ask for next: set while a page has entries (a short page does not prove the end, since Gitea may cap pages below the limit asked), null once a page comes back empty. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  color?: string | null,
+  description?: string | null,
+  exclusive?: boolean | null,
+  id?: number | null,
+  is_archived?: boolean | null,
+  name?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`labels.update`
+
+Update a label
+
+**Risk:** `write`
+
+```ts
+await corsair.gitea.api.labels.update({ owner: 'ada', repo: 'website', id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `string` | Yes | owner of the repo |
+| `repo` | `string` | Yes | name of the repo |
+| `id` | `number` | Yes | id of the label to edit |
+| `color` | `string` | No | — |
+| `description` | `string` | No | Description provides additional context about the label's purpose |
+| `exclusive` | `boolean` | No | — |
+| `is_archived` | `boolean` | No | — |
+| `name` | `string` | No | Name is the new display name for the label |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `color` | `string \| null` | No | — |
+| `description` | `string \| null` | No | Description provides additional context about the label's purpose |
+| `exclusive` | `boolean \| null` | No | — |
+| `id` | `number \| null` | No | ID is the unique identifier for the label |
+| `is_archived` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | Name is the display name of the label |
+| `url` | `string \| null` | No | URL is the API endpoint for accessing this label |
+
+
+
+---
+

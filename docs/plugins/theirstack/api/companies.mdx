@@ -1,0 +1,769 @@
+---
+title: "TheirStack API: Companies"
+sidebarTitle: "Companies"
+description: "TheirStack API reference for Companies: 4 `theirstack.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TheirStack API reference](/plugins/theirstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`companies.count`
+
+Count the companies that match a search, without returning any company. It takes the same filters as [Search Companies](https://theirstack.com/en/docs/api-reference/companies/search_companies_v1), so you can size a market or check a filter before you pay for the records.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.companies.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand_technology_slugs` | `string[]` | No | Specify technology slugs to include detailed technology usage information for each company. The response will include a 'technologies_found' field containing metrics like confidence score, ranking, and job count for each specified technology. Note: If a technology is not listed for a company, it means we haven't detected it in that company's jobs. This feature is useful for enriching company data with their technology stack details. |
+| `order_by` | `object[]` | No | List of column objects. You can pass several columns to order by, in order of priority. Only `field` is required, `desc` is True by default |
+| `company_name_or` | `string[]` | No | Only return companies that match these names exactly, case-sensitively. This filter acts as an OR filter, so if you pass more than one company name, it will return companies that match any of the names. |
+| `company_name_case_insensitive_or` | `string[]` | No | Only return companies that match these names exactly, case-insensitively. |
+| `company_id_or` | `string[]` | No | Only return companies that match these IDs exactly. This filter acts as an OR filter, so if you pass more than one company ID, it will return companies that match any of the IDs. |
+| `company_id_not` | `string[]` | No | Exclude companies that match these IDs. This filter acts as a NOT filter, so if you pass more than one company ID, it will exclude companies that match any of the IDs. |
+| `company_domain_or` | `string[]` | No | Only return companies that match these domains exactly. It accepts full urls (https://www.google.com/) and emails (andrew@stripe.com). This filter acts as an OR filter, so if you pass more than one company domain, it will return companies that match any of the domains. |
+| `company_domain_not` | `string[]` | No | Only return companies that don't match these domains exactly. It accepts full urls (https://www.google.com/) and emails (andrew@stripe.com). |
+| `company_name_not` | `string[]` | No | Only return companies that don't match these names exactly, case-sensitively. |
+| `company_name_partial_match_or` | `string[]` | No | Company names. Will return companies whose name contains any of the substrings passed here, case-insensitively. For example, if you pass "google", it will return "Google", "Google LLC", "Google Inc", etc. |
+| `company_name_partial_match_not` | `string[]` | No | Company names. Will return companies whose name doesn't contain any of the substrings passed here, case-insensitively. For example, if you pass 'google', it will exclude 'Google', 'Google LLC', 'Google Inc', etc. |
+| `company_linkedin_url_or` | `string[]` | No | Return companies whose LinkedIn page matches any of the values passed here. Both forms of LinkedIn company URL work — the vanity slug (`https://www.linkedin.com/company/google/`) and the numeric company ID (`https://www.linkedin.com/company/1038`) — as do a bare slug (`google`) and a bare numeric ID (`1038`). A numeric value is matched against the company's LinkedIn ID and its slug, so you do not need to know which of the two you are holding. We have a LinkedIn slug for ~26% of companies and a numeric LinkedIn ID for ~14%, so if you have the company's domain, `company_domain_or` matches more often. |
+| `property_exists_or` | `(domain \| linkedin_url)[]` | No | Return companies that have any of these fields not null. For example, if you pass ['domain', 'linkedin_url'], it will return companies that have a domain OR a linkedin_url set. |
+| `property_exists_and` | `(domain \| linkedin_url)[]` | No | Return companies that have all of these fields not null. For example, if you pass ['domain', 'linkedin_url'], it will return companies that have both domain AND linkedin_url set. |
+| `offset` | `number` | No | Number of results to skip. Required for [offset-based pagination](https://theirstack.com/en/docs/api-reference/pagination). In search, the free plan returns the first 5 pages only, so the offset must stay below 5 times `limit`; paid plans have no cap. |
+| `page` | `number` | No | Page number, starting at 0. Required when using [page-based pagination](https://theirstack.com/en/docs/api-reference/pagination). In search, the free plan returns pages 0 to 4 only; paid plans have no cap. |
+| `limit` | `number` | No | Number of results per page. In search, up to 25 on the free plan and 500 on paid plans. To get only the totals, use the count endpoint (`POST /v1/jobs/search/count` or `POST /v1/companies/search/count`) instead of a search. |
+| `cursor` | `string \| null` | No | Cursor for pagination |
+| `company_description_pattern_or` | `string[]` | No | Case-insensitive patterns to match in the company description. Will return companies that match any of the patterns. |
+| `company_description_pattern_not` | `string[]` | No | Case-insensitive patterns to match in the company description. Will exclude companies that match any of the patterns. |
+| `company_description_pattern_accent_insensitive` | `boolean \| null` | No | Set to True to make company description searches accent insensitive. For example, "á" will match "a" as well. |
+| `min_revenue_usd` | `number \| null` | No | Minimum company revenue, in USD |
+| `max_revenue_usd` | `number \| null` | No | Maximum company revenue, in USD |
+| `min_revenue_usd_or_null` | `number \| null` | No | Minimum company revenue, in USD. Also returns companies with unknown revenue. |
+| `max_revenue_usd_or_null` | `number \| null` | No | Maximum company revenue, in USD. Also returns companies with unknown revenue. |
+| `min_employee_count` | `number \| null` | No | Minimum number of employees in a company |
+| `max_employee_count` | `number \| null` | No | Maximum number of employees in a company |
+| `min_employee_count_or_null` | `number \| null` | No | Minimum number of employees in a company. If we don't have company size information, we will return it as well. |
+| `max_employee_count_or_null` | `number \| null` | No | Maximum number of employees in a company. If we don't have company size information, we will return it as well. |
+| `min_funding_usd` | `number \| null` | No | Minimum company funding, in USD |
+| `max_funding_usd` | `number \| null` | No | Maximum company funding, in USD |
+| `funding_stage_or` | `string[]` | No | Funding stages of companies returned. Possible values: ['angel', 'convertible_note', 'debt_financing', 'equity_crowdfunding', 'other', 'private_equity', 'seed', 'series_a', 'series_b', 'series_c', 'series_d', 'series_e', 'series_f', 'series_g', 'series_h', 'venture_round_not_specified', 'series_i', 'series_j', 'undisclosed', 'series_unknown', 'pre_seed', 'post_ipo_secondary', 'post_ipo_equity', 'post_ipo_debt', 'non_equity_assistance', 'late_vc', 'initial_coin_offering', 'growth_equity_vc', 'grant', 'early_vc', 'corporate_round', 'secondary_market', 'product_crowdfunding'] |
+| `industry_or` | `string[]` | No | Names of industries, case-insensitive. Results will only include companies that belong to any of the industries specified in this parameter. Available values: [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) WARNING: Deprecated parameter. Use the industry_id_or field instead. |
+| `industry_not` | `string[]` | No | Names of industries, case-insensitive. Results will exclude companies that belong to any of the industries specified in this parameter. Available values: [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) WARNING: Deprecated parameter. Use the industry_id_not field instead. |
+| `industry_id_or` | `number[]` | No | Industry codes. You can use any of [LinkedIn's Industry Codes V2](https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2) or [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) |
+| `industry_id_not` | `number[]` | No | Industry ids to exclude. You can use any of [LinkedIn's Industry Codes V2](https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2) or [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) |
+| `industry_id_not_or_null` | `number[]` | No | Industry ids to exclude. Companies whose industry we don't know are returned as well. You can use any of [LinkedIn's Industry Codes V2](https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2) or [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) |
+| `company_tags_or` | `string[]` | No | Return companies that match any of these keywords |
+| `company_type` | `recruiting_agency \| direct_employer \| all \| null` | No | Filter by company type. |
+| `company_investors_or` | `string[]` | No | Investors of the company |
+| `company_investors_partial_match_or` | `string[]` | No | Investors of the company. Will return companies for which any of their investors contains any of the substrings passed here. For example, if you pass 'andree', all funds that match it (like 'Andreessen Horowitz', 'Andreessen Horowitz LLC', etc). |
+| `company_technology_slug_or` | `string[]` | No | Return results from companies that have mentioned any of these technologies in their jobs (in job searches, not necessarily in the jobs returned). Case sensitive. Pass slugs. Check out all the technologies we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) with `keyword_type=technology` |
+| `company_technology_slug_and` | `string[]` | No | Return results from companies that have mentioned all of these technologies in their jobs (in job searches, not necessarily in the jobs returned). Case sensitive. Pass slugs. Check out all the technologies we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) with `keyword_type=technology` |
+| `company_technology_slug_not` | `string[]` | No | Return results from companies that haven't mentioned any of these technologies in their jobs. Case sensitive. Pass slugs. Check out all the technologies we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) with `keyword_type=technology` |
+| `company_keyword_slug_or` | `string[]` | No | Return results from companies that have mentioned any of these keywords in their jobs. Case sensitive. Pass slugs. Check out all the keywords we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `company_keyword_slug_and` | `string[]` | No | Return results from companies that have mentioned all of these keywords in their jobs. Case sensitive. Pass slugs. Check out all the keywords we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `company_keyword_slug_not` | `string[]` | No | Return results from companies that haven't mentioned any of these keywords in their jobs. Case sensitive. Pass slugs. Check out all the keywords we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `only_yc_companies` | `boolean \| null` | No | Only return YC companies |
+| `company_location_pattern_or` | `string[]` | No | Return companies whose city matches any of the patterns passed here. Case insensitive. For example, if you pass 'san francisco', it will return companies whose city is 'San Francisco', 'San Francisco Bay Area', etc. |
+| `company_country_code_or` | `string[]` | No | Return companies whose HQ country code is any of the ones passed here. Pass ISO 3166-1 alpha-2 codes, e.g. US, GB. |
+| `company_country_code_not` | `string[]` | No | Return companies whose HQ country code is not any of the ones passed here. Pass ISO 3166-1 alpha-2 codes, e.g. US, GB. |
+| `company_country_code_not_or_null` | `string[]` | No | Return companies whose HQ country code is not any of the ones passed here. Companies whose country we don't know are returned as well. Pass ISO 3166-1 alpha-2 codes, e.g. US, GB. |
+| `company_list_id_or` | `number[]` | No | Return companies that belong to any of the company lists passed here |
+| `company_list_id_not` | `number[]` | No | Return companies that don't belong to any of the company lists passed here |
+| `company_crm_status_or` | `string[]` | No | Return companies with any of these statuses in the CRM connected to your workspace: the keys of your own statuses (`customer`, `open_deal` and `former_customer` to start with), `in_crm` for any other company the CRM holds, and `no_crm_match` for companies it doesn't. A status your workspace no longer has matches no company, and without a CRM connected every company counts as `no_crm_match`. Webhooks and sales signals can't use this filter yet. |
+| `company_crm_status_not` | `string[]` | No | Return companies with none of these statuses in the CRM connected to your workspace. Takes the same values as `company_crm_status_or`. Webhooks and sales signals can't use this filter yet. |
+| `company_linkedin_url_exists` | `boolean \| null` | No | (Use `property_exists_or / property_exists_and` instead) Only return companies with a LinkedIn URL |
+| `revealed_company_data` | `boolean \| null` | No | Filter companies (or jobs by their company) by whether the caller's team has them revealed. A company counts as revealed for 90 days after the team reveals it. `true` returns only revealed companies; `false` returns only companies the team has not revealed in the last 90 days, including the ones it never revealed. |
+| `company_revealed_layers_or` | `(profile \| technographics \| buying_intents)[]` | No | Filter companies (or jobs by their company) to the ones whose tech stack (`technographics`) or buying intents (`buying_intents`) the caller's team holds now, any of the layers given. `profile` is any company the team holds. A company stays held for 90 days after the team reveals it, in the app, an export or the MCP, and is free to see and export again in all three during that time. On an account without one credit balance, a reveal holds every layer. |
+| `company_revealed_at_gte` | `string \| null` | No | Filter companies (or jobs by their company) by when the company was revealed in the caller's account. Returns only companies revealed at or after this ISO-8601 timestamp. Scoped to the caller's team — has no effect for companies the team has never revealed. |
+| `company_revealed_at_lte` | `string \| null` | No | Filter companies (or jobs by their company) by when the company was revealed in the caller's account. Returns only companies revealed at or before this ISO-8601 timestamp. Scoped to the caller's team — has no effect for companies the team has never revealed. |
+| `company_not_revealed_at_gte` | `string \| null` | No | Exclude companies (or jobs by their company) revealed in the caller's account at or after this ISO-8601 timestamp. Combine with `company_not_revealed_at_lte` to exclude a window. Companies the team never revealed are kept. |
+| `company_not_revealed_at_lte` | `string \| null` | No | Exclude companies (or jobs by their company) revealed in the caller's account at or before this ISO-8601 timestamp. Combine with `company_not_revealed_at_gte` to exclude a window. Companies the team never revealed are kept. |
+| `company_revealed_within_hours` | `number \| null` | No | Return only companies (or jobs by their company) revealed in the caller's account in the last N hours, counted back from when the search runs. `168` is the last 7 days. Saved searches and webhooks resolve the window on every run. It counts every reveal in the window: with N above 90 days (2160 hours) it also returns companies whose 90-day reveal has expired, which cost a credit to see again. |
+| `company_not_revealed_within_hours` | `number \| null` | No | Exclude companies (or jobs by their company) revealed in the caller's account in the last N hours, counted back from when the search runs. `168` hides what the team revealed in the last 7 days; companies revealed earlier, or never, are kept. Viewing an already-revealed company again does not restart its window. Unlike `revealed_company_data=false`, which excludes the whole 90-day reveal period, this only excludes reveals inside the window. |
+| `last_funding_round_date_lte` | `string \| null` | No | Only return companies whose last funding round date is before or on this date. Format: 'YYYY-MM-DD' |
+| `last_funding_round_date_gte` | `string \| null` | No | Only return companies whose last funding round date is after or on this date. Format: 'YYYY-MM-DD' |
+| `include_total_results` | `boolean` | No | When enabled, calculates and returns `total_results` and `total_companies` fields in the response. WARNING: This significantly slows down responses as it requires reading the entire dataset. Recommended usage: enable only for the initial request to get totals, then disable for subsequent pagination requests. To get only the totals, without any record, use the count endpoint (`POST /v1/jobs/search/count` or `POST /v1/companies/search/count`) instead. |
+| `job_filters` | `object \| null` | No | Filter companies by the jobs they have posted. Takes the job filters of the job search endpoint and requires a date filter (`posted_at_max_age_days`, `posted_at_min_age_days`, `posted_at_gte`, `posted_at_lte` or a `discovered_at_*` filter). Returns companies with at least one matching job, or at least `min_num_jobs_found` if set. |
+| `min_num_jobs_found` | `number \| null` | No | Minimum number of jobs matching `job_filters` a company must have to be returned (thresholds the `num_jobs_found` count). Requires `job_filters` with a date filter, so the count is always computed over the date-bounded set of matching jobs. |
+| `tech_filters` | `object \| null` | No | Filter by technologies and buying intent topics detected for the company |
+
+<AccordionGroup>
+<Accordion title="order_by full type">
+
+```text
+{
+  desc?: boolean,
+  field: relevance | name | num_jobs | num_jobs_last_30_days | num_jobs_found | employee_count | alexa_ranking | founded_year | annual_revenue_usd | total_funding_usd | last_funding_round_date | confidence | jobs | first_date_found
+}[]
+```
+</Accordion>
+
+<Accordion title="job_filters full type">
+
+```text
+{
+  job_title_or?: string[],
+  job_title_not?: string[],
+  job_title_pattern_and?: string[],
+  job_title_pattern_or?: string[],
+  job_title_pattern_not?: string[],
+  job_country_code_or?: string[],
+  job_country_code_not?: string[],
+  posted_at_max_age_days?: number | null,
+  posted_at_min_age_days?: number | null,
+  posted_at_gte?: string | null,
+  posted_at_lte?: string | null,
+  discovered_at_max_age_days?: number | null,
+  discovered_at_min_age_days?: number | null,
+  discovered_at_gte?: string | string | null,
+  discovered_at_lte?: string | string | null,
+  job_description_pattern_or?: string[],
+  job_description_pattern_not?: string[],
+  job_description_pattern_and?: string[],
+  job_description_pattern_is_case_insensitive?: boolean | null,
+  job_description_contains_or?: string[],
+  job_description_contains_not?: string[],
+  job_description_pattern_case_sensitive_or?: string[],
+  remote?: boolean | null,
+  workplace_types_or?: (on_site | hybrid | remote)[] | null,
+  only_jobs_with_reports_to?: boolean | null,
+  reports_to_exists?: boolean | null,
+  final_url_exists?: boolean | null,
+  only_jobs_with_hiring_managers?: boolean | null,
+  hiring_managers_exists?: boolean | null,
+  job_id_or?: number[],
+  job_id_not?: number[],
+  job_export_key_or?: {
+    neg_posted_at_timestamp: number,
+    url_hashed: number,
+    company_name_slug: string
+  }[],
+  job_ids?: number[],
+  job_seniority_or?: (c_level | staff | senior | junior | mid_level)[],
+  min_salary_usd?: number | null,
+  max_salary_usd?: number | null,
+  job_technology_slug_or?: string[],
+  job_technology_slug_not?: string[],
+  job_technology_slug_and?: string[],
+  job_keyword_slug_or?: string[],
+  job_keyword_slug_and?: string[],
+  job_keyword_slug_not?: string[],
+  job_location_pattern_or?: string[],
+  job_location_pattern_not?: string[],
+  job_location_or?: (number | {
+    id?: number | null
+  })[],
+  job_location_not?: (number | {
+    id?: number | null
+  })[],
+  url_domain_or?: string[],
+  url_domain_not?: string[],
+  scraper_name_pattern_or?: string[],
+  easy_apply?: boolean | null,
+  easy_apply_or_null?: boolean | null,
+  employment_statuses_or?: (full_time | part_time | temporary | internship | contract | freelance | co_founder | apprenticeship | seasonal | volunteer | other)[] | null,
+  is_closed?: boolean | null,
+  closed_at_gte?: string | null,
+  closed_at_lte?: string | null,
+  property_exists_or?: (final_url | hiring_team | employment_statuses)[],
+  property_exists_and?: (final_url | hiring_team | employment_statuses)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="tech_filters full type">
+
+```text
+{
+  keyword_slug_or?: string[],
+  keyword_category_slug_or?: string[],
+  keyword_parent_category_slug_or?: string[],
+  technology_slug_or?: string[],
+  technology_category_slug_or?: string[],
+  technology_parent_category_slug_or?: string[],
+  max_rank?: number | null,
+  min_jobs?: number | null,
+  max_jobs?: number | null,
+  min_relative_occurrence?: number | null,
+  first_date_found_gte?: string | null,
+  first_date_found_lte?: string | null,
+  last_date_found_gte?: string | null,
+  last_date_found_lte?: string | null,
+  confidence_or?: (low | medium | high)[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## listBuyingIntents
+
+`companies.listBuyingIntents`
+
+Get Company Buying Intents.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.companies.listBuyingIntents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string \| null` | No | Only return companies that match this TheirStack Company ID exactly. This ID is temporary and internal and will change in the future and become stable. Until then, it is only meant to be used internally by our UI (app.theirstack.com). For deduplication logic, use company_domain or company_linkedin_url instead. |
+| `company_name` | `string \| null` | No | Only return companies that match this name exactly, case-sensitively. |
+| `company_domain` | `string \| null` | No | Only return companies that match this domain exactly. It accepts full urls (https://www.google.com/) and emails (andrew@stripe.com). |
+| `company_linkedin_url` | `string \| null` | No | Return companies whose LinkedIn URL matches this URL exactly. |
+| `company_name_or` | `string[]` | No | Only return companies that match these names exactly, case-sensitively. Deprecated, use the `company_name` filter instead. |
+| `order_by` | `object[]` | No | List of column objects. You can pass several columns to order by, in order of priority. Only `field` is required, `desc` is True by default. |
+| `include_total_results` | `boolean \| null` | No | When enabled, calculates and returns `total_results` and `total_companies` fields in the response. WARNING: This significantly slows down responses as it requires reading the entire dataset. Recommended usage: enable only for the initial request to get totals, then disable for subsequent pagination requests. To get only the totals, without any record, use the count endpoint (`POST /v1/jobs/search/count` or `POST /v1/companies/search/count`) instead. |
+| `offset` | `number \| null` | No | Number of results to skip. Required for [offset-based pagination](https://theirstack.com/en/docs/api-reference/pagination). |
+| `page` | `number \| null` | No | Page number. Required when using [page-based pagination](https://theirstack.com/en/docs/api-reference/pagination). |
+| `limit` | `number \| null` | No | Number of results per page |
+| `keyword_slug_or` | `string[]` | No | Only return these keywords (technologies or buying intent topics). Case sensitive. Pass slugs. Check out all keywords at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `keyword_category_slug_or` | `string[]` | No | Only return keywords from any of these categories. Case sensitive. Pass slugs. Check out all keyword categories at [GET /v1/catalog/keywords/categories](https://theirstack.com/en/docs/api-reference/catalog/list_keyword_categories_v1) |
+| `keyword_parent_category_slug_or` | `string[]` | No | Only return keywords from any of these parent categories. Case sensitive. Pass slugs. Check out all keyword categories at [GET /v1/catalog/keywords/categories](https://theirstack.com/en/docs/api-reference/catalog/list_keyword_categories_v1) |
+| `technology_slug_or` | `string[]` | No | Deprecated: use `keyword_slug_or` instead. Only return these technologies. Case sensitive. Pass slugs. |
+| `technology_category_slug_or` | `string[]` | No | Deprecated: use `keyword_category_slug_or` instead. Only return keywords from any of these categories. Case sensitive. Pass slugs. |
+| `technology_parent_category_slug_or` | `string[]` | No | Deprecated: use `keyword_parent_category_slug_or` instead. Only return keywords from any of these parent categories. Case sensitive. Pass slugs. |
+| `max_rank` | `number \| null` | No | The rank measures how common a keyword (technology or buying intent topic) is within its category for a company. The keyword most mentioned among similar ones by a company has a rank of 1, the second 2, etc. Useful to keep only the primary technology or topic of each category. |
+| `min_jobs` | `number \| null` | No | Minimum number of jobs in which each company mentions the keyword (technology or buying intent topic) |
+| `max_jobs` | `number \| null` | No | Maximum number of jobs in which each company mentions the keyword (technology or buying intent topic) |
+| `min_relative_occurrence` | `number \| null` | No | Minimum value of relative_occurrence_within_category for each keyword (technology or buying intent topic). Higher values increase the probability that the company actually uses the technology or cares about the topic, because a higher share of the mentions within that category are of this keyword. |
+| `first_date_found_gte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the first time they were found was after or on this date. Format: "YYYY-MM-DD" |
+| `first_date_found_lte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the first time they were found was before or on this date. Format: "YYYY-MM-DD" |
+| `last_date_found_gte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the last time they were found was after or on this date. Format: "YYYY-MM-DD" |
+| `last_date_found_lte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the last time they were found was before or on this date. Format: "YYYY-MM-DD" |
+| `confidence_or` | `(low \| medium \| high)[]` | No | Only return keywords (technologies or buying intent topics) detected with any of these confidence levels. Available values: "high", "medium", "low" |
+
+<AccordionGroup>
+<Accordion title="order_by full type">
+
+```text
+{
+  desc?: boolean,
+  field?: jobs | jobs_last_7_days | jobs_last_30_days | jobs_last_180_days | last_date_found | first_date_found | relative_occurrence_within_category | theirstack_score | confidence | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  technology?: {
+    name?: string | null,
+    category?: string | null | null,
+    type?: string | null | null,
+    slug?: string | null,
+    category_slug?: string | null | null,
+    parent_category?: string | null | null,
+    parent_category_slug?: string | null | null,
+    logo?: string | null | null,
+    logo_thumbnail?: string | null | null
+  } | null,
+  confidence?: string | null,
+  jobs?: number | null,
+  jobs_last_7_days?: number | null,
+  jobs_last_30_days?: number | null,
+  jobs_last_180_days?: number | null,
+  first_date_found?: string | null,
+  last_date_found?: string | null,
+  rank_within_category?: number | null,
+  relative_occurrence_within_category?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  total_results?: number | null | null,
+  truncated_results?: number | null | null,
+  truncated_companies?: number | null | null,
+  total_companies?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTechnologies
+
+`companies.listTechnologies`
+
+Get Company Technographics.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.companies.listTechnologies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string \| null` | No | Only return companies that match this TheirStack Company ID exactly. This ID is temporary and internal and will change in the future and become stable. Until then, it is only meant to be used internally by our UI (app.theirstack.com). For deduplication logic, use company_domain or company_linkedin_url instead. |
+| `company_name` | `string \| null` | No | Only return companies that match this name exactly, case-sensitively. |
+| `company_domain` | `string \| null` | No | Only return companies that match this domain exactly. It accepts full urls (https://www.google.com/) and emails (andrew@stripe.com). |
+| `company_linkedin_url` | `string \| null` | No | Return companies whose LinkedIn URL matches this URL exactly. |
+| `company_name_or` | `string[]` | No | Only return companies that match these names exactly, case-sensitively. Deprecated, use the `company_name` filter instead. |
+| `order_by` | `object[]` | No | List of column objects. You can pass several columns to order by, in order of priority. Only `field` is required, `desc` is True by default. |
+| `include_total_results` | `boolean \| null` | No | When enabled, calculates and returns `total_results` and `total_companies` fields in the response. WARNING: This significantly slows down responses as it requires reading the entire dataset. Recommended usage: enable only for the initial request to get totals, then disable for subsequent pagination requests. To get only the totals, without any record, use the count endpoint (`POST /v1/jobs/search/count` or `POST /v1/companies/search/count`) instead. |
+| `offset` | `number \| null` | No | Number of results to skip. Required for [offset-based pagination](https://theirstack.com/en/docs/api-reference/pagination). |
+| `page` | `number \| null` | No | Page number. Required when using [page-based pagination](https://theirstack.com/en/docs/api-reference/pagination). |
+| `limit` | `number \| null` | No | Number of results per page |
+| `keyword_slug_or` | `string[]` | No | Only return these keywords (technologies or buying intent topics). Case sensitive. Pass slugs. Check out all keywords at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `keyword_category_slug_or` | `string[]` | No | Only return keywords from any of these categories. Case sensitive. Pass slugs. Check out all keyword categories at [GET /v1/catalog/keywords/categories](https://theirstack.com/en/docs/api-reference/catalog/list_keyword_categories_v1) |
+| `keyword_parent_category_slug_or` | `string[]` | No | Only return keywords from any of these parent categories. Case sensitive. Pass slugs. Check out all keyword categories at [GET /v1/catalog/keywords/categories](https://theirstack.com/en/docs/api-reference/catalog/list_keyword_categories_v1) |
+| `technology_slug_or` | `string[]` | No | Deprecated: use `keyword_slug_or` instead. Only return these technologies. Case sensitive. Pass slugs. |
+| `technology_category_slug_or` | `string[]` | No | Deprecated: use `keyword_category_slug_or` instead. Only return keywords from any of these categories. Case sensitive. Pass slugs. |
+| `technology_parent_category_slug_or` | `string[]` | No | Deprecated: use `keyword_parent_category_slug_or` instead. Only return keywords from any of these parent categories. Case sensitive. Pass slugs. |
+| `max_rank` | `number \| null` | No | The rank measures how common a keyword (technology or buying intent topic) is within its category for a company. The keyword most mentioned among similar ones by a company has a rank of 1, the second 2, etc. Useful to keep only the primary technology or topic of each category. |
+| `min_jobs` | `number \| null` | No | Minimum number of jobs in which each company mentions the keyword (technology or buying intent topic) |
+| `max_jobs` | `number \| null` | No | Maximum number of jobs in which each company mentions the keyword (technology or buying intent topic) |
+| `min_relative_occurrence` | `number \| null` | No | Minimum value of relative_occurrence_within_category for each keyword (technology or buying intent topic). Higher values increase the probability that the company actually uses the technology or cares about the topic, because a higher share of the mentions within that category are of this keyword. |
+| `first_date_found_gte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the first time they were found was after or on this date. Format: "YYYY-MM-DD" |
+| `first_date_found_lte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the first time they were found was before or on this date. Format: "YYYY-MM-DD" |
+| `last_date_found_gte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the last time they were found was after or on this date. Format: "YYYY-MM-DD" |
+| `last_date_found_lte` | `string \| null` | No | Only return keywords (technologies or buying intent topics) where the last time they were found was before or on this date. Format: "YYYY-MM-DD" |
+| `confidence_or` | `(low \| medium \| high)[]` | No | Only return keywords (technologies or buying intent topics) detected with any of these confidence levels. Available values: "high", "medium", "low" |
+
+<AccordionGroup>
+<Accordion title="order_by full type">
+
+```text
+{
+  desc?: boolean,
+  field?: jobs | jobs_last_7_days | jobs_last_30_days | jobs_last_180_days | last_date_found | first_date_found | relative_occurrence_within_category | theirstack_score | confidence | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  technology?: {
+    name?: string | null,
+    category?: string | null | null,
+    type?: string | null | null,
+    slug?: string | null,
+    category_slug?: string | null | null,
+    parent_category?: string | null | null,
+    parent_category_slug?: string | null | null,
+    logo?: string | null | null,
+    logo_thumbnail?: string | null | null
+  } | null,
+  confidence?: string | null,
+  jobs?: number | null,
+  jobs_last_7_days?: number | null,
+  jobs_last_30_days?: number | null,
+  jobs_last_180_days?: number | null,
+  first_date_found?: string | null,
+  last_date_found?: string | null,
+  rank_within_category?: number | null,
+  relative_occurrence_within_category?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  total_results?: number | null | null,
+  truncated_results?: number | null | null,
+  truncated_companies?: number | null | null,
+  total_companies?: number | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`companies.search`
+
+Search and filter companies by firmographics (industry, country, employee count, revenue), funding, the technologies they use (technographics) and hiring signals (the roles and technologies they are hiring for). Use it to find the companies that match a profile, such as the companies in a country that use a technology or are hiring for a role. Returns the matching companies along with the jobs and technology objects that matched the filters you passed.
+
+**Risk:** `read`
+
+```ts
+await corsair.theirstack.api.companies.search({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand_technology_slugs` | `string[]` | No | Specify technology slugs to include detailed technology usage information for each company. The response will include a 'technologies_found' field containing metrics like confidence score, ranking, and job count for each specified technology. Note: If a technology is not listed for a company, it means we haven't detected it in that company's jobs. This feature is useful for enriching company data with their technology stack details. |
+| `order_by` | `object[]` | No | List of column objects. You can pass several columns to order by, in order of priority. Only `field` is required, `desc` is True by default |
+| `company_name_or` | `string[]` | No | Only return companies that match these names exactly, case-sensitively. This filter acts as an OR filter, so if you pass more than one company name, it will return companies that match any of the names. |
+| `company_name_case_insensitive_or` | `string[]` | No | Only return companies that match these names exactly, case-insensitively. |
+| `company_id_or` | `string[]` | No | Only return companies that match these IDs exactly. This filter acts as an OR filter, so if you pass more than one company ID, it will return companies that match any of the IDs. |
+| `company_id_not` | `string[]` | No | Exclude companies that match these IDs. This filter acts as a NOT filter, so if you pass more than one company ID, it will exclude companies that match any of the IDs. |
+| `company_domain_or` | `string[]` | No | Only return companies that match these domains exactly. It accepts full urls (https://www.google.com/) and emails (andrew@stripe.com). This filter acts as an OR filter, so if you pass more than one company domain, it will return companies that match any of the domains. |
+| `company_domain_not` | `string[]` | No | Only return companies that don't match these domains exactly. It accepts full urls (https://www.google.com/) and emails (andrew@stripe.com). |
+| `company_name_not` | `string[]` | No | Only return companies that don't match these names exactly, case-sensitively. |
+| `company_name_partial_match_or` | `string[]` | No | Company names. Will return companies whose name contains any of the substrings passed here, case-insensitively. For example, if you pass "google", it will return "Google", "Google LLC", "Google Inc", etc. |
+| `company_name_partial_match_not` | `string[]` | No | Company names. Will return companies whose name doesn't contain any of the substrings passed here, case-insensitively. For example, if you pass 'google', it will exclude 'Google', 'Google LLC', 'Google Inc', etc. |
+| `company_linkedin_url_or` | `string[]` | No | Return companies whose LinkedIn page matches any of the values passed here. Both forms of LinkedIn company URL work — the vanity slug (`https://www.linkedin.com/company/google/`) and the numeric company ID (`https://www.linkedin.com/company/1038`) — as do a bare slug (`google`) and a bare numeric ID (`1038`). A numeric value is matched against the company's LinkedIn ID and its slug, so you do not need to know which of the two you are holding. We have a LinkedIn slug for ~26% of companies and a numeric LinkedIn ID for ~14%, so if you have the company's domain, `company_domain_or` matches more often. |
+| `property_exists_or` | `(domain \| linkedin_url)[]` | No | Return companies that have any of these fields not null. For example, if you pass ['domain', 'linkedin_url'], it will return companies that have a domain OR a linkedin_url set. |
+| `property_exists_and` | `(domain \| linkedin_url)[]` | No | Return companies that have all of these fields not null. For example, if you pass ['domain', 'linkedin_url'], it will return companies that have both domain AND linkedin_url set. |
+| `offset` | `number` | No | Number of results to skip. Required for [offset-based pagination](https://theirstack.com/en/docs/api-reference/pagination). In search, the free plan returns the first 5 pages only, so the offset must stay below 5 times `limit`; paid plans have no cap. |
+| `page` | `number` | No | Page number, starting at 0. Required when using [page-based pagination](https://theirstack.com/en/docs/api-reference/pagination). In search, the free plan returns pages 0 to 4 only; paid plans have no cap. |
+| `limit` | `number` | No | Number of results per page. In search, up to 25 on the free plan and 500 on paid plans. To get only the totals, use the count endpoint (`POST /v1/jobs/search/count` or `POST /v1/companies/search/count`) instead of a search. |
+| `cursor` | `string \| null` | No | Cursor for pagination |
+| `company_description_pattern_or` | `string[]` | No | Case-insensitive patterns to match in the company description. Will return companies that match any of the patterns. |
+| `company_description_pattern_not` | `string[]` | No | Case-insensitive patterns to match in the company description. Will exclude companies that match any of the patterns. |
+| `company_description_pattern_accent_insensitive` | `boolean \| null` | No | Set to True to make company description searches accent insensitive. For example, "á" will match "a" as well. |
+| `min_revenue_usd` | `number \| null` | No | Minimum company revenue, in USD |
+| `max_revenue_usd` | `number \| null` | No | Maximum company revenue, in USD |
+| `min_revenue_usd_or_null` | `number \| null` | No | Minimum company revenue, in USD. Also returns companies with unknown revenue. |
+| `max_revenue_usd_or_null` | `number \| null` | No | Maximum company revenue, in USD. Also returns companies with unknown revenue. |
+| `min_employee_count` | `number \| null` | No | Minimum number of employees in a company |
+| `max_employee_count` | `number \| null` | No | Maximum number of employees in a company |
+| `min_employee_count_or_null` | `number \| null` | No | Minimum number of employees in a company. If we don't have company size information, we will return it as well. |
+| `max_employee_count_or_null` | `number \| null` | No | Maximum number of employees in a company. If we don't have company size information, we will return it as well. |
+| `min_funding_usd` | `number \| null` | No | Minimum company funding, in USD |
+| `max_funding_usd` | `number \| null` | No | Maximum company funding, in USD |
+| `funding_stage_or` | `string[]` | No | Funding stages of companies returned. Possible values: ['angel', 'convertible_note', 'debt_financing', 'equity_crowdfunding', 'other', 'private_equity', 'seed', 'series_a', 'series_b', 'series_c', 'series_d', 'series_e', 'series_f', 'series_g', 'series_h', 'venture_round_not_specified', 'series_i', 'series_j', 'undisclosed', 'series_unknown', 'pre_seed', 'post_ipo_secondary', 'post_ipo_equity', 'post_ipo_debt', 'non_equity_assistance', 'late_vc', 'initial_coin_offering', 'growth_equity_vc', 'grant', 'early_vc', 'corporate_round', 'secondary_market', 'product_crowdfunding'] |
+| `industry_or` | `string[]` | No | Names of industries, case-insensitive. Results will only include companies that belong to any of the industries specified in this parameter. Available values: [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) WARNING: Deprecated parameter. Use the industry_id_or field instead. |
+| `industry_not` | `string[]` | No | Names of industries, case-insensitive. Results will exclude companies that belong to any of the industries specified in this parameter. Available values: [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) WARNING: Deprecated parameter. Use the industry_id_not field instead. |
+| `industry_id_or` | `number[]` | No | Industry codes. You can use any of [LinkedIn's Industry Codes V2](https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2) or [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) |
+| `industry_id_not` | `number[]` | No | Industry ids to exclude. You can use any of [LinkedIn's Industry Codes V2](https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2) or [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) |
+| `industry_id_not_or_null` | `number[]` | No | Industry ids to exclude. Companies whose industry we don't know are returned as well. You can use any of [LinkedIn's Industry Codes V2](https://learn.microsoft.com/en-us/linkedin/shared/references/reference-tables/industry-codes-v2) or [GET /v0/catalog/industries](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_industries_v0) |
+| `company_tags_or` | `string[]` | No | Return companies that match any of these keywords |
+| `company_type` | `recruiting_agency \| direct_employer \| all \| null` | No | Filter by company type. |
+| `company_investors_or` | `string[]` | No | Investors of the company |
+| `company_investors_partial_match_or` | `string[]` | No | Investors of the company. Will return companies for which any of their investors contains any of the substrings passed here. For example, if you pass 'andree', all funds that match it (like 'Andreessen Horowitz', 'Andreessen Horowitz LLC', etc). |
+| `company_technology_slug_or` | `string[]` | No | Return results from companies that have mentioned any of these technologies in their jobs (in job searches, not necessarily in the jobs returned). Case sensitive. Pass slugs. Check out all the technologies we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) with `keyword_type=technology` |
+| `company_technology_slug_and` | `string[]` | No | Return results from companies that have mentioned all of these technologies in their jobs (in job searches, not necessarily in the jobs returned). Case sensitive. Pass slugs. Check out all the technologies we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) with `keyword_type=technology` |
+| `company_technology_slug_not` | `string[]` | No | Return results from companies that haven't mentioned any of these technologies in their jobs. Case sensitive. Pass slugs. Check out all the technologies we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) with `keyword_type=technology` |
+| `company_keyword_slug_or` | `string[]` | No | Return results from companies that have mentioned any of these keywords in their jobs. Case sensitive. Pass slugs. Check out all the keywords we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `company_keyword_slug_and` | `string[]` | No | Return results from companies that have mentioned all of these keywords in their jobs. Case sensitive. Pass slugs. Check out all the keywords we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `company_keyword_slug_not` | `string[]` | No | Return results from companies that haven't mentioned any of these keywords in their jobs. Case sensitive. Pass slugs. Check out all the keywords we track at [GET /v0/catalog/keywords](https://theirstack.com/en/docs/api-reference/catalog/get_catalog_keywords_v0) |
+| `only_yc_companies` | `boolean \| null` | No | Only return YC companies |
+| `company_location_pattern_or` | `string[]` | No | Return companies whose city matches any of the patterns passed here. Case insensitive. For example, if you pass 'san francisco', it will return companies whose city is 'San Francisco', 'San Francisco Bay Area', etc. |
+| `company_country_code_or` | `string[]` | No | Return companies whose HQ country code is any of the ones passed here. Pass ISO 3166-1 alpha-2 codes, e.g. US, GB. |
+| `company_country_code_not` | `string[]` | No | Return companies whose HQ country code is not any of the ones passed here. Pass ISO 3166-1 alpha-2 codes, e.g. US, GB. |
+| `company_country_code_not_or_null` | `string[]` | No | Return companies whose HQ country code is not any of the ones passed here. Companies whose country we don't know are returned as well. Pass ISO 3166-1 alpha-2 codes, e.g. US, GB. |
+| `company_list_id_or` | `number[]` | No | Return companies that belong to any of the company lists passed here |
+| `company_list_id_not` | `number[]` | No | Return companies that don't belong to any of the company lists passed here |
+| `company_crm_status_or` | `string[]` | No | Return companies with any of these statuses in the CRM connected to your workspace: the keys of your own statuses (`customer`, `open_deal` and `former_customer` to start with), `in_crm` for any other company the CRM holds, and `no_crm_match` for companies it doesn't. A status your workspace no longer has matches no company, and without a CRM connected every company counts as `no_crm_match`. Webhooks and sales signals can't use this filter yet. |
+| `company_crm_status_not` | `string[]` | No | Return companies with none of these statuses in the CRM connected to your workspace. Takes the same values as `company_crm_status_or`. Webhooks and sales signals can't use this filter yet. |
+| `company_linkedin_url_exists` | `boolean \| null` | No | (Use `property_exists_or / property_exists_and` instead) Only return companies with a LinkedIn URL |
+| `revealed_company_data` | `boolean \| null` | No | Filter companies (or jobs by their company) by whether the caller's team has them revealed. A company counts as revealed for 90 days after the team reveals it. `true` returns only revealed companies; `false` returns only companies the team has not revealed in the last 90 days, including the ones it never revealed. |
+| `company_revealed_layers_or` | `(profile \| technographics \| buying_intents)[]` | No | Filter companies (or jobs by their company) to the ones whose tech stack (`technographics`) or buying intents (`buying_intents`) the caller's team holds now, any of the layers given. `profile` is any company the team holds. A company stays held for 90 days after the team reveals it, in the app, an export or the MCP, and is free to see and export again in all three during that time. On an account without one credit balance, a reveal holds every layer. |
+| `company_revealed_at_gte` | `string \| null` | No | Filter companies (or jobs by their company) by when the company was revealed in the caller's account. Returns only companies revealed at or after this ISO-8601 timestamp. Scoped to the caller's team — has no effect for companies the team has never revealed. |
+| `company_revealed_at_lte` | `string \| null` | No | Filter companies (or jobs by their company) by when the company was revealed in the caller's account. Returns only companies revealed at or before this ISO-8601 timestamp. Scoped to the caller's team — has no effect for companies the team has never revealed. |
+| `company_not_revealed_at_gte` | `string \| null` | No | Exclude companies (or jobs by their company) revealed in the caller's account at or after this ISO-8601 timestamp. Combine with `company_not_revealed_at_lte` to exclude a window. Companies the team never revealed are kept. |
+| `company_not_revealed_at_lte` | `string \| null` | No | Exclude companies (or jobs by their company) revealed in the caller's account at or before this ISO-8601 timestamp. Combine with `company_not_revealed_at_gte` to exclude a window. Companies the team never revealed are kept. |
+| `company_revealed_within_hours` | `number \| null` | No | Return only companies (or jobs by their company) revealed in the caller's account in the last N hours, counted back from when the search runs. `168` is the last 7 days. Saved searches and webhooks resolve the window on every run. It counts every reveal in the window: with N above 90 days (2160 hours) it also returns companies whose 90-day reveal has expired, which cost a credit to see again. |
+| `company_not_revealed_within_hours` | `number \| null` | No | Exclude companies (or jobs by their company) revealed in the caller's account in the last N hours, counted back from when the search runs. `168` hides what the team revealed in the last 7 days; companies revealed earlier, or never, are kept. Viewing an already-revealed company again does not restart its window. Unlike `revealed_company_data=false`, which excludes the whole 90-day reveal period, this only excludes reveals inside the window. |
+| `last_funding_round_date_lte` | `string \| null` | No | Only return companies whose last funding round date is before or on this date. Format: 'YYYY-MM-DD' |
+| `last_funding_round_date_gte` | `string \| null` | No | Only return companies whose last funding round date is after or on this date. Format: 'YYYY-MM-DD' |
+| `include_total_results` | `boolean` | No | When enabled, calculates and returns `total_results` and `total_companies` fields in the response. WARNING: This significantly slows down responses as it requires reading the entire dataset. Recommended usage: enable only for the initial request to get totals, then disable for subsequent pagination requests. To get only the totals, without any record, use the count endpoint (`POST /v1/jobs/search/count` or `POST /v1/companies/search/count`) instead. |
+| `job_filters` | `object \| null` | No | Filter companies by the jobs they have posted. Takes the job filters of the job search endpoint and requires a date filter (`posted_at_max_age_days`, `posted_at_min_age_days`, `posted_at_gte`, `posted_at_lte` or a `discovered_at_*` filter). Returns companies with at least one matching job, or at least `min_num_jobs_found` if set. |
+| `min_num_jobs_found` | `number \| null` | No | Minimum number of jobs matching `job_filters` a company must have to be returned (thresholds the `num_jobs_found` count). Requires `job_filters` with a date filter, so the count is always computed over the date-bounded set of matching jobs. |
+| `tech_filters` | `object \| null` | No | Filter by technologies and buying intent topics detected for the company |
+
+<AccordionGroup>
+<Accordion title="order_by full type">
+
+```text
+{
+  desc?: boolean,
+  field: relevance | name | num_jobs | num_jobs_last_30_days | num_jobs_found | employee_count | alexa_ranking | founded_year | annual_revenue_usd | total_funding_usd | last_funding_round_date | confidence | jobs | first_date_found
+}[]
+```
+</Accordion>
+
+<Accordion title="job_filters full type">
+
+```text
+{
+  job_title_or?: string[],
+  job_title_not?: string[],
+  job_title_pattern_and?: string[],
+  job_title_pattern_or?: string[],
+  job_title_pattern_not?: string[],
+  job_country_code_or?: string[],
+  job_country_code_not?: string[],
+  posted_at_max_age_days?: number | null,
+  posted_at_min_age_days?: number | null,
+  posted_at_gte?: string | null,
+  posted_at_lte?: string | null,
+  discovered_at_max_age_days?: number | null,
+  discovered_at_min_age_days?: number | null,
+  discovered_at_gte?: string | string | null,
+  discovered_at_lte?: string | string | null,
+  job_description_pattern_or?: string[],
+  job_description_pattern_not?: string[],
+  job_description_pattern_and?: string[],
+  job_description_pattern_is_case_insensitive?: boolean | null,
+  job_description_contains_or?: string[],
+  job_description_contains_not?: string[],
+  job_description_pattern_case_sensitive_or?: string[],
+  remote?: boolean | null,
+  workplace_types_or?: (on_site | hybrid | remote)[] | null,
+  only_jobs_with_reports_to?: boolean | null,
+  reports_to_exists?: boolean | null,
+  final_url_exists?: boolean | null,
+  only_jobs_with_hiring_managers?: boolean | null,
+  hiring_managers_exists?: boolean | null,
+  job_id_or?: number[],
+  job_id_not?: number[],
+  job_export_key_or?: {
+    neg_posted_at_timestamp: number,
+    url_hashed: number,
+    company_name_slug: string
+  }[],
+  job_ids?: number[],
+  job_seniority_or?: (c_level | staff | senior | junior | mid_level)[],
+  min_salary_usd?: number | null,
+  max_salary_usd?: number | null,
+  job_technology_slug_or?: string[],
+  job_technology_slug_not?: string[],
+  job_technology_slug_and?: string[],
+  job_keyword_slug_or?: string[],
+  job_keyword_slug_and?: string[],
+  job_keyword_slug_not?: string[],
+  job_location_pattern_or?: string[],
+  job_location_pattern_not?: string[],
+  job_location_or?: (number | {
+    id?: number | null
+  })[],
+  job_location_not?: (number | {
+    id?: number | null
+  })[],
+  url_domain_or?: string[],
+  url_domain_not?: string[],
+  scraper_name_pattern_or?: string[],
+  easy_apply?: boolean | null,
+  easy_apply_or_null?: boolean | null,
+  employment_statuses_or?: (full_time | part_time | temporary | internship | contract | freelance | co_founder | apprenticeship | seasonal | volunteer | other)[] | null,
+  is_closed?: boolean | null,
+  closed_at_gte?: string | null,
+  closed_at_lte?: string | null,
+  property_exists_or?: (final_url | hiring_team | employment_statuses)[],
+  property_exists_and?: (final_url | hiring_team | employment_statuses)[]
+} | null
+```
+</Accordion>
+
+<Accordion title="tech_filters full type">
+
+```text
+{
+  keyword_slug_or?: string[],
+  keyword_category_slug_or?: string[],
+  keyword_parent_category_slug_or?: string[],
+  technology_slug_or?: string[],
+  technology_category_slug_or?: string[],
+  technology_parent_category_slug_or?: string[],
+  max_rank?: number | null,
+  min_jobs?: number | null,
+  max_jobs?: number | null,
+  min_relative_occurrence?: number | null,
+  first_date_found_gte?: string | null,
+  first_date_found_lte?: string | null,
+  last_date_found_gte?: string | null,
+  last_date_found_lte?: string | null,
+  confidence_or?: (low | medium | high)[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  total_results?: number | null | null,
+  truncated_results?: number | null | null,
+  truncated_companies?: number | null | null,
+  total_companies?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  domain?: string | null | null,
+  industry?: string | null | null,
+  country?: string | null | null,
+  country_code?: string | null | null,
+  employee_count?: number | null | null,
+  logo?: string | null | null,
+  num_jobs?: number | null,
+  num_technologies?: number | null,
+  num_keywords?: number | null,
+  num_buying_intent_topics?: number | null,
+  possible_domains?: string[] | null,
+  url?: string | null | null,
+  industry_id?: number | null | null,
+  linkedin_url?: string | null | null,
+  num_jobs_last_30_days?: number | null,
+  num_jobs_found?: number | null | null,
+  yc_batch?: string | null | null,
+  apollo_id?: string | null | null,
+  linkedin_id?: string | null | null,
+  url_source?: string | null | null,
+  is_recruiting_agency?: boolean | null | null,
+  founded_year?: number | null | null,
+  annual_revenue_usd?: number | null | null,
+  annual_revenue_usd_readable?: string | null | null,
+  total_funding_usd?: number | null | null,
+  last_funding_round_date?: string | null | null,
+  last_funding_round_amount_readable?: string | null | null,
+  employee_count_range?: string | null | null,
+  long_description?: string | null | null,
+  seo_description?: string | null | null,
+  city?: string | null | null,
+  postal_code?: string | null | null,
+  company_keywords?: string[] | null | null,
+  company_tags?: string[] | null,
+  alexa_ranking?: number | null | null,
+  publicly_traded_symbol?: string | null | null,
+  publicly_traded_exchange?: string | null | null,
+  investors?: string[] | null | null,
+  funding_stage?: string | null | null,
+  has_blurred_data?: boolean | null,
+  keyword_slugs?: string[] | null,
+  technology_slugs?: string[] | null | null,
+  technology_names?: string[] | null | null,
+  technologies_found?: {
+    technology?: {
+      name?: string | null,
+      category?: string | null | null,
+      type?: string | null | null,
+      slug?: string | null,
+      category_slug?: string | null | null,
+      parent_category?: string | null | null,
+      parent_category_slug?: string | null | null,
+      logo?: string | null | null,
+      logo_thumbnail?: string | null | null
+    } | null,
+    confidence?: string | null,
+    jobs?: number | null,
+    jobs_last_7_days?: number | null,
+    jobs_last_30_days?: number | null,
+    jobs_last_180_days?: number | null,
+    first_date_found?: string | null,
+    last_date_found?: string | null,
+    rank_within_category?: number | null,
+    relative_occurrence_within_category?: number | null,
+    theirstack_score?: number | null | null,
+    company_name?: string | null
+  }[] | null,
+  jobs_found?: {
+    id?: number | null | null,
+    job_title?: string | null | null,
+    url?: string | null | null,
+    source_url?: string | null | null,
+    date_posted?: string | null | null,
+    has_blurred_data?: boolean | null,
+    company?: string | null
+  }[] | null,
+  keywords_found?: {
+    technology?: {
+      name?: string | null,
+      category?: string | null | null,
+      type?: string | null | null,
+      slug?: string | null,
+      category_slug?: string | null | null,
+      parent_category?: string | null | null,
+      parent_category_slug?: string | null | null,
+      logo?: string | null | null,
+      logo_thumbnail?: string | null | null
+    } | null,
+    confidence?: string | null,
+    jobs?: number | null,
+    jobs_last_7_days?: number | null,
+    jobs_last_30_days?: number | null,
+    jobs_last_180_days?: number | null,
+    first_date_found?: string | null,
+    last_date_found?: string | null,
+    rank_within_category?: number | null,
+    relative_occurrence_within_category?: number | null,
+    theirstack_score?: number | null | null,
+    company_name?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

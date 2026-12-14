@@ -1,0 +1,602 @@
+---
+title: "GetResponse API: Ab Tests"
+sidebarTitle: "Ab Tests"
+description: "GetResponse API reference for Ab Tests: 6 `getresponse.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [GetResponse API reference](/plugins/getresponse/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`abTests.cancel`
+
+This method allows you to schedule the cancellation of an A/B test. Cancelling an A/B test is an asynchronous operation. Stops a running A/B test for good; GetResponse has no route to resume it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.abTests.cancel({ abTestId: 'A3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTestId` | `string` | Yes | A/B test ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## chooseWinner
+
+`abTests.chooseWinner`
+
+Choose A/B test winner. Takes `abTestId`. Sends the chosen winning variant to the rest of the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.abTests.chooseWinner({ abTestId: 'A3r', variantId: 'VTB' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTestId` | `string` | Yes | A/B test ID |
+| `variantId` | `string` | Yes | The message variant ID. A variant identifier from https://apireference.getresponse.com/#operation/getAbtestsSubjectById. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## create
+
+`abTests.create`
+
+Create a new A/B test. Takes `name`, `campaign`, `fromField`, `replyTo`, `deliverySettings`, `flags`, `trackOpens`, `variants` and more. Schedules a subject-line A/B test: the variants go to a sample of the list, then the winner to the rest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getresponse.api.abTests.create({
+	name: 'Spring sale subject test',
+	campaign: { campaignId: '3Va2e' },
+	fromField: { fromFieldId: 'TTzW' },
+	deliverySettings: {
+		sendOn: { sendingType: 'now' },
+		winnerMode: 'automatic',
+		winningCriteria: 'open',
+		samplingPercentage: 20,
+		samplingTime: 'P0Y0M0DT5H30M0S',
+	},
+	variants: ['Spring sale starts today', 'Our spring collection is here'],
+	sendSettings: {
+		selectedCampaigns: ['3Va2e'],
+	},
+	content: { html: '<h1>Spring sale</h1><p>Our spring collection is here.</p>', plain: 'Spring sale. Our spring collection is here.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A/B test name |
+| `campaign` | `object` | Yes | — |
+| `fromField` | `object` | Yes | — |
+| `replyTo` | `object` | No | — |
+| `deliverySettings` | `object` | Yes | The A/B test delivery settings |
+| `flags` | `(clicktrack \| google_analytics \| ecommerce_tracking)[]` | No | — |
+| `trackOpens` | `true \| false` | No | Enables open tracking for the message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `variants` | `string[]` | Yes | Message variants. Please note, the number of subject variants should be between 2 and 5 |
+| `sendSettings` | `object` | Yes | The send settings for the A/B test |
+| `content` | `object` | Yes | The message content. |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId: string
+}
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId: string
+}
+```
+</Accordion>
+
+<Accordion title="deliverySettings full type">
+
+```text
+{
+  sendOn: {
+    sendingType: now | scheduled,
+    date?: string | null,
+    timeZone?: {
+      timeZoneId: number
+    }
+  },
+  winnerMode: automatic | manual,
+  winningCriteria: open | click,
+  samplingPercentage?: number,
+  samplingTime: string | null
+}
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[],
+  selectedSegments?: string[],
+  selectedSupressions?: string[],
+  excludedCampaigns?: string[],
+  excludedSegments?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string,
+  plain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `winnerSendingStart` | `string \| null \| null` | No | Date the winning message was sent on |
+| `statistics` | `object \| null` | No | The statistics of A/B test |
+| `variants` | `object[] \| null` | No | — |
+| `sendSettings` | `object \| null` | No | The send settings for the A/B test |
+| `editor` | `string \| null \| null` | No | The message editor used for the A/B test |
+| `content` | `object \| null` | No | The message content. |
+| `status` | `string \| null` | No | Newsletter status |
+| `stage` | `string \| null` | No | A/B test stage |
+| `deliverySettings` | `object \| null` | No | The A/B test delivery settings |
+| `flags` | `string[] \| null` | No | — |
+| `trackOpens` | `boolean \| null` | No | Enables open tracking for the message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `createdOn` | `string \| null \| null` | No | Date the A/B test was created on |
+| `updatedOn` | `string \| null \| null` | No | Date A/B test was updated on |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `abTestId` | `string \| null` | No | A/B test ID |
+| `name` | `string \| null` | No | A/B test name |
+| `campaign` | `object \| null` | No | List linked to A/B test |
+| `fromField` | `object \| null` | No | Newsletter's From" address" |
+| `replyTo` | `object \| null` | No | Newsletter's reply-to address |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  total?: {
+    delivered?: number | null,
+    openRate?: number | null,
+    clickRate?: number | null
+  } | null,
+  winner?: {
+    delivered?: number | null,
+    openRate?: number | null,
+    clickRate?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variantId?: string | null,
+  index?: string | null,
+  subject?: string | null,
+  isWinner?: boolean | null,
+  statistics?: {
+    delivered?: number | null,
+    openRate?: number | null,
+    clickRate?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSupressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverySettings full type">
+
+```text
+{
+  sendOn?: {
+    date?: string | null | null,
+    timeZone?: {
+      timeZoneId?: number | null,
+      timeZoneName?: number | null | null,
+      timeZoneOffset?: number | null | null
+    } | null
+  } | null,
+  winnerMode?: string | null,
+  winningCriteria?: string | null,
+  samplingPercentage?: number | null,
+  samplingTime?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`abTests.delete`
+
+This method allows you to delete an A/B test. Deletion is only permitted when the test is in one of the following states: `draft`, `cancelled`, `finished`, or `completed`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.getresponse.api.abTests.delete({ abTestId: 'A3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `abTestId` | `string` | Yes | A/B test ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | GetResponse accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`abTests.get`
+
+Get a single A/B test by ID. Takes `abTestId`.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.abTests.get({ abTestId: 'A3r' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `abTestId` | `string` | Yes | A/B test ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `winnerSendingStart` | `string \| null \| null` | No | Date the winning message was sent on |
+| `statistics` | `object \| null` | No | The statistics of A/B test |
+| `variants` | `object[] \| null` | No | — |
+| `sendSettings` | `object \| null` | No | The send settings for the A/B test |
+| `editor` | `string \| null \| null` | No | The message editor used for the A/B test |
+| `content` | `object \| null` | No | The message content. |
+| `status` | `string \| null` | No | Newsletter status |
+| `stage` | `string \| null` | No | A/B test stage |
+| `deliverySettings` | `object \| null` | No | The A/B test delivery settings |
+| `flags` | `string[] \| null` | No | — |
+| `trackOpens` | `boolean \| null` | No | Enables open tracking for the message. When true, message opens are tracked; when false, they are not. Defaults to true when omitted. |
+| `createdOn` | `string \| null \| null` | No | Date the A/B test was created on |
+| `updatedOn` | `string \| null \| null` | No | Date A/B test was updated on |
+| `href` | `string \| null` | No | Direct hyperlink to a resource |
+| `abTestId` | `string \| null` | No | A/B test ID |
+| `name` | `string \| null` | No | A/B test name |
+| `campaign` | `object \| null` | No | List linked to A/B test |
+| `fromField` | `object \| null` | No | Newsletter's From" address" |
+| `replyTo` | `object \| null` | No | Newsletter's reply-to address |
+
+<AccordionGroup>
+<Accordion title="statistics full type">
+
+```text
+{
+  total?: {
+    delivered?: number | null,
+    openRate?: number | null,
+    clickRate?: number | null
+  } | null,
+  winner?: {
+    delivered?: number | null,
+    openRate?: number | null,
+    clickRate?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="variants full type">
+
+```text
+{
+  variantId?: string | null,
+  index?: string | null,
+  subject?: string | null,
+  isWinner?: boolean | null,
+  statistics?: {
+    delivered?: number | null,
+    openRate?: number | null,
+    clickRate?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sendSettings full type">
+
+```text
+{
+  selectedCampaigns?: string[] | null,
+  selectedSegments?: string[] | null,
+  selectedSupressions?: string[] | null,
+  excludedCampaigns?: string[] | null,
+  excludedSegments?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="content full type">
+
+```text
+{
+  html?: string | null,
+  plain?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliverySettings full type">
+
+```text
+{
+  sendOn?: {
+    date?: string | null | null,
+    timeZone?: {
+      timeZoneId?: number | null,
+      timeZoneName?: number | null | null,
+      timeZoneOffset?: number | null | null
+    } | null
+  } | null,
+  winnerMode?: string | null,
+  winningCriteria?: string | null,
+  samplingPercentage?: number | null,
+  samplingTime?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaignId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fromField full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replyTo full type">
+
+```text
+{
+  fromFieldId?: string | null,
+  href?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`abTests.list`
+
+The list of A/B tests. Returns one page as `{ items, currentPage, totalPages, totalCount }`: pages start at 1 (`page`) and `perPage` takes up to 1000 (100 by default). Takes `query[name]`, `query[stage]`, `query[abTestId]`, `query[campaignId]`, `sort[name]`, `sort[stage]` and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.getresponse.api.abTests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query[name]` | `string` | No | Search A/B tests by name |
+| `query[stage]` | `preparing \| testing \| finished \| sending-winner \| cancelled \| draft \| completed` | No | Search A/B tests by stage |
+| `query[abTestId]` | `string` | No | Search A/B tests by ID. You can search for multiple A/B tests using comma-separated values, for example, `pgIH, CNXF` |
+| `query[campaignId]` | `string` | No | Search A/B tests by list ID. You can search for multiple A/B tests using comma-separated list IDs, for example, `pgIH, CNXF` |
+| `sort[name]` | `ASC \| DESC` | No | — |
+| `sort[stage]` | `ASC \| DESC` | No | — |
+| `sort[sendOn]` | `ASC \| DESC` | No | — |
+| `sort[totalDelivered]` | `ASC \| DESC` | No | — |
+| `fields` | `string` | No | List of fields that should be returned. Id is always returned. Fields should be separated by comma |
+| `perPage` | `number` | No | Requested number of results per page |
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of the list. |
+| `currentPage` | `number` | No | The page this is (GetResponse's `CurrentPage` header). |
+| `totalPages` | `number` | No | How many pages the list has at this `perPage` (`TotalPages` header). |
+| `totalCount` | `number` | No | How many items the list holds in all (`TotalCount` header). |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  status?: string | null,
+  stage?: string | null,
+  deliverySettings?: {
+    sendOn?: {
+      date?: string | null | null,
+      timeZone?: {
+        timeZoneId?: number | null,
+        timeZoneName?: number | null | null,
+        timeZoneOffset?: number | null | null
+      } | null
+    } | null,
+    winnerMode?: string | null,
+    winningCriteria?: string | null,
+    samplingPercentage?: number | null,
+    samplingTime?: string | null | null
+  } | null,
+  flags?: string[] | null,
+  trackOpens?: boolean | null,
+  createdOn?: string | null | null,
+  updatedOn?: string | null | null,
+  href?: string | null,
+  abTestId?: string | null,
+  name?: string | null,
+  campaign?: {
+    campaignId?: string | null,
+    href?: string | null
+  } | null,
+  fromField?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null,
+  replyTo?: {
+    fromFieldId?: string | null,
+    href?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

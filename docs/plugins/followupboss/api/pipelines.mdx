@@ -1,0 +1,307 @@
+---
+title: "Follow Up Boss API: Pipelines"
+sidebarTitle: "Pipelines"
+description: "Follow Up Boss API reference for Pipelines: 5 `followupboss.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Follow Up Boss API reference](/plugins/followupboss/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pipelines.create`
+
+Create a deal pipeline with an optional stage list
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.pipelines.create({ name: 'Buyer pipeline', stages: [{ name: 'New', closedStage: false }, { name: 'Touring', closedStage: false }, { name: 'Offer', closedStage: true }] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the pipeline. |
+| `description` | `string` | No | — |
+| `stages` | `object[]` | No | Stage objects to associate with the pipeline. |
+| `orderWeight` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  name: string,
+  closedStage: boolean,
+  description?: string,
+  orderWeight?: number,
+  color?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  orderWeight?: number | null,
+  color?: string | null,
+  closedStage?: boolean | number | null,
+  isProtected?: boolean | number | null,
+  peopleCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`pipelines.delete`
+
+Permanently delete a deal pipeline
+
+**Risk:** `destructive`
+
+```ts
+await corsair.followupboss.api.pipelines.delete({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The pipeline ID to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `resource` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`pipelines.get`
+
+Get one deal pipeline by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.pipelines.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The pipeline ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  orderWeight?: number | null,
+  color?: string | null,
+  closedStage?: boolean | number | null,
+  isProtected?: boolean | number | null,
+  peopleCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`pipelines.list`
+
+List the deal pipelines with their stages and order
+
+**Risk:** `read`
+
+```ts
+await corsair.followupboss.api.pipelines.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next` | `string` | No | Keyset cursor from the _metadata.next field; FUB enforces it for deep pagination. |
+| `limit` | `number` | No | Number of results to return, 1-100; FUB defaults to 10. |
+| `offset` | `number` | No | Number of rows to skip before returning results. |
+| `name` | `string` | No | The pipeline name to look up (must be an exact match). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipelines` | `object[]` | Yes | — |
+| `_metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pipelines full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  orderWeight?: number | null,
+  stages?: {
+    id?: number | null,
+    name?: string | null,
+    description?: string | null,
+    orderWeight?: number | null,
+    color?: string | null,
+    closedStage?: boolean | number | null,
+    isProtected?: boolean | number | null,
+    peopleCount?: number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="_metadata full type">
+
+```text
+{
+  collection?: string | null,
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null,
+  next?: string | null,
+  nextLink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pipelines.update`
+
+Update a pipeline's name, description or stage order
+
+**Risk:** `write`
+
+```ts
+await corsair.followupboss.api.pipelines.update({ id: 2, name: 'Buyer pipeline 2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The pipeline ID. |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `stages` | `object[]` | No | — |
+| `orderWeight` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  name: string,
+  closedStage: boolean,
+  description?: string,
+  orderWeight?: number,
+  color?: string,
+  id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `orderWeight` | `number \| null` | No | — |
+| `stages` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="stages full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  description?: string | null,
+  orderWeight?: number | null,
+  color?: string | null,
+  closedStage?: boolean | number | null,
+  isProtected?: boolean | number | null,
+  peopleCount?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

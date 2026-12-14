@@ -1,0 +1,659 @@
+---
+title: "OneDrive API: Files"
+sidebarTitle: "Files"
+description: "OneDrive API reference for Files: 6 `onedrive.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OneDrive API reference](/plugins/onedrive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFolder
+
+`files.createFolder`
+
+Create a new folder
+
+**Risk:** `write`
+
+```ts
+await corsair.onedrive.api.files.createFolder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `user_id` | `string` | No | — |
+| `description` | `string` | No | — |
+| `parent_folder` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `webUrl` | `string` | No | — |
+
+
+
+---
+
+## createTextFile
+
+`files.createTextFile`
+
+Create a new text file with content
+
+**Risk:** `write`
+
+```ts
+await corsair.onedrive.api.files.createTextFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `folder` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `conflict_behavior` | `fail \| replace \| rename` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `file` | `object` | No | — |
+| `name` | `string` | Yes | — |
+| `size` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  mimeType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findFile
+
+`files.findFile`
+
+Find a file by name
+
+**Risk:** `read`
+
+```ts
+await corsair.onedrive.api.files.findFile({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `folder` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `include_metadata` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | Yes | — |
+| `odata_context` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  size?: number,
+  webUrl?: string,
+  eTag?: string,
+  cTag?: string,
+  createdDateTime?: string,
+  lastModifiedDateTime?: string,
+  createdBy?: {
+    user?: {
+      id?: string,
+      displayName?: string
+    },
+    application?: {
+      id?: string,
+      displayName?: string
+    },
+    device?: {
+      id?: string,
+      displayName?: string
+    }
+  },
+  lastModifiedBy?: {
+    user?: {
+      id?: string,
+      displayName?: string
+    },
+    application?: {
+      id?: string,
+      displayName?: string
+    },
+    device?: {
+      id?: string,
+      displayName?: string
+    }
+  },
+  parentReference?: {
+    driveId?: string,
+    id?: string,
+    path?: string,
+    name?: string,
+    siteId?: string
+  },
+  file?: {
+    mimeType?: string,
+    hashes?: {
+      quickXorHash?: string,
+      sha1Hash?: string,
+      sha256Hash?: string
+    }
+  },
+  folder?: {
+    childCount?: number
+  },
+  deleted?: {
+    state?: string
+  },
+  @microsoft.graph.downloadUrl?: string,
+  children?: {
+    id: string,
+    name?: string,
+    size?: number,
+    webUrl?: string,
+    eTag?: string,
+    cTag?: string,
+    createdDateTime?: string,
+    lastModifiedDateTime?: string,
+    createdBy?: {
+      user?: {
+        id?: string,
+        displayName?: string
+      },
+      application?: {
+        id?: string,
+        displayName?: string
+      },
+      device?: {
+        id?: string,
+        displayName?: string
+      }
+    },
+    lastModifiedBy?: {
+      user?: {
+        id?: string,
+        displayName?: string
+      },
+      application?: {
+        id?: string,
+        displayName?: string
+      },
+      device?: {
+        id?: string,
+        displayName?: string
+      }
+    },
+    parentReference?: {
+      driveId?: string,
+      id?: string,
+      path?: string,
+      name?: string,
+      siteId?: string
+    },
+    file?: {
+      mimeType?: string,
+      hashes?: {
+        quickXorHash?: string,
+        sha1Hash?: string,
+        sha256Hash?: string
+      }
+    },
+    folder?: {
+      childCount?: number
+    },
+    deleted?: {
+      state?: string
+    },
+    @microsoft.graph.downloadUrl?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findFolder
+
+`files.findFolder`
+
+Find a folder by name
+
+**Risk:** `read`
+
+```ts
+await corsair.onedrive.api.files.findFolder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `top` | `number` | No | — |
+| `expand` | `string` | No | — |
+| `folder` | `string` | No | — |
+| `select` | `string[]` | No | — |
+| `orderby` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `skip_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  size?: number,
+  webUrl?: string,
+  eTag?: string,
+  cTag?: string,
+  createdDateTime?: string,
+  lastModifiedDateTime?: string,
+  createdBy?: {
+    user?: {
+      id?: string,
+      displayName?: string
+    },
+    application?: {
+      id?: string,
+      displayName?: string
+    },
+    device?: {
+      id?: string,
+      displayName?: string
+    }
+  },
+  lastModifiedBy?: {
+    user?: {
+      id?: string,
+      displayName?: string
+    },
+    application?: {
+      id?: string,
+      displayName?: string
+    },
+    device?: {
+      id?: string,
+      displayName?: string
+    }
+  },
+  parentReference?: {
+    driveId?: string,
+    id?: string,
+    path?: string,
+    name?: string,
+    siteId?: string
+  },
+  file?: {
+    mimeType?: string,
+    hashes?: {
+      quickXorHash?: string,
+      sha1Hash?: string,
+      sha256Hash?: string
+    }
+  },
+  folder?: {
+    childCount?: number
+  },
+  deleted?: {
+    state?: string
+  },
+  @microsoft.graph.downloadUrl?: string,
+  children?: {
+    id: string,
+    name?: string,
+    size?: number,
+    webUrl?: string,
+    eTag?: string,
+    cTag?: string,
+    createdDateTime?: string,
+    lastModifiedDateTime?: string,
+    createdBy?: {
+      user?: {
+        id?: string,
+        displayName?: string
+      },
+      application?: {
+        id?: string,
+        displayName?: string
+      },
+      device?: {
+        id?: string,
+        displayName?: string
+      }
+    },
+    lastModifiedBy?: {
+      user?: {
+        id?: string,
+        displayName?: string
+      },
+      application?: {
+        id?: string,
+        displayName?: string
+      },
+      device?: {
+        id?: string,
+        displayName?: string
+      }
+    },
+    parentReference?: {
+      driveId?: string,
+      id?: string,
+      path?: string,
+      name?: string,
+      siteId?: string
+    },
+    file?: {
+      mimeType?: string,
+      hashes?: {
+        quickXorHash?: string,
+        sha1Hash?: string,
+        sha256Hash?: string
+      }
+    },
+    folder?: {
+      childCount?: number
+    },
+    deleted?: {
+      state?: string
+    },
+    @microsoft.graph.downloadUrl?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+List files in the root drive
+
+**Risk:** `read`
+
+```ts
+await corsair.onedrive.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top` | `number` | No | — |
+| `select` | `string[]` | No | — |
+| `user_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `object[]` | Yes | — |
+| `@odata.nextLink` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  size?: number,
+  webUrl?: string,
+  eTag?: string,
+  cTag?: string,
+  createdDateTime?: string,
+  lastModifiedDateTime?: string,
+  createdBy?: {
+    user?: {
+      id?: string,
+      displayName?: string
+    },
+    application?: {
+      id?: string,
+      displayName?: string
+    },
+    device?: {
+      id?: string,
+      displayName?: string
+    }
+  },
+  lastModifiedBy?: {
+    user?: {
+      id?: string,
+      displayName?: string
+    },
+    application?: {
+      id?: string,
+      displayName?: string
+    },
+    device?: {
+      id?: string,
+      displayName?: string
+    }
+  },
+  parentReference?: {
+    driveId?: string,
+    id?: string,
+    path?: string,
+    name?: string,
+    siteId?: string
+  },
+  file?: {
+    mimeType?: string,
+    hashes?: {
+      quickXorHash?: string,
+      sha1Hash?: string,
+      sha256Hash?: string
+    }
+  },
+  folder?: {
+    childCount?: number
+  },
+  deleted?: {
+    state?: string
+  },
+  @microsoft.graph.downloadUrl?: string,
+  children?: {
+    id: string,
+    name?: string,
+    size?: number,
+    webUrl?: string,
+    eTag?: string,
+    cTag?: string,
+    createdDateTime?: string,
+    lastModifiedDateTime?: string,
+    createdBy?: {
+      user?: {
+        id?: string,
+        displayName?: string
+      },
+      application?: {
+        id?: string,
+        displayName?: string
+      },
+      device?: {
+        id?: string,
+        displayName?: string
+      }
+    },
+    lastModifiedBy?: {
+      user?: {
+        id?: string,
+        displayName?: string
+      },
+      application?: {
+        id?: string,
+        displayName?: string
+      },
+      device?: {
+        id?: string,
+        displayName?: string
+      }
+    },
+    parentReference?: {
+      driveId?: string,
+      id?: string,
+      path?: string,
+      name?: string,
+      siteId?: string
+    },
+    file?: {
+      mimeType?: string,
+      hashes?: {
+        quickXorHash?: string,
+        sha1Hash?: string,
+        sha256Hash?: string
+      }
+    },
+    folder?: {
+      childCount?: number
+    },
+    deleted?: {
+      state?: string
+    },
+    @microsoft.graph.downloadUrl?: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to OneDrive
+
+**Risk:** `write`
+
+```ts
+await corsair.onedrive.api.files.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+| `folder` | `string` | No | — |
+| `site_id` | `string` | No | — |
+| `user_id` | `string` | No | — |
+| `drive_id` | `string` | No | — |
+| `description` | `string` | No | — |
+| `defer_commit` | `boolean` | No | — |
+| `if_match_etag` | `string` | No | — |
+| `file_system_info` | `object` | No | — |
+| `conflict_behavior` | `rename \| fail \| replace` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  name: string,
+  s3key: string,
+  mimetype: string
+}
+```
+</Accordion>
+
+<Accordion title="file_system_info full type">
+
+```text
+{
+  createdDateTime?: string,
+  lastAccessedDateTime?: string,
+  lastModifiedDateTime?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `file` | `object` | No | — |
+| `name` | `string` | Yes | — |
+| `size` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  mimeType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

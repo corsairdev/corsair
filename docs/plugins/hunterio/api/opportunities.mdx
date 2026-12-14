@@ -1,0 +1,158 @@
+---
+title: "Hunter.io API: Opportunities"
+sidebarTitle: "Opportunities"
+description: "Hunter.io API reference for Opportunities: 2 `hunterio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hunter.io API reference](/plugins/hunterio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`opportunities.list`
+
+List the opportunities of this week: groups of people or companies similar to the leads and companies you saved
+
+**Risk:** `read`
+
+```ts
+await corsair.hunterio.api.opportunities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  type: string,
+  source: string,
+  description: string,
+  results_count: number,
+  score: number,
+  seen_at: string | null,
+  created_at: string,
+  next_call: {
+    endpoint: string,
+    params: Record<string, any>,
+    mcp_tool?: string | null,
+    charges_credits: boolean
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  results: number,
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## results
+
+`opportunities.results`
+
+List the masked people or the companies of one opportunity; reveal emails with multiDomainSearch.reveal
+
+**Risk:** `read`
+
+```ts
+await corsair.hunterio.api.opportunities.results({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    name: string | null,
+    position: string | null,
+    department: string | null,
+    seniority: string | null,
+    type: string,
+    provenance?: string | null,
+    decision_maker: boolean | null,
+    domain: string,
+    company_name: string | null,
+    full_name_exists: boolean,
+    phone_number_exists: boolean,
+    verification: {
+      date: string | null,
+      status: string | null
+    },
+    reveal_handle: string
+  } | {
+    domain: string,
+    company_name: string | null,
+    emails_count: {
+      personal: number,
+      generic: number,
+      total: number
+    }
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  type: string,
+  results: number,
+  limit: number,
+  offset: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

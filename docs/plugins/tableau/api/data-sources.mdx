@@ -1,0 +1,574 @@
+---
+title: "Tableau API: Data Sources"
+sidebarTitle: "Data Sources"
+description: "Tableau API reference for Data Sources: 10 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connections.list
+
+`dataSources.connections.list`
+
+List the connections for a published data source.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.dataSources.connections.list({ dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  connection?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dataSources.delete`
+
+Delete a published data source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.dataSources.delete({ dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## download
+
+`dataSources.download`
+
+Download a published data source.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.dataSources.download({ dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+| `includeExtract` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`dataSources.get`
+
+Get the details of a published data source.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.dataSources.get({ dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasource full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dataSources.list`
+
+List published data sources in the signed-in site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.dataSources.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `filter` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasources` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasources full type">
+
+```text
+{
+  datasource?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`dataSources.publish`
+
+Publish a data source file to a site project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.dataSources.publish({
+	datasourceType: 'hyper',
+	datasource: {
+		name: 'Superstore',
+		project: { id: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' },
+	},
+	file: { base64: 'VGFibGVhdSB0ZXN0', filename: 'Superstore.twbx', contentType: 'application/octet-stream' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasourceType` | `string` | Yes | — |
+| `overwrite` | `boolean` | No | — |
+| `asJob` | `boolean` | No | — |
+| `skipConnectionCheck` | `boolean` | No | — |
+| `append` | `boolean` | No | — |
+| `datasource` | `object` | Yes | — |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="datasource full type">
+
+```text
+{
+  name: string,
+  project: {
+    id: string
+  },
+  description?: string,
+  revisionNotes?: string,
+  useRemoteQueryAgent?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource` | `object \| null` | No | — |
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasource full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`dataSources.refresh`
+
+Queue a data source refresh.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.dataSources.refresh({ dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="job full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## revisions.delete
+
+`dataSources.revisions.delete`
+
+Delete a saved data source revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.dataSources.revisions.delete({ dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e', revisionNumber: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+| `revisionNumber` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tableau accepted the call; it answered with no body. |
+
+
+
+---
+
+## revisions.list
+
+`dataSources.revisions.list`
+
+List revisions for a published data source.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.dataSources.revisions.list({ dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revisions` | `object \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="revisions full type">
+
+```text
+{
+  revision?: {
+    id?: string | null,
+    name?: string | null,
+    contentUrl?: string | null,
+    description?: string | null,
+    siteRole?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    state?: string | null,
+    webpageUrl?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNumber?: number | string | null,
+  pageSize?: number | string | null,
+  totalAvailable?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dataSources.update`
+
+Update a data source's metadata, owner or project.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.dataSources.update({
+	dataSourceId: '1f2f3e4e-5d6d-7c8c-9b0b-1a2a3f4f5e6e',
+	datasource: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataSourceId` | `string` | Yes | — |
+| `datasource` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="datasource full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  project?: {
+    id: string
+  },
+  owner?: {
+    id: string
+  },
+  certificationNote?: string,
+  isCertified?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `datasource` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="datasource full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  contentUrl?: string | null,
+  description?: string | null,
+  siteRole?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  state?: string | null,
+  webpageUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

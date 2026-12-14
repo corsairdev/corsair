@@ -1,0 +1,227 @@
+---
+title: "beehiiv API: Polls"
+sidebarTitle: "Polls"
+description: "beehiiv API reference for Polls: 3 `beehiiv.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [beehiiv API reference](/plugins/beehiiv/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`polls.get`
+
+Get poll &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: polls:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.polls.get({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', pollId: 'poll_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `pollId` | `string` | Yes | The prefixed ID of the poll. |
+| `expand[]` | `(stats \| poll_responses \| trivia_answer)[] \| null` | No | Optionally expand the response to include additional data.&lt;br&gt; `stats` - Returns aggregate vote counts per choice and total completions.&lt;br&gt; `poll_responses` - Returns up to 10 most recent subscriber responses. Use /polls/&#123;pollId&#125;/responses for paginated access to all responses.&lt;br&gt; `trivia_answer` - Returns the correct answer for trivia-type polls. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  question?: string | null,
+  description?: string | null | null,
+  poll_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  poll_choices?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  trivia_answer?: string | null | null,
+  stats?: {
+    completions?: number | null,
+    vote_counts?: Record<string, number> | null
+  } | null | null,
+  total_responses?: number | null | null,
+  poll_responses?: {
+    id?: string | null,
+    subscription_id?: string | null | null,
+    subscription_deleted?: boolean | null,
+    poll_choice_id?: string | null,
+    poll_choice_label?: string | null | null,
+    created_at?: number | null,
+    extended_feedback?: string | null | null,
+    post_id?: string | null | null,
+    post_title?: string | null | null,
+    post_publish_date?: number | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`polls.list`
+
+List polls &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: polls:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.polls.list({ publicationId: 'pub_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. When provided, pagination will use cursor-based method which is more efficient and consistent than offset-based pagination. |
+| `page` | `number \| null` | No | **Offset-based pagination (deprecated)**: Page number for offset-based pagination. Please migrate to cursor-based pagination using the `cursor` parameter. If not specified, results 1-10 from page 1 will be returned. |
+| `order_by` | `created \| name \| null` | No | — |
+| `direction` | `asc \| desc \| null` | No | The direction of the request. Defaults to `asc`. |
+| `expand[]` | `(stats \| poll_responses \| trivia_answer)[] \| null` | No | Optionally expand the response to include additional data.&lt;br&gt; `stats` - Returns aggregate vote counts per choice and total completions.&lt;br&gt; `poll_responses` - Returns up to 10 most recent subscriber responses. Use /polls/&#123;pollId&#125;/responses for paginated access to all responses.&lt;br&gt; `trivia_answer` - Returns the correct answer for trivia-type polls. |
+| `post_id` | `string \| null` | No | Filter to only return polls that were embedded in the specified post. Accepts a prefixed post ID (e.g. `post_abc123`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of polls. |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page number the results are from. Only present when using deprecated offset-based pagination. |
+| `total_pages` | `number \| null \| null` | No | **Offset pagination only**: The total number of pages. Only present when using deprecated offset-based pagination. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. Only present when using cursor-based pagination. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. This will be null if has_more is false. Only present when using cursor-based pagination. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  question?: string | null,
+  description?: string | null | null,
+  poll_type?: string | null,
+  status?: string | null,
+  created_at?: number | null,
+  poll_choices?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  trivia_answer?: string | null | null,
+  stats?: {
+    completions?: number | null,
+    vote_counts?: Record<string, number> | null
+  } | null | null,
+  total_responses?: number | null | null,
+  poll_responses?: {
+    id?: string | null,
+    subscription_id?: string | null | null,
+    subscription_deleted?: boolean | null,
+    poll_choice_id?: string | null,
+    poll_choice_label?: string | null | null,
+    created_at?: number | null,
+    extended_feedback?: string | null | null,
+    post_id?: string | null | null,
+    post_title?: string | null | null,
+    post_publish_date?: number | null | null
+  }[] | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResponses
+
+`polls.listResponses`
+
+List poll responses &lt;Badge intent="info" minimal outlined&gt;OAuth Scope: polls:read&lt;/Badge&gt;.
+
+**Risk:** `read`
+
+```ts
+await corsair.beehiiv.api.polls.listResponses({ publicationId: 'pub_00000000-0000-0000-0000-000000000000', pollId: 'poll_00000000-0000-0000-0000-000000000000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `publicationId` | `string` | Yes | The prefixed ID of the publication. |
+| `pollId` | `string` | Yes | The prefixed ID of the poll. |
+| `limit` | `number \| null` | No | A limit on the number of objects to be returned. The limit can range between 1 and 100, and the default is 10. |
+| `cursor` | `string \| null` | No | **Cursor-based pagination (recommended)**: Use this opaque cursor token to fetch the next page of results. |
+| `page` | `number \| null` | No | **Offset-based pagination (deprecated)**: Page number for offset-based pagination. |
+| `order_by` | `created \| null` | No | — |
+| `direction` | `asc \| desc \| null` | No | The direction of the request. Defaults to `asc`. |
+| `expand[]` | `post[] \| null` | No | Optionally expand the response to include additional data.&lt;br&gt; `post` - Returns the post title and publication date for the post where each response was collected. |
+| `post_id` | `string \| null` | No | Filter to only return responses collected via the specified post. Accepts a prefixed post ID (e.g. `post_abc123`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | An array of poll responses. |
+| `limit` | `number \| null \| null` | No | The limit placed on the results. If no limit was specified in the request, this defaults to 10. |
+| `page` | `number \| null \| null` | No | **Offset pagination only**: The page number the results are from. Only present when using deprecated offset-based pagination. |
+| `total_pages` | `number \| null \| null` | No | **Offset pagination only**: The total number of pages. Only present when using deprecated offset-based pagination. |
+| `has_more` | `boolean \| null \| null` | No | **Cursor pagination only**: Indicates whether there are more results available after the current page. |
+| `next_cursor` | `string \| null \| null` | No | **Cursor pagination only**: The cursor token to use for fetching the next page of results. |
+| `total_results` | `number \| null \| null` | No | The total number of results from all pages. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  subscription_id?: string | null | null,
+  subscription_deleted?: boolean | null,
+  poll_choice_id?: string | null,
+  poll_choice_label?: string | null | null,
+  created_at?: number | null,
+  extended_feedback?: string | null | null,
+  post_id?: string | null | null,
+  post_title?: string | null | null,
+  post_publish_date?: number | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

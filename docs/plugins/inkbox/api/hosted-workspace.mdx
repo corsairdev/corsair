@@ -1,0 +1,1255 @@
+---
+title: "Inkbox API: Hosted Workspace"
+sidebarTitle: "Hosted Workspace"
+description: "Inkbox API reference for Hosted Workspace: 21 `inkbox.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Inkbox API reference](/plugins/inkbox/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## environment.get
+
+`hostedWorkspace.environment.get`
+
+Lists environment variables set on the hosted agent's computer; secret values are masked.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.environment.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `applies_to` | `string \| null` | No | — |
+| `supported` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | null,
+  secret?: boolean | null,
+  is_set?: boolean | null,
+  value?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## environment.update
+
+`hostedWorkspace.environment.update`
+
+Sets (`set`) or removes (`remove`) environment variables on the hosted agent's computer at `expected_version`. Changes apply to new processes.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.environment.update({ agent_handle: 'support-agent', expected_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `expected_version` | `number` | Yes | — |
+| `set` | `object` | No | — |
+| `remove` | `string[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="set full type">
+
+```text
+Record<string, {
+  value: string,
+  secret?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| null` | No | — |
+| `applies_to` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`hostedWorkspace.get`
+
+Returns the hosted agent's computer state, agent readiness, capabilities, funding and allowed actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identity_id` | `string \| null` | No | — |
+| `machine_id` | `string \| null \| null` | No | — |
+| `observed_at` | `string \| null` | No | — |
+| `computer` | `object \| null` | No | — |
+| `agent` | `object \| null` | No | — |
+| `automation` | `object \| null` | No | — |
+| `funding` | `object \| null` | No | — |
+| `configuration` | `object \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `allowed_actions` | `string[] \| null` | No | — |
+| `hosting` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `unavailable_sections` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="computer full type">
+
+```text
+{
+  state?: string | null,
+  desired_state?: string | null,
+  pause_requested?: boolean | null,
+  shape_id?: string | null | null,
+  version?: number | null | null,
+  created_at?: string | null,
+  tier?: string | null,
+  vcpus?: number | null,
+  memory_bytes?: number | null,
+  disk_bytes?: number | null,
+  software?: Record<string, string | null> | null | null,
+  operation?: {
+    id?: string | null,
+    machine_id?: string | null | null,
+    kind?: string | null,
+    state?: string | null,
+    error_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="agent full type">
+
+```text
+{
+  last_delivery_failure?: {
+    event_id?: string | null | null,
+    code?: string | null,
+    finished_unix_ms?: number | null
+  } | null | null,
+  state?: string | null,
+  observed_at?: string | null | null,
+  stale?: boolean | null,
+  generation?: number | null,
+  applied_generation?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="automation full type">
+
+```text
+{
+  idle_stop_enabled?: boolean | null,
+  idle_timeout_seconds?: number | null,
+  schedules_may_start?: boolean | null,
+  selected_events_may_start?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="funding full type">
+
+```text
+{
+  applied?: {
+    source?: string | null,
+    binding_id?: string | null | null,
+    key_revoked?: boolean | null | null
+  } | null | null,
+  selected_binding_id?: string | null | null,
+  pending?: boolean | null,
+  credits?: {
+    currency?: string | null,
+    one_time?: boolean | null,
+    grant_microusd?: number | null,
+    settled_microusd?: number | null,
+    reserved_microusd?: number | null,
+    available_microusd?: number | null,
+    activated?: boolean | null,
+    eligible?: boolean | null,
+    exhausted?: boolean | null
+  } | null | null,
+  observed_at?: string | null,
+  blockers?: {
+    code?: string | null,
+    message?: string | null,
+    scope?: string | null,
+    retryable?: boolean | null,
+    actions?: string[] | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="configuration full type">
+
+```text
+{
+  environment_version?: number | null | null,
+  applied_environment_version?: number | null | null,
+  pending?: boolean | null,
+  last_error?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  pause_resume?: boolean | null,
+  permission_mode_selection?: boolean | null,
+  model_selection?: boolean | null,
+  send_message?: boolean | null,
+  cancel_turn?: boolean | null,
+  approvals?: boolean | null,
+  questions?: boolean | null,
+  attachments?: boolean | null,
+  tool_activity?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="hosting full type">
+
+```text
+{
+  mode?: string | null,
+  identity_id?: string | null,
+  machine_id?: string | null | null,
+  harness?: string | null | null,
+  tier?: string | null | null,
+  shape_id?: string | null | null,
+  state?: string | null,
+  generation?: number | null,
+  applied_generation?: number | null,
+  default_model?: string | null,
+  instructions?: string | null,
+  trigger_events?: string[] | null,
+  default_trigger_events?: string[] | null,
+  follow_defaults?: boolean | null,
+  credential_binding_id?: string | null | null,
+  idle_stop_enabled?: boolean | null,
+  idle_timeout_seconds?: number | null,
+  last_error?: string | null | null,
+  quota_blocker?: {
+    resource?: string | null,
+    usage?: number | null,
+    limit?: number | null
+  } | null | null,
+  updated_at?: string | null | null,
+  url?: string | null | null,
+  delivery?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  resource?: string | null,
+  path?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOperation
+
+`hostedWorkspace.getOperation`
+
+Returns the progress and result of a workspace operation (start, stop, pause, resume, resize, terminal) by `operation_id`.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.getOperation({ operation_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `machine_id` | `string \| null \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `error_code` | `string \| null \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## getUsage
+
+`hostedWorkspace.getUsage`
+
+Returns current CPU, memory and disk usage of the hosted agent's computer.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.getUsage({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `sampled_at` | `string \| null \| null` | No | — |
+| `fresh_for_seconds` | `number \| null` | No | — |
+| `allocated` | `Record<string, number> \| null` | No | — |
+| `measured` | `Record<string, number \| number \| null> \| null \| null` | No | — |
+| `cpu_basis` | `string \| null` | No | — |
+| `storage_warning` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="storage_warning full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsageHistory
+
+`hostedWorkspace.getUsageHistory`
+
+Returns CPU, memory and disk usage history of the hosted agent's computer over a `window` (1h, 24h, 7d or 30d).
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.getUsageHistory({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `window` | `1h \| 24h \| 7d \| 30d` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `machine_id` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `from` | `string \| null` | No | — |
+| `to` | `string \| null` | No | — |
+| `resolution_seconds` | `number \| null` | No | — |
+| `sample_interval_seconds` | `number \| null` | No | — |
+| `missing_intervals` | `string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ports.get
+
+`hostedWorkspace.ports.get`
+
+Returns the hosted agent's public URL, default port and exposed ports.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.ports.get({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `version` | `number \| null` | No | Send back on update to avoid overwriting a concurrent change. |
+| `default_port` | `number \| null \| null` | No | — |
+| `ports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ports full type">
+
+```text
+{
+  port?: number | null,
+  public?: boolean | null,
+  url?: string | null | null,
+  token_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ports.rotateToken
+
+`hostedWorkspace.ports.rotateToken`
+
+Issues a new access token URL for an exposed port on the hosted agent; the old token stops working immediately. Requires an admin API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.ports.rotateToken({ port: 8080, agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `port` | `number` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `version` | `number \| null` | No | Send back on update to avoid overwriting a concurrent change. |
+| `default_port` | `number \| null \| null` | No | — |
+| `ports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ports full type">
+
+```text
+{
+  port?: number | null,
+  public?: boolean | null,
+  url?: string | null | null,
+  token_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## ports.update
+
+`hostedWorkspace.ports.update`
+
+Sets which ports the hosted agent exposes (`ports`, public or token-protected) and the `default_port`, given the current `version`. Removing a port deletes its token.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.ports.update({ agent_handle: 'support-agent', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `version` | `number` | Yes | The ``version`` last read; a changed version returns 409 ``stale_version``. |
+| `default_port` | `number \| null` | No | — |
+| `ports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ports full type">
+
+```text
+{
+  port: number,
+  public?: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+| `version` | `number \| null` | No | Send back on update to avoid overwriting a concurrent change. |
+| `default_port` | `number \| null \| null` | No | — |
+| `ports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ports full type">
+
+```text
+{
+  port?: number | null,
+  public?: boolean | null,
+  url?: string | null | null,
+  token_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resize
+
+`hostedWorkspace.resize`
+
+Changes a stopped hosted computer's CPU and memory (`shape_id`) and optionally `disk_bytes`, given `expected_version`. Runs asynchronously; larger shapes need a paid plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.resize({ agent_handle: 'support-agent', shape_id: 'v1-cpu2-ram4gb', expected_version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `shape_id` | `v1-cpu2-ram4gb \| v1-cpu4-ram8gb` | Yes | v1-cpu4-ram8gb is available on paid plans. |
+| `expected_version` | `number` | Yes | — |
+| `disk_bytes` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string \| null` | No | — |
+| `version` | `number \| null` | No | — |
+| `snapshot_id` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## runAction
+
+`hostedWorkspace.runAction`
+
+Starts, stops, pauses or resumes the hosted agent's computer (`action`) and returns an `operation_id` to poll; stop ends running programs but keeps files. Requires an admin API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.runAction({ action: 'start', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `start \| stop \| pause \| resume` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string \| null` | No | — |
+
+
+
+---
+
+## schedules.create
+
+`hostedWorkspace.schedules.create`
+
+Creates a scheduled run for the hosted agent (cron, interval or once, in `fields`) with `expected_revision` 0. Needs a running agent; scheduled runs auto-approve tool requests.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.schedules.create({ agent_handle: 'support-agent', expected_revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `expected_revision` | `number` | Yes | — |
+| `fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  task?: {
+    kind: prompt | script,
+    prompt?: string | null,
+    script?: string | null
+  } | null,
+  timing?: {
+    kind: once | interval | cron,
+    timezone?: string | null,
+    at?: string | null,
+    seconds?: number | null,
+    expression?: string | null
+  } | null,
+  enabled?: boolean | null,
+  catch_up?: boolean | null,
+  reauthorize?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controller_effective_state` | `string \| null \| null` | No | — |
+| `native_sync_status` | `string \| null \| null` | No | — |
+| `command_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `registration_status` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## schedules.delete
+
+`hostedWorkspace.schedules.delete`
+
+Deletes a hosted-agent schedule, given its current `expected_revision`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.schedules.delete({ schedule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent', expected_revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `expected_revision` | `number` | Yes | — |
+| `fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  task?: {
+    kind: prompt | script,
+    prompt?: string | null,
+    script?: string | null
+  } | null,
+  timing?: {
+    kind: once | interval | cron,
+    timezone?: string | null,
+    at?: string | null,
+    seconds?: number | null,
+    expression?: string | null
+  } | null,
+  enabled?: boolean | null,
+  catch_up?: boolean | null,
+  reauthorize?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controller_effective_state` | `string \| null \| null` | No | — |
+| `native_sync_status` | `string \| null \| null` | No | — |
+| `command_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `registration_status` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## schedules.list
+
+`hostedWorkspace.schedules.list`
+
+Lists the hosted agent's schedules with their registration status.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.schedules.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `after` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `computer_state` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  controller_effective_state?: string | null | null,
+  native_sync_status?: string | null | null,
+  conversation_id?: string | null | null,
+  id?: string | null,
+  revision?: number | null,
+  display?: {
+  } | null | null,
+  timing?: {
+  } | null,
+  timezone?: string | null,
+  enabled?: boolean | null,
+  registration_status?: string | null,
+  registration_error?: string | null | null,
+  next_run_at?: string | null | null,
+  last_result?: {
+    id?: string | null,
+    intended_due_at?: string | null,
+    started_at?: string | null | null,
+    finished_at?: string | null | null,
+    output_references?: {
+      conversation_id?: string | null,
+      message_id?: string | null,
+      availability?: string | null
+    }[] | null,
+    state?: string | null,
+    reason?: string | null | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null
+  } | null | null,
+  allowed_actions?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.listOccurrences
+
+`hostedWorkspace.schedules.listOccurrences`
+
+Lists past runs of one hosted-agent schedule and the conversation that holds their output.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.schedules.listOccurrences({ schedule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `conversation_id` | `string \| null \| null` | No | — |
+| `history_completeness` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  intended_due_at?: string | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null,
+  output_references?: {
+    conversation_id?: string | null,
+    message_id?: string | null,
+    availability?: string | null
+  }[] | null,
+  state?: string | null,
+  reason?: string | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.preview
+
+`hostedWorkspace.schedules.preview`
+
+Previews the next run times for a schedule `timing` (cron, interval or once) without saving anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.schedules.preview({
+	agent_handle: 'support-agent',
+	timing: { kind: 'once' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `timing` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="timing full type">
+
+```text
+{
+  kind: once | interval | cron,
+  timezone?: string | null,
+  at?: string | null,
+  seconds?: number | null,
+  expression?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timing` | `object \| null` | No | — |
+| `next_occurrences` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="timing full type">
+
+```text
+{
+  kind?: string | null,
+  timezone?: string | null | null,
+  at?: string | null | null,
+  seconds?: number | null | null,
+  expression?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedules.update
+
+`hostedWorkspace.schedules.update`
+
+Edits, pauses (`enabled: false`) or resumes a hosted-agent schedule via `fields`, given its current `expected_revision`.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.schedules.update({ schedule_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent', expected_revision: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+| `expected_revision` | `number` | Yes | — |
+| `fields` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  task?: {
+    kind: prompt | script,
+    prompt?: string | null,
+    script?: string | null
+  } | null,
+  timing?: {
+    kind: once | interval | cron,
+    timezone?: string | null,
+    at?: string | null,
+    seconds?: number | null,
+    expression?: string | null
+  } | null,
+  enabled?: boolean | null,
+  catch_up?: boolean | null,
+  reauthorize?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `controller_effective_state` | `string \| null \| null` | No | — |
+| `native_sync_status` | `string \| null \| null` | No | — |
+| `command_id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `registration_status` | `string \| null` | No | — |
+| `schedule_id` | `string \| null` | No | — |
+| `revision` | `number \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## terminals.close
+
+`hostedWorkspace.terminals.close`
+
+Closes a terminal session on the hosted agent's computer.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.terminals.close({ terminal_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terminal_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operation_id` | `string \| null` | No | — |
+
+
+
+---
+
+## terminals.create
+
+`hostedWorkspace.terminals.create`
+
+Opens a terminal or runs a command (`argv`, `cwd`, `env`, optional `pty`, `timeout_ms`) on the hosted agent's computer, which must be started. Requires an admin API key.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.terminals.create({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `argv` | `string[]` | No | — |
+| `env` | `Record<string, string>` | No | — |
+| `cwd` | `string` | No | — |
+| `timeout_ms` | `number` | No | — |
+| `output_limit_bytes` | `number` | No | — |
+| `pty` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pty full type">
+
+```text
+{
+  rows?: number,
+  cols?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `operation_id` | `string \| null` | No | — |
+| `receipt` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="receipt full type">
+
+```text
+{
+  exec_id?: string | null,
+  state?: string | null,
+  exit_code?: number | null | null,
+  signal?: number | null | null,
+  stdout_bytes?: number | null,
+  stderr_bytes?: number | null,
+  stdout_truncated?: boolean | null,
+  stderr_truncated?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminals.createTicket
+
+`hostedWorkspace.terminals.createTicket`
+
+Returns a short-lived ticket and URL to attach to a terminal session on the hosted agent's computer.
+
+**Risk:** `write`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.terminals.createTicket({ terminal_id: '7c9e6679-7425-40de-944b-e07fc1f90ae7', agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `terminal_id` | `string` | Yes | — |
+| `agent_handle` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticket` | `string \| null` | No | — |
+| `expires_at` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## terminals.list
+
+`hostedWorkspace.terminals.list`
+
+Lists terminal sessions on the hosted agent's computer.
+
+**Risk:** `read`
+
+```ts
+await corsair.inkbox.api.hostedWorkspace.terminals.list({ agent_handle: 'support-agent' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_handle` | `string` | Yes | — |
+| `after` | `string \| null` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `computer_state` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  terminal?: boolean | null,
+  state?: string | null | null,
+  exit_code?: number | null | null,
+  stdout_offset?: number | null,
+  stderr_offset?: number | null,
+  output_truncated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

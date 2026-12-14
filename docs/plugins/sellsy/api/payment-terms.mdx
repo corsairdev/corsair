@@ -1,0 +1,73 @@
+---
+title: "Sellsy API: Payment Terms"
+sidebarTitle: "Payment Terms"
+description: "Sellsy API reference for Payment Terms: 1 `sellsy.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Sellsy API reference](/plugins/sellsy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`paymentTerms.list`
+
+List payment terms in the connected Sellsy account.
+
+**Risk:** `read`
+
+```ts
+await corsair.sellsy.api.paymentTerms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The pagination limit |
+| `offset` | `number \| string` | No | The pagination offset |
+| `field` | `string[]` | No | Filters the fields returned in the response &lt;br /&gt;&lt;br /&gt; Example:&lt;br /&gt; - `field[]=id`: Return the `id` field&lt;br /&gt; - `field[]=address.id`: Return the `id` field of the `address` object&lt;br /&gt; - `field[]=addresses[].id`: Return the `id` field of the `address` objects&lt;br /&gt; &lt;br&gt; On endpoints that implement the `embed` query parameter, if you specified embeds in your call, you will need to request the `_embed` field as well.&lt;br&gt; Example:&lt;br&gt; - `field[]=_embed`: Return all fields from all requested embeds&lt;br&gt; - `field[]=_embed.address`: Return all fields from the `address` embed&lt;br&gt; - `field[]=_embed.company.name`: Return the `name` field from the `company` embed&lt;br&gt; |
+| `order` | `id \| rank` | No | The order field |
+| `embed` | `translations[]` | No | Additional object included in the result |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  pagination?: {
+    limit?: number | null,
+    total?: number | null,
+    count?: number | null,
+    offset?: number | string | null
+  } | null,
+  data?: {
+    id?: number | null,
+    label?: string | null,
+    rank?: number | null,
+    code?: string | null,
+    x_days?: number | null,
+    end_of_month?: boolean | null,
+    override_date?: boolean | null,
+    _embed?: {
+      translations?: {
+        id?: number | null,
+        lang_id?: number | null,
+        value?: string | null
+      }[] | null
+    } | null
+  }[] | null
+} | {
+  success: true,
+  unconfirmedResponse?: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

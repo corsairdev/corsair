@@ -1,0 +1,162 @@
+---
+title: "Zoho Analytics API: Tables"
+sidebarTitle: "Tables"
+description: "Zoho Analytics API reference for Tables: 2 `zohoanalytics.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Analytics API reference](/plugins/zohoanalytics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tables.create`
+
+Create Table in Zoho Analytics.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoanalytics.api.tables.create({
+	workspace_id: '35130000001055707',
+	CONFIG: {
+		tableDesign: {
+			TABLENAME: 'Zylker Orders',
+			COLUMNS: [{ COLUMNNAME: 'Zylker Orders', DATATYPE: 'PLAIN' }],
+		},
+	},
+	organization_id: '55522777',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `CONFIG` | `object` | Yes | Configuration that defines the table to be created. |
+
+<AccordionGroup>
+<Accordion title="CONFIG full type">
+
+```text
+{
+  tableDesign: {
+    TABLENAME: string,
+    TABLEDESCRIPTION?: string,
+    FOLDERNAME?: string,
+    COLUMNS: {
+      COLUMNNAME: string,
+      DATATYPE: PLAIN | MULTI_LINE | NUMBER | POSITIVE_NUMBER | DECIMAL_NUMBER | CURRENCY | PERCENT | AUTO_NUMBER | BOOLEAN | DATE | DATE_AS_DATE | TIME | DURATION | EMAIL | URL | GEO | GEO_NUM,
+      DESCRIPTION?: string,
+      MANDATORY?: string,
+      DEFAULT?: string,
+      ISHIDE?: true | false,
+      GEOROLE?: string,
+      LOOKUPCOLUMN?: {
+        TABLENAME: string,
+        COLUMNNAME: string
+      },
+      PII?: true | false
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the identifier of the newly created table. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  viewId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetadata
+
+`tables.getMetadata`
+
+Get Table Metadata in Zoho Analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoanalytics.api.tables.getMetadata({ workspace_id: '35130000001055707', view_id: '35130000001055707', organization_id: '55522777' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `string` | Yes | Organization ID. It is shown in the Zoho Analytics UI under Settings &gt; Organisation. |
+| `workspace_id` | `string` | Yes | ID of the workspace. |
+| `view_id` | `string` | Yes | ID of the view. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | Status of the request. |
+| `summary` | `string \| null` | No | Summary of the action performed. |
+| `data` | `object \| null` | No | JSONObject that holds the metadata of the table. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columns?: {
+    columnId?: string | null,
+    columnName?: string | null,
+    dataType?: string | null,
+    dataTypeId?: number | null,
+    dataTypeName?: string | null,
+    columnIndex?: number | null,
+    columnDesc?: string | null,
+    columnMaxSize?: number | null,
+    isNullable?: boolean | null,
+    defaultValue?: string | null,
+    pkTableName?: string | null,
+    pkColumnName?: string | null,
+    formulaDisplayName?: string | null,
+    isHidden?: boolean | null,
+    sortedOrder?: number | null,
+    sortedIndex?: number | null,
+    dateFormat?: string | null,
+    durationFormat?: string | null,
+    timeFormat?: string | null,
+    currencyFormat?: string | null,
+    thousandSeparator?: string | null,
+    decimalSeparator?: string | null,
+    decimalPlaces?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

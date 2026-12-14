@@ -1,0 +1,4228 @@
+---
+title: "Zoho CRM API: Blueprints"
+sidebarTitle: "Blueprints"
+description: "Zoho CRM API reference for Blueprints: 30 `zohocrm.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho CRM API reference](/plugins/zohocrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`blueprints.activate`
+
+Activate Blueprint. To publish a blueprint draft, republish a blueprint draft, or activate a previously deactivated blueprint in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.activate({
+	blueprintId: '4876876000000333001',
+	blueprints: [{ move_records: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | The ID of the blueprint to activate. Use the [Get Blueprint by ID](blueprints.yaml#$.paths./settings/blueprints/&#123;blueprintId&#125;.get) to retrieve the Blueprint ID. |
+| `blueprints` | `object[]` | Yes | This is the root key of the request body (Required) |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  map_states?: {
+    existing_state?: {
+      id?: string | null
+    },
+    replacing_state?: {
+      id?: string | null
+    }
+  }[] | null,
+  move_records: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    code?: string | null,
+    details?: {
+      name?: string | null | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## clone
+
+`blueprints.clone`
+
+Clone Blueprint. To clone a Blueprint in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.clone({
+	blueprintId: '4876876000000333001',
+	blueprints: [{
+		field: {},
+		layout: {},
+		module: 'Leads',
+		name: 'example',
+		type: 'example',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the ID of the Blueprint you want to clone. Refer to the [Blueprints](blueprints.yaml#$.paths./settings/blueprints.get) resource for valid values. |
+| `blueprints` | `object[]` | Yes | Represents the list of clone settings for the Blueprint to clone. The object specifies the clone settings for one Blueprint, including the module, name, clone type, and state mappings. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  layout: {
+    name?: string | null,
+    id?: string | null
+  },
+  pipeline?: {
+    name?: string | null,
+    id?: string | null
+  },
+  map_states?: {
+    clone_state?: {
+      actual_value?: string | null
+    },
+    existing_state?: {
+      actual_value?: string | null
+    }
+  }[] | null,
+  field: {
+    api_name?: string | null,
+    id?: string | null
+  },
+  module: string,
+  name: string,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[] \| null` | No | Represents the list of clone results. Each object reports the outcome of the clone request for one Blueprint. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    uncopied_before_criteria_fields?: null | null,
+    id?: string | null,
+    uncopied_entry_criteria_fields?: null | null,
+    uncopied_during_transition_fields?: null | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`blueprints.create`
+
+Create a Blueprint. To create a Blueprint with states and transitions for a module in your Zoho CRM organization. After creating the Blueprint, you must update each transition to set its modified time, which the user interface requires.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.create({
+	blueprints: [{
+		field: { id: '4876876000000333001' },
+		layout: { id: '4876876000000333001' },
+		module: { id: '4876876000000333001' },
+		name: 'example',
+		continuous: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[]` | Yes | Represents the root element that contains the details required to create the Blueprint. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  chart_data?: {
+    canvas_size: {
+      width: number | string,
+      height: number | string
+    },
+    nodes?: {
+      position_x: number | string,
+      position_y: number | string,
+      state: {
+        api_name: string
+      }
+    }[] | null,
+    connections?: {
+      from: {
+        end_point: {
+          position_x?: 0.5,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.5,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 1,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 0.12,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.88,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.12,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.88,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.3,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.7,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.3,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.7,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.21,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.79,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.21,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.79,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.4,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.6,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.4,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.6,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        },
+        state: {
+          api_name: string
+        }
+      },
+      to: {
+        end_point: {
+          position_x?: 0.5,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.5,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 1,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 0.12,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.88,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.12,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.88,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.3,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.7,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.3,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.7,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.21,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.79,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.21,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.79,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.4,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.6,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.4,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.6,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        },
+        state: {
+          api_name: string
+        }
+      },
+      api_name: string,
+      transition: {
+        name?: string | null,
+        api_name: string
+      }
+    }[] | null
+  },
+  criteria?: {
+    comparator?: string | null,
+    field?: {
+      id: string,
+      api_name?: string | null,
+      field_label?: string | null
+    },
+    type?: string | null,
+    value?: string | null
+  },
+  module: {
+    id: string,
+    api_name?: string | null,
+    precedence?: number | string | null
+  },
+  description?: string | null,
+  owners?: {
+    type: users | role | group | record_owner | portal_user_type,
+    resources: (
+      {
+        id?: string | null
+      } | {
+        id?: string | null
+      } | {
+        id?: string | null
+      } | {
+        id: string
+      }
+    )[]
+  }[] | null,
+  transitions?: {
+    criteria?: {
+      comparator: string,
+      field: {
+        id: string,
+        api_name?: string | null,
+        field_label?: string | null
+      },
+      type: string,
+      value?: string | null
+    },
+    trigger_type: manual | automatic,
+    module?: {
+      id: string,
+      api_name?: string | null,
+      precedence?: number | string | null
+    },
+    description?: string | null,
+    owners?: {
+      type?: users | role | group | record_owner | portal_user_type | null,
+      resources?: (
+        {
+          id?: string | null
+        } | {
+          id?: string | null
+        } | {
+          id?: string | null
+        } | {
+          id?: string | null
+        }
+      )[] | null
+    }[] | null,
+    include_states?: {
+      state?: {
+        name?: string | null,
+        api_name?: string | null
+      }
+    }[] | null,
+    layout?: {
+      name?: string | null,
+      id?: string | null,
+      api_name?: string | null
+    },
+    during_inputs?: {
+      validation_filter?: {
+        criteria: {
+          comparator: string,
+          field: {
+            id: string,
+            api_name?: string | null,
+            field_label?: string | null
+          },
+          type: string,
+          value: string
+        },
+        validation_message: string
+      },
+      sequence: number | string,
+      optional?: boolean | null,
+      field?: {
+        id: string,
+        api_name?: string | null,
+        field_label?: string | null
+      },
+      type: field | related_list | info | attachment | tags | notes | checklist | widget | kiosk
+    }[] | null,
+    common?: boolean | null,
+    api_name: string,
+    name: string,
+    transition_type: standalone_transition | parallel_transition | child_transition,
+    actions?: (
+      {
+        name?: string | null,
+        details?: {
+          name?: string | null,
+          id?: string
+        },
+        id?: string | null,
+        type: string | null
+      } | {
+        name?: string | null,
+        details?: {
+          name?: string | null,
+          id?: string
+        },
+        id?: string | null,
+        type: string | null
+      } | {
+        name?: string | null,
+        details?: {
+          name?: string | null,
+          id?: string
+        },
+        id?: string | null,
+        type: string | null
+      } | {
+        name?: string | null,
+        details?: {
+          name?: string | null,
+          id?: string
+        },
+        id?: string | null,
+        type: string | null
+      } | {
+        name?: string | null,
+        details?: {
+          name?: string | null,
+          id?: string
+        },
+        id?: string | null,
+        type: string | null
+      } | {
+        name?: string | null,
+        details?: {
+          name?: string | null,
+          id?: string
+        },
+        id?: string | null,
+        type: add_tags | remove_tags | sms | whatsapp | create_record | add_meeting | schedule_call | convert | null
+      }
+    )[] | null,
+    color_code?: string | null
+  }[] | null,
+  states?: {
+    name?: string | null,
+    state_escalation?: {
+      period: days | hours | minutes | business_days | business_hours,
+      value: number | string,
+      trigger_details: {
+        period: days | hours | minutes,
+        execute_type: before | on | after,
+        value: number | string,
+        actions?: (
+          {
+            name?: string | null,
+            details?: {
+              name?: string | null,
+              id?: string
+            },
+            id?: string | null,
+            type: string | null
+          } | {
+            name?: string | null,
+            details?: {
+              name?: string | null,
+              id?: string
+            },
+            id?: string | null,
+            type: string | null
+          } | {
+            name?: string | null,
+            details?: {
+              name?: string | null,
+              id?: string
+            },
+            id?: string | null,
+            type: string | null
+          } | {
+            name?: string | null,
+            details?: {
+              name?: string | null,
+              id?: string
+            },
+            id?: string | null,
+            type: string | null
+          } | {
+            name?: string | null,
+            details?: {
+              name?: string | null,
+              id?: string
+            },
+            id?: string | null,
+            type: string | null
+          } | {
+            name?: string | null,
+            details?: {
+              name?: string | null,
+              escalate_to?: {
+                type: user | role | group | team_user | profile,
+                id: string
+              }[] | null,
+              id: string
+            },
+            id?: string | null,
+            type: sla | circuits | whatsapp | sms | null
+          }
+        )[] | null
+      }[]
+    },
+    api_name: string,
+    pick_list_value?: {
+      actual_value?: string | null,
+      id: string
+    },
+    module?: {
+      id: string,
+      api_name?: string | null,
+      precedence?: number | string | null
+    }
+  }[] | null,
+  pipeline?: {
+    name?: string | null,
+    display_value?: string | null,
+    id: string,
+    api_name?: string | null
+  },
+  layout: {
+    name?: string | null,
+    id: string,
+    api_name?: string | null
+  },
+  field: {
+    id: string,
+    api_name?: string | null,
+    field_label?: string | null
+  },
+  api_name?: string | null,
+  continuous: boolean,
+  name: string,
+  connections?: {
+    from_state: {
+      name?: string | null,
+      api_name: string
+    },
+    transitions: {
+      name?: string | null,
+      api_name: string,
+      precedence?: number | string | null
+    },
+    api_name: string,
+    to_state: {
+      name?: string | null,
+      api_name: string
+    }
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[] \| null` | No | Represents the list containing the Blueprint created in the response. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    name?: string | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`blueprints.deactivate`
+
+Deactivate Blueprint. To deactivate a published blueprint in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.deactivate({
+	blueprintId: '4876876000000333001',
+	blueprints: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | The ID of the blueprint to deactivate. Use the [Get Blueprint by ID](blueprints.yaml#$.paths./settings/blueprints/&#123;blueprintId&#125;.get) to retrieve the Blueprint ID. |
+| `blueprints` | `object[]` | Yes | Root element within which data is specified (Required) |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  exit_records?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[] \| null` | No | Field: blueprints |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`blueprints.delete`
+
+Blueprint. Delete a specific blueprint by its blueprintId. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.blueprints.delete({ blueprintId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the unique ID of the Blueprint to delete. Use the [Get Blueprint by ID](blueprints.yaml#$.paths./settings/blueprints.get) to retrieve the Blueprint ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[] \| null` | No | Represents the list containing the deletion status of the specified Blueprint. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    name?: string | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`blueprints.deleteMany`
+
+Delete one or more Blueprints. To delete one or more Blueprints from your Zoho CRM organization. When multiple Blueprint IDs are passed, if some deletions succeed and others fail, the API responds with 207 Multi-Status. Check the status key in each response item to see the result of each deletion. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.blueprints.deleteMany({
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Represents the comma-separated list (CSV) of up to 100 [unique Blueprint IDs](blueprints.yaml#$.paths./settings/blueprints.get) to filter the results. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    code?: string | null,
+    details?: {
+      name?: string | null | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  blueprints?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`blueprints.get`
+
+Get details of a Blueprint by ID. To get the details of a single Blueprint by its unique identifier in your Zoho CRM organization, send a GET request with the target Blueprint ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.get({ blueprintId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the unique numeric ID of the Blueprint to retrieve. Use the [Get Blueprint by ID](blueprints.yaml#$.paths./settings/blueprints.get) to retrieve the Blueprint ID. |
+| `include` | `state \| transition` | No | Represents the additional fields to include in the response on demand. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    owner?: {
+      resources?: {
+        id?: string | null
+      }[] | null | null,
+      type?: string | null
+    }[] | null | null,
+    created_time?: string | null,
+    chart_data?: {
+      nodes?: {
+        position_x?: number | null,
+        position_y?: number | null,
+        state?: {
+          id?: string | null
+        } | null
+      }[] | null,
+      canvas_size?: {
+        width?: number | null,
+        height?: number | null
+      } | null,
+      connections?: {
+        from?: {
+          end_point?: {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | null,
+          state?: {
+            id?: string | null
+          } | null
+        } | null,
+        id?: string | null,
+        to?: {
+          end_point?: {
+            position_x?: number | null,
+            position_y?: number | null,
+            direction_x?: number | null,
+            direction_y?: number | null
+          } | null,
+          state?: {
+            id?: string | null
+          } | null
+        } | null,
+        transition?: {
+          api_name?: string | null,
+          name?: string | null,
+          id?: string | null
+        } | null
+      }[] | null
+    } | null | null,
+    module?: {
+      api_name?: string | null,
+      _precedence?: number | null,
+      id?: string | null
+    } | null,
+    description?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    layout?: {
+      api_name?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    modified_time?: string | null,
+    field?: {
+      api_name?: string | null,
+      field_label?: string | null,
+      id?: string | null
+    } | null,
+    api_name?: string | null,
+    continuous?: boolean | null,
+    criteria?: {
+      comparator?: string | null | null,
+      field?: {
+        id?: string | null,
+        api_name?: string | null | null,
+        field_label?: string | null | null
+      } | null,
+      type?: string | null | null,
+      value?: string | null | null
+    } | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    connections?: {
+      from_state?: {
+        api_name?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null,
+      id?: string | null,
+      transitions?: {
+        api_name?: string | null,
+        name?: string | null,
+        id?: string | null,
+        precedence?: number | null,
+        common?: boolean | null
+      } | null,
+      to_state?: {
+        api_name?: string | null,
+        name?: string | null,
+        id?: string | null
+      } | null
+    }[] | null,
+    pipeline?: {
+      name?: string | null | null,
+      display_value?: string | null | null,
+      id?: string | null,
+      api_name?: string | null | null
+    } | null,
+    states?: {
+      sla_configured?: boolean | null,
+      api_name?: string | null,
+      name?: string | null,
+      id?: string | null,
+      unsupported_features_present?: boolean | null
+    }[] | null,
+    transitions?: {
+      api_name?: string | null,
+      trigger_type?: string | null,
+      name?: string | null,
+      transition_type?: string | null,
+      global?: boolean | null,
+      id?: string | null,
+      parallel_transition_id?: string | null,
+      colour_code?: string | null,
+      special_features?: string[] | null,
+      unsupported_features_present?: boolean | null,
+      common?: boolean | null
+    }[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getForRecord
+
+`blueprints.getForRecord`
+
+Get Blueprint transitions of a record. To get the next available Blueprint transitions for a record in Zoho CRM, along with the fields available for each transition, the current value of each field, and their validations, if any.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.getForRecord({ moduleApiName: 'Leads', recordId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the module that contains the record. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record for which you want to retrieve or execute Blueprint transitions. |
+| `include_inner_details` | `boolean` | No | Specify whether to include inner details, such as the column name of the primary field on which the Blueprint is based, inside the **field** object of **process_info**. Possible values: true - Includes the inner details in the response. false - Excludes the inner details from the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprint?: {
+    process_info?: {
+      field_id?: string | null,
+      escalation?: {
+        days?: string | null,
+        status?: string | null
+      } | null | null,
+      is_continuous?: boolean | null,
+      api_name?: string | null,
+      continuous?: boolean | null,
+      field_label?: string | null,
+      name?: string | null,
+      column_name?: string | null,
+      field_value?: string | null,
+      current_picklist?: {
+        colour_code?: string | null | null,
+        id?: string | null,
+        value?: string | null
+      } | null,
+      id?: string | null,
+      field_name?: string | null
+    } | null,
+    transitions?: {
+      next_transitions?: any[] | null | null,
+      data?: {
+      } | null | null,
+      type?: string | null,
+      criteria_message?: string | null | null,
+      criteria_details?: {
+        group_operator?: string | null,
+        group?: (
+          {
+            group_operator?: string | null,
+            group?: ((recursive) | {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              } | null,
+              value?: string | null | null
+            })[] | null
+          } | {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            } | null,
+            value?: string | null | null
+          }
+        )[] | null
+      } | null | null,
+      execution_time?: null | null,
+      sequence?: number | null,
+      next_field_value?: string | null,
+      text_color_code?: string | null,
+      name?: string | null,
+      criteria_matched?: boolean | null,
+      id?: string | null,
+      parent_transition?: {
+        name?: string | null,
+        id?: string | null
+      } | null | null,
+      state?: string | null,
+      fields?: any[] | null | null,
+      color_code?: string | null,
+      percent_partial_save?: number | null,
+      is_accessible?: boolean | null
+    }[] | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getProcessConfigurations
+
+`blueprints.getProcessConfigurations`
+
+Blueprints Process Configurations. To retrieve the metadata of the Blueprint process configuration in your Zoho CRM organization, such as the number of configured Blueprints, the supported features and their limits, and the supported owner models.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.getProcessConfigurations({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crmOrgId` | `number \| string` | No | Specify the organization ID in the request header to identify the target Zoho CRM organization. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    common_transitions_per_blueprint?: number | null,
+    total_blueprint_configured?: number | null,
+    supported_features?: string[] | null,
+    maximum_allowed_blueprints?: number | null,
+    active_blueprint_configured?: number | null,
+    last_seen_module?: {
+      api_name?: string | null,
+      id?: string | null | null
+    } | null,
+    supported_owner_models?: string[] | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getRecordsCount
+
+`blueprints.getRecordsCount`
+
+Retrieve Blueprint stage record counts. To retrieve the number of records at each Blueprint stage for a specific Blueprint in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.getRecordsCount({ blueprintId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the unique ID of the Blueprint whose stage-level record counts are to be retrieved. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    records_count?: number | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUsageConfigurations
+
+`blueprints.getUsageConfigurations`
+
+Get blueprint usage configurations. To retrieve the configuration details required to configure a blueprint for a specific module in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.getUsageConfigurations({ module: 'Leads' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    timebox?: {
+      period?: {
+        name?: string | null,
+        display_name?: string | null
+      }[] | null,
+      minimum_values?: {
+        unit?: number | null,
+        period?: string | null
+      } | null
+    } | null,
+    process?: {
+      name?: {
+        unsupported_characters?: string[] | null,
+        max_length?: number | null
+      } | null,
+      description?: {
+        unsupported_characters?: string[] | null,
+        max_length?: number | null
+      } | null,
+      type?: (
+        {
+          blueprint_type?: string | null,
+          unsupported_components?: null | null
+        } | {
+          blueprint_type?: string | null,
+          unsupported_components?: (
+            {
+              name?: string | null,
+              input_components?: string[] | null
+            } | {
+              types?: string[] | null,
+              name?: string | null
+            }
+          )[] | null
+        }
+      )[] | null
+    } | null,
+    owners?: {
+      types?: string[] | null,
+      limit?: number | null,
+      display_name?: string | null
+    } | null,
+    transitions?: {
+      trigger_type?: {
+        supported_transition_types?: {
+          supported_components?: {
+            mandate_subcomponent?: boolean | null,
+            name?: string | null,
+            supported_subcomponents?: string[] | null | null
+          }[] | null,
+          name?: string | null,
+          limit?: number | null | null,
+          common_source?: boolean | null
+        }[] | null,
+        name?: string | null
+      }[] | null,
+      name?: {
+        unsupported_characters?: string[] | null,
+        max_length?: number | null
+      } | null,
+      description?: {
+        unsupported_characters?: string[] | null,
+        max_length?: number | null
+      } | null
+    } | null,
+    input_components?: {
+      types?: (
+        {
+          validation_supported?: boolean | null,
+          sub_components?: null | null,
+          api_name?: string | null,
+          name?: string | null,
+          standalone_component?: boolean | null,
+          limit_per_component?: number | null | null,
+          unsupported_values?: string[] | null
+        } | {
+          validation_supported?: boolean | null,
+          sub_components?: {
+            validation_supported?: boolean | null,
+            sub_components?: null | null,
+            api_name?: string | null,
+            name?: string | null,
+            standalone_component?: boolean | null,
+            limit_per_component?: number | null,
+            unsupported_values?: null | null
+          }[] | null,
+          api_name?: string | null,
+          name?: string | null,
+          standalone_component?: boolean | null,
+          limit_per_component?: number | null | null,
+          unsupported_values?: null | null
+        } | {
+          validation_supported?: boolean | null,
+          sub_components?: null | null,
+          api_name?: string | null,
+          name?: string | null,
+          standalone_component?: boolean | null,
+          limit_per_component?: null | null,
+          unsupported_values?: null | null
+        } | {
+          validation_supported?: boolean | null,
+          sub_components?: null | null,
+          api_name?: string | null,
+          name?: string | null,
+          standalone_component?: boolean | null,
+          limit_per_component?: number | null,
+          unsupported_values?: null | null
+        }
+      )[] | null,
+      limit?: number | null
+    } | null,
+    actions?: (
+      {
+        new?: boolean | null,
+        sub_actions?: {
+          api_name?: string | null,
+          name?: string | null,
+          display_name?: string | null
+        }[] | null,
+        associate_action?: boolean | null,
+        limit_per_action?: number | null | null,
+        execute_type?: null | null,
+        api_name?: string | null,
+        mandate_subactions?: boolean | null,
+        clickable?: boolean | null,
+        name?: string | null,
+        limit?: number | null,
+        display_name?: string | null
+      } | {
+        new?: boolean | null,
+        sub_actions?: null | null,
+        associate_action?: boolean | null,
+        limit_per_action?: number | null | null,
+        execute_type?: null | null,
+        api_name?: string | null,
+        mandate_subactions?: boolean | null,
+        clickable?: boolean | null,
+        name?: string | null,
+        limit?: number | null,
+        display_name?: string | null
+      } | {
+        new?: boolean | null,
+        sub_actions?: null | null,
+        associate_action?: boolean | null,
+        limit_per_action?: number | null | null,
+        execute_type?: null | null,
+        api_name?: string | null,
+        clickable?: boolean | null,
+        name?: string | null,
+        limit?: number | null,
+        display_name?: string | null,
+        mandate_subactions?: boolean | null,
+        unsupported_actions?: string[] | null
+      } | {
+        new?: boolean | null,
+        sub_actions?: {
+          api_name?: string | null,
+          name?: string | null,
+          display_name?: string | null
+        }[] | null,
+        associate_action?: boolean | null,
+        limit_per_action?: number | null | null,
+        execute_type?: (
+          {
+            period?: {
+              name?: string | null,
+              display_name?: string | null
+            }[] | null,
+            timebox_required?: boolean | null,
+            name?: string | null
+          } | {
+            timebox_required?: boolean | null,
+            name?: string | null,
+            period?: null | null
+          }
+        )[] | null,
+        api_name?: string | null,
+        mandate_subactions?: boolean | null,
+        clickable?: boolean | null,
+        name?: string | null,
+        limit?: number | null,
+        display_name?: string | null
+      }
+    )[] | null,
+    states?: {
+      supported_components?: (
+        {
+          mandate_subcomponent?: boolean | null,
+          name?: string | null,
+          supported_subcomponents?: string[] | null
+        } | {
+          mandate_subcomponent?: boolean | null,
+          name?: string | null,
+          supported_subcomponents?: null | null
+        }
+      )[] | null,
+      limit?: number | null
+    } | null,
+    transition_groups?: (
+      {
+        supported_components?: {
+          mandate_subcomponent?: boolean | null,
+          name?: string | null,
+          supported_subcomponents?: null | null
+        }[] | null,
+        name?: string | null,
+        display_name?: string | null
+      } | {
+        supported_components?: {
+          mandate_subcomponent?: boolean | null,
+          name?: string | null,
+          supported_subcomponents?: string[] | null
+        }[] | null,
+        name?: string | null,
+        display_name?: string | null
+      }
+    )[] | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`blueprints.list`
+
+Get blueprints. To retrieve the list of blueprints configured in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string` | No | Represents the page number to be accessed. |
+| `per_page` | `number \| string` | No | Represents the number of items to be returned per page. |
+| `module` | `string` | No | Represents the name of the module to filter the results. Use the [Get Modules API](modules.yaml#$.paths./settings/modules.get) to retrieve module ID and API name. |
+| `status` | `string` | No | Represents the status of the Blueprint to filter the results. |
+| `layout_id` | `number \| string` | No | Represents the ID of the layout to filter the results. Use the [Get Layouts Metadata API](layouts.yaml#$.paths./settings/layouts.get) to retrieve the Layout ID. |
+| `sort_by` | `string` | No | Represents the API name of the field based on which the list should be sorted. |
+| `sort_order` | `asc \| desc` | No | Represents the order in which the list should be sorted. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    layout?: {
+      api_name?: string | null,
+      name?: string | null,
+      id?: string | null
+    } | null,
+    status?: string | null,
+    field?: {
+      api_name?: string | null,
+      field_label?: string | null,
+      id?: string | null
+    } | null,
+    continuous?: boolean | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null,
+      precedence?: number | null
+    } | null,
+    name?: string | null,
+    modified_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    id?: string | null,
+    created_by?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    api_name?: string | null,
+    description?: string | null | null,
+    criteria?: {
+      comparator?: string | null | null,
+      field?: {
+        id?: string | null,
+        api_name?: string | null | null,
+        field_label?: string | null | null
+      } | null,
+      type?: string | null | null,
+      value?: string | null | null
+    } | null,
+    pipeline?: {
+      name?: string | null | null,
+      display_value?: string | null | null,
+      id?: string | null,
+      api_name?: string | null | null
+    } | null,
+    owner?: {
+      resources?: {
+        id?: string | null
+      }[] | null | null,
+      type?: string | null
+    }[] | null | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reorder
+
+`blueprints.reorder`
+
+Reorder Blueprints within a module. To update the display order of Blueprints within a Zoho CRM module, submit a list of Blueprint entries each specifying an ID and the desired sequence_number.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.reorder({
+	module: 'Leads',
+	blueprints: [{ id: '4876876000000333001', sequence_number: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `module` | `string` | Yes | Specify the API name of the module for which the Blueprint action is to be performed. |
+| `blueprints` | `object[]` | Yes | Contains the list of Blueprint entries whose display order is to be updated. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  sequence_number: number | string,
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  blueprints?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.create
+
+`blueprints.states.create`
+
+Create Blueprint States. To create one or more states for a Blueprint in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.states.create({
+	blueprintId: '4876876000000333001',
+	states: [{
+		module: { id: '4876876000000333001' },
+		pick_list_value: { id: '4876876000000333001' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the [unique ID of the Blueprint](blueprints.yaml#$.paths./settings/blueprints.get) for which you want to create states. |
+| `states` | `object[]` | Yes | The list of Blueprint state objects to be included in the batch create request. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  process_id?: string | null,
+  state_escalation?: {
+    period: days | hours | minutes | business_days | business_hours,
+    value: number | string,
+    trigger_details: {
+      period: days | hours | minutes | business_days | business_hours,
+      execute_type: before | on | after,
+      value: number | string,
+      actions: (
+        {
+          type: string,
+          details: {
+            name?: string | null,
+            escalate_to?: {
+              type: user | role | group | team_user | profile,
+              id: string
+            }[]
+          }
+        } | {
+          type: circuits | whatsapp | sms,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        }
+      )[]
+    }[]
+  },
+  pick_list_value: {
+    actual_value?: string | null,
+    id: string
+  },
+  module: {
+    api_name?: string | null,
+    id: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  states?: {
+    code?: string | null,
+    details?: {
+      name?: string | null | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  states?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.delete
+
+`blueprints.states.delete`
+
+Delete a Blueprint state. To delete a single state from a Blueprint in your Zoho CRM organization. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.blueprints.states.delete({ blueprintId: '4876876000000333001', stateId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the [unique ID of the Blueprint](blueprints.yaml#$.paths./settings/blueprints.get) for which you want to delete a state. |
+| `stateId` | `string` | Yes | Represents the unique ID of the Blueprint state. Use the [Get Blueprint States API](blueprint_state_config.yaml#$.paths./settings/blueprints/&#123;blueprintId&#125;/states.get) to retrieve the state ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `states` | `object[] \| null` | No | The list of Blueprint state objects affected by the delete operation. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    name?: string | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## states.deleteMany
+
+`blueprints.states.deleteMany`
+
+Delete Blueprint States. To delete one or more states from a Blueprint in your Zoho CRM organization. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.blueprints.states.deleteMany({
+	blueprintId: '4876876000000333001',
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the [unique ID of the Blueprint](blueprints.yaml#$.paths./settings/blueprints.get) for which you want to delete states. |
+| `ids` | `string[]` | Yes | Specify the [unique state IDs](blueprint_state_config.yaml#$.paths./settings/blueprints/&#123;blueprintId&#125;/states.get) to filter the query results. Accepts comma-separated values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  states?: {
+    code?: string | null,
+    details?: {
+      name?: string | null | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  states?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.get
+
+`blueprints.states.get`
+
+Get a Blueprint state by ID. To retrieve the details of a single Blueprint state in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.states.get({ blueprintId: '4876876000000333001', stateId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the [unique ID of the Blueprint](blueprints.yaml#$.paths./settings/blueprints.get) for which you want to retrieve the state. |
+| `stateId` | `string` | Yes | Represents the unique ID of the state. Use the [Get Blueprint States API](blueprint_state_config.yaml#$.paths./settings/blueprints/&#123;blueprintId&#125;/states.get) to retrieve the state ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  states?: {
+    process_id?: string | null,
+    state_escalation?: {
+      period?: string | null,
+      value?: number | null,
+      trigger_details?: {
+        period?: string | null,
+        execute_type?: string | null,
+        id?: string | null,
+        value?: number | null,
+        actions?: {
+          details?: {
+            escalate_to?: {
+              id?: string | null,
+              type?: string | null
+            }[] | null
+          } | null,
+          type?: string | null,
+          name?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    pick_list_value?: {
+      actual_value?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.list
+
+`blueprints.states.list`
+
+Get Blueprint States. To retrieve the states associated with a specific Blueprint in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.states.list({
+	blueprintId: '4876876000000333001',
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the [ID of the Blueprint](blueprints.yaml#$.paths./settings/blueprints.get) for which you want to retrieve the states. |
+| `ids` | `string[]` | Yes | Specify the [unique state IDs](blueprint_state_config.yaml#$.paths./settings/blueprints/&#123;blueprintId&#125;/states.get) to filter the query results. Accepts comma-separated values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  states?: {
+    process_id?: string | null,
+    state_escalation?: {
+      period?: string | null,
+      value?: number | null,
+      trigger_details?: {
+        period?: string | null,
+        execute_type?: string | null,
+        id?: string | null,
+        value?: number | null,
+        actions?: {
+          details?: {
+            escalate_to?: {
+              type?: string | null,
+              id?: string | null
+            }[] | null,
+            name?: string | null,
+            id?: string | null
+          } | null,
+          type?: string | null,
+          name?: string | null,
+          id?: string | null
+        }[] | null
+      }[] | null
+    } | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    pick_list_value?: {
+      actual_value?: string | null,
+      id?: string | null
+    } | null
+  }[] | null
+} | {
+  states?: any & any | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## states.update
+
+`blueprints.states.update`
+
+Update a Blueprint state by ID. To update a single state within a Blueprint in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.states.update({
+	blueprintId: '4876876000000333001',
+	stateId: '4876876000000333001',
+	states: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the [unique ID of the Blueprint](blueprints.yaml#$.paths./settings/blueprints.get) for which you want to update the state. |
+| `stateId` | `string` | Yes | Specify the unique ID of the Blueprint state you want to update. Use the [Get Blueprint States API](blueprint_state_config.yaml#$.paths./settings/blueprints/&#123;blueprintId&#125;/states.get) to retrieve the state ID. |
+| `states` | `object[]` | Yes | The list of Blueprint state objects to update, each containing the details required for a state transition. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  process_id?: string | null,
+  state_escalation?: {
+    period: days | hours | minutes | business_days | business_hours,
+    value: number | string,
+    trigger_details: {
+      period: days | hours | minutes | business_days | business_hours,
+      execute_type: before | on | after,
+      value: number | string,
+      actions: (
+        {
+          type: string,
+          details: {
+            name?: string | null,
+            escalate_to?: {
+              type: user | role | group | team_user | profile,
+              id: string
+            }[]
+          }
+        } | {
+          type: circuits | whatsapp | sms,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        }
+      )[]
+    }[]
+  },
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `states` | `object[] \| null` | No | The list of Blueprint states returned in the response. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    name?: string | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## states.updateMany
+
+`blueprints.states.updateMany`
+
+Update Blueprint States. To update Blueprint states within a specified Blueprint in your Zoho CRM organization. Actions used in state escalations must be created with feature_type set to blueprint_state; actions created with feature_type set to blueprint_transition cannot be used in state escalation contexts.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.states.updateMany({
+	blueprintId: '4876876000000333001',
+	states: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the [unique ID of the Blueprint](blueprints.yaml#$.paths./settings/blueprints.get) for which you want to update the states. |
+| `states` | `object[]` | Yes | The list of state objects to include in the batch update request. |
+
+<AccordionGroup>
+<Accordion title="states full type">
+
+```text
+{
+  process_id?: string | null,
+  state_escalation?: {
+    period: days | hours | minutes | business_days | business_hours,
+    value: number | string,
+    trigger_details: {
+      period: days | hours | minutes | business_days | business_hours,
+      execute_type: before | on | after,
+      value: number | string,
+      actions: (
+        {
+          type: string,
+          details: {
+            name?: string | null,
+            escalate_to?: {
+              type: user | role | group | team_user | profile,
+              id: string
+            }[]
+          }
+        } | {
+          type: circuits | whatsapp | sms,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        } | {
+          type: string,
+          details: {
+            name?: string | null,
+            id?: string
+          }
+        }
+      )[]
+    }[]
+  },
+  id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  states?: {
+    code?: string | null,
+    details?: {
+      name?: string | null | null,
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  states?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transitionRecord
+
+`blueprints.transitionRecord`
+
+Update a single Blueprint transition for a record. To update a single Blueprint transition for a record in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.transitionRecord({
+	moduleApiName: 'Leads',
+	recordId: '4876876000000333001',
+	blueprint: [{ state: 'draft', transition_id: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `moduleApiName` | `string` | Yes | Specify the API name of the module that contains the record. Refer to the [Get Modules](modules.yaml#$.paths./settings/modules.get) resource for valid values. |
+| `recordId` | `string` | Yes | Specify the unique ID of the record for which you want to retrieve or execute Blueprint transitions. |
+| `blueprint` | `object[]` | Yes | Contains the Blueprint transition object to be processed for the record. |
+
+<AccordionGroup>
+<Accordion title="blueprint full type">
+
+```text
+{
+  state: draft | completed,
+  data?: {
+    CheckLists?: {
+    }[] | null
+  } | null,
+  transition_id: string,
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string \| null` | No | Represents the status code of the Blueprint transition execution, such as **SUCCESS**. |
+| `details` | `object \| null` | No | Contains additional details about the outcome of the Blueprint transition execution. |
+| `message` | `string \| null` | No | Represents the response message describing the outcome of the Blueprint transition execution. |
+| `status` | `string \| null` | No | Indicates the status of the Blueprint transition execution, such as **SUCCESS**. |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transitions.create
+
+`blueprints.transitions.create`
+
+Create Blueprint transitions. To create one or more Blueprint transitions for an existing Blueprint in your Zoho CRM organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.transitions.create({
+	transitions: [{
+		module: { api_name: 'example', id: '4876876000000333001' },
+		name: 'example',
+		owners: [{ type: 'example' }],
+		transition_type: 'standalone_transition',
+		trigger_type: 'automatic',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitions` | `object[]` | Yes | Contains the list of transitions to be created, where each object in the array represents a single transition. |
+
+<AccordionGroup>
+<Accordion title="transitions full type">
+
+```text
+{
+  during_inputs?: {
+    validation_filter?: {
+      criteria?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        value?: string | null,
+        group_operator?: string | null,
+        group?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          value?: string | null,
+          group_operator?: string | null,
+          group?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: (recursive)[]
+          }[]
+        }[] | null
+      },
+      validation_message?: string | null
+    } | null,
+    sequence?: number | string | null,
+    field?: {
+      api_name?: string | null,
+      id?: string | null
+    },
+    configured_fields?: {
+      optional?: boolean | null,
+      field?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      criteria?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        value?: string | null,
+        group_operator?: string | null,
+        group?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          value?: string | null,
+          group_operator?: string | null,
+          group?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: (recursive)[]
+          }[]
+        }[] | null
+      },
+      validation_filter?: {
+        criteria?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          value?: string | null,
+          group_operator?: string | null,
+          group?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: (recursive)[]
+            }[]
+          }[] | null
+        },
+        validation_message?: string | null
+      } | null,
+      name?: string,
+      subform_fields?: {
+        optional?: boolean | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        validation_filter?: {
+          criteria?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: {
+                comparator?: string | null,
+                field?: {
+                  api_name?: string | null,
+                  id?: string | null
+                },
+                value?: string | null,
+                group_operator?: string | null,
+                group?: (recursive)[]
+              }[]
+            }[] | null
+          },
+          validation_message?: string | null
+        } | null,
+        name?: string,
+        subform_fields?: {
+          optional?: boolean | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          validation_filter?: {
+            criteria?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: {
+                comparator?: string | null,
+                field?: {
+                  api_name?: string | null,
+                  id?: string | null
+                },
+                value?: string | null,
+                group_operator?: string | null,
+                group?: {
+                  comparator?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  },
+                  value?: string | null,
+                  group_operator?: string | null,
+                  group?: (recursive)[]
+                }[]
+              }[] | null
+            },
+            validation_message?: string | null
+          } | null,
+          name?: string,
+          subform_fields?: (recursive)[] | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    optional?: boolean | null,
+    type?: string | null,
+    message?: string | null,
+    title?: string | null,
+    kiosk?: {
+      name?: string | null,
+      id?: string | null
+    },
+    related_list?: {
+      layout?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      name?: string | null,
+      id?: string | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      }
+    },
+    items?: {
+      name?: string | null,
+      sequence?: number | string | null,
+      optional?: boolean | null
+    }[] | null
+  }[] | null,
+  criteria?: {
+    comparator?: string | null,
+    field?: {
+      api_name?: string | null,
+      id?: string | null
+    },
+    value?: string | null,
+    group_operator?: string | null,
+    group?: {
+      comparator?: string | null,
+      field?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      value?: string | null,
+      group_operator?: string | null,
+      group?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        value?: string | null,
+        group_operator?: string | null,
+        group?: (recursive)[]
+      }[]
+    }[] | null
+  },
+  trigger_type: automatic | manual,
+  module: {
+    api_name: string,
+    id: string
+  },
+  name: string,
+  description?: string | null,
+  transition_type: standalone_transition | parallel_transition | child_transition,
+  owners: (
+    {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: record_owner | team_user | portal_user_type,
+      resources?: {
+        id?: string | null
+      }[] | null
+    }
+  )[],
+  actions?: {
+    name?: string | null,
+    details?: {
+      overwrite?: boolean | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      tags?: {
+        color?: string | null,
+        name?: string | null
+      }[] | null
+    },
+    id?: string | null,
+    type: field_updates | tasks | functions | email_notifications | webhooks | add_tags | remove_tags | sms | whatsapp | create_record | add_meeting | schedule_call | convert
+  }[] | null,
+  color_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transitions?: {
+    code?: string | null,
+    details?: {
+      name?: string | null | null,
+      id?: string | null | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  transitions?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transitions.delete
+
+`blueprints.transitions.delete`
+
+Blueprint Transition. This is a new API to delete single transitions in a single API. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.blueprints.transitions.delete({ transitionId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitionId` | `string` | Yes | The ID of the transition to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitions` | `object[] \| null` | No | Contains the removal result of the blueprint transition targeted by the delete operation. |
+
+<AccordionGroup>
+<Accordion title="transitions full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transitions.deleteMany
+
+`blueprints.transitions.deleteMany`
+
+Blueprint Transitions. Delete multiple blueprint transitions by IDs in the request body. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohocrm.api.blueprints.transitions.deleteMany({
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Represents a comma-separated list (CSV) of unique transition IDs used to retrieve specific blueprint transition configurations. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transitions?: {
+    code?: string | null,
+    details?: {
+      id?: string | null
+    } | null,
+    message?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  transitions?: any & any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transitions.get
+
+`blueprints.transitions.get`
+
+Get Blueprint transition. To retrieve the configuration details of a single Blueprint transition by its transition ID in your Zoho CRM organization. The response contains a transitions array with one Blueprint Transition Record, including its process ID, during inputs, owners, criteria, and actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.transitions.get({ transitionId: '4876876000000333001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitionId` | `string` | Yes | Specify the ID of the Blueprint transition you want to retrieve. Refer to the [Get Blueprint Transitions](blueprint_transitions.yaml#$.paths./settings/blueprints/transitions.get) resource for valid values. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transitions?: {
+    process_id?: string | null,
+    during_inputs?: (
+      {
+        sequence_number?: number | null,
+        validation_filter?: null | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        module?: string | null,
+        optional?: boolean | null,
+        id?: string | null,
+        type?: string | null
+      } | {
+        sequence_number?: number | null,
+        checklist_info?: {
+          title?: string | null,
+          items?: string[] | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      }
+    )[] | null | null,
+    criteria?: null | null,
+    description?: string | null,
+    trigger_type?: string | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    transition_type?: string | null,
+    owners?: {
+      resources?: {
+        id?: string | null
+      }[] | null | null,
+      type?: string | null
+    }[] | null,
+    id?: string | null,
+    actions?: {
+      name?: string | null,
+      details?: null | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null | null,
+    color_code?: string | null,
+    parallel_transition?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null
+  }[] | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transitions.list
+
+`blueprints.transitions.list`
+
+Retrieve Blueprint transitions by their IDs. To retrieve the details of the Blueprint transitions that match the specified transition IDs in your Zoho CRM organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohocrm.api.blueprints.transitions.list({
+	ids: ['4876876000000333001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Represents a comma-separated list (CSV) of unique transition IDs used to retrieve specific blueprint transition configurations. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transitions?: {
+    process_id?: string | null,
+    during_inputs?: (
+      {
+        sequence_number?: number | null,
+        validation_filter?: null | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        } | null,
+        module?: string | null,
+        optional?: boolean | null,
+        id?: string | null,
+        type?: string | null
+      } | {
+        sequence_number?: number | null,
+        checklist_info?: {
+          title?: string | null,
+          items?: string[] | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      }
+    )[] | null | null,
+    criteria?: null | null,
+    trigger_type?: string | null,
+    module?: {
+      api_name?: string | null,
+      id?: string | null
+    } | null,
+    name?: string | null,
+    transition_type?: string | null,
+    owners?: {
+      resources?: {
+        id?: string | null
+      }[] | null | null,
+      type?: string | null
+    }[] | null,
+    id?: string | null,
+    actions?: {
+      name?: string | null,
+      details?: null | null,
+      id?: string | null,
+      type?: string | null
+    }[] | null | null,
+    color_code?: string | null,
+    parallel_transition?: {
+      id?: string | null,
+      name?: string | null
+    } | null | null,
+    description?: string | null
+  }[] | null,
+  info?: {
+    per_page?: number | null,
+    count?: number | null,
+    page?: number | null,
+    more_records?: boolean | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## transitions.update
+
+`blueprints.transitions.update`
+
+Update a Blueprint transition. To update a single Blueprint transition in Zoho CRM. Prerequisite: Call this API for every transition after Blueprint creation to set the modified_time, which the UI requires to render transitions correctly.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.transitions.update({
+	transitionId: '4876876000000333001',
+	transitions: [{
+		layout: { id: '4876876000000333001', api_name: 'example' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitionId` | `string` | Yes | Specify the ID of the transition to update. |
+| `transitions` | `object[]` | Yes | Contains the list of transitions to update, with each object in the array representing a single transition configuration. |
+
+<AccordionGroup>
+<Accordion title="transitions full type">
+
+```text
+{
+  layout: {
+    id: string,
+    api_name: string,
+    name?: string
+  },
+  during_inputs?: {
+    validation_filter?: {
+      criteria?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        value?: string | null,
+        group_operator?: string | null,
+        group?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          value?: string | null,
+          group_operator?: string | null,
+          group?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: (recursive)[]
+          }[]
+        }[] | null
+      },
+      validation_message?: string | null
+    } | null,
+    sequence?: number | string | null,
+    field?: {
+      api_name?: string | null,
+      id?: string | null
+    },
+    configured_fields?: {
+      optional?: boolean | null,
+      field?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      validation_filter?: {
+        criteria?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          value?: string | null,
+          group_operator?: string | null,
+          group?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: (recursive)[]
+            }[]
+          }[] | null
+        },
+        validation_message?: string | null
+      } | null,
+      name?: string,
+      subform_fields?: {
+        optional?: boolean | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        validation_filter?: {
+          criteria?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: {
+                comparator?: string | null,
+                field?: {
+                  api_name?: string | null,
+                  id?: string | null
+                },
+                value?: string | null,
+                group_operator?: string | null,
+                group?: (recursive)[]
+              }[]
+            }[] | null
+          },
+          validation_message?: string | null
+        } | null,
+        name?: string,
+        subform_fields?: (recursive)[] | null
+      }[] | null
+    }[] | null,
+    optional?: boolean | null,
+    type?: string | null,
+    message?: string | null,
+    title?: string | null,
+    kiosk?: {
+      name?: string | null,
+      id?: string | null
+    },
+    related_list?: {
+      layout?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      name?: string | null,
+      id?: string | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      }
+    },
+    items?: {
+      name?: string | null,
+      sequence?: number | string | null,
+      optional?: boolean | null
+    }[] | null
+  }[] | null,
+  criteria?: {
+    comparator?: string | null,
+    field?: {
+      api_name?: string | null,
+      id?: string | null
+    },
+    value?: string | null,
+    group_operator?: string | null,
+    group?: {
+      comparator?: string | null,
+      field?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      value?: string | null,
+      group_operator?: string | null,
+      group?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        value?: string | null,
+        group_operator?: string | null,
+        group?: (recursive)[]
+      }[]
+    }[] | null
+  },
+  trigger_type?: automatic | manual | null,
+  module?: {
+    api_name?: string | null,
+    id?: string | null
+  },
+  name?: string | null,
+  description?: string | null,
+  transition_type?: standalone_transition | parallel_transition | child_transition | null,
+  owners?: (
+    {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: record_owner | team_user | portal_user_type,
+      resources?: {
+        id?: string | null
+      }[] | null
+    }
+  )[] | null,
+  actions?: (
+    {
+      id?: string | null,
+      _delete?: null,
+      type: string
+    } | {
+      id?: string | null,
+      type: string,
+      _delete?: null
+    } | {
+      name?: string | null,
+      id?: string | null,
+      type: string
+    } | {
+      name?: string | null,
+      id?: string | null,
+      type: string
+    } | {
+      name?: string | null,
+      id?: string | null,
+      type: string
+    } | {
+      name?: string | null,
+      details?: {
+        overwrite?: boolean | null,
+        module?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        tags?: {
+          color?: string | null,
+          name?: string | null
+        }[] | null
+      },
+      id?: string | null,
+      type: add_tags | remove_tags | sms | whatsapp | create_record | add_meeting | schedule_call | convert
+    }
+  )[] | null,
+  color_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitions` | `object[] \| null` | No | Contains the list of updated transitions returned in the response, with each object in the array representing a single transition configuration. |
+
+<AccordionGroup>
+<Accordion title="transitions full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transitions.updateMany
+
+`blueprints.transitions.updateMany`
+
+Blueprint Transitions. Update multiple blueprint transitions in bulk. CRITICAL BEHAVIORS: (1) 'layout' is REQUIRED in each transition entry whenever 'during_inputs' are included. omitting it causes INVALID_DATA: Invalid field details with a misleading reference to during_inputs[0]. (2) 'during_inputs' are ADDITIVE.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.transitions.updateMany({
+	transitions: [{ id: '4876876000000333001' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitions` | `object[]` | Yes | Contains the array of transitions in the batch update request, where each object in the array represents a single transition. |
+
+<AccordionGroup>
+<Accordion title="transitions full type">
+
+```text
+{
+  layout?: {
+    id: string,
+    api_name: string,
+    name?: string
+  },
+  during_inputs?: {
+    validation_filter?: {
+      criteria?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        value?: string | null,
+        group_operator?: string | null,
+        group?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          value?: string | null,
+          group_operator?: string | null,
+          group?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: (recursive)[]
+          }[]
+        }[] | null
+      },
+      validation_message?: string | null
+    } | null,
+    sequence?: number | string | null,
+    field?: {
+      api_name?: string | null,
+      id?: string | null
+    },
+    configured_fields?: {
+      optional?: boolean | null,
+      field?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      validation_filter?: {
+        criteria?: {
+          comparator?: string | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          value?: string | null,
+          group_operator?: string | null,
+          group?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: (recursive)[]
+            }[]
+          }[] | null
+        },
+        validation_message?: string | null
+      } | null,
+      name?: string,
+      subform_fields?: {
+        optional?: boolean | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        validation_filter?: {
+          criteria?: {
+            comparator?: string | null,
+            field?: {
+              api_name?: string | null,
+              id?: string | null
+            },
+            value?: string | null,
+            group_operator?: string | null,
+            group?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: {
+                comparator?: string | null,
+                field?: {
+                  api_name?: string | null,
+                  id?: string | null
+                },
+                value?: string | null,
+                group_operator?: string | null,
+                group?: (recursive)[]
+              }[]
+            }[] | null
+          },
+          validation_message?: string | null
+        } | null,
+        name?: string,
+        subform_fields?: {
+          optional?: boolean | null,
+          field?: {
+            api_name?: string | null,
+            id?: string | null
+          },
+          validation_filter?: {
+            criteria?: {
+              comparator?: string | null,
+              field?: {
+                api_name?: string | null,
+                id?: string | null
+              },
+              value?: string | null,
+              group_operator?: string | null,
+              group?: {
+                comparator?: string | null,
+                field?: {
+                  api_name?: string | null,
+                  id?: string | null
+                },
+                value?: string | null,
+                group_operator?: string | null,
+                group?: {
+                  comparator?: string | null,
+                  field?: {
+                    api_name?: string | null,
+                    id?: string | null
+                  },
+                  value?: string | null,
+                  group_operator?: string | null,
+                  group?: (recursive)[]
+                }[]
+              }[] | null
+            },
+            validation_message?: string | null
+          } | null,
+          name?: string,
+          subform_fields?: (recursive)[] | null
+        }[] | null
+      }[] | null
+    }[] | null,
+    optional?: boolean | null,
+    type?: string | null,
+    message?: string | null,
+    title?: string | null,
+    kiosk?: {
+      name?: string | null,
+      id?: string | null
+    },
+    related_list?: {
+      layout?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      name?: string | null,
+      id?: string | null,
+      module?: {
+        api_name?: string | null,
+        id?: string | null
+      }
+    },
+    items?: {
+      name?: string | null,
+      sequence?: number | string | null,
+      optional?: boolean | null
+    }[] | null
+  }[] | null,
+  criteria?: {
+    comparator?: string | null,
+    field?: {
+      api_name?: string | null,
+      id?: string | null
+    },
+    value?: string | null,
+    group_operator?: string | null,
+    group?: {
+      comparator?: string | null,
+      field?: {
+        api_name?: string | null,
+        id?: string | null
+      },
+      value?: string | null,
+      group_operator?: string | null,
+      group?: {
+        comparator?: string | null,
+        field?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        value?: string | null,
+        group_operator?: string | null,
+        group?: (recursive)[]
+      }[]
+    }[] | null
+  },
+  trigger_type?: automatic | manual | null,
+  module?: {
+    api_name?: string | null,
+    id?: string | null
+  },
+  name?: string | null,
+  description?: string | null,
+  transition_type?: standalone_transition | parallel_transition | child_transition | null,
+  owners?: (
+    {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: string,
+      resources?: {
+        id?: string | null
+      }[] | null
+    } | {
+      type: record_owner | team_user | portal_user_type,
+      resources?: {
+        id?: string | null
+      }[] | null
+    }
+  )[] | null,
+  id: string,
+  actions?: (
+    {
+      id?: string | null,
+      _delete?: null,
+      type: string
+    } | {
+      id?: string | null,
+      type: string,
+      _delete?: null
+    } | {
+      name?: string | null,
+      id?: string | null,
+      type: string
+    } | {
+      name?: string | null,
+      id?: string | null,
+      type: string
+    } | {
+      name?: string | null,
+      id?: string | null,
+      type: string
+    } | {
+      name?: string | null,
+      details?: {
+        overwrite?: boolean | null,
+        module?: {
+          api_name?: string | null,
+          id?: string | null
+        },
+        tags?: {
+          color?: string | null,
+          name?: string | null
+        }[] | null
+      },
+      id?: string | null,
+      type: add_tags | remove_tags | sms | whatsapp | create_record | add_meeting | schedule_call | convert
+    }
+  )[] | null,
+  color_code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transitions` | `object[] \| null` | No | Contains the update results for the blueprint transitions processed in the request. |
+
+<AccordionGroup>
+<Accordion title="transitions full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`blueprints.update`
+
+Update a single Blueprint by ID. Updates a specific Blueprint configuration in your Zoho CRM organization by specifying its unique Blueprint ID in the request URL. This operation applies only to blueprints that have never been activated. If the Blueprint has been activated, the operation returns a NOT_ALLOWED error.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.update({
+	blueprintId: '4876876000000333001',
+	blueprints: [{ name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprintId` | `string` | Yes | Specify the unique ID of the Blueprint to update. Any Blueprint ID included in the request body is ignored. Use the [Get Blueprint by ID](blueprints.yaml#$.paths./settings/blueprints.get) to retrieve the Blueprint ID. |
+| `blueprints` | `object[]` | Yes | Represents the list of blueprints to be updated. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  chart_data?: {
+    nodes?: {
+      position_x?: number | string,
+      position_y?: number | string,
+      state?: {
+        api_name?: string
+      }
+    }[],
+    connections?: {
+      api_name?: string,
+      from?: {
+        end_point?: {
+          position_x?: number,
+          position_y?: number | string,
+          direction_x?: number | string,
+          direction_y?: number | string
+        },
+        state?: {
+          api_name?: string
+        }
+      },
+      to?: {
+        end_point?: {
+          position_x?: 0.5,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.5,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 1,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 0.12,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.88,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.12,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.88,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.3,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.7,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.3,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.7,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.21,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.79,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.21,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.79,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.4,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.6,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.4,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.6,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        },
+        state?: {
+          api_name?: string
+        }
+      },
+      transition?: {
+        api_name?: string,
+        name?: string
+      }
+    }[]
+  },
+  criteria?: {
+    comparator?: string,
+    field?: {
+      api_name?: string,
+      id?: string
+    },
+    type?: string,
+    value?: string
+  },
+  continuous?: boolean,
+  name: string & string,
+  description?: string,
+  owners?: {
+    resources?: (
+      {
+        id?: string | null
+      } | {
+        id?: string | null
+      } | {
+        id?: string | null
+      } | {
+        id: string
+      }
+    )[] | null,
+    type?: string
+  }[],
+  id?: string,
+  connections?: {
+    from_state?: {
+      api_name?: string,
+      name?: string
+    },
+    api_name?: string,
+    id?: string,
+    _delete?: string | null,
+    transitions?: {
+      api_name?: string,
+      name?: string,
+      precedence?: number | string
+    },
+    to_state?: {
+      api_name?: string,
+      name?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[] \| null` | No | Represents the list containing the Blueprint returned in the response. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  code?: string | null,
+  details?: {
+    name?: string | null | null,
+    id?: string | null
+  } | null,
+  message?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`blueprints.updateMany`
+
+Update Blueprints. To update bulk Blueprint configurations. Each Blueprint in the blueprints array is replaced with the submitted definition. Use the Get Blueprint by ID API to retrieve the Blueprint ID. If the ID is not included in the URL, then it is mandatory to specify the ID in the request body.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohocrm.api.blueprints.updateMany({
+	blueprints: [{ name: 'example' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blueprints` | `object[]` | Yes | Represents the list of blueprints to be updated. |
+
+<AccordionGroup>
+<Accordion title="blueprints full type">
+
+```text
+{
+  chart_data?: {
+    nodes?: {
+      position_x?: number | string,
+      position_y?: number | string,
+      state?: {
+        api_name?: string
+      }
+    }[],
+    connections?: {
+      api_name?: string,
+      from?: {
+        end_point?: {
+          position_x?: number,
+          position_y?: number | string,
+          direction_x?: number | string,
+          direction_y?: number | string
+        },
+        state?: {
+          api_name?: string
+        }
+      },
+      to?: {
+        end_point?: {
+          position_x?: 0.5,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.5,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 1,
+          position_y?: 0.5,
+          direction_x?: 0,
+          direction_y?: 0
+        } | {
+          position_x?: 0.12,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.88,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.12,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.88,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.3,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.7,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.3,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.7,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.21,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.79,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.21,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.79,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.4,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.6,
+          position_y?: 0,
+          direction_x?: 0,
+          direction_y?: -1
+        } | {
+          position_x?: 0.4,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        } | {
+          position_x?: 0.6,
+          position_y?: 1,
+          direction_x?: 0,
+          direction_y?: 1
+        },
+        state?: {
+          api_name?: string
+        }
+      },
+      transition?: {
+        api_name?: string,
+        name?: string
+      }
+    }[]
+  },
+  criteria?: {
+    comparator?: string,
+    field?: {
+      api_name?: string,
+      id?: string
+    },
+    type?: string,
+    value?: string
+  },
+  continuous?: boolean,
+  name: string & string,
+  description?: string,
+  owners?: {
+    resources?: (
+      {
+        id?: string | null
+      } | {
+        id?: string | null
+      } | {
+        id?: string | null
+      } | {
+        id: string
+      }
+    )[] | null,
+    type?: string
+  }[],
+  id?: string,
+  connections?: {
+    from_state?: {
+      api_name?: string,
+      name?: string
+    },
+    api_name?: string,
+    id?: string,
+    _delete?: string | null,
+    transitions?: {
+      api_name?: string,
+      name?: string,
+      precedence?: number | string
+    },
+    to_state?: {
+      api_name?: string,
+      name?: string
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  blueprints?: (
+    {
+      code?: string | null,
+      details?: {
+        name?: string | null | null,
+        id?: string | null
+      } | null,
+      message?: string | null,
+      status?: string | null
+    } | {
+      blueprints?: {
+        code?: string | null,
+        details?: {
+          name?: string | null | null,
+          id?: string | null
+        } | null,
+        message?: string | null,
+        status?: string | null
+      }[] | null
+    }
+  )[] | null
+} | {
+  blueprints?: any | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

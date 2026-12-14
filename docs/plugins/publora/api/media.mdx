@@ -1,0 +1,311 @@
+---
+title: "Publora API: Media"
+sidebarTitle: "Media"
+description: "Publora API reference for Media: 6 `publora.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Publora API reference](/plugins/publora/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`media.attach`
+
+Attach one image or video to a draft or scheduled post by reference (an HTTPS download URL and a stable file id). Publora downloads it right away. A scheduled post goes back to draft and keeps its time.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.media.attach({ postGroupId: 'POST_GROUP_ID', file: { download_url: 'https://example.com/launch.png', file_id: 'file_123' } });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postGroupId` | `string` | Yes | Draft or scheduled post group id |
+| `file` | `object` | Yes | — |
+| `fileName` | `string` | No | — |
+| `idempotencyKey` | `string` | No | Sent as the Idempotency-Key header. A repeat with the same key and body returns the first result instead of acting twice. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  download_url: string,
+  file_id: string,
+  mime_type?: string,
+  file_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `scheduledTime` | `string \| null` | No | — |
+| `postGroup` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="postGroup full type">
+
+```text
+{
+  _id?: string | null,
+  status?: string | null,
+  content?: string | null,
+  platforms?: string[] | null,
+  scheduledTime?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`media.complete`
+
+Check an uploaded file right away instead of when the post is scheduled. Optional.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.media.complete({ mediaId: 'MEDIA_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaId` | `string` | Yes | mediaId from media.createUpload |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `mediaFile` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mediaFile full type">
+
+```text
+{
+  _id: string,
+  type?: string | null,
+  mimeType?: string | null,
+  fileName?: string | null,
+  url?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUpload
+
+`media.createUpload`
+
+Get a pre-signed URL (valid for an hour) to PUT an image, video or PDF to, attached to a draft or scheduled post group. Use this for files that are not at a public URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.media.createUpload({ postGroupId: 'POST_GROUP_ID', fileName: 'launch.png', contentType: 'image/png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postGroupId` | `string` | Yes | Post group to attach the file to (create a draft first) |
+| `fileName` | `string` | Yes | File name, e.g. "photo.jpg" |
+| `contentType` | `string` | Yes | MIME type: image/*, video/* or application/pdf |
+| `type` | `image \| video \| document` | No | Media type; inferred from contentType when omitted |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | No | — |
+| `uploadUrl` | `string` | Yes | — |
+| `fileUrl` | `string \| null` | No | — |
+| `mediaId` | `string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`media.delete`
+
+Remove an uploaded file from its post group. A scheduled post goes back to draft.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.publora.api.media.delete({ mediaId: 'MEDIA_ID' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaId` | `string` | Yes | mediaId of the attached file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## uploadInstagramCover
+
+`media.uploadInstagramCover`
+
+Upload a cover image for an Instagram Reel (stored as JPEG). Set the returned URL as platformSettings.instagram.coverUrl with posts.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.media.uploadInstagramCover({ postGroupId: 'POST_GROUP_ID', cover: 'https://example.com/cover.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postGroupId` | `string` | Yes | Draft or scheduled post group id |
+| `cover` | `string \| object` | Yes | The cover image (JPEG, PNG or WebP): a public URL, &#123;url&#125;, or &#123;base64&#125; |
+
+<AccordionGroup>
+<Accordion title="cover full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `cover` | `object \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cover full type">
+
+```text
+{
+  mediaId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadYoutubeThumbnail
+
+`media.uploadYoutubeThumbnail`
+
+Upload a custom YouTube thumbnail (JPEG or PNG, 2 MB max, at least 640x360) for a draft or scheduled post. Attach the returned mediaId as platformSettings.youtube.thumbnail with posts.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.publora.api.media.uploadYoutubeThumbnail({ postGroupId: 'POST_GROUP_ID', thumbnail: 'https://example.com/thumbnail.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postGroupId` | `string` | Yes | Draft or scheduled post group id |
+| `thumbnail` | `string \| object` | Yes | JPEG or PNG, at most 2 MB, at least 640x360: a public URL, &#123;url&#125;, or &#123;base64&#125; |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `thumbnail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+{
+  mediaId?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

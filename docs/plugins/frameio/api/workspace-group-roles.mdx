@@ -1,0 +1,102 @@
+---
+title: "Frame.io API: Workspace Group Roles"
+sidebarTitle: "Workspace Group Roles"
+description: "Frame.io API reference for Workspace Group Roles: 2 `frameio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Frame.io API reference](/plugins/frameio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`workspaceGroupRoles.delete`
+
+Removes an access group's role from a workspace, revoking access for all members of the group. Individual users who also have direct workspace roles will retain those roles. Rate Limits: 60 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.workspaceGroupRoles.delete({ account_id: 'd95da799-8bc8-4fc3-9b2a-e5bcde397fe8', workspace_id: '0d0003f5-6855-4985-9909-a4ee3ca425f3', group_id: '104685f8-bd09-48fc-8abd-01495b32f2f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `workspace_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `group_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Frameio accepted the call; it answered with no body. |
+
+
+
+---
+
+## update
+
+`workspaceGroupRoles.update`
+
+Assigns an access group to a workspace with a specified role, granting all members of the group that role on the workspace. If the group is already assigned, this updates the group's role. Rate Limits: 10 calls per 1.00 minute(s) per account_user.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.frameio.api.workspaceGroupRoles.update({
+	data: { role: 'editor' },
+	account_id: '7cd70d14-0020-4378-92a1-c1b5d65ed2ad',
+	workspace_id: 'e5e4a117-6112-449c-96f7-a8636a97bfb4',
+	group_id: 'cb571110-d9f5-424d-8d2e-b457a1ce4740',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | A Frame.io or Adobe entity identifier. Typically a Frame.io UUID. But for accounts, projects, folders, files, and version stacks that reside in Adobe cloud storage, which is the case for Workfront-connected accounts and projects, an Adobe-assigned id may also be used interchangeably. These ids must be prefixed with `adobe:` (e.g. `adobe:<adobe_org_id>` for an account, `adobe:<adobe_asset_id>` for a project or folder, `adobe:`adobe:&lt;adobe_asset_id&gt;\|&lt;version&gt;` for a file asset). |
+| `workspace_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `group_id` | `string` | Yes | A UUID string that uniquely identifies a Frame.io entity. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role: workspace_admin | full_access | editor | edit_only | commenter | viewer
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  role?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

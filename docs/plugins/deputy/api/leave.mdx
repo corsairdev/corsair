@@ -1,0 +1,1211 @@
+---
+title: "Deputy API: Leave"
+sidebarTitle: "Leave"
+description: "Deputy API reference for Leave: 22 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## absences.validate
+
+`leave.absences.validate`
+
+Validate employee leave absences.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.absences.validate({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | No | — |
+| `absences` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="absences full type">
+
+```text
+{
+  leaveRuleId?: number,
+  startTime?: string,
+  endTime?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `warnings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  balanceLimits?: {
+    leaveRuleId?: string | null,
+    leaveRuleName?: string | null,
+    leaveRuleUnit?: string | null,
+    threshold?: number | null,
+    exceededAmount?: number | null
+  }[] | null,
+  concurrentLeaveCaps?: {
+    locationId?: number | null,
+    locationName?: string | null,
+    maxConcurrentLeave?: number | null,
+    affectedDates?: {
+      date?: string | null,
+      employeesOnLeaveCount?: number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## accruals.previewAgreedHoursRecalculation
+
+`leave.accruals.previewAgreedHoursRecalculation`
+
+Agreed hours recalculation preview.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.accruals.previewAgreedHoursRecalculation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeIds` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `employeeEligibilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="employeeEligibilities full type">
+
+```text
+{
+  employeeId?: number | null,
+  eligiblePolicies?: {
+    policyId?: string | null,
+    policyName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## auditLog.list
+
+`leave.auditLog.list`
+
+List the audit log of one employee's leave policy: balance changes and who made them.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.auditLog.list({ employeeId: 1, policyId: '7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | — |
+| `policyId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `entries` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entries full type">
+
+```text
+{
+  time?: string | null,
+  description?: string | null,
+  amount?: number | null,
+  balance?: number | null,
+  actor?: {
+    name?: string | null,
+    status?: string | null
+  } | null,
+  timesheet?: {
+    timesheetId?: string | null,
+    timesheetHours?: number | null,
+    startedAt?: string | null,
+    timeZone?: string | null
+  } | null,
+  isRecalculation?: boolean | null,
+  accrualRateDetails?: string | null,
+  logType?: string | null,
+  fixedReleaseDetails?: {
+    fullTimeAmount?: number | null,
+    isProRatedRelease?: boolean | null,
+    proRata?: {
+      denominator?: string | null
+    } | null
+  } | null,
+  agreedHoursDetails?: {
+    fullTimeAmount?: number | null,
+    isProRatedRelease?: boolean | null,
+    proRata?: {
+      denominator?: string | null
+    } | null,
+    averageHoursPerWeek?: number | null,
+    averageDaysPerWeek?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## balances.create
+
+`leave.balances.create`
+
+Create leave balance.
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.leave.balances.create({
+	balance: { employeeId: 7, leaveRuleId: 2, amount: 15.2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="balance full type">
+
+```text
+{
+  employeeId?: number,
+  leaveRuleId?: number,
+  amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## balances.get
+
+`leave.balances.get`
+
+Get one employee's leave balances under one leave rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.balances.get({ employeeId: 1, leaveRuleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | — |
+| `leaveRuleId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| null` | No | — |
+| `policyId` | `string \| null` | No | — |
+| `leaveRuleId` | `string \| null` | No | — |
+| `value` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `startingHoursWorkedSinceThreshold` | `number \| null` | No | — |
+| `amountAccrued` | `number \| null` | No | — |
+| `startingAmountAccrued` | `number \| null` | No | — |
+| `hoursWorkedSinceThreshold` | `number \| null` | No | — |
+| `lastCalculatedAt` | `string \| null` | No | — |
+| `overriddenAt` | `string \| null` | No | — |
+
+
+
+---
+
+## balances.listForEmployee
+
+`leave.balances.listForEmployee`
+
+List leave balances for employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.balances.listForEmployee({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | — |
+| `onlyVisibleToEmployee` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balances` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="balances full type">
+
+```text
+{
+  leaveRule?: {
+    id?: number | null,
+    name?: string | null,
+    unit?: string | null
+  } | null,
+  standardDay?: {
+    standardDayHours?: number | null,
+    standardDayCalcMethod?: string | null,
+    defaultStandardDayHours?: number | null
+  } | null,
+  isVisibleToEmployee?: boolean | null,
+  lastCalculatedAt?: string | null,
+  currentYear?: {
+    yearName?: string | null,
+    currentBalance?: {
+      hours?: number | null,
+      days?: number | null
+    } | null,
+    upcomingLeave?: {
+      hours?: number | null,
+      days?: number | null
+    } | null,
+    availableBalance?: {
+      hours?: number | null,
+      days?: number | null
+    } | null
+  } | null,
+  futureYears?: {
+    yearName?: string | null,
+    currentBalance?: {
+      hours?: number | null,
+      days?: number | null
+    } | null,
+    upcomingLeave?: {
+      hours?: number | null,
+      days?: number | null
+    } | null,
+    availableBalance?: {
+      hours?: number | null,
+      days?: number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## concurrentCap.get
+
+`leave.concurrentCap.get`
+
+Get concurrent leave cap config.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.concurrentCap.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  enabled?: boolean | null,
+  excludedLeaveRules?: {
+    id?: number | null,
+    name?: string | null
+  }[] | null,
+  defaultRule?: {
+    locations?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    maxPeople?: number | null,
+    blockType?: string | null
+  } | null,
+  overrideRules?: {
+    locations?: {
+      id?: number | null,
+      name?: string | null
+    }[] | null,
+    maxPeople?: number | null,
+    blockType?: string | null
+  }[] | null,
+  version?: number | null,
+  actorUserId?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## config.get
+
+`leave.config.get`
+
+Get the account's leave configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.config.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  leaveManagementEnabled?: boolean | null,
+  perEmployeeEntitlementsEnabled?: boolean | null,
+  perEmployeeStandardDayEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## config.update
+
+`leave.config.update`
+
+Update the account's leave configuration (only the fields sent change).
+
+**Risk:** `write`
+
+```ts
+await corsair.deputy.api.leave.config.update({
+	config: { leaveManagementEnabled: true },
+	updateMask: 'leaveManagementEnabled',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `config` | `object` | No | — |
+| `updateMask` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  leaveManagementEnabled?: boolean,
+  perEmployeeEntitlementsEnabled?: boolean,
+  perEmployeeStandardDayEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  leaveManagementEnabled?: boolean | null,
+  perEmployeeEntitlementsEnabled?: boolean | null,
+  perEmployeeStandardDayEnabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## entitlements.listEmployeesForRule
+
+`leave.entitlements.listEmployeesForRule`
+
+Get employees by entitled leave rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.entitlements.listEmployeesForRule({ leaveRuleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaveRuleId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `employeeIds` | `number[] \| null` | No | — |
+
+
+
+---
+
+## entitlements.listForEmployee
+
+`leave.entitlements.listForEmployee`
+
+Get employee leave entitlements.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.entitlements.listForEmployee({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | — |
+| `skipPermission` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `leaveEntitlements` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leaveEntitlements full type">
+
+```text
+{
+  leaveRuleIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## locationSettings.get
+
+`leave.locationSettings.get`
+
+Get Leave Location Settings. Live 12-08 on a US (na) trial account Deputy answered 404 "No method for management found": the route is not served on every install.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.locationSettings.get({ locationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `number` | Yes | Location ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shouldDefaultClosedDaysToNonWorkingDays` | `boolean \| null` | No | — |
+| `shouldDefaultPublicHolidaysToNonWorkingDays` | `boolean \| null` | No | — |
+| `operatingHours` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operatingHours full type">
+
+```text
+{
+  day?: string | null,
+  startTime?: string | null,
+  endTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nonWorkingDays.list
+
+`leave.nonWorkingDays.list`
+
+Get non working days to given company id and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.nonWorkingDays.list({ locationId: '1', employeeId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | Required: without it Deputy answers 400 "Location Id is required.", then "Employee Id is required.". |
+| `startDate` | `string` | No | startDate uses YYYY-MM-DD format. |
+| `endDate` | `string` | No | endDate uses YYYY-MM-DD format. |
+| `employeeId` | `string` | Yes | Required: without it Deputy answers 400 "Location Id is required.", then "Employee Id is required.". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `nonWorkingDays` | `string[] \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+
+
+---
+
+## payRules.countOvertime
+
+`leave.payRules.countOvertime`
+
+Count overtime pay rules by leave rule ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.payRules.countOvertime({ leaveRuleId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leaveRuleId` | `number` | Yes | Required: without it Deputy answers 400 "Invalid leave rule id". |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `payRuleCount` | `number \| null` | No | — |
+
+
+
+---
+
+## requests.create
+
+`leave.requests.create`
+
+Create a new leave request. Deputy notifies the managers listed in notifyManagerIds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.leave.requests.create({
+	employeeId: 7,
+	locationId: 1,
+	leaveRuleId: 2,
+	startAt: '2026-12-22T00:00:00Z',
+	endAt: '2026-12-24T00:00:00Z',
+	comment: 'Family wedding in Melbourne.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | No | — |
+| `employeeId` | `number` | No | — |
+| `employeeHistoryId` | `number` | No | — |
+| `locationId` | `number` | No | — |
+| `leaveRuleId` | `number` | No | — |
+| `startAt` | `string` | No | — |
+| `endAt` | `string` | No | — |
+| `timeApprovedBy` | `number` | No | — |
+| `payApprovedBy` | `number` | No | — |
+| `comment` | `string` | No | — |
+| `notifyManagerIds` | `number[]` | No | — |
+| `status` | `STATUS_AWAITING \| STATUS_APPROVED \| STATUS_DECLINED \| STATUS_CANCELLED \| STATUS_DATE_APPROVED \| STATUS_PAY_APPROVED` | No | — |
+| `approverComment` | `string` | No | — |
+| `totalHours` | `number` | No | — |
+| `createdById` | `number` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `allDay` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  locationId?: number | null,
+  leaveRuleId?: number | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeApprovedBy?: number | null,
+  payApprovedBy?: number | null,
+  comment?: string | null,
+  notifyManagerIds?: number[] | null,
+  status?: string | null,
+  approverComment?: string | null,
+  totalHours?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  externalId?: string | null,
+  allDay?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requests.delete
+
+`leave.requests.delete`
+
+Delete a leave request.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deputy.api.leave.requests.delete({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## requests.get
+
+`leave.requests.get`
+
+Retrieve leave request by given Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.requests.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  locationId?: number | null,
+  leaveRuleId?: number | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeApprovedBy?: number | null,
+  payApprovedBy?: number | null,
+  comment?: string | null,
+  notifyManagerIds?: number[] | null,
+  status?: string | null,
+  approverComment?: string | null,
+  totalHours?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  externalId?: string | null,
+  allDay?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requests.list
+
+`leave.requests.list`
+
+List all existing leave request.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.requests.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | — |
+| `op` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  locationId?: number | null,
+  leaveRuleId?: number | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeApprovedBy?: number | null,
+  payApprovedBy?: number | null,
+  comment?: string | null,
+  notifyManagerIds?: number[] | null,
+  status?: string | null,
+  approverComment?: string | null,
+  totalHours?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  externalId?: string | null,
+  allDay?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requests.listUpcoming
+
+`leave.requests.listUpcoming`
+
+List upcoming leave requests for an employee.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.requests.listUpcoming({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | No | — |
+| `data` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  policyId?: string,
+  startDate?: string,
+  endDate?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  policyId?: string | null,
+  days?: number | null,
+  hours?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requests.update
+
+`leave.requests.update`
+
+Update an existing leave request. Deputy notifies the managers listed in notifyManagerIds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.leave.requests.update({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `employeeId` | `number` | No | — |
+| `employeeHistoryId` | `number` | No | — |
+| `locationId` | `number` | No | — |
+| `leaveRuleId` | `number` | No | — |
+| `startAt` | `string` | No | — |
+| `endAt` | `string` | No | — |
+| `timeApprovedBy` | `number` | No | — |
+| `payApprovedBy` | `number` | No | — |
+| `comment` | `string` | No | — |
+| `notifyManagerIds` | `number[]` | No | — |
+| `status` | `STATUS_AWAITING \| STATUS_APPROVED \| STATUS_DECLINED \| STATUS_CANCELLED \| STATUS_DATE_APPROVED \| STATUS_PAY_APPROVED` | No | — |
+| `approverComment` | `string` | No | — |
+| `totalHours` | `number` | No | — |
+| `createdById` | `number` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `allDay` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  locationId?: number | null,
+  leaveRuleId?: number | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeApprovedBy?: number | null,
+  payApprovedBy?: number | null,
+  comment?: string | null,
+  notifyManagerIds?: number[] | null,
+  status?: string | null,
+  approverComment?: string | null,
+  totalHours?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  externalId?: string | null,
+  allDay?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requests.updateExternalId
+
+`leave.requests.updateExternalId`
+
+Update the external ID of a leave request. Deputy notifies the managers listed in notifyManagerIds.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deputy.api.leave.requests.updateExternalId({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `updateMask` | `string` | No | — |
+| `employeeId` | `number` | No | — |
+| `employeeHistoryId` | `number` | No | — |
+| `locationId` | `number` | No | — |
+| `leaveRuleId` | `number` | No | — |
+| `startAt` | `string` | No | — |
+| `endAt` | `string` | No | — |
+| `timeApprovedBy` | `number` | No | — |
+| `payApprovedBy` | `number` | No | — |
+| `comment` | `string` | No | — |
+| `notifyManagerIds` | `number[]` | No | — |
+| `status` | `STATUS_AWAITING \| STATUS_APPROVED \| STATUS_DECLINED \| STATUS_CANCELLED \| STATUS_DATE_APPROVED \| STATUS_PAY_APPROVED` | No | — |
+| `approverComment` | `string` | No | — |
+| `totalHours` | `number` | No | — |
+| `createdById` | `number` | No | — |
+| `createdAt` | `string` | No | — |
+| `modifiedAt` | `string` | No | — |
+| `externalId` | `string` | No | — |
+| `allDay` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  employeeId?: number | null,
+  employeeHistoryId?: number | null,
+  locationId?: number | null,
+  leaveRuleId?: number | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  timeApprovedBy?: number | null,
+  payApprovedBy?: number | null,
+  comment?: string | null,
+  notifyManagerIds?: number[] | null,
+  status?: string | null,
+  approverComment?: string | null,
+  totalHours?: number | null,
+  createdById?: number | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  externalId?: string | null,
+  allDay?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rules.listToil
+
+`leave.rules.listToil`
+
+List toil leave rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.leave.rules.listToil({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `leaveRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="leaveRules full type">
+
+```text
+{
+  name?: string | null,
+  id?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

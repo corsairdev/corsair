@@ -1,0 +1,1473 @@
+---
+title: "Snyk API: Tests"
+sidebarTitle: "Tests"
+description: "Snyk API reference for Tests: 5 `snyk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Snyk API reference](/plugins/snyk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tests.create`
+
+Create a new test. Provide the items to be tested by Snyk as well as any configuration parameters for the test to be run. Currently, scans on SCM repositories using the Open Source (SCA); code Analysis (SAST); secrets. scanners can be run using the Test API. Tests begun through the Test API yield lists of Findings when finished. These Findings can be retrieved using the Findings API, which provides the option to either paginate through the Findings or export all of them as a document. Successfully creating a new Test will yield a Job ID that can be used to poll for the Test's completion via the GetJob endpoint. (Beta: Snyk may change it without a new version.) The answer's `data.id` is the job id: poll it with tests.getJob.
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.tests.create({
+	org_id: '4a18d42f-0706-4ad0-b127-24078731fbed',
+	data: {
+		type: 'tests',
+		attributes: {
+			inputs: {
+				resources: [{
+					context: { branch: 'main', commit_ref: '8dbd1ea7201a0d49603467981075a633d91e40b9', repo_url: 'https://github.com/acme/web' },
+					integration_id: '9c4e2b7a-1f3d-4a8e-b6c5-0d2f1e3a4b5c',
+					type: 'scm',
+				}],
+				config: {
+					scan_config: {
+						secrets: {},
+					},
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `data` | `object` | Yes | TestData encapsulates a Test resource object. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes: {
+    inputs: {
+      config: {
+        scan_config: {
+          sast?: {
+            file_patterns?: string[]
+          },
+          sca?: Record<string, any>,
+          secrets?: {
+            file_patterns?: string[]
+          }
+        },
+        test_criteria?: {
+          fail_on_upgradable?: boolean,
+          ignored_issues?: {
+            created_at?: string,
+            expires_at?: string,
+            path?: string[],
+            reason?: string,
+            skip_if_fixable?: boolean,
+            vuln_id: string
+          }[],
+          reachability_filter?: reachable | no_path_found | no_info,
+          risk_score_threshold?: number,
+          severity_threshold?: critical | high | medium | low | none | other,
+          suppress_pending_ignores: boolean
+        },
+        timeout?: number
+      },
+      origin?: {
+        sdlc_stage?: ide | cli | pr_check | ci_cd | mcp | other,
+        user_public_id?: string
+      },
+      resources: {
+        context: {
+          branch?: string,
+          commit_ref?: string,
+          repo_url?: string
+        },
+        integration_id: string,
+        type: scm
+      }[]
+    }
+  },
+  type: tests
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    status?: string | null
+  } | null,
+  id?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  related?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tests.get`
+
+Get a test. A Test returned through this endpoint is intended to be a completed Test with results. The data returned through this endpoint does not contain the Findings for the Test, but a description of the Test that was run and its status. Tests that completed successfully are marked with an appropriate outcome according to the configured Thresholds. Facts about the Test (e.g. how many dependencies were present in a Tested SBOM) are attached to this response as well as a summary of the Findings uncovered during the Test. Any Errors or Warnings that occurred during the Test will be present in the response from this endpoint. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.tests.get({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', test_id: 'a7c31304-eb3d-5dd9-9cb9-3d6290086875' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `test_id` | `string` | Yes | Test ID returned from the Test API to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | TestData encapsulates a Test resource object. |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    inputs?: {
+      config?: {
+        scan_config?: {
+          sast?: {
+            file_patterns?: string[] | null
+          } | null,
+          sca?: {
+          } | null,
+          secrets?: {
+            file_patterns?: string[] | null
+          } | null
+        } | null,
+        test_criteria?: {
+          fail_on_upgradable?: boolean | null,
+          ignored_issues?: {
+            created_at?: string | null,
+            expires_at?: string | null,
+            path?: string[] | null,
+            reason?: string | null,
+            skip_if_fixable?: boolean | null,
+            vuln_id?: string | null
+          }[] | null,
+          reachability_filter?: string | null,
+          risk_score_threshold?: number | null,
+          severity_threshold?: string | null,
+          suppress_pending_ignores?: boolean | null
+        } | null,
+        timeout?: number | null
+      } | null,
+      origin?: {
+        sdlc_stage?: string | null,
+        user_public_id?: string | null
+      } | null,
+      resources?: {
+        context?: {
+          branch?: string | null,
+          commit_ref?: string | null,
+          repo_url?: string | null
+        } | null,
+        integration_id?: string | null,
+        type?: string | null
+      }[] | null
+    } | null,
+    outputs?: {
+      components?: {
+        asset_id?: string | null,
+        coverage?: {
+          extension?: string | null,
+          file_count?: number | null,
+          is_supported?: boolean | null,
+          support_level?: string | null
+        }[] | null,
+        key?: string | null,
+        project_id?: string | null,
+        project_name?: string | null,
+        scan_type?: string | null,
+        snapshot_url?: string | null,
+        tool?: string | null
+      }[] | null,
+      facts?: {
+        total_dependency_count?: number | null,
+        type?: string | null
+      }[] | null,
+      outcome?: {
+        breached_policies?: {
+          ids?: string[] | null,
+          local_policy?: boolean | null
+        } | null,
+        reason?: string | null,
+        result?: string | null
+      } | null,
+      summary?: {
+        effective?: {
+          count?: number | null,
+          count_by?: Record<string, Record<string, number>> | null
+        } | null,
+        raw?: {
+          count?: number | null,
+          count_by?: Record<string, Record<string, number>> | null
+        } | null
+      } | null
+    } | null,
+    state?: {
+      errors?: {
+        code?: string | null,
+        detail?: string | null,
+        id?: string | null,
+        links?: {
+          about?: string | {
+            href?: string | null,
+            meta?: Record<string, any> | null
+          } | null
+        } | null,
+        meta?: {
+        } | null,
+        source?: {
+          parameter?: string | null,
+          pointer?: string | null
+        } | null,
+        status?: string | null,
+        title?: string | null
+      }[] | null,
+      execution?: string | null,
+      warnings?: {
+        code?: string | null,
+        detail?: string | null,
+        id?: string | null,
+        links?: {
+          about?: string | {
+            href?: string | null,
+            meta?: Record<string, any> | null
+          } | null
+        } | null,
+        meta?: {
+        } | null,
+        source?: {
+          parameter?: string | null,
+          pointer?: string | null
+        } | null,
+        status?: string | null,
+        title?: string | null
+      }[] | null
+    } | null
+  } | null,
+  id?: string | null,
+  links?: {
+    findings?: string | {
+      href?: string | null,
+      meta?: Record<string, any> | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  related?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`tests.getJob`
+
+Get a test job. The Test API is Asynchronous, and Tests begun through the API are assigned a Job ID which references the in-progress Test. The Job ID is provided in a successful response from the CreateTest endpoint. This endpoint is used to poll for the status of a Test using its associated Job ID. When the Job is Finished and the Test is ready for consumption, the Related link will be populated in the response with a link to the finished Test entity. (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.tests.getJob({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', job_id: '9f258322-7391-5f70-a2f0-483d02231642' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `job_id` | `string` | Yes | Job ID returned from the Test API to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | JobData encapsulates a Job resource object. |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+| `result_ready` | `boolean \| null` | No | true when Snyk answered 303 See Other: the job is done and `location` points at the test (tests.get). false while the job runs (poll again) or after it failed (see the job status). |
+| `location` | `string \| null` | No | The result URL Snyk sent in `Location` (only when `result_ready` is true). |
+| `test_id` | `string \| null` | No | The id from `location` (only when `result_ready` is true). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    created_at?: string | null,
+    status?: string | null
+  } | null,
+  id?: string | null,
+  relationships?: {
+    test?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  related?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listComponentFindings
+
+`tests.listComponentFindings`
+
+List findings for a Component. Test Findings are scanner-agnostic representations of vulnerabilities and organization-level policy breaches. When Snyk runs a Test, the results of that Test are formatted into Findings. This endpoint returns pages of Findings associated with a given Component ID. Findings are returned in sorted order by ID, with page size equal to the provided Limit query parameter. Page size is 10 Findings by default if no parameter is provided. Note that the Findings returned from this endpoint are only the Findings that are _not_ suppressed by policy and are _not_ in violation of a set Test threshold (like Severity or Risk Score). (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.tests.listComponentFindings({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', test_id: 'a7c31304-eb3d-5dd9-9cb9-3d6290086875', component_id: 'pkg:npm/lodash@4.17.21' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Opaque pagination cursor for forward traversal. |
+| `ending_before` | `string` | No | Opaque pagination cursor for reverse traversal. |
+| `limit` | `number` | No | The number of items to return. |
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `test_id` | `string` | Yes | Test ID returned from the Test API to query. |
+| `component_id` | `string` | Yes | Component ID whose Findings should be listed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    cause_of_failure?: boolean | null,
+    component_key?: string | null,
+    description?: string | null,
+    evidence?: (
+      {
+        path?: {
+          name?: string | null,
+          version?: string | null
+        }[] | null,
+        source?: string | null
+      } | {
+        flow?: {
+          file_path?: string | null,
+          from_column?: number | null,
+          from_line?: number | null,
+          to_column?: number | null,
+          to_line?: number | null
+        }[] | null,
+        source?: string | null
+      } | {
+        paths?: {
+          call_paths?: string[] | null,
+          function_name?: string | null,
+          location?: {
+            file_path?: string | null,
+            from_column?: number | null,
+            from_line?: number | null,
+            to_column?: number | null,
+            to_line?: number | null
+          } | null
+        }[] | null,
+        reachability?: string | null,
+        source?: string | null
+      } | {
+        source?: string | null
+      }
+    )[] | null,
+    finding_type?: string | null,
+    key?: string | null,
+    locations?: (
+      {
+        package?: {
+          name?: string | null,
+          version?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        file_path?: string | null,
+        from_column?: number | null,
+        from_line?: number | null,
+        to_column?: number | null,
+        to_line?: number | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    policy_modifications?: {
+      pointer?: string | null,
+      policy?: string | {
+        id?: string | null
+      } | null,
+      prior?: any | null,
+      reason?: string | null
+    }[] | null,
+    problems?: (
+      {
+        id?: string | null,
+        source?: string | null
+      } | {
+        default_configuration?: {
+          severity?: string | null
+        } | null,
+        help?: {
+          markdown?: string | null,
+          text?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        properties?: {
+          categories?: string[] | null,
+          cwe?: string[] | null,
+          example_commit_descriptions?: string[] | null,
+          example_commit_fixes?: {
+            commit_url?: string | null,
+            lines?: {
+              line?: string | null,
+              line_change?: string | null,
+              line_number?: number | null
+            }[] | null
+          }[] | null,
+          precision?: string | null,
+          repo_dataset_size?: number | null,
+          tags?: string[] | null
+        } | null,
+        short_description?: {
+          markdown?: string | null,
+          text?: string | null
+        } | null,
+        source?: string | null
+      } | {
+        id?: string | null,
+        source?: string | null
+      } | {
+        affected_hash_ranges?: string[] | null,
+        affected_hashes?: string[] | null,
+        affected_versions?: string[] | null,
+        alternative_ids?: string[] | null,
+        created_at?: string | null,
+        credits?: string[] | null,
+        cvss_base_score?: number | null,
+        cvss_sources?: {
+          assigner?: string | null,
+          base_score?: number | null,
+          cvss_version?: string | null,
+          modified_at?: string | null,
+          severity?: string | null,
+          type?: string | null,
+          vector?: string | null
+        }[] | null,
+        cvss_vector?: string | null,
+        disclosed_at?: string | null,
+        ecosystem?: {
+          client?: string | null,
+          language?: string | null,
+          package_manager?: string | null,
+          type?: string | null
+        } | {
+          distribution?: string | null,
+          os_name?: string | null,
+          release?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        epss_details?: {
+          model_version?: string | null,
+          percentile?: string | null,
+          probability?: string | null
+        } | null,
+        exploit_details?: {
+          maturity_levels?: {
+            format?: string | null,
+            level?: string | null,
+            type?: string | null
+          }[] | null,
+          sources?: string[] | null
+        } | null,
+        id?: string | null,
+        initially_fixed_in_versions?: string[] | null,
+        insights?: {
+          triage_advice?: string | null
+        } | null,
+        is_disputed?: boolean | null,
+        is_fixable?: boolean | null,
+        is_malicious?: boolean | null,
+        is_proprietary?: boolean | null,
+        is_social_media_trending?: boolean | null,
+        modified_at?: string | null,
+        module_name?: string | null,
+        package_full_name?: string | null,
+        package_name?: string | null,
+        package_namespace?: string | null,
+        package_popularity_rank?: number | null,
+        package_repository_url?: string | null,
+        package_version?: string | null,
+        published_at?: string | null,
+        references?: {
+          title?: string | null,
+          url?: string | null
+        }[] | null,
+        severity?: string | null,
+        severity_based_on?: string | null,
+        source?: string | null,
+        vendor_severity?: string | null,
+        vulnerable_functions?: Record<string, {
+          function_id?: {
+            class_name?: string | null,
+            file_path?: string | null,
+            function_name?: string | null
+          } | null,
+          versions?: string[] | null
+        }> | null,
+        vulnerable_functions_list?: {
+          function_id?: {
+            class_name?: string | null,
+            file_path?: string | null,
+            function_name?: string | null
+          } | null,
+          versions?: string[] | null
+        }[] | null
+      } | {
+        affected_hash_ranges?: string[] | null,
+        affected_hashes?: string[] | null,
+        affected_versions?: string[] | null,
+        created_at?: string | null,
+        ecosystem?: {
+          client?: string | null,
+          language?: string | null,
+          package_manager?: string | null,
+          type?: string | null
+        } | {
+          distribution?: string | null,
+          os_name?: string | null,
+          release?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        id?: string | null,
+        instructions?: {
+          content?: string | null,
+          license?: string | null
+        }[] | null,
+        license?: string | null,
+        package_full_name?: string | null,
+        package_name?: string | null,
+        package_namespace?: string | null,
+        package_version?: string | null,
+        published_at?: string | null,
+        severity?: string | null,
+        source?: string | null
+      } | {
+        id?: string | null,
+        source?: string | null
+      } | {
+        id?: string | null,
+        source?: string | null
+      } | {
+        categories?: string[] | null,
+        help?: string | null,
+        id?: string | null,
+        name?: string | null,
+        precision?: string | null,
+        severity?: string | null,
+        short_description?: string | null,
+        source?: string | null,
+        tags?: string[] | null
+      } | {
+        id?: string | null,
+        remediation_advice?: string | null,
+        severity?: string | null,
+        source?: string | null
+      } | {
+        source?: string | null
+      }
+    )[] | null,
+    rating?: {
+      severity?: string | null
+    } | null,
+    risk?: {
+      risk_score?: {
+        value?: number | null
+      } | null
+    } | null,
+    suppression?: {
+      created_at?: string | null,
+      expires_at?: string | null,
+      justification?: string | null,
+      path?: string[] | null,
+      policy?: string | {
+        id?: string | null
+      } | null,
+      skipIfFixable?: boolean | null,
+      status?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    snyk_advisory?: string | {
+      href?: string | null,
+      meta?: Record<string, any> | null
+    } | null,
+    snyk_learn?: string | {
+      href?: string | null,
+      meta?: Record<string, any> | null
+    } | null
+  } | null,
+  relationships?: {
+    asset?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: Record<string, any> | null
+        } | null
+      } | null,
+      meta?: Record<string, any> | null
+    } | null,
+    fix?: {
+      data?: {
+        attributes?: {
+          action?: {
+            format?: string | null,
+            package_name?: string | null,
+            upgrade_paths?: {
+              dependency_path?: {
+                name?: string | null,
+                version?: string | null
+              }[] | null,
+              is_drop?: boolean | null
+            }[] | null
+          } | {
+            format?: string | null,
+            package_name?: string | null,
+            pin_version?: string | null
+          } | {
+            format?: string | null,
+            suggestions?: {
+              diff?: string | null,
+              external_id?: string | null,
+              rank?: number | null
+            }[] | null
+          } | null,
+          outcome?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    org?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    policy?: {
+      data?: {
+        attributes?: {
+          policies?: {
+            applied_policy?: {
+              action_type?: string | null,
+              policy_ref?: {
+                id?: string | null,
+                owner?: string | null
+              } | null,
+              rule?: {
+                created?: string | null,
+                id?: string | null,
+                modified?: string | null,
+                name?: string | null,
+                review?: string | null,
+                reviewed_at?: string | null,
+                reviewed_by?: {
+                  email?: string | null,
+                  id?: string | null,
+                  name?: string | null
+                } | null
+              } | null,
+              severity_change?: {
+                new_severity?: string | null,
+                original_severity?: string | null
+              } | null
+            } | {
+              action_type?: string | null,
+              ignore?: {
+                created?: string | null,
+                disregard_if_fixable?: boolean | null,
+                expires?: string | null,
+                ignored_by?: {
+                  email?: string | null,
+                  id?: string | null,
+                  name?: string | null
+                } | null,
+                path?: string[] | null,
+                reason?: string | null,
+                reason_type?: string | null,
+                source?: string | null
+              } | null,
+              policy_ref?: {
+                id?: string | null,
+                owner?: string | null
+              } | null,
+              rule?: {
+                created?: string | null,
+                id?: string | null,
+                modified?: string | null,
+                name?: string | null,
+                review?: string | null,
+                reviewed_at?: string | null,
+                reviewed_by?: {
+                  email?: string | null,
+                  id?: string | null,
+                  name?: string | null
+                } | null
+              } | null
+            } | null,
+            id?: string | null,
+            type?: string | null
+          }[] | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: Record<string, any> | null
+        } | null
+      } | null,
+      meta?: Record<string, any> | null
+    } | null,
+    project?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    test?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: Record<string, any> | null
+        } | null
+      } | null,
+      meta?: Record<string, any> | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFindings
+
+`tests.listFindings`
+
+List findings for a test. Test Findings are scanner-agnostic representations of vulnerabilities and organization-level policy breaches. When Snyk runs a Test, the results of that Test are formatted into Findings. This endpoint returns pages of Findings associated with a given Test ID. Findings are returned in sorted order by ID, with page size equal to the provided Limit query parameter. Page size is 10 Findings by default if no parameter is provided. Note that the Findings returned from this endpoint are only the Findings that are _not_ suppressed by policy and are _not_ in violation of a set Test threshold (like Severity or Risk Score). (Beta: Snyk may change it without a new version.)
+
+**Risk:** `read`
+
+```ts
+await corsair.snyk.api.tests.listFindings({ org_id: '4a18d42f-0706-4ad0-b127-24078731fbed', test_id: 'a7c31304-eb3d-5dd9-9cb9-3d6290086875' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `starting_after` | `string` | No | Opaque pagination cursor for forward traversal. |
+| `ending_before` | `string` | No | Opaque pagination cursor for reverse traversal. |
+| `limit` | `number` | No | The number of items to return. |
+| `org_id` | `string` | Yes | Snyk Org ID under which to run or query information about a Job or Test. |
+| `test_id` | `string` | Yes | Test ID returned from the Test API to query. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `jsonapi` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `meta` | `Record<string, any> \| null` | No | Free-form object that may contain non-standard information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attributes?: {
+    cause_of_failure?: boolean | null,
+    component_key?: string | null,
+    description?: string | null,
+    evidence?: (
+      {
+        path?: {
+          name?: string | null,
+          version?: string | null
+        }[] | null,
+        source?: string | null
+      } | {
+        flow?: {
+          file_path?: string | null,
+          from_column?: number | null,
+          from_line?: number | null,
+          to_column?: number | null,
+          to_line?: number | null
+        }[] | null,
+        source?: string | null
+      } | {
+        paths?: {
+          call_paths?: string[] | null,
+          function_name?: string | null,
+          location?: {
+            file_path?: string | null,
+            from_column?: number | null,
+            from_line?: number | null,
+            to_column?: number | null,
+            to_line?: number | null
+          } | null
+        }[] | null,
+        reachability?: string | null,
+        source?: string | null
+      } | {
+        source?: string | null
+      }
+    )[] | null,
+    finding_type?: string | null,
+    key?: string | null,
+    locations?: (
+      {
+        package?: {
+          name?: string | null,
+          version?: string | null
+        } | null,
+        type?: string | null
+      } | {
+        file_path?: string | null,
+        from_column?: number | null,
+        from_line?: number | null,
+        to_column?: number | null,
+        to_line?: number | null,
+        type?: string | null
+      } | {
+        type?: string | null
+      }
+    )[] | null,
+    policy_modifications?: {
+      pointer?: string | null,
+      policy?: string | {
+        id?: string | null
+      } | null,
+      prior?: any | null,
+      reason?: string | null
+    }[] | null,
+    problems?: (
+      {
+        id?: string | null,
+        source?: string | null
+      } | {
+        default_configuration?: {
+          severity?: string | null
+        } | null,
+        help?: {
+          markdown?: string | null,
+          text?: string | null
+        } | null,
+        id?: string | null,
+        name?: string | null,
+        properties?: {
+          categories?: string[] | null,
+          cwe?: string[] | null,
+          example_commit_descriptions?: string[] | null,
+          example_commit_fixes?: {
+            commit_url?: string | null,
+            lines?: {
+              line?: string | null,
+              line_change?: string | null,
+              line_number?: number | null
+            }[] | null
+          }[] | null,
+          precision?: string | null,
+          repo_dataset_size?: number | null,
+          tags?: string[] | null
+        } | null,
+        short_description?: {
+          markdown?: string | null,
+          text?: string | null
+        } | null,
+        source?: string | null
+      } | {
+        id?: string | null,
+        source?: string | null
+      } | {
+        affected_hash_ranges?: string[] | null,
+        affected_hashes?: string[] | null,
+        affected_versions?: string[] | null,
+        alternative_ids?: string[] | null,
+        created_at?: string | null,
+        credits?: string[] | null,
+        cvss_base_score?: number | null,
+        cvss_sources?: {
+          assigner?: string | null,
+          base_score?: number | null,
+          cvss_version?: string | null,
+          modified_at?: string | null,
+          severity?: string | null,
+          type?: string | null,
+          vector?: string | null
+        }[] | null,
+        cvss_vector?: string | null,
+        disclosed_at?: string | null,
+        ecosystem?: {
+          client?: string | null,
+          language?: string | null,
+          package_manager?: string | null,
+          type?: string | null
+        } | {
+          distribution?: string | null,
+          os_name?: string | null,
+          release?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        epss_details?: {
+          model_version?: string | null,
+          percentile?: string | null,
+          probability?: string | null
+        } | null,
+        exploit_details?: {
+          maturity_levels?: {
+            format?: string | null,
+            level?: string | null,
+            type?: string | null
+          }[] | null,
+          sources?: string[] | null
+        } | null,
+        id?: string | null,
+        initially_fixed_in_versions?: string[] | null,
+        insights?: {
+          triage_advice?: string | null
+        } | null,
+        is_disputed?: boolean | null,
+        is_fixable?: boolean | null,
+        is_malicious?: boolean | null,
+        is_proprietary?: boolean | null,
+        is_social_media_trending?: boolean | null,
+        modified_at?: string | null,
+        module_name?: string | null,
+        package_full_name?: string | null,
+        package_name?: string | null,
+        package_namespace?: string | null,
+        package_popularity_rank?: number | null,
+        package_repository_url?: string | null,
+        package_version?: string | null,
+        published_at?: string | null,
+        references?: {
+          title?: string | null,
+          url?: string | null
+        }[] | null,
+        severity?: string | null,
+        severity_based_on?: string | null,
+        source?: string | null,
+        vendor_severity?: string | null,
+        vulnerable_functions?: Record<string, {
+          function_id?: {
+            class_name?: string | null,
+            file_path?: string | null,
+            function_name?: string | null
+          } | null,
+          versions?: string[] | null
+        }> | null,
+        vulnerable_functions_list?: {
+          function_id?: {
+            class_name?: string | null,
+            file_path?: string | null,
+            function_name?: string | null
+          } | null,
+          versions?: string[] | null
+        }[] | null
+      } | {
+        affected_hash_ranges?: string[] | null,
+        affected_hashes?: string[] | null,
+        affected_versions?: string[] | null,
+        created_at?: string | null,
+        ecosystem?: {
+          client?: string | null,
+          language?: string | null,
+          package_manager?: string | null,
+          type?: string | null
+        } | {
+          distribution?: string | null,
+          os_name?: string | null,
+          release?: string | null,
+          type?: string | null
+        } | {
+          type?: string | null
+        } | null,
+        id?: string | null,
+        instructions?: {
+          content?: string | null,
+          license?: string | null
+        }[] | null,
+        license?: string | null,
+        package_full_name?: string | null,
+        package_name?: string | null,
+        package_namespace?: string | null,
+        package_version?: string | null,
+        published_at?: string | null,
+        severity?: string | null,
+        source?: string | null
+      } | {
+        id?: string | null,
+        source?: string | null
+      } | {
+        id?: string | null,
+        source?: string | null
+      } | {
+        categories?: string[] | null,
+        help?: string | null,
+        id?: string | null,
+        name?: string | null,
+        precision?: string | null,
+        severity?: string | null,
+        short_description?: string | null,
+        source?: string | null,
+        tags?: string[] | null
+      } | {
+        id?: string | null,
+        remediation_advice?: string | null,
+        severity?: string | null,
+        source?: string | null
+      } | {
+        source?: string | null
+      }
+    )[] | null,
+    rating?: {
+      severity?: string | null
+    } | null,
+    risk?: {
+      risk_score?: {
+        value?: number | null
+      } | null
+    } | null,
+    suppression?: {
+      created_at?: string | null,
+      expires_at?: string | null,
+      justification?: string | null,
+      path?: string[] | null,
+      policy?: string | {
+        id?: string | null
+      } | null,
+      skipIfFixable?: boolean | null,
+      status?: string | null
+    } | null,
+    title?: string | null
+  } | null,
+  id?: string | null,
+  links?: {
+    snyk_advisory?: string | {
+      href?: string | null,
+      meta?: Record<string, any> | null
+    } | null,
+    snyk_learn?: string | {
+      href?: string | null,
+      meta?: Record<string, any> | null
+    } | null
+  } | null,
+  relationships?: {
+    asset?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: Record<string, any> | null
+        } | null
+      } | null,
+      meta?: Record<string, any> | null
+    } | null,
+    fix?: {
+      data?: {
+        attributes?: {
+          action?: {
+            format?: string | null,
+            package_name?: string | null,
+            upgrade_paths?: {
+              dependency_path?: {
+                name?: string | null,
+                version?: string | null
+              }[] | null,
+              is_drop?: boolean | null
+            }[] | null
+          } | {
+            format?: string | null,
+            package_name?: string | null,
+            pin_version?: string | null
+          } | {
+            format?: string | null,
+            suggestions?: {
+              diff?: string | null,
+              external_id?: string | null,
+              rank?: number | null
+            }[] | null
+          } | null,
+          outcome?: string | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    org?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    policy?: {
+      data?: {
+        attributes?: {
+          policies?: {
+            applied_policy?: {
+              action_type?: string | null,
+              policy_ref?: {
+                id?: string | null,
+                owner?: string | null
+              } | null,
+              rule?: {
+                created?: string | null,
+                id?: string | null,
+                modified?: string | null,
+                name?: string | null,
+                review?: string | null,
+                reviewed_at?: string | null,
+                reviewed_by?: {
+                  email?: string | null,
+                  id?: string | null,
+                  name?: string | null
+                } | null
+              } | null,
+              severity_change?: {
+                new_severity?: string | null,
+                original_severity?: string | null
+              } | null
+            } | {
+              action_type?: string | null,
+              ignore?: {
+                created?: string | null,
+                disregard_if_fixable?: boolean | null,
+                expires?: string | null,
+                ignored_by?: {
+                  email?: string | null,
+                  id?: string | null,
+                  name?: string | null
+                } | null,
+                path?: string[] | null,
+                reason?: string | null,
+                reason_type?: string | null,
+                source?: string | null
+              } | null,
+              policy_ref?: {
+                id?: string | null,
+                owner?: string | null
+              } | null,
+              rule?: {
+                created?: string | null,
+                id?: string | null,
+                modified?: string | null,
+                name?: string | null,
+                review?: string | null,
+                reviewed_at?: string | null,
+                reviewed_by?: {
+                  email?: string | null,
+                  id?: string | null,
+                  name?: string | null
+                } | null
+              } | null
+            } | null,
+            id?: string | null,
+            type?: string | null
+          }[] | null
+        } | null,
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: Record<string, any> | null
+        } | null
+      } | null,
+      meta?: Record<string, any> | null
+    } | null,
+    project?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    test?: {
+      data?: {
+        id?: string | null,
+        type?: string | null
+      } | null,
+      links?: {
+        related?: string | {
+          href?: string | null,
+          meta?: Record<string, any> | null
+        } | null
+      } | null,
+      meta?: Record<string, any> | null
+    } | null
+  } | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="jsonapi full type">
+
+```text
+{
+  version?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  last?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  next?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  prev?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null,
+  self?: string | {
+    href?: string | null,
+    meta?: Record<string, any> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

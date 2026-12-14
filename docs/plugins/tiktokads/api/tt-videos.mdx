@@ -1,0 +1,310 @@
+---
+title: "TikTok Ads API: Tt Videos"
+sidebarTitle: "Tt Videos"
+description: "TikTok Ads API reference for Tt Videos: 4 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## authorize
+
+`ttVideos.authorize`
+
+Use this endpoint to apply an authorization code. After you get the authorization code from the post owner, the authorization is not automatically in effect. You need to apply the code to connect the ad account with the Spark Ads post. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Authorize TikTok Posts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.ttVideos.authorize({ advertiser_id: '7012345678901234567', auth_code: '#4mYn8dRrBq9OTt2mB1zKcXJt6xmWvLHk0eH8nD3y5FwZpAo=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser id |
+| `auth_code` | `string` | Yes | The authorization code for the Spark Ads post. Note : Replace "+" in your authorization code with "%2B". Otherwise, you may get an invalid authorization code error. |
+| `original_post_auth_code` | `string` | No | If this post is a duet or stitch from another post or it mentions another video, you also need to get the authorization code for the original post. Use this field to specify the authorization code for the original post. Note: Currently, the post can only mention at most one video. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInfo
+
+`ttVideos.getInfo`
+
+Use this endpoint to get information about the Spark Ads post that you have been authorized to use as an ad. You need to pass in the authorization code from the post owner. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Query TikTok Posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.ttVideos.getInfo({ advertiser_id: '7012345678901234567', auth_code: '#4mYn8dRrBq9OTt2mB1zKcXJt6xmWvLHk0eH8nD3y5FwZpAo=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `auth_code` | `string` | Yes | The authorization code for the Spark Ads post. Note : Replace "+" in your authorization code with "%2B". Otherwise, you may get an invalid authorization code error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  auth_info?: {
+    auth_end_time?: any | null,
+    auth_start_time?: any | null
+  } | null | null,
+  item_info?: {
+    auth_code?: any | null,
+    item_id?: any | null,
+    item_type?: any | null,
+    text?: any | null,
+    status?: any | null,
+    carousel_info?: {
+      image_info?: (
+        {
+          image_url?: any | null,
+          image_height?: any | null,
+          image_width?: any | null
+        } | null
+      )[] | null | null,
+      music_info?: {
+        music_url?: any | null,
+        music_duration?: any | null
+      } | null | null
+    } | null | null,
+    stitch_original_item_id?: any | null,
+    duet_original_item_id?: any | null,
+    is_multi_duet_stitch?: any | null,
+    mentioned_item_ids?: any[] | null | null,
+    anchor_list?: (
+      {
+        id?: any | null,
+        title?: any | null,
+        status?: any | null,
+        product_regions?: any[] | null | null,
+        url?: any | null,
+        spu_id?: any | null,
+        spu_name?: any | null,
+        store_id?: any | null
+      } | null
+    )[] | null | null
+  } | null | null,
+  user_info?: {
+    tiktok_name?: any | null,
+    identity_id?: any | null,
+    identity_type?: any | null
+  } | null | null,
+  video_info?: {
+    bit_rate?: any | null,
+    duration?: any | null,
+    size?: any | null,
+    width?: any | null,
+    height?: any | null,
+    video_id?: any | null,
+    file_name?: any | null,
+    poster_url?: any | null,
+    preview_url?: any | null,
+    signature?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ttVideos.list`
+
+Use this endpoint to get a list of Spark Ads posts that have been authorized to an ad account. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Authorize TikTok Posts.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.ttVideos.list({ advertiser_id: '7012345678901234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | The Advertiser ID. |
+| `item_types` | `string[]` | No | The types of Spark Ads posts to filter. Enum values: - `VIDEO`: video post. - `CAROUSEL`: photo post. Default value: `["VIDEO", "CAROUSEL"]`. |
+| `keyword` | `string` | No | The text or TikTok post ID as a keyword to search TikTok posts by. - If you want to search for TikTok posts based on text, provide a text string with a maximum length of 500 characters. This search type supports searching in multiple languages and fuzzy matches. Example: "summer". |
+| `page` | `number` | No | The current page number. The default value is `1`. The value must be ≥ 1. |
+| `page_size` | `number` | No | The page size. The default value: `20`. The value must be in the range of 1-50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  list?: (
+    {
+      item_info?: {
+        auth_code?: any | null,
+        item_id?: any | null,
+        text?: any | null,
+        status?: any | null,
+        item_type?: any | null,
+        carousel_info?: {
+          image_info?: (
+            {
+              image_url?: any | null,
+              image_height?: any | null,
+              image_width?: any | null
+            } | null
+          )[] | null | null,
+          music_info?: {
+            music_url?: any | null,
+            music_duration?: any | null
+          } | null | null
+        } | null | null,
+        anchor_list?: (
+          {
+            id?: any | null,
+            title?: any | null,
+            status?: any | null,
+            product_regions?: any[] | null | null,
+            url?: any | null,
+            spu_id?: any | null,
+            spu_name?: any | null,
+            store_id?: any | null
+          } | null
+        )[] | null | null
+      } | null | null,
+      video_info?: {
+        bit_rate?: any | null,
+        duration?: any | null,
+        size?: any | null,
+        height?: any | null,
+        width?: any | null,
+        poster_url?: any | null,
+        preview_url?: any | null,
+        signature?: any | null
+      } | null | null,
+      user_info?: {
+        tiktok_name?: any | null,
+        identity_id?: any | null,
+        identity_type?: any | null
+      } | null | null,
+      auth_info?: {
+        invite_start_time?: any | null,
+        auth_start_time?: any | null,
+        ad_auth_status?: any | null,
+        auth_end_time?: any | null
+      } | null | null
+    } | null
+  )[] | null | null,
+  page_info?: {
+    page?: any | null,
+    page_size?: any | null,
+    total_number?: any | null,
+    total_page?: any | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unbind
+
+`ttVideos.unbind`
+
+Use this endpoint to unbind a Spark Ad post after the authorization has expired or has been revoked. To unbind a Spark Ad post is to remove the post from the list of authorized Spark Ad posts for the ad account. Permission scope: Creative Management &gt; TikTok Posts Management &gt; Authorize TikTok Posts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.ttVideos.unbind({ advertiser_id: '7012345678901234567', item_id: 'f8365bb3-a723-5a45-8c10-00f0b56b0a0c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | The advertiser ID |
+| `item_id` | `string` | Yes | The ID of the Spark Ads post |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `any \| null` | No | — |
+| `code` | `number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

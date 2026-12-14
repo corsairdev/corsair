@@ -1,0 +1,1598 @@
+---
+title: "Deel API: Contracts"
+sidebarTitle: "Contracts"
+description: "Deel API reference for Contracts: 15 `deel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deel API reference](/plugins/deel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## amend
+
+`contracts.amend`
+
+Submits an amendment to modify the details of an existing contract. If the contract is already signed or active, the amendment must be approved and re-signed before the changes take effect. For Global Payroll contracts, calling this again while an amendment is still pending updates it in place instead of creating a new one. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.contracts.amend({
+	contract_id: '3kx9m2p',
+	data: {
+		amount: 6500,
+		scale: 'monthly',
+		currency_code: 'EUR',
+		effective_date: '2026-05-01',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the employee contract. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  scale?: hourly | daily | weekly | monthly | biweekly | semimonthly | custom,
+  amount?: number,
+  cycle_end?: number,
+  frequency?: weekly | monthly | biweekly | semimonthly | calendar-month,
+  start_date?: string,
+  job_title_id?: string | number,
+  seniority_id?: string | number,
+  currency_code?: string,
+  first_payment?: number,
+  scope_of_work?: string,
+  cycle_end_type?: DAY_OF_WEEK | DAY_OF_LAST_WEEK | DAY_OF_MONTH,
+  effective_date?: string,
+  job_title_name?: string,
+  special_clause?: string,
+  payment_due_days?: number,
+  payment_due_type?: REGULAR | WITHIN_MONTH,
+  first_payment_date?: string,
+  pay_before_weekends?: boolean
+} | {
+  scale?: hourly | daily | weekly | monthly | annually | two_weekly | bi_monthly | custom | one_off,
+  amount?: number,
+  end_date?: string,
+  type_of_edit?: amendment | direct,
+  change_reason?: string,
+  contract_term?: definite | indefinite,
+  currency_code?: string,
+  custom_fields?: {
+    id: string,
+    value: string | number | boolean,
+    currency?: string
+  }[],
+  nationalities?: string[],
+  effective_date: string,
+  payout_currency?: string,
+  pay_slip_currency?: string,
+  contract_start_date?: string,
+  base_compensation_type?: salaried | hourly | unpaid | commission_only,
+  variable_compensations?: {
+    id?: string,
+    rate: number,
+    scale: bi_annually | annually | quarterly | monthly | one_off,
+    format?: amount | percentage,
+    currency_code: string,
+    effective_date: string,
+    effective_end_date?: string | null,
+    variable_compensation_configuration_id: string
+  }[],
+  base_compensation_custom_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  rate?: number | null | null,
+  scale?: string | null | null,
+  status?: string | null,
+  created?: boolean | null,
+  job_title?: string | null | null,
+  worker_id?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  currency_code?: string | null,
+  scope_of_work?: string | null | null,
+  special_clause?: string | null | null,
+  termination_notice_days?: number | null
+} | {
+  id?: string | null,
+  rate?: number | null | null,
+  scale?: string | null | null,
+  status?: string | null,
+  created?: boolean | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  currency_code?: string | null | null,
+  effective_date?: string | null | null,
+  base_compensation_type?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancelInvitation
+
+`contracts.cancelInvitation`
+
+Removes the active signing invitation from a contract to allow a new invitation to be issued to the worker. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.contracts.cancelInvitation({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deleted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`contracts.create`
+
+Creates a new contractor contract and returns it with its assigned `id`. After creation, invite the contractor to sign via `contracts.sendInvitation`. The contract binds the organization once both sides sign; creating it is rated destructive. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.contracts.create({
+	data: {
+		meta: { documents_required: true },
+		title: 'Frontend developer, fixed monthly',
+		client: {
+			team: { id: 'bbe25ff6-5595-5b7d-846a-480fb2706ba6' },
+			legal_entity: { id: '69c6841c-74a3-5e30-ae73-732711d4d052' },
+		},
+		type: 'pay_as_you_go_time_based',
+		start_date: '2026-04-09',
+		compensation_details: { amount: 1, currency_code: 'EUR', scale: 'hourly' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meta: {
+    is_main_income?: boolean,
+    documents_required: boolean
+  },
+  title: string,
+  client: {
+    team: {
+      id: string | number
+    },
+    legal_entity: {
+      id: string | number
+    }
+  },
+  worker?: {
+    last_name?: string | null,
+    first_name: string | null,
+    work_email?: string | null,
+    expected_email: string | null
+  } | null,
+  job_title?: {
+    id?: string | number,
+    name?: string | null
+  },
+  seniority?: {
+    id?: string | number
+  } | null,
+  state_code?: string | null,
+  citizenship?: string | null,
+  external_id?: string | null,
+  who_reports?: both | client | contractor,
+  country_code?: string,
+  notice_period?: number,
+  scope_of_work?: string | null,
+  special_clause?: string | null,
+  scope_of_work_id?: string | null,
+  termination_date?: string | null,
+  contract_template_id?: string | null,
+  platform_payment_type?: STANDARD | OFF_PLATFORM,
+  type: pay_as_you_go_time_based,
+  start_date: string,
+  compensation_details: {
+    amount: number,
+    cycle_end?: number,
+    frequency?: weekly | monthly | biweekly | semimonthly | calendar-month,
+    currency_code: string,
+    first_payment?: number,
+    notice_period?: number,
+    cycle_end_type?: DAY_OF_WEEK | DAY_OF_LAST_WEEK | DAY_OF_MONTH,
+    payment_due_days?: number,
+    payment_due_type?: REGULAR | WITHIN_MONTH | AFTER_MONTH | BEFORE_CYCLE_END,
+    payment_policy_id?: string,
+    first_payment_date?: string | null,
+    pay_before_weekends?: boolean,
+    scale: hourly | daily | weekly | monthly | biweekly | semimonthly | custom
+  }
+} | {
+  meta: {
+    is_main_income?: boolean,
+    documents_required: boolean
+  },
+  title: string,
+  client: {
+    team: {
+      id: string | number
+    },
+    legal_entity: {
+      id: string | number
+    }
+  },
+  worker?: {
+    last_name?: string | null,
+    first_name: string | null,
+    work_email?: string | null,
+    expected_email: string | null
+  } | null,
+  job_title?: {
+    id?: string | number,
+    name?: string | null
+  },
+  seniority?: {
+    id?: string | number
+  } | null,
+  state_code?: string | null,
+  citizenship?: string | null,
+  external_id?: string | null,
+  who_reports?: both | client | contractor,
+  country_code?: string,
+  notice_period?: number,
+  scope_of_work?: string | null,
+  special_clause?: string | null,
+  scope_of_work_id?: string | null,
+  termination_date?: string | null,
+  contract_template_id?: string | null,
+  type: payg_tasks,
+  start_date: string,
+  compensation_details: any | any
+} | {
+  meta: {
+    is_main_income?: boolean,
+    documents_required: boolean
+  },
+  title: string,
+  client: {
+    team: {
+      id: string | number
+    },
+    legal_entity: {
+      id: string | number
+    }
+  },
+  worker?: {
+    last_name?: string | null,
+    first_name: string | null,
+    work_email?: string | null,
+    expected_email: string | null
+  } | null,
+  job_title?: {
+    id?: string | number,
+    name?: string | null
+  },
+  seniority?: {
+    id?: string | number
+  } | null,
+  state_code?: string | null,
+  citizenship?: string | null,
+  external_id?: string | null,
+  who_reports?: both | client | contractor,
+  country_code?: string,
+  notice_period?: number,
+  scope_of_work?: string | null,
+  special_clause?: string | null,
+  scope_of_work_id?: string | null,
+  termination_date?: string | null,
+  contract_template_id?: string | null,
+  type: payg_milestones,
+  start_date?: string | null,
+  compensation_details: {
+    amount?: number,
+    cycle_end: number,
+    frequency: weekly | monthly | biweekly | semimonthly | calendar-month,
+    currency_code: string,
+    first_payment?: number,
+    notice_period?: number,
+    cycle_end_type: DAY_OF_WEEK | DAY_OF_LAST_WEEK | DAY_OF_MONTH,
+    payment_due_days: number,
+    payment_due_type: REGULAR | WITHIN_MONTH | AFTER_MONTH | BEFORE_CYCLE_END,
+    first_payment_date?: string | null,
+    pay_before_weekends?: boolean
+  }
+} | {
+  meta: {
+    is_main_income?: boolean,
+    documents_required: boolean
+  },
+  title: string,
+  client: {
+    team: {
+      id: string | number
+    },
+    legal_entity: {
+      id: string | number
+    }
+  },
+  worker?: {
+    last_name?: string | null,
+    first_name: string | null,
+    work_email?: string | null,
+    expected_email: string | null
+  } | null,
+  job_title?: {
+    id?: string | number,
+    name?: string | null
+  },
+  seniority?: {
+    id?: string | number
+  } | null,
+  state_code?: string | null,
+  citizenship?: string | null,
+  external_id?: string | null,
+  who_reports?: both | client | contractor,
+  country_code?: string,
+  notice_period?: number,
+  scope_of_work?: string | null,
+  special_clause?: string | null,
+  scope_of_work_id?: string | null,
+  termination_date?: string | null,
+  contract_template_id?: string | null,
+  type: ongoing_time_based,
+  start_date: string,
+  compensation_details: {
+    amount: number,
+    cycle_end?: number,
+    frequency?: weekly | monthly | biweekly | semimonthly | calendar-month,
+    currency_code: string,
+    first_payment?: number,
+    notice_period?: number,
+    cycle_end_type?: DAY_OF_WEEK | DAY_OF_LAST_WEEK | DAY_OF_MONTH,
+    payment_due_days?: number,
+    payment_due_type?: REGULAR | WITHIN_MONTH | AFTER_MONTH | BEFORE_CYCLE_END,
+    payment_policy_id?: string,
+    first_payment_date?: string | null,
+    pay_before_weekends?: boolean,
+    scale: hourly | daily | weekly | monthly | biweekly | semimonthly | custom
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quote?: {
+    benefits?: {
+      fee?: number | null,
+      name?: string | null,
+      plan?: string | null,
+      price?: number | null,
+      fee_usd?: number | null,
+      currency?: string | null,
+      price_usd?: number | null
+    }[] | null,
+    currency?: string | null,
+    cba_total?: number | null,
+    created_at?: string | null | null,
+    updated_at?: string | null | null,
+    salary_total?: number | null,
+    annual_salary?: number | null,
+    cba_total_usd?: number | null,
+    breakdown_costs?: {
+      monthly?: {
+        costs?: {
+          name?: string | null,
+          total?: number | null,
+          currency?: string | null,
+          total_usd?: number | null
+        }[] | null,
+        total?: number | null,
+        total_usd?: number | null
+      } | null
+    } | null,
+    salary_total_usd?: number | null,
+    gross_salary_total?: number | null,
+    mobility_fee_total?: number | null,
+    monthly_cost_total?: number | null,
+    platform_fee_total?: number | null,
+    employer_cost_total?: number | null,
+    gross_salary_total_usd?: number | null,
+    mobility_fee_total_usd?: number | null,
+    monthly_cost_total_usd?: number | null,
+    platform_fee_total_usd?: number | null,
+    employer_cost_total_usd?: number | null,
+    severance_accrual_total?: number | null,
+    recurring_allowance_total?: number | null,
+    severance_accrual_total_usd?: number | null,
+    recurring_allowance_total_usd?: number | null
+  } | null,
+  title?: string | null,
+  client?: {
+    id?: string | null,
+    team?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    email?: string | null | null,
+    full_name?: string | null,
+    legal_entity?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null,
+      email?: string | null | null,
+      subtype?: string | null,
+      registration_number?: string | null
+    } | null | null
+  } | null | null,
+  status?: string | null,
+  worker?: {
+    id?: string | null | null,
+    email?: string | null | null,
+    image?: string | null,
+    country?: string | null | null,
+    full_name?: string | null,
+    last_name?: string | null | null,
+    first_name?: string | null | null,
+    nationality?: string | null | null,
+    legal_entity?: {
+      type?: string | null,
+      personal_name?: string | null,
+      registration_number?: string | null
+    } | null,
+    date_of_birth?: string | null | null,
+    expected_email?: string | null | null,
+    alternate_email?: {
+      email?: string | null | null,
+      isVerified?: boolean | null
+    }[] | null
+  } | null | null,
+  job_title?: string | null,
+  seniority?: {
+    id?: number | null,
+    name?: string | null,
+    level?: number | null | null
+  } | null | null,
+  created_at?: string | null | null,
+  signatures?: {
+    signed_at?: string | null | null,
+    client_signature?: string | null,
+    client_signed_at?: string | null | null,
+    worker_signature?: string | null,
+    worker_signed_at?: string | null | null
+  } | null,
+  start_date?: string | null | null,
+  updated_at?: string | null | null,
+  external_id?: string | null | null,
+  invitations?: {
+    client_email?: string | null | null,
+    worker_email?: string | null | null
+  } | null,
+  is_archived?: boolean | null,
+  who_reports?: string | null,
+  custom_fields?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  notice_period?: number | null,
+  scope_of_work?: string | null | null,
+  work_schedule?: {
+  } | null | null,
+  special_clause?: string | null,
+  employment_type?: string | null | null,
+  termination_date?: string | string | null,
+  contract_template?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  work_statement_id?: string | null,
+  employment_details?: {
+    type?: string | null,
+    state?: string | null | null,
+    country?: string | null,
+    days_per_week?: number | null,
+    hours_per_day?: number | null,
+    probation_period?: number | null | null,
+    non_compete_clause?: boolean | null | null,
+    paid_vacation_days?: number | null,
+    non_solicitation_clause?: boolean | null | null,
+    probation_period_metadata?: {
+      time_unit?: string | null,
+      display_value?: number | null
+    } | null | null
+  } | null,
+  compensation_details?: {
+    scale?: string | null,
+    amount?: string | null | null,
+    cycle_end?: number | null | null,
+    frequency?: string | null,
+    currency_code?: string | null,
+    first_payment?: string | null | null,
+    cycle_end_type?: string | null | null,
+    first_payment_date?: string | null | null,
+    gross_annual_salary?: string | null | null,
+    gross_signing_bonus?: string | null | null,
+    gross_variable_bonus?: string | null | null,
+    variable_compensations?: {
+      rate?: number | string | null,
+      scale?: string | null | null,
+      title?: string | null | null,
+      currency?: string | null | null,
+      effective_date?: string | number | null,
+      variable_compensation_type?: string | null | null
+    }[] | null | null
+  } | null,
+  platform_payment_type?: string | null,
+  block_contract_countersign_until_deposit_paid?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`contracts.get`
+
+Retrieves the full record of a single contract once you know its ID, typically after finding it with `contracts.list`, which returns only summaries. Optional related data can be included when you need more than the core contract details. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contracts.get({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Unique identifier of the contract. |
+| `expand` | `(cost_centers \| custom_fields)[]` | No | Include additional fields in the response. Multiple values can be passed as comma-separated list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  quote?: {
+    benefits?: {
+      fee?: number | null,
+      name?: string | null,
+      plan?: string | null,
+      price?: number | null,
+      fee_usd?: number | null,
+      currency?: string | null,
+      price_usd?: number | null
+    }[] | null,
+    currency?: string | null
+  } | null,
+  title?: string | null,
+  client?: {
+    id?: string | null,
+    team?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null,
+    email?: string | null | null,
+    full_name?: string | null,
+    legal_entity?: {
+      id?: string | null,
+      name?: string | null,
+      type?: string | null | null,
+      email?: string | null | null,
+      subtype?: string | null | null,
+      registration_number?: string | null | null
+    } | null | null
+  } | null | null,
+  status?: string | null,
+  worker?: {
+    id?: string | null,
+    email?: string | null | null,
+    country?: string | null | null,
+    full_name?: string | null,
+    last_name?: string | null,
+    first_name?: string | null,
+    nationality?: string | null | null,
+    date_of_birth?: string | string | null,
+    expected_email?: string | null,
+    alternate_email?: {
+      email?: string | null,
+      isVerified?: boolean | null
+    }[] | null | null
+  } | null | null,
+  division?: string | null | null,
+  location?: string | null | null,
+  job_title?: string | null,
+  seniority?: {
+    id?: number | null | null,
+    name?: string | null | null,
+    level?: number | null | null
+  } | null | null,
+  created_at?: string | null,
+  signatures?: {
+    signed_at?: string | null | null,
+    client_signature?: string | null,
+    client_signed_at?: string | null | null,
+    worker_signature?: string | null,
+    worker_signed_at?: string | null | null
+  } | null,
+  start_date?: string | null,
+  updated_at?: string | null,
+  external_id?: string | null | null,
+  invitations?: {
+    client_email?: string | null | null,
+    worker_email?: string | null | null
+  } | null,
+  is_archived?: boolean | null | null,
+  who_reports?: string | null,
+  cost_centers?: {
+    name?: string | null,
+    number?: string | null,
+    allocation_percentage?: number | null
+  }[] | null,
+  product_area?: number | null | null,
+  custom_fields?: {
+    id?: string | null | null,
+    name?: string | null,
+    value?: string | null
+  }[] | null | null,
+  notice_period?: number | null | null,
+  scope_of_work?: string | null | null,
+  work_schedule?: {
+    days?: {
+      day?: string | null,
+      end?: string | null | null,
+      start?: string | null,
+      work_hours?: string | null
+    }[] | null,
+    name?: string | null,
+    country?: string | null,
+    worker_types?: string[] | null,
+    effective_from?: string | null,
+    employment_type?: string | null | null,
+    work_schedule_type?: string | null,
+    work_hours_per_week?: number | null
+  } | null | null,
+  fte_percentage?: number | null | null,
+  special_clause?: string | null | null,
+  employment_type?: string | null | null,
+  termination_date?: string | null | null,
+  contract_template?: {
+    id?: string | null,
+    title?: string | null
+  } | null | null,
+  work_statement_id?: string | null | null,
+  employment_details?: {
+    type?: string | null,
+    days_per_week?: number | null,
+    hours_per_day?: number | null,
+    probation_period?: number | null | null,
+    non_compete_clause?: boolean | null | null,
+    paid_vacation_days?: number | null,
+    non_solicitation_clause?: boolean | null | null
+  } | null,
+  compensation_details?: {
+    scale?: string | null | null,
+    amount?: string | null | null,
+    cycle_end?: number | null | null,
+    frequency?: string | null,
+    currency_code?: string | null | null,
+    first_payment?: string | null | null,
+    cycle_end_type?: string | null | null,
+    first_payment_date?: string | null | null,
+    gross_annual_salary?: string | null | null,
+    gross_signing_bonus?: string | null | null,
+    gross_variable_bonus?: string | null | null
+  } | null,
+  platform_payment_type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAdditionalInfo
+
+`contracts.getAdditionalInfo`
+
+Returns the values a worker submitted for the country-specific additional-information fields on a contract - details local law requires before payroll can run, such as local identifiers, demographic data and emergency contacts. The field set varies per country, so it is kept out of the core contract payload: call this to copy those values into an external HRIS or payroll system, or to check what a worker supplied during onboarding. Full tax, passport, national ID and bank numbers (`tax_id`, `personal_id` and the like) are left out of the answer, so those are not copied. Use `contracts.get` for the contract terms. EOR and GP. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contracts.getAdditionalInfo({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The unique identifier of the GP contract. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, any> \| null` | No | — |
+
+
+
+---
+
+## getInviteLink
+
+`contracts.getInviteLink`
+
+Returns a link for the invited worker to open the contract, for a client caller on a contract that has an invited worker email and no worker attached yet. Use it when you need the link itself, since `contracts.sendInvitation` delivers the invitation by email instead. The link opens the contract for the invited worker, as sending the invitation does, so this read is rated destructive. Deel scope: contracts:read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.contracts.getInviteLink({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `locale` | `string` | No | Locale to use for the invite link. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`contracts.list`
+
+Lists contract summaries for the organization, for finding contracts that match given criteria or browsing them in bulk. Use `contracts.get` instead when you need the full details of one contract. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contracts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_cursor` | `string` | No | Return next page of results after the given cursor. |
+| `limit` | `string` | No | Return a page of results with the given number of records. |
+| `order_direction` | `asc \| desc` | No | — |
+| `types` | `(ongoing_time_based \| milestones \| time_based \| pay_as_you_go_time_based \| commission \| payg_milestones \| payg_tasks \| eor \| peo \| unknown \| employee \| global_payroll \| shield_msa \| hris_direct_employee \| contractor_outside_deel)[]` | No | Filter contracts by type. A contract is included in the results if its type is in this list. |
+| `statuses` | `(new \| under_review \| waiting_for_employee_contract \| waiting_for_client_sign \| processing_payment \| waiting_for_contractor_sign \| waiting_for_eor_sign \| waiting_for_employee_sign \| awaiting_deposit_payment \| in_progress \| completed \| cancelled \| user_cancelled \| rejected \| waiting_for_client_payment \| onboarding \| onboarded \| waiting_for_approval \| waiting_for_legal_review \| waiting_for_provider_sign \| waiting_for_hris_employee_sign)[]` | No | Filter contracts by current status. A contract is included in the results if its status is in this list. |
+| `team_id` | `string \| string[]` | No | — |
+| `legal_entity_id` | `string \| string[]` | No | — |
+| `external_id` | `string` | No | Filter contracts for the given external ID. |
+| `external_id_absent` | `string` | No | Filter contracts by external ID presence. When true, returns contracts without an external ID. When false, returns contracts with an external ID. Cannot be used with external_id query param when set to true. |
+| `countries` | `string[]` | No | Filter contracts by country codes. |
+| `currencies` | `string[]` | No | Filter contracts by currency codes. |
+| `search` | `string` | No | Include a contract if its name or the contractor's name contains the given search term. |
+| `sort_by` | `contract_title \| worker_name \| termination_date` | No | — |
+| `expand` | `(cost_centers \| custom_fields)[]` | No | Include additional fields in the response. Multiple values can be passed as comma-separated list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Array of contract objects. |
+| `page` | `object \| null` | No | Pagination information for the response. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  scale?: string | null | null,
+  title?: string | null,
+  client?: {
+    team?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null,
+    legal_entity?: {
+      id?: string | null,
+      name?: string | null | null
+    } | null | null
+  } | null,
+  status?: string | null,
+  worker?: {
+    id?: string | null,
+    email?: string | null | null,
+    image?: string | null | null,
+    country?: string | null | null,
+    full_name?: string | null,
+    nationality?: string | null | null,
+    date_of_birth?: string | null,
+    alternate_email?: {
+      email?: string | null | null,
+      isVerified?: boolean | null
+    }[] | null
+  } | null | null,
+  division?: string | null | null,
+  location?: string | null | null,
+  created_at?: string | null | null,
+  signatures?: {
+    client_signed_at?: string | null | null,
+    worker_signature?: string | null | null,
+    worker_signed_at?: string | null | null
+  } | null,
+  updated_at?: string | null | null,
+  external_id?: string | null | null,
+  invitations?: {
+    client_email?: string | null | null,
+    worker_email?: string | null | null
+  } | null,
+  is_archived?: boolean | null,
+  is_shielded?: boolean | null,
+  who_reports?: string | null,
+  cost_centers?: {
+    name?: string | null,
+    number?: string | null,
+    allocation_percentage?: number | null
+  }[] | null,
+  product_area?: string | number | null,
+  custom_fields?: {
+    id?: string | null,
+    name?: string | null,
+    value?: string | null | null
+  }[] | null | null,
+  notice_period?: number | null,
+  fte_percentage?: number | null | null,
+  termination_date?: string | null | null,
+  employment_details?: {
+    non_compete_clause?: boolean | null | null,
+    non_solicitation_clause?: boolean | null | null
+  } | null,
+  block_contract_countersign_until_deposit_paid?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  cursor?: string | null,
+  total_rows?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAmendments
+
+`contracts.listAmendments`
+
+Returns the amendments of a contract. For Individual Contractor contracts this may include several amendments; for Global Payroll contracts it returns only the current pending amendment, if any. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contracts.listAmendments({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Unique identifier of the contract |
+| `statuses` | `(INITIAL \| PENDING \| ACTIVE \| OUTDATED \| APPROVED \| DECLINED)[]` | No | Filter by work statement status. |
+| `sign_statuses` | `(PENDING \| WAITING_FOR_APPROVAL \| APPROVED \| DECLINED)[]` | No | Filter by work statement sign status. |
+| `limit` | `number` | No | Maximum number of work statements to return. |
+| `cursor` | `string` | No | Cursor for pagination. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | List of amendments. IC contracts may return multiple; Global Payroll contracts return at most one (the current pending amendment). |
+| `cursor` | `string \| null \| null` | No | Cursor for the next page of results. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more work statements available. |
+| `total_count` | `number \| null` | No | Total number of work statements matching the filters. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    rate?: number | null | null,
+    scale?: string | null | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    sign_status?: string | null,
+    contract_name?: string | null | null,
+    contract_type?: string | null | null,
+    currency_code?: string | null | null,
+    effective_date?: string | null | null
+  } | {
+    id?: string | null,
+    rate?: number | null | null,
+    scale?: string | null | null,
+    status?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    sign_status?: string | null | null,
+    currency_code?: string | null | null,
+    effective_date?: string | null | null,
+    base_compensation_type?: string | null | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPaymentCycles
+
+`contracts.listPaymentCycles`
+
+Retrieves only the payment cycles of a contract, without the rest of the contract record. Use it to find out when each cycle falls due and whether it has been completed. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contracts.listPaymentCycles({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | The Deel contract ID for which payment dates are being retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  due_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTerminationReasons
+
+`contracts.listTerminationReasons`
+
+Retrieves the standardized list of termination reasons to present when initiating a contract termination. Deel scope: contracts:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contracts.listTerminationReasons({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of items to return per page (default: 20, max: 100) |
+| `cursor` | `string` | No | Cursor for pagination. Use the value from `next_cursor` in the previous response to fetch the next page. |
+| `order_by` | `frequency` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates whether there are more results available |
+| `next_cursor` | `string \| null \| null` | No | Cursor to use for fetching the next page. Null if there are no more results. |
+| `total_count` | `number \| null` | No | Total number of termination reasons available |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  frequency?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`contracts.preview`
+
+Returns the rendered HTML content of an IC or EOR contract agreement for a given contract_id. If no templateId is provided, the default or currently assigned template is used. Global Payroll contract types are not supported. Deel scopes: contracts:read, worker:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.deel.api.contracts.preview({ contract_id: '3kx9m2p' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `templateId` | `string` | No | ID of an existing contract template. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## sendInvitation
+
+`contracts.sendInvitation`
+
+Sends a signing invitation email to a worker for the specified contract, setting their email as the expected signer. If the contract was previously rejected, resets its status back to a signing-eligible state. Can only be called if the worker has not already signed the contract. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.contracts.sendInvitation({
+	contract_id: '3kx9m2p',
+	data: { email: 'aoife.byrne@example.com', locale: 'en', message: 'Welcome aboard. Please review and sign your contract.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  email?: string,
+  locale?: en | es | fr | de | it | pt | pl | nn | nl | da | deAT | fi | sv | nlBE | ja,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setExternalId
+
+`contracts.setExternalId`
+
+Sets an external identifier. Link your internal reference IDs, such as employee numbers or ERP keys, to a Deel worker. The external ID must be unique and, once set, can be used as a filter when listing contracts to directly look up Deel records from an external system. Deel scope: contracts:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.deel.api.contracts.setExternalId({
+	contract_id: '3kx9m2p',
+	data: { external_id: 'NETSUITE-VEN-2231' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the contract. |
+| `type` | `string \| null` | No | Type of a contract. |
+| `quote` | `object \| null` | No | EOR quote approved by Deel. |
+| `title` | `string \| null` | No | Title of the contract. |
+| `client` | `object \| null` | No | Client details associated with the contract. |
+| `status` | `string \| null` | No | Status of a contract in Deel workflow. |
+| `worker` | `object \| null` | No | Worker details associated with the contract. |
+| `job_title` | `string \| null` | No | Job title associated with the contract. |
+| `seniority` | `object \| null` | No | Seniority describes level of expertise at a job e.g. junior. |
+| `created_at` | `string \| null` | No | Date and time when the contract was created. |
+| `signatures` | `object \| null` | No | Signature information for the contract parties. |
+| `start_date` | `string \| null` | No | Date and time when the contract starts. |
+| `updated_at` | `string \| null` | No | Date and time when the contract was updated. |
+| `external_id` | `string \| null \| null` | No | External identifier of the contract. |
+| `invitations` | `object \| null` | No | Invitation email addresses for signing the contract. |
+| `is_archived` | `boolean \| null \| null` | No | Flag to indicate if the contract is archived. |
+| `who_reports` | `string \| null` | No | Who reports the hours. |
+| `cost_centers` | `object[] \| null` | No | List of cost centers associated with the contract. |
+| `custom_fields` | `object[] \| null` | No | List of custom fields attached to the contract. |
+| `notice_period` | `number \| null \| null` | No | Notice period in days. |
+| `scope_of_work` | `string \| null \| null` | No | Scope of work of the contract. |
+| `work_schedule` | `object \| null` | No | Defines a work schedule including working days, hours, and employment details |
+| `special_clause` | `string \| null \| null` | No | Special clause of the contract. |
+| `employment_type` | `string \| null \| null` | No | Type of employment. |
+| `termination_date` | `string \| null \| null` | No | Date and time when the contract ends. |
+| `contract_template` | `object \| null` | No | Contract template details. |
+| `work_statement_id` | `string \| null \| null` | No | The unique identifier of the associated work statement. |
+| `employment_details` | `object \| null` | No | Employment-related details for the contract. |
+| `compensation_details` | `object \| null` | No | Compensation and payment configuration for the contract. |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+  benefits?: {
+    fee?: number | null,
+    name?: string | null,
+    plan?: string | null,
+    price?: number | null,
+    fee_usd?: number | null,
+    currency?: string | null,
+    price_usd?: number | null
+  }[] | null,
+  currency?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="client full type">
+
+```text
+{
+  id?: string | null,
+  team?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  email?: string | null | null,
+  full_name?: string | null,
+  legal_entity?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null | null,
+    email?: string | null | null,
+    subtype?: string | null | null,
+    registration_number?: string | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="worker full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  country?: string | null | null,
+  full_name?: string | null,
+  last_name?: string | null,
+  first_name?: string | null,
+  nationality?: string | null | null,
+  date_of_birth?: string | string | string | null,
+  expected_email?: string | null,
+  alternate_email?: {
+    email?: string | null,
+    isVerified?: boolean | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="seniority full type">
+
+```text
+{
+  id?: number | null | null,
+  name?: string | null | null,
+  level?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="signatures full type">
+
+```text
+{
+  signed_at?: string | null | null,
+  client_signature?: string | null,
+  client_signed_at?: string | null | null,
+  worker_signature?: string | null,
+  worker_signed_at?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invitations full type">
+
+```text
+{
+  client_email?: string | null | null,
+  worker_email?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_centers full type">
+
+```text
+{
+  name?: string | null,
+  number?: string | null,
+  allocation_percentage?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  name?: string | null,
+  value?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="work_schedule full type">
+
+```text
+{
+  days?: {
+    day?: string | null,
+    end?: string | null | null,
+    start?: string | null,
+    work_hours?: string | null
+  }[] | null,
+  name?: string | null,
+  country?: string | null,
+  worker_types?: string[] | null,
+  employment_type?: string | null | null,
+  work_schedule_type?: string | null,
+  work_hours_per_week?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="contract_template full type">
+
+```text
+{
+  id?: string | null,
+  title?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="employment_details full type">
+
+```text
+{
+  type?: string | null,
+  days_per_week?: number | null,
+  hours_per_day?: number | null,
+  probation_period?: number | null | null,
+  paid_vacation_days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="compensation_details full type">
+
+```text
+{
+  scale?: string | null | null,
+  amount?: string | null | null,
+  cycle_end?: number | null | null,
+  frequency?: string | null,
+  currency_code?: string | null | null,
+  first_payment?: string | null | null,
+  cycle_end_type?: string | null | null,
+  first_payment_date?: string | null | null,
+  gross_annual_salary?: string | null | null,
+  gross_signing_bonus?: string | null | null,
+  gross_variable_bonus?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sign
+
+`contracts.sign`
+
+Signs a contract on behalf of the client (employer), advancing the contract through the hiring workflow. When the contract is awaiting the client signature, it transitions to a pending-contractor-signature state. Can also be used to sign a pending amendment on an already active contract. If a `custom_contract_file` was attached, this is an acknowledgement only — Deel never modifies the uploaded PDF. Deel scope: contracts:write.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.deel.api.contracts.sign({
+	contract_id: '3kx9m2p',
+	data: { client_signature: 'Marta Silva' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `data` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client_signature: string,
+  contract_template_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadDocument
+
+`contracts.uploadDocument`
+
+Uploads a file and attaches it as a document to the specified contract by creating an amendment with the attachment. Only supported for ongoing_time_based, milestones, payg_tasks, time_based, pay_as_you_go_time_based, and eor contract types. The upload creates an amendment, as contracts.amend does, so the call is rated destructive. Deel scope: contracts:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.deel.api.contracts.uploadDocument({
+	contract_id: '3kx9m2p',
+	file: { base64: 'JVBERi0xLjQKJeLjz9MKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK', filename: 'signed-nda-2026.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contract_id` | `string` | Yes | Deel contract id. |
+| `file` | `string \| object \| custom` | Yes | Upload the file you want to attach to this entry. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | This object is used for linking file attachments to your records. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  filename?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

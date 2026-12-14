@@ -1,0 +1,253 @@
+---
+title: "Deputy API: Employee Profiles"
+sidebarTitle: "Employee Profiles"
+description: "Deputy API reference for Employee Profiles: 4 `deputy.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Deputy API reference](/plugins/deputy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`employeeProfiles.get`
+
+Retrieve employee profile by given Id.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.employeeProfiles.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  contactId?: string | null,
+  dateOfBirth?: string | null,
+  gender?: string | null,
+  userId?: string | null,
+  active?: boolean | null,
+  startDate?: string | null,
+  terminationDate?: string | null,
+  role?: string | null,
+  allowAppraisal?: boolean | null,
+  historyId?: string | null,
+  creator?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  photoUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`employeeProfiles.list`
+
+Retrieve list of employee profile. Supports searching by name, company, active status, role, and other fields using the filters parameter.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.employeeProfiles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | Filter employees by field values. Format: filters[]=&#123;fieldName&#125;:&#123;value&#125; Multiple filters can be combined. Use the 'op' parameter to specify AND (default) or OR operation. AND filter example (default): ``` GET /api/management/v2/employees-profile?filters[]=active:1&filters[]=company:10 ``` Returns active employees from company 10 (both conditions must match) OR filter example: ``` GET /api/management/v2/employees-profile?filters[]=role:5&filters[]=role:6&op=OR ``` Returns employees with role 5 OR 6 (either condition matches) Available filterable fields: - id: Employee ID - company: Company ID - first_name: Employee first name - last_name: Employee last name - display_name: Employee display name - gender: Gender - user_id: User ID - active: Active status (boolean: use 1 for true, 0 for false) - termination_date: Termination date - position: Position - role: Role ID |
+| `op` | `string` | No | Controls how multiple filters are combined. Default is AND (all filters must match). Valid values: "AND", "OR" - AND: All filter conditions must match (default behavior) - OR: Any filter condition can match. Example with AND (default): ``` GET /api/management/v2/employees-profile?filters[]=active:1&filters[]=company:10 ``` Example with OR: ``` GET /api/management/v2/employees-profile?filters[]=role:5&filters[]=role:6&op=OR ``` |
+| `cursor` | `string` | No | Pagination cursor from a previous response. Base64 encoded value that points to the position in the result set for the next page. Use this value in subsequent requests to fetch the next page of results. |
+| `limit` | `number` | No | Maximum number of employee profiles to return in a single response. Used for pagination. |
+| `orderBy` | `string` | No | Field name to sort results by. The field name can be mapped through a column mapper if needed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | Cursor to fetch the next page of results. Base64 encoded value. Present only if more results are available. Empty string if this is the last page. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  contactId?: string | null,
+  dateOfBirth?: string | null,
+  gender?: string | null,
+  userId?: string | null,
+  active?: boolean | null,
+  startDate?: string | null,
+  terminationDate?: string | null,
+  role?: string | null,
+  allowAppraisal?: boolean | null,
+  historyId?: string | null,
+  creator?: string | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null,
+  photoUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByIds
+
+`employeeProfiles.listByIds`
+
+Retrieve employee profiles by IDs and custom filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.employeeProfiles.listByIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `string[]` | No | — |
+| `op` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `employeeIds` | `string[]` | No | — |
+| `mainLocations` | `string[]` | No | — |
+| `employmentTypes` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  userId?: string | null,
+  photoUrl?: string | null,
+  mainLocation?: string | null,
+  employmentType?: string | null,
+  email?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`employeeProfiles.listHistory`
+
+Retrieve Employee Profile History by Employee ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.deputy.api.employeeProfiles.listHistory({ employeeId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object[] \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `creators` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  field?: string | null,
+  oldValue?: string | null,
+  newValue?: string | null,
+  resource?: string | null,
+  resourceId?: number | null,
+  creatorId?: number | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="creators full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

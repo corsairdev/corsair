@@ -1,0 +1,135 @@
+---
+title: "Keap API: Email Addresses"
+sidebarTitle: "Email Addresses"
+description: "Keap API reference for Email Addresses: 3 `keap.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Keap API reference](/plugins/keap/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStatus
+
+`emailAddresses.getStatus`
+
+Retrieves the opt-in status for a given Email Address.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.emailAddresses.getStatus({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The email address |
+| `opted_in` | `boolean \| null` | No | Whether the email address is opted in for marketing |
+| `status` | `string \| null` | No | The opt-in status of the email address |
+| `create_time` | `string \| null` | No | When the email status was first recorded, in ISO-8601 format |
+| `last_click_time` | `string \| null` | No | The most recent click on an email sent to this address, in ISO-8601 format |
+| `last_open_time` | `string \| null` | No | The most recent open of an email sent to this address, in ISO-8601 format |
+| `last_sent_time` | `string \| null` | No | The most recent time an email was sent to this address, in ISO-8601 format |
+
+
+
+---
+
+## listStatuses
+
+`emailAddresses.listStatuses`
+
+Retrieve a list of the Status of Email Addresses.
+
+**Risk:** `read`
+
+```ts
+await corsair.keap.api.emailAddresses.listStatuses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | Filter to apply, allowed fields are: - (Set[String]) `emails` - (Set[EmailOptStatus]) `statuses` - (Boolean) `opted_in` You will need to apply the `==` operator to check the equality of one of the filters with your searched word, in the encoded form `%3D%3D`. For the filters listed above, here are some examples: - `filter=opted_in%3D%3Dtrue` - `filter=emails%3D%3Dexample%40test.com` - `filter=emails%3D%3Dexample%40test.com%2Csecond%40test.com` The plugin refuses a term on any other field. |
+| `page_token` | `string` | No | Page token |
+| `order_by` | `email \| email asc \| email desc \| status \| status asc \| status desc \| create_time \| create_time asc \| create_time desc \| last_click_time \| last_click_time asc \| last_click_time desc \| last_open_time \| last_open_time asc \| last_open_time desc \| last_sent_time \| last_sent_time asc \| last_sent_time desc` | No | Attribute and direction to order items. One of the following fields: - `email` - `status` - `create_time` - `last_click_time` - `last_open_time` - `last_sent_time` One of the following directions: - `asc` - `desc` |
+| `page_size` | `number` | No | Total number of items to return per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_addresses` | `object[] \| null` | No | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="email_addresses full type">
+
+```text
+{
+  email?: string | null,
+  opted_in?: boolean | null,
+  status?: string | null,
+  create_time?: string | null,
+  last_click_time?: string | null,
+  last_open_time?: string | null,
+  last_sent_time?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`emailAddresses.updateStatus`
+
+Updates an Email Address opt-in status You may opt-in or mark an email address as _Marketable_ by including the following field in the request JSON with an opt-in reason. (This field is also shown in the complete request body sample.) The reason you provide here will help with compliance. Example reasons: "Customer opted-in through webform", "Company gave explicit permission." ```json "opt_in_reason": "your reason for opt-in" ``` Note that the email address status will only be updated to `Unconfirmed` (marketable) for email addresses that are currently in the following states: - `Unengaged Marketable` - `Unengaged Non-Marketable` - `Non-Marketable` - `Opt-Out: Manual` All other existing statuses e.g. `List Unsubscribe`, `Opt-Out`, `System` etc will remain non-marketable and in their existing state. Decides whether Keap may send marketing email to the address; record the reason in `opt_in_reason`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.keap.api.emailAddresses.updateStatus({ email: 'jane.doe@acme.com', opted_in: true, reason: 'Customer requested to receive marketing emails' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `reason` | `string` | Yes | Reason for the opt-in status change |
+| `opted_in` | `boolean` | Yes | Whether to opt-in the email address |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | The email address |
+| `opted_in` | `boolean \| null` | No | Whether the email address is opted in for marketing |
+| `status` | `string \| null` | No | The opt-in status of the email address |
+| `create_time` | `string \| null` | No | When the email status was first recorded, in ISO-8601 format |
+| `last_click_time` | `string \| null` | No | The most recent click on an email sent to this address, in ISO-8601 format |
+| `last_open_time` | `string \| null` | No | The most recent open of an email sent to this address, in ISO-8601 format |
+| `last_sent_time` | `string \| null` | No | The most recent time an email was sent to this address, in ISO-8601 format |
+
+
+
+---
+

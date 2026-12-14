@@ -1,0 +1,258 @@
+---
+title: "Hubstaff API: Payroll Members"
+sidebarTitle: "Payroll Members"
+description: "Hubstaff API reference for Payroll Members: 3 `hubstaff.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Hubstaff API reference](/plugins/hubstaff/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`payrollMembers.get`
+
+Returns the payroll status of an active member. Only organization Owners and Managers with the manage billing permission may use this endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.payrollMembers.get({ organization_id: 13, user_id: 651956 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | User ID of the member |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_member?: {
+    user_id?: number | null,
+    payroll_status?: string | null,
+    payroll_mode?: string | null,
+    missing_data?: string[] | null,
+    pay_type?: string | null,
+    pay_rate?: string | null,
+    fixed_amount?: string | null,
+    pay_period?: string | null,
+    currency?: string | null,
+    payment_automation?: string | null,
+    next_payroll_date?: string | null,
+    primary_payout_method?: {
+      provider?: string | null,
+      provider_member_id?: string | null,
+      connection_status?: string | null,
+      payouts_enabled?: boolean | null,
+      disabled_reason?: string | null
+    } | null,
+    backup_payout_methods?: {
+      provider?: string | null,
+      provider_member_id?: string | null,
+      connection_status?: string | null
+    }[] | null,
+    last_payment?: {
+      amount?: string | null,
+      date?: any | null,
+      tracked?: number | null,
+      status?: string | null
+    } | null,
+    timesheet_approval?: boolean | null,
+    adjustments?: {
+      additions_count?: number | null,
+      deductions_count?: number | null
+    } | null,
+    overtime_policies_count?: number | null,
+    time_off_policies_count?: number | null,
+    work_break_policies_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`payrollMembers.list`
+
+Returns the payroll status of active members, one record per row of the Manage payroll page, ordered by user ID. Results can be filtered by user_ids[], payroll_status, payment_automation, pay_type, pay_period and timesheet_approval. Only organization Owners and Managers with the manage billing permission may use this endpoint . Send pagination.next_page_start_id as page_start_id for the following page.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubstaff.api.payrollMembers.list({ organization_id: 13 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page_start_id` | `number` | No | The page start ID. |
+| `page_limit` | `number` | No | The default page size |
+| `user_ids` | `number[]` | No | List of user IDs |
+| `payroll_status` | `ready \| missing_data` | No | Only members with this payroll status |
+| `payment_automation` | `automatic \| manual` | No | Only members paid automatically or manually |
+| `pay_type` | `hourly \| fixed_amount` | No | Only members with this pay type |
+| `pay_period` | `none \| weekly \| twice_per_month \| biweekly \| monthly \| external` | No | Only members with this pay period |
+| `timesheet_approval` | `boolean` | No | Only members with or without timesheet approval |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_members?: {
+    user_id?: number | null,
+    payroll_status?: string | null,
+    payroll_mode?: string | null,
+    missing_data?: string[] | null,
+    pay_type?: string | null,
+    pay_rate?: string | null,
+    fixed_amount?: string | null,
+    pay_period?: string | null,
+    currency?: string | null,
+    payment_automation?: string | null,
+    next_payroll_date?: string | null,
+    primary_payout_method?: {
+      provider?: string | null,
+      provider_member_id?: string | null,
+      connection_status?: string | null,
+      payouts_enabled?: boolean | null,
+      disabled_reason?: string | null
+    } | null,
+    backup_payout_methods?: {
+      provider?: string | null,
+      provider_member_id?: string | null,
+      connection_status?: string | null
+    }[] | null,
+    last_payment?: {
+      amount?: string | null,
+      date?: any | null,
+      tracked?: number | null,
+      status?: string | null
+    } | null,
+    timesheet_approval?: boolean | null,
+    adjustments?: {
+      additions_count?: number | null,
+      deductions_count?: number | null
+    } | null,
+    overtime_policies_count?: number | null,
+    time_off_policies_count?: number | null,
+    work_break_policies_count?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`payrollMembers.update`
+
+Changes the member's payout methods. Send exactly one of `payouts_enabled`, `primary_provider` and `backup_provider` per request. Only one payroll update runs at a time in an organization; a request that arrives meanwhile fails with 409 `update_in_progress` and can be retried later. - `payouts_enabled` enables or disables payouts on the primary payout method. A request that matches the current state changes nothing. - `primary_provider` makes a provider the primary payout method. If the member has no account with that provider, one is created and the member is invited by email to connect it. By default the current primary becomes the backup and any previous backup is deleted; with `existing_primary_action: remove` the current primary is deleted instead. `none` clears the primary and keeps its account as a payout method without a slot; with `existing_primary_action: remove` it deletes the primary instead. - `backup_provider` makes a provider the backup payout method and replaces any previous backup. `none` removes the backup. **Consequences:** - Deleting a payout method is permanent. The member has to be invited again to restore it. - A new primary can be paid only once the member has connected it. - Members are emailed when they are invited to a provider or when payouts are enabled for them. Providers: wise, paypal, payoneer, bitwage, gusto, deel, remote, none. The organization needs a connected payer account for the provider, otherwise the request fails with `provider_not_connected`, or with `payer_not_ready` while that payer account is still being set up. Errors (422) carry a `code`: - `opted_out` - the member opted out of the Wise email migration without a replacement method - `payer_not_ready` - the payer account for this provider is not fully connected - `no_primary_payout_method` - the member has no primary payout method to enable or disable - `provider_not_connected` - the organization has no connected payer account for the provider - `invalid_params` - the change could not be applied Only organization Owners and Managers with the manage billing permission may use this endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubstaff.api.payrollMembers.update({ organization_id: 13, user_id: 651956, payouts_enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `user_id` | `number` | Yes | User ID of the member |
+| `payouts_enabled` | `boolean` | No | Whether payouts to the primary method are enabled |
+| `primary_provider` | `wise \| paypal \| payoneer \| bitwage \| gusto \| deel \| remote \| none` | No | Provider to make the primary payout method, or none to clear it |
+| `existing_primary_action` | `backup \| remove` | No | What happens to the current primary when primary_provider changes: keep it as the backup or remove it |
+| `backup_provider` | `wise \| paypal \| payoneer \| bitwage \| gusto \| deel \| remote \| none` | No | Provider to make the backup payout method, or none to remove it |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  payroll_member?: {
+    user_id?: number | null,
+    payroll_status?: string | null,
+    payroll_mode?: string | null,
+    missing_data?: string[] | null,
+    pay_type?: string | null,
+    pay_rate?: string | null,
+    fixed_amount?: string | null,
+    pay_period?: string | null,
+    currency?: string | null,
+    payment_automation?: string | null,
+    next_payroll_date?: string | null,
+    primary_payout_method?: {
+      provider?: string | null,
+      provider_member_id?: string | null,
+      connection_status?: string | null,
+      payouts_enabled?: boolean | null,
+      disabled_reason?: string | null
+    } | null,
+    backup_payout_methods?: {
+      provider?: string | null,
+      provider_member_id?: string | null,
+      connection_status?: string | null
+    }[] | null,
+    last_payment?: {
+      amount?: string | null,
+      date?: any | null,
+      tracked?: number | null,
+      status?: string | null
+    } | null,
+    timesheet_approval?: boolean | null,
+    adjustments?: {
+      additions_count?: number | null,
+      deductions_count?: number | null
+    } | null,
+    overtime_policies_count?: number | null,
+    time_off_policies_count?: number | null,
+    work_break_policies_count?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

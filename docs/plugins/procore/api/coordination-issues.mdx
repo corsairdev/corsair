@@ -1,0 +1,2430 @@
+---
+title: "Procore API: Coordination Issues"
+sidebarTitle: "Coordination Issues"
+description: "Procore API reference for Coordination Issues: 11 `procore.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`coordinationIssues.create`
+
+Create Coordination Issue. Create a Coordination Issue in a Project. Needs approval: it can change who can see the record (default_visibility, visibility).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.create({
+	project_id: 12345,
+	coordination_issue: { title: 'Plumbing Issue on second floor' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `coordination_issue` | `object` | Yes | Coordination Issue |
+
+<AccordionGroup>
+<Accordion title="coordination_issue full type">
+
+```text
+{
+  uuid?: string,
+  title: string,
+  description?: string,
+  status?: open | in_progress | blocked | unblocked | ready_for_review | moved_to_observation | closed,
+  creation_source?: string,
+  location_id?: number,
+  assignee_id?: number,
+  coordination_issue_file_id?: number,
+  drawing_revision_id?: number,
+  bim_model_id?: number,
+  due_date?: string,
+  issue_type?: building_code | clash | client_feedback | constructability | coordination | design_review | existing_condition | requirement_change | other,
+  priority?: low | medium | high | critical,
+  trade_id?: number,
+  is_private?: boolean,
+  coordination_issue_type_id?: number,
+  coordination_issue_priority_id?: number,
+  watcher_ids?: number[],
+  origin?: {
+    title: string,
+    origin_id: string,
+    origin_type: string,
+    deep_link_url: string
+  },
+  attachment_upload_uuids?: string[],
+  attachments?: string[],
+  viewpoints?: {
+    name?: string,
+    view_folder_id?: number,
+    snapshot_upload_uuid: string,
+    camera_data: string,
+    redlines_data?: string,
+    sections_data?: string,
+    render_mode?: shaded | xray,
+    visibility?: {
+      default_visibility?: boolean,
+      exceptions?: {
+        object_ids?: number[],
+        object_ranges?: number[][]
+      }
+    }
+  }[],
+  document_container_metadata?: {
+    document_container_id?: string,
+    document_revision_id?: string,
+    workflows_instance_id?: number,
+    pin_id?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `issue_number` | `number \| string \| null` | No | — |
+| `creation_source` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `coordination_issue_file` | `object \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `bim_model_id` | `number \| string \| null \| null` | No | — |
+| `comments_count` | `number \| string \| null` | No | — |
+| `issue_type` | `string \| number \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `drawing_revision` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `viewpoints` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `linked_procore_items` | `object[] \| null` | No | — |
+| `linked_drawings` | `object[] \| null` | No | — |
+| `linked_observation_items` | `object[] \| null` | No | — |
+| `document_container_metadata` | `object \| null` | No | — |
+| `document_snapshots` | `object[] \| null` | No | — |
+| `drawing_markup_preview_images` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coordination_issue_file full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  uuid?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="drawing_revision full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  title?: string | number | null,
+  origin_id?: string | number | null,
+  origin_type?: string | number | null,
+  deep_link_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  code?: string | number | null | null,
+  location_drawing_metadata?: {
+    drawing_revision_id?: number | string | null,
+    extracted_location_hierarchy_id?: number | string | null | null,
+    x?: number | string | null | null,
+    y?: number | string | null | null,
+    w?: number | string | null | null,
+    h?: number | string | null | null,
+    ml_generated_node_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    overridden?: boolean | null,
+    boundary_coordinates?: {
+      x?: number | string | null,
+      y?: number | string | null
+    }[] | null,
+    zoom_x?: number | string | null | null,
+    zoom_y?: number | string | null | null,
+    dpi?: number | string | null | null,
+    drawing_png_file_id?: string | number | null | null,
+    drawing_png_url?: string | number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: number | string | null,
+  abbreviation?: string | number | null,
+  category_id?: number | string | null,
+  display_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewpoints full type">
+
+```text
+{
+  id?: number | string | null,
+  bim_file_id?: number | string | null,
+  view_folder_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  snapshot?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  } | null,
+  name?: string | number | null,
+  render_mode?: string | null,
+  uuid?: string | number | null | null,
+  visibility?: {
+    default_visibility?: boolean | null,
+    exceptions?: {
+      object_ids?: (number | string)[] | null,
+      object_ranges?: (number | string)[][] | null
+    } | null
+  } | null | null,
+  camera_data?: string | number | null,
+  redlines_data?: string | number | null,
+  sections_data?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  content_type?: string | number | null | null,
+  url?: string | number | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_procore_items full type">
+
+```text
+{
+  id?: number | string | null,
+  coordination_issue_id?: number | string | null,
+  item_id?: number | string | null,
+  item_type?: string | number | null,
+  item_url?: string | number | null,
+  item_data?: {
+    has_official_response?: boolean | null,
+    subject?: string | number | null,
+    number?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_drawings full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_observation_items full type">
+
+```text
+{
+  id?: number | string | null,
+  number?: string | number | null,
+  personal?: boolean | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  created_by_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="document_container_metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  document_container_id?: string | number | null,
+  document_revision_id?: string | number | null,
+  workflows_instance_id?: number | string | null | null,
+  pin_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_snapshots full type">
+
+```text
+{
+  id?: number | string | null,
+  document_container_id?: string | number | null | null,
+  document_name?: string | number | null | null,
+  document_revision_id?: string | number | null | null,
+  document_revision_version_id?: string | number | null | null,
+  created_at?: string | number | null,
+  prostore_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null | null,
+    url?: string | number | null,
+    viewable?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drawing_markup_preview_images full type">
+
+```text
+{
+  id?: number | string | null,
+  drawing_revision_id?: number | string | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRestV20
+
+`coordinationIssues.createRestV20`
+
+Create a coordination issue (REST v2.0). Creates an issue via `CoordinationIssues::Public::CreateService`. Request body is flat JSON (not wrapped in `coordination_issue`). See create schema for which fields are persisted vs accepted-only. template_id`: Optional. When provided, the template's `issue_details` are merged as defaults underneath the explicitly supplied fields. If configurable field validations fail, a 422 response includes `prefill_data` with the merged template defaults for the client to present to the user. status: in_progress`: May be unavailable in some projects; when unavailable it is stored as `open`. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.createRestV20({ company_id: '8', project_id: '6778', title: 'Coordination issue A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `body_project_id` | `string` | No | Path includes project; may be echoed in body (ignored for scoping). |
+| `body_company_id` | `string` | No | Company id for the new issue (typically matches path company). |
+| `title` | `string` | Yes | Required issue title. |
+| `description` | `string` | No | Free-text description of the coordination issue. |
+| `creation_source` | `string` | No | — |
+| `status` | `string` | No | Initial status. On create, only `open`, `closed`, or `in_progress` are valid. `in_progress` may be unavailable in some projects, in which case it is stored as `open`. |
+| `location_id` | `string` | No | Location id scoped to the project. |
+| `assignee_id` | `string` | No | Login information / user id for assignee. |
+| `bim_file_id` | `string` | No | BIM file id for the coordination issue file association. |
+| `bim_model_id` | `string` | No | — |
+| `due_date` | `string` | No | Due date for the coordination issue. |
+| `issue_type` | `string` | No | Issue type label, such as `clash` or `building_code`. |
+| `priority` | `string` | No | Permitted by controller; not applied by `CreateService` — use PATCH to set. |
+| `coordination_issue_type_id` | `string` | No | ID of the configurable coordination issue type to assign. |
+| `coordination_issue_priority_id` | `string` | No | ID of the configurable coordination issue priority to assign. |
+| `trade_id` | `string` | No | — |
+| `template_id` | `string` | No | Optional template ID. When provided, the template's `issue_details` are used as default values that the explicitly supplied fields override. If the resulting issue fails configurable field validations, a 422 response is returned with `prefill_data` containing the merged template defaults. |
+| `is_private` | `boolean` | No | When `true`, creates a **private** coordination issue (restricted visibility). Omitted keys leave the column at its default (typically public). |
+| `attachment_upload_uuids` | `string[]` | No | Prostore upload UUIDs for new attachments. |
+| `watcher_ids` | `number[]` | No | User ids to add as watchers on the new coordination issue. |
+| `origin` | `object` | No | Optional origin metadata stored with the issue when created or updated. |
+| `document_snapshot` | `object` | No | Optional inline document snapshot to create with the issue. The `snapshot_upload_uuid` references a previously uploaded file; a `ProstoreFile` is created from it and linked to the new snapshot. |
+
+<AccordionGroup>
+<Accordion title="origin full type">
+
+```text
+{
+  origin_id?: string,
+  origin_type?: string,
+  deep_link_url?: string,
+  title?: string
+}
+```
+</Accordion>
+
+<Accordion title="document_snapshot full type">
+
+```text
+{
+  snapshot_upload_uuid?: string,
+  document_container_id?: string,
+  document_revision_id?: string,
+  document_revision_version_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  issue_number?: number | string | null,
+  creation_source?: string | number | null,
+  is_private?: boolean | null,
+  issue_type?: string | number | null | null,
+  priority?: string | number | null | null,
+  coordination_issue_type?: {
+  } | null,
+  coordination_issue_priority?: {
+  } | null,
+  due_date?: string | number | null | null,
+  closed_date?: string | number | null | null,
+  project_id?: string | number | null,
+  bim_model_id?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  comments_count?: number | string | null,
+  viewpoint_count?: number | string | null,
+  coordination_issue_bim_viewpoints?: {
+    id?: number | string | null,
+    bim_viewpoint_id?: number | string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  bim_file?: {
+  } | null,
+  source_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | null
+  } | null,
+  trade?: {
+  } | null,
+  location?: {
+  } | null,
+  assignee?: {
+  } | null,
+  created_by?: {
+  } | null,
+  updated_by?: {
+  } | null,
+  watchers?: {
+  }[] | null,
+  origin?: {
+  } | null,
+  attachments?: {
+  }[] | null,
+  drawing_revision?: {
+  } | null,
+  linked_drawings?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  drawing_markup_preview_images?: {
+    id?: string | number | null,
+    drawing_revision_id?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  linked_procore_items?: {
+  }[] | null,
+  linked_observation_items?: {
+  }[] | null,
+  document_container_metadata?: {
+  } | null,
+  document_snapshots?: {
+    id?: string | number | null,
+    document_container_id?: string | number | null,
+    document_name?: string | number | null,
+    document_revision_id?: string | number | null,
+    document_revision_version_id?: string | number | null,
+    viewer_doc_id?: string | number | null | null,
+    created_at?: string | number | null,
+    prostore_file?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      content_type?: string | number | null,
+      viewable?: boolean | null
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null,
+    can_update_status?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`coordinationIssues.delete`
+
+Delete Coordination Issue. Delete a Coordination Issue from the system.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.delete({ id: 417408, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Coordination Issue ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## deleteRestV20
+
+`coordinationIssues.deleteRestV20`
+
+Delete a coordination issue (REST v2.0). Soft-delete flow via `CoordinationIssues::Public::DeleteService` with notification observer. Success: `head :ok` → HTTP 200 with an empty body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.deleteRestV20({ company_id: '8', project_id: '6778', id: '417408' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Coordination Issue ID (numeric) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`coordinationIssues.get`
+
+Show Coordination Issue. Return a single Coordination Issue item.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssues.get({ id: 417408, project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Coordination Issue ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `view` | `compact \| normal \| extended` | No | The compact view contains only ids. The normal view is a subset of the response shown below, and does not include attachments, viewpoints, linked items and updated_by The extended view contains the response shown below. The default view is normal. |
+| `viewpoint_format` | `default \| procore` | No | Specify viewpoint data format. This parameter functions only when the query parameter view is 'extended' The default format returns the viewpoint content as saved. The procore format returns the viewpoint content converted to Procore format. If a valid conversion is not possible, empty viewpoint is returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `issue_number` | `number \| string \| null` | No | — |
+| `creation_source` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `coordination_issue_file` | `object \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `bim_model_id` | `number \| string \| null \| null` | No | — |
+| `comments_count` | `number \| string \| null` | No | — |
+| `issue_type` | `string \| number \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `drawing_revision` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `viewpoints` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `linked_procore_items` | `object[] \| null` | No | — |
+| `linked_drawings` | `object[] \| null` | No | — |
+| `linked_observation_items` | `object[] \| null` | No | — |
+| `document_container_metadata` | `object \| null` | No | — |
+| `document_snapshots` | `object[] \| null` | No | — |
+| `drawing_markup_preview_images` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coordination_issue_file full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  uuid?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="drawing_revision full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  title?: string | number | null,
+  origin_id?: string | number | null,
+  origin_type?: string | number | null,
+  deep_link_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  code?: string | number | null | null,
+  location_drawing_metadata?: {
+    drawing_revision_id?: number | string | null,
+    extracted_location_hierarchy_id?: number | string | null | null,
+    x?: number | string | null | null,
+    y?: number | string | null | null,
+    w?: number | string | null | null,
+    h?: number | string | null | null,
+    ml_generated_node_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    overridden?: boolean | null,
+    boundary_coordinates?: {
+      x?: number | string | null,
+      y?: number | string | null
+    }[] | null,
+    zoom_x?: number | string | null | null,
+    zoom_y?: number | string | null | null,
+    dpi?: number | string | null | null,
+    drawing_png_file_id?: string | number | null | null,
+    drawing_png_url?: string | number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: number | string | null,
+  abbreviation?: string | number | null,
+  category_id?: number | string | null,
+  display_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewpoints full type">
+
+```text
+{
+  id?: number | string | null,
+  bim_file_id?: number | string | null,
+  view_folder_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  snapshot?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  } | null,
+  name?: string | number | null,
+  render_mode?: string | null,
+  uuid?: string | number | null | null,
+  visibility?: {
+    default_visibility?: boolean | null,
+    exceptions?: {
+      object_ids?: (number | string)[] | null,
+      object_ranges?: (number | string)[][] | null
+    } | null
+  } | null | null,
+  camera_data?: string | number | null,
+  redlines_data?: string | number | null,
+  sections_data?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  content_type?: string | number | null | null,
+  url?: string | number | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_procore_items full type">
+
+```text
+{
+  id?: number | string | null,
+  coordination_issue_id?: number | string | null,
+  item_id?: number | string | null,
+  item_type?: string | number | null,
+  item_url?: string | number | null,
+  item_data?: {
+    has_official_response?: boolean | null,
+    subject?: string | number | null,
+    number?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_drawings full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_observation_items full type">
+
+```text
+{
+  id?: number | string | null,
+  number?: string | number | null,
+  personal?: boolean | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  created_by_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="document_container_metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  document_container_id?: string | number | null,
+  document_revision_id?: string | number | null,
+  workflows_instance_id?: number | string | null | null,
+  pin_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_snapshots full type">
+
+```text
+{
+  id?: number | string | null,
+  document_container_id?: string | number | null | null,
+  document_name?: string | number | null | null,
+  document_revision_id?: string | number | null | null,
+  document_revision_version_id?: string | number | null | null,
+  created_at?: string | number | null,
+  prostore_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null | null,
+    url?: string | number | null,
+    viewable?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drawing_markup_preview_images full type">
+
+```text
+{
+  id?: number | string | null,
+  drawing_revision_id?: number | string | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRestV20
+
+`coordinationIssues.getRestV20`
+
+Show a coordination issue (REST v2.0). Returns a single issue through the scoped collection (filters apply). Supports `included` like index. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.getRestV20({ company_id: '8', project_id: '6778', id: '417408' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Coordination Issue ID (numeric) |
+| `included` | `string` | No | Comma-separated field names to include (same as list endpoint; e.g. `is_private`, `assignee`). |
+| `include_deleted` | `true` | No | When `true`, also searches soft-deleted issues. Requires `view_deleted_coordination_issue` permission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  issue_number?: number | string | null,
+  creation_source?: string | number | null,
+  is_private?: boolean | null,
+  issue_type?: string | number | null | null,
+  priority?: string | number | null | null,
+  coordination_issue_type?: {
+  } | null,
+  coordination_issue_priority?: {
+  } | null,
+  due_date?: string | number | null | null,
+  closed_date?: string | number | null | null,
+  project_id?: string | number | null,
+  bim_model_id?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  comments_count?: number | string | null,
+  viewpoint_count?: number | string | null,
+  coordination_issue_bim_viewpoints?: {
+    id?: number | string | null,
+    bim_viewpoint_id?: number | string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  bim_file?: {
+  } | null,
+  source_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | null
+  } | null,
+  trade?: {
+  } | null,
+  location?: {
+  } | null,
+  assignee?: {
+  } | null,
+  created_by?: {
+  } | null,
+  updated_by?: {
+  } | null,
+  watchers?: {
+  }[] | null,
+  origin?: {
+  } | null,
+  attachments?: {
+  }[] | null,
+  drawing_revision?: {
+  } | null,
+  linked_drawings?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  drawing_markup_preview_images?: {
+    id?: string | number | null,
+    drawing_revision_id?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  linked_procore_items?: {
+  }[] | null,
+  linked_observation_items?: {
+  }[] | null,
+  document_container_metadata?: {
+  } | null,
+  document_snapshots?: {
+    id?: string | number | null,
+    document_container_id?: string | number | null,
+    document_name?: string | number | null,
+    document_revision_id?: string | number | null,
+    document_revision_version_id?: string | number | null,
+    viewer_doc_id?: string | number | null | null,
+    created_at?: string | number | null,
+    prostore_file?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      content_type?: string | number | null,
+      viewable?: boolean | null
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null,
+    can_update_status?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`coordinationIssues.list`
+
+List Coordination Issues. Lists Coordination Issues associated with the specified Project.
+
+**Risk:** `read`
+
+```ts
+await corsair.procore.api.coordinationIssues.list({ project_id: 6778 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `closed_date \| company_then_status \| description \| due_date \| issue_number \| issue_type \| location \| location_then_created_at \| location_then_due_date \| location_then_issue_number \| location_then_issue_type \| location_then_priority \| location_then_trade \| priority \| trade \| updated_at` | No | Sort item(s) by an attribute. The default sort is ascending. To sort in descending order, prepend the sort value with a hyphen character '-' |
+| `view` | `compact \| normal \| extended` | No | The compact view contains only ids. The normal view is a subset of the response shown below, and does not include attachments, viewpoints, linked items and updated_by The extended view contains the response shown below. The default view is normal. |
+| `viewpoint_format` | `default \| procore` | No | Specify viewpoint data format. This parameter functions only when the query parameter view is 'extended' The default format returns the viewpoint content as saved. The procore format returns the viewpoint content converted to Procore format. If a valid conversion is not possible, empty viewpoint is returned. |
+| `save_sticky_filters` | `boolean` | No | Persists filter parameters for the requesting user and project. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  assignee_company_id?: number[],
+  assignee_id?: number[],
+  created_by_id?: number[],
+  created_by_company_id?: number[],
+  created_from?: string[],
+  ids?: number[],
+  location_id?: number[],
+  include_sublocations?: boolean,
+  search?: string,
+  coordination_issue_file_id?: number[],
+  status?: (open | in_progress | blocked | unblocked | ready_for_review | closed | moved_to_observation)[],
+  issue_type?: (building_code | clash | client_feedback | constructability | coordination | design_review | existing_condition | requirement_change | other)[],
+  priority?: (low | medium | high | critical)[],
+  trade_id?: number[],
+  updated_at?: string,
+  due_date?: string,
+  created_at?: string,
+  overdue?: boolean,
+  document_container_id?: string[],
+  document_revision_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | null,
+  issue_number?: number | string | null,
+  creation_source?: string | number | null,
+  due_date?: string | number | null,
+  coordination_issue_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    uuid?: string | number | null
+  } | null,
+  project_id?: number | string | null,
+  bim_model_id?: number | string | null | null,
+  comments_count?: number | string | null,
+  issue_type?: string | number | null,
+  priority?: string | number | null,
+  drawing_revision?: {
+    id?: number | string | null,
+    title?: string | number | null
+  } | null,
+  trade?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    active?: boolean | null,
+    updated_at?: string | number | null
+  } | null,
+  origin?: {
+    title?: string | number | null,
+    origin_id?: string | number | null,
+    origin_type?: string | number | null,
+    deep_link_url?: string | number | null
+  } | null,
+  location?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    node_name?: string | number | null,
+    parent_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    code?: string | number | null | null,
+    location_drawing_metadata?: {
+      drawing_revision_id?: number | string | null,
+      extracted_location_hierarchy_id?: number | string | null | null,
+      x?: number | string | null | null,
+      y?: number | string | null | null,
+      w?: number | string | null | null,
+      h?: number | string | null | null,
+      ml_generated_node_id?: number | string | null | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null,
+      overridden?: boolean | null,
+      boundary_coordinates?: {
+        x?: number | string | null,
+        y?: number | string | null
+      }[] | null,
+      zoom_x?: number | string | null | null,
+      zoom_y?: number | string | null | null,
+      dpi?: number | string | null | null,
+      drawing_png_file_id?: string | number | null | null,
+      drawing_png_url?: string | number | null | null
+    } | null | null
+  } | null | null,
+  assignee?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null,
+  created_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null,
+  updated_by?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    login?: string | number | null,
+    company_name?: string | number | null | null,
+    locale?: string | number | null | null
+  } | null,
+  template?: {
+    id?: number | string | null,
+    abbreviation?: string | number | null,
+    category_id?: number | string | null,
+    display_name?: string | number | null
+  } | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  viewpoints?: {
+    id?: number | string | null,
+    bim_file_id?: number | string | null,
+    view_folder_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    snapshot?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      content_type?: string | number | null,
+      url?: string | number | null
+    } | null,
+    name?: string | number | null,
+    render_mode?: string | null,
+    uuid?: string | number | null | null,
+    visibility?: {
+      default_visibility?: boolean | null,
+      exceptions?: {
+        object_ids?: (number | string)[] | null,
+        object_ranges?: (number | string)[][] | null
+      } | null
+    } | null | null,
+    camera_data?: string | number | null,
+    redlines_data?: string | number | null,
+    sections_data?: string | number | null
+  }[] | null,
+  attachments?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null | null,
+    url?: string | number | null,
+    viewable?: boolean | null
+  }[] | null,
+  linked_procore_items?: {
+    id?: number | string | null,
+    coordination_issue_id?: number | string | null,
+    item_id?: number | string | null,
+    item_type?: string | number | null,
+    item_url?: string | number | null,
+    item_data?: {
+      has_official_response?: boolean | null,
+      subject?: string | number | null,
+      number?: string | number | null
+    } | null
+  }[] | null,
+  linked_drawings?: {
+    id?: number | string | null,
+    title?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  linked_observation_items?: {
+    id?: number | string | null,
+    number?: string | number | null,
+    personal?: boolean | null,
+    title?: string | number | null,
+    url?: string | number | null,
+    created_by_id?: number | string | null
+  }[] | null,
+  document_container_metadata?: {
+    id?: number | string | null,
+    document_container_id?: string | number | null,
+    document_revision_id?: string | number | null,
+    workflows_instance_id?: number | string | null | null,
+    pin_id?: string | number | null | null
+  } | null,
+  document_snapshots?: {
+    id?: number | string | null,
+    document_container_id?: string | number | null | null,
+    document_name?: string | number | null | null,
+    document_revision_id?: string | number | null | null,
+    document_revision_version_id?: string | number | null | null,
+    created_at?: string | number | null,
+    prostore_file?: {
+      id?: number | string | null,
+      name?: string | number | null,
+      content_type?: string | number | null | null,
+      url?: string | number | null,
+      viewable?: boolean | null
+    } | null
+  }[] | null,
+  drawing_markup_preview_images?: {
+    id?: number | string | null,
+    drawing_revision_id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  custom_fields?: {
+    custom_field_%{
+      custom_field_string_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: string | number | null
+    } | null,
+    custom_field_%{
+      custom_field_decimal_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: number | string | null
+    } | null,
+    custom_field_%{
+      custom_field_boolean_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: boolean | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entry_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      } | null
+    } | null,
+    custom_field_%{
+      custom_field_lov_entries_definition_id
+    }?: {
+      data_type?: string | number | null,
+      value?: {
+        id?: number | string | null,
+        label?: string | number | null
+      }[] | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForProjectRestV20
+
+`coordinationIssues.listForProjectRestV20`
+
+List coordination issues for a project (REST v2.0). Returns a paginated list of coordination issues visible to the user within the project. Supports `view=ids_only` for `{ "data": [ , ...] }` (JSON numbers from `pluck(:id)`). Query `included` controls which attributes are present on each item (see schema description). Include `permissions` in the query to get `can_edit` field for each issue. When `save_sticky_filters` is truthy, list filters may be persisted for the tool (sticky filters). filters[is_private] narrows to public (`false`) or private (`true`) issues. Private-issue filtering may be unavailable in some projects, in which case all issues remain public. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.listForProjectRestV20({ company_id: '8', project_id: '6778' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `view` | `ids_only` | No | When `ids_only`, response is id list only (no full blueprint objects). |
+| `save_sticky_filters` | `boolean` | No | When true, persist current filters for the coordination issues tool where supported. |
+| `included` | `string` | No | Comma-separated blueprint field names (e.g. `assignee,title,uuid,location,is_private`). When omitted or empty, all conditional fields are included. |
+| `page` | `number` | No | Page |
+| `per_page` | `number` | No | Elements per page |
+| `sort` | `created_at \| -created_at \| updated_at \| -updated_at \| due_date \| -due_date \| title \| -title \| status \| -status \| assignee \| -assignee \| created_by \| -created_by \| is_private \| -is_private` | No | Sort results by field. Direction (asc/desc) controlled by presence or absence of '-' prefix. |
+| `filters` | `object` | No | Filters sent as `filters[name]=value` query parameters. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  assignee_company_id?: string[],
+  assignee_id?: string[],
+  created_by_id?: string[],
+  created_by_company_id?: string[],
+  created_from?: string[],
+  ids?: number[],
+  location_id?: string,
+  include_sublocations?: boolean,
+  search?: string,
+  status?: string,
+  issue_type?: string[],
+  priority?: string[],
+  trade_id?: string,
+  updated_at?: string,
+  due_date?: string,
+  created_at?: string,
+  overdue?: boolean,
+  document_container_id?: string[],
+  document_revision_id?: string[],
+  coordination_issue_file_id?: string[],
+  watcher_id?: string[],
+  is_private?: boolean[],
+  include_deleted?: only | with
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The page as Procore documents it. |
+| `total` | `number \| null` | Yes | Total: records in the whole collection; null when Procore sent no paging headers. |
+| `per_page` | `number \| null` | Yes | Per-Page: records a page holds; null when Procore sent no paging headers. |
+| `next_page` | `number \| null` | Yes | The next page (from the Link header); null on the last page; null when Procore sent no paging headers. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    title?: string | number | null,
+    description?: string | number | null,
+    status?: string | number | null,
+    issue_number?: number | string | null,
+    creation_source?: string | number | null,
+    is_private?: boolean | null,
+    issue_type?: string | number | null | null,
+    priority?: string | number | null | null,
+    coordination_issue_type?: {
+    } | null,
+    coordination_issue_priority?: {
+    } | null,
+    due_date?: string | number | null | null,
+    closed_date?: string | number | null | null,
+    project_id?: string | number | null,
+    bim_model_id?: string | number | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    comments_count?: number | string | null,
+    viewpoint_count?: number | string | null,
+    coordination_issue_bim_viewpoints?: {
+      id?: number | string | null,
+      bim_viewpoint_id?: number | string | null | null,
+      is_primary?: boolean | null
+    }[] | null,
+    bim_file?: {
+    } | null,
+    source_file?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      type?: string | null
+    } | null,
+    trade?: {
+    } | null,
+    location?: {
+    } | null,
+    assignee?: {
+    } | null,
+    created_by?: {
+    } | null,
+    updated_by?: {
+    } | null,
+    watchers?: {
+    }[] | null,
+    origin?: {
+    } | null,
+    attachments?: {
+    }[] | null,
+    drawing_revision?: {
+    } | null,
+    linked_drawings?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      url?: string | number | null
+    }[] | null,
+    drawing_markup_preview_images?: {
+      id?: string | number | null,
+      drawing_revision_id?: string | number | null,
+      name?: string | number | null,
+      content_type?: string | number | null,
+      url?: string | number | null
+    }[] | null,
+    linked_procore_items?: {
+    }[] | null,
+    linked_observation_items?: {
+    }[] | null,
+    document_container_metadata?: {
+    } | null,
+    document_snapshots?: {
+      id?: string | number | null,
+      document_container_id?: string | number | null,
+      document_name?: string | number | null,
+      document_revision_id?: string | number | null,
+      document_revision_version_id?: string | number | null,
+      viewer_doc_id?: string | number | null | null,
+      created_at?: string | number | null,
+      prostore_file?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        url?: string | number | null,
+        content_type?: string | number | null,
+        viewable?: boolean | null
+      } | null
+    }[] | null,
+    custom_fields?: {
+    } | null,
+    permissions?: {
+      can_edit?: boolean | null,
+      can_update_status?: boolean | null
+    } | null
+  }[] | null
+} | {
+  data?: (number | string)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreSoftDeletedRestV20
+
+`coordinationIssues.restoreSoftDeletedRestV20`
+
+Restore a soft-deleted coordination issue (REST v2.0). Restores a soft-deleted coordination issue and all associated records (recursive restore). The issue becomes active again and will appear in the standard index listing. Requires `update_deleted_coordination_issue` permission. Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.restoreSoftDeletedRestV20({ company_id: '8', project_id: '6778', id: '417408' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | ID of the soft-deleted coordination issue to restore |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  issue_number?: number | string | null,
+  creation_source?: string | number | null,
+  is_private?: boolean | null,
+  issue_type?: string | number | null | null,
+  priority?: string | number | null | null,
+  coordination_issue_type?: {
+  } | null,
+  coordination_issue_priority?: {
+  } | null,
+  due_date?: string | number | null | null,
+  closed_date?: string | number | null | null,
+  project_id?: string | number | null,
+  bim_model_id?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  comments_count?: number | string | null,
+  viewpoint_count?: number | string | null,
+  coordination_issue_bim_viewpoints?: {
+    id?: number | string | null,
+    bim_viewpoint_id?: number | string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  bim_file?: {
+  } | null,
+  source_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | null
+  } | null,
+  trade?: {
+  } | null,
+  location?: {
+  } | null,
+  assignee?: {
+  } | null,
+  created_by?: {
+  } | null,
+  updated_by?: {
+  } | null,
+  watchers?: {
+  }[] | null,
+  origin?: {
+  } | null,
+  attachments?: {
+  }[] | null,
+  drawing_revision?: {
+  } | null,
+  linked_drawings?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  drawing_markup_preview_images?: {
+    id?: string | number | null,
+    drawing_revision_id?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  linked_procore_items?: {
+  }[] | null,
+  linked_observation_items?: {
+  }[] | null,
+  document_container_metadata?: {
+  } | null,
+  document_snapshots?: {
+    id?: string | number | null,
+    document_container_id?: string | number | null,
+    document_name?: string | number | null,
+    document_revision_id?: string | number | null,
+    document_revision_version_id?: string | number | null,
+    viewer_doc_id?: string | number | null | null,
+    created_at?: string | number | null,
+    prostore_file?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      content_type?: string | number | null,
+      viewable?: boolean | null
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null,
+    can_update_status?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`coordinationIssues.update`
+
+Update Coordination Issue. Update a Coordination Issue item Takes `id`, `project_id`, `coordination_issue`. Needs approval: Procore notifies the people it assigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.update({
+	id: 417408,
+	project_id: 12345,
+	coordination_issue: { title: 'Plumbing Issue on second floor' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `id` | `number` | Yes | Coordination Issue ID |
+| `project_id` | `number` | Yes | Unique identifier for the project. |
+| `coordination_issue` | `object` | Yes | Coordination Issue Item object |
+
+<AccordionGroup>
+<Accordion title="coordination_issue full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  status?: string,
+  location_id?: number,
+  assignee_id?: number,
+  due_date?: string,
+  issue_type?: string,
+  priority?: string,
+  trade_id?: number,
+  origin?: string | null,
+  is_private?: boolean,
+  coordination_issue_file_id?: number,
+  bim_model_id?: number,
+  coordination_issue_type_id?: number,
+  coordination_issue_priority_id?: number,
+  watcher_ids?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `issue_number` | `number \| string \| null` | No | — |
+| `creation_source` | `string \| number \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `coordination_issue_file` | `object \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `bim_model_id` | `number \| string \| null \| null` | No | — |
+| `comments_count` | `number \| string \| null` | No | — |
+| `issue_type` | `string \| number \| null` | No | — |
+| `priority` | `string \| number \| null` | No | — |
+| `drawing_revision` | `object \| null` | No | — |
+| `trade` | `object \| null` | No | — |
+| `origin` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `assignee` | `object \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `updated_by` | `object \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `viewpoints` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `linked_procore_items` | `object[] \| null` | No | — |
+| `linked_drawings` | `object[] \| null` | No | — |
+| `linked_observation_items` | `object[] \| null` | No | — |
+| `document_container_metadata` | `object \| null` | No | — |
+| `document_snapshots` | `object[] \| null` | No | — |
+| `drawing_markup_preview_images` | `object[] \| null` | No | — |
+| `custom_fields` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="coordination_issue_file full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  uuid?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="drawing_revision full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trade full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  active?: boolean | null,
+  updated_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  title?: string | number | null,
+  origin_id?: string | number | null,
+  origin_type?: string | number | null,
+  deep_link_url?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  node_name?: string | number | null,
+  parent_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  code?: string | number | null | null,
+  location_drawing_metadata?: {
+    drawing_revision_id?: number | string | null,
+    extracted_location_hierarchy_id?: number | string | null | null,
+    x?: number | string | null | null,
+    y?: number | string | null | null,
+    w?: number | string | null | null,
+    h?: number | string | null | null,
+    ml_generated_node_id?: number | string | null | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    overridden?: boolean | null,
+    boundary_coordinates?: {
+      x?: number | string | null,
+      y?: number | string | null
+    }[] | null,
+    zoom_x?: number | string | null | null,
+    zoom_y?: number | string | null | null,
+    dpi?: number | string | null | null,
+    drawing_png_file_id?: string | number | null | null,
+    drawing_png_url?: string | number | null | null
+  } | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="assignee full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updated_by full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  login?: string | number | null,
+  company_name?: string | number | null | null,
+  locale?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="template full type">
+
+```text
+{
+  id?: number | string | null,
+  abbreviation?: string | number | null,
+  category_id?: number | string | null,
+  display_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="viewpoints full type">
+
+```text
+{
+  id?: number | string | null,
+  bim_file_id?: number | string | null,
+  view_folder_id?: number | string | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  snapshot?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  } | null,
+  name?: string | number | null,
+  render_mode?: string | null,
+  uuid?: string | number | null | null,
+  visibility?: {
+    default_visibility?: boolean | null,
+    exceptions?: {
+      object_ids?: (number | string)[] | null,
+      object_ranges?: (number | string)[][] | null
+    } | null
+  } | null | null,
+  camera_data?: string | number | null,
+  redlines_data?: string | number | null,
+  sections_data?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | number | null,
+  content_type?: string | number | null | null,
+  url?: string | number | null,
+  viewable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_procore_items full type">
+
+```text
+{
+  id?: number | string | null,
+  coordination_issue_id?: number | string | null,
+  item_id?: number | string | null,
+  item_type?: string | number | null,
+  item_url?: string | number | null,
+  item_data?: {
+    has_official_response?: boolean | null,
+    subject?: string | number | null,
+    number?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_drawings full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linked_observation_items full type">
+
+```text
+{
+  id?: number | string | null,
+  number?: string | number | null,
+  personal?: boolean | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  created_by_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="document_container_metadata full type">
+
+```text
+{
+  id?: number | string | null,
+  document_container_id?: string | number | null,
+  document_revision_id?: string | number | null,
+  workflows_instance_id?: number | string | null | null,
+  pin_id?: string | number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="document_snapshots full type">
+
+```text
+{
+  id?: number | string | null,
+  document_container_id?: string | number | null | null,
+  document_name?: string | number | null | null,
+  document_revision_id?: string | number | null | null,
+  document_revision_version_id?: string | number | null | null,
+  created_at?: string | number | null,
+  prostore_file?: {
+    id?: number | string | null,
+    name?: string | number | null,
+    content_type?: string | number | null | null,
+    url?: string | number | null,
+    viewable?: boolean | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="drawing_markup_preview_images full type">
+
+```text
+{
+  id?: number | string | null,
+  drawing_revision_id?: number | string | null,
+  name?: string | number | null,
+  content_type?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  custom_field_%{
+    custom_field_string_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: string | number | null
+  } | null,
+  custom_field_%{
+    custom_field_decimal_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: number | string | null
+  } | null,
+  custom_field_%{
+    custom_field_boolean_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: boolean | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entry_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    } | null
+  } | null,
+  custom_field_%{
+    custom_field_lov_entries_definition_id
+  }?: {
+    data_type?: string | number | null,
+    value?: {
+      id?: number | string | null,
+      label?: string | number | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateRestV20
+
+`coordinationIssues.updateRestV20`
+
+Update a coordination issue (REST v2.0). JSON body may be either: 1. Nested (recommended): a coordination_issue object with attributes to update, or 2. Flat: the same attribute keys at the root of the JSON (no `coordination_issue` wrapper). Updates use `CoordinationIssues::Public::UpdateService`. `bim_file_id` is mapped to the internal file association. status: in_progress`: Requires `enable-ci-in-progress`; otherwise coerced to `open` before persist. is_private`: Optional boolean; when sent, persisted on update (see update schema). Needs approval: its answer carries a presigned download link Procore documents as temporary (anyone holding it can open the file until it expires).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.coordinationIssues.updateRestV20({
+	company_id: '8',
+	project_id: '6778',
+	id: '417408',
+	coordination_issue: { project_id: '449476' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `project_id` | `string` | Yes | Unique identifier for the project. |
+| `id` | `string` | Yes | Coordination Issue ID (numeric) |
+| `coordination_issue` | `object` | No | Update payload attributes. When the request uses a nested body, this object appears under `coordination_issue`; when using a **flat** body, these properties are at the **root** of the JSON (same keys). Updates are applied with `CoordinationIssues::Public::UpdateService` (subject to validations). `bim_file_id` is normalized to `coordination_issue_file_id` server-side. **In progress status:** Requesting `status: in_progress` is honored only when the project/company feature `enable-ci-in-progress` is active (`CoordinationIssue.in_progress_feature_enabled?`). If the feature is off, the API coerces `in_progress` to `open` before persisting. Response `status` follows `CoordinationIssue#status` (stored `in_progress` may be represented as `open` in JSON when the feature is off). |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+| `creation_source` | `string` | No | — |
+| `status` | `string` | No | Issue status (e.g. `open`, `closed`, `in_progress`, `blocked`, …). `in_progress` requires `enable-ci-in-progress`; otherwise it is stored as `open`. Valid transitions follow server rules. |
+| `location_id` | `string` | No | — |
+| `assignee_id` | `string` | No | — |
+| `bim_file_id` | `string` | No | — |
+| `bim_model_id` | `string` | No | — |
+| `due_date` | `string` | No | — |
+| `issue_type` | `string` | No | — |
+| `priority` | `string` | No | — |
+| `trade_id` | `string` | No | — |
+| `is_private` | `boolean` | No | Set to `true` or `false` to mark the issue private or public. |
+| `attachment_upload_uuids` | `string[]` | No | Additional uploads to attach (same pipeline as create). |
+| `watcher_ids` | `number[]` | No | Replaces the full watcher list. Pass user ids to set as watchers — existing watchers not in the list are removed, new ids are added. Pass an empty array to remove all watchers. |
+| `origin` | `object` | No | Optional origin metadata stored with the issue when created or updated. |
+
+<AccordionGroup>
+<Accordion title="coordination_issue full type">
+
+```text
+{
+  project_id?: string,
+  company_id?: string,
+  title?: string,
+  description?: string,
+  creation_source?: string,
+  status?: string,
+  location_id?: string,
+  assignee_id?: string,
+  bim_file_id?: string,
+  bim_model_id?: string,
+  due_date?: string,
+  issue_type?: string,
+  priority?: string,
+  trade_id?: string,
+  is_private?: boolean,
+  attachment_upload_uuids?: string[],
+  watcher_ids?: number[],
+  origin?: {
+    origin_id?: string,
+    origin_type?: string,
+    deep_link_url?: string,
+    title?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="origin full type">
+
+```text
+{
+  origin_id?: string,
+  origin_type?: string,
+  deep_link_url?: string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  status?: string | number | null,
+  issue_number?: number | string | null,
+  creation_source?: string | number | null,
+  is_private?: boolean | null,
+  issue_type?: string | number | null | null,
+  priority?: string | number | null | null,
+  coordination_issue_type?: {
+  } | null,
+  coordination_issue_priority?: {
+  } | null,
+  due_date?: string | number | null | null,
+  closed_date?: string | number | null | null,
+  project_id?: string | number | null,
+  bim_model_id?: string | number | null | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  comments_count?: number | string | null,
+  viewpoint_count?: number | string | null,
+  coordination_issue_bim_viewpoints?: {
+    id?: number | string | null,
+    bim_viewpoint_id?: number | string | null | null,
+    is_primary?: boolean | null
+  }[] | null,
+  bim_file?: {
+  } | null,
+  source_file?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | null
+  } | null,
+  trade?: {
+  } | null,
+  location?: {
+  } | null,
+  assignee?: {
+  } | null,
+  created_by?: {
+  } | null,
+  updated_by?: {
+  } | null,
+  watchers?: {
+  }[] | null,
+  origin?: {
+  } | null,
+  attachments?: {
+  }[] | null,
+  drawing_revision?: {
+  } | null,
+  linked_drawings?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  drawing_markup_preview_images?: {
+    id?: string | number | null,
+    drawing_revision_id?: string | number | null,
+    name?: string | number | null,
+    content_type?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  linked_procore_items?: {
+  }[] | null,
+  linked_observation_items?: {
+  }[] | null,
+  document_container_metadata?: {
+  } | null,
+  document_snapshots?: {
+    id?: string | number | null,
+    document_container_id?: string | number | null,
+    document_name?: string | number | null,
+    document_revision_id?: string | number | null,
+    document_revision_version_id?: string | number | null,
+    viewer_doc_id?: string | number | null | null,
+    created_at?: string | number | null,
+    prostore_file?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      url?: string | number | null,
+      content_type?: string | number | null,
+      viewable?: boolean | null
+    } | null
+  }[] | null,
+  custom_fields?: {
+  } | null,
+  permissions?: {
+    can_edit?: boolean | null,
+    can_update_status?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

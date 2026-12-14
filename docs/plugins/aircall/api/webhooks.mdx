@@ -1,0 +1,252 @@
+---
+title: "Aircall API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Aircall API reference for Webhooks: 5 `aircall.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aircall API reference](/plugins/aircall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Webhook creation can be done either from the Aircall Dashboard or via the Public API. Webhook have a list of events attached to it, linked to Calls , Users , Contacts and/or Numbers .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.webhooks.create({ url: 'https://example.com/article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_name` | `string` | No | — |
+| `url` | `string` | Yes | Can't be blank and must be a valid URL. Mandatory field. |
+| `events` | `string[]` | No | If events field is empty, all events will be attached to this webhook. Check here for a full list of available events. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  webhook_id?: string | null,
+  direct_link?: string | null,
+  created_at?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  events?: string[] | null,
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Webhook objects can be deleted either from the Aircall Dashboard or via the Public API. Aircall will stop sending events and configuration of the Webhook will be lost.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aircall.api.webhooks.delete({ webhook_id: 'c2501111-8a69-4342-bb34-bcd6cfe564ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aircall accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Retrieve details of a specific Webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.webhooks.get({ webhook_id: 'c2501111-8a69-4342-bb34-bcd6cfe564ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  webhook_id?: string | null,
+  direct_link?: string | null,
+  created_at?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  token?: string | null,
+  events?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+Fetch all Webhooks associated to a company and their information.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `string` | No | Reorder entries by created_at . Can be asc or desc . Default value is asc |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: number | null,
+  total?: number | null,
+  current_page?: number | null,
+  per_page?: number | null,
+  next_page_link?: any | null | null,
+  previous_page_link?: any | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webhooks full type">
+
+```text
+{
+  webhook_id?: string | null,
+  direct_link?: string | null,
+  created_at?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  token?: string | null,
+  events?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Webhook objects can be updated either from the Aircall Dashboard or via the Public API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aircall.api.webhooks.update({ webhook_id: 'c2501111-8a69-4342-bb34-bcd6cfe564ab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `events_action` | `string` | No | Use to add or remove specific events from existing list of events. Can be add or remove to Add or Remove Events along with event name in events array |
+| `url` | `string` | No | Can't be blank and must be a valid URL. |
+| `events` | `string[]` | No | If events field is empty, all events will be attached to this webhook. Check here for a full list of available events. |
+| `custom_name` | `string` | No | — |
+| `active` | `boolean` | No | Set this field to true to re-activate a Webhook or false to disable it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  webhook_id?: string | null,
+  direct_link?: string | null,
+  created_at?: string | null,
+  url?: string | null,
+  active?: boolean | null,
+  events?: string[] | null,
+  token?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

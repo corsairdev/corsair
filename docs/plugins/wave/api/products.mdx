@@ -1,0 +1,361 @@
+---
+title: "Wave API: Products"
+sidebarTitle: "Products"
+description: "Wave API reference for Products: 5 `wave.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wave API reference](/plugins/wave/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`products.archive`
+
+Archive a product. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wave.api.products.archive({
+	input: { id: 'UHJvZHVjdDoxMjM0NQ==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Product that was archived. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the product was successfully deleted. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  unitPrice?: string | number | null,
+  isSold?: boolean | null,
+  isBought?: boolean | null,
+  isArchived?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`products.create`
+
+Create a product. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `write`
+
+```ts
+await corsair.wave.api.products.create({
+	input: { businessId: 'QnVzaW5lc3M6MTIzNDU=', name: 'Monthly bookkeeping', unitPrice: '200.00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  businessId: string,
+  name: string,
+  unitPrice: string | number,
+  description?: string | null,
+  defaultSalesTaxIds?: string[] | null,
+  incomeAccountId?: string | null,
+  expenseAccountId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Product that was created. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the product was successfully created. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  unitPrice?: string | number | null,
+  isSold?: boolean | null,
+  isBought?: boolean | null,
+  isArchived?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`products.get`
+
+Get a product (or service) of the business. Runs the documented Wave GraphQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.wave.api.products.get({ businessId: 'QnVzaW5lc3M6MTIzNDU=', id: 'UHJvZHVjdDoxMjM0NQ==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | The business that owns this resource. |
+| `id` | `string` | Yes | ID of product. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the product. |
+| `name` | `string \| null` | No | Name of the product. |
+| `description` | `string \| null` | No | Description of the product. |
+| `unitPrice` | `string \| number \| null` | No | Price per unit in the major currency unit. |
+| `isSold` | `boolean \| null` | No | Is product sold by the business. Allow this product or service to be added to Invoices. |
+| `isBought` | `boolean \| null` | No | Is product bought by the business. Allow this product or service to be added to Bills. |
+| `isArchived` | `boolean \| null` | No | Is the product hidden from view by default. |
+| `createdAt` | `string \| null` | No | When the product was created. |
+| `modifiedAt` | `string \| null` | No | When the product was last modified. |
+
+
+
+---
+
+## list
+
+`products.list`
+
+List of products (and services) for the business. Runs the documented Wave GraphQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.wave.api.products.list({
+	businessId: 'QnVzaW5lc3M6MTIzNDU=',
+	sort: ['CREATED_AT_DESC'],
+	page: 1,
+	pageSize: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string` | Yes | The business that owns this resource. |
+| `page` | `number \| null` | No | 1-based page number to retrieve. |
+| `pageSize` | `number \| null` | No | Limit on how many items each page should return. |
+| `sort` | `(CREATED_AT_DESC \| MODIFIED_AT_ASC \| MODIFIED_AT_DESC \| NAME_ASC \| NAME_DESC)[]` | Yes | Order result by specified options. |
+| `isSold` | `boolean \| null` | No | Find products sold by the business. |
+| `isBought` | `boolean \| null` | No | Find products bought by the business. |
+| `isArchived` | `boolean \| null` | No | Find products matching isArchived. Use null to not filter. |
+| `modifiedAtAfter` | `string \| null` | No | Find products that were modified after this date. |
+| `modifiedAtBefore` | `string \| null` | No | Find products that were modified before this date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | List of products. |
+| `pageInfo` | `object \| null` | No | Information about pagination. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  node?: {
+    id?: string | null,
+    name?: string | null,
+    description?: string | null,
+    unitPrice?: string | number | null,
+    isSold?: boolean | null,
+    isBought?: boolean | null,
+    isArchived?: boolean | null,
+    createdAt?: string | null,
+    modifiedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  currentPage?: number | null,
+  totalPages?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Patch a product. Runs the documented Wave GraphQL mutation.
+
+**Risk:** `write`
+
+```ts
+await corsair.wave.api.products.update({
+	input: { id: 'UHJvZHVjdDoxMjM0NQ==', name: 'Monthly bookkeeping' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  description?: string | null,
+  unitPrice?: string | number | null,
+  defaultSalesTaxIds?: string[] | null,
+  incomeAccountId?: string | null,
+  expenseAccountId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product` | `object \| null` | No | Product that was updated. |
+| `didSucceed` | `boolean \| null` | No | Indicates whether the product was successfully patched. |
+| `inputErrors` | `object[] \| null` | No | Mutation validation errors. |
+
+<AccordionGroup>
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  unitPrice?: string | number | null,
+  isSold?: boolean | null,
+  isBought?: boolean | null,
+  isArchived?: boolean | null,
+  createdAt?: string | null,
+  modifiedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="inputErrors full type">
+
+```text
+{
+  path?: string[] | null,
+  message?: string | null,
+  code?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

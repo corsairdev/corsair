@@ -1,0 +1,201 @@
+---
+title: "Tableau API: Custom Domains"
+sidebarTitle: "Custom Domains"
+description: "Tableau API reference for Custom Domains: 5 `tableau.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tableau API reference](/plugins/tableau/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSettings
+
+`customDomains.createSettings`
+
+Starts the process of custom domain setup for a Tableau site. For more information, see Setup Steps to Enable a Custom Domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.customDomains.createSettings({ site_luid: '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_luid` | `string` | Yes | The LUID of the Tableau site associated with the custom domain. |
+| `custom_domain` | `string` | No | The custom domain associated with the Tableau site. |
+| `status` | `Requested \| CnameVerificationRequested \| CnameVerificationInProgress \| CnameVerificationFailed \| CnameVerificationSuccess \| Provisioning \| Deleting \| CustomDomainProvisioned` | No | The provisioning status of the custom domain. |
+| `tls_certificate` | `string` | No | The TLS certificate for the custom domain, including the CA certs. The form of the certificate is: ``` -----BEGIN CERTIFICATE----- MIIGiTCCBHGgAwIBAgIIY5dpPr2gQjowDQYJKoZIhvcNAQENBQAwgYsxCzAJBgNV … A7jcIyoWtoPP1rZ3VjP4LIVVro8pce7MNtD9CzUYN8kQk1iftBKWjcCd20Km -----END CERTIFICATE----- -----BEGIN CERTIFICATE----- MIIGqzCCBJOgAwIBAgIIYifB1rX/1pAwDQYJKoZIhvcNAQELBQAwgYUxCzAJBgNV ... g+qyDLoAy/td0D8ha8SlWt5ee2cAF9Xu7Y9jNe21Ug== -----END CERTIFICATE----- -----BEGIN CERTIFICATE----- MIIDpjCCAyugAwIBAgIQDTYMRISRziTtCzVA2HCg3TAKBggqhkjOPQQDAzBhMQsw ... 7LX35CV+ypuVTbKZkjATTvROgmL5AgTbsAg= -----END CERTIFICATE----- ``` |
+| `tls_certificate_private_key` | `string` | No | The private key corresponding to the TLS certificate. ``` -----BEGIN PRIVATE KEY----- MIIEpAIBAAKCAQEAgN9TePjxsgvjZ8QERQILf3YbofaBHGks5E3k9dRP0cx7sw1O … xpAh+dRkr0vjsj/ZnJyYfaUQDcV4wslFcn6eKoINEQrtBj40P1iqig== -----END PRIVATE KEY----- ``` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_update_in_progress` | `boolean \| null` | No | Indicates whether or not a certificate update is in progress. |
+| `custom_domain` | `string \| null` | No | The custom domain associated with the Tableau site. |
+| `intermediate_domain` | `string \| null` | No | The Tableau intermediate domain associated with the site. |
+| `last_error` | `string \| null` | No | Latest error which happened during certificate provisioning. |
+| `request_initiation_date` | `string \| null` | No | The timestamp of when the create request was received in the form of: `2024-06-05T08:15:09Z`. |
+| `site_luid` | `string \| null` | No | The LUID of the Tableau site associated with the custom domain. |
+| `status` | `string \| null` | No | The provisioning status of the custom domain. |
+| `tls_certificate_expiry_date` | `string \| null` | No | The TLS certificate expiry date in the form of: &lt;code&gt;2024-06-05T08:15:09Z&lt;/code&gt;. |
+| `tls_certificate_uploaded_date` | `string \| null` | No | The timestamp of when the TLS certificate was uploaded in the form of: `2024-06-05T08:15:09Z`. |
+
+
+
+---
+
+## deleteSettings
+
+`customDomains.deleteSettings`
+
+Deletes the custom domain setup for a Tableau site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tableau.api.customDomains.deleteSettings({ site_luid: '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_luid` | `string` | Yes | The LUID of the Tableau site associated with the custom domain. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  site_luid?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`customDomains.get`
+
+Gets the custom domain for a Tableau site, if one is provisioned. For more information about how, see Using Custom Domains.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.customDomains.get({ site_luid: '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_luid` | `string` | Yes | The LUID of the Tableau site associated with the custom domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_domain` | `string \| null` | No | The custom domain associated with the Tableau site. |
+| `site_luid` | `string \| null` | No | The LUID of the Tableau site associated with the custom domain. |
+
+
+
+---
+
+## getSettings
+
+`customDomains.getSettings`
+
+Gets the custom domain settings for a Tableau site.
+
+**Risk:** `read`
+
+```ts
+await corsair.tableau.api.customDomains.getSettings({ site_luid: '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_luid` | `string` | Yes | The LUID of the Tableau site. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_update_in_progress` | `boolean \| null` | No | Indicates whether or not a certificate update is in progress. |
+| `custom_domain` | `string \| null` | No | The custom domain associated with the Tableau site. |
+| `intermediate_domain` | `string \| null` | No | The Tableau intermediate domain associated with the site. |
+| `last_error` | `string \| null` | No | Latest error which happened during certificate provisioning. |
+| `request_initiation_date` | `string \| null` | No | The timestamp of when the create request was received in the form of: `2024-06-05T08:15:09Z`. |
+| `site_luid` | `string \| null` | No | The LUID of the Tableau site associated with the custom domain. |
+| `status` | `string \| null` | No | The provisioning status of the custom domain. |
+| `tls_certificate_expiry_date` | `string \| null` | No | The TLS certificate expiry date in the form of: &lt;code&gt;2024-06-05T08:15:09Z&lt;/code&gt;. |
+| `tls_certificate_uploaded_date` | `string \| null` | No | The timestamp of when the TLS certificate was uploaded in the form of: `2024-06-05T08:15:09Z`. |
+
+
+
+---
+
+## updateSettings
+
+`customDomains.updateSettings`
+
+Updates the custom domain setup for a Tableau site. For more information, see Setup Steps to Enable a Custom Domain.
+
+**Risk:** `write`
+
+```ts
+await corsair.tableau.api.customDomains.updateSettings({ site_luid: '9a8b7c6d-5e4f-3a2b-1c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_luid` | `string` | Yes | The LUID of the Tableau site associated with the custom domain. |
+| `custom_domain` | `string` | No | The custom domain associated with the Tableau site. |
+| `status` | `Requested \| CnameVerificationRequested \| CnameVerificationInProgress \| CnameVerificationFailed \| CnameVerificationSuccess \| Provisioning \| Deleting \| CustomDomainProvisioned` | No | The provisioning status of the custom domain. |
+| `tls_certificate` | `string` | No | The TLS certificate for the custom domain, including the CA certs. The form of the certificate is: ``` -----BEGIN CERTIFICATE----- MIIGiTCCBHGgAwIBAgIIY5dpPr2gQjowDQYJKoZIhvcNAQENBQAwgYsxCzAJBgNV … A7jcIyoWtoPP1rZ3VjP4LIVVro8pce7MNtD9CzUYN8kQk1iftBKWjcCd20Km -----END CERTIFICATE----- -----BEGIN CERTIFICATE----- MIIGqzCCBJOgAwIBAgIIYifB1rX/1pAwDQYJKoZIhvcNAQELBQAwgYUxCzAJBgNV ... g+qyDLoAy/td0D8ha8SlWt5ee2cAF9Xu7Y9jNe21Ug== -----END CERTIFICATE----- -----BEGIN CERTIFICATE----- MIIDpjCCAyugAwIBAgIQDTYMRISRziTtCzVA2HCg3TAKBggqhkjOPQQDAzBhMQsw ... 7LX35CV+ypuVTbKZkjATTvROgmL5AgTbsAg= -----END CERTIFICATE----- ``` |
+| `tls_certificate_private_key` | `string` | No | The private key corresponding to the TLS certificate. ``` -----BEGIN PRIVATE KEY----- MIIEpAIBAAKCAQEAgN9TePjxsgvjZ8QERQILf3YbofaBHGks5E3k9dRP0cx7sw1O … xpAh+dRkr0vjsj/ZnJyYfaUQDcV4wslFcn6eKoINEQrtBj40P1iqig== -----END PRIVATE KEY----- ``` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `certificate_update_in_progress` | `boolean \| null` | No | Indicates whether or not a certificate update is in progress. |
+| `custom_domain` | `string \| null` | No | The custom domain associated with the Tableau site. |
+| `intermediate_domain` | `string \| null` | No | The Tableau intermediate domain associated with the site. |
+| `last_error` | `string \| null` | No | Latest error which happened during certificate provisioning. |
+| `request_initiation_date` | `string \| null` | No | The timestamp of when the create request was received in the form of: `2024-06-05T08:15:09Z`. |
+| `site_luid` | `string \| null` | No | The LUID of the Tableau site associated with the custom domain. |
+| `status` | `string \| null` | No | The provisioning status of the custom domain. |
+| `tls_certificate_expiry_date` | `string \| null` | No | The TLS certificate expiry date in the form of: &lt;code&gt;2024-06-05T08:15:09Z&lt;/code&gt;. |
+| `tls_certificate_uploaded_date` | `string \| null` | No | The timestamp of when the TLS certificate was uploaded in the form of: `2024-06-05T08:15:09Z`. |
+
+
+
+---
+

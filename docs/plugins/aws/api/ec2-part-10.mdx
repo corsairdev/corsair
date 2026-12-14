@@ -1,0 +1,584 @@
+---
+title: "AWS API: Ec2, part 10 of 10"
+sidebarTitle: "Ec2 (10/10)"
+description: "AWS API reference for Ec2, part 10 of 10: 12 `aws.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `ec2.unassignIpv6Addresses` to `ec2.withdrawByoipCidr`. Part of the [AWS API reference](/plugins/aws/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## unassignIpv6Addresses
+
+`ec2.unassignIpv6Addresses`
+
+Unassigns the specified IPv6 addresses or Prefix Delegation prefixes from a network interface.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unassignIpv6Addresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ipv6Prefixes` | `string[]` | No | The IPv6 prefixes to unassign from the network interface. |
+| `NetworkInterfaceId` | `string` | Yes | The ID of the network interface. |
+| `Ipv6Addresses` | `string[]` | No | The IPv6 addresses to unassign from the network interface. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NetworkInterfaceId` | `string \| null` | No | The ID of the network interface. |
+| `UnassignedIpv6Addresses` | `(string \| null)[] \| null` | No | The IPv6 addresses that have been unassigned from the network interface. |
+| `UnassignedIpv6Prefixes` | `(string \| null)[] \| null` | No | The IPv6 prefixes that have been unassigned from the network interface. |
+
+
+
+---
+
+## unassignPrivateIpAddresses
+
+`ec2.unassignPrivateIpAddresses`
+
+Unassigns the specified secondary private IP addresses or IPv4 Prefix Delegation prefixes from a network interface.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unassignPrivateIpAddresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Ipv4Prefixes` | `string[]` | No | The IPv4 prefixes to unassign from the network interface. |
+| `NetworkInterfaceId` | `string` | Yes | The ID of the network interface. |
+| `PrivateIpAddresses` | `string[]` | No | The secondary private IP addresses to unassign from the network interface. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unassignPrivateNatGatewayAddress
+
+`ec2.unassignPrivateNatGatewayAddress`
+
+Unassigns secondary private IPv4 addresses from a private NAT gateway. You cannot unassign your primary private IP. For more information, see Edit secondary IP address associations in the Amazon VPC User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unassignPrivateNatGatewayAddress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NatGatewayId` | `string` | Yes | The ID of the NAT gateway. |
+| `PrivateIpAddresses` | `string[]` | Yes | The private IPv4 addresses you want to unassign. |
+| `MaxDrainDurationSeconds` | `number` | No | The maximum amount of time to wait (in seconds) before forcibly releasing the IP addresses if connections are still in progress. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NatGatewayId` | `string \| null` | No | The ID of the NAT gateway. |
+| `NatGatewayAddresses` | `object[] \| null` | No | Information about the NAT gateway IP addresses. |
+
+<AccordionGroup>
+<Accordion title="NatGatewayAddresses full type">
+
+```text
+(
+  {
+    AllocationId?: string | null,
+    NetworkInterfaceId?: string | null,
+    PrivateIp?: string | null,
+    PublicIp?: string | null,
+    AssociationId?: string | null,
+    IsPrimary?: boolean | null,
+    FailureMessage?: string | null,
+    Status?: string | null,
+    AvailabilityZone?: string | null,
+    AvailabilityZoneId?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlockSnapshot
+
+`ec2.unlockSnapshot`
+
+Unlocks a snapshot that is locked in governance mode or that is locked in compliance mode but still in the cooling-off period. You can't unlock a snapshot that is locked in compliance mode after the cooling-off period has expired.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unlockSnapshot({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string` | Yes | The ID of the snapshot to unlock. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SnapshotId` | `string \| null` | No | The ID of the snapshot. |
+
+
+
+---
+
+## unmonitorInstances
+
+`ec2.unmonitorInstances`
+
+Disables detailed monitoring for a running instance. For more information, see Monitoring your instances and volumes in the Amazon EC2 User Guide .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.unmonitorInstances({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceIds` | `string[]` | Yes | The IDs of the instances. |
+| `MetricCategoryIds` | `string[]` | No | The IDs of the metric categories to remove from the instances. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the operation, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InstanceMonitorings` | `object[] \| null` | No | The monitoring information. |
+
+<AccordionGroup>
+<Accordion title="InstanceMonitorings full type">
+
+```text
+(
+  {
+    InstanceId?: string | null,
+    Monitoring?: {
+      MetricCategoryIds?: (string | null)[] | null,
+      State?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCapacityManagerMonitoredTagKeys
+
+`ec2.updateCapacityManagerMonitoredTagKeys`
+
+Activates or deactivates tag keys for monitoring by EC2 Capacity Manager. Activated tag keys are included as dimensions in capacity metric data, enabling you to group and filter metrics by tag values.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateCapacityManagerMonitoredTagKeys({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ActivateTagKeys` | `string[]` | No | The tag keys to activate for monitoring. Once activated, these tag keys will be included as dimensions in capacity metric data. |
+| `DeactivateTagKeys` | `string[]` | No | The tag keys to deactivate. Deactivated tag keys will no longer be included as dimensions in capacity metric data. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityManagerTagKeys` | `object[] \| null` | No | The list of tag keys affected by the update, including their current status and metadata. |
+
+<AccordionGroup>
+<Accordion title="CapacityManagerTagKeys full type">
+
+```text
+(
+  {
+    TagKey?: string | null,
+    Status?: string | null,
+    StatusMessage?: string | null,
+    CapacityManagerProvided?: boolean | null,
+    EarliestDatapointTimestamp?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCapacityManagerOrganizationsAccess
+
+`ec2.updateCapacityManagerOrganizationsAccess`
+
+Updates the Organizations access setting for EC2 Capacity Manager. This controls whether Capacity Manager can aggregate data from all accounts in your Amazon Web Services Organization or only from the current account.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateCapacityManagerOrganizationsAccess({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `OrganizationsAccess` | `boolean` | Yes | Specifies whether to enable or disable cross-account access for Amazon Web Services Organizations. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ClientToken` | `string` | No | Unique, case-sensitive identifier that you provide to ensure the idempotency of the request. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityManagerStatus` | `string \| null` | No | The current status of Capacity Manager after the update operation. One of: enabled, disabled. |
+| `OrganizationsAccess` | `boolean \| null` | No | The updated Organizations access setting indicating whether cross-account data aggregation is enabled. |
+
+
+
+---
+
+## updateInterruptibleCapacityReservationAllocation
+
+`ec2.updateInterruptibleCapacityReservationAllocation`
+
+Modifies the number of instances allocated to an interruptible reservation, allowing you to add more capacity or reclaim capacity to your source Capacity Reservation.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateInterruptibleCapacityReservationAllocation({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `CapacityReservationId` | `string` | Yes | The ID of the source Capacity Reservation containing the interruptible allocation to modify. |
+| `TargetInstanceCount` | `number` | No | The new number of instances to allocate. Enter a higher number to add more capacity to share, or a lower number to reclaim capacity to your source Cap… |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `ZeroSizePreference` | `string` | No | Specifies the updated behavior for the interruptible Capacity Reservation when you reduce its allocation to zero instances. One of: retain, default. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `InterruptibleCapacityReservationId` | `string \| null` | No | The ID of the interruptible Capacity Reservation that was modified. |
+| `SourceCapacityReservationId` | `string \| null` | No | The ID of the source Capacity Reservation to which capacity was reclaimed or from which capacity was allocated. |
+| `InstanceCount` | `number \| null` | No | The current number of instances allocated to the interruptible reservation. |
+| `TargetInstanceCount` | `number \| null` | No | The requested number of instances for the interruptible Capacity Reservation. |
+| `Status` | `string \| null` | No | The current status of the allocation (updating during reclamation, active when complete). One of: pending, active, updating, canceling, canceled, failed. |
+| `InterruptionType` | `string \| null` | No | The interruption type for the interruptible reservation. One of: adhoc. |
+
+
+
+---
+
+## updateSecurityGroupRuleDescriptionsEgress
+
+`ec2.updateSecurityGroupRuleDescriptionsEgress`
+
+Updates the description of an egress (outbound) security group rule. You can replace an existing description, or add a description to a rule that did not have one previously. You can remove a description for a security group rule by omitting the description parameter in the request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateSecurityGroupRuleDescriptionsEgress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `GroupId` | `string` | No | The ID of the security group. You must specify either the security group ID or the security group name in the request. |
+| `GroupName` | `string` | No | [Default VPC] The name of the security group. You must specify either the security group ID or the security group name. |
+| `IpPermissions` | `object[]` | No | The IP permissions for the security group rule. You must specify either the IP permissions or the description. |
+| `SecurityGroupRuleDescriptions` | `object[]` | No | The description for the egress security group rules. You must specify either the description or the IP permissions. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IpPermissions full type">
+
+```text
+{
+  IpProtocol?: string,
+  FromPort?: number,
+  ToPort?: number,
+  UserIdGroupPairs?: {
+    Description?: string,
+    UserId?: string,
+    GroupName?: string,
+    GroupId?: string,
+    VpcId?: string,
+    VpcPeeringConnectionId?: string,
+    PeeringStatus?: string
+  }[],
+  IpRanges?: {
+    Description?: string,
+    CidrIp?: string
+  }[],
+  Ipv6Ranges?: {
+    Description?: string,
+    CidrIpv6?: string
+  }[],
+  PrefixListIds?: {
+    Description?: string,
+    PrefixListId?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="SecurityGroupRuleDescriptions full type">
+
+```text
+{
+  SecurityGroupRuleId?: string,
+  Description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, returns an error. |
+
+
+
+---
+
+## updateSecurityGroupRuleDescriptionsIngress
+
+`ec2.updateSecurityGroupRuleDescriptionsIngress`
+
+Updates the description of an ingress (inbound) security group rule. You can replace an existing description, or add a description to a rule that did not have one previously. You can remove a description for a security group rule by omitting the description parameter in the request.
+
+**Risk:** `write`
+
+```ts
+await corsair.aws.api.ec2.updateSecurityGroupRuleDescriptionsIngress({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `GroupId` | `string` | No | The ID of the security group. You must specify either the security group ID or the security group name in the request. |
+| `GroupName` | `string` | No | [Default VPC] The name of the security group. You must specify either the security group ID or the security group name. |
+| `IpPermissions` | `object[]` | No | The IP permissions for the security group rule. You must specify either IP permissions or a description. |
+| `SecurityGroupRuleDescriptions` | `object[]` | No | The description for the ingress security group rules. You must specify either a description or IP permissions. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+<AccordionGroup>
+<Accordion title="IpPermissions full type">
+
+```text
+{
+  IpProtocol?: string,
+  FromPort?: number,
+  ToPort?: number,
+  UserIdGroupPairs?: {
+    Description?: string,
+    UserId?: string,
+    GroupName?: string,
+    GroupId?: string,
+    VpcId?: string,
+    VpcPeeringConnectionId?: string,
+    PeeringStatus?: string
+  }[],
+  IpRanges?: {
+    Description?: string,
+    CidrIp?: string
+  }[],
+  Ipv6Ranges?: {
+    Description?: string,
+    CidrIpv6?: string
+  }[],
+  PrefixListIds?: {
+    Description?: string,
+    PrefixListId?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="SecurityGroupRuleDescriptions full type">
+
+```text
+{
+  SecurityGroupRuleId?: string,
+  Description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Return` | `boolean \| null` | No | Returns true if the request succeeds; otherwise, returns an error. |
+
+
+
+---
+
+## validateSecurityGroupQuotasForInterface
+
+`ec2.validateSecurityGroupQuotasForInterface`
+
+Validates whether the specified security groups can be associated with a single network interface. The operation checks Amazon Virtual Private Cloud (Amazon VPC) quotas. It checks inbound or outbound rules per security group and security groups per network interface.
+
+**Risk:** `read`
+
+```ts
+await corsair.aws.api.ec2.validateSecurityGroupQuotasForInterface({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SecurityGroupIds` | `string[]` | Yes | The IDs of the security groups to validate for association with a single network interface. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Valid` | `boolean \| null` | No | Specifies whether the specified security groups can be associated with a single network interface without exceeding the quotas. |
+
+
+
+---
+
+## withdrawByoipCidr
+
+`ec2.withdrawByoipCidr`
+
+Stops advertising an address range that is provisioned as an address pool. You can perform this operation at most once every 10 seconds, even if you specify different address ranges each time.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aws.api.ec2.withdrawByoipCidr({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Cidr` | `string` | Yes | The address range, in CIDR notation. |
+| `DryRun` | `boolean` | No | Checks whether you have the required permissions for the action, without actually making the request, and provides an error response. |
+| `region` | `string` | No | The region for this call (eu-west-1). Defaults to the connection's region, else us-east-1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ByoipCidr` | `object \| null` | No | Information about the address pool. |
+
+<AccordionGroup>
+<Accordion title="ByoipCidr full type">
+
+```text
+{
+  Cidr?: string | null,
+  Description?: string | null,
+  AsnAssociations?: (
+    {
+      Asn?: string | null,
+      Cidr?: string | null,
+      StatusMessage?: string | null,
+      State?: string | null
+    } | null
+  )[] | null,
+  StatusMessage?: string | null,
+  State?: string | null,
+  NetworkBorderGroup?: string | null,
+  AdvertisementType?: string | null,
+  PoolId?: string | null,
+  IpamPoolId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

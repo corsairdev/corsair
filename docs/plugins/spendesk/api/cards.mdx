@@ -1,0 +1,328 @@
+---
+title: "Spendesk API: Cards"
+sidebarTitle: "Cards"
+description: "Spendesk API reference for Cards: 4 `spendesk.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Spendesk API reference](/plugins/spendesk/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`cards.get`
+
+Allowed Scopes: `experimental:card:read` Returns a single card by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.cards.get({ cardId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card to retrieve. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    availableBalance?: number | null,
+    blockingReason?: {
+      createdAt?: string | null,
+      firstName?: string | null | null,
+      initiator?: string | null,
+      lastName?: string | null | null,
+      userId?: string | null | null
+    } | null | null,
+    cardOrder?: {
+      cardId?: string | null,
+      city?: string | null | null,
+      consideredAsLost?: boolean | null,
+      country?: string | null | null,
+      createdAt?: string | null,
+      estimatedReceivedAt?: string | null | null,
+      id?: string | null,
+      receivedAt?: string | null | null,
+      shippedAt?: string | null | null,
+      state?: string | null,
+      trackingLink?: string | null | null
+    } | null | null,
+    company?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    costCenter?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    currency?: string | null,
+    expiryDate?: string | null | null,
+    id?: string | null,
+    lastFourDigits?: string | null | null,
+    lastSuccessfulPaymentTime?: string | null | null,
+    multiUseCardExpiryDate?: string | null,
+    owner?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    recurrence?: string | null | null,
+    request?: {
+      amount?: number | null,
+      currency?: string | null,
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    spendingLimit?: number | null | null,
+    status?: string | null,
+    subscriptionBudget?: {
+      availableAmount?: number | null,
+      budgetAmount?: number | null,
+      currency?: string | null,
+      spentAmount?: number | null,
+      spentPercent?: number | null
+    } | null | null,
+    supplier?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    type?: string | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getOrder
+
+`cards.getOrder`
+
+Allowed Scopes: `experimental:card:read` Returns physical card order/shipping info for a card, regardless of its current status. 404 when no order is on file (always the case for a virtual card), but also when the card does not exist, belongs to another company, or is not visible to the caller.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.cards.getOrder({ cardId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    cardId?: string | null,
+    city?: string | null | null,
+    consideredAsLost?: boolean | null,
+    country?: string | null | null,
+    createdAt?: string | null,
+    estimatedReceivedAt?: string | null | null,
+    id?: string | null,
+    receivedAt?: string | null | null,
+    shippedAt?: string | null | null,
+    state?: string | null,
+    trackingLink?: string | null | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`cards.list`
+
+Allowed Scopes: `experimental:card:read` Returns cards for the authenticated company. Lost, stolen, damaged, expired and cancelled cards are not listed.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.cards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `pageSize` | `number` | No | Page size |
+| `type` | `single_purchase \| subscription \| physical \| multi_use` | No | Filter by card type. |
+| `status` | `string` | No | Filter by card status label, case-sensitive: `Active`, `Blocked`, `New`, `Ready`, `Pre-activated`, `Hidden`, `Unknown` or `Aborted`. The legacy raw code (for example `ACT` or `BLO`) also matches. Lost, stolen, damaged, expired and cancelled cards are never listed, so filtering on those statuses returns no cards. |
+| `userId` | `string` | No | Filter by card owner user ID. |
+| `createdAfter` | `string` | No | Return cards created on or after this date (YYYY-MM-DD, UTC). |
+| `createdBefore` | `string` | No | Return cards created on or before this date (YYYY-MM-DD, UTC). |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    availableBalance?: number | null,
+    blockingReason?: {
+      createdAt?: string | null,
+      firstName?: string | null | null,
+      initiator?: string | null,
+      lastName?: string | null | null,
+      userId?: string | null | null
+    } | null | null,
+    cardOrder?: {
+      cardId?: string | null,
+      city?: string | null | null,
+      consideredAsLost?: boolean | null,
+      country?: string | null | null,
+      createdAt?: string | null,
+      estimatedReceivedAt?: string | null | null,
+      id?: string | null,
+      receivedAt?: string | null | null,
+      shippedAt?: string | null | null,
+      state?: string | null,
+      trackingLink?: string | null | null
+    } | null | null,
+    company?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    costCenter?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    createdAt?: string | null,
+    currency?: string | null,
+    expiryDate?: string | null | null,
+    id?: string | null,
+    lastFourDigits?: string | null | null,
+    lastSuccessfulPaymentTime?: string | null | null,
+    multiUseCardExpiryDate?: string | null,
+    owner?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    recurrence?: string | null | null,
+    request?: {
+      amount?: number | null,
+      currency?: string | null,
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    spendingLimit?: number | null | null,
+    status?: string | null,
+    subscriptionBudget?: {
+      availableAmount?: number | null,
+      budgetAmount?: number | null,
+      currency?: string | null,
+      spentAmount?: number | null,
+      spentPercent?: number | null
+    } | null | null,
+    supplier?: {
+      id?: string | null,
+      label?: string | null
+    } | null | null,
+    type?: string | null
+  }[] | null,
+  meta?: {
+    pagination?: {
+      page?: number | null,
+      pageSize?: number | null,
+      total?: number | null
+    } | null
+  } | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBlockingHistory
+
+`cards.listBlockingHistory`
+
+Allowed Scopes: `experimental:card:read` Returns the full block/unblock history for a card, regardless of its current status — every reason on the card, active and past, not just the current one. `endedAt` null means the reason is still active; several entries can carry a null `endedAt` at the same time, because a card can be blocked for several reasons at once. An empty history is a normal 200 with an empty array, not a 404.
+
+**Risk:** `read`
+
+```ts
+await corsair.spendesk.api.cards.listBlockingHistory({ cardId: 'bc9cef35-401d-4ea4-b384-ed725e6685cf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | The ID of the card. |
+| `targetCompanyId` | `string` | No | ID of the company the request acts on. Required with an organisation-level token; not needed with a company-level token. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    blockerId?: string | null | null,
+    createdAt?: string | null,
+    endedAt?: string | null | null,
+    id?: string | null,
+    initiator?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

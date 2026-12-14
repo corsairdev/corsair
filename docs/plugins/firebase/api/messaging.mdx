@@ -1,0 +1,554 @@
+---
+title: "Firebase API: Messaging"
+sidebarTitle: "Messaging"
+description: "Firebase API reference for Messaging: 6 `firebase.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Firebase API reference](/plugins/firebase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## messages.send
+
+`messaging.messages.send`
+
+Send a message to a device token, a topic or a condition through FCM v1
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firebase.api.messaging.messages.send({
+	parent: 'projects/demo-project',
+	message: {
+		topic: 'news',
+		notification: { title: 'Hello', body: 'Sent with Corsair' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent` | `string` | Yes | Required. It contains the Firebase project id (i.e. the unique identifier for your Firebase project), in the format of `projects/{project_id}`. The numeric project number with no padding is also supported in the format of `projects/{project_number}`. Format: `projects/<id>`. |
+| `message` | `object` | No | Message to send by Firebase Cloud Messaging Service. |
+| `validateOnly` | `boolean` | No | Flag for testing the request without actually delivering the message. |
+
+<AccordionGroup>
+<Accordion title="message full type">
+
+```text
+{
+  name?: string,
+  notification?: {
+    image?: string,
+    body?: string,
+    title?: string
+  },
+  android?: {
+    ttl?: string,
+    notification?: {
+      lightSettings?: {
+        lightOffDuration?: string,
+        color?: {
+          blue?: number,
+          green?: number,
+          alpha?: number,
+          red?: number
+        },
+        lightOnDuration?: string
+      },
+      localOnly?: boolean,
+      title?: string,
+      defaultLightSettings?: boolean,
+      bypassProxyNotification?: boolean,
+      visibility?: VISIBILITY_UNSPECIFIED | PRIVATE | PUBLIC | SECRET,
+      bodyLocArgs?: string[],
+      ticker?: string,
+      defaultVibrateTimings?: boolean,
+      image?: string,
+      clickAction?: string,
+      proxy?: PROXY_UNSPECIFIED | ALLOW | DENY | IF_PRIORITY_LOWERED,
+      eventTime?: string,
+      sticky?: boolean,
+      defaultSound?: boolean,
+      sound?: string,
+      tag?: string,
+      titleLocKey?: string,
+      body?: string,
+      channelId?: string,
+      notificationPriority?: PRIORITY_UNSPECIFIED | PRIORITY_MIN | PRIORITY_LOW | PRIORITY_DEFAULT | PRIORITY_HIGH | PRIORITY_MAX,
+      notificationCount?: number,
+      color?: string,
+      icon?: string,
+      bodyLocKey?: string,
+      vibrateTimings?: string[],
+      titleLocArgs?: string[]
+    },
+    restrictedSatelliteOk?: boolean,
+    priority?: NORMAL | HIGH,
+    fcmOptions?: {
+      analyticsLabel?: string
+    },
+    restrictedPackageName?: string,
+    data?: Record<string, string>,
+    collapseKey?: string,
+    directBootOk?: boolean,
+    bandwidthConstrainedOk?: boolean
+  },
+  webpush?: {
+    data?: Record<string, string>,
+    fcmOptions?: {
+      analyticsLabel?: string,
+      link?: string
+    },
+    headers?: Record<string, string>,
+    notification?: Record<string, any>
+  },
+  data?: Record<string, string>,
+  apns?: {
+    liveActivityToken?: string,
+    fcmOptions?: {
+      image?: string,
+      analyticsLabel?: string
+    },
+    headers?: Record<string, string>,
+    payload?: Record<string, any>
+  },
+  fcmOptions?: {
+    analyticsLabel?: string
+  },
+  token?: string,
+  topic?: string,
+  fid?: string,
+  condition?: string,
+  androidV2?: {
+    fcmOptions?: {
+      analyticsLabel?: string
+    },
+    restrictedSatelliteOk?: boolean,
+    remoteNotification?: {
+      useAsV1DataMessage?: boolean,
+      mutableContent?: boolean,
+      notification?: {
+        channelId?: string,
+        lightSettings?: {
+          lightOffDuration?: string,
+          color?: {
+            blue?: number,
+            green?: number,
+            alpha?: number,
+            red?: number
+          },
+          lightOnDuration?: string
+        },
+        color?: string,
+        notificationPriority?: PRIORITY_UNSPECIFIED | PRIORITY_MIN | PRIORITY_LOW | PRIORITY_DEFAULT | PRIORITY_HIGH | PRIORITY_MAX,
+        sticky?: boolean,
+        id?: number,
+        bodyLocArgs?: string[],
+        eventTime?: string,
+        sound?: string,
+        notificationCount?: number,
+        image?: string,
+        bodyLocKey?: string,
+        body?: string,
+        titleLocArgs?: string[],
+        defaultVibrateTimings?: boolean,
+        titleLocKey?: string,
+        tag?: string,
+        clickAction?: string,
+        title?: string,
+        icon?: string,
+        defaultLightSettings?: boolean,
+        defaultSound?: boolean,
+        ticker?: string,
+        visibility?: VISIBILITY_UNSPECIFIED | PRIVATE | PUBLIC | SECRET,
+        vibrateTimings?: string[],
+        localOnly?: boolean
+      }
+    },
+    data?: Record<string, string>,
+    collapseKey?: string,
+    backgroundSync?: {
+    },
+    restrictedPackageName?: string,
+    ttl?: string,
+    bandwidthConstrainedOk?: boolean,
+    directBootOk?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Output Only. The identifier of the message sent, in the format of `projects/*/messages/{message_id}`. |
+| `notification` | `object \| null` | No | Basic notification template to use across all platforms. |
+| `android` | `object \| null` | No | Android specific options for messages sent through [FCM connection server](https://goo.gl/4GLdUl). |
+| `webpush` | `object \| null` | No | [Webpush protocol](https://tools.ietf.org/html/rfc8030) options. |
+| `data` | `Record<string, string> \| null` | No | Input only. Arbitrary key/value payload, which must be UTF-8 encoded. The key should not be a reserved word ("from", "message_type", or any word starting with "google." or "gcm.notification."). When sending payloads containing only data fields to iOS devices, only normal priority (`"apns-priority": "5"`) is allowed in `ApnsConfig`. |
+| `apns` | `object \| null` | No | [Apple Push Notification Service](https://goo.gl/MXRTPa) specific options. |
+| `fcmOptions` | `object \| null` | No | Platform independent options for features provided by the FCM SDKs. |
+| `token` | `string \| null` | No | Deprecated: Use `fid` instead. During the transition period, this field also accepts a Firebase Installation ID (FID). Registration token to send a message to. |
+| `topic` | `string \| null` | No | Topic name to send a message to, e.g. "weather". Note: "/topics/" prefix should not be provided. |
+| `fid` | `string \| null` | No | Firebase Installation ID (FID) to send a message to. |
+| `condition` | `string \| null` | No | Condition to send a message to, e.g. "'foo' in topics && 'bar' in topics". |
+| `androidV2` | `object \| null` | No | Android specific V2 options for messages sent through [FCM connection server](https://goo.gl/4GLdUl). This is a v2 version of the AndroidConfig message and will replace it in the v2 API. |
+
+<AccordionGroup>
+<Accordion title="notification full type">
+
+```text
+{
+  image?: string | null,
+  body?: string | null,
+  title?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="android full type">
+
+```text
+{
+  ttl?: string | null,
+  notification?: {
+    lightSettings?: {
+      lightOffDuration?: string | null,
+      color?: {
+        blue?: number | null,
+        green?: number | null,
+        alpha?: number | null,
+        red?: number | null
+      } | null,
+      lightOnDuration?: string | null
+    } | null,
+    localOnly?: boolean | null,
+    title?: string | null,
+    defaultLightSettings?: boolean | null,
+    bypassProxyNotification?: boolean | null,
+    visibility?: string | null,
+    bodyLocArgs?: string[] | null,
+    ticker?: string | null,
+    defaultVibrateTimings?: boolean | null,
+    image?: string | null,
+    clickAction?: string | null,
+    proxy?: string | null,
+    eventTime?: string | null,
+    sticky?: boolean | null,
+    defaultSound?: boolean | null,
+    sound?: string | null,
+    tag?: string | null,
+    titleLocKey?: string | null,
+    body?: string | null,
+    channelId?: string | null,
+    notificationPriority?: string | null,
+    notificationCount?: number | null,
+    color?: string | null,
+    icon?: string | null,
+    bodyLocKey?: string | null,
+    vibrateTimings?: string[] | null,
+    titleLocArgs?: string[] | null
+  } | null,
+  restrictedSatelliteOk?: boolean | null,
+  priority?: string | null,
+  fcmOptions?: {
+    analyticsLabel?: string | null
+  } | null,
+  restrictedPackageName?: string | null,
+  data?: Record<string, string> | null,
+  collapseKey?: string | null,
+  directBootOk?: boolean | null,
+  bandwidthConstrainedOk?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="webpush full type">
+
+```text
+{
+  data?: Record<string, string> | null,
+  fcmOptions?: {
+    analyticsLabel?: string | null,
+    link?: string | null
+  } | null,
+  headers?: Record<string, string> | null,
+  notification?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apns full type">
+
+```text
+{
+  liveActivityToken?: string | null,
+  fcmOptions?: {
+    image?: string | null,
+    analyticsLabel?: string | null
+  } | null,
+  headers?: Record<string, string> | null,
+  payload?: Record<string, any> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fcmOptions full type">
+
+```text
+{
+  analyticsLabel?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="androidV2 full type">
+
+```text
+{
+  fcmOptions?: {
+    analyticsLabel?: string | null
+  } | null,
+  restrictedSatelliteOk?: boolean | null,
+  remoteNotification?: {
+    useAsV1DataMessage?: boolean | null,
+    mutableContent?: boolean | null,
+    notification?: {
+      channelId?: string | null,
+      lightSettings?: {
+        lightOffDuration?: string | null,
+        color?: {
+          blue?: number | null,
+          green?: number | null,
+          alpha?: number | null,
+          red?: number | null
+        } | null,
+        lightOnDuration?: string | null
+      } | null,
+      color?: string | null,
+      notificationPriority?: string | null,
+      sticky?: boolean | null,
+      id?: number | null,
+      bodyLocArgs?: string[] | null,
+      eventTime?: string | null,
+      sound?: string | null,
+      notificationCount?: number | null,
+      image?: string | null,
+      bodyLocKey?: string | null,
+      body?: string | null,
+      titleLocArgs?: string[] | null,
+      defaultVibrateTimings?: boolean | null,
+      titleLocKey?: string | null,
+      tag?: string | null,
+      clickAction?: string | null,
+      title?: string | null,
+      icon?: string | null,
+      defaultLightSettings?: boolean | null,
+      defaultSound?: boolean | null,
+      ticker?: string | null,
+      visibility?: string | null,
+      vibrateTimings?: string[] | null,
+      localOnly?: boolean | null
+    } | null
+  } | null,
+  data?: Record<string, string> | null,
+  collapseKey?: string | null,
+  backgroundSync?: {
+  } | null,
+  restrictedPackageName?: string | null,
+  ttl?: string | null,
+  bandwidthConstrainedOk?: boolean | null,
+  directBootOk?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.topicSubscriptions.create
+
+`messaging.registrations.topicSubscriptions.create`
+
+Creates a TopicSubscription. Subscribes an app installation instance (by registration_id, either FID or FCM Token) to a topicSubscription
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.messaging.registrations.topicSubscriptions.create({ parent: 'projects/demo-project/registrations/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topicName` | `string` | No | Required. The ID to use for the subscription, which is the topic name. This will become the last segment of the TopicSubscription's resource name. Topic names match the pattern of "[a-zA-Z0-9-_.~%]&#123;1,900&#125;". |
+| `parent` | `string` | Yes | Required. The parent resource where this subscription will be created. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125; The &#123;registration&#125; part can be an FID or an FCM Token. Format: `projects/<id>/registrations/<id>`. |
+| `name` | `string` | No | Identifier. The resource name of the subscription. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; The &#123;registration&#125; part contains the registration ID (e.g., FID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. The resource name of the subscription. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; The &#123;registration&#125; part contains the registration ID (e.g., FID). |
+| `topicName` | `string \| null` | No | Output only. The ID of the TopicSubscription, which is the topic name. This corresponds to the &#123;topicSubscription&#125; segment in the resource name. Topic names match the pattern of "[a-zA-Z0-9-_.~%]&#123;1,900&#125;". |
+| `createTime` | `string \| null` | No | Output only. Time when the subscription was created. |
+
+
+
+---
+
+## registrations.topicSubscriptions.delete
+
+`messaging.registrations.topicSubscriptions.delete`
+
+Deletes a TopicSubscription
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.firebase.api.messaging.registrations.topicSubscriptions.delete({ name: 'projects/demo-project/registrations/x1/topicSubscriptions/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the topic subscription is not found, the request will succeed but no action will be taken on the server. |
+| `name` | `string` | Yes | Required. The name of the topic subscription to delete. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; Format: `projects/<id>/registrations/<id>/topicSubscriptions/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firebase accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## registrations.topicSubscriptions.get
+
+`messaging.registrations.topicSubscriptions.get`
+
+Gets a TopicSubscription
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.messaging.registrations.topicSubscriptions.get({ name: 'projects/demo-project/registrations/x1/topicSubscriptions/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required. The name of the topic subscription to retrieve. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; Format: `projects/<id>/registrations/<id>/topicSubscriptions/<id>`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. The resource name of the subscription. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; The &#123;registration&#125; part contains the registration ID (e.g., FID). |
+| `topicName` | `string \| null` | No | Output only. The ID of the TopicSubscription, which is the topic name. This corresponds to the &#123;topicSubscription&#125; segment in the resource name. Topic names match the pattern of "[a-zA-Z0-9-_.~%]&#123;1,900&#125;". |
+| `createTime` | `string \| null` | No | Output only. Time when the subscription was created. |
+
+
+
+---
+
+## registrations.topicSubscriptions.list
+
+`messaging.registrations.topicSubscriptions.list`
+
+Lists TopicSubscriptions for a given app instance (paged with pageToken / nextPageToken)
+
+**Risk:** `read`
+
+```ts
+await corsair.firebase.api.messaging.registrations.topicSubscriptions.list({ parent: 'projects/demo-project/registrations/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Optional. The maximum number of subscriptions to return. The service may return fewer than this value. If unspecified, at most 1000 subscriptions will be returned. The maximum value is 2000; values above 2000 will be coerced to 2000. |
+| `parent` | `string` | Yes | Required. The parent resource, which owns this collection of subscriptions. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125; The &#123;registration&#125; part can be an FID or an FCM Token. Format: `projects/<id>/registrations/<id>`. |
+| `pageToken` | `string` | No | Optional. A page token, received from a previous `ListTopicSubscriptions` call. Provide this to retrieve the subsequent page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageToken` | `string \| null` | No | A token, which can be sent as `page_token` to retrieve the next page. If this field is omitted, there are no subsequent pages. |
+| `topicSubscriptions` | `object[] \| null` | No | The topic subscriptions for the instance. |
+
+<AccordionGroup>
+<Accordion title="topicSubscriptions full type">
+
+```text
+{
+  name?: string | null,
+  topicName?: string | null,
+  createTime?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## registrations.topicSubscriptions.patch
+
+`messaging.registrations.topicSubscriptions.patch`
+
+Updates a TopicSubscription. Subscribes an app installation instance by registration_id, either FID or FCM Token, to a topicSubscription
+
+**Risk:** `write`
+
+```ts
+await corsair.firebase.api.messaging.registrations.topicSubscriptions.patch({ name: 'projects/demo-project/registrations/x1/topicSubscriptions/x1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Identifier. The resource name of the subscription. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; The &#123;registration&#125; part contains the registration ID (e.g., FID). Format: `projects/<id>/registrations/<id>/topicSubscriptions/<id>`. |
+| `allowMissing` | `boolean` | No | Optional. If set to true, and the topic subscription is not found, a new topic subscription will be created. |
+| `body_name` | `string` | No | Identifier. The resource name of the subscription. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; The &#123;registration&#125; part contains the registration ID (e.g., FID). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Identifier. The resource name of the subscription. Format: projects/&#123;project&#125;/registrations/&#123;registration&#125;/topicSubscriptions/&#123;topicSubscription&#125; The &#123;registration&#125; part contains the registration ID (e.g., FID). |
+| `topicName` | `string \| null` | No | Output only. The ID of the TopicSubscription, which is the topic name. This corresponds to the &#123;topicSubscription&#125; segment in the resource name. Topic names match the pattern of "[a-zA-Z0-9-_.~%]&#123;1,900&#125;". |
+| `createTime` | `string \| null` | No | Output only. Time when the subscription was created. |
+
+
+
+---
+

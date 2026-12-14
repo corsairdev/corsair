@@ -1,0 +1,1402 @@
+---
+title: "Aha! API: Automation Actions"
+sidebarTitle: "Automation Actions"
+description: "Aha! API reference for Automation Actions: 6 `aha.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Aha! API reference](/plugins/aha/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`automationActions.create`
+
+Create automation action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.automationActions.create({
+	record: { automation_id: '328caaff-08d6-4461-bd52-bb2fbd556420', type: 'update_field' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  field?: {
+    custom_field_definition_id?: string,
+    field_worksheet_row?: string,
+    action?: set | cleared | copy | add | remove,
+    sub_action?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after | flagged | flagged_with_comment,
+    values?: string[],
+    source?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | release | watchers | iteration | record_risk | progress | initiative_name | initiative_roll_up_initiative | initiative_status | initiative_time_frame | initiative_end_date | initiative_start_date | initiative_goals | initiative_key_results | initiative_assigned_to_user | initiative_created_by_user | initiative_watchers | initiative_progress | initiative_record_risk | release_name | release_owner | release_created_by_user | release_status | release_release_date | release_development_started_on | release_external_release_date | release_initiatives | release_goals | release_key_results | release_watchers | release_progress | epic_name | epic_status | epic_team_status | epic_initiative | epic_assigned_to_user | epic_created_by_user | epic_end_date | epic_start_date | epic_tags | epic_goals | epic_key_results | epic_release | epic_watchers | epic_iteration | epic_progress | epic_record_risk | owner | release_date | development_started_on | external_release_date | initiatives | feature_name | feature_status | feature_team_status | feature_type | feature_initiative | feature_assigned_to_user | feature_created_by_user | feature_epic | feature_end_date | feature_start_date | feature_tags | feature_goals | feature_key_results | feature_release | feature_watchers | feature_iteration | feature_record_risk | feature_progress | categories | visibility | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | task_status | due_date | release_phase_name | release_phase_start_date | release_phase_end_date | release_phase_progress | release_phase_release | requirement_name | requirement_status | requirement_team_status | requirement_assigned_to_user | requirement_created_by_user | requirement_end_date | requirement_start_date | requirement_iteration | requirement_record_risk | approval_groups | assignees | collections | current_date | custom_field,
+    source_custom_field_definition_id?: string,
+    source_worksheet_row?: string,
+    related_record_type?: feature | release | release_phase | epic | requirement | idea | initiative | goal | key_result | task | approval | work_request,
+    field?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | score | release | watchers | team | iteration | record_risk | progress | initial_estimate | detailed_estimate | record_links | custom_field | owner | release_date | development_started_on | external_release_date | initiatives | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | duplicate_idea | categories | visibility | num_endorsements | num_organizations | submitted_idea_portal | parent | collections | task_status | due_date | approval_groups | assignees
+  },
+  comment?: {
+    body?: string
+  },
+  requirement?: {
+    name?: string,
+    body?: string,
+    assigned_to_user?: unassigned | values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: string,
+    value?: string
+  },
+  task?: {
+    type?: task | approval | work_request,
+    name?: string,
+    body?: string,
+    due_date?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after,
+    assigned_to_user?: unassigned | values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: {
+      id?: number,
+      name?: string,
+      internal_name?: string,
+      key?: string,
+      position?: number,
+      type?: text | note | number | date | url | checkbox | attachment | predefined_choice_list | editable_choice_list | predefined_tags | tags | conditional_choice | scorecard | worksheet | many_to_many_relationship | many_to_one_relationship | one_to_many_relationship | users | workspaces | goals | initiatives | key_results | releases | epics | features | ideas | idea_categories | organizations | idea_created_by | competitors | personas | creative_briefs,
+      record_type?: project | feature | epic | requirement | release | release_phase | initiative | goal | key_result | idea | idea_endorsement | idea_organization | idea_user | creative_brief | persona | competitor | capacity_investment | team | program_increment | task | document | study | interview | custom_table,
+      custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      description?: {
+        id?: number,
+        body?: string,
+        editor_version?: number,
+        created_at?: string,
+        updated_at?: string
+      },
+      prefix?: string,
+      suffix?: string,
+      use_delimiters?: boolean,
+      label?: string,
+      display?: plain_text | colored_labels,
+      scope?: account | project_line | project | related,
+      supported_file_types?: string[],
+      linked_custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      project_scope?: account | project,
+      scoring_system?: {
+        id?: number,
+        name?: string
+      },
+      created_at?: string,
+      updated_at?: string
+    },
+    values?: {
+      records: {
+        id?: number,
+        type?: string
+      }[],
+      url?: string,
+      has_more: boolean,
+      next_url?: string
+    }
+  },
+  document?: {
+    name?: string,
+    body?: string,
+    note_template_id?: string,
+    tag_ids?: string[],
+    inherit_tags?: boolean
+  },
+  custom_table_record?: {
+    link_custom_field_definition_id?: string,
+    custom_table_id?: string,
+    fields?: {
+      custom_field_definition_id?: string,
+      field_worksheet_row?: string,
+      action?: set | cleared | copy | add | remove,
+      sub_action?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after | flagged | flagged_with_comment,
+      values?: string[],
+      source?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | release | watchers | iteration | record_risk | progress | initiative_name | initiative_roll_up_initiative | initiative_status | initiative_time_frame | initiative_end_date | initiative_start_date | initiative_goals | initiative_key_results | initiative_assigned_to_user | initiative_created_by_user | initiative_watchers | initiative_progress | initiative_record_risk | release_name | release_owner | release_created_by_user | release_status | release_release_date | release_development_started_on | release_external_release_date | release_initiatives | release_goals | release_key_results | release_watchers | release_progress | epic_name | epic_status | epic_team_status | epic_initiative | epic_assigned_to_user | epic_created_by_user | epic_end_date | epic_start_date | epic_tags | epic_goals | epic_key_results | epic_release | epic_watchers | epic_iteration | epic_progress | epic_record_risk | owner | release_date | development_started_on | external_release_date | initiatives | feature_name | feature_status | feature_team_status | feature_type | feature_initiative | feature_assigned_to_user | feature_created_by_user | feature_epic | feature_end_date | feature_start_date | feature_tags | feature_goals | feature_key_results | feature_release | feature_watchers | feature_iteration | feature_record_risk | feature_progress | categories | visibility | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | task_status | due_date | release_phase_name | release_phase_start_date | release_phase_end_date | release_phase_progress | release_phase_release | requirement_name | requirement_status | requirement_team_status | requirement_assigned_to_user | requirement_created_by_user | requirement_end_date | requirement_start_date | requirement_iteration | requirement_record_risk | approval_groups | assignees | collections | current_date | custom_field,
+      source_custom_field_definition_id?: string,
+      source_worksheet_row?: string
+    }[]
+  },
+  email?: {
+    to?: values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: {
+      id?: number,
+      name?: string,
+      internal_name?: string,
+      key?: string,
+      position?: number,
+      type?: text | note | number | date | url | checkbox | attachment | predefined_choice_list | editable_choice_list | predefined_tags | tags | conditional_choice | scorecard | worksheet | many_to_many_relationship | many_to_one_relationship | one_to_many_relationship | users | workspaces | goals | initiatives | key_results | releases | epics | features | ideas | idea_categories | organizations | idea_created_by | competitors | personas | creative_briefs,
+      record_type?: project | feature | epic | requirement | release | release_phase | initiative | goal | key_result | idea | idea_endorsement | idea_organization | idea_user | creative_brief | persona | competitor | capacity_investment | team | program_increment | task | document | study | interview | custom_table,
+      custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      description?: {
+        id?: number,
+        body?: string,
+        editor_version?: number,
+        created_at?: string,
+        updated_at?: string
+      },
+      prefix?: string,
+      suffix?: string,
+      use_delimiters?: boolean,
+      label?: string,
+      display?: plain_text | colored_labels,
+      scope?: account | project_line | project | related,
+      supported_file_types?: string[],
+      linked_custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      project_scope?: account | project,
+      scoring_system?: {
+        id?: number,
+        name?: string
+      },
+      created_at?: string,
+      updated_at?: string
+    },
+    values?: {
+      records: {
+        id?: number,
+        type?: string
+      }[],
+      url?: string,
+      has_more: boolean,
+      next_url?: string
+    },
+    subject?: string,
+    body?: string
+  },
+  automation_id: string,
+  type: update_field | update_related_field | create_comment | create_task | create_requirement | create_document | create_custom_table_record | send_email | send_to_integration | resend_to_integration | create_idea_admin_response
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  automation?: {
+    id?: number | null,
+    name?: string | null,
+    trigger_kind?: string | null,
+    trigger_record_type?: string | null,
+    trigger_field?: string | null,
+    custom_field_definition?: {
+    } | null,
+    custom_table?: {
+    } | null,
+    values?: string[] | null,
+    change_type?: string | null,
+    link_filter_type?: string | null,
+    field_worksheet_row?: string | null,
+    enabled?: boolean | null,
+    run_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    automatable?: {
+    } | null
+  } | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  field?: {
+    custom_field_definition_id?: string | null,
+    field_worksheet_row?: string | null,
+    action?: string | null,
+    sub_action?: string | null,
+    values?: string[] | null,
+    source?: string | null,
+    source_custom_field_definition_id?: string | null,
+    source_worksheet_row?: string | null,
+    related_record_type?: string | null,
+    field?: string | null
+  } | null,
+  comment?: {
+    body?: string | null
+  } | null,
+  requirement?: {
+    name?: string | null,
+    body?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: string | null,
+    value?: string | null
+  } | null,
+  task?: {
+    type?: string | null,
+    name?: string | null,
+    body?: string | null,
+    due_date?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: {
+    } | null
+  } | null,
+  document?: {
+    name?: string | null,
+    body?: string | null,
+    note_template_id?: string | null,
+    tag_ids?: string[] | null,
+    inherit_tags?: boolean | null
+  } | null,
+  custom_table_record?: {
+    link_custom_field_definition_id?: string | null,
+    custom_table_id?: string | null,
+    fields?: {
+    }[] | null
+  } | null,
+  email?: {
+    to?: string | null,
+    custom_field_definition_id?: {
+    } | null,
+    subject?: string | null,
+    body?: string | null
+  } | null,
+  integration_mapping?: {
+    integration_id?: string | null,
+    entity_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`automationActions.delete`
+
+Delete automation action.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.aha.api.automationActions.delete({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the automation action |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Aha! accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`automationActions.get`
+
+Get automation action.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.automationActions.get({ id: 'APP-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the automation action |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  automation?: {
+    id?: number | null,
+    name?: string | null,
+    trigger_kind?: string | null,
+    trigger_record_type?: string | null,
+    trigger_field?: string | null,
+    custom_field_definition?: {
+    } | null,
+    custom_table?: {
+    } | null,
+    values?: string[] | null,
+    change_type?: string | null,
+    link_filter_type?: string | null,
+    field_worksheet_row?: string | null,
+    enabled?: boolean | null,
+    run_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    automatable?: {
+    } | null
+  } | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  field?: {
+    custom_field_definition_id?: string | null,
+    field_worksheet_row?: string | null,
+    action?: string | null,
+    sub_action?: string | null,
+    values?: string[] | null,
+    source?: string | null,
+    source_custom_field_definition_id?: string | null,
+    source_worksheet_row?: string | null,
+    related_record_type?: string | null,
+    field?: string | null
+  } | null,
+  comment?: {
+    body?: string | null
+  } | null,
+  requirement?: {
+    name?: string | null,
+    body?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: string | null,
+    value?: string | null
+  } | null,
+  task?: {
+    type?: string | null,
+    name?: string | null,
+    body?: string | null,
+    due_date?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: {
+    } | null
+  } | null,
+  document?: {
+    name?: string | null,
+    body?: string | null,
+    note_template_id?: string | null,
+    tag_ids?: string[] | null,
+    inherit_tags?: boolean | null
+  } | null,
+  custom_table_record?: {
+    link_custom_field_definition_id?: string | null,
+    custom_table_id?: string | null,
+    fields?: {
+    }[] | null
+  } | null,
+  email?: {
+    to?: string | null,
+    custom_field_definition_id?: {
+    } | null,
+    subject?: string | null,
+    body?: string | null
+  } | null,
+  integration_mapping?: {
+    integration_id?: string | null,
+    entity_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automationActions.list`
+
+List automation actions.
+
+**Risk:** `read`
+
+```ts
+await corsair.aha.api.automationActions.list({ automation_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation_id` | `string` | Yes | ID of the automation whose automation actions to list. |
+| `per_page` | `number` | No | Number of records per page (default 25, max 200) |
+| `after` | `string` | No | Opaque cursor from a previous response to fetch the next page |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `sort.asc` | `id \| created_at \| updated_at` | No | Sort ascending by field. See [Pagination](#section/Pagination) for the sorted record limit. |
+| `sort.desc` | `id \| created_at \| updated_at` | No | Sort descending by field. See [Pagination](#section/Pagination) for the sorted record limit. |
+| `filter.eq` | `object` | No | Equals. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_eq` | `object` | No | Not equals. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.in` | `object` | No | In comma-separated list. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_in` | `object` | No | Not in comma-separated list. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.empty` | `object` | No | Is null/empty (pass 'true'). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.not_empty` | `object` | No | Is not null/empty (pass 'true'). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.gt` | `object` | No | Greater than. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.gte` | `object` | No | Greater than or equal. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.lt` | `object` | No | Less than. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.lte` | `object` | No | Less than or equal. See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+| `filter.between` | `object` | No | Between two comma-separated values (inclusive). See [Filtering](#section/Filtering) for syntax and sub-attributes. |
+
+<AccordionGroup>
+<Accordion title="filter.eq full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_eq full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.in full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_in full type">
+
+```text
+{
+  id?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.empty full type">
+
+```text
+{
+  id?: string,
+  automation?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.not_empty full type">
+
+```text
+{
+  id?: string,
+  automation?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.gt full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.gte full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.lt full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.lte full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter.between full type">
+
+```text
+{
+  id?: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  automation?: {
+    id?: number | null,
+    name?: string | null,
+    trigger_kind?: string | null,
+    trigger_record_type?: string | null,
+    trigger_field?: string | null,
+    custom_field_definition?: {
+    } | null,
+    custom_table?: {
+    } | null,
+    values?: string[] | null,
+    change_type?: string | null,
+    link_filter_type?: string | null,
+    field_worksheet_row?: string | null,
+    enabled?: boolean | null,
+    run_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    automatable?: {
+    } | null
+  } | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  field?: {
+    custom_field_definition_id?: string | null,
+    field_worksheet_row?: string | null,
+    action?: string | null,
+    sub_action?: string | null,
+    values?: string[] | null,
+    source?: string | null,
+    source_custom_field_definition_id?: string | null,
+    source_worksheet_row?: string | null,
+    related_record_type?: string | null,
+    field?: string | null
+  } | null,
+  comment?: {
+    body?: string | null
+  } | null,
+  requirement?: {
+    name?: string | null,
+    body?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: string | null,
+    value?: string | null
+  } | null,
+  task?: {
+    type?: string | null,
+    name?: string | null,
+    body?: string | null,
+    due_date?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: {
+    } | null
+  } | null,
+  document?: {
+    name?: string | null,
+    body?: string | null,
+    note_template_id?: string | null,
+    tag_ids?: string[] | null,
+    inherit_tags?: boolean | null
+  } | null,
+  custom_table_record?: {
+    link_custom_field_definition_id?: string | null,
+    custom_table_id?: string | null,
+    fields?: {
+    }[] | null
+  } | null,
+  email?: {
+    to?: string | null,
+    custom_field_definition_id?: {
+    } | null,
+    subject?: string | null,
+    body?: string | null
+  } | null,
+  integration_mapping?: {
+    integration_id?: string | null,
+    entity_name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  has_more?: boolean | null,
+  next_cursor?: string | null | null,
+  next_url?: string | null | null,
+  truncated?: boolean | null,
+  truncated_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`automationActions.update`
+
+Update automation action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.automationActions.update({
+	id: 'APP-1',
+	record: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the automation action |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  field?: {
+    custom_field_definition_id?: string,
+    field_worksheet_row?: string,
+    action?: set | cleared | copy | add | remove,
+    sub_action?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after | flagged | flagged_with_comment,
+    values?: string[],
+    source?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | release | watchers | iteration | record_risk | progress | initiative_name | initiative_roll_up_initiative | initiative_status | initiative_time_frame | initiative_end_date | initiative_start_date | initiative_goals | initiative_key_results | initiative_assigned_to_user | initiative_created_by_user | initiative_watchers | initiative_progress | initiative_record_risk | release_name | release_owner | release_created_by_user | release_status | release_release_date | release_development_started_on | release_external_release_date | release_initiatives | release_goals | release_key_results | release_watchers | release_progress | epic_name | epic_status | epic_team_status | epic_initiative | epic_assigned_to_user | epic_created_by_user | epic_end_date | epic_start_date | epic_tags | epic_goals | epic_key_results | epic_release | epic_watchers | epic_iteration | epic_progress | epic_record_risk | owner | release_date | development_started_on | external_release_date | initiatives | feature_name | feature_status | feature_team_status | feature_type | feature_initiative | feature_assigned_to_user | feature_created_by_user | feature_epic | feature_end_date | feature_start_date | feature_tags | feature_goals | feature_key_results | feature_release | feature_watchers | feature_iteration | feature_record_risk | feature_progress | categories | visibility | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | task_status | due_date | release_phase_name | release_phase_start_date | release_phase_end_date | release_phase_progress | release_phase_release | requirement_name | requirement_status | requirement_team_status | requirement_assigned_to_user | requirement_created_by_user | requirement_end_date | requirement_start_date | requirement_iteration | requirement_record_risk | approval_groups | assignees | collections | current_date | custom_field,
+    source_custom_field_definition_id?: string,
+    source_worksheet_row?: string,
+    related_record_type?: feature | release | release_phase | epic | requirement | idea | initiative | goal | key_result | task | approval | work_request,
+    field?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | score | release | watchers | team | iteration | record_risk | progress | initial_estimate | detailed_estimate | record_links | custom_field | owner | release_date | development_started_on | external_release_date | initiatives | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | duplicate_idea | categories | visibility | num_endorsements | num_organizations | submitted_idea_portal | parent | collections | task_status | due_date | approval_groups | assignees
+  },
+  comment?: {
+    body?: string
+  },
+  requirement?: {
+    name?: string,
+    body?: string,
+    assigned_to_user?: unassigned | values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: string,
+    value?: string
+  },
+  task?: {
+    type?: task | approval | work_request,
+    name?: string,
+    body?: string,
+    due_date?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after,
+    assigned_to_user?: unassigned | values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: {
+      id?: number,
+      name?: string,
+      internal_name?: string,
+      key?: string,
+      position?: number,
+      type?: text | note | number | date | url | checkbox | attachment | predefined_choice_list | editable_choice_list | predefined_tags | tags | conditional_choice | scorecard | worksheet | many_to_many_relationship | many_to_one_relationship | one_to_many_relationship | users | workspaces | goals | initiatives | key_results | releases | epics | features | ideas | idea_categories | organizations | idea_created_by | competitors | personas | creative_briefs,
+      record_type?: project | feature | epic | requirement | release | release_phase | initiative | goal | key_result | idea | idea_endorsement | idea_organization | idea_user | creative_brief | persona | competitor | capacity_investment | team | program_increment | task | document | study | interview | custom_table,
+      custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      description?: {
+        id?: number,
+        body?: string,
+        editor_version?: number,
+        created_at?: string,
+        updated_at?: string
+      },
+      prefix?: string,
+      suffix?: string,
+      use_delimiters?: boolean,
+      label?: string,
+      display?: plain_text | colored_labels,
+      scope?: account | project_line | project | related,
+      supported_file_types?: string[],
+      linked_custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      project_scope?: account | project,
+      scoring_system?: {
+        id?: number,
+        name?: string
+      },
+      created_at?: string,
+      updated_at?: string
+    },
+    values?: {
+      records: {
+        id?: number,
+        type?: string
+      }[],
+      url?: string,
+      has_more: boolean,
+      next_url?: string
+    }
+  },
+  document?: {
+    name?: string,
+    body?: string,
+    note_template_id?: string,
+    tag_ids?: string[],
+    inherit_tags?: boolean
+  },
+  custom_table_record?: {
+    link_custom_field_definition_id?: string,
+    custom_table_id?: string,
+    fields?: {
+      custom_field_definition_id?: string,
+      field_worksheet_row?: string,
+      action?: set | cleared | copy | add | remove,
+      sub_action?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after | flagged | flagged_with_comment,
+      values?: string[],
+      source?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | release | watchers | iteration | record_risk | progress | initiative_name | initiative_roll_up_initiative | initiative_status | initiative_time_frame | initiative_end_date | initiative_start_date | initiative_goals | initiative_key_results | initiative_assigned_to_user | initiative_created_by_user | initiative_watchers | initiative_progress | initiative_record_risk | release_name | release_owner | release_created_by_user | release_status | release_release_date | release_development_started_on | release_external_release_date | release_initiatives | release_goals | release_key_results | release_watchers | release_progress | epic_name | epic_status | epic_team_status | epic_initiative | epic_assigned_to_user | epic_created_by_user | epic_end_date | epic_start_date | epic_tags | epic_goals | epic_key_results | epic_release | epic_watchers | epic_iteration | epic_progress | epic_record_risk | owner | release_date | development_started_on | external_release_date | initiatives | feature_name | feature_status | feature_team_status | feature_type | feature_initiative | feature_assigned_to_user | feature_created_by_user | feature_epic | feature_end_date | feature_start_date | feature_tags | feature_goals | feature_key_results | feature_release | feature_watchers | feature_iteration | feature_record_risk | feature_progress | categories | visibility | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | task_status | due_date | release_phase_name | release_phase_start_date | release_phase_end_date | release_phase_progress | release_phase_release | requirement_name | requirement_status | requirement_team_status | requirement_assigned_to_user | requirement_created_by_user | requirement_end_date | requirement_start_date | requirement_iteration | requirement_record_risk | approval_groups | assignees | collections | current_date | custom_field,
+      source_custom_field_definition_id?: string,
+      source_worksheet_row?: string
+    }[]
+  },
+  email?: {
+    to?: values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: {
+      id?: number,
+      name?: string,
+      internal_name?: string,
+      key?: string,
+      position?: number,
+      type?: text | note | number | date | url | checkbox | attachment | predefined_choice_list | editable_choice_list | predefined_tags | tags | conditional_choice | scorecard | worksheet | many_to_many_relationship | many_to_one_relationship | one_to_many_relationship | users | workspaces | goals | initiatives | key_results | releases | epics | features | ideas | idea_categories | organizations | idea_created_by | competitors | personas | creative_briefs,
+      record_type?: project | feature | epic | requirement | release | release_phase | initiative | goal | key_result | idea | idea_endorsement | idea_organization | idea_user | creative_brief | persona | competitor | capacity_investment | team | program_increment | task | document | study | interview | custom_table,
+      custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      description?: {
+        id?: number,
+        body?: string,
+        editor_version?: number,
+        created_at?: string,
+        updated_at?: string
+      },
+      prefix?: string,
+      suffix?: string,
+      use_delimiters?: boolean,
+      label?: string,
+      display?: plain_text | colored_labels,
+      scope?: account | project_line | project | related,
+      supported_file_types?: string[],
+      linked_custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      project_scope?: account | project,
+      scoring_system?: {
+        id?: number,
+        name?: string
+      },
+      created_at?: string,
+      updated_at?: string
+    },
+    values?: {
+      records: {
+        id?: number,
+        type?: string
+      }[],
+      url?: string,
+      has_more: boolean,
+      next_url?: string
+    },
+    subject?: string,
+    body?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  automation?: {
+    id?: number | null,
+    name?: string | null,
+    trigger_kind?: string | null,
+    trigger_record_type?: string | null,
+    trigger_field?: string | null,
+    custom_field_definition?: {
+    } | null,
+    custom_table?: {
+    } | null,
+    values?: string[] | null,
+    change_type?: string | null,
+    link_filter_type?: string | null,
+    field_worksheet_row?: string | null,
+    enabled?: boolean | null,
+    run_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    automatable?: {
+    } | null
+  } | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  field?: {
+    custom_field_definition_id?: string | null,
+    field_worksheet_row?: string | null,
+    action?: string | null,
+    sub_action?: string | null,
+    values?: string[] | null,
+    source?: string | null,
+    source_custom_field_definition_id?: string | null,
+    source_worksheet_row?: string | null,
+    related_record_type?: string | null,
+    field?: string | null
+  } | null,
+  comment?: {
+    body?: string | null
+  } | null,
+  requirement?: {
+    name?: string | null,
+    body?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: string | null,
+    value?: string | null
+  } | null,
+  task?: {
+    type?: string | null,
+    name?: string | null,
+    body?: string | null,
+    due_date?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: {
+    } | null
+  } | null,
+  document?: {
+    name?: string | null,
+    body?: string | null,
+    note_template_id?: string | null,
+    tag_ids?: string[] | null,
+    inherit_tags?: boolean | null
+  } | null,
+  custom_table_record?: {
+    link_custom_field_definition_id?: string | null,
+    custom_table_id?: string | null,
+    fields?: {
+    }[] | null
+  } | null,
+  email?: {
+    to?: string | null,
+    custom_field_definition_id?: {
+    } | null,
+    subject?: string | null,
+    body?: string | null
+  } | null,
+  integration_mapping?: {
+    integration_id?: string | null,
+    entity_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWithPut
+
+`automationActions.updateWithPut`
+
+Update automation action.
+
+**Risk:** `write`
+
+```ts
+await corsair.aha.api.automationActions.updateWithPut({
+	id: 'APP-1',
+	record: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the automation action |
+| `fields` | `string` | No | Comma-separated list of fields to include. Use 'default' to include all default fields plus extras. Use dot-notation or brackets for nested fields (e.g., requirements[id,name]). Custom fields: custom_fields.key_name. Collections can only be selected on the top-level resource. |
+| `record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  field?: {
+    custom_field_definition_id?: string,
+    field_worksheet_row?: string,
+    action?: set | cleared | copy | add | remove,
+    sub_action?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after | flagged | flagged_with_comment,
+    values?: string[],
+    source?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | release | watchers | iteration | record_risk | progress | initiative_name | initiative_roll_up_initiative | initiative_status | initiative_time_frame | initiative_end_date | initiative_start_date | initiative_goals | initiative_key_results | initiative_assigned_to_user | initiative_created_by_user | initiative_watchers | initiative_progress | initiative_record_risk | release_name | release_owner | release_created_by_user | release_status | release_release_date | release_development_started_on | release_external_release_date | release_initiatives | release_goals | release_key_results | release_watchers | release_progress | epic_name | epic_status | epic_team_status | epic_initiative | epic_assigned_to_user | epic_created_by_user | epic_end_date | epic_start_date | epic_tags | epic_goals | epic_key_results | epic_release | epic_watchers | epic_iteration | epic_progress | epic_record_risk | owner | release_date | development_started_on | external_release_date | initiatives | feature_name | feature_status | feature_team_status | feature_type | feature_initiative | feature_assigned_to_user | feature_created_by_user | feature_epic | feature_end_date | feature_start_date | feature_tags | feature_goals | feature_key_results | feature_release | feature_watchers | feature_iteration | feature_record_risk | feature_progress | categories | visibility | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | task_status | due_date | release_phase_name | release_phase_start_date | release_phase_end_date | release_phase_progress | release_phase_release | requirement_name | requirement_status | requirement_team_status | requirement_assigned_to_user | requirement_created_by_user | requirement_end_date | requirement_start_date | requirement_iteration | requirement_record_risk | approval_groups | assignees | collections | current_date | custom_field,
+    source_custom_field_definition_id?: string,
+    source_worksheet_row?: string,
+    related_record_type?: feature | release | release_phase | epic | requirement | idea | initiative | goal | key_result | task | approval | work_request,
+    field?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | score | release | watchers | team | iteration | record_risk | progress | initial_estimate | detailed_estimate | record_links | custom_field | owner | release_date | development_started_on | external_release_date | initiatives | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | duplicate_idea | categories | visibility | num_endorsements | num_organizations | submitted_idea_portal | parent | collections | task_status | due_date | approval_groups | assignees
+  },
+  comment?: {
+    body?: string
+  },
+  requirement?: {
+    name?: string,
+    body?: string,
+    assigned_to_user?: unassigned | values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: string,
+    value?: string
+  },
+  task?: {
+    type?: task | approval | work_request,
+    name?: string,
+    body?: string,
+    due_date?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after,
+    assigned_to_user?: unassigned | values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: {
+      id?: number,
+      name?: string,
+      internal_name?: string,
+      key?: string,
+      position?: number,
+      type?: text | note | number | date | url | checkbox | attachment | predefined_choice_list | editable_choice_list | predefined_tags | tags | conditional_choice | scorecard | worksheet | many_to_many_relationship | many_to_one_relationship | one_to_many_relationship | users | workspaces | goals | initiatives | key_results | releases | epics | features | ideas | idea_categories | organizations | idea_created_by | competitors | personas | creative_briefs,
+      record_type?: project | feature | epic | requirement | release | release_phase | initiative | goal | key_result | idea | idea_endorsement | idea_organization | idea_user | creative_brief | persona | competitor | capacity_investment | team | program_increment | task | document | study | interview | custom_table,
+      custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      description?: {
+        id?: number,
+        body?: string,
+        editor_version?: number,
+        created_at?: string,
+        updated_at?: string
+      },
+      prefix?: string,
+      suffix?: string,
+      use_delimiters?: boolean,
+      label?: string,
+      display?: plain_text | colored_labels,
+      scope?: account | project_line | project | related,
+      supported_file_types?: string[],
+      linked_custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      project_scope?: account | project,
+      scoring_system?: {
+        id?: number,
+        name?: string
+      },
+      created_at?: string,
+      updated_at?: string
+    },
+    values?: {
+      records: {
+        id?: number,
+        type?: string
+      }[],
+      url?: string,
+      has_more: boolean,
+      next_url?: string
+    }
+  },
+  document?: {
+    name?: string,
+    body?: string,
+    note_template_id?: string,
+    tag_ids?: string[],
+    inherit_tags?: boolean
+  },
+  custom_table_record?: {
+    link_custom_field_definition_id?: string,
+    custom_table_id?: string,
+    fields?: {
+      custom_field_definition_id?: string,
+      field_worksheet_row?: string,
+      action?: set | cleared | copy | add | remove,
+      sub_action?: same_day | next_day | 2_days_after | 3_days_after | 4_days_after | 5_days_after | 1_week_after | 2_weeks_after | 3_weeks_after | 1_month_after | 2_months_after | 3_months_after | 6_months_after | 12_months_after | flagged | flagged_with_comment,
+      values?: string[],
+      source?: name | status | team_status | type | initiative | assigned_to_user | created_by_user | epic | end_date | start_date | tags | goals | key_results | release | watchers | iteration | record_risk | progress | initiative_name | initiative_roll_up_initiative | initiative_status | initiative_time_frame | initiative_end_date | initiative_start_date | initiative_goals | initiative_key_results | initiative_assigned_to_user | initiative_created_by_user | initiative_watchers | initiative_progress | initiative_record_risk | release_name | release_owner | release_created_by_user | release_status | release_release_date | release_development_started_on | release_external_release_date | release_initiatives | release_goals | release_key_results | release_watchers | release_progress | epic_name | epic_status | epic_team_status | epic_initiative | epic_assigned_to_user | epic_created_by_user | epic_end_date | epic_start_date | epic_tags | epic_goals | epic_key_results | epic_release | epic_watchers | epic_iteration | epic_progress | epic_record_risk | owner | release_date | development_started_on | external_release_date | initiatives | feature_name | feature_status | feature_team_status | feature_type | feature_initiative | feature_assigned_to_user | feature_created_by_user | feature_epic | feature_end_date | feature_start_date | feature_tags | feature_goals | feature_key_results | feature_release | feature_watchers | feature_iteration | feature_record_risk | feature_progress | categories | visibility | roll_up_initiative | time_frame | rollup_goals | target_metric | starting_metric | current_metric | task_status | due_date | release_phase_name | release_phase_start_date | release_phase_end_date | release_phase_progress | release_phase_release | requirement_name | requirement_status | requirement_team_status | requirement_assigned_to_user | requirement_created_by_user | requirement_end_date | requirement_start_date | requirement_iteration | requirement_record_risk | approval_groups | assignees | collections | current_date | custom_field,
+      source_custom_field_definition_id?: string,
+      source_worksheet_row?: string
+    }[]
+  },
+  email?: {
+    to?: values | custom_field | assigned_to_user | created_by_user | owner | initiative_assigned_to_user | initiative_created_by_user | release_owner | release_created_by_user | epic_assigned_to_user | epic_created_by_user | feature_assigned_to_user | feature_created_by_user | requirement_assigned_to_user | requirement_created_by_user,
+    custom_field_definition_id?: {
+      id?: number,
+      name?: string,
+      internal_name?: string,
+      key?: string,
+      position?: number,
+      type?: text | note | number | date | url | checkbox | attachment | predefined_choice_list | editable_choice_list | predefined_tags | tags | conditional_choice | scorecard | worksheet | many_to_many_relationship | many_to_one_relationship | one_to_many_relationship | users | workspaces | goals | initiatives | key_results | releases | epics | features | ideas | idea_categories | organizations | idea_created_by | competitors | personas | creative_briefs,
+      record_type?: project | feature | epic | requirement | release | release_phase | initiative | goal | key_result | idea | idea_endorsement | idea_organization | idea_user | creative_brief | persona | competitor | capacity_investment | team | program_increment | task | document | study | interview | custom_table,
+      custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      description?: {
+        id?: number,
+        body?: string,
+        editor_version?: number,
+        created_at?: string,
+        updated_at?: string
+      },
+      prefix?: string,
+      suffix?: string,
+      use_delimiters?: boolean,
+      label?: string,
+      display?: plain_text | colored_labels,
+      scope?: account | project_line | project | related,
+      supported_file_types?: string[],
+      linked_custom_table?: {
+        id?: number,
+        name?: string,
+        key?: string,
+        description?: {
+          id?: number,
+          body?: string,
+          editor_version?: number,
+          created_at?: string,
+          updated_at?: string
+        },
+        created_at?: string,
+        updated_at?: string
+      },
+      project_scope?: account | project,
+      scoring_system?: {
+        id?: number,
+        name?: string
+      },
+      created_at?: string,
+      updated_at?: string
+    },
+    values?: {
+      records: {
+        id?: number,
+        type?: string
+      }[],
+      url?: string,
+      has_more: boolean,
+      next_url?: string
+    },
+    subject?: string,
+    body?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `record` | `object \| null` | No | Default fields: id |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  id?: number | null,
+  automation?: {
+    id?: number | null,
+    name?: string | null,
+    trigger_kind?: string | null,
+    trigger_record_type?: string | null,
+    trigger_field?: string | null,
+    custom_field_definition?: {
+    } | null,
+    custom_table?: {
+    } | null,
+    values?: string[] | null,
+    change_type?: string | null,
+    link_filter_type?: string | null,
+    field_worksheet_row?: string | null,
+    enabled?: boolean | null,
+    run_count?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    automatable?: {
+    } | null
+  } | null,
+  type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  field?: {
+    custom_field_definition_id?: string | null,
+    field_worksheet_row?: string | null,
+    action?: string | null,
+    sub_action?: string | null,
+    values?: string[] | null,
+    source?: string | null,
+    source_custom_field_definition_id?: string | null,
+    source_worksheet_row?: string | null,
+    related_record_type?: string | null,
+    field?: string | null
+  } | null,
+  comment?: {
+    body?: string | null
+  } | null,
+  requirement?: {
+    name?: string | null,
+    body?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: string | null,
+    value?: string | null
+  } | null,
+  task?: {
+    type?: string | null,
+    name?: string | null,
+    body?: string | null,
+    due_date?: string | null,
+    assigned_to_user?: string | null,
+    custom_field_definition_id?: {
+    } | null
+  } | null,
+  document?: {
+    name?: string | null,
+    body?: string | null,
+    note_template_id?: string | null,
+    tag_ids?: string[] | null,
+    inherit_tags?: boolean | null
+  } | null,
+  custom_table_record?: {
+    link_custom_field_definition_id?: string | null,
+    custom_table_id?: string | null,
+    fields?: {
+    }[] | null
+  } | null,
+  email?: {
+    to?: string | null,
+    custom_field_definition_id?: {
+    } | null,
+    subject?: string | null,
+    body?: string | null
+  } | null,
+  integration_mapping?: {
+    integration_id?: string | null,
+    entity_name?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1061 @@
+{
+  "id": "taskade",
+  "displayName": "Taskade",
+  "description": "List Taskade workspaces and projects, create projects from Markdown, create, update and complete tasks, prompt AI agents, and receive signed webhooks.",
+  "npmPackageName": "@corsair-dev/taskade",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 16,
+    "webhooks": 6,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "taskade.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List the AI agents in a Taskade workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string",
+            "description": "The workspace to list agents for."
+          },
+          {
+            "key": "filterBy",
+            "optional": true,
+            "type": "{ name: { operator: contains | equals, value: string } }",
+            "description": "Keep only the items whose name contains or equals `value`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name: string, description: string, tools: Record<string, string> }[]",
+            "description": "The agents, each with its ID, name, description and tools."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.agents.prompt",
+      "shortPath": "agents.prompt",
+      "description": "Send a prompt to a Taskade AI agent and return the agent's reply",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string",
+            "description": "The workspace that holds the agent."
+          },
+          {
+            "key": "agentId",
+            "optional": false,
+            "type": "string",
+            "description": "The agent ID (from `agents.list`)."
+          },
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string",
+            "description": "The prompt to send to the agent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "summary",
+            "optional": false,
+            "type": "string",
+            "description": "The agent's reply."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.projects.archive",
+      "shortPath": "projects.archive",
+      "description": "Archive a Taskade project (projects.restore undoes it)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ id: string, name?: string }",
+            "description": "The project ID and name."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create a Taskade project from Markdown",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string",
+            "description": "The workspace to create the project in."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "Markdown content for the project."
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "list | table | board | calendar | mindmap",
+            "description": "The view the project opens in. Taskade uses `list` when it is left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ id: string, name?: string }",
+            "description": "The project ID and name."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get a Taskade project by ID",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ id: string, name?: string, icon?: { type: emoji, value: string } | null, completed?: boolean, archived?: boolean, color?: string | null, tags?: string[] }",
+            "description": "The project."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List the projects in a Taskade workspace",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": false,
+            "type": "string",
+            "description": "The workspace to list projects for."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "`false` lists open projects only, `true` completed ones only. Leave it out for both."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name?: string, icon?: { type: emoji, value: string } | null, completed?: boolean, archived?: boolean, color?: string | null, tags?: string[] }[]",
+            "description": "The projects of the workspace. Archived projects are left out."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.projects.restore",
+      "shortPath": "projects.restore",
+      "description": "Restore an archived Taskade project",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ id: string, name?: string }",
+            "description": "The project ID and name."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.tasks.complete",
+      "shortPath": "tasks.complete",
+      "description": "Mark a Taskade task as complete",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          },
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string",
+            "description": "The task ID (from `tasks.list`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ id: string, text?: string, completed?: boolean, recurred: boolean }",
+            "description": "The task. `recurred` is true when the task repeats: Taskade moved its due date forward instead of checking it off."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Create 1 to 20 tasks in a Taskade project",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          },
+          {
+            "key": "tasks",
+            "optional": false,
+            "type": "({ content: string, contentType?: text/markdown | text/plain, taskId: string, placement: beforebegin | afterbegin | beforeend | afterend, fields?: Record<string, any> } | { content: string, contentType?: text/markdown | text/plain, placement?: afterbegin | beforeend, fields?: Record<string, any>, taskId?: never })[]",
+            "description": "1 to 20 tasks. Each has `content` (at most 2000 characters). A task with `taskId` goes before, after or inside that task, by `placement`. Any other task goes at the end of the project, or at the top with `placement` set to `afterbegin`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, text?: string, completed?: boolean }[]",
+            "description": "The new tasks."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List the tasks in a Taskade project, with cursor pagination and field filters",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Tasks per page, 1 to 1000. Taskade returns 100 when it is left out."
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: the task ID to list after. Do not combine with `before`."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor: the task ID to list before. Do not combine with `after`."
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "`false` lists open tasks only, `true` completed ones only. Leave it out for both."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` adds each task's custom field values in `fields`, and `fieldIds` to the reply."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Rows to keep, keyed by field name or `text`, for example `{ Value: { $gte: 5000 } }`."
+          },
+          {
+            "key": "taskIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Return only these tasks (1 to 100 IDs)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, text: string, parentId?: string, completed: boolean, fields?: Record<string, any> }[]",
+            "description": "The tasks. A subtask has the `parentId` of its parent."
+          },
+          {
+            "key": "fieldIds",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Field name to field ID. Only when the call sets `fields: true`."
+          },
+          {
+            "key": "hasNextPage",
+            "optional": true,
+            "type": "boolean",
+            "description": "True when more tasks follow. Only when the call sets `fields`, `filter` or `taskIds`."
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pass it as `after` for the next page. Only when the call sets `fields`, `filter` or `taskIds`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.tasks.uncomplete",
+      "shortPath": "tasks.uncomplete",
+      "description": "Mark a Taskade task as incomplete",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          },
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string",
+            "description": "The task ID (from `tasks.list`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ id: string, text?: string, completed?: boolean }",
+            "description": "The task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Replace a Taskade task's text",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string",
+            "description": "The project ID (from `projects.list`)."
+          },
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string",
+            "description": "The task ID (from `tasks.list`)."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The new text: one line, 1 to 2000 characters."
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "text/markdown | text/plain",
+            "description": "How Taskade reads `content`. The plugin sends `text/markdown` when it is left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ id: string, text?: string, completed?: boolean }",
+            "description": "The task."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Register a signed Taskade webhook for one or more events (Pro plan or higher)",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "targetUrl",
+            "optional": false,
+            "type": "string",
+            "description": "The HTTPS URL that receives the deliveries. It is also the registration ID."
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "(task.due | comment.created | task.assigned | project.created | project.assigned | project.joined)[]",
+            "description": "The events to send to `targetUrl`."
+          },
+          {
+            "key": "spaceIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "The workspaces to receive events from. Empty or left out means all of them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "webhook",
+            "optional": false,
+            "type": "{ id: string, url: string, events: (task.due | comment.created | task.assigned | project.created | project.assigned | project.joined)[], spaceIds: string[], createdAt: string }",
+            "description": "The registration."
+          },
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "string",
+            "description": "The signing secret. Taskade shows it once: store it as the webhook secret."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a signed Taskade webhook by its target URL",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The registration ID, which is its target URL (not encoded)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "boolean",
+            "description": "False when no registration had that ID."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the signed Taskade webhooks of the account",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, url: string, events: (task.due | comment.created | task.assigned | project.created | project.assigned | project.joined)[], spaceIds: string[], createdAt: string }[]",
+            "description": "The registrations of the account."
+          }
+        ]
+      }
+    },
+    {
+      "path": "taskade.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "List the Taskade workspaces the token can reach",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filterBy",
+            "optional": true,
+            "type": "{ name: { operator: contains | equals, value: string } }",
+            "description": "Keep only the items whose name contains or equals `value`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true",
+            "description": "Always `true` on success."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, name: string }[]",
+            "description": "The workspaces, each with its ID and name."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "taskade.webhooks.comments.created",
+      "shortPath": "comments.created",
+      "description": "A comment is added to a task",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project name."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project ID."
+          },
+          {
+            "key": "nodeId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The ID of the task that got the comment."
+          },
+          {
+            "key": "nodeText",
+            "optional": true,
+            "type": "string | null",
+            "description": "The text of the task that got the comment."
+          },
+          {
+            "key": "commenterDisplayName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the commenter."
+          },
+          {
+            "key": "commenterHandle",
+            "optional": true,
+            "type": "string | null",
+            "description": "The handle of the commenter."
+          },
+          {
+            "key": "commentBody",
+            "optional": false,
+            "type": "string",
+            "description": "The comment."
+          },
+          {
+            "key": "commentBodyType",
+            "optional": true,
+            "type": "string | null",
+            "description": "The format of `commentBody`."
+          },
+          {
+            "key": "assignees",
+            "optional": true,
+            "type": "any[] | null",
+            "description": "The assignees of the task."
+          },
+          {
+            "key": "mentionedHandles",
+            "optional": true,
+            "type": "any[] | null",
+            "description": "The handles that the comment mentions."
+          }
+        ]
+      },
+      "responseType": "{ projectName?: string | null, projectId?: string | null, nodeId?: string | null, nodeText?: string | null, commenterDisplayName?: string | null, commenterHandle?: string | null, commentBody: string, commentBodyType?: string | null, assignees?: any[] | null, mentionedHandles?: any[] | null }",
+      "usageExample": "taskade({\n    webhookHooks: {\n        comments: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "taskade.webhooks.projects.assigned",
+      "shortPath": "projects.assigned",
+      "description": "A project is assigned to someone",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The workspace name."
+          },
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The workspace ID."
+          },
+          {
+            "key": "projectName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project name."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project ID."
+          },
+          {
+            "key": "assignerName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the person who assigned the project."
+          },
+          {
+            "key": "assigneeName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the assignee."
+          },
+          {
+            "key": "assigneeId",
+            "optional": false,
+            "type": "string",
+            "description": "The user ID of the assignee."
+          }
+        ]
+      },
+      "responseType": "{ spaceName?: string | null, spaceId?: string | null, projectName?: string | null, projectId?: string | null, assignerName?: string | null, assigneeName?: string | null, assigneeId: string }",
+      "usageExample": "taskade({\n    webhookHooks: {\n        projects: {\n            assigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "taskade.webhooks.projects.created",
+      "shortPath": "projects.created",
+      "description": "A project is created",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The workspace name."
+          },
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The workspace ID."
+          },
+          {
+            "key": "projectName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project name."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project ID."
+          },
+          {
+            "key": "creatorName",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the person who created the project."
+          }
+        ]
+      },
+      "responseType": "{ spaceName?: string | null, spaceId?: string | null, projectName?: string | null, projectId?: string | null, creatorName: string }",
+      "usageExample": "taskade({\n    webhookHooks: {\n        projects: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "taskade.webhooks.projects.joined",
+      "shortPath": "projects.joined",
+      "description": "Someone joins a project",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The workspace ID."
+          },
+          {
+            "key": "projectName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project name."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project ID."
+          },
+          {
+            "key": "joinerName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the person who joined."
+          },
+          {
+            "key": "joinerUserId",
+            "optional": false,
+            "type": "string",
+            "description": "The user ID of the person who joined."
+          }
+        ]
+      },
+      "responseType": "{ spaceId?: string | null, projectName?: string | null, projectId?: string | null, joinerName?: string | null, joinerUserId: string }",
+      "usageExample": "taskade({\n    webhookHooks: {\n        projects: {\n            joined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "taskade.webhooks.tasks.assigned",
+      "shortPath": "tasks.assigned",
+      "description": "A task is assigned to someone",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project name."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project ID."
+          },
+          {
+            "key": "assignerName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the person who assigned the task."
+          },
+          {
+            "key": "assignedNodes",
+            "optional": false,
+            "type": "{ nodeId?: string | null, nodeText?: string | null, isCompleted?: boolean | null, assignees?: any[] | null }[]",
+            "description": "The assigned tasks, each with `nodeId`, `nodeText`, `isCompleted` and `assignees`."
+          },
+          {
+            "key": "nodes",
+            "optional": true,
+            "type": "{ nodeId?: string | null, nodeText?: string | null, isCompleted?: boolean | null, assignees?: any[] | null }[] | null",
+            "description": "A copy of `assignedNodes`."
+          }
+        ]
+      },
+      "responseType": "{ projectName?: string | null, projectId?: string | null, assignerName?: string | null, assignedNodes: { nodeId?: string | null, nodeText?: string | null, isCompleted?: boolean | null, assignees?: any[] | null }[], nodes?: { nodeId?: string | null, nodeText?: string | null, isCompleted?: boolean | null, assignees?: any[] | null }[] | null }",
+      "usageExample": "taskade({\n    webhookHooks: {\n        tasks: {\n            assigned: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "taskade.webhooks.tasks.due",
+      "shortPath": "tasks.due",
+      "description": "A task's due date arrives",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "spaceName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The workspace name."
+          },
+          {
+            "key": "spaceId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The workspace ID."
+          },
+          {
+            "key": "projectName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project name."
+          },
+          {
+            "key": "projectId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The project ID."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The task ID."
+          },
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The task text."
+          },
+          {
+            "key": "isCompleted",
+            "optional": false,
+            "type": "boolean",
+            "description": "True when the task is complete."
+          },
+          {
+            "key": "assignees",
+            "optional": true,
+            "type": "any[] | null",
+            "description": "The assignees of the task."
+          },
+          {
+            "key": "taskStartDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "The start date of the task."
+          },
+          {
+            "key": "taskStartTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The start time of the task."
+          },
+          {
+            "key": "taskStartTimezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time zone of the start time."
+          },
+          {
+            "key": "taskEndDate",
+            "optional": true,
+            "type": "string | null",
+            "description": "The end date of the task."
+          },
+          {
+            "key": "taskEndTime",
+            "optional": true,
+            "type": "string | null",
+            "description": "The end time of the task."
+          },
+          {
+            "key": "taskEndTimezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time zone of the end time."
+          }
+        ]
+      },
+      "responseType": "{ spaceName?: string | null, spaceId?: string | null, projectName?: string | null, projectId?: string | null, id?: string | null, text: string, isCompleted: boolean, assignees?: any[] | null, taskStartDate?: string | null, taskStartTime?: string | null, taskStartTimezone?: string | null, taskEndDate?: string | null, taskEndTime?: string | null, taskEndTimezone?: string | null }",
+      "usageExample": "taskade({\n    webhookHooks: {\n        tasks: {\n            due: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

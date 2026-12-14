@@ -1,0 +1,575 @@
+---
+title: "BTCPay Server API: Store Lightning"
+sidebarTitle: "Store Lightning"
+description: "BTCPay Server API reference for Store Lightning: 13 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connectToNode
+
+`storeLightning.connectToNode`
+
+Connect to another lightning node. Body: nodeURI. Permission: btcpay.store.cancreatelightninginvoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.storeLightning.connectToNode({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', cryptoCode: 'BTC', nodeURI: '02f1a8c87607f415c8f22c00593002775941dea48869ce23096af27b0cfdcc0b69@52.187.98.21:9735' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `nodeURI` | `string \| null` | No | Node URI in the form `pubkey@endpoint[:port]` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## createInvoice
+
+`storeLightning.createInvoice`
+
+Create a lightning invoice. Body: amount, description, descriptionHashOnly, expiry, privateRouteHints. Permission: btcpay.server.cancreatelightninginvoiceinternalnode.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.storeLightning.createInvoice({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	cryptoCode: 'BTC',
+	amount: '184500000',
+	description: 'Ethiopia Guji, 340 g (order RC-1042)',
+	expiry: 900,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `amount` | `string` | No | Amount wrapped in a string, represented in a millisatoshi string. (1000 millisatoshi = 1 satoshi) |
+| `description` | `string \| null` | No | Description of the invoice in the BOLT11 |
+| `descriptionHashOnly` | `boolean \| null` | No | If `descriptionHashOnly` is `true` (default is `false`), then the BOLT11 returned contains a hash of the `description`, rather than the `description`, itself. This allows for much longer descriptions, but they must be communicated via some other mechanism. |
+| `expiry` | `number` | No | Expiration time in seconds |
+| `privateRouteHints` | `boolean \| null` | No | True if the invoice should include private route hints |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The invoice's ID |
+| `status` | `string \| null` | No | — |
+| `BOLT11` | `string \| null` | No | The BOLT11 representation of the invoice |
+| `paidAt` | `number \| null \| null` | No | The unix timestamp when the invoice got paid |
+| `expiresAt` | `number \| null` | No | The unix timestamp when the invoice expires |
+| `amount` | `string \| null` | No | The amount of the invoice in millisatoshi |
+| `amountReceived` | `string \| null` | No | The amount received in millisatoshi |
+| `paymentHash` | `string \| null` | No | The payment hash |
+| `preimage` | `string \| null \| null` | No | The payment preimage (available when status is complete) |
+| `customRecords` | `object \| null` | No | The custom TLV records attached to a keysend payment |
+
+<AccordionGroup>
+<Accordion title="customRecords full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalance
+
+`storeLightning.getBalance`
+
+View balance of the lightning node. Permission: btcpay.store.canuselightningnode.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.getBalance({ cryptoCode: 'BTC', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `onchain` | `object \| null` | No | On-chain balance of the Lightning node |
+| `offchain` | `object \| null` | No | Off-chain balance of the Lightning node |
+
+<AccordionGroup>
+<Accordion title="onchain full type">
+
+```text
+{
+  confirmed?: string | null | null,
+  unconfirmed?: string | null | null,
+  reserved?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="offchain full type">
+
+```text
+{
+  opening?: string | null | null,
+  local?: string | null | null,
+  remote?: string | null | null,
+  closing?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDepositAddress
+
+`storeLightning.getDepositAddress`
+
+Get an on-chain deposit address for the lightning node. Permission: btcpay.store.cancreatelightninginvoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.btcpay.api.storeLightning.getDepositAddress({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', cryptoCode: 'BTC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getHistogram
+
+`storeLightning.getHistogram`
+
+View balance histogram of the lightning node. Permission: btcpay.store.canuselightningnode.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.getHistogram({ cryptoCode: 'BTC', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | The timespan of the histogram data |
+| `balance` | `string \| null` | No | The current wallet balance |
+| `series` | `string[] \| null` | No | An array of historic balances of the wallet |
+| `labels` | `number[] \| null` | No | An array of timestamps associated with the series data |
+
+
+
+---
+
+## getInfo
+
+`storeLightning.getInfo`
+
+View information about the lightning node. Permission: btcpay.store.canuselightningnode.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.getInfo({ cryptoCode: 'BTC', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodeURIs` | `string[] \| null` | No | Node URIs to connect to this node in the form `pubkey@endpoint[:port]` |
+| `blockHeight` | `number \| null` | No | The block height of the lightning node |
+| `alias` | `string \| null \| null` | No | The alias of the lightning node |
+| `color` | `string \| null \| null` | No | The color attribute of the lightning node |
+| `version` | `string \| null \| null` | No | The version name of the lightning node |
+| `peersCount` | `number \| null \| null` | No | The number of peers |
+| `activeChannelsCount` | `number \| null \| null` | No | The number of active channels |
+| `inactiveChannelsCount` | `number \| null \| null` | No | The number of inactive channels |
+| `pendingChannelsCount` | `number \| null \| null` | No | The number of pending channels |
+
+
+
+---
+
+## getInvoice
+
+`storeLightning.getInvoice`
+
+View information about the requested lightning invoice. Permission: btcpay.store.canviewlightninginvoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.getInvoice({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', cryptoCode: 'BTC', id: '7b5e3c1a9f7d5b3e1c9a7f5d3b1e9c7a5f3d1b9f7e5c3a1806e4d2b9f1a5e3c7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `id` | `string` | Yes | The id of the lightning invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The invoice's ID |
+| `status` | `string \| null` | No | — |
+| `BOLT11` | `string \| null` | No | The BOLT11 representation of the invoice |
+| `paidAt` | `number \| null \| null` | No | The unix timestamp when the invoice got paid |
+| `expiresAt` | `number \| null` | No | The unix timestamp when the invoice expires |
+| `amount` | `string \| null` | No | The amount of the invoice in millisatoshi |
+| `amountReceived` | `string \| null` | No | The amount received in millisatoshi |
+| `paymentHash` | `string \| null` | No | The payment hash |
+| `preimage` | `string \| null \| null` | No | The payment preimage (available when status is complete) |
+| `customRecords` | `object \| null` | No | The custom TLV records attached to a keysend payment |
+
+<AccordionGroup>
+<Accordion title="customRecords full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPayment
+
+`storeLightning.getPayment`
+
+View information about the requested lightning payment. Permission: btcpay.store.canuselightningnode.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.getPayment({ cryptoCode: 'BTC', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', paymentHash: '1f2a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `paymentHash` | `string` | Yes | The payment hash of the lightning payment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The payment's ID |
+| `status` | `string \| null` | No | — |
+| `BOLT11` | `string \| null` | No | The BOLT11 representation of the payment |
+| `paymentHash` | `string \| null` | No | The payment hash |
+| `preimage` | `string \| null` | No | The payment preimage (available when status is complete) |
+| `createdAt` | `number \| null \| null` | No | The unix timestamp when the payment got created |
+| `totalAmount` | `string \| null` | No | The total amount (including fees) in millisatoshi |
+| `feeAmount` | `string \| null` | No | The total fees in millisatoshi |
+
+
+
+---
+
+## listChannels
+
+`storeLightning.listChannels`
+
+View information about the current channels of the lightning node. Permission: btcpay.store.cancreatelightninginvoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.listChannels({ cryptoCode: 'BTC', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  remoteNode?: string | null,
+  isPublic?: boolean | null,
+  isActive?: boolean | null,
+  capacity?: string | null,
+  localBalance?: string | null,
+  channelPoint?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listInvoices
+
+`storeLightning.listInvoices`
+
+View information about the lightning invoices. Query: pendingOnly. Pages with offsetIndex. Permission: btcpay.store.canviewlightninginvoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.listInvoices({ cryptoCode: 'BTC', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `pendingOnly` | `boolean \| null` | No | Limit to pending invoices only |
+| `offsetIndex` | `number \| null` | No | The index of an invoice that will be used as the start of the list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  BOLT11?: string | null,
+  paidAt?: number | null | null,
+  expiresAt?: number | null,
+  amount?: string | null,
+  amountReceived?: string | null,
+  paymentHash?: string | null,
+  preimage?: string | null | null,
+  customRecords?: {
+  } | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPayments
+
+`storeLightning.listPayments`
+
+View information about the lightning payments. Query: includePending. Pages with offsetIndex. Permission: btcpay.store.cancreatelightninginvoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.storeLightning.listPayments({ cryptoCode: 'BTC', storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `includePending` | `boolean \| null` | No | Also include pending payments |
+| `offsetIndex` | `number \| null` | No | The index of an invoice that will be used as the start of the list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  BOLT11?: string | null,
+  paymentHash?: string | null,
+  preimage?: string | null,
+  createdAt?: number | null | null,
+  totalAmount?: string | null,
+  feeAmount?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## openChannel
+
+`storeLightning.openChannel`
+
+Open a channel with another lightning node. You should connect to that node first. Body: nodeURI, channelAmount, feeRate. Permission: btcpay.store.cancreatelightninginvoice. Opens a channel by committing the amount from the node's on-chain funds (an on-chain transaction with fees); the funds stay locked until the channel closes.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.storeLightning.openChannel({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	cryptoCode: 'BTC',
+	nodeURI: '02f1a8c87607f415c8f22c00593002775941dea48869ce23096af27b0cfdcc0b69@52.187.98.21:9735',
+	channelAmount: '0.01',
+	feeRate: 8,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `nodeURI` | `string` | No | Node URI in the form `pubkey@endpoint[:port]` |
+| `channelAmount` | `string` | No | The amount to fund (in satoshi) |
+| `feeRate` | `number` | No | The amount to fund (in satoshi per byte) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | BTCPay Server accepted the call; it answered with no body. |
+
+
+
+---
+
+## payInvoice
+
+`storeLightning.payInvoice`
+
+Pay a lightning invoice. In case the payment response times out, the status will be reported as pending and the final status can be resolved using the Get payment endpoint. The default wait time for payment responses is 30 seconds — it might take longer if multiple routes are tried or a hold invoice is getting paid. Body: BOLT11, amount, maxFeePercent, maxFeeFlat, sendTimeout. Permission: btcpay.store.cancreatelightninginvoice. Pays the BOLT11 invoice from the node's funds: the payment is final and cannot be recalled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.btcpay.api.storeLightning.payInvoice({
+	storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776',
+	cryptoCode: 'BTC',
+	BOLT11: 'lnbc184500n1pj9xq7mpp5d4h4tqkz0m7v3cqd3x4l5y6z7w8e9r0t1y2u3i4o5p6a7s8d9f0gsdqqcqzzsxqyz5vqsp5r8p6l9v7n3q2w4e6t8y0u2i4o6p8a0s2d4f6g8h0j2k4l6z8x0c2v4bs9qyyssq',
+	maxFeePercent: '0.5',
+	sendTimeout: 30,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cryptoCode` | `string` | Yes | The cryptoCode of the lightning-node to query |
+| `storeId` | `string` | Yes | Store ID of the item |
+| `BOLT11` | `string` | No | The BOLT11 of the invoice to pay |
+| `amount` | `string \| null` | No | Optional explicit payment amount in millisatoshi (if specified, it overrides the BOLT11 amount) |
+| `maxFeePercent` | `string \| null` | No | The fee limit expressed as a percentage of the payment amount |
+| `maxFeeFlat` | `string \| null` | No | The fee limit expressed as a fixed amount in satoshi |
+| `sendTimeout` | `number \| null` | No | The number of seconds after which the payment times out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The payment's ID |
+| `status` | `string \| null` | No | — |
+| `BOLT11` | `string \| null` | No | The BOLT11 representation of the payment |
+| `paymentHash` | `string \| null` | No | The payment hash |
+| `preimage` | `string \| null` | No | The payment preimage (available when status is complete) |
+| `createdAt` | `number \| null \| null` | No | The unix timestamp when the payment got created |
+| `totalAmount` | `string \| null` | No | The total amount (including fees) in millisatoshi |
+| `feeAmount` | `string \| null` | No | The total fees in millisatoshi |
+
+
+
+---
+

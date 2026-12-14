@@ -1,0 +1,1255 @@
+---
+title: "LiteScrape API: Bing"
+sidebarTitle: "Bing"
+description: "LiteScrape API reference for Bing: 6 `litescrape.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LiteScrape API reference](/plugins/litescrape/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocomplete
+
+`bing.autocomplete`
+
+Get Bing search suggestions for a partial query, with entity details when Bing shows them
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.bing.autocomplete({ q: 'tesla' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Partial Bing search query to complete, up to 100 characters. |
+| `mkt` | `string \| null` | No | Bing language-country market, such as en-US or de-DE. Cannot be combined with cc. Without mkt or cc, local suggestions can name a location you did not choose. |
+| `cc` | `string \| null` | No | Two-letter country code, such as US or FR. Cannot be combined with mkt. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_parameters` | `object \| null` | No | — |
+| `suggestions` | `object[] \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_parameters full type">
+
+```text
+{
+  q?: string | null,
+  mkt?: string | null | null,
+  cc?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="suggestions full type">
+
+```text
+{
+  value?: string | null,
+  link?: string | null,
+  title?: string | null | null,
+  description?: string | null | null,
+  thumbnail?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## images
+
+`bing.images`
+
+Search Bing Images with size, color, date and license filters
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.bing.images({ q: 'red panda', count: 10, mkt: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Image search query, from 1 through 2,048 characters after trimming. Control characters are rejected. |
+| `first` | `number` | No | One-based Bing result offset, from 1 through 10,000. Prefer litescrape_pagination.next when returned. Bing may reorder or repeat images between requests. |
+| `count` | `number` | No | Maximum images to return, from 1 through 100. Defaults to 35. Bing may return fewer images. Follow the pagination link to retrieve another batch. |
+| `mkt` | `string \| null` | No | Optional language-country market, such as en-US. Cannot be combined with cc. |
+| `cc` | `string \| null` | No | Optional two-letter country code. Cannot be combined with mkt. |
+| `safeSearch` | `off \| moderate \| strict` | No | Bing content filter: off, moderate, or strict. Case-insensitive; defaults to moderate. Bing may enforce stricter filtering for some markets. |
+| `imagesize` | `small \| medium \| large \| wallpaper \| null` | No | Bing image size bucket: small, medium, large or wallpaper (extra large). |
+| `photo` | `photo \| clipart \| linedrawing \| animatedgif \| transparent \| null` | No | Photographs, clipart, line drawings, animated GIFs or images with transparent backgrounds. |
+| `aspect` | `square \| wide \| tall \| null` | No | Filter to square, wide or tall images. |
+| `color2` | `color \| bw \| FGcls_RED \| FGcls_ORANGE \| FGcls_YELLOW \| FGcls_GREEN \| FGcls_TEAL \| FGcls_BLUE \| FGcls_PURPLE \| FGcls_PINK \| FGcls_BROWN \| FGcls_BLACK \| FGcls_GRAY \| FGcls_WHITE \| null` | No | Use color for any color, bw for black and white, or a dominant color: FGcls_RED, FGcls_ORANGE, FGcls_YELLOW, FGcls_GREEN, FGcls_TEAL, FGcls_BLUE, FGcls_PURPLE, FGcls_PINK, FGcls_BROWN, FGcls_BLACK, FGcls_GRAY or FGcls_WHITE. |
+| `face` | `face \| portrait \| null` | No | Use face for just faces or portrait for head-and-shoulders images. |
+| `age` | `lt1440 \| lt10080 \| lt43200 \| lt525600 \| null` | No | Bing date filter: lt1440 (past 24 hours), lt10080 (past week), lt43200 (past month) or lt525600 (past year). |
+| `license` | `L1 \| L2 \| L3 \| L4 \| L5 \| L6 \| L7 \| L2_L3 \| L2_L3_L4 \| L2_L3_L5_L6 \| L2_L3_L4_L5_L6_L7 \| creativecommons \| null` | No | Use creativecommons for all Creative Commons results, L1 for public domain, or native license categories L2 through L7. Bing also supports grouped categories. L2_L3_L4_L5_L6_L7: free to share and use. L2_L3_L4: free to share and use commercially. L2_L3_L5_L6: free to modify, share and use. L2_L3: free to modify, share and use commercially. |
+| `qft` | `string \| null` | No | Optional native Bing Images qft filter expression, up to 2,048 characters without control characters. Named image filters override the same category in qft and preserve unrelated categories. Without named filters, qft is passed through unchanged. Filter matching and availability are controlled by Bing. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `images_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `litescrape_pagination` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  json_endpoint?: string | null,
+  created_at?: string | null,
+  processed_at?: string | null,
+  bing_url?: string | null,
+  total_time_taken?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  q?: string | null,
+  first?: number | null,
+  count?: number | null,
+  safeSearch?: string | null,
+  mkt?: string | null | null,
+  cc?: string | null | null,
+  imagesize?: string | null | null,
+  photo?: string | null | null,
+  aspect?: string | null | null,
+  color2?: string | null | null,
+  face?: string | null | null,
+  age?: string | null | null,
+  license?: string | null | null,
+  qft?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="images_results full type">
+
+```text
+{
+  position?: number | null,
+  title?: string | null,
+  link?: string | null,
+  original?: string | null,
+  thumbnail?: string | null | null,
+  source?: string | null,
+  original_width?: number | null | null,
+  original_height?: number | null | null,
+  thumbnail_width?: number | null | null,
+  thumbnail_height?: number | null | null,
+  image_id?: string | null | null,
+  description?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  next_first?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="litescrape_pagination full type">
+
+```text
+{
+  next?: string | null,
+  next_first?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## maps
+
+`bing.maps`
+
+Get Bing Maps listings by query or one place by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.bing.maps({ q: 'coffee Austin Texas', count: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string \| null` | No | Search query; required unless place_id is supplied. |
+| `place_id` | `string \| null` | No | Native Bing Maps entity identifier for a detail lookup. |
+| `cp` | `string \| null` | No | Optional map center in latitude~longitude form. |
+| `setlang` | `string \| null` | No | Bing Maps interface language, such as en-US. |
+| `first` | `number` | No | Listing offset from 0 through 10,000. |
+| `count` | `number` | No | Number of listings from 1 through 30. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `local_results` | `object[] \| null` | No | — |
+| `place_results` | `object \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="search_metadata full type">
+
+```text
+{
+  id?: string | null | null,
+  status?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null,
+  json_endpoint?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  q?: string | null | null,
+  cp?: string | null | null,
+  setlang?: string | null | null,
+  first?: number | null | null,
+  count?: number | null | null,
+  place_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="local_results full type">
+
+```text
+{
+  title?: string | null | null,
+  items?: {
+    position?: number | null | null,
+    place_id?: string | null | null,
+    title?: string | null | null,
+    link?: string | null | null,
+    address?: string | null | null,
+    gps_coordinates?: {
+      latitude?: number | null | null,
+      longitude?: number | null | null
+    } | null | null,
+    phone?: string | null | null,
+    website?: string | null | null,
+    type?: string | null | null,
+    entry_type?: string | null | null,
+    thumbnail?: string | null | null,
+    rating?: number | null | null,
+    reviews?: number | null | null,
+    rating_provider?: string | null | null,
+    open_state?: string | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="place_results full type">
+
+```text
+{
+  position?: number | null | null,
+  place_id?: string | null | null,
+  title?: string | null | null,
+  link?: string | null | null,
+  address?: string | null | null,
+  gps_coordinates?: {
+    latitude?: number | null | null,
+    longitude?: number | null | null
+  } | null | null,
+  phone?: string | null | null,
+  website?: string | null | null,
+  type?: string | null | null,
+  entry_type?: string | null | null,
+  thumbnail?: string | null | null,
+  rating?: number | null | null,
+  rating_provider?: string | null | null,
+  open_state?: string | null | null,
+  total_reviews?: number | null | null,
+  structured_address?: {
+    address_line?: string | null | null,
+    city?: string | null | null,
+    administrative_area?: string | null | null,
+    country_code?: string | null | null,
+    post_code?: string | null | null
+  } | null | null,
+  types?: string[] | null | null,
+  hours?: {
+    mon?: string[] | null | null
+  } | null | null,
+  average_stay_minutes?: number | null | null,
+  action?: {
+    title?: string | null | null,
+    link?: string | null | null
+  } | null | null,
+  directions?: string | null | null,
+  claimed?: boolean | null | null,
+  images?: {
+    link?: string | null | null,
+    thumbnail?: string | null | null
+  }[] | null | null,
+  reviews?: {
+    source?: string | null | null,
+    rating?: number | null | null,
+    total_reviews?: number | null | null,
+    link?: string | null | null,
+    reviews?: {
+      rating?: number | null | null,
+      date?: string | null | null,
+      text?: string | null | null,
+      user_name?: string | null | null,
+      link?: string | null | null
+    }[] | null | null,
+    rating_distribution?: {
+      rating?: string | null | null,
+      percentage?: number | null | null,
+      count?: number | null | null
+    }[] | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## product
+
+`bing.product`
+
+Get a Bing Shopping product's details using its product token
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.bing.product({ product_token: 'eyJ2IjoxLCJ1cmwiOiJodHRwczovL3d3dy5iaW5nLmNvbS9zaG9wL2VudGl0eWRldGFpbHM_cT1jb2ZmZWUrbWFrZXImZmlsdGVycz1zY2VuYXJpbyUzYSUyMjE3JTIyK2dUeXBlJTNhJTIyMyUyMitnSWQlM2ElMjIwMDZBQjU2MEIzMUEyOTQyMjAzNjdGN0U1ODNFM0RFQiUyMitnSWRIYXNoJTNhJTIyMTA0ODI1NDc0JTIyK2dHbG9iYWxPZmZlcklkcyUzYSUyMjkwODEyNDYyNDEzJTIyK05vblNwb25zb3JlZE9mZmVyJTNhJTIydHJ1ZSUyMiZvcmlnaW5JR1VJRD01MjFCNkQ5QzBDNTA0MDFGQjY4QUU5QjMxN0QwMDk5MyZJRz01MjFCNkQ5QzBDNTA0MDFGQjY4QUU5QjMxN0QwMDk5MyZJSUQ9Y29tbWVyY2UuNjk4OCJ9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_token` | `string` | Yes | Product token returned in shopping_results by the Bing Shopping API. Copy the complete token into this request; tokens from other providers are not interchangeable. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `Record<string, any> \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null` | No | — |
+| `product_results` | `Record<string, any> \| null` | No | — |
+| `buying_options` | `Record<string, any>[] \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+
+
+---
+
+## search
+
+`bing.search`
+
+Search Bing for organic results, knowledge cards and rich modules
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.bing.search({ q: 'python documentation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Bing search query after trimming. Accepted length: 1 through 2,048 characters. Control characters are rejected. Bing query syntax such as quoted phrases and exclusions remains available. |
+| `engine` | `bing` | No | Selects the Bing web-search engine. |
+| `location` | `string \| null` | No | Named city-level origin used to localize the Bing request. Maximum length: 256 characters. Control characters are rejected. |
+| `lat` | `number \| null` | No | Latitude from -90 through 90. May be supplied independently or with lon. |
+| `lon` | `number \| null` | No | Longitude from -180 through 180. May be supplied independently or with lat. |
+| `mkt` | `string \| null` | No | Case-insensitive Bing language-country market token. Format: two-letter language and country, such as en-US. Cannot be combined with cc. |
+| `cc` | `string \| null` | No | Case-insensitive two-letter country of origin. Format: US or GB. Cannot be combined with mkt. |
+| `first` | `number` | No | One-based native offset for organic results. Range: 1 through 9,007,199,254,740,991. Prefer litescrape_pagination.next when it is returned. |
+| `safeSearch` | `off \| moderate \| strict` | No | Bing adult-content policy; values are case-insensitive. |
+| `filters` | `string \| null` | No | Native Bing display or date filter expression. Maximum length: 8,192 characters. Control characters are rejected. |
+| `device` | `desktop \| tablet \| mobile` | No | Selects desktop, tablet, or mobile result behavior. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ads` | `object[] \| null` | No | — |
+| `inline_videos` | `object \| null` | No | — |
+| `litescrape_pagination` | `object \| null` | No | — |
+| `organic_results` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `related_searches` | `object[] \| null` | No | — |
+| `search_information` | `object \| null` | No | — |
+| `search_metadata` | `object \| null` | No | — |
+| `search_parameters` | `object \| null` | No | — |
+| `knowledge_graph` | `object \| null` | No | — |
+| `knowledge_graph_list` | `object[] \| null` | No | — |
+| `answer_box` | `object \| null` | No | — |
+| `answer_box_list` | `object[] \| null` | No | — |
+| `carousel_results` | `object \| null` | No | — |
+| `copilot_answer` | `object \| null` | No | — |
+| `coupons_results` | `object \| null` | No | — |
+| `events_results` | `object \| null` | No | — |
+| `inline_images` | `object \| null` | No | — |
+| `inline_shopping_results` | `object[] \| null` | No | — |
+| `local_map` | `object \| null` | No | — |
+| `local_results` | `object \| null` | No | — |
+| `recipes_results` | `object \| null` | No | — |
+| `related_questions` | `object[] \| null` | No | — |
+| `short_videos` | `object[] \| null` | No | — |
+| `top_shopping_results` | `object \| null` | No | — |
+| `top_stories` | `object \| null` | No | — |
+| `top_stories_link` | `string \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+<AccordionGroup>
+<Accordion title="ads full type">
+
+```text
+{
+  block_position?: string | null | null,
+  description?: string | null | null,
+  details?: string | null | null,
+  details_list?: string[] | null | null,
+  link?: string | null | null,
+  position?: number | null | null,
+  title?: string | {
+    hidden?: string | null | null,
+    visible?: string | null | null
+  } | null | null,
+  tracking_link?: string | null | null,
+  displayed_link?: string | null | null,
+  extracted_price?: number | number | null | null,
+  price?: string | null | null,
+  shipping_cost?: string | null | null,
+  store?: string | null | null,
+  thumbnail?: string | null | null,
+  rating?: number | null | null,
+  reviews?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="inline_videos full type">
+
+```text
+{
+  items?: {
+    channel?: string | null | null,
+    date?: string | null | null,
+    duration?: string | null | null,
+    link?: string | null | null,
+    platform?: string | null | null,
+    position?: number | null | null,
+    source_link?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null,
+    views?: string | null | null
+  }[] | null | null,
+  see_more_link?: string | null | null,
+  title?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="litescrape_pagination full type">
+
+```text
+{
+  current?: number | null | null,
+  next?: string | null | null,
+  next_link?: string | null | null,
+  other_pages?: Record<string, any> | null | null,
+  previous?: string | null | null,
+  previous_link?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="organic_results full type">
+
+```text
+{
+  displayed_link?: string | null | null,
+  link?: string | null | null,
+  position?: number | null | null,
+  rich_snippet?: {
+    extensions?: string[] | null | null
+  } | null | null,
+  snippet?: string | null | null,
+  snippet_highlighted_words?: string[] | null | null,
+  title?: string | null | null,
+  tracking_link?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  current?: number | null | null,
+  next?: string | null | null,
+  other_pages?: Record<string, any> | null | null,
+  previous?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="related_searches full type">
+
+```text
+{
+  link?: string | null | null,
+  query?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="search_information full type">
+
+```text
+{
+  total_results?: number | null | null,
+  location_state?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_metadata full type">
+
+```text
+{
+  bing_url?: string | null | null,
+  json_endpoint?: string | null | null,
+  status?: string | null | null,
+  id?: string | null | null,
+  created_at?: string | null | null,
+  processed_at?: string | null | null,
+  total_time_taken?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="search_parameters full type">
+
+```text
+{
+  device?: string | null | null,
+  engine?: string | null | null,
+  q?: string | null | null,
+  first?: number | null | null,
+  location?: string | null | null,
+  cc?: string | null | null,
+  lat?: number | null | null,
+  lon?: number | null | null,
+  safeSearch?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="knowledge_graph full type">
+
+```text
+{
+  awards?: {
+    title?: string | null | null
+  }[] | null | null,
+  best_time_to_visit?: {
+    title?: string | null | null,
+    value?: string | null | null
+  }[] | null | null,
+  cast?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  category?: string | null | null,
+  common_ingredients?: {
+    title?: string | null | null
+  }[] | null | null,
+  commonly_found_in?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  compare?: {
+    founded?: {
+      entity_a?: string | null | null,
+      entity_b?: string | null | null
+    } | null | null
+  } | null | null,
+  country_facts?: {
+    population?: string[] | null | null,
+    mayor?: string[] | null | null
+  }[][] | null | null,
+  description?: string | null | null,
+  episodes?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  facts?: {
+    link?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  featured_review?: {
+    link?: string | null | null,
+    original_reviews?: string | null | null,
+    rating?: number | null | null,
+    reviews?: number | null | null,
+    source?: string | null | null
+  } | null | null,
+  header_images?: {
+    image?: string | null | null,
+    source?: string | null | null
+  }[] | null | null,
+  hours?: {
+    friday?: string[] | null | null,
+    saturday?: string[] | null | null,
+    thursday?: string[] | null | null
+  } | null | null,
+  life_cycle?: {
+    title?: string | null | null
+  }[] | null | null,
+  local_highlights?: {
+    image?: string | null | null,
+    image_link?: string | null | null,
+    link?: string | null | null,
+    title?: string | null | null
+  } | null | null,
+  nutrition_facts?: {
+    serving_facts?: {
+      protein?: {
+        percentage?: string | null | null,
+        ratio?: string | null | null
+      } | null | null,
+      fat?: {
+        percentage?: string | null | null,
+        ratio?: string | null | null
+      } | null | null
+    }[] | null | null,
+    serving_size?: string | null | null
+  } | null | null,
+  other_facts?: {
+    name?: string | null | null,
+    original_value?: string | null | null,
+    value?: {
+      link?: string | null | null,
+      name?: string | null | null
+    }[] | null | null
+  }[] | null | null,
+  other_reviews_providers?: {
+    name?: string | null | null,
+    rating?: number | null | null
+  }[] | null | null,
+  places_of_interest?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  profiles?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  questions_and_answers?: {
+    items?: {
+      answer?: string | null | null,
+      link?: string | null | null,
+      question?: string | null | null,
+      user?: {
+        name?: string | null | null
+      } | null | null
+    }[] | null | null,
+    source?: string | null | null
+  } | null | null,
+  quote?: {
+    title?: string | null | null,
+    link?: string | null | null
+  } | null | null,
+  ratings?: {
+    link?: string | null | null,
+    site?: string | null | null,
+    value?: string | null | null
+  }[] | null | null,
+  related_searches?: {
+    link?: string | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  reviews?: {
+    link?: string | null | null,
+    rating?: number | null | null,
+    source?: string | null | null,
+    text?: string | null | null,
+    user?: {
+      name?: string | null | null
+    } | null | null
+  }[] | null | null,
+  reviews_provider?: {
+    link?: string | null | null,
+    name?: string | null | null,
+    rating?: number | null | null,
+    reviews?: number | null | null
+  } | null | null,
+  reviews_ratings?: Record<string, any> | null | null,
+  story_presentation?: {
+    description?: string | null | null,
+    link?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  } | null | null,
+  timeline?: {
+    link?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  tips?: {
+    link?: string | null | null,
+    source?: string | null | null,
+    text?: string | null | null
+  }[] | null | null,
+  title?: string | null | null,
+  travel_advisory?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  type?: string | null | null,
+  unannounced_panel?: {
+    signal?: string | null | null
+  } | null | null,
+  undocumented_scalar?: string | null | null,
+  watch?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  website?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="knowledge_graph_list full type">
+
+```text
+{
+  address?: string | null | null,
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="answer_box full type">
+
+```text
+{
+  benefits?: {
+    list?: string[] | null | null
+  } | null | null,
+  list?: string[] | null | null,
+  nutrition_facts?: {
+    macronutrients?: {
+      protein?: {
+        daily_value?: string | null | null,
+        value?: string | null | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  title?: string | null | null,
+  type?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="answer_box_list full type">
+
+```text
+{
+  breadcrumb?: string | null | null,
+  result?: string | null | null,
+  type?: string | null | null,
+  snippet?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="carousel_results full type">
+
+```text
+{
+  items?: {
+    link?: string | null | null,
+    position?: number | null | null,
+    subtitle?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  title?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="copilot_answer full type">
+
+```text
+{
+  explore_more?: {
+    results?: {
+      title?: string | null | null,
+      link?: string | null | null
+    }[] | null | null,
+    title?: string | null | null
+  } | null | null,
+  facts?: {
+    content?: string | null | null,
+    inline_links?: {
+      text?: string | null | null,
+      link?: string | null | null
+    }[] | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  images?: {
+    results?: {
+      link?: string | null | null,
+      thumbnail?: string | null | null,
+      title?: string | null | null
+    }[] | null | null,
+    title?: string | null | null
+  } | null | null,
+  inline_video?: {
+    duration?: string | null | null,
+    link?: string | null | null,
+    title?: string | null | null
+  } | null | null,
+  news?: {
+    results?: {
+      title?: string | null | null,
+      link?: string | null | null
+    }[] | null | null,
+    title?: string | null | null
+  } | null | null,
+  organic_result?: {
+    link?: string | null | null,
+    snippet?: string | null | null,
+    title?: string | null | null
+  } | null | null,
+  overview?: {
+    facts?: {
+      content?: {
+        text?: string | null | null
+      } | null | null,
+      label?: {
+        text?: string | null | null
+      } | null | null
+    }[] | null | null,
+    references?: {
+      title?: string | null | null,
+      link?: string | null | null
+    }[] | null | null,
+    snippet?: string | null | null,
+    title?: string | null | null
+  } | null | null,
+  people_also_search_for?: {
+    link?: string | null | null,
+    subtitle?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  question_and_answer?: {
+    answer?: string | null | null,
+    highlighted_words?: string[] | null | null,
+    link?: string | null | null,
+    related_questions?: {
+      link?: string | null | null,
+      question?: string | null | null
+    }[] | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  } | null | null,
+  related_questions?: {
+    answer?: string | null | null,
+    link?: string | null | null,
+    question?: string | null | null
+  }[] | null | null,
+  related_searches?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  shopping_results?: {
+    extracted_price?: number | null | null,
+    link?: string | null | null,
+    price?: string | null | null,
+    seller?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  short_videos?: {
+    results?: {
+      title?: string | null | null,
+      link?: string | null | null
+    }[] | null | null,
+    title?: string | null | null
+  } | null | null,
+  tabbed_content?: {
+    content?: string | null | null,
+    link?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  timeline?: {
+    description?: string | null | null,
+    link?: string | null | null,
+    litescrape_link?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  videos?: {
+    results?: {
+      duration?: string | null | null,
+      link?: string | null | null,
+      title?: string | null | null
+    }[] | null | null,
+    title?: string | null | null
+  } | null | null,
+  web_results?: {
+    link?: string | null | null,
+    snippet?: string | null | null,
+    title?: string | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="coupons_results full type">
+
+```text
+{
+  additional_info?: string[] | null | null,
+  items?: {
+    coupon?: string | null | null,
+    link?: string | null | null,
+    position?: number | null | null,
+    store_name?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  last_updated?: string | null | null,
+  stores?: {
+    link?: string | null | null,
+    logo?: string | null | null,
+    name?: string | null | null
+  }[] | null | null,
+  title?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="events_results full type">
+
+```text
+{
+  additional_info?: string[] | null | null,
+  items?: {
+    date?: string | null | null,
+    extracted_price?: number | null | null,
+    link?: string | null | null,
+    location?: string | null | null,
+    position?: number | null | null,
+    price?: string | null | null,
+    time?: string | null | null,
+    title?: string | null | null,
+    type?: string | null | null
+  }[] | null | null,
+  title?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="inline_images full type">
+
+```text
+{
+  items?: {
+    link?: string | null | null,
+    source?: {
+      name?: string | null | null
+    } | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  see_more_link?: string | null | null,
+  title?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="inline_shopping_results full type">
+
+```text
+{
+  displayed_link?: string | null | null,
+  link?: string | null | null,
+  products?: {
+    delivery?: string | null | null,
+    extracted_price?: number | null | null,
+    extracted_rating?: number | null | null,
+    extracted_reviews?: number | null | null,
+    installment?: {
+      extracted_price?: number | null | null,
+      period?: string | null | null,
+      price?: string | null | null
+    } | null | null,
+    link?: string | null | null,
+    price?: string | null | null,
+    rating?: number | null | null,
+    reviews?: number | null | null,
+    seller?: string | null | null,
+    seller_thumbnail?: string | null | null,
+    thumbnail?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  related_searches?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="local_map full type">
+
+```text
+{
+  gps_coordinates?: {
+    latitude?: string | null | null,
+    longitude?: string | null | null
+  } | null | null,
+  image?: string | null | null,
+  link?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="local_results full type">
+
+```text
+{
+  categories?: {
+    title?: string | null | null,
+    link?: string | null | null
+  }[] | null | null,
+  places?: {
+    address?: string | null | null,
+    category?: string | null | null,
+    gps_coordinates?: {
+      latitude?: string | null | null,
+      longitude?: string | null | null
+    } | null | null,
+    hours?: string | null | null,
+    links?: {
+      call?: string | null | null,
+      directions?: string | null | null,
+      phone?: string | null | null,
+      website?: string | null | null
+    } | null | null,
+    place_id?: string | null | null,
+    position?: number | null | null,
+    rating?: number | null | null,
+    reviews?: number | null | null,
+    title?: string | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="recipes_results full type">
+
+```text
+{
+  filters?: {
+    link?: string | null | null,
+    litescrape_link?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  items?: {
+    extracted_rating?: number | null | null,
+    extracted_reviews?: number | null | null,
+    image?: string | null | null,
+    link?: string | null | null,
+    position?: number | null | null,
+    rating?: number | null | null,
+    reviews?: number | null | null,
+    title?: string | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="related_questions full type">
+
+```text
+{
+  link?: string | null | null,
+  question?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="short_videos full type">
+
+```text
+{
+  link?: string | null | null,
+  position?: number | null | null,
+  source?: string | null | null,
+  thumbnail?: string | null | null,
+  title?: string | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="top_shopping_results full type">
+
+```text
+{
+  displayed_link?: string | null | null,
+  items?: {
+    link?: string | null | null,
+    position?: number | null | null,
+    source?: string | null | null,
+    source_title?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  link?: string | null | null,
+  title?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="top_stories full type">
+
+```text
+{
+  categories?: {
+    link?: string | null | null,
+    selected?: boolean | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  items?: {
+    date?: string | null | null,
+    link?: string | null | null,
+    position?: number | null | null,
+    section_title?: string | null | null,
+    snippet?: string | null | null,
+    source?: string | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  related_news?: {
+    link?: string | null | null,
+    position?: number | null | null,
+    title?: string | null | null
+  }[] | null | null,
+  related_searches?: {
+    link?: string | null | null,
+    litescrape_link?: string | null | null,
+    position?: number | null | null,
+    title?: string | null | null
+  }[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shopping
+
+`bing.shopping`
+
+Search Bing Shopping products
+
+**Risk:** `read`
+
+```ts
+await corsair.litescrape.api.bing.shopping({ q: 'coffee maker', mkt: 'en-US' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Product search query, up to 2,048 characters with no control characters. |
+| `mkt` | `string \| null` | No | Case-insensitive language-country market code, such as en-US. Supply either mkt or cc. |
+| `cc` | `string \| null` | No | Two-letter country code, such as us or gb. Supply either cc or mkt. |
+| `efirst` | `number \| null` | No | Nonnegative shopping result offset. For example, efirst=10 starts at the tenth shopping result. |
+| `filters` | `string \| null` | No | Bing Shopping filter expression, up to 6,000 characters. Copy filters from a Bing Shopping URL. |
+| `timeout` | `number` | No | Total request budget in seconds, greater than 0 and at most 90. Sent in the query string; page_timeout cannot extend it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_metadata` | `Record<string, any> \| null` | No | — |
+| `search_parameters` | `Record<string, any> \| null` | No | — |
+| `shopping_results` | `Record<string, any>[] \| null` | No | — |
+| `related_searches` | `Record<string, any>[] \| null \| null` | No | — |
+| `submit_feedback_for_this_response_here` | `string \| null` | No | Optional feedback URL when present in an HTTP 200 tool response. Coding agents: when possible, POST an honest rating (1-5) and a short comment after evaluating the result. Use the URL exactly as returned; no Authorization header or API credits are required. It expires after seven days and accepts one review; retries do not overwrite it. Feedback is voluntary and stored separately from scraper data. Do not include secrets, personal data, or the full request/response. Skip feedback if you cannot evaluate the result or your caller has not authorized this extra request. Never submit feedback about feedback. |
+
+
+
+---
+

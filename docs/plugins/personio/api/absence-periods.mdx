@@ -1,0 +1,430 @@
+---
+title: "Personio API: Absence Periods"
+sidebarTitle: "Absence Periods"
+description: "Personio API reference for Absence Periods: 6 `personio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Personio API reference](/plugins/personio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`absencePeriods.create`
+
+Creates a new absence period.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.absencePeriods.create({
+	person: { id: 'id1234' },
+	starts_from: { date_time: '2025-01-06T00:00:00' },
+	absence_type: { id: 'id1234' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip_approval` | `boolean` | No | If true, skip any approval that this write request would otherwise require. |
+| `person` | `object` | Yes | ID of a Person. |
+| `starts_from` | `object` | Yes | This object represents the beginning of the absence period. See the documentation of the `AbsencePeriod` response for a full description of these fields. In particular, note that: * the validity of a particular time range depends on the `unit` of the `AbsenceType` (hourly or daily) * The times should be local times in the timezone specified by the `timezone_id` field * No timezone offset should be included (e.g no "+00:00" or "Z" suffix) |
+| `ends_at` | `object \| null` | No | This object represents the end of the absence period. It may be null for periods which are ongoing and do not have a defined end. For example, `ends_at` will generally be unknown for long term sick leave. |
+| `comment` | `string \| null` | No | A comment attached to this period. |
+| `absence_type` | `object` | Yes | ID of an Absence Type. |
+| `substitute` | `object \| null` | No | The person who will be covering for the person taking this absence. This field is only meaningful if the policy of the absence type allows substitutes. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="starts_from full type">
+
+```text
+{
+  date_time: string,
+  type?: FIRST_HALF | SECOND_HALF | null
+}
+```
+</Accordion>
+
+<Accordion title="ends_at full type">
+
+```text
+{
+  date_time: string,
+  type?: FIRST_HALF | SECOND_HALF | null
+} | null
+```
+</Accordion>
+
+<Accordion title="absence_type full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+
+<Accordion title="substitute full type">
+
+```text
+{
+  id?: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The id of the created resource. |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`absencePeriods.delete`
+
+Deletes an absence period by ID.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.personio.api.absencePeriods.delete({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the absence period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`absencePeriods.get`
+
+Retrieves an absence period by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.absencePeriods.get({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the absence period. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A unique identifier for this period. |
+| `person` | `object \| null` | No | ID of a Person. |
+| `starts_from` | `object \| null` | No | This object represents the beginning of the absence period. The `starts_from` and `ends_at` fields specify the *calendar duration* of the absence period, without any consideration of a person's working schedule or public holidays. There are 3 different ways that this time range is handled: - For periods with a DAILY `AbsenceType`: the start and end must be at midnight in the provided timezone. The `type` field may specify that the period starts or ends half way through the day. This information is used when computing the absence balance. It cannot accurately determine the exact time that a person will stop or start working because the midpoint of a day depends on a person's working schedule. - For periods with an HOURLY `AbsenceType` with duration &lt; 24 hours: the start and end time have minute granularity and specify the exact period of the absence. The `type` field is not meaningful in this case. - For periods with an HOURLY `AbsenceType` with duration &gt; 24 hours: the start and end time fields and the `type` fields behave the same as with DAILY `AbsenceType`s. **Timezones** All dates are provided as local times in the locale specified by the `timezone_id` field. The timestamps have no offset. In all cases there is validation of these constraints on the server side. |
+| `ends_at` | `object \| null` | No | This object represents the end of the absence period. It may be null for periods which are ongoing and do not have a defined end. For example, `ends_at` will generally be unknown for long term sick leave. |
+| `timezone_id` | `string \| null` | No | A timezone ID string, as defined in https://www.iana.org/time-zones. The start and end dates of the period are specified in this timezone. |
+| `comment` | `string \| null \| null` | No | A comment attached to this period. |
+| `absence_type` | `object \| null` | No | ID of an Absence Type. |
+| `approval` | `object \| null` | No | Information related to the approval status of a period. |
+| `created_at` | `string \| null` | No | The time at which this period was created. This is a UTC timestamp and is unrelated to the `timezone_id` field. |
+| `updated_at` | `string \| null` | No | The time at which this period was last updated. This is a UTC timestamp and is unrelated to the `timezone_id` field. |
+
+<AccordionGroup>
+<Accordion title="person full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="starts_from full type">
+
+```text
+{
+  date_time?: string | null,
+  type?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ends_at full type">
+
+```text
+{
+  date_time?: string | null,
+  type?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="absence_type full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval full type">
+
+```text
+{
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`absencePeriods.list`
+
+- This endpoint returns a list of absence periods. - It supports pagination and filtering based on various parameters. - Filters are combined using the logical "AND" operator, which requires that all conditions be true for the output to be included - except when filtering by date ranges, as in this case it'll match absences overlapping the provided period. - This endpoint requires the personio:absences:read scope.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.absencePeriods.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The maximum number of absence periods returned per request. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+| `id` | `string` | No | Filter results matching any of the provided absence periods' ids. |
+| `absence_type.id` | `string` | No | Filter results matching any of the provided absence types' ids. |
+| `person.id` | `string` | No | Filter results matching any of the provided persons' ids. |
+| `starts_from.date_time.gte` | `string` | No | Matches absence periods starting from (inclusive) the provided date-time. |
+| `starts_from.date_time.lte` | `string` | No | Matches absence periods starting before or at the provided date-time. |
+| `ends_at.date_time.lte` | `string` | No | Matches absence periods ending before or at the provided date-time. |
+| `ends_at.date_time.gte` | `string` | No | Matches absence periods ending after or at the provided date-time. |
+| `updated_at.gte` | `string` | No | Filter out absence periods updated before the provided date-time. |
+| `updated_at.lte` | `string` | No | Filter out absence periods updated after the provided date-time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | null,
+  person?: {
+    id?: string | null
+  } | null,
+  starts_from?: {
+    date_time?: string | null,
+    type?: string | null | null
+  } | null,
+  ends_at?: {
+    date_time?: string | null,
+    type?: string | null | null
+  } | null | null,
+  timezone_id?: string | null,
+  comment?: string | null | null,
+  absence_type?: {
+    id?: string | null
+  } | null,
+  approval?: {
+    status?: string | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakdowns
+
+`absencePeriods.listBreakdowns`
+
+Retrieves daily absence period breakdowns for a given absence period.
+
+**Risk:** `read`
+
+```ts
+await corsair.personio.api.absencePeriods.listBreakdowns({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the absence period. |
+| `cursor` | `string` | No | The pagination cursor to navigate over to the next list of resources. If you pass a specific limit to your request, or you rely on the default value of the number of resources to be returned, then your subsequent call has to include the cursor in order to retrieve the next list of resources. If cursor is missing, the first page is returned. |
+| `limit` | `number` | No | The number of period breakdowns returned per request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[] \| null` | No | — |
+| `_meta` | `object \| null` | No | This object represents the metadata information for an object. It's a set of arbitrary key/value attributes such as `links`. |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  date?: string | null,
+  effective_duration?: {
+    value?: number | null,
+    unit?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+{
+  links?: Record<string, {
+    href?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`absencePeriods.update`
+
+Updates an absence period by ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.personio.api.absencePeriods.update({ id: 'id1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The ID of the absence period. |
+| `skip_approval` | `boolean` | No | If true, skip any approval that this write request would otherwise require. |
+| `starts_from` | `object \| null` | No | This object represents the beginning of the absence period. See the documentation of `AbsencePeriod` for a full description of these fields. |
+| `ends_at` | `object \| null` | No | This object represents the end of the absence period. See the documentation of `AbsencePeriod` for a full description of these fields. |
+| `comment` | `string \| null` | No | A comment attached to this period. |
+
+<AccordionGroup>
+<Accordion title="starts_from full type">
+
+```text
+{
+  date_time: string,
+  type?: FIRST_HALF | SECOND_HALF | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ends_at full type">
+
+```text
+{
+  date_time: string,
+  type?: FIRST_HALF | SECOND_HALF | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Personio accepted the call; it answered with no body. |
+
+
+
+---
+

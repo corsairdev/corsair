@@ -1,0 +1,1336 @@
+---
+title: "Bitly API: Bitlinks"
+sidebarTitle: "Bitlinks"
+description: "Bitly API reference for Bitlinks: 21 `bitly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bitly API reference](/plugins/bitly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bitlinks.create`
+
+Converts a long url to a Bitlink and sets additional parameters. You may see errors returned from this endpoint - "DNS_CONFIGURATION_ERROR" occurs if you are attempting to shorten links against a custom domain which doesn't have DNS properly configured.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.bitlinks.create({
+	long_url: 'https://dev.bitly.com',
+	domain: 'yourdomain.co',
+	group_guid: 'Ba1bc23dE4F',
+	keyword: 'new-link',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `long_url` | `string` | No | URL to be shortened. Required when creating new bitlinks. Cannot be used with bitlink_id. |
+| `domain` | `string` | No | — |
+| `group_guid` | `string` | No | Always include a specific group and custom domain in your shorten calls. |
+| `title` | `string` | No | — |
+| `tags` | `string[]` | No | — |
+| `deeplinks` | `object[]` | No | — |
+| `force_new_link` | `boolean` | No | — |
+| `keyword` | `string` | No | Custom keyword for creating keyword overrides. If provided, creates an override at domain/keyword |
+| `bitlink_id` | `string` | No | Existing bitlink ID to add a keyword override to. Format: domain/hash. Cannot be used with long_url |
+| `expiration_at` | `string` | No | Optional expiration timestamp for the bitlink (e.g., 2025-01-28T14:30:00+0000). Minimum expiration time is 5 minutes from now and maximum is 1 year. |
+| `dynamic_routing` | `object[]` | No | dynamic routing rules for this bitlink. |
+
+<AccordionGroup>
+<Accordion title="deeplinks full type">
+
+```text
+{
+  app_id?: string,
+  app_uri_path?: string,
+  install_url?: string,
+  install_type?: no_install | auto_install | promote_install
+}[]
+```
+</Accordion>
+
+<Accordion title="dynamic_routing full type">
+
+```text
+{
+  long_url?: string,
+  country_match?: string[],
+  country_exclude?: string[],
+  region_match?: string[],
+  region_exclude?: string[],
+  device_match?: (mobile | tablet | desktop)[],
+  device_exclude?: (mobile | tablet | desktop)[],
+  os_match?: (ios | android)[],
+  os_exclude?: (ios | android)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `long_url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `client_id` | `string \| null` | No | — |
+| `custom_bitlinks` | `string[] \| null` | No | list of previously edited backhalfs for the bitlink - these are in reverse chronological order, with the most recently edited backhalf first |
+| `tags` | `string[] \| null` | No | — |
+| `launchpad_ids` | `string[] \| null` | No | — |
+| `qr_code_ids` | `string[] \| null` | No | a list of qr code ids that are associated with this bitlink |
+| `deeplinks` | `object[] \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `campaign_ids` | `string[] \| null` | No | — |
+| `expiration_at` | `string \| null` | No | Optional expiration timestamp for the bitlink (e.g., 2025-01-28T14:30:00+0000) |
+| `dynamic_routing` | `object[] \| null` | No | Dynamic routing rules for this bitlink. Only present when at least one rule is configured. |
+
+<AccordionGroup>
+<Accordion title="deeplinks full type">
+
+```text
+{
+  guid?: string | null,
+  bitlink?: string | null,
+  app_uri_path?: string | null,
+  install_url?: string | null,
+  app_guid?: string | null,
+  os?: string | null,
+  install_type?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  brand_guid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dynamic_routing full type">
+
+```text
+{
+  long_url?: string | null,
+  country_match?: string[] | null,
+  country_exclude?: string[] | null,
+  region_match?: string[] | null,
+  region_exclude?: string[] | null,
+  device_match?: string[] | null,
+  device_exclude?: string[] | null,
+  os_match?: string[] | null,
+  os_exclude?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bitlinks.delete`
+
+Deletes a Bitlink whose back-half Bitly generated (a hash link) and that was never edited, and returns the deleted links. Other links can only be archived, with `archived` in `bitlinks.update`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.bitlinks.delete({ bitlink: 'bit.ly/12a4b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links_deleted` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links_deleted full type">
+
+```text
+{
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## expand
+
+`bitlinks.expand`
+
+Returns the short link and long URL for the specified link.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.expand({ bitlink_id: 'bit.ly/12a4b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink_id` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `long_url` | `string \| null` | No | — |
+| `long_urls` | `string[] \| null` | No | The list of destination URLs for this bitlink, including the default long URL and any dynamically routed destination URLs. |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`bitlinks.get`
+
+Returns information for the specified link.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.get({ bitlink: 'bit.ly/12a4b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `long_url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `client_id` | `string \| null` | No | — |
+| `custom_bitlinks` | `string[] \| null` | No | list of previously edited backhalfs for the bitlink - these are in reverse chronological order, with the most recently edited backhalf first |
+| `tags` | `string[] \| null` | No | — |
+| `launchpad_ids` | `string[] \| null` | No | — |
+| `qr_code_ids` | `string[] \| null` | No | a list of qr code ids that are associated with this bitlink |
+| `deeplinks` | `object[] \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `campaign_ids` | `string[] \| null` | No | — |
+| `expiration_at` | `string \| null` | No | Optional expiration timestamp for the bitlink (e.g., 2025-01-28T14:30:00+0000) |
+| `dynamic_routing` | `object[] \| null` | No | Dynamic routing rules for this bitlink. Only present when at least one rule is configured. |
+
+<AccordionGroup>
+<Accordion title="deeplinks full type">
+
+```text
+{
+  guid?: string | null,
+  bitlink?: string | null,
+  app_uri_path?: string | null,
+  install_url?: string | null,
+  app_guid?: string | null,
+  os?: string | null,
+  install_type?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  brand_guid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dynamic_routing full type">
+
+```text
+{
+  long_url?: string | null,
+  country_match?: string[] | null,
+  country_exclude?: string[] | null,
+  region_match?: string[] | null,
+  region_exclude?: string[] | null,
+  device_match?: string[] | null,
+  device_exclude?: string[] | null,
+  os_match?: string[] | null,
+  os_exclude?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAgenticTraffic
+
+`bitlinks.getAgenticTraffic`
+
+Returns agentic traffic (AI agents and assistants) for the specified link over time, broken down by agent. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getAgenticTraffic({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClicks
+
+`bitlinks.getClicks`
+
+Returns the click counts for the specified link in an array based on a date. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getClicks({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `link_clicks` | `object[] \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="link_clicks full type">
+
+```text
+{
+  clicks?: number | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClicksSummary
+
+`bitlinks.getClicksSummary`
+
+Returns the click counts for the specified link rolled up into a single field. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getClicksSummary({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_clicks` | `number \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+
+
+
+---
+
+## getEngagements
+
+`bitlinks.getEngagements`
+
+Returns an array of engagement counts for the specified link. The array is comprised of button click, click and scan counts for each time window, where the window is based on the provided unit. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getEngagements({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `engagements` | `object[] \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="engagements full type">
+
+```text
+{
+  engagement_count?: number | null,
+  engagements?: {
+    lib_button_clicks?: number | null,
+    clicks?: number | null,
+    scans?: number | null
+  } | null,
+  date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEngagementsSummary
+
+`bitlinks.getEngagementsSummary`
+
+Returns the engagement counts for the specified link rolled up into a single field. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getEngagementsSummary({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_engagements` | `number \| null` | No | — |
+| `engagements` | `object \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `unit` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="engagements full type">
+
+```text
+{
+  lib_button_clicks?: number | null,
+  clicks?: number | null,
+  scans?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByCity
+
+`bitlinks.getMetricsByCity`
+
+Returns the city origins of click traffic for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getMetricsByCity({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+| `other_metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  city?: string | null,
+  subregion?: string | null,
+  region?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="other_metrics full type">
+
+```text
+{
+  other_city_clicks?: number | null,
+  no_city_clicks?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByCountry
+
+`bitlinks.getMetricsByCountry`
+
+Returns the country origins of click traffic for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getMetricsByCountry({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByDevice
+
+`bitlinks.getMetricsByDevice`
+
+Returns the device types generating click traffic to the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getMetricsByDevice({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  device_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByReferrer
+
+`bitlinks.getMetricsByReferrer`
+
+Returns referrer click counts for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getMetricsByReferrer({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByReferrerName
+
+`bitlinks.getMetricsByReferrerName`
+
+Returns referrer click counts for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getMetricsByReferrerName({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetricsByReferringDomain
+
+`bitlinks.getMetricsByReferringDomain`
+
+Returns the referring domain click counts for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getMetricsByReferringDomain({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `metrics` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metrics full type">
+
+```text
+{
+  clicks?: number | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReferrersByDomain
+
+`bitlinks.getReferrersByDomain`
+
+Returns click metrics grouped by referrers for the specified link. Needs a paid Bitly plan: on the Free plan Bitly answers 402 `UPGRADE_REQUIRED`.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.getReferrersByDomain({ bitlink: 'bit.ly/12a4b6c', unit: 'month', units: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `unit` | `minute \| hour \| day \| week \| month` | Yes | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | Yes | An integer representing the time units to query data for. pass -1 to return all units of time |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unit` | `string \| null` | No | — |
+| `units` | `number \| null` | No | — |
+| `facet` | `string \| null` | No | — |
+| `unit_reference` | `string \| null` | No | — |
+| `referrers_by_domain` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="referrers_by_domain full type">
+
+```text
+{
+  network?: string | null,
+  referrers?: {
+    key?: string | null,
+    value?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bitlinks.list`
+
+Returns a paginated collection of Bitlinks for a group. The list of custom bitlinks has newest entries first.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.list({ group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `size` | `number` | No | The quantity of items to be be returned |
+| `search_after` | `string` | No | Token used to search next batch, only use response from API as input value. |
+| `query` | `string` | No | The value that you would like to search |
+| `hostname_path_query` | `string` | No | The hostname and/or path you would like to search (case-insensitive). Subdomains included; query params and fragment ignored. |
+| `created_before` | `number` | No | Timestamp as an integer unix epoch (seconds only) |
+| `created_after` | `number` | No | Timestamp as an integer unix epoch (seconds only) |
+| `archived` | `on \| off \| both` | No | Whether or not to include archived resources |
+| `deeplinks` | `on \| off \| both` | No | Filter to only Bitlinks that contain deeplinks |
+| `domain_deeplinks` | `on \| off \| both` | No | Filter to only Bitlinks that contain deeplinks configured with a custom domain |
+| `campaign_guid` | `string` | No | Filter to return only links for the given campaign GUID, can be provided |
+| `channel_guid` | `string` | No | Filter to return only links for the given channel GUID, can be provided, overrides all other parameters |
+| `custom_bitlink` | `on \| off \| both` | No | — |
+| `has_qr_codes` | `on \| off \| both` | No | a filter value if the resource has any QR codes |
+| `is_expired` | `on \| off \| both` | No | filter bitlinks by expiration status |
+| `has_expiration` | `on \| off \| both` | No | filter bitlinks by presence of expiration |
+| `has_dynamic_routing` | `on \| off \| both` | No | filter bitlinks by presence of dynamic routing rules |
+| `tags` | `string[]` | No | Filter by given tags |
+| `launchpad_ids` | `string[]` | No | Filter by launchpad id |
+| `encoding_login` | `string[]` | No | Filter by the login of the authenticated user that created the Bitlink |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  search_after?: string | null,
+  size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSorted
+
+`bitlinks.listSorted`
+
+Returns a list of Bitlinks sorted by group. The list of custom bitlinks has newest entries first.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitly.api.bitlinks.listSorted({ group_guid: 'Ba1bc23dE4F', sort: 'clicks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `sort` | `clicks` | Yes | The type of sorting that you would like to do |
+| `unit` | `minute \| hour \| day \| week \| month` | No | the unit of time queried for (minute, hour, day, week, month) |
+| `units` | `number` | No | An integer representing the time units to query data for. pass -1 to return all units of time. |
+| `unit_reference` | `string` | No | An ISO-8601 timestamp, indicating the most recent time for which to pull metrics. Will default to current time. Pass it as is, such as 2022-02-02T15:53:02+0000: the query string is encoded when the call is sent. |
+| `size` | `number` | No | The quantity of items to be be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | — |
+| `sorted_links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  references?: Record<string, string> | null,
+  link?: string | null,
+  id?: string | null,
+  long_url?: string | null,
+  title?: string | null,
+  archived?: boolean | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  client_id?: string | null,
+  custom_bitlinks?: string[] | null,
+  tags?: string[] | null,
+  launchpad_ids?: string[] | null,
+  qr_code_ids?: string[] | null,
+  deeplinks?: {
+    guid?: string | null,
+    bitlink?: string | null,
+    app_uri_path?: string | null,
+    install_url?: string | null,
+    app_guid?: string | null,
+    os?: string | null,
+    install_type?: string | null,
+    created?: string | null,
+    modified?: string | null,
+    brand_guid?: string | null
+  }[] | null,
+  is_deleted?: boolean | null,
+  campaign_ids?: string[] | null,
+  expiration_at?: string | null,
+  dynamic_routing?: {
+    long_url?: string | null,
+    country_match?: string[] | null,
+    country_exclude?: string[] | null,
+    region_match?: string[] | null,
+    region_exclude?: string[] | null,
+    device_match?: string[] | null,
+    device_exclude?: string[] | null,
+    os_match?: string[] | null,
+    os_exclude?: string[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sorted_links full type">
+
+```text
+{
+  clicks?: number | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## shorten
+
+`bitlinks.shorten`
+
+Converts a long url to a Bitlink. You may see errors returned from this endpoint - "DNS_CONFIGURATION_ERROR" occurs if you are attempting to shorten links against a custom domain which doesn't have DNS properly configured.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitly.api.bitlinks.shorten({ long_url: 'https://dev.bitly.com', domain: 'bit.ly', group_guid: 'Ba1bc23dE4F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `long_url` | `string` | Yes | — |
+| `domain` | `string` | No | — |
+| `group_guid` | `string` | No | — |
+| `force_new_link` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `long_url` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `custom_bitlinks` | `string[] \| null` | No | list of previously edited backhalfs for the bitlink - these are in reverse chronological order, with the most recently edited backhalf first |
+| `tags` | `string[] \| null` | No | — |
+| `deeplinks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deeplinks full type">
+
+```text
+{
+  guid?: string | null,
+  bitlink?: string | null,
+  app_uri_path?: string | null,
+  install_url?: string | null,
+  app_guid?: string | null,
+  os?: string | null,
+  install_type?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  brand_guid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bitlinks.update`
+
+Updates fields in the specified link. To redirect the link (i.e. to update the Long URL), use the long_url parameter. This will always charge an encode limit.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.bitlinks.update({ bitlink: 'bit.ly/12a4b6c', long_url: 'https://www.newdestination.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bitlink` | `string` | Yes | A Bitlink made of the domain and hash |
+| `title` | `string` | No | — |
+| `archived` | `boolean` | No | — |
+| `tags` | `string[]` | No | — |
+| `deeplinks` | `object[]` | No | — |
+| `long_url` | `string` | No | — |
+| `expiration_at` | `string` | No | Optional expiration timestamp for the bitlink (e.g., 2025-01-28T14:30:00+0000). Minimum expiration time is 5 minutes from now and maximum is 1 year. |
+| `dynamic_routing` | `object[]` | No | Dynamic routing rules for this bitlink. Providing this field replaces all existing rules. Send an empty array to clear all rules. |
+
+<AccordionGroup>
+<Accordion title="deeplinks full type">
+
+```text
+{
+  guid?: string,
+  bitlink?: string,
+  app_uri_path?: string,
+  install_url?: string,
+  app_guid?: string,
+  os?: ios | android,
+  install_type?: no_install | auto_install | promote_install,
+  created?: string,
+  modified?: string,
+  brand_guid?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="dynamic_routing full type">
+
+```text
+{
+  long_url?: string,
+  country_match?: string[],
+  country_exclude?: string[],
+  region_match?: string[],
+  region_exclude?: string[],
+  device_match?: (mobile | tablet | desktop)[],
+  device_exclude?: (mobile | tablet | desktop)[],
+  os_match?: (ios | android)[],
+  os_exclude?: (ios | android)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `references` | `Record<string, string> \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `long_url` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `archived` | `boolean \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `client_id` | `string \| null` | No | — |
+| `custom_bitlinks` | `string[] \| null` | No | list of previously edited backhalfs for the bitlink - these are in reverse chronological order, with the most recently edited backhalf first |
+| `tags` | `string[] \| null` | No | — |
+| `launchpad_ids` | `string[] \| null` | No | — |
+| `qr_code_ids` | `string[] \| null` | No | a list of qr code ids that are associated with this bitlink |
+| `deeplinks` | `object[] \| null` | No | — |
+| `is_deleted` | `boolean \| null` | No | — |
+| `campaign_ids` | `string[] \| null` | No | — |
+| `expiration_at` | `string \| null` | No | Optional expiration timestamp for the bitlink (e.g., 2025-01-28T14:30:00+0000) |
+| `dynamic_routing` | `object[] \| null` | No | Dynamic routing rules for this bitlink. Only present when at least one rule is configured. |
+
+<AccordionGroup>
+<Accordion title="deeplinks full type">
+
+```text
+{
+  guid?: string | null,
+  bitlink?: string | null,
+  app_uri_path?: string | null,
+  install_url?: string | null,
+  app_guid?: string | null,
+  os?: string | null,
+  install_type?: string | null,
+  created?: string | null,
+  modified?: string | null,
+  brand_guid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dynamic_routing full type">
+
+```text
+{
+  long_url?: string | null,
+  country_match?: string[] | null,
+  country_exclude?: string[] | null,
+  region_match?: string[] | null,
+  region_exclude?: string[] | null,
+  device_match?: string[] | null,
+  device_exclude?: string[] | null,
+  os_match?: string[] | null,
+  os_exclude?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`bitlinks.updateMany`
+
+Bulk update can add or remove tags or archive up to 100 links at a time; The response includes a list of bitlink ids that were updated.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bitly.api.bitlinks.updateMany({
+	group_guid: 'Ba1bc23dE4F',
+	action: 'edit_tags',
+	add_tags: ['tag1', 'tag2'],
+	links: ['bit.ly/1234abcd', 'bit.ly/5678efgh'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_guid` | `string` | Yes | A GUID for a Bitly group |
+| `action` | `archive \| edit_tags` | Yes | archive or edit_tags |
+| `archive` | `boolean` | No | — |
+| `add_tags` | `string[]` | No | — |
+| `remove_tags` | `string[]` | No | — |
+| `links` | `string[]` | No | this is limited to 100 bitlink ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `string[] \| null` | No | — |
+
+
+
+---
+

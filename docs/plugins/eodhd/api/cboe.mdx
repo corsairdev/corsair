@@ -1,0 +1,175 @@
+---
+title: "EODHD API: Cboe"
+sidebarTitle: "Cboe"
+description: "EODHD API reference for Cboe: 2 `eodhd.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [EODHD API reference](/plugins/eodhd/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getIndex
+
+`cboe.getIndex`
+
+Get CBOE index historical data.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.cboe.getIndex({ filterIndexCode: 'BDE30P', filterFeedType: 'snapshot_official_closing', filterDate: '2017-02-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterIndexCode` | `string` | Yes | CBOE index code (e.g., 'VIX', 'SPX'). |
+| `filterFeedType` | `string` | Yes | Feed type filter. |
+| `filterDate` | `string` | Yes | Date filter in 'YYYY-MM-DD' format. |
+| `filterIncludeReview` | `string` | No | Include review data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    region?: string | null,
+    index_code?: string | null,
+    feed_type?: string | null,
+    date?: string | null,
+    index_close?: number | null,
+    index_divisor?: number | null,
+    effective_date?: string | null,
+    review_date?: string | null
+  } | null,
+  components?: {
+    id?: string | null,
+    type?: string | null,
+    attributes?: {
+      symbol?: string | null,
+      name?: string | null,
+      isin?: string | null,
+      equity?: string | null,
+      sedol?: string | null,
+      cusip?: string | null,
+      country?: string | null,
+      currency?: string | null,
+      closing_price?: number | null,
+      total_shares?: number | null,
+      market_cap?: number | null,
+      index_weighting?: number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIndices
+
+`cboe.listIndices`
+
+List the Cboe indices available through EODHD.
+
+**Risk:** `read`
+
+```ts
+await corsair.eodhd.api.cboe.listIndices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nextPageUrl` | `string` | No | Optional links.next URL returned by the previous Cboe indices response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  total?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  attributes?: {
+    region?: string | null,
+    index_code?: string | null,
+    feed_type?: string | null,
+    date?: string | null,
+    index_close?: number | null,
+    index_divisor?: number | null,
+    effective_date?: string | null,
+    review_date?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

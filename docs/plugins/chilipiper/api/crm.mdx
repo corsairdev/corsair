@@ -1,0 +1,175 @@
+---
+title: "Chili Piper API: Crm"
+sidebarTitle: "Crm"
+description: "Chili Piper API reference for Crm: 4 `chilipiper.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chili Piper API reference](/plugins/chilipiper/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelCancel
+
+`crm.cancelCancel`
+
+[operation: crm-cancel-post] MUTATING — DESTRUCTIVE, has external side effects Cancel the meeting linked to a CRM event (v2 POST API). Cancels the Chili Piper meeting linked to a CRM event (v2 POST variant) — the CRM-keyed twin of meeting-cancel-post. Resolves the CRM id (15- or 18-char Salesforce EventId or equivalent) to its meeting, cancels it, and returns the updated meeting record. → &#123;data: &#123;meetingId, meetingStatus: "Canceled", ...&#125;&#125; ⚠ irreversible; may email attendees; 404 if the CRM id has no linked meeting see: crm-get (verify before/after), meeting-cancel-post (if CP meetingId already known), crm-cancel (v1 GET variant).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.crm.cancelCancel({ crmEventId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crmEventId` | `string` | Yes | Crm Event Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createNoshow
+
+`crm.createNoshow`
+
+[operation: crm-noshow-post] MUTATING — has external side effects Mark the meeting linked to a CRM event as no-show (v2 POST API). Marks the Chili Piper meeting linked to a CRM event as no-show (v2 POST variant) — the CRM-keyed twin of meeting-noshow-post. Resolves the CRM id (15- or 18-char Salesforce EventId or equivalent) to its meeting, marks it as no-show, and returns the updated meeting record. → &#123;data: &#123;meetingId, meetingStatus: "Active", extendedMeetingStatus: "NoShow", noShowStatus: "DidNotShow", ...&#125;&#125; ⚠ revert with meeting-showed-post; may trigger CRM/notification workflows; 404 if the CRM id has no linked meeting see: crm-get (verify before/after), meeting-noshow-post (if CP meetingId already known), crm-noshow (v1 GET variant).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chilipiper.api.crm.createNoshow({ crmEventId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crmEventId` | `string` | Yes | Crm Event Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+} | {
+  success: true,
+  unconfirmedResponse: true,
+  rawResponse?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`crm.get`
+
+[operation: crm-get] READ-ONLY Look up the Chili Piper meeting linked to a CRM event and return its record. Looks up the Chili Piper meeting linked to a CRM event and returns its full record — the CRM-keyed twin of meeting-get, handy when you only hold a Salesforce id. Accepts a 15- or 18-char Salesforce EventId or equivalent; the returned linkedCrmEventIds shows every CRM record tied to the meeting. → &#123;meetingId, status, attendees, assignedUserId, workspaceId, scheduledAt, createdAt, linkedCrmEventIds&#125; see: crm-cancel/noshow (change status), crm-activity (admin URL), meeting-get (if CP meetingId already known).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.crm.get({ crmEventId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crmEventId` | `string` | Yes | Crm Event Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: any | null,
+  hasMore?: string | null,
+  hasMoreItems?: boolean | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getActivity
+
+`crm.getActivity`
+
+[operation: crm-activity] READ-ONLY Get the admin-UI deep link for the meeting linked to a CRM event. Returns the admin-UI deep link for the Chili Piper meeting linked to a CRM event — the CRM-keyed twin of meeting-activity, for jumping from a Salesforce record straight to the meeting's activity page. Accepts a 15- or 18-char Salesforce EventId or equivalent. → &#123;url: "https://&#123;subdomain&#125;.chilipiper.&#123;tld&#125;/fire/admin/workspaces/&#123;workspaceId&#125;/reporting/meetings-activity/&#123;meetingId&#125;"&#125; see: meeting-activity (if CP meetingId already known).
+
+**Risk:** `read`
+
+```ts
+await corsair.chilipiper.api.crm.getActivity({ crmEventId: '123e4567-e89b-12d3-a456-426614174000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `crmEventId` | `string` | Yes | Crm Event Id |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  url?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

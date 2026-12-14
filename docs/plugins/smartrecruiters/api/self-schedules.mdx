@@ -1,0 +1,558 @@
+---
+title: "SmartRecruiters API: Self Schedules"
+sidebarTitle: "Self Schedules"
+description: "SmartRecruiters API reference for Self Schedules: 12 `smartrecruiters.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SmartRecruiters API reference](/plugins/smartrecruiters/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bookInterview
+
+`selfSchedules.bookInterview`
+
+Create a self schedule interview by ID and application UUID. It books the interview for the candidate and the interviewers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.bookInterview({
+	id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
+	applicationUuid: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90',
+	endsAt: '2026-04-09T10:00:00Z',
+	startsAt: '2026-04-09T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `applicationUuid` | `string` | Yes | — |
+| `startsAt` | `string` | Yes | — |
+| `endsAt` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## cancel
+
+`selfSchedules.cancel`
+
+Cancels self schedule.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.cancel({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## countSlotsByRole
+
+`selfSchedules.countSlotsByRole`
+
+Returns the automated schedule available slots count based on interviewers availability and specified date params. Returns automated reschedule available slots count based on interviewers availability and specified date params.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.countSlotsByRole({
+	scheduleType: 'INDIVIDUAL',
+	applicationUuid: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90',
+	interviewerIdsByRole: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scheduleType` | `INDIVIDUAL \| GROUP` | Yes | — |
+| `applicationUuid` | `string` | Yes | — |
+| `interviewerIdsByRole` | `Record<string, string[]>` | Yes | Interviewers Ids with their roles |
+| `startDate` | `string \| null` | No | Start date of the self-scheduling period |
+| `endDate` | `string \| null` | No | End date of the self-scheduling period |
+| `slotsAvailabilityLimitInDays` | `number \| null` | No | Number of slots availability limits in Days |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+
+
+
+---
+
+## createAutomated
+
+`selfSchedules.createAutomated`
+
+Creates automated self schedule. SmartRecruiters sends the candidate a self-scheduling invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.createAutomated({ applicationUuid: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfScheduleId` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`selfSchedules.get`
+
+Gets self schedule by id. Gets self schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.get({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `creationDate` | `string \| null` | No | — |
+| `creatorId` | `string \| null` | No | — |
+| `meetingHostId` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `locationType` | `string \| null` | No | — |
+| `durationInMinutes` | `number \| null` | No | — |
+| `bufferTimeInMinutes` | `number \| null` | No | — |
+| `advanceTimeInMinutes` | `number \| null` | No | — |
+
+
+
+---
+
+## getForApplication
+
+`selfSchedules.getForApplication`
+
+Retrieve application-related details for a self-scheduling instance.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.getForApplication({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', applicationUuid: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `applicationUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfScheduleId` | `string \| null` | No | — |
+| `applicationId` | `string \| null` | No | — |
+| `selfScheduleLink` | `string \| null` | No | — |
+| `creationDate` | `string \| null` | No | — |
+| `creatorId` | `string \| null` | No | — |
+| `meetingHostId` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `locationType` | `string \| null` | No | — |
+
+
+
+---
+
+## getInterview
+
+`selfSchedules.getInterview`
+
+Returns self-scheduled interview by self schedule id and application id.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.getInterview({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', applicationUuid: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `applicationUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Id of the interview |
+| `location` | `string \| null` | No | Location of the interview |
+| `start` | `string \| null` | No | Start date of the interview, in ISO 8601 format |
+| `end` | `string \| null` | No | End date of the interview, in ISO 8601 format |
+
+
+
+---
+
+## list
+
+`selfSchedules.list`
+
+Search for a self-schedules.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.list({ applicationId: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withInterviews` | `boolean` | No | If set - filters out self schedules with interviews created/not created |
+| `applicationId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfSchedules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="selfSchedules full type">
+
+```text
+{
+  id?: string | null,
+  creationDate?: string | null,
+  creatorId?: string | null,
+  meetingHostId?: string | null,
+  location?: string | null,
+  locationType?: string | null,
+  durationInMinutes?: number | null,
+  bufferTimeInMinutes?: number | null,
+  advanceTimeInMinutes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSlots
+
+`selfSchedules.listSlots`
+
+Get self-schedule slots for application. Returns available self-schedule slots for application.
+
+**Risk:** `read`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.listSlots({ id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f', applicationUuid: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `applicationUuid` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startsAt?: string | null,
+  endsAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## requestReschedule
+
+`selfSchedules.requestReschedule`
+
+Requests self reschedule for candidate for automated self-schedule. Requests automated self-reschedule for application by cancelling existing interview and updating existing self-schedule. Interview must exist. Old link to self-schedule will be valid. It cancels the booked interview and asks the candidate to pick a new slot.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.requestReschedule({
+	applicationId: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90',
+	communicationToCandidate: { emailMessageTemplateId: 'jane.doe@acme.com' },
+	format: 'ONSITE_JOB',
+	hiringTeamRoleToInterviewerIds: {
+		ANY: ['5f7b1b3b1d7f1d0001d7f1d0', '5f7b1b3b1d7f1d0001d7f1d1'],
+		INTERVIEWER: ['00001b3b1d7f1d0001d73333'],
+		HIRING_MANAGER: ['11111b3b1d7f1d0001d78888'],
+	},
+	selfScheduleId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfScheduleId` | `string` | Yes | — |
+| `applicationId` | `string` | Yes | — |
+| `durationInMinutes` | `number` | No | Self-scheduled interview duration in minutes |
+| `format` | `ONSITE_JOB \| ONSITE \| PHONE \| VIDEO \| VIDEO_CALENDAR \| VIDEO_MEETING_ZOOM \| OTHER` | Yes | Self-scheduled interview format |
+| `location` | `string` | No | Self-scheduled interview location. Depending on the format, can be empty or override default values. Per-format behavior ONSITE_JOB - if empty, job location would be used ONSITE - if empty, company location would be used PHONE, VIDEO - field is mandatory VIDEO_CALENDAR, VIDEO_MEETING_ZOOM - must be null or empty, link would be generated automatically OTHER - field is optional |
+| `privateInterview` | `boolean` | No | — |
+| `hiringTeamRoleToInterviewerIds` | `Record<string, string[]>` | Yes | — |
+| `meetingHostId` | `string` | No | User ID that will be the host of the meeting. Required for format VIDEO_MEETING_ZOOM and VIDEO_CALENDAR |
+| `slotsAvailabilityLimitInDays` | `number` | No | Defines how many days in the future the candidate can self-schedule |
+| `reminders` | `object[]` | No | — |
+| `communicationToCandidate` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  channel: SMS | WHATS_APP | EMAIL | LINE_ME,
+  advanceTimesInMinutes: number[],
+  reminderMessageTemplateId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="communicationToCandidate full type">
+
+```text
+{
+  emailMessageTemplateId: string,
+  smartMessage?: {
+    channel: WHATS_APP | SMS | LINE_ME,
+    messageTemplateId: string
+  },
+  repeat?: {
+    intervalInMinutes?: number,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateInterview
+
+`selfSchedules.updateInterview`
+
+Update a self schedule interview by ID and application UUID. The candidate and interviewers can be sent the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.updateInterview({
+	id: '3c6f9a2b-8d1e-4f7a-b5c4-2e9d8a7b6c5f',
+	applicationUuid: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90',
+	endsAt: '2026-04-09T10:00:00Z',
+	startsAt: '2026-04-09T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `applicationUuid` | `string` | Yes | — |
+| `startsAt` | `string` | Yes | — |
+| `endsAt` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | SmartRecruiters accepted the call; it answered with no body. |
+
+
+
+---
+
+## updateInvite
+
+`selfSchedules.updateInvite`
+
+Requests invite update for automated self-schedule. Requests automated self-schedule update for candidate. Interview must NOT exist. If interview exists request self-reschedule must be used instead. Old link to self-schedule will be valid. SmartRecruiters sends the candidate the updated self-scheduling invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smartrecruiters.api.selfSchedules.updateInvite({
+	applicationId: '7c1f2a4e-9b3d-4e61-a8f0-2d5b6c7e8f90',
+	format: 'ONSITE_JOB',
+	hiringTeamRoleToInterviewerIds: {
+		ANY: ['5f7b1b3b1d7f1d0001d7f1d0', '5f7b1b3b1d7f1d0001d7f1d1'],
+		INTERVIEWER: ['00001b3b1d7f1d0001d73333'],
+		HIRING_MANAGER: ['11111b3b1d7f1d0001d78888'],
+	},
+	selfScheduleId: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `selfScheduleId` | `string` | Yes | — |
+| `applicationId` | `string` | Yes | — |
+| `durationInMinutes` | `number` | No | Self-scheduled interview duration in minutes |
+| `format` | `ONSITE_JOB \| ONSITE \| PHONE \| VIDEO \| VIDEO_CALENDAR \| VIDEO_MEETING_ZOOM \| OTHER` | Yes | Self-scheduled interview format |
+| `location` | `string` | No | Self-scheduled interview location. Depending on the format, can be empty or override default values. Per-format behavior ONSITE_JOB - if empty, job location would be used ONSITE - if empty, company location would be used PHONE, VIDEO - field is mandatory VIDEO_CALENDAR, VIDEO_MEETING_ZOOM - must be null or empty, link would be generated automatically OTHER - field is optional |
+| `privateInterview` | `boolean` | No | — |
+| `hiringTeamRoleToInterviewerIds` | `Record<string, string[]>` | Yes | — |
+| `meetingHostId` | `string` | No | User ID that will be the host of the meeting. Required for format VIDEO_MEETING_ZOOM and VIDEO_CALENDAR |
+| `slotsAvailabilityLimitInDays` | `number` | No | Defines how many days in the future the candidate can self-schedule |
+| `reminders` | `object[]` | No | — |
+| `communicationToCandidate` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="reminders full type">
+
+```text
+{
+  channel: SMS | WHATS_APP | EMAIL | LINE_ME,
+  advanceTimesInMinutes: number[],
+  reminderMessageTemplateId: string
+}[]
+```
+</Accordion>
+
+<Accordion title="communicationToCandidate full type">
+
+```text
+{
+  emailMessageTemplateId: string,
+  smartMessage?: {
+    channel: WHATS_APP | SMS | LINE_ME,
+    messageTemplateId: string
+  },
+  repeat?: {
+    intervalInMinutes?: number,
+    count?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

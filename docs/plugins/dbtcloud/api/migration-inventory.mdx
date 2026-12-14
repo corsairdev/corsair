@@ -1,0 +1,709 @@
+---
+title: "dbt Cloud API: Migration Inventory"
+sidebarTitle: "Migration Inventory"
+description: "dbt Cloud API reference for Migration Inventory: 6 `dbtcloud.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [dbt Cloud API reference](/plugins/dbtcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## commitEnvironmentOverrides
+
+`migrationInventory.commitEnvironmentOverrides`
+
+Save eligible settings to Latest and deactivate active trials, regardless of run outcomes. Explicit 1-100 environment IDs are atomic and require every environment to have an active trial. all:true with view selects only active Latest trials in bounded slices of up to 1000 environments; skips environments without write capability or Latest availability and returns a continuation cursor. Each slice is atomic. 409 means an explicit trial is inactive; 404 hides unavailable resources; 403 means insufficient token scope; 408 means the selection timed out and nothing changed. Needs approval: Makes the trial environment overrides permanent.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dbtcloud.api.migrationInventory.commitEnvironmentOverrides({
+	account_id: 43786,
+	environment_ids: [218762],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `environment_ids` | `number[]` | No | — |
+| `all` | `boolean \| false \| true` | No | — |
+| `view` | `all \| enabled` | No | — |
+| `project_id` | `number` | No | — |
+| `excluded_environment_ids` | `number[]` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    environment_id?: number | null,
+    trial_change_id?: number | null,
+    commit_change_id?: number | null,
+    migration_enabled?: boolean | null,
+    migration_target?: null | null | null,
+    committed_target_dbt_version?: string | null,
+    committed_at?: string | null,
+    environment_version_updated?: boolean | null,
+    updated_job_count?: number | null
+  }[] | null,
+  changed_environment_count?: number | null
+} | {
+  selection?: string | null,
+  status?: string | null,
+  processed_environment_count?: number | null,
+  changed_environment_count?: number | null,
+  unchanged_environment_count?: number | null,
+  skipped_environment_count?: number | null,
+  remaining_environment_count?: number | null,
+  stop_reason?: string | null | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disableEnvironmentOverrides
+
+`migrationInventory.disableEnvironmentOverrides`
+
+Revert environments to their configured versions without changing version pins. Each actual revert records a new migration change; already reverted or never upgraded environments are unchanged. Explicit 1-100 IDs are atomic. all:true with view applies to the next slice of up to 1000 matching environments in one transaction and returns a cursor when more remain. 408 means a slice timed out and nothing in it changed. For explicit IDs, 404 hides unavailable resources; 403 indicates insufficient token scopes. Invalid selections return 400.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.migrationInventory.disableEnvironmentOverrides({
+	account_id: 43786,
+	environment_ids: [218762],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `environment_ids` | `number[]` | No | — |
+| `all` | `boolean \| false \| true` | No | — |
+| `view` | `all \| enabled` | No | — |
+| `project_id` | `number` | No | — |
+| `excluded_environment_ids` | `number[]` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    migration_target?: string | null | null,
+    migration_enabled?: boolean | null,
+    migration_change_id?: number | null | null,
+    migration_changed_at?: string | null | null,
+    environment_id?: number | null,
+    changed?: boolean | null
+  }[] | null,
+  changed_environment_count?: number | null
+} | {
+  selection?: string | null,
+  status?: string | null,
+  processed_environment_count?: number | null,
+  changed_environment_count?: number | null,
+  unchanged_environment_count?: number | null,
+  skipped_environment_count?: number | null,
+  remaining_environment_count?: number | null,
+  stop_reason?: string | null | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## enableEnvironmentOverrides
+
+`migrationInventory.enableEnvironmentOverrides`
+
+Upgrade environments to latest. Each actual change records a new migration change; environments already on latest keep their current change. Explicit 1-100 IDs are atomic. all:true with view applies to the next slice of up to 1000 matching environments in one transaction, skips environments the actor cannot change, and returns a cursor when more remain. 408 means a slice timed out and nothing in it changed. For explicit IDs, 404 hides unavailable resources; 403 indicates insufficient token scopes; 409 means an environment no longer has legacy workloads. Invalid selections or unsupported targets return 400.
+
+**Risk:** `write`
+
+```ts
+await corsair.dbtcloud.api.migrationInventory.enableEnvironmentOverrides({
+	account_id: 43786,
+	environment_ids: [218762],
+	target_dbt_version: 'latest',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `environment_ids` | `number[]` | No | — |
+| `all` | `boolean \| false \| true` | No | — |
+| `view` | `all \| enabled` | No | — |
+| `project_id` | `number` | No | — |
+| `excluded_environment_ids` | `number[]` | No | — |
+| `cursor` | `string` | No | — |
+| `target_dbt_version` | `latest` | Yes | Explicit migration target; only latest is supported. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    migration_target?: string | null | null,
+    migration_enabled?: boolean | null,
+    migration_change_id?: number | null | null,
+    migration_changed_at?: string | null | null,
+    environment_id?: number | null,
+    changed?: boolean | null
+  }[] | null,
+  changed_environment_count?: number | null
+} | {
+  selection?: string | null,
+  status?: string | null,
+  processed_environment_count?: number | null,
+  changed_environment_count?: number | null,
+  unchanged_environment_count?: number | null,
+  skipped_environment_count?: number | null,
+  remaining_environment_count?: number | null,
+  stop_reason?: string | null | null,
+  next_cursor?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`migrationInventory.getSummary`
+
+Summarize readable inventory for an account or project. The view filters environment_count; compliance covers all readable resources in scope. Pagination and ordering parameters are rejected. include_action_counts adds advisory counts for all matching environments after optional deselections. Returns 404 for an unavailable account or project.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.migrationInventory.getSummary({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `excluded_environment_ids` | `number[]` | No | Comma-separated deselections for action counts only. |
+| `include_action_counts` | `boolean` | No | Include advisory counts for applying overrides to all matching environments. |
+| `project_id` | `number` | No | Restrict inventory to a readable project. |
+| `view` | `all \| enabled` | No | Filter the worklist count; compliance always covers every readable resource in scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  account_id?: number | null,
+  compliance?: {
+    basis?: string | null,
+    scope?: string | null,
+    projects?: {
+      total?: number | null,
+      compliant?: number | null,
+      non_compliant?: number | null
+    } | null,
+    environments?: {
+      total?: number | null,
+      compliant?: number | null,
+      non_compliant?: number | null
+    } | null,
+    jobs?: {
+      total?: number | null,
+      compliant?: number | null,
+      non_compliant?: number | null
+    } | null
+  } | null,
+  environment_count?: number | null,
+  supported_targets?: string[] | null,
+  actions?: {
+    enable_latest?: {
+      eligible_environment_count?: number | null,
+      legacy_job_count?: number | null,
+      excluded_environment_count?: number | null
+    } | null,
+    disable?: {
+      eligible_environment_count?: number | null,
+      legacy_job_count?: number | null,
+      excluded_environment_count?: number | null
+    } | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEnvironments
+
+`migrationInventory.listEnvironments`
+
+List readable environments with legacy workloads or a saved migration override, in ascending ID order. include_summary adds the same scoped summary as GET /summary/ under extra.migration_summary, using the same read permissions. Returns 400 for invalid pagination or ordering and 404 for an unavailable account or project. Write capabilities are advisory: insufficient_permissions blocks changes, and no_legacy_workloads blocks enabling an environment without legacy workloads.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.migrationInventory.listEnvironments({ account_id: 43786 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `include_run_summary` | `boolean` | No | Include environment run history and migration outcomes. |
+| `include_summary` | `boolean` | No | Include the same scoped summary as GET /summary/ in extra. |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `project_id` | `number` | No | Restrict inventory to a readable project. |
+| `view` | `all \| enabled` | No | Filter the worklist count; compliance always covers every readable resource in scope. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  migration_target?: string | null | null,
+  migration_enabled?: boolean | null,
+  migration_change_id?: number | null | null,
+  migration_changed_at?: string | null | null,
+  can_commit?: boolean | null,
+  commit_blocked_reason?: string | null | null,
+  environment_id?: number | null,
+  environment_name?: string | null,
+  project_id?: number | null,
+  project_name?: string | null,
+  environment_type?: string | null,
+  deployment_type?: string | null,
+  configured_dbt_version?: string | null,
+  baseline_dbt_version?: string | null,
+  effective_dbt_version?: string | null,
+  is_legacy?: boolean | null,
+  job_count?: number | null,
+  legacy_job_count?: number | null,
+  effective_legacy_job_count?: number | null,
+  overridden_job_count?: number | null,
+  can_enable?: boolean | null,
+  can_disable?: boolean | null,
+  enable_blocked_reason?: string | null | null,
+  disable_blocked_reason?: string | null | null,
+  can_read_runs?: boolean | null,
+  last_run_at?: string | null | null,
+  resolved_execution_version?: string | null | null,
+  execution_blocked_reason?: string | null | null,
+  target_capabilities?: {
+    target?: string | null,
+    display_name?: string | null,
+    can_enable?: boolean | null,
+    blocked_reason?: string | null | null
+  }[] | null,
+  migration_run_summary?: {
+    cohort?: string | null,
+    job_count?: number | null,
+    change_id?: number | null | null,
+    window_started_at?: string | null | null,
+    availability?: string | null,
+    unavailable_reason?: string | any | null | null | null,
+    counts?: {
+      succeeded?: number | null,
+      failed?: number | null,
+      queued?: number | null,
+      starting?: number | null,
+      running?: number | null,
+      cancelled?: number | null,
+      unknown?: number | null,
+      no_qualifying_run?: number | null
+    } | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+  filters?: {
+  } | null,
+  order_by?: string | string[] | null,
+  pagination?: {
+    count?: number | null,
+    total_count?: number | null
+  } | null,
+  migration_summary?: {
+    account_id?: number | null,
+    compliance?: {
+      basis?: string | null,
+      scope?: string | null,
+      projects?: {
+        total?: number | null,
+        compliant?: number | null,
+        non_compliant?: number | null
+      } | null,
+      environments?: {
+        total?: number | null,
+        compliant?: number | null,
+        non_compliant?: number | null
+      } | null,
+      jobs?: {
+        total?: number | null,
+        compliant?: number | null,
+        non_compliant?: number | null
+      } | null
+    } | null,
+    environment_count?: number | null,
+    supported_targets?: string[] | null,
+    actions?: {
+      enable_latest?: {
+        eligible_environment_count?: number | null,
+        legacy_job_count?: number | null,
+        excluded_environment_count?: number | null
+      } | null,
+      disable?: {
+        eligible_environment_count?: number | null,
+        legacy_job_count?: number | null,
+        excluded_environment_count?: number | null
+      } | null
+    } | null | null
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listJobGroups
+
+`migrationInventory.listJobGroups`
+
+Return independently paginated compliant and legacy jobs with all-history last runs and runs attributed to the current migration change.
+
+**Risk:** `read`
+
+```ts
+await corsair.dbtcloud.api.migrationInventory.listJobGroups({ account_id: 43786, environment_id: 218762 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | — |
+| `compliant_limit` | `number` | No | — |
+| `compliant_offset` | `number` | No | — |
+| `environment_id` | `number` | Yes | — |
+| `include_related` | `string` | No | Comma-separated list of related objects to include in the response. |
+| `legacy_limit` | `number` | No | — |
+| `legacy_offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `extra` | `object \| null` | No | — |
+| `error_code` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  code?: number | null,
+  is_success?: boolean | null,
+  user_message?: string | null,
+  developer_message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  environment_id?: number | null,
+  compliant?: {
+    jobs?: {
+      migration_target?: string | null | null,
+      migration_enabled?: boolean | null,
+      migration_change_id?: number | null | null,
+      migration_changed_at?: string | null | null,
+      job_id?: number | null,
+      job_name?: string | null,
+      environment_id?: number | null,
+      configured_dbt_version?: string | null | null,
+      baseline_dbt_version?: string | null,
+      effective_dbt_version?: string | null,
+      version_source?: string | null,
+      is_legacy?: boolean | null,
+      is_effectively_legacy?: boolean | null,
+      is_overridden?: boolean | null,
+      is_deactivated?: boolean | null,
+      version_group?: string | null,
+      can_read_runs?: boolean | null,
+      latest_run?: {
+        id?: number | null,
+        status?: number | null,
+        status_humanized?: string | null,
+        status_message?: string | null | null
+      } | null | null,
+      last_run?: {
+        id?: number | null,
+        status?: number | null,
+        status_humanized?: string | null,
+        status_message?: string | null | null,
+        created_at?: string | null,
+        dbt_version?: string | null | null
+      } | null | null,
+      resolved_execution_version?: string | null | null,
+      execution_blocked_reason?: string | null | null
+    }[] | null,
+    pagination?: {
+      count?: number | null,
+      total_count?: number | null,
+      limit?: number | null,
+      offset?: number | null
+    } | null
+  } | null,
+  legacy?: {
+    jobs?: {
+      migration_target?: string | null | null,
+      migration_enabled?: boolean | null,
+      migration_change_id?: number | null | null,
+      migration_changed_at?: string | null | null,
+      job_id?: number | null,
+      job_name?: string | null,
+      environment_id?: number | null,
+      configured_dbt_version?: string | null | null,
+      baseline_dbt_version?: string | null,
+      effective_dbt_version?: string | null,
+      version_source?: string | null,
+      is_legacy?: boolean | null,
+      is_effectively_legacy?: boolean | null,
+      is_overridden?: boolean | null,
+      is_deactivated?: boolean | null,
+      version_group?: string | null,
+      can_read_runs?: boolean | null,
+      latest_run?: {
+        id?: number | null,
+        status?: number | null,
+        status_humanized?: string | null,
+        status_message?: string | null | null
+      } | null | null,
+      last_run?: {
+        id?: number | null,
+        status?: number | null,
+        status_humanized?: string | null,
+        status_message?: string | null | null,
+        created_at?: string | null,
+        dbt_version?: string | null | null
+      } | null | null,
+      resolved_execution_version?: string | null | null,
+      execution_blocked_reason?: string | null | null
+    }[] | null,
+    pagination?: {
+      count?: number | null,
+      total_count?: number | null,
+      limit?: number | null,
+      offset?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="extra full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

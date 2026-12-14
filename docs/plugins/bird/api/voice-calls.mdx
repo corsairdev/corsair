@@ -1,0 +1,372 @@
+---
+title: "Bird API: Voice Calls"
+sidebarTitle: "Voice Calls"
+description: "Bird API reference for Voice Calls: 3 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voiceCalls.create`
+
+Create a call using the Bird API.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bird.api.voiceCalls.create({
+	from: '+12025550123',
+	to: '+12025550124',
+	sequence: {
+		id: 'vsq_01krdgeqcxet5s7t44vh8rt9mg',
+		entry_node_id: 'welcome',
+		trigger_data: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Client-supplied key. On operations supporting request deduplication, a retained response is replayed for duplicate requests with the same key within the idempotency window (3 hours by default). This protection requires a workspace, organization, or staff-account scope. User-only and unscoped unauthenticated operations, streams, and operations with a separate replay contract do not use this response replay. On a supported operation, if idempotency protection is unavailable before execution, the API returns `503 IdempotencyUnavailable` (E01033) without executing this attempt. Retry with backoff using the same key and request. An operation that takes effect before its response is retained can still execute again on retry. Two distinct 409 errors signal misuse: - `request_in_progress` (E01004): The same key is currently being processed by a concurrent request. Wait briefly and retry. The lock expires within 30 seconds. - `idempotency_key_reuse` (E01005): The same key has already completed against a different request body or method. Generate a new key. Recommended key format is `<event-type>/<entity-id>` (for example `welcome-user/usr_abc123`). |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+| `from` | `string` | Yes | Canonical E.164 phone number, with a leading plus sign and four to fifteen digits. |
+| `to` | `string` | Yes | Canonical E.164 phone number, with a leading plus sign and four to fifteen digits. |
+| `ringing_timeout_seconds` | `number` | No | Maximum ringing time for the original dialing attempt, shared across routing candidates. |
+| `sequence` | `object` | Yes | Supply exactly one of `id`, to run a saved sequence's active publication, or `definition`, to run a sequence once without saving it. |
+
+<AccordionGroup>
+<Accordion title="sequence full type">
+
+```text
+{
+  id?: string,
+  definition?: {
+    schema_version: 1,
+    expression_environment: bird.cel.v1,
+    nodes: {
+    }[],
+    settings?: {
+    },
+    presentation?: {
+      preview?: {
+        trigger_node_id: string,
+        trigger_data: {
+        },
+        node_samples?: (
+          {
+            node_id: string,
+            port: string,
+            output: {
+            }
+          } | {
+            node_id: string,
+            completion: completed
+          }
+        )[],
+        execution_sample?: {
+          id: string,
+          started_at: string,
+          call: {
+            id: string,
+            session_id: string,
+            orig: {
+              endpoint: {
+                type: string
+              },
+              address?: string,
+              overdial_suffix?: string
+            } | null,
+            dest: {
+              endpoint: {
+                type: string
+              },
+              address?: string,
+              overdial_suffix?: string
+            } | null
+          }
+        }
+      }
+    }
+  },
+  entry_node_id: string,
+  trigger_data: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `workspace_id` | `string \| null` | No | — |
+| `initial_leg_id` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | Direction of the initial leg. |
+| `started_at` | `string \| null \| null` | No | When the initial leg started. `null` in the acceptance snapshot returned by call creation. |
+| `ended_at` | `string \| null \| null` | No | When the call's last leg ended. `null` while any leg is still in progress. Recordings and transcripts can still arrive after this instant, so it does not mean the call is finished being written. |
+| `live` | `boolean \| null` | No | Whether any leg in the call is still held live. A leg stays live until its end is recorded or, when no end is observed, until its liveness window expires, so this can remain `true` briefly after a disconnect. `false` covers the interval between a leg ending and its settlement being confirmed, and says nothing about whether transcription has finished. |
+| `has_recording` | `boolean \| null` | No | Whether the call ever produced a recording. It stays `true` for the life of the call, so it records that a recording was made rather than promising one can still be fetched. |
+| `has_transcript` | `boolean \| null` | No | Whether the call ever produced a transcript. A failed transcription attempt does not set it, and a later failure does not clear it. |
+| `parties` | `object[] \| null` | No | The distinct participant observations the call's legs recorded, for display beside the call. The length is not a count of people and not a reconstruction of the leg graph. |
+| `sequence` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parties full type">
+
+```text
+{
+  endpoint?: {
+    type?: string | null,
+    sip?: {
+      contact?: string | null
+    } | null,
+    bridge_pstn?: {
+      forward_to?: string | null,
+      forward_as?: string | null
+    } | null,
+    bridge_sip?: {
+      trunk_id?: string | null
+    } | null
+  } | null | null,
+  address?: string | null | null,
+  overdial_suffix?: string | null,
+  trunk_id?: string | null | null,
+  user_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sequence full type">
+
+```text
+{
+  id?: string | null | null,
+  run_id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTranscript
+
+`voiceCalls.getTranscript`
+
+Get a call's transcript.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceCalls.getTranscript({ call_id: 'vcs_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string \| null` | No | — |
+| `parties` | `object[] \| null` | No | Each distinct stored party heard in `cues`, once. A stream with no recorded party adds nothing here; its cues carry a `null` party. |
+| `cues` | `object[] \| null` | No | Every cue of the call in spoken order. A cue without times sits at the start of its stream. |
+| `complete` | `boolean \| null` | No | `false` when a stream's every transcription failed, or the read was cut at its limit. `true` does not mean every stream has cues: a stream where nothing was heard, one never transcribed, or one whose transcript has not arrived yet contributes none and leaves this `true`. |
+| `evaluated_at` | `string \| null` | No | The instant retention was decided at. A transcript can expire after it. |
+
+<AccordionGroup>
+<Accordion title="parties full type">
+
+```text
+{
+  endpoint?: {
+    type?: string | null,
+    sip?: {
+      contact?: string | null
+    } | null,
+    bridge_pstn?: {
+      forward_to?: string | null,
+      forward_as?: string | null
+    } | null,
+    bridge_sip?: {
+      trunk_id?: string | null
+    } | null
+  } | null | null,
+  address?: string | null | null,
+  overdial_suffix?: string | null,
+  trunk_id?: string | null | null,
+  user_id?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cues full type">
+
+```text
+{
+  party?: number | null | null,
+  start_at?: string | null | null,
+  end_at?: string | null | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRecordings
+
+`voiceCalls.listRecordings`
+
+List a call's recordings and transcripts.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.voiceCalls.listRecordings({ call_id: 'vcs_01krdgeqcxet5s7t44vh8rt9mg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `call_id` | `string` | Yes | — |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `media` | `object[] \| null` | No | The stored audio this read covers, each stream once. |
+| `recordings` | `object[] \| null` | No | Each leg's view of that audio. |
+| `transcripts` | `object[] \| null` | No | Every transcription attempt over that audio, including failed ones. |
+| `truncated` | `boolean \| null` | No | Whether a collection above was cut at this read's per-collection limit of 500. When `true`, there is more than is shown here and this response is not the whole set. `false` means no collection hit that limit, and a collection that could not be read in full fails the request rather than returning a short answer. What `false` does not establish is that every recording made has arrived: delivery into this store is asynchronous, so a recording made moments ago can be absent from a complete read. |
+| `evaluated_at` | `string \| null` | No | The instant each collection's retention was decided at. Nothing here stays true because you are still holding the response. A recording can expire after it. |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | null,
+  leg_id?: string | null,
+  call_id?: string | null | null,
+  codec?: string | null,
+  state?: string | null,
+  offset_ms?: number | null,
+  audio_ms?: number | null,
+  source_party?: {
+    endpoint?: {
+      type?: string | null,
+      sip?: {
+        contact?: string | null
+      } | null,
+      bridge_pstn?: {
+        forward_to?: string | null,
+        forward_as?: string | null
+      } | null,
+      bridge_sip?: {
+        trunk_id?: string | null
+      } | null
+    } | null | null,
+    address?: string | null | null,
+    overdial_suffix?: string | null,
+    trunk_id?: string | null | null,
+    user_id?: string | null | null
+  } | null | null,
+  started_at?: string | null,
+  ended_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recordings full type">
+
+```text
+{
+  id?: string | null,
+  leg_id?: string | null,
+  call_id?: string | null | null,
+  number?: string | null,
+  channel?: string | null,
+  media_id?: string | null,
+  media_started_at?: string | null,
+  started_at?: string | null,
+  ended_at?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="transcripts full type">
+
+```text
+{
+  id?: string | null,
+  leg_id?: string | null,
+  call_id?: string | null | null,
+  media_id?: string | null,
+  media_started_at?: string | null,
+  state?: string | null,
+  source?: string | null,
+  model?: string | null,
+  channel?: string | null,
+  cues?: {
+    seq?: number | null,
+    start_ms?: number | null | null,
+    end_ms?: number | null | null,
+    text?: string | null
+  }[] | null,
+  source_party?: {
+    endpoint?: {
+      type?: string | null,
+      sip?: {
+        contact?: string | null
+      } | null,
+      bridge_pstn?: {
+        forward_to?: string | null,
+        forward_as?: string | null
+      } | null,
+      bridge_sip?: {
+        trunk_id?: string | null
+      } | null
+    } | null | null,
+    address?: string | null | null,
+    overdial_suffix?: string | null,
+    trunk_id?: string | null | null,
+    user_id?: string | null | null
+  } | null | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

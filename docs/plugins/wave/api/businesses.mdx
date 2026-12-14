@@ -1,0 +1,137 @@
+---
+title: "Wave API: Businesses"
+sidebarTitle: "Businesses"
+description: "Wave API reference for Businesses: 2 `wave.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Wave API reference](/plugins/wave/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`businesses.get`
+
+Get a business. Runs the documented Wave GraphQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.wave.api.businesses.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | ID of business. - If defined, it will fetch that business. - If not defined and the access token is restricted to a single business, it will fetch that business. - If not defined and the access token can access multiple businesses, it will fetch the user's default business. To set a default business see https://support.waveapps.com/hc/en-us/articles/208621226. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The unique identifier for the business. |
+| `name` | `string \| null` | No | The name of the business. |
+| `isPersonal` | `boolean \| null` | No | Is the business a personal one with limited functionality compared to regular businesses. |
+| `organizationalType` | `string \| null` | No | The organization type of the business. |
+| `currency` | `object \| null` | No | The currency of the business. |
+| `timezone` | `string \| null` | No | The timezone of the business. |
+| `tollFree` | `string \| null` | No | The toll free number of the business. |
+| `website` | `string \| null` | No | The website of the business. |
+| `isArchived` | `boolean \| null` | No | Is the business hidden from view by default. |
+| `createdAt` | `string \| null` | No | When the business was created. |
+| `modifiedAt` | `string \| null` | No | When the business was last modified. |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  code?: string | null,
+  symbol?: string | null,
+  name?: string | null,
+  plural?: string | null,
+  exponent?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`businesses.list`
+
+List businesses. Runs the documented Wave GraphQL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.wave.api.businesses.list({ page: 1, pageSize: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | 1-based page number to retrieve. |
+| `pageSize` | `number \| null` | No | Limit on how many items each page should return. |
+| `isArchived` | `boolean \| null` | No | Filter by archived status. If not provided, excludes archived businesses by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `edges` | `object[] \| null` | No | List of businesses. |
+| `pageInfo` | `object \| null` | No | Information about pagination. |
+
+<AccordionGroup>
+<Accordion title="edges full type">
+
+```text
+{
+  node?: {
+    id?: string | null,
+    name?: string | null,
+    isPersonal?: boolean | null,
+    organizationalType?: string | null,
+    currency?: {
+      code?: string | null,
+      symbol?: string | null,
+      name?: string | null,
+      plural?: string | null,
+      exponent?: number | null
+    } | null,
+    timezone?: string | null,
+    tollFree?: string | null,
+    website?: string | null,
+    isArchived?: boolean | null,
+    createdAt?: string | null,
+    modifiedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  currentPage?: number | null,
+  totalPages?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,170 @@
+---
+title: "Factorial API: Resource Fields"
+sidebarTitle: "Resource Fields"
+description: "Factorial API reference for Resource Fields: 3 `factorial.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Factorial API reference](/plugins/factorial/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`resourceFields.create`
+
+Creates an schema custom field.
+
+**Risk:** `write`
+
+```ts
+await corsair.factorial.api.resourceFields.create({
+	schema_id: '1',
+	company_id: '1',
+	label: 'T-shirt size',
+	field_type: 'text',
+	required: true,
+	max_value: 10,
+	min_value: 0,
+	position: 2,
+	editable: 'team_leader',
+	visible: 'everybody',
+	options: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | Schema identifier |
+| `company_id` | `string` | Yes | Company identifier |
+| `label` | `string` | No | Resource field label |
+| `field_type` | `text \| long_text \| date \| rating \| checkbox \| single_choice \| multiple_choice \| money \| cents` | Yes | Type of the value for the resource field |
+| `required` | `boolean` | Yes | Requirement to fill this resource field |
+| `max_value` | `number` | No | Maximum value for range field type |
+| `min_value` | `number` | No | Minimum value for range field type |
+| `position` | `number` | No | Field position within schema |
+| `editable` | `owned \| reportees \| team_leader \| legal_entity \| everybody` | Yes | Group for which this field is editable |
+| `visible` | `owned \| reportees \| team_leader \| legal_entity \| everybody` | Yes | Group for which this field is visible |
+| `options` | `string[]` | No | Array of options to choose from |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  field_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`resourceFields.get`
+
+Reads schema custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.resourceFields.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Resource field identifiers |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  field_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`resourceFields.list`
+
+Reads schema custom fields. Follow the next cursor using after_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.factorial.api.resourceFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Resource field identifiers |
+| `field_ids` | `string[]` | No | Custom Field identifiers |
+| `schema_ids` | `string[]` | No | Custom Resources Schema identifiers |
+| `limit` | `number` | No | Maximum records per page. |
+| `after_id` | `string` | No | Forward cursor from the preceding response. |
+| `before_id` | `string` | No | Backward cursor from the following response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  data?: {
+    id?: string | null,
+    field_id?: string | null
+  }[] | null,
+  meta?: {
+    start_cursor?: string | null,
+    end_cursor?: string | null,
+    has_previous_page?: boolean | null,
+    has_next_page?: boolean | null,
+    limit?: number | null,
+    total?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

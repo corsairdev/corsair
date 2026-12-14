@@ -1,0 +1,295 @@
+---
+title: "Salesloft API: Opportunities"
+sidebarTitle: "Opportunities"
+description: "Salesloft API reference for Opportunities: 2 `salesloft.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Salesloft API reference](/plugins/salesloft/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`opportunities.get`
+
+Fetches a single Opportunity record. Returns Opportunity records synced from the CRM and created via API. To Create, Update and Delete opportunities, refer to this External Mapping guide [here](https://developer.salesloft.com/docs/platform/guides/import-opportunities/).
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.opportunities.get({ id: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Opportunity ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  amount?: string | null,
+  stage_name?: string | null,
+  probability?: string | null,
+  crm_id?: string | null,
+  crm_type?: string | null,
+  account_crm_id?: string | null,
+  owner_crm_id?: string | null,
+  account_name?: string | null,
+  created_by_crm_id?: string | null,
+  opportunity_type?: string | null,
+  owner_crm_name?: string | null,
+  owner_name?: string | null,
+  crm_last_updated_date?: string | null,
+  close_date?: string | null,
+  is_closed?: boolean | null,
+  is_won?: boolean | null,
+  crm_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_date?: string | null,
+  opportunity_window_person_id?: number | null,
+  opportunity_window_started_at?: string | null,
+  custom_fields?: {
+  } | null,
+  currency_iso_code?: string | null,
+  tags?: string[] | null,
+  most_recent_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_step_number?: number | null,
+  most_recent_step_account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`opportunities.list`
+
+Lists multiple Opportunity records. Returns Opportunity records synced from the CRM and created via API. To Create, Update and Delete opportunities, refer to this External Mapping guide [here](https://developer.salesloft.com/docs/platform/guides/import-opportunities/).
+
+**Risk:** `read`
+
+```ts
+await corsair.salesloft.api.opportunities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | IDs of opportunities to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `crm_id` | `string[]` | No | CRM IDs of opportunities to fetch. If a record can't be found, that record won't be returned and your request will be successful |
+| `person_id` | `number` | No | Filters to only opportunities associated with the given person |
+| `tag` | `string[]` | No | Filters opportunities by the tags applied to the opportunity. Multiple tags can be applied |
+| `tag_id` | `number[]` | No | Filters opportunities by the tag id's applied to the opportunity. Multiple tag id's can be applied |
+| `account_crm_id` | `string` | No | Filters to only opportunities associated with the given crm account |
+| `account_id` | `number` | No | Filters to only opportunities associated with the given account for teams without a CRM connected |
+| `associated_account_id` | `number` | No | Filters to only opportunities associated with the given associated account for CRM connected teams |
+| `owner_crm_id` | `string` | No | Filters to only opportunities associated with the given crm owner |
+| `opportunity_type` | `string` | No | Filters to only opportunities associated with the opportunity type |
+| `owner_id` | `number` | No | Filters to only opportunities associated with the given user |
+| `name` | `string[]` | No | Filters to only opportunities associated with the given name |
+| `stage_name` | `string` | No | Filters to only opportunities associated with the given stage name |
+| `is_closed` | `boolean` | No | Filters to only opportunities that are closed |
+| `is_won` | `boolean` | No | Filters to only opportunities that are won |
+| `most_recent_cadence_id` | `number` | No | Filters to only opportunities associated with the most recent cadence id |
+| `scoped_fields` | `string[]` | No | Specify explicit scoped fields desired on the Opportunity Resource. |
+| `sort_by` | `created_at \| updated_at \| crm_last_updated_date \| close_date` | No | Key to sort on, must be one of: created_at, updated_at, crm_last_updated_date, close_date. Defaults to updated_at |
+| `sort_direction` | `ASC \| DESC` | No | Direction to sort in, must be one of: ASC, DESC. Defaults to DESC |
+| `per_page` | `number` | No | How many records to show per page in the range [1, 100]. Defaults to 25 |
+| `page` | `number` | No | The current page to fetch results from. Defaults to 1. Pages above 100 cost more of the team's 600 points a minute (3 points each for pages 101-150, 8 up to 250, 10 up to 500, 30 above); read long lists with an `updated_at` range instead. |
+| `include_paging_counts` | `boolean` | No | Whether to include total_pages and total_count in the metadata. Defaults to false |
+| `limit_paging_counts` | `boolean` | No | Specifies whether the max limit of 10k records should be applied to pagination counts. Affects the total_count and total_pages data |
+| `created_at` | `object` | No | Range filter on created_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `created_at[gt]=...`). |
+| `updated_at` | `object` | No | Range filter on updated_at: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `updated_at[gt]=...`). |
+| `created_date` | `object` | No | Range filter on created_date: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `created_date[gt]=...`). |
+| `close_date` | `object` | No | Range filter on close_date: any of `gt`, `gte`, `lt`, `lte` with an ISO 8601 timestamp (sent as `close_date[gt]=...`). |
+
+<AccordionGroup>
+<Accordion title="created_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated_at full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="created_date full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="close_date full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | Filters, page and sort the answer used (filtering-paging-sorting). |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  amount?: string | null,
+  stage_name?: string | null,
+  probability?: string | null,
+  crm_id?: string | null,
+  crm_type?: string | null,
+  account_crm_id?: string | null,
+  owner_crm_id?: string | null,
+  account_name?: string | null,
+  created_by_crm_id?: string | null,
+  opportunity_type?: string | null,
+  owner_crm_name?: string | null,
+  owner_name?: string | null,
+  crm_last_updated_date?: string | null,
+  close_date?: string | null,
+  is_closed?: boolean | null,
+  is_won?: boolean | null,
+  crm_url?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_date?: string | null,
+  opportunity_window_person_id?: number | null,
+  opportunity_window_started_at?: string | null,
+  custom_fields?: {
+  } | null,
+  currency_iso_code?: string | null,
+  tags?: string[] | null,
+  most_recent_cadence?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_step?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  most_recent_step_number?: number | null,
+  most_recent_step_account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  owner?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  creator?: {
+    id?: number | null,
+    _href?: string | null
+  } | null,
+  account?: {
+    id?: number | null,
+    _href?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  filtering?: {
+  } | null,
+  paging?: {
+    per_page?: number | null,
+    current_page?: number | null,
+    next_page?: number | null | null,
+    prev_page?: number | null | null,
+    total_pages?: number | null | null,
+    total_count?: number | null | null
+  } | null,
+  sorting?: {
+    sort_by?: string | null,
+    sort_direction?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

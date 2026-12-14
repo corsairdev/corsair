@@ -1,0 +1,2421 @@
+---
+title: "incident.io API: Alert Routes"
+sidebarTitle: "Alert Routes"
+description: "incident.io API reference for Alert Routes: 5 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`alertRoutes.create`
+
+Create Alert Routes V3.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alertRoutes.create({
+	alert_sources: [{
+		alert_source_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+		condition_groups: [{
+			conditions: [{
+				subject: 'alert.priority',
+				operation: 'one_of',
+				param_bindings: [{}],
+			}],
+		}],
+	}],
+	condition_groups: [{
+		conditions: [{
+			subject: 'alert.priority',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	enabled: true,
+	escalation_config: {
+		escalation_targets: [{}],
+		auto_cancel_escalations: true,
+	},
+	expressions: [{
+		label: 'Team Slack channel',
+		reference: 'incident.severity',
+		root_reference: 'incident.status',
+		operations: [{ operation_type: 'navigate' }],
+	}],
+	grouping_config: {
+		default: { enabled: true },
+	},
+	incident_config: { enabled: true },
+	is_private: true,
+	message_config: {
+		destinations: [{
+			condition_groups: [{
+				conditions: [{
+					subject: 'alert.priority',
+					operation: 'one_of',
+					param_bindings: [{}],
+				}],
+			}],
+		}],
+	},
+	name: 'Checkout API',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_sources` | `object[]` | Yes | Which alert sources this route matches |
+| `condition_groups` | `object[]` | Yes | Filter: the condition groups that must be true for this route to fire |
+| `enabled` | `boolean` | Yes | Whether this alert route is enabled |
+| `escalation_config` | `object` | Yes | — |
+| `expressions` | `object[]` | Yes | The expressions used by bindings in this route |
+| `grouping_config` | `object` | Yes | — |
+| `incident_config` | `object` | Yes | — |
+| `is_private` | `boolean` | Yes | Whether this alert route is private. Private alert routes only create private incidents from alerts. |
+| `message_config` | `object` | Yes | — |
+| `name` | `string` | Yes | The name of this alert route, for the user's reference |
+| `owning_team_ids` | `string[]` | No | IDs of teams that own this alert route |
+
+<AccordionGroup>
+<Accordion title="alert_sources full type">
+
+```text
+{
+  alert_source_id: string,
+  condition_groups: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="escalation_config full type">
+
+```text
+{
+  auto_cancel_escalations: boolean,
+  escalation_targets: {
+    escalation_paths?: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    users?: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  }[],
+  when_alert_joins_group?: {
+    grace_period_seconds?: number,
+    mode: on_priority_increase | on_each_new_alert
+  }
+}
+```
+</Accordion>
+
+<Accordion title="expressions full type">
+
+```text
+{
+  else_branch?: {
+    result: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  },
+  label: string,
+  operations: {
+    branches?: {
+      branches: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[],
+        result: {
+          array_value?: {
+            literal?: string,
+            reference?: string
+          }[],
+          value?: {
+            literal?: string,
+            reference?: string
+          }
+        }
+      }[],
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    cast?: {
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    concatenate?: {
+      reference: string
+    },
+    filter?: {
+      condition_groups: {
+        conditions: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[]
+      }[]
+    },
+    navigate?: {
+      reference: string
+    },
+    operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+    parse?: {
+      returns: {
+        array: boolean,
+        type: string
+      },
+      source: string
+    }
+  }[],
+  reference: string,
+  root_reference: string
+}[]
+```
+</Accordion>
+
+<Accordion title="grouping_config full type">
+
+```text
+{
+  default: {
+    ai_enabled?: boolean,
+    ai_instructions?: string,
+    enabled: boolean,
+    grouping_keys?: {
+      reference: string
+    }[],
+    window_seconds?: number,
+    window_type?: rolling | fixed
+  }
+}
+```
+</Accordion>
+
+<Accordion title="incident_config full type">
+
+```text
+{
+  auto_decline_enabled?: boolean,
+  condition_groups?: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  enabled: boolean,
+  incident_template?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  },
+  membership_teams?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  },
+  template?: {
+    custom_fields?: {
+      binding: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      custom_field_id: string,
+      merge_strategy: first-wins | last-wins | append
+    }[],
+    incident_mode?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    incident_type?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    membership_teams?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    name: {
+      autogenerated?: boolean,
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    severity?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      merge_strategy: first-wins | max
+    },
+    start_in_triage?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    summary?: {
+      autogenerated?: boolean,
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="message_config full type">
+
+```text
+{
+  destinations: {
+    condition_groups: {
+      conditions: {
+        operation: string,
+        param_bindings: {
+          array_value?: {
+            literal?: string,
+            reference?: string
+          }[],
+          value?: {
+            literal?: string,
+            reference?: string
+          }
+        }[],
+        subject: string
+      }[]
+    }[],
+    ms_teams_targets?: {
+      binding: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      channel_visibility: public | private | dm | group_chat | assistant,
+      group_alerts_summary?: boolean
+    },
+    slack_targets?: {
+      binding: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      channel_visibility: public | private | dm | group_chat | assistant,
+      group_alerts_summary?: boolean
+    }
+  }[],
+  template?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_route` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_route full type">
+
+```text
+{
+  alert_sources?: {
+    alert_source_id?: string | null,
+    condition_groups?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  enabled?: boolean | null,
+  escalation_config?: {
+    auto_cancel_escalations?: boolean | null,
+    escalation_targets?: {
+      escalation_paths?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      users?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    }[] | null,
+    when_alert_joins_group?: {
+      grace_period_seconds?: number | null,
+      mode?: string | null
+    } | null
+  } | null,
+  expressions?: {
+    else_branch?: {
+      result?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    } | null,
+    label?: string | null,
+    operations?: {
+      branches?: {
+        branches?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          result?: {
+            array_value?: {
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          } | null
+        }[] | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      cast?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      concatenate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      filter?: {
+        condition_groups?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      navigate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      operation_type?: string | null,
+      parse?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null,
+        source?: string | null
+      } | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    reference?: string | null,
+    returns?: {
+      array?: boolean | null,
+      type?: string | null
+    } | null,
+    root_reference?: string | null
+  }[] | null,
+  grouping_config?: {
+    default?: {
+      ai_enabled?: boolean | null,
+      ai_instructions?: string | null,
+      enabled?: boolean | null,
+      grouping_keys?: {
+        reference?: string | null
+      }[] | null,
+      window_seconds?: number | null,
+      window_type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  incident_config?: {
+    auto_decline_enabled?: boolean | null,
+    condition_groups?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    enabled?: boolean | null,
+    incident_template?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    membership_teams?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    template?: {
+      custom_fields?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        custom_field_id?: string | null,
+        merge_strategy?: string | null
+      }[] | null,
+      incident_mode?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      incident_type?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      membership_teams?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      name?: {
+        autogenerated?: boolean | null,
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      severity?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        merge_strategy?: string | null
+      } | null,
+      start_in_triage?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      summary?: {
+        autogenerated?: boolean | null,
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  is_private?: boolean | null,
+  message_config?: {
+    destinations?: {
+      condition_groups?: {
+        conditions?: {
+          operation?: {
+            label?: string | null,
+            value?: string | null
+          } | null,
+          param_bindings?: {
+            array_value?: {
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          subject?: {
+            label?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null
+      }[] | null,
+      ms_teams_targets?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        channel_visibility?: string | null,
+        group_alerts_summary?: boolean | null
+      } | null,
+      slack_targets?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        channel_visibility?: string | null,
+        group_alerts_summary?: boolean | null
+      } | null
+    }[] | null,
+    template?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  } | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  updated_at?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`alertRoutes.delete`
+
+Delete Alert Routes V3.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.alertRoutes.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the alert route |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`alertRoutes.get`
+
+Show Alert Routes V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.alertRoutes.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the alert route |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_route` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_route full type">
+
+```text
+{
+  alert_sources?: {
+    alert_source_id?: string | null,
+    condition_groups?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  enabled?: boolean | null,
+  escalation_config?: {
+    auto_cancel_escalations?: boolean | null,
+    escalation_targets?: {
+      escalation_paths?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      users?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    }[] | null,
+    when_alert_joins_group?: {
+      grace_period_seconds?: number | null,
+      mode?: string | null
+    } | null
+  } | null,
+  expressions?: {
+    else_branch?: {
+      result?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    } | null,
+    label?: string | null,
+    operations?: {
+      branches?: {
+        branches?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          result?: {
+            array_value?: {
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          } | null
+        }[] | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      cast?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      concatenate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      filter?: {
+        condition_groups?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      navigate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      operation_type?: string | null,
+      parse?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null,
+        source?: string | null
+      } | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    reference?: string | null,
+    returns?: {
+      array?: boolean | null,
+      type?: string | null
+    } | null,
+    root_reference?: string | null
+  }[] | null,
+  grouping_config?: {
+    default?: {
+      ai_enabled?: boolean | null,
+      ai_instructions?: string | null,
+      enabled?: boolean | null,
+      grouping_keys?: {
+        reference?: string | null
+      }[] | null,
+      window_seconds?: number | null,
+      window_type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  incident_config?: {
+    auto_decline_enabled?: boolean | null,
+    condition_groups?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    enabled?: boolean | null,
+    incident_template?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    membership_teams?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    template?: {
+      custom_fields?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        custom_field_id?: string | null,
+        merge_strategy?: string | null
+      }[] | null,
+      incident_mode?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      incident_type?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      membership_teams?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      name?: {
+        autogenerated?: boolean | null,
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      severity?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        merge_strategy?: string | null
+      } | null,
+      start_in_triage?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      summary?: {
+        autogenerated?: boolean | null,
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  is_private?: boolean | null,
+  message_config?: {
+    destinations?: {
+      condition_groups?: {
+        conditions?: {
+          operation?: {
+            label?: string | null,
+            value?: string | null
+          } | null,
+          param_bindings?: {
+            array_value?: {
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          subject?: {
+            label?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null
+      }[] | null,
+      ms_teams_targets?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        channel_visibility?: string | null,
+        group_alerts_summary?: boolean | null
+      } | null,
+      slack_targets?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        channel_visibility?: string | null,
+        group_alerts_summary?: boolean | null
+      } | null
+    }[] | null,
+    template?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  } | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  updated_at?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`alertRoutes.list`
+
+List Alert Routes V3.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.alertRoutes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Number of alert routes to return per page |
+| `after` | `string` | No | The ID of the last alert route on the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_routes` | `object[] \| null` | No | — |
+| `pagination_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_routes full type">
+
+```text
+{
+  enabled?: boolean | null,
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`alertRoutes.replace`
+
+Update Alert Routes V3.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.alertRoutes.replace({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	alert_sources: [{
+		alert_source_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+		condition_groups: [{
+			conditions: [{
+				subject: 'alert.priority',
+				operation: 'one_of',
+				param_bindings: [{}],
+			}],
+		}],
+	}],
+	condition_groups: [{
+		conditions: [{
+			subject: 'alert.priority',
+			operation: 'one_of',
+			param_bindings: [{}],
+		}],
+	}],
+	enabled: true,
+	escalation_config: {
+		escalation_targets: [{}],
+		auto_cancel_escalations: true,
+	},
+	expressions: [{
+		label: 'Team Slack channel',
+		reference: 'incident.severity',
+		root_reference: 'incident.status',
+		operations: [{ operation_type: 'navigate' }],
+	}],
+	grouping_config: {
+		default: { enabled: true },
+	},
+	incident_config: { enabled: true },
+	is_private: true,
+	message_config: {
+		destinations: [{
+			condition_groups: [{
+				conditions: [{
+					subject: 'alert.priority',
+					operation: 'one_of',
+					param_bindings: [{}],
+				}],
+			}],
+		}],
+	},
+	name: 'Checkout API',
+	version: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier of the alert route |
+| `alert_sources` | `object[]` | Yes | Which alert sources this route matches |
+| `condition_groups` | `object[]` | Yes | Filter: the condition groups that must be true for this route to fire |
+| `enabled` | `boolean` | Yes | Whether this alert route is enabled |
+| `escalation_config` | `object` | Yes | — |
+| `expressions` | `object[]` | Yes | The expressions used by bindings in this route |
+| `grouping_config` | `object` | Yes | — |
+| `incident_config` | `object` | Yes | — |
+| `is_private` | `boolean` | Yes | Whether this alert route is private. Private alert routes only create private incidents from alerts. |
+| `message_config` | `object` | Yes | — |
+| `name` | `string` | Yes | The name of this alert route, for the user's reference |
+| `owning_team_ids` | `string[]` | No | IDs of teams that own this alert route |
+| `version` | `number` | Yes | The version this update will create. It must be one more than the route's latest version, otherwise the update is rejected - guarding against concurrent edits. |
+
+<AccordionGroup>
+<Accordion title="alert_sources full type">
+
+```text
+{
+  alert_source_id: string,
+  condition_groups: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="condition_groups full type">
+
+```text
+{
+  conditions: {
+    operation: string,
+    param_bindings: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }[],
+    subject: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="escalation_config full type">
+
+```text
+{
+  auto_cancel_escalations: boolean,
+  escalation_targets: {
+    escalation_paths?: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    },
+    users?: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  }[],
+  when_alert_joins_group?: {
+    grace_period_seconds?: number,
+    mode: on_priority_increase | on_each_new_alert
+  }
+}
+```
+</Accordion>
+
+<Accordion title="expressions full type">
+
+```text
+{
+  else_branch?: {
+    result: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  },
+  label: string,
+  operations: {
+    branches?: {
+      branches: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[],
+        result: {
+          array_value?: {
+            literal?: string,
+            reference?: string
+          }[],
+          value?: {
+            literal?: string,
+            reference?: string
+          }
+        }
+      }[],
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    cast?: {
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    concatenate?: {
+      reference: string
+    },
+    filter?: {
+      condition_groups: {
+        conditions: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[]
+      }[]
+    },
+    navigate?: {
+      reference: string
+    },
+    operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+    parse?: {
+      returns: {
+        array: boolean,
+        type: string
+      },
+      source: string
+    }
+  }[],
+  reference: string,
+  root_reference: string
+}[]
+```
+</Accordion>
+
+<Accordion title="grouping_config full type">
+
+```text
+{
+  default: {
+    ai_enabled?: boolean,
+    ai_instructions?: string,
+    enabled: boolean,
+    grouping_keys?: {
+      reference: string
+    }[],
+    window_seconds?: number,
+    window_type?: rolling | fixed
+  }
+}
+```
+</Accordion>
+
+<Accordion title="incident_config full type">
+
+```text
+{
+  auto_decline_enabled?: boolean,
+  condition_groups?: {
+    conditions: {
+      operation: string,
+      param_bindings: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }[],
+      subject: string
+    }[]
+  }[],
+  enabled: boolean,
+  incident_template?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  },
+  membership_teams?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  },
+  template?: {
+    custom_fields?: {
+      binding: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      custom_field_id: string,
+      merge_strategy: first-wins | last-wins | append
+    }[],
+    incident_mode?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    incident_type?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    membership_teams?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    name: {
+      autogenerated?: boolean,
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    severity?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      merge_strategy: first-wins | max
+    },
+    start_in_triage?: {
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    },
+    summary?: {
+      autogenerated?: boolean,
+      binding?: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="message_config full type">
+
+```text
+{
+  destinations: {
+    condition_groups: {
+      conditions: {
+        operation: string,
+        param_bindings: {
+          array_value?: {
+            literal?: string,
+            reference?: string
+          }[],
+          value?: {
+            literal?: string,
+            reference?: string
+          }
+        }[],
+        subject: string
+      }[]
+    }[],
+    ms_teams_targets?: {
+      binding: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      channel_visibility: public | private | dm | group_chat | assistant,
+      group_alerts_summary?: boolean
+    },
+    slack_targets?: {
+      binding: {
+        array_value?: {
+          literal?: string,
+          reference?: string
+        }[],
+        value?: {
+          literal?: string,
+          reference?: string
+        }
+      },
+      channel_visibility: public | private | dm | group_chat | assistant,
+      group_alerts_summary?: boolean
+    }
+  }[],
+  template?: {
+    array_value?: {
+      literal?: string,
+      reference?: string
+    }[],
+    value?: {
+      literal?: string,
+      reference?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `alert_route` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="alert_route full type">
+
+```text
+{
+  alert_sources?: {
+    alert_source_id?: string | null,
+    condition_groups?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  condition_groups?: {
+    conditions?: {
+      operation?: {
+        label?: string | null,
+        value?: string | null
+      } | null,
+      param_bindings?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null,
+      subject?: {
+        label?: string | null,
+        reference?: string | null
+      } | null
+    }[] | null
+  }[] | null,
+  created_at?: string | null,
+  enabled?: boolean | null,
+  escalation_config?: {
+    auto_cancel_escalations?: boolean | null,
+    escalation_targets?: {
+      escalation_paths?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null,
+      users?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    }[] | null,
+    when_alert_joins_group?: {
+      grace_period_seconds?: number | null,
+      mode?: string | null
+    } | null
+  } | null,
+  expressions?: {
+    else_branch?: {
+      result?: {
+        array_value?: {
+          literal?: string | null,
+          reference?: string | null
+        }[] | null,
+        value?: {
+          literal?: string | null,
+          reference?: string | null
+        } | null
+      } | null
+    } | null,
+    label?: string | null,
+    operations?: {
+      branches?: {
+        branches?: {
+          condition_groups?: {
+            conditions?: {
+              operation?: {
+                label?: string | null,
+                value?: string | null
+              } | null,
+              param_bindings?: {
+                array_value?: {
+                  literal?: string | null,
+                  reference?: string | null
+                }[] | null,
+                value?: {
+                  literal?: string | null,
+                  reference?: string | null
+                } | null
+              }[] | null,
+              subject?: {
+                label?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null
+          }[] | null,
+          result?: {
+            array_value?: {
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          } | null
+        }[] | null,
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      cast?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null
+      } | null,
+      concatenate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      filter?: {
+        condition_groups?: {
+          conditions?: {
+            operation?: {
+              label?: string | null,
+              value?: string | null
+            } | null,
+            param_bindings?: {
+              array_value?: {
+                literal?: string | null,
+                reference?: string | null
+              }[] | null,
+              value?: {
+                literal?: string | null,
+                reference?: string | null
+              } | null
+            }[] | null,
+            subject?: {
+              label?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null
+        }[] | null
+      } | null,
+      navigate?: {
+        reference?: string | null,
+        reference_label?: string | null
+      } | null,
+      operation_type?: string | null,
+      parse?: {
+        returns?: {
+          array?: boolean | null,
+          type?: string | null
+        } | null,
+        source?: string | null
+      } | null,
+      returns?: {
+        array?: boolean | null,
+        type?: string | null
+      } | null
+    }[] | null,
+    reference?: string | null,
+    returns?: {
+      array?: boolean | null,
+      type?: string | null
+    } | null,
+    root_reference?: string | null
+  }[] | null,
+  grouping_config?: {
+    default?: {
+      ai_enabled?: boolean | null,
+      ai_instructions?: string | null,
+      enabled?: boolean | null,
+      grouping_keys?: {
+        reference?: string | null
+      }[] | null,
+      window_seconds?: number | null,
+      window_type?: string | null
+    } | null
+  } | null,
+  id?: string | null,
+  incident_config?: {
+    auto_decline_enabled?: boolean | null,
+    condition_groups?: {
+      conditions?: {
+        operation?: {
+          label?: string | null,
+          value?: string | null
+        } | null,
+        param_bindings?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null,
+        subject?: {
+          label?: string | null,
+          reference?: string | null
+        } | null
+      }[] | null
+    }[] | null,
+    enabled?: boolean | null,
+    incident_template?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    membership_teams?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null,
+    template?: {
+      custom_fields?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        custom_field_id?: string | null,
+        merge_strategy?: string | null
+      }[] | null,
+      incident_mode?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      incident_type?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      membership_teams?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      name?: {
+        autogenerated?: boolean | null,
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      severity?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        merge_strategy?: string | null
+      } | null,
+      start_in_triage?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null,
+      summary?: {
+        autogenerated?: boolean | null,
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null
+      } | null
+    } | null
+  } | null,
+  is_private?: boolean | null,
+  message_config?: {
+    destinations?: {
+      condition_groups?: {
+        conditions?: {
+          operation?: {
+            label?: string | null,
+            value?: string | null
+          } | null,
+          param_bindings?: {
+            array_value?: {
+              literal?: string | null,
+              reference?: string | null
+            }[] | null,
+            value?: {
+              literal?: string | null,
+              reference?: string | null
+            } | null
+          }[] | null,
+          subject?: {
+            label?: string | null,
+            reference?: string | null
+          } | null
+        }[] | null
+      }[] | null,
+      ms_teams_targets?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        channel_visibility?: string | null,
+        group_alerts_summary?: boolean | null
+      } | null,
+      slack_targets?: {
+        binding?: {
+          array_value?: {
+            literal?: string | null,
+            reference?: string | null
+          }[] | null,
+          value?: {
+            literal?: string | null,
+            reference?: string | null
+          } | null
+        } | null,
+        channel_visibility?: string | null,
+        group_alerts_summary?: boolean | null
+      } | null
+    }[] | null,
+    template?: {
+      array_value?: {
+        literal?: string | null,
+        reference?: string | null
+      }[] | null,
+      value?: {
+        literal?: string | null,
+        reference?: string | null
+      } | null
+    } | null
+  } | null,
+  name?: string | null,
+  owning_team_ids?: string[] | null,
+  updated_at?: string | null,
+  version?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,66 @@
+---
+title: "Procore API: Document Markup"
+sidebarTitle: "Document Markup"
+description: "Procore API reference for Document Markup: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getorcreateDownloadablePdf
+
+`documentMarkup.getorcreateDownloadablePdf`
+
+Show or Create Document Markup Downloadable PDF. Find or Create Document Markup Downloadable PDF. Starts processing to create a downloadable PDF with markup. When completed, the same request will include a download URL for the PDF. item_id, item_type, and attachment_id paramters are the same parameters included in the URL when viewing the attachment in procore. Example: app.procore.com/161072/project/submittal_logs/document_viewer?attachment_id=43&item_id=42&item_type=SubmittalLog&project_id=161072.
+
+**Risk:** `write`
+
+```ts
+await corsair.procore.api.documentMarkup.getorcreateDownloadablePdf({
+	project_id: 449476,
+	item_id: 706429,
+	item_type: 'SubmittalLogApprover',
+	attachment_id: 719417,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | No | The Procore company id, sent as the `Procore-Company-Id` header Procore requires on every call. Leave it out to use the account's stored `company_id`; companies.list lists the ids. |
+| `version_datetime` | `string` | No | Optional ISO 8601 timestamp (UTC) used to retrieve the state of the document and its markup as of that point in time. Omit to retrieve the current version. |
+| `project_id` | `number` | Yes | ID of the project that owns the item and its attachment. |
+| `item_id` | `number` | Yes | The ID of the parent item this document belongs to |
+| `item_type` | `string` | Yes | The type of the parent item this document belongs to (eg SubmittalLog) |
+| `attachment_id` | `number` | Yes | ID of the ProstoreFile (attachment) being marked up. Matches the `attachment_id` shown in the document viewer URL. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null | null,
+  error_message?: string | number | null | null,
+  status?: string | null,
+  url?: string | number | null,
+  pusher_message_name?: string | number | null
+} | {
+  id?: number | string | null,
+  error_message?: string | number | null | null,
+  status?: string | null,
+  url?: string | number | null | null,
+  pusher_message_name?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

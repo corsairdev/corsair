@@ -1,0 +1,567 @@
+---
+title: "Microsoft Advertising API: Conversion Value Rules"
+sidebarTitle: "Conversion Value Rules"
+description: "Microsoft Advertising API reference for Conversion Value Rules: 5 `microsoftadvertising.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Advertising API reference](/plugins/microsoftadvertising/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`conversionValueRules.add`
+
+Creates conversion value rules (`ConversionValueRules`) that raise or lower a conversion's value by location, device or audience. `Lcid` sets the locale (1033, English US, by default). Returns the new `ConversionValueRuleIds`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.conversionValueRules.add({
+	ConversionValueRules: [{ Value: 1.5 }],
+	Lcid: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ConversionValueRules` | `object[] \| null` | No | The conversion value rules to be created. |
+| `Lcid` | `number \| null` | No | The locale identifier (LCID) for the request. The default value is 1033 for *EnglishUS*. For more LCID values, see LCID Value Set. |
+
+<AccordionGroup>
+<Accordion title="ConversionValueRules full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    LocationCondition?: {
+      IncludedLocations?: (
+        {
+          Id?: number | null,
+          Name?: string | null,
+          Type?: Country | SubGeography | MetroArea | City | PostalCode | County | Neighborhood | null
+        } | null
+      )[] | null,
+      ExcludedLocations?: (
+        {
+          Id?: number | null,
+          Name?: string | null,
+          Type?: Country | SubGeography | MetroArea | City | PostalCode | County | Neighborhood | null
+        } | null
+      )[] | null,
+      IncludedLocationIntent?: PeopleInOrSearchingForOrViewingPages | PeopleIn | PeopleSearchingForOrViewingPages | null,
+      ExcludedLocationIntent?: PeopleInOrSearchingForOrViewingPages | PeopleIn | PeopleSearchingForOrViewingPages | null,
+      IsPrimary?: boolean | null
+    } | null,
+    AudienceCondition?: {
+      Audiences?: (
+        {
+          Id?: string | null,
+          Name?: string | null,
+          Type?: string | null
+        } | null
+      )[] | null,
+      IsPrimary?: boolean | null
+    } | null,
+    DeviceCondition?: {
+      DeviceTypes?: string | null,
+      IsPrimary?: boolean | null
+    } | null,
+    Value?: number | null,
+    Operation?: Add | Multiply | null,
+    CurrencyCode?: string | null,
+    Status?: Active | Paused | Deleted | Invalid | null,
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConversionValueRuleIds` | `string[] \| null \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAccountId
+
+`conversionValueRules.listByAccountId`
+
+Lists the conversion value rules of the account `AccountId`, with names in the locale `Lcid` (1033, English US, by default).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.conversionValueRules.listByAccountId({ AccountId: '180512345', Lcid: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `AccountId` | `string \| null` | No | Fetch conversion value rules from this account ID. |
+| `Lcid` | `number \| null` | No | The locale identifier (LCID) for the request. The default value is 1033 for *EnglishUS*. For more LCID values, see LCID Value Set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConversionValueRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ConversionValueRules full type">
+
+```text
+(
+  {
+    Name?: string | null | null,
+    LocationCondition?: {
+      IncludedLocations?: (
+        {
+          Id?: number | null | null,
+          Name?: string | null | null,
+          Type?: string | null | null
+        } | null
+      )[] | null | null,
+      ExcludedLocations?: (
+        {
+          Id?: number | null | null,
+          Name?: string | null | null,
+          Type?: string | null | null
+        } | null
+      )[] | null | null,
+      IncludedLocationIntent?: string | null | null,
+      ExcludedLocationIntent?: string | null | null,
+      IsPrimary?: boolean | null | null
+    } | null | null,
+    AudienceCondition?: {
+      Audiences?: (
+        {
+          Id?: string | null | null,
+          Name?: string | null | null,
+          Type?: string | null | null
+        } | null
+      )[] | null | null,
+      IsPrimary?: boolean | null | null
+    } | null | null,
+    DeviceCondition?: {
+      DeviceTypes?: string | null | null,
+      IsPrimary?: boolean | null | null
+    } | null | null,
+    Value?: number | null | null,
+    Operation?: string | null | null,
+    CurrencyCode?: string | null | null,
+    Status?: string | null | null,
+    Id?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByIds
+
+`conversionValueRules.listByIds`
+
+Reads conversion value rules by id (`RuleIds`), with names in the locale `Lcid` (1033, English US, by default). Ids that fail come back in `PartialErrors`.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftadvertising.api.conversionValueRules.listByIds({
+	RuleIds: ['846307207'],
+	Lcid: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `RuleIds` | `string[] \| null` | No | The IDs of the conversion value rules to fetch. |
+| `Lcid` | `number \| null` | No | The locale identifier (LCID) for the request. The default value is 1033 for *EnglishUS*. For more LCID values, see LCID Value Set |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ConversionValueRules` | `object[] \| null` | No | — |
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ConversionValueRules full type">
+
+```text
+(
+  {
+    Name?: string | null | null,
+    LocationCondition?: {
+      IncludedLocations?: (
+        {
+          Id?: number | null | null,
+          Name?: string | null | null,
+          Type?: string | null | null
+        } | null
+      )[] | null | null,
+      ExcludedLocations?: (
+        {
+          Id?: number | null | null,
+          Name?: string | null | null,
+          Type?: string | null | null
+        } | null
+      )[] | null | null,
+      IncludedLocationIntent?: string | null | null,
+      ExcludedLocationIntent?: string | null | null,
+      IsPrimary?: boolean | null | null
+    } | null | null,
+    AudienceCondition?: {
+      Audiences?: (
+        {
+          Id?: string | null | null,
+          Name?: string | null | null,
+          Type?: string | null | null
+        } | null
+      )[] | null | null,
+      IsPrimary?: boolean | null | null
+    } | null | null,
+    DeviceCondition?: {
+      DeviceTypes?: string | null | null,
+      IsPrimary?: boolean | null | null
+    } | null | null,
+    Value?: number | null | null,
+    Operation?: string | null | null,
+    CurrencyCode?: string | null | null,
+    Status?: string | null | null,
+    Id?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`conversionValueRules.update`
+
+Updates conversion value rules (`ConversionValueRules`, each with its `Id`): conditions, value adjustment and name. Items that fail come back in `PartialErrors`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.conversionValueRules.update({
+	ConversionValueRules: [{ Id: '309592528' }],
+	Lcid: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `ConversionValueRules` | `object[] \| null` | No | The conversion value rules to update. |
+| `Lcid` | `number \| null` | No | The locale identifier (LCID) for the request. The default value is 1033 for *EnglishUS*. For more LCID values, see LCID Value Set |
+
+<AccordionGroup>
+<Accordion title="ConversionValueRules full type">
+
+```text
+(
+  {
+    Name?: string | null,
+    LocationCondition?: {
+      IncludedLocations?: (
+        {
+          Id?: number | null,
+          Name?: string | null,
+          Type?: Country | SubGeography | MetroArea | City | PostalCode | County | Neighborhood | null
+        } | null
+      )[] | null,
+      ExcludedLocations?: (
+        {
+          Id?: number | null,
+          Name?: string | null,
+          Type?: Country | SubGeography | MetroArea | City | PostalCode | County | Neighborhood | null
+        } | null
+      )[] | null,
+      IncludedLocationIntent?: PeopleInOrSearchingForOrViewingPages | PeopleIn | PeopleSearchingForOrViewingPages | null,
+      ExcludedLocationIntent?: PeopleInOrSearchingForOrViewingPages | PeopleIn | PeopleSearchingForOrViewingPages | null,
+      IsPrimary?: boolean | null
+    } | null,
+    AudienceCondition?: {
+      Audiences?: (
+        {
+          Id?: string | null,
+          Name?: string | null,
+          Type?: string | null
+        } | null
+      )[] | null,
+      IsPrimary?: boolean | null
+    } | null,
+    DeviceCondition?: {
+      DeviceTypes?: string | null,
+      IsPrimary?: boolean | null
+    } | null,
+    Value?: number | null,
+    Operation?: Add | Multiply | null,
+    CurrencyCode?: string | null,
+    Status?: Active | Paused | Deleted | Invalid | null,
+    Id?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`conversionValueRules.updateStatus`
+
+Sets the status (`Status`: `Active`, `Paused` or `Deleted`) of the conversion value rules `RuleIds`. Items that fail come back in `PartialErrors`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.microsoftadvertising.api.conversionValueRules.updateStatus({
+	RuleIds: ['846307207'],
+	Status: 'Active',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerAccountId` | `string` | No | The ad account the request acts on; must match the AccountId in the body when both are set. Defaults to the plugin's accountId. |
+| `customerId` | `string` | No | The manager account (customer) the user operates from. Defaults to the plugin's customerId. |
+| `RuleIds` | `string[] \| null` | No | Update the status of the conversion value rules with these IDs. |
+| `Status` | `Active \| Paused \| Deleted \| Invalid \| null` | No | The new status to be applied to the specified conversion value rules. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PartialErrors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PartialErrors full type">
+
+```text
+(
+  {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null
+  } | {
+    FieldPath?: string | null | null,
+    ErrorCode?: string | null | null,
+    Message?: string | null | null,
+    Code?: number | null | null,
+    Details?: string | null | null,
+    Index?: number | null | null,
+    Type?: string | null | null,
+    ForwardCompatibilityMap?: (
+      {
+        Key?: string | null | null,
+        Value?: string | null | null
+      } | null
+    )[] | null | null,
+    DisapprovedText?: string | null | null,
+    ReasonCode?: number | null | null,
+    Location?: string | null | null,
+    Appealable?: boolean | null | null,
+    PublisherCountry?: string | null | null
+  } | null
+)[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

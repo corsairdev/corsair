@@ -1,0 +1,160 @@
+---
+title: "Mixmax API: Meetings"
+sidebarTitle: "Meetings"
+description: "Mixmax API reference for Meetings: 2 `mixmax.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mixmax API reference](/plugins/mixmax/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTranscript
+
+`meetings.getTranscript`
+
+Retrieve the transcript of one Mixmax meeting.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.meetings.getTranscript({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userId` | `string` | Yes | — |
+| `meetingId` | `string` | Yes | — |
+| `transcript` | `object[]` | Yes | — |
+| `cleanedTranscript` | `object[]` | No | — |
+| `participantNames` | `string[]` | Yes | — |
+| `actualParticipantNames` | `string[]` | No | — |
+| `deletedAt` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="transcript full type">
+
+```text
+{
+  name: string,
+  message: string,
+  timestamp: number,
+  relativeTimestamp?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="cleanedTranscript full type">
+
+```text
+{
+  name: string,
+  message: string,
+  timestamp: number,
+  relativeTimestamp?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchSummaries
+
+`meetings.searchSummaries`
+
+Search Mixmax meeting summaries by attendee, title, and date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.mixmax.api.meetings.searchSummaries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isExternal` | `boolean \| true \| false` | No | — |
+| `from` | `string` | No | — |
+| `to` | `string` | No | — |
+| `attendee` | `string` | No | — |
+| `title` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `owner` | `me \| shared \| workspace` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetings` | `object[]` | Yes | — |
+| `total` | `number` | Yes | — |
+| `hasMore` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meetings full type">
+
+```text
+{
+  id: string,
+  calendarId: string | null,
+  title: string | null,
+  startTime: string | null,
+  endTime: string | null,
+  actionItemsCount: number,
+  participants: {
+    email: string | null,
+    name: string | null
+  }[],
+  llmParticipants?: (string | {
+    fullName: string,
+    displayName: string,
+    company?: string | null,
+    role?: string | null,
+    originalLabel?: string | null
+  })[],
+  calendarAttendees?: {
+    email?: string,
+    name?: string,
+    responseStatus?: string,
+    isExternalToWorkspaceDomains?: boolean,
+    isWorkspaceMember?: boolean,
+    isExpandedFromGroup?: boolean,
+    originalGroupEmail?: string
+  }[],
+  owner?: {
+    email: string,
+    name: string
+  } | null,
+  ownershipLevel: string,
+  isExternalMeeting: boolean,
+  meetingCreatedAt: string,
+  sharedWithCount: number,
+  status?: string,
+  syncedTo?: {
+    crm: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,176 @@
+---
+title: "Codemagic API: Dashboards"
+sidebarTitle: "Dashboards"
+description: "Codemagic API reference for Dashboards: 3 `codemagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Codemagic API reference](/plugins/codemagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`dashboards.get`
+
+Returns a shared build dashboard by its uuid. Codemagic answers it without a token; the plugin still needs a stored API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.dashboards.get({ uuid: '3f9c2a1e-7b4d-4e8a-9c6f-2d1b5a8e4c70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | null,
+  name?: string | null,
+  icon_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBuilds
+
+`dashboards.listBuilds`
+
+Lists the builds shown on a shared build dashboard; pages with cursor. Codemagic answers it without a token; the plugin still needs a stored API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.codemagic.api.dashboards.listBuilds({ uuid: '3f9c2a1e-7b4d-4e8a-9c6f-2d1b5a8e4c70' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | — |
+| `cursor` | `any` | No | A unique identifier after which the results should be returned. |
+| `page_size` | `number` | No | The maximum number of results per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_size` | `number \| null` | No | — |
+| `cursor` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  app?: {
+    id?: string | null,
+    name?: string | null,
+    icon_url?: string | null | null
+  } | null,
+  workflow?: {
+    id?: string | null,
+    source?: string | null,
+    name?: string | null | null
+  } | null,
+  status?: string | null,
+  index?: number | null,
+  artifacts?: {
+    name?: string | null,
+    size_in_bytes?: number | null,
+    type?: string | null,
+    version_code?: string | null | null,
+    version_name?: string | null | null,
+    download?: {
+      artifact_group?: string | null,
+      artifact_id?: string | null,
+      file_name?: string | null
+    } | null
+  }[] | null,
+  labels?: string[] | null,
+  release_notes?: {
+    language?: string | null,
+    text?: string | null
+  }[] | null,
+  created_at?: string | null,
+  commit?: {
+    hash?: string | null | null,
+    avatar_url?: string | null | null,
+    author_name?: string | null | null,
+    author_email?: string | null | null,
+    message?: string | null | null,
+    url?: string | null | null
+  } | null | null,
+  branch?: string | null | null,
+  tag?: string | null | null,
+  pull_request?: {
+    number?: number | null,
+    source_branch?: string | null,
+    destination_branch?: string | null
+  } | null | null,
+  started_at?: string | null | null,
+  finished_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`dashboards.rename`
+
+Renames a build dashboard; its shared link stays the same.
+
+**Risk:** `write`
+
+```ts
+await corsair.codemagic.api.dashboards.rename({ dashboard_id: '65c3d4e5f6a7b80012c9d0e1', name: 'app-store-connect' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dashboard_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Codemagic accepted the call; it answered with no body. |
+
+
+
+---
+

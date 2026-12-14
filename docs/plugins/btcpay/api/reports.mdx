@@ -1,0 +1,83 @@
+---
+title: "BTCPay Server API: Reports"
+sidebarTitle: "Reports"
+description: "BTCPay Server API reference for Reports: 2 `btcpay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [BTCPay Server API reference](/plugins/btcpay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`reports.list`
+
+Get the names of reports currently available for the store. Permission: btcpay.store.canviewreports.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.reports.list({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+
+
+
+**Output:** `string[]`
+
+
+---
+
+## run
+
+`reports.run`
+
+Run an available store report over an explicit date range. The search value is a comma-separated list of field:value filters. Required report filter: ; view: The report name returned by Get available reports, for example view:Invoices. Date filters: ; daterange: A predefined range. Supported values are alltime, today, yesterday, thisweek, lastweek, thismonth, lastmonth, last30d, thisquarter, lastquarter, thisyear, lastyear, yeartodate, -1d, -24h, -3d, and -7d. alltime covers the Unix epoch through the current time. ; startdate: The inclusive start date or timestamp. Use this instead of daterange for a custom range. ; enddate: The inclusive end date or timestamp. It is optional when startdate is present and defaults to the current time. It cannot be used without startdate. ; timezone: An IANA timezone such as America/New_York or Asia/Tokyo. It is required with daterange and whenever startdate or enddate does not contain an explicit UTC offset. Dates with an explicit offset use ISO 8601, for example 2026-01-01T00:00:00Z or 2026-01-01T09:00:00+09:00. The resolved start date must be before the resolved end date. Other search filters are accepted but ignored by the built-in report providers. Body: search (required). Permission: btcpay.store.canviewreports.
+
+**Risk:** `read`
+
+```ts
+await corsair.btcpay.api.reports.run({ storeId: '9CiNzKoANXxmk5ayZngSXrHTiVvvgCrwrpFQd4m2K776', search: 'view:Invoices,daterange:thismonth,timezone:UTC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `storeId` | `string` | Yes | Store ID of the item |
+| `search` | `string` | Yes | A report search string containing a report view and date range. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportName` | `string \| null` | No | The canonical report name. |
+| `timeZone` | `string \| null` | No | The timezone from the search string, when specified. |
+| `from` | `number \| null` | No | The inclusive start of the effective report range. |
+| `to` | `number \| null` | No | The inclusive end of the effective report range. |
+| `fields` | `object[] \| null` | No | The report columns in the same order as each data row. |
+| `data` | `any[][] \| null` | No | The report rows. Datetime values are Unix timestamps. Amount and decimal values are strings to preserve precision. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

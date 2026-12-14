@@ -1,0 +1,3252 @@
+---
+title: "Nutrient API: Builds"
+sidebarTitle: "Builds"
+description: "Nutrient API reference for Builds: 4 `nutrient.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Nutrient API reference](/plugins/nutrient/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## analyze
+
+`builds.analyze`
+
+Performs analysis of the Build API request without actually executing it.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.builds.analyze({
+	parts: [{
+		file: { url: 'https://www.nutrient.io/api/assets/downloads/samples/pdf/sample.pdf' },
+	}],
+	output: { type: 'pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parts` | `object[]` | Yes | Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file supplied as a remote file object with url and optional sha256. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context. |
+| `actions` | `object[]` | No | Actions to be performed on the document after it is built. |
+| `output` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+(
+  {
+    file: {
+      url: string,
+      sha256?: string
+    },
+    password?: string,
+    pages?: {
+      start?: number,
+      end?: number
+    },
+    layout?: {
+      orientation?: portrait | landscape,
+      size?: A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | Letter | Legal | {
+        width?: number,
+        height?: number
+      },
+      margin?: {
+        left?: number,
+        top?: number,
+        right?: number,
+        bottom?: number
+      }
+    },
+    content_type?: string,
+    markup_mode?: noMarkup | original | simpleMarkup | allMarkup,
+    email_language?: string,
+    email_timezone?: string,
+    half_transparent_header_footer?: boolean,
+    render_only_print_area?: boolean,
+    actions?: (
+      {
+        type: applyInstantJson,
+        file: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: applyXfdf,
+        file: {
+          url: string,
+          sha256?: string
+        },
+        ignorePageRotation?: boolean,
+        richTextEnabled?: boolean
+      } | {
+        type: flatten,
+        annotationIds?: (string | number)[]
+      } | {
+        type: ocr,
+        language: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[],
+        skipOcrForSearchableDocuments?: boolean
+      } | {
+        type: rotate,
+        rotateBy: 90 | 180 | 270
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        text: string,
+        fontFamily?: string,
+        fontSize?: number,
+        fontColor?: string,
+        fontStyle?: (bold | italic)[]
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        image: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: preset,
+        strategyOptions: {
+          preset: credit-card-number | date | email-address | international-phone-number | ipv4 | ipv6 | mac-address | north-american-phone-number | social-security-number | time | url | us-zip-code | vin,
+          includeAnnotations?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: regex,
+        strategyOptions: {
+          regex: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: text,
+        strategyOptions: {
+          text: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: word_based,
+        strategyOptions: {
+          word_based: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: applyRedactions
+      }
+    )[]
+  } | {
+    html: {
+      url: string,
+      sha256?: string
+    },
+    assets?: string[],
+    layout?: {
+      orientation?: portrait | landscape,
+      size?: A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | Letter | Legal | {
+        width?: number,
+        height?: number
+      },
+      margin?: {
+        left?: number,
+        top?: number,
+        right?: number,
+        bottom?: number
+      }
+    },
+    rendering?: {
+      emulatedMediaType?: screen | print,
+      waitForSelector?: string,
+      waitTimeout?: number,
+      waitDelay?: number,
+      preferCssPageSize?: boolean,
+      generateDocumentOutline?: boolean,
+      scale?: number,
+      failOnResourceError?: boolean,
+      failOnConsoleError?: boolean
+    },
+    actions?: (
+      {
+        type: applyInstantJson,
+        file: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: applyXfdf,
+        file: {
+          url: string,
+          sha256?: string
+        },
+        ignorePageRotation?: boolean,
+        richTextEnabled?: boolean
+      } | {
+        type: flatten,
+        annotationIds?: (string | number)[]
+      } | {
+        type: ocr,
+        language: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[],
+        skipOcrForSearchableDocuments?: boolean
+      } | {
+        type: rotate,
+        rotateBy: 90 | 180 | 270
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        text: string,
+        fontFamily?: string,
+        fontSize?: number,
+        fontColor?: string,
+        fontStyle?: (bold | italic)[]
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        image: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: preset,
+        strategyOptions: {
+          preset: credit-card-number | date | email-address | international-phone-number | ipv4 | ipv6 | mac-address | north-american-phone-number | social-security-number | time | url | us-zip-code | vin,
+          includeAnnotations?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: regex,
+        strategyOptions: {
+          regex: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+… 1,174 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type: applyInstantJson,
+    file: {
+      url: string,
+      sha256?: string
+    }
+  } | {
+    type: applyXfdf,
+    file: {
+      url: string,
+      sha256?: string
+    },
+    ignorePageRotation?: boolean,
+    richTextEnabled?: boolean
+  } | {
+    type: flatten,
+    annotationIds?: (string | number)[]
+  } | {
+    type: ocr,
+    language: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[],
+    skipOcrForSearchableDocuments?: boolean
+  } | {
+    type: rotate,
+    rotateBy: 90 | 180 | 270
+  } | {
+    type: watermark,
+    width: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    height: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    top?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    right?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    bottom?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    left?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    rotation?: number,
+    opacity?: number,
+    text: string,
+    fontFamily?: string,
+    fontSize?: number,
+    fontColor?: string,
+    fontStyle?: (bold | italic)[]
+  } | {
+    type: watermark,
+    width: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    height: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    top?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    right?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    bottom?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    left?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    rotation?: number,
+    opacity?: number,
+    image: {
+      url: string,
+      sha256?: string
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: preset,
+    strategyOptions: {
+      preset: credit-card-number | date | email-address | international-phone-number | ipv4 | ipv6 | mac-address | north-american-phone-number | social-security-number | time | url | us-zip-code | vin,
+      includeAnnotations?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: regex,
+    strategyOptions: {
+      regex: string,
+      includeAnnotations?: boolean,
+      caseSensitive?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: text,
+    strategyOptions: {
+      text: string,
+      includeAnnotations?: boolean,
+      caseSensitive?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: word_based,
+    strategyOptions: {
+      word_based: string,
+      includeAnnotations?: boolean,
+      caseSensitive?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: applyRedactions
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  metadata?: {
+    title?: string | null,
+    author?: string
+  },
+  labels?: {
+    pages: number[],
+    label: string
+  }[],
+  user_password?: string,
+  owner_password?: string,
+  user_permissions?: (printing | modification | extract | annotations_and_forms | fill_forms | extract_accessibility | assemble | print_high_quality)[],
+  optimize?: {
+    grayscaleText?: boolean,
+    grayscaleGraphics?: boolean,
+    grayscaleImages?: boolean,
+    grayscaleFormFields?: boolean,
+    grayscaleAnnotations?: boolean,
+    disableImages?: boolean,
+    mrcCompression?: boolean,
+    imageOptimizationQuality?: number,
+    linearize?: boolean
+  },
+  type?: pdf
+} | {
+  metadata?: {
+    title?: string | null,
+    author?: string
+  },
+  labels?: {
+    pages: number[],
+    label: string
+  }[],
+  user_password?: string,
+  owner_password?: string,
+  user_permissions?: (printing | modification | extract | annotations_and_forms | fill_forms | extract_accessibility | assemble | print_high_quality)[],
+  optimize?: {
+    grayscaleText?: boolean,
+    grayscaleGraphics?: boolean,
+    grayscaleImages?: boolean,
+    grayscaleFormFields?: boolean,
+    grayscaleAnnotations?: boolean,
+    disableImages?: boolean,
+    mrcCompression?: boolean,
+    imageOptimizationQuality?: number,
+    linearize?: boolean
+  },
+  type: pdfa,
+  conformance?: pdfa-1a | pdfa-1b | pdfa-2a | pdfa-2b | pdfa-2u | pdfa-3a | pdfa-3b | pdfa-3u | pdfa-4 | pdfa-4e | pdfa-4f,
+  vectorization?: boolean,
+  rasterization?: boolean
+} | {
+  type: image,
+  format?: png | jpeg | jpg | webp,
+  pages?: {
+    start?: number,
+    end?: number
+  },
+  width?: number,
+  height?: number,
+  dpi?: number
+} | {
+  type: json-content,
+  plainText?: boolean,
+  structuredText?: boolean,
+  keyValuePairs?: boolean,
+  tables?: boolean,
+  language?: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[]
+} | {
+  type: docx | xlsx | pptx
+} | {
+  type: html,
+  layout?: page | reflow
+} | {
+  type: markdown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billing` | `object \| null` | No | Monetary cost estimate, when applicable. |
+| `cost` | `number \| null` | No | Legacy estimated cost in credits, when applicable. USD accounts use billing.estimatedCost instead. |
+| `costs` | `Record<string, number> \| null` | No | Legacy estimated cost in credits per credit kind, such as `processing`. |
+| `cost_breakdown` | `object[] \| null` | No | The legacy `costs` as a list sorted by `kind`. |
+| `required_features` | `object \| null` | No | Usage statistics for all features required to execute the request. |
+
+<AccordionGroup>
+<Accordion title="billing full type">
+
+```text
+{
+  currency?: string | null,
+  estimatedCost?: string | null | null,
+  components?: {
+    product?: string | null,
+    operation?: string | null,
+    unit?: string | null,
+    quantity?: number | null | null,
+    unitPrice?: string | null,
+    cost?: string | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cost_breakdown full type">
+
+```text
+{
+  kind?: string | null,
+  cost?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="required_features full type">
+
+```text
+Record<string, {
+  unit_cost?: number | null,
+  unit_type?: string | null,
+  units?: number | null,
+  kind?: string | null,
+  cost?: number | null,
+  usage?: string[] | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`builds.download`
+
+Download the result asset produced by a completed async job.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.builds.download({ jobId: '01J00000000000000000000000', jobToken: 'YOUR_NUTRIENT_JOB_TOKEN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | The async job ID. |
+| `jobToken` | `string` | Yes | The signed access token returned when the async job was admitted. Values are prefixed with `jat_`. |
+| `expectHtml` | `boolean` | No | Enable only for a Build job submitted with output.type set to html. This option selects the expected result format locally. |
+
+Use expectHtml for jobs submitted with output.type set to html.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`builds.get`
+
+Get the status of a previously scheduled async job.
+
+**Risk:** `read`
+
+```ts
+await corsair.nutrient.api.builds.get({ jobId: '01J00000000000000000000000', jobToken: 'YOUR_NUTRIENT_JOB_TOKEN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | The async job ID. |
+| `jobToken` | `string` | Yes | The signed access token returned when the async job was admitted. Values are prefixed with `jat_`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | `status` indicates the state of the job. Failed jobs include normalized failure information in `error`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  job_id?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  expires_at?: string | null,
+  result_url?: string | null,
+  result?: {
+    content_type?: string | null,
+    byte_size?: number | null,
+    sha256?: string | null,
+    filename?: string | null,
+    expires_at?: string | null,
+    expired?: boolean | null,
+    checksum?: {
+      algorithm?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  error?: {
+    reason?: string | null,
+    description?: string | null,
+    failingPaths?: {
+      path?: string | null,
+      details?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`builds.start`
+
+Submit a metered document build using remote files and get the job ID and job token. Poll the job before downloading its result. Build has no published per-call price; the actions in the build are charged at their respective rates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nutrient.api.builds.start({
+	parts: [{
+		file: { url: 'https://www.nutrient.io/api/assets/downloads/samples/pdf/sample.pdf' },
+	}],
+	output: { type: 'pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Optional idempotency key for async Build API admission. Reusing the same key with the same request payload and relevant headers returns the original async job. Reusing the same key with different work returns `409 Conflict`. The key must be non-empty, supplied at most once, and no longer than 255 bytes. |
+| `parts` | `object[]` | Yes | Parts of the document to be built. Multiple types of parts are supported: * `FilePart` that represents a binary input file supplied as a remote file object with url and optional sha256. * `HTMLPart` that represents an HTML input file along with it's assets. * `NewPagePart` that represents a document with empty pages. * `DocumentPart` that represents a document (with optional layer) managed by Nutrient Document Engine. Only applicable if used in a Document Engine context. |
+| `actions` | `object[]` | No | Actions to be performed on the document after it is built. |
+| `output` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parts full type">
+
+```text
+(
+  {
+    file: {
+      url: string,
+      sha256?: string
+    },
+    password?: string,
+    pages?: {
+      start?: number,
+      end?: number
+    },
+    layout?: {
+      orientation?: portrait | landscape,
+      size?: A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | Letter | Legal | {
+        width?: number,
+        height?: number
+      },
+      margin?: {
+        left?: number,
+        top?: number,
+        right?: number,
+        bottom?: number
+      }
+    },
+    content_type?: string,
+    markup_mode?: noMarkup | original | simpleMarkup | allMarkup,
+    email_language?: string,
+    email_timezone?: string,
+    half_transparent_header_footer?: boolean,
+    render_only_print_area?: boolean,
+    actions?: (
+      {
+        type: applyInstantJson,
+        file: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: applyXfdf,
+        file: {
+          url: string,
+          sha256?: string
+        },
+        ignorePageRotation?: boolean,
+        richTextEnabled?: boolean
+      } | {
+        type: flatten,
+        annotationIds?: (string | number)[]
+      } | {
+        type: ocr,
+        language: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[],
+        skipOcrForSearchableDocuments?: boolean
+      } | {
+        type: rotate,
+        rotateBy: 90 | 180 | 270
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        text: string,
+        fontFamily?: string,
+        fontSize?: number,
+        fontColor?: string,
+        fontStyle?: (bold | italic)[]
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        image: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: preset,
+        strategyOptions: {
+          preset: credit-card-number | date | email-address | international-phone-number | ipv4 | ipv6 | mac-address | north-american-phone-number | social-security-number | time | url | us-zip-code | vin,
+          includeAnnotations?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: regex,
+        strategyOptions: {
+          regex: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: text,
+        strategyOptions: {
+          text: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: word_based,
+        strategyOptions: {
+          word_based: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: applyRedactions
+      }
+    )[]
+  } | {
+    html: {
+      url: string,
+      sha256?: string
+    },
+    assets?: string[],
+    layout?: {
+      orientation?: portrait | landscape,
+      size?: A0 | A1 | A2 | A3 | A4 | A5 | A6 | A7 | A8 | Letter | Legal | {
+        width?: number,
+        height?: number
+      },
+      margin?: {
+        left?: number,
+        top?: number,
+        right?: number,
+        bottom?: number
+      }
+    },
+    rendering?: {
+      emulatedMediaType?: screen | print,
+      waitForSelector?: string,
+      waitTimeout?: number,
+      waitDelay?: number,
+      preferCssPageSize?: boolean,
+      generateDocumentOutline?: boolean,
+      scale?: number,
+      failOnResourceError?: boolean,
+      failOnConsoleError?: boolean
+    },
+    actions?: (
+      {
+        type: applyInstantJson,
+        file: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: applyXfdf,
+        file: {
+          url: string,
+          sha256?: string
+        },
+        ignorePageRotation?: boolean,
+        richTextEnabled?: boolean
+      } | {
+        type: flatten,
+        annotationIds?: (string | number)[]
+      } | {
+        type: ocr,
+        language: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[],
+        skipOcrForSearchableDocuments?: boolean
+      } | {
+        type: rotate,
+        rotateBy: 90 | 180 | 270
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        text: string,
+        fontFamily?: string,
+        fontSize?: number,
+        fontColor?: string,
+        fontStyle?: (bold | italic)[]
+      } | {
+        type: watermark,
+        width: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        height: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        top?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        right?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        bottom?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        left?: number | string | {
+          value: number,
+          unit: pt | %
+        },
+        rotation?: number,
+        opacity?: number,
+        image: {
+          url: string,
+          sha256?: string
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: preset,
+        strategyOptions: {
+          preset: credit-card-number | date | email-address | international-phone-number | ipv4 | ipv6 | mac-address | north-american-phone-number | social-security-number | time | url | us-zip-code | vin,
+          includeAnnotations?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+            flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: resetForm,
+            flags?: includeExclude,
+            fields?: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: named,
+            action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+          },
+          opacity?: number,
+          pdfObjectId?: number,
+          id?: string,
+          flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+          createdAt?: string,
+          updatedAt?: string,
+          name?: string,
+          creatorName?: string,
+          customData?: {
+          } | null,
+          rects?: number[][],
+          outlineColor?: string,
+          fillColor?: string,
+          overlayText?: string,
+          repeatOverlayText?: boolean,
+          color?: string,
+          rotation?: 0 | 90 | 180 | 270,
+          note?: string
+        },
+        strategy: regex,
+        strategyOptions: {
+          regex: string,
+          includeAnnotations?: boolean,
+          caseSensitive?: boolean,
+          start?: number,
+          limit?: number
+        }
+      } | {
+        type: createRedactions,
+        content?: {
+          v: 2,
+          type: string & pspdfkit/markup/redaction,
+          pageIndex: number,
+          bbox: number[],
+          action?: {
+            subAction?: {
+            },
+            type: goTo,
+            pageIndex: number
+          } | {
+            subAction?: {
+            },
+            type: goToRemote,
+            relativePath: string,
+            namedDestination?: string
+          } | {
+            subAction?: {
+            },
+            type: goToEmbedded,
+            relativePath: string,
+            newWindow?: boolean,
+            targetType?: parent | child
+          } | {
+            subAction?: {
+            },
+            type: launch,
+            filePath: string
+          } | {
+            subAction?: {
+            },
+            type: uri,
+            uri: string
+          } | {
+            subAction?: {
+            },
+            type: hide,
+            hide: boolean,
+            annotationReferences: {
+              fieldName?: string,
+              pdfObjectId?: number
+            }[]
+          } | {
+            subAction?: {
+            },
+            type: javascript,
+            script: string
+          } | {
+            subAction?: {
+            },
+            type: submitForm,
+            uri: string,
+… 1,174 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+(
+  {
+    type: applyInstantJson,
+    file: {
+      url: string,
+      sha256?: string
+    }
+  } | {
+    type: applyXfdf,
+    file: {
+      url: string,
+      sha256?: string
+    },
+    ignorePageRotation?: boolean,
+    richTextEnabled?: boolean
+  } | {
+    type: flatten,
+    annotationIds?: (string | number)[]
+  } | {
+    type: ocr,
+    language: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[],
+    skipOcrForSearchableDocuments?: boolean
+  } | {
+    type: rotate,
+    rotateBy: 90 | 180 | 270
+  } | {
+    type: watermark,
+    width: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    height: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    top?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    right?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    bottom?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    left?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    rotation?: number,
+    opacity?: number,
+    text: string,
+    fontFamily?: string,
+    fontSize?: number,
+    fontColor?: string,
+    fontStyle?: (bold | italic)[]
+  } | {
+    type: watermark,
+    width: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    height: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    top?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    right?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    bottom?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    left?: number | string | {
+      value: number,
+      unit: pt | %
+    },
+    rotation?: number,
+    opacity?: number,
+    image: {
+      url: string,
+      sha256?: string
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: preset,
+    strategyOptions: {
+      preset: credit-card-number | date | email-address | international-phone-number | ipv4 | ipv6 | mac-address | north-american-phone-number | social-security-number | time | url | us-zip-code | vin,
+      includeAnnotations?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: regex,
+    strategyOptions: {
+      regex: string,
+      includeAnnotations?: boolean,
+      caseSensitive?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: text,
+    strategyOptions: {
+      text: string,
+      includeAnnotations?: boolean,
+      caseSensitive?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: createRedactions,
+    content?: {
+      v: 2,
+      type: string & pspdfkit/markup/redaction,
+      pageIndex: number,
+      bbox: number[],
+      action?: {
+        subAction?: {
+        },
+        type: goTo,
+        pageIndex: number
+      } | {
+        subAction?: {
+        },
+        type: goToRemote,
+        relativePath: string,
+        namedDestination?: string
+      } | {
+        subAction?: {
+        },
+        type: goToEmbedded,
+        relativePath: string,
+        newWindow?: boolean,
+        targetType?: parent | child
+      } | {
+        subAction?: {
+        },
+        type: launch,
+        filePath: string
+      } | {
+        subAction?: {
+        },
+        type: uri,
+        uri: string
+      } | {
+        subAction?: {
+        },
+        type: hide,
+        hide: boolean,
+        annotationReferences: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: javascript,
+        script: string
+      } | {
+        subAction?: {
+        },
+        type: submitForm,
+        uri: string,
+        flags: (includeExclude | includeNoValueFields | exportFormat | getMethod | submitCoordinated | xfdf | includeAppendSaves | includeAnnotations | submitPDF | canonicalFormat | excludeNonUserAnnotations | excludeFKey | embedForm)[],
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: resetForm,
+        flags?: includeExclude,
+        fields?: {
+          fieldName?: string,
+          pdfObjectId?: number
+        }[]
+      } | {
+        subAction?: {
+        },
+        type: named,
+        action: nextPage | prevPage | firstPage | lastPage | goBack | goForward | goToPage | find | print | outline | search | brightness | zoomIn | zoomOut | saveAs | info
+      },
+      opacity?: number,
+      pdfObjectId?: number,
+      id?: string,
+      flags?: (noPrint | noZoom | noRotate | noView | hidden | invisible | readOnly | locked | toggleNoView | lockedContents)[],
+      createdAt?: string,
+      updatedAt?: string,
+      name?: string,
+      creatorName?: string,
+      customData?: {
+      } | null,
+      rects?: number[][],
+      outlineColor?: string,
+      fillColor?: string,
+      overlayText?: string,
+      repeatOverlayText?: boolean,
+      color?: string,
+      rotation?: 0 | 90 | 180 | 270,
+      note?: string
+    },
+    strategy: word_based,
+    strategyOptions: {
+      word_based: string,
+      includeAnnotations?: boolean,
+      caseSensitive?: boolean,
+      start?: number,
+      limit?: number
+    }
+  } | {
+    type: applyRedactions
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  metadata?: {
+    title?: string | null,
+    author?: string
+  },
+  labels?: {
+    pages: number[],
+    label: string
+  }[],
+  user_password?: string,
+  owner_password?: string,
+  user_permissions?: (printing | modification | extract | annotations_and_forms | fill_forms | extract_accessibility | assemble | print_high_quality)[],
+  optimize?: {
+    grayscaleText?: boolean,
+    grayscaleGraphics?: boolean,
+    grayscaleImages?: boolean,
+    grayscaleFormFields?: boolean,
+    grayscaleAnnotations?: boolean,
+    disableImages?: boolean,
+    mrcCompression?: boolean,
+    imageOptimizationQuality?: number,
+    linearize?: boolean
+  },
+  type?: pdf
+} | {
+  metadata?: {
+    title?: string | null,
+    author?: string
+  },
+  labels?: {
+    pages: number[],
+    label: string
+  }[],
+  user_password?: string,
+  owner_password?: string,
+  user_permissions?: (printing | modification | extract | annotations_and_forms | fill_forms | extract_accessibility | assemble | print_high_quality)[],
+  optimize?: {
+    grayscaleText?: boolean,
+    grayscaleGraphics?: boolean,
+    grayscaleImages?: boolean,
+    grayscaleFormFields?: boolean,
+    grayscaleAnnotations?: boolean,
+    disableImages?: boolean,
+    mrcCompression?: boolean,
+    imageOptimizationQuality?: number,
+    linearize?: boolean
+  },
+  type: pdfa,
+  conformance?: pdfa-1a | pdfa-1b | pdfa-2a | pdfa-2b | pdfa-2u | pdfa-3a | pdfa-3b | pdfa-3u | pdfa-4 | pdfa-4e | pdfa-4f,
+  vectorization?: boolean,
+  rasterization?: boolean
+} | {
+  type: image,
+  format?: png | jpeg | jpg | webp,
+  pages?: {
+    start?: number,
+    end?: number
+  },
+  width?: number,
+  height?: number,
+  dpi?: number
+} | {
+  type: json-content,
+  plainText?: boolean,
+  structuredText?: boolean,
+  keyValuePairs?: boolean,
+  tables?: boolean,
+  language?: croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor | (croatian | czech | danish | dutch | english | finnish | french | german | indonesian | italian | malay | norwegian | polish | portuguese | serbian | slovak | slovenian | spanish | swedish | turkish | afr | amh | ara | asm | aze | aze_cyrl | bel | ben | bod | bos | bre | bul | cat | ceb | ces | chi_sim | chi_sim_vert | chi_tra | chi_tra_vert | chr | cos | cym | dan | dan_frak | deu | deu_frak | digits | div | dzo | ell | eng | enm | epo | equ | est | eus | fao | fas | fil | fin | fra | frk | frm | fry | gla | gle | glg | grc | guj | hat | heb | hin | hrv | hun | hye | iku | ind | isl | ita | ita_old | jav | jpn | jpn_vert | kan | kat | kat_old | kaz | khm | kir | kmr | kor | kor_vert | kur | lao | lat | lav | lit | ltz | mal | mar | mkd | mlt | mon | mri | msa | mya | nep | nld | nor | oci | ocrb | ori | osd | pan | pol | por | pus | que | ron | rus | san | sin | slk | slk_frak | slv | snd | spa | spa_old | sqi | srp | srp_latn | sun | swa | swe | syr | tam | tat | tel | tgk | tgl | tha | tir | ton | tur | uig | ukr | urd | uzb | uzb_cyrl | vie | yid | yor)[]
+} | {
+  type: docx | xlsx | pptx
+} | {
+  type: html,
+  layout?: page | reflow
+} | {
+  type: markdown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    job_id?: string | null,
+    status?: string | null,
+    status_url?: string | null,
+    result_url?: string | null,
+    job_access_token?: string | null,
+    expires_at?: string | null
+  } | null
+}& {
+  usage?: {
+    requestCostCredits?: number,
+    remainingCredits?: number,
+    requestCostUsd?: number,
+    balanceUsd?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

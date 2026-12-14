@@ -1,0 +1,690 @@
+---
+title: "OpenSEO API: Local"
+sidebarTitle: "Local"
+description: "OpenSEO API reference for Local: 8 `openseo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [OpenSEO API reference](/plugins/openseo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## businessProfile
+
+`local.businessProfile`
+
+Get a Google Business Profile by name, CID or place ID
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.businessProfile({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	businessName: 'Houndstooth Coffee',
+	near: { latitude: 30.2672, longitude: -97.7431, radiusKm: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `businessName` | `string` | No | Business name as it appears on Google. Supply exactly one of businessName, cid, or placeId. |
+| `cid` | `string` | No | Google-defined business CID (from get_local_serp_results rows). Most precise identifier. |
+| `placeId` | `string` | No | Google Maps place_id (from get_local_serp_results rows). |
+| `near` | `object` | No | Coordinate to search from. Use it when the business name is ambiguous; otherwise locationCode is enough. |
+| `locationCode` | `number` | No | DataForSEO location code. Ignored when `near` is set; otherwise defaults to the project's market. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+
+<AccordionGroup>
+<Accordion title="near full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  radiusKm?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profile full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## businessQuestions
+
+`local.businessQuestions`
+
+Get the questions and answers on a Google Business Profile
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.businessQuestions({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	businessName: 'Houndstooth Coffee',
+	near: { latitude: 30.2672, longitude: -97.7431, radiusKm: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `businessName` | `string` | No | Business name as it appears on Google. Supply exactly one of businessName, cid, or placeId. |
+| `cid` | `string` | No | Google-defined business CID (from get_local_serp_results rows). Most precise identifier. |
+| `placeId` | `string` | No | Google Maps place_id (from get_local_serp_results rows). |
+| `near` | `object` | Yes | Coordinate and radius to search around. |
+| `depth` | `number` | No | Maximum Q&A rows to fetch (1-100). Defaults to 20. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+
+<AccordionGroup>
+<Accordion title="near full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  radiusKm: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `questions` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questions full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## businessReviews
+
+`local.businessReviews`
+
+Get a business's Google reviews with ratings and owner replies
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.businessReviews({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	businessName: 'Houndstooth Coffee',
+	near: { latitude: 30.2672, longitude: -97.7431, radiusKm: 10 },
+	depth: 20,
+	sortBy: 'newest',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `businessName` | `string` | No | Business name as it appears on Google. Supply exactly one of businessName, cid, or placeId. |
+| `cid` | `string` | No | Google-defined business CID (from get_local_serp_results rows). Most precise identifier. |
+| `placeId` | `string` | No | Google Maps place_id (from get_local_serp_results rows). |
+| `near` | `object` | No | Coordinate to search from. Use it when the business name is ambiguous; otherwise locationCode is enough. |
+| `locationCode` | `number` | No | DataForSEO location code. Ignored when `near` is set; otherwise defaults to the project's market. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+| `depth` | `number` | No | Number of reviews to collect (10-200). Defaults to 20. Billed per 10 reviews (per 20 when includeOtherSources is true). |
+| `sortBy` | `newest \| highest_rating \| lowest_rating \| relevant` | No | Review sort order. Defaults to newest. Ignored when includeOtherSources is true — the extended endpoint has no sort option. |
+| `includeOtherSources` | `boolean` | No | Also collect the reviews Google shows from other sites (Yelp, Tripadvisor, Trustpilot). Defaults to false. Costs more per review and cannot be sorted. |
+| `taskId` | `string` | No | Resume a previous call that returned status "processing". Pass back the taskId exactly as returned (format "google:&lt;id&gt;" or "extended:&lt;id&gt;"); it selects the right endpoint on its own. Resuming charges no extra credits. |
+
+<AccordionGroup>
+<Accordion title="near full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  radiusKm?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `taskId` | `string \| null` | No | — |
+| `reviews` | `object[] \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviews full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## businessUpdates
+
+`local.businessUpdates`
+
+Get the posts published on a Google Business Profile
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.businessUpdates({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	businessName: 'Houndstooth Coffee',
+	near: { latitude: 30.2672, longitude: -97.7431, radiusKm: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `businessName` | `string` | No | Business name as it appears on Google. Supply exactly one of businessName, cid, or placeId. |
+| `cid` | `string` | No | Google-defined business CID (from get_local_serp_results rows). Most precise identifier. |
+| `placeId` | `string` | No | Google Maps place_id (from get_local_serp_results rows). |
+| `near` | `object` | No | Coordinate to search from. Use it when the business name is ambiguous; otherwise locationCode is enough. |
+| `locationCode` | `number` | No | DataForSEO location code. Ignored when `near` is set; otherwise defaults to the project's market. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+| `depth` | `number` | No | Number of posts to collect (10-100). Defaults to 10. |
+| `taskId` | `string` | No | Resume a previous call that returned status "processing". Pass back the taskId exactly as returned. Resuming charges no extra credits. |
+
+<AccordionGroup>
+<Accordion title="near full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  radiusKm?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `taskId` | `string \| null` | No | — |
+| `updates` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updates full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`local.listCategories`
+
+List Google Business categories ranked by how many businesses use them
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.listCategories({ projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31', query: 'coffee', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `query` | `string` | No | Case-insensitive substring to match against category slugs (e.g. 'plumb'). |
+| `limit` | `number` | No | Maximum categories to return (1-200). Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `categories` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  category?: string | null,
+  businessCount?: number | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rankGrid
+
+`local.rankGrid`
+
+Map a business's Google Maps rank across a grid of points around a center
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.rankGrid({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	keyword: 'coffee shop',
+	target: { name: 'Houndstooth Coffee' },
+	center: { latitude: 30.2672, longitude: -97.7431 },
+	gridSize: 3,
+	spacingKm: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `keyword` | `string` | Yes | Search query to run on Google Maps at every grid point. |
+| `target` | `object` | Yes | The business to locate in each result set. Supply at least one of cid, placeId, or name. |
+| `center` | `object` | Yes | Coordinate the grid is centered on (usually the storefront). |
+| `gridSize` | `3 \| 5` | No | Grid width: 3 (9 searches) or 5 (25 searches). Defaults to 3. |
+| `spacingKm` | `number` | No | Distance between neighbouring grid points, in km. Defaults to 2. |
+| `device` | `desktop \| mobile` | No | Device the SERP is rendered for. Defaults to mobile. |
+| `zoom` | `number` | No | Map zoom every point is searched at. Defaults to a zoom derived from spacingKm and latitude so each point's viewport spans the grid spacing; override only when you need a specific viewport. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+
+<AccordionGroup>
+<Accordion title="target full type">
+
+```text
+{
+  cid?: string,
+  placeId?: string,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="center full type">
+
+```text
+{
+  latitude: number,
+  longitude: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `pointsReady` | `number \| null` | No | — |
+| `pointsTotal` | `number \| null` | No | — |
+| `retryAfterSeconds` | `number \| null` | No | — |
+| `grid` | `object[] \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `matchedBusiness` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="grid full type">
+
+```text
+{
+  row?: number | null,
+  col?: number | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  rank?: number | null | null,
+  resultsCount?: number | null,
+  topResult?: {
+    title?: string | null | null,
+    cid?: string | null | null
+  } | null | null,
+  error?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  pointsSearched?: number | null,
+  pointsFound?: number | null,
+  averageRank?: number | null | null,
+  top3Count?: number | null,
+  top10Count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="matchedBusiness full type">
+
+```text
+{
+  title?: string | null | null,
+  cid?: string | null | null,
+  placeId?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchBusinesses
+
+`local.searchBusinesses`
+
+Search local business listings near a coordinate
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.searchBusinesses({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	query: 'coffee shop',
+	near: { latitude: 30.2672, longitude: -97.7431, radiusKm: 5 },
+	minRating: 4,
+	limit: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `query` | `string` | No | Text the business name must contain, such as a trade word. For a business type, use categories. |
+| `near` | `object` | Yes | Coordinate and radius to search around. |
+| `categories` | `string[]` | No | Business categories to filter by (e.g. 'pizza_restaurant'). |
+| `minRating` | `number` | No | Only return businesses rated at least this (1-5). |
+| `minReviews` | `number` | No | Only return businesses with at least this many Google reviews. |
+| `isClaimed` | `boolean` | No | Filter by whether the listing is claimed by its owner. false surfaces unclaimed listings (outreach prospects). |
+| `sortBy` | `relevance \| rating \| reviews` | No | Sort order for returned rows. Defaults to relevance. |
+| `limit` | `number` | No | Maximum businesses to return (1-50). Defaults to 20. |
+| `offset` | `number` | No | Rows to skip for pagination. |
+
+<AccordionGroup>
+<Accordion title="near full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  radiusKm: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businesses` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="businesses full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## serpResults
+
+`local.serpResults`
+
+Get Google Maps or Local Finder results for a keyword from a coordinate
+
+**Risk:** `read`
+
+```ts
+await corsair.openseo.api.local.serpResults({
+	projectId: '6f1c2a9e-3b7d-4e58-9a14-2c8b5d7e0f31',
+	keyword: 'coffee shop',
+	near: { latitude: 30.2672, longitude: -97.7431 },
+	searchType: 'maps',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | Required. The OpenSEO project ID to scope this call to. Get one from list_projects. |
+| `keyword` | `string` | Yes | Search query to run on Google Maps or Local Finder. |
+| `near` | `object` | Yes | Coordinate (and optional map zoom) the SERP is fetched from. |
+| `searchType` | `maps \| local_finder` | No | Which local SERP to fetch. Defaults to maps. |
+| `device` | `desktop \| mobile` | No | Device the SERP is rendered for. Defaults to mobile, matching get_local_rank_grid. |
+| `depth` | `number` | No | Number of results to fetch (1-100). Defaults to 20. |
+| `languageCode` | `string` | No | Language code (e.g. 'en', 'es', 'vi'). Defaults to the project's default market language (see list_projects). |
+
+<AccordionGroup>
+<Accordion title="near full type">
+
+```text
+{
+  latitude: number,
+  longitude: number,
+  zoom?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  url?: string | null,
+  projectId?: string | null,
+  runId?: string | null,
+  creditsCharged?: number | null,
+  creditsRemaining?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

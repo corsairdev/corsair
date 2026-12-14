@@ -1,0 +1,843 @@
+---
+title: "SmolMachines API reference"
+sidebarTitle: "API"
+description: "API reference for the SmolMachines plugin in Corsair: every `smolmachines.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Check the account plan, resource limits and current costs.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgetRemainingMicros` | `number \| null` | No | — |
+| `effectiveMaxConcurrentMachines` | `number \| null` | No | — |
+| `effectiveMaxCpus` | `number` | Yes | — |
+| `effectiveMaxDiskGb` | `number` | Yes | — |
+| `effectiveMaxMachines` | `number` | Yes | — |
+| `effectiveMaxMemoryMb` | `number` | Yes | — |
+| `lowBalanceThresholdMicros` | `number \| null` | No | — |
+| `monthlyBudgetMicros` | `number \| null` | No | — |
+| `pendingPlanId` | `string \| null` | No | — |
+| `periodCost` | `object` | Yes | — |
+| `periodUsage` | `object` | Yes | — |
+| `plan` | `object \| null` | No | — |
+| `prepaidCreditMicros` | `number \| null` | No | — |
+| `runningMachines` | `number \| null` | No | — |
+| `status` | `string` | Yes | — |
+| `subOrganizationSpendMicros` | `number \| null` | No | — |
+| `tenantId` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="periodCost full type">
+
+```text
+{
+  amountDueMicros?: number | null,
+  baseMicros?: number | null,
+  cpuMicros: number,
+  creditAppliedMicros?: number | null,
+  diskMicros?: number | null,
+  egressMicros?: number | null,
+  execMicros: number,
+  freeCreditMicros?: number | null,
+  memoryMicros: number,
+  monthlyFeeMicros?: number | null,
+  totalMicros: number,
+  volumeDiscountMicros?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="periodUsage full type">
+
+```text
+{
+  consumedFrom?: string | null,
+  consumedTo?: string | null,
+  cpuHours: number,
+  diskGbHours: number,
+  egressGb: number,
+  from: string,
+  machineCount: number,
+  memoryGbHours: number,
+  tenantId: string,
+  to: string,
+  totalUptimeSeconds: number
+}
+```
+</Accordion>
+
+<Accordion title="plan full type">
+
+```text
+{
+  allowAlwaysOn: boolean,
+  budgetPolicy: string,
+  createdAt: string,
+  freeCreditMicros?: number | null,
+  id: string,
+  isDefault: boolean,
+  maxConcurrentMachines: number,
+  maxCpus: number,
+  maxDiskGb?: number | null,
+  maxEgressGb?: number | null,
+  maxGroups: number,
+  maxMachines: number,
+  maxMemoryMb: number,
+  monthlyBudgetMicros?: number | null,
+  monthlyFeeMicros: number,
+  name: string,
+  rateBaseHourMicros?: number | null,
+  rateCpuHourMicros: number,
+  rateDiskGbHourMicros?: number | null,
+  rateEgressGbMicros?: number | null,
+  rateExecMicros: number,
+  rateMemoryGbHourMicros: number,
+  selfServe?: boolean | null,
+  subOrganizations?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### plans
+
+`account.plans`
+
+Compare available plans without changing the subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.account.plans({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available` | `object[]` | Yes | — |
+| `current` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="available full type">
+
+```text
+{
+  allowAlwaysOn: boolean,
+  budgetPolicy: string,
+  createdAt: string,
+  freeCreditMicros?: number | null,
+  id: string,
+  isDefault: boolean,
+  maxConcurrentMachines: number,
+  maxCpus: number,
+  maxDiskGb?: number | null,
+  maxEgressGb?: number | null,
+  maxGroups: number,
+  maxMachines: number,
+  maxMemoryMb: number,
+  monthlyBudgetMicros?: number | null,
+  monthlyFeeMicros: number,
+  name: string,
+  rateBaseHourMicros?: number | null,
+  rateCpuHourMicros: number,
+  rateDiskGbHourMicros?: number | null,
+  rateEgressGbMicros?: number | null,
+  rateExecMicros: number,
+  rateMemoryGbHourMicros: number,
+  selfServe?: boolean | null,
+  subOrganizations?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="current full type">
+
+```text
+{
+  allowAlwaysOn: boolean,
+  budgetPolicy: string,
+  createdAt: string,
+  freeCreditMicros?: number | null,
+  id: string,
+  isDefault: boolean,
+  maxConcurrentMachines: number,
+  maxCpus: number,
+  maxDiskGb?: number | null,
+  maxEgressGb?: number | null,
+  maxGroups: number,
+  maxMachines: number,
+  maxMemoryMb: number,
+  monthlyBudgetMicros?: number | null,
+  monthlyFeeMicros: number,
+  name: string,
+  rateBaseHourMicros?: number | null,
+  rateCpuHourMicros: number,
+  rateDiskGbHourMicros?: number | null,
+  rateEgressGbMicros?: number | null,
+  rateExecMicros: number,
+  rateMemoryGbHourMicros: number,
+  selfServe?: boolean | null,
+  subOrganizations?: boolean | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### usage
+
+`account.usage`
+
+Read resource totals for the current usage period.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.account.usage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consumedFrom` | `string \| null` | No | — |
+| `consumedTo` | `string \| null` | No | — |
+| `cpuHours` | `number` | Yes | — |
+| `diskGbHours` | `number` | Yes | — |
+| `egressGb` | `number` | Yes | — |
+| `from` | `string` | Yes | — |
+| `machineCount` | `number` | Yes | — |
+| `memoryGbHours` | `number` | Yes | — |
+| `tenantId` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `totalUptimeSeconds` | `number` | Yes | — |
+
+
+
+---
+
+## Checkpoints
+
+### get
+
+`checkpoints.get`
+
+Check one portable checkpoint without returning its download link.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.checkpoints.get({ id: 'cp_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `arch` | `string` | Yes | — |
+| `createdAt` | `string` | Yes | — |
+| `engineVersion` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `machineDeleted` | `boolean \| null` | No | — |
+| `machineId` | `string` | Yes | — |
+| `sizeBytes` | `number` | Yes | — |
+| `status` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`checkpoints.list`
+
+List portable checkpoint metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.checkpoints.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  arch: string,
+  createdAt: string,
+  engineVersion?: string | null,
+  id: string,
+  machineDeleted?: boolean | null,
+  machineId: string,
+  sizeBytes: number,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### restoreStatus
+
+`checkpoints.restoreStatus`
+
+Check the machine assigned to a restore request.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.checkpoints.restoreStatus({ id: 'cp_1', request_id: 'rq_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `request_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpointId` | `string` | Yes | — |
+| `machineId` | `string` | Yes | — |
+| `pausedCheckpointId` | `string \| null` | No | — |
+| `pendingCheckpointId` | `string \| null` | No | — |
+| `requestId` | `string` | Yes | — |
+
+
+
+---
+
+## Jobs
+
+### get
+
+`jobs.get`
+
+Check the latest state and exit code of a job.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.jobs.get({ id: 'm_123', job_id: 'j_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdAt` | `string` | Yes | — |
+| `exitCode` | `number \| null` | No | — |
+| `finishedAt` | `string \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `machineId` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+| `stderrBytes` | `number \| null` | No | — |
+| `stdoutBytes` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`jobs.list`
+
+List job states on a machine.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.jobs.list({ id: 'm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobs` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="jobs full type">
+
+```text
+{
+  createdAt: string,
+  exitCode?: number | null,
+  finishedAt?: string | null,
+  id: string,
+  machineId: string,
+  state: string,
+  stderrBytes?: number | null,
+  stdoutBytes?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Machines
+
+### checkpoints
+
+`machines.checkpoints`
+
+List checkpoints for one machine.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.machines.checkpoints({ id: 'm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  arch: string,
+  createdAt: string,
+  engineVersion?: string | null,
+  id: string,
+  machineDeleted?: boolean | null,
+  machineId: string,
+  sizeBytes: number,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deletion
+
+`machines.deletion`
+
+Check whether a previous deletion has completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.machines.deletion({ id: 'm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `executionGone` | `boolean` | Yes | — |
+| `machineId` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`machines.get`
+
+Check the status and resources of a single machine.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.machines.get({ id: 'm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `arch` | `string \| null` | No | — |
+| `autoStopSeconds` | `number \| null` | No | — |
+| `branchGeneration` | `number \| null` | No | — |
+| `branchable` | `boolean \| null` | No | — |
+| `createdAt` | `string` | Yes | — |
+| `diskChainDepth` | `number \| null` | No | — |
+| `ephemeral` | `boolean` | Yes | — |
+| `forkGeneration` | `number \| null` | No | — |
+| `forkable` | `boolean \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `idleAction` | `string \| null` | No | — |
+| `lastActivityAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `nodeHeadroomMib` | `number \| null` | No | — |
+| `parentMachineId` | `string \| null` | No | — |
+| `ready` | `boolean \| null` | No | — |
+| `readyAt` | `string \| null` | No | — |
+| `resources` | `object` | Yes | — |
+| `rootBranchId` | `string \| null` | No | — |
+| `rootCheckpointId` | `string \| null` | No | — |
+| `state` | `string` | Yes | — |
+| `ttlSeconds` | `number \| null` | No | — |
+| `updatedAt` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="resources full type">
+
+```text
+{
+  cpus?: number | null,
+  diskDurability?: string | null | null,
+  diskGb?: number | null,
+  memoryMb?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`machines.list`
+
+List machines by name or matching labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.machines.list({ name: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `label` | `string[]` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  arch?: string | null,
+  autoStopSeconds?: number | null,
+  branchGeneration?: number | null,
+  branchable?: boolean | null,
+  createdAt: string,
+  diskChainDepth?: number | null,
+  ephemeral: boolean,
+  forkGeneration?: number | null,
+  forkable?: boolean | null,
+  id: string,
+  idleAction?: string | null,
+  lastActivityAt?: string | null,
+  name?: string | null,
+  nodeHeadroomMib?: number | null,
+  parentMachineId?: string | null,
+  ready?: boolean | null,
+  readyAt?: string | null,
+  resources: {
+    cpus?: number | null,
+    diskDurability?: string | null | null,
+    diskGb?: number | null,
+    memoryMb?: number | null
+  },
+  rootBranchId?: string | null,
+  rootCheckpointId?: string | null,
+  state: string,
+  ttlSeconds?: number | null,
+  updatedAt: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### metrics
+
+`machines.metrics`
+
+Read a current CPU and memory snapshot.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.machines.metrics({ id: 'm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `at` | `string` | Yes | — |
+| `cpuLimitMillicpus` | `number \| null` | No | — |
+| `cpuMillis` | `number \| null` | No | — |
+| `diskGb` | `number \| null` | No | — |
+| `diskUsedMb` | `number \| null` | No | — |
+| `egressBytes` | `number \| null` | No | — |
+| `machineId` | `string` | Yes | — |
+| `memoryLimitMb` | `number` | Yes | — |
+| `memoryMb` | `number \| null` | No | — |
+| `pressure` | `object \| null` | No | — |
+| `rssMb` | `number \| null` | No | — |
+| `state` | `string` | Yes | — |
+| `vcpus` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pressure full type">
+
+```text
+{
+  cpu: {
+    fullAvg10: number,
+    fullAvg60: number,
+    someAvg10: number,
+    someAvg60: number
+  },
+  io: {
+    fullAvg10: number,
+    fullAvg60: number,
+    someAvg10: number,
+    someAvg60: number
+  },
+  memory: {
+    fullAvg10: number,
+    fullAvg60: number,
+    someAvg10: number,
+    someAvg60: number
+  }
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### sessions
+
+`machines.sessions`
+
+List session identifiers and statuses without environment data.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.machines.sessions({ id: 'm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdAt: string,
+  id: string,
+  lastExecAt?: string | null,
+  machineId: string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### usage
+
+`machines.usage`
+
+Read a machine’s metered usage and cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.smolmachines.api.machines.usage({ id: 'm_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cost` | `object` | Yes | — |
+| `from` | `string` | Yes | — |
+| `machineId` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `usage` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cost full type">
+
+```text
+{
+  amountDueMicros?: number | null,
+  baseMicros?: number | null,
+  cpuMicros: number,
+  creditAppliedMicros?: number | null,
+  diskMicros?: number | null,
+  egressMicros?: number | null,
+  execMicros: number,
+  freeCreditMicros?: number | null,
+  memoryMicros: number,
+  monthlyFeeMicros?: number | null,
+  totalMicros: number,
+  volumeDiscountMicros?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  consumedFrom?: string | null,
+  consumedTo?: string | null,
+  cpuHours: number,
+  diskGbHours: number,
+  egressGb: number,
+  from: string,
+  machineCount: number,
+  memoryGbHours: number,
+  tenantId: string,
+  to: string,
+  totalUptimeSeconds: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

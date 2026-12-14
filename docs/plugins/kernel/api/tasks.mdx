@@ -1,0 +1,178 @@
+---
+title: "Kernel API: Tasks"
+sidebarTitle: "Tasks"
+description: "Kernel API reference for Tasks: 4 `kernel.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Kernel API reference](/plugins/kernel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Record a task an agent is working on, optionally with the browsers it uses; submit reports against it.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.tasks.create({ description: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Makes retrying the create safe. A retry with the same key and the same request returns the record the first call created, with status 200, instead of creating another. Reusing a key with a different request returns 422. Keys are scoped to the project and do not expire. The Kernel SDKs send a key automatically and reuse it when they retry. |
+| `description` | `string` | Yes | What the task is meant to accomplish, at most 4 KB. |
+| `metadata` | `Record<string, string>` | No | — |
+| `session_ids` | `string[]` | No | IDs of browsers to link to the task. Each must belong to the request's project; deleted browsers can be linked. |
+| `started_at` | `string` | No | When work on the task started. Defaults to the time the task is created. Must be no more than 5 minutes in the future or 30 days in the past. |
+| `target_website` | `string` | No | Hostname of the website the task targets, without a scheme or path. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the task was created |
+| `description` | `string \| null` | No | What the task is meant to accomplish |
+| `id` | `string \| null` | No | Unique identifier for the task |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `session_ids` | `string[] \| null` | No | IDs of browsers linked to the task, oldest link first. Linked browsers may since have been deleted. |
+| `started_at` | `string \| null` | No | When work on the task started |
+| `target_website` | `string \| null \| null` | No | Hostname of the website the task targets |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get a task.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.tasks.get({ id: 'task_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the task was created |
+| `description` | `string \| null` | No | What the task is meant to accomplish |
+| `id` | `string \| null` | No | Unique identifier for the task |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `session_ids` | `string[] \| null` | No | IDs of browsers linked to the task, oldest link first. Linked browsers may since have been deleted. |
+| `started_at` | `string \| null` | No | When work on the task started |
+| `target_website` | `string \| null \| null` | No | Hostname of the website the task targets |
+
+
+
+---
+
+## linkBrowsers
+
+`tasks.linkBrowsers`
+
+Link browser sessions to a task.
+
+**Risk:** `write`
+
+```ts
+await corsair.kernel.api.tasks.linkBrowsers({
+	id: 'task_123',
+	session_ids: ['htzv5orfit78e1m2biiifpbv'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Task ID |
+| `session_ids` | `string[]` | Yes | IDs of browsers to link. Each must belong to the task's project; deleted browsers can be linked. Browsers already linked are ignored. A task can have at most 100 linked browsers. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | When the task was created |
+| `description` | `string \| null` | No | What the task is meant to accomplish |
+| `id` | `string \| null` | No | Unique identifier for the task |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `session_ids` | `string[] \| null` | No | IDs of browsers linked to the task, oldest link first. Linked browsers may since have been deleted. |
+| `started_at` | `string \| null` | No | When work on the task started |
+| `target_website` | `string \| null \| null` | No | Hostname of the website the task targets |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.kernel.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Limit the number of tasks to return. |
+| `offset` | `number` | No | Offset the number of tasks to return. |
+| `session_id` | `string` | No | Only return tasks linked to this browser ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `has_more` | `boolean` | Yes | True when more results follow; pass next_offset as offset to read them. |
+| `next_offset` | `number \| null` | Yes | Value for `offset` that reads the next page, or null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  description?: string | null,
+  id?: string | null,
+  metadata?: Record<string, string> | null,
+  session_ids?: string[] | null,
+  started_at?: string | null,
+  target_website?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

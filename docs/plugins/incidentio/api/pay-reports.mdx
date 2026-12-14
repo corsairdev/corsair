@@ -1,0 +1,598 @@
+---
+title: "incident.io API: Pay Reports"
+sidebarTitle: "Pay Reports"
+description: "incident.io API reference for Pay Reports: 7 `incidentio.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [incident.io API reference](/plugins/incidentio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`payReports.create`
+
+Create Pay Reports V2.
+
+**Risk:** `write`
+
+```ts
+await corsair.incidentio.api.payReports.create({
+	end_date: '2026-03-31',
+	name: 'Checkout API',
+	schedule_ids: ['01FCNDV6P870EA6S7TK1DSYDG0'],
+	start_date: '2026-03-01',
+	pay_config_id: '01FCNDV6P870EA6S7TK1DSYDG0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `end_date` | `string` | Yes | Last date (YYYY-MM-DD) to include shifts from, inclusive |
+| `name` | `string` | Yes | Human readable name for this report |
+| `overlapping_shifts` | `paid_once \| paid_per_schedule` | No | Time on more than one of these schedules at once can be paid once or per schedule. Paying it once requires the advanced on-call plan. |
+| `pay_config_expression` | `object` | No | — |
+| `pay_config_id` | `string` | No | The pay config to price every shift with. Provide this or pay_config_expression, and not both. |
+| `rotation_filters` | `object[]` | No | Narrows some of these schedules to a subset of their rotations. A schedule that does not appear here includes every rotation. |
+| `schedule_ids` | `string[]` | Yes | Which schedules to report on |
+| `start_date` | `string` | Yes | First date (YYYY-MM-DD) to include shifts from, inclusive |
+| `unpaid_shifts` | `included \| excluded` | No | Whether shifts that price to zero count towards total_duration_seconds |
+
+<AccordionGroup>
+<Accordion title="pay_config_expression full type">
+
+```text
+{
+  else_branch?: {
+    result: {
+      array_value?: {
+        literal?: string,
+        reference?: string
+      }[],
+      value?: {
+        literal?: string,
+        reference?: string
+      }
+    }
+  },
+  label: string,
+  operations: {
+    branches?: {
+      branches: {
+        condition_groups: {
+          conditions: {
+            operation: string,
+            param_bindings: {
+              array_value?: {
+                literal?: string,
+                reference?: string
+              }[],
+              value?: {
+                literal?: string,
+                reference?: string
+              }
+            }[],
+            subject: string
+          }[]
+        }[],
+        result: {
+          array_value?: {
+            literal?: string,
+            reference?: string
+          }[],
+          value?: {
+            literal?: string,
+            reference?: string
+          }
+        }
+      }[],
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    cast?: {
+      returns: {
+        array: boolean,
+        type: string
+      }
+    },
+    concatenate?: {
+      reference: string
+    },
+    filter?: {
+      condition_groups: {
+        conditions: {
+          operation: string,
+          param_bindings: {
+            array_value?: {
+              literal?: string,
+              reference?: string
+            }[],
+            value?: {
+              literal?: string,
+              reference?: string
+            }
+          }[],
+          subject: string
+        }[]
+      }[]
+    },
+    navigate?: {
+      reference: string
+    },
+    operation_type: navigate | filter | concatenate | count | min | max | sum | random | first | parse | branches | cast,
+    parse?: {
+      returns: {
+        array: boolean,
+        type: string
+      },
+      source: string
+    }
+  }[],
+  reference: string,
+  root_reference: string
+}
+```
+</Accordion>
+
+<Accordion title="rotation_filters full type">
+
+```text
+{
+  rotation_ids: string[],
+  schedule_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_report` | `object \| null` | No | A pay report values the time a set of users spent on-call over a date window, using the rates from a pay config. This is a summary: the headline totals, and the parameters the report was generated with. The shifts behind those totals, and the per-user and per-schedule breakdowns, come from downloading the report as CSV. Reports are immutable snapshots: once generated, changing the pay config or the schedules behind it will not change the report. Generate a new one instead. A report starts as a draft and becomes visible to everyone in your organisation when you publish it. Reports are generated in the background, so a report you have just asked for has no totals yet. Its status says whether they are still coming, and a report that failed carries the reason it will never have them. |
+
+<AccordionGroup>
+<Accordion title="pay_report full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  end_date?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  id?: string | null,
+  name?: string | null,
+  overlapping_shifts?: string | null,
+  published_at?: string | null,
+  schedule_ids?: string[] | null,
+  start_date?: string | null,
+  status?: string | null,
+  total_duration_seconds?: number | null,
+  total_pay_by_currency?: Record<string, number> | null,
+  unpaid_shifts?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`payReports.delete`
+
+Destroy Pay Reports V2.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.incidentio.api.payReports.delete({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | incident.io accepted the call; it answered with no body. |
+
+
+
+---
+
+## download.get
+
+`payReports.download.get`
+
+Download Pay Reports V2.
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payReports.download.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`payReports.get`
+
+Show Pay Reports V2 (GET /v2/pay_reports/&#123;id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payReports.get({ id: '01FCNDV6P870EA6S7TK1DSYDG0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay report |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_report` | `object \| null` | No | A pay report values the time a set of users spent on-call over a date window, using the rates from a pay config. This is a summary: the headline totals, and the parameters the report was generated with. The shifts behind those totals, and the per-user and per-schedule breakdowns, come from downloading the report as CSV. Reports are immutable snapshots: once generated, changing the pay config or the schedules behind it will not change the report. Generate a new one instead. A report starts as a draft and becomes visible to everyone in your organisation when you publish it. Reports are generated in the background, so a report you have just asked for has no totals yet. Its status says whether they are still coming, and a report that failed carries the reason it will never have them. |
+
+<AccordionGroup>
+<Accordion title="pay_report full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  end_date?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  id?: string | null,
+  name?: string | null,
+  overlapping_shifts?: string | null,
+  published_at?: string | null,
+  schedule_ids?: string[] | null,
+  start_date?: string | null,
+  status?: string | null,
+  total_duration_seconds?: number | null,
+  total_pay_by_currency?: Record<string, number> | null,
+  unpaid_shifts?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`payReports.list`
+
+List Pay Reports V2 (GET /v2/pay_reports).
+
+**Risk:** `read`
+
+```ts
+await corsair.incidentio.api.payReports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | Integer number of records to return |
+| `after` | `string` | No | A pay report's ID. This endpoint will return a list of pay reports after this ID in relation to the API response order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination_meta` | `object \| null` | No | — |
+| `pay_reports` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination_meta full type">
+
+```text
+{
+  after?: string | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pay_reports full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  end_date?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  id?: string | null,
+  name?: string | null,
+  overlapping_shifts?: string | null,
+  published_at?: string | null,
+  schedule_ids?: string[] | null,
+  start_date?: string | null,
+  status?: string | null,
+  total_duration_seconds?: number | null,
+  total_pay_by_currency?: Record<string, number> | null,
+  unpaid_shifts?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publish
+
+`payReports.publish`
+
+Publish Pay Reports V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.payReports.publish({
+	id: '01FCNDV6P870EA6S7TK1DSYDG0',
+	cc_emails: [],
+	send_user_breakdowns: 'send',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay report |
+| `cc_emails` | `string[]` | Yes | Email addresses to send a copy of the report to |
+| `send_user_breakdowns` | `send \| skip` | Yes | Whether each user in the report is emailed their own pay breakdown |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_report` | `object \| null` | No | A pay report values the time a set of users spent on-call over a date window, using the rates from a pay config. This is a summary: the headline totals, and the parameters the report was generated with. The shifts behind those totals, and the per-user and per-schedule breakdowns, come from downloading the report as CSV. Reports are immutable snapshots: once generated, changing the pay config or the schedules behind it will not change the report. Generate a new one instead. A report starts as a draft and becomes visible to everyone in your organisation when you publish it. Reports are generated in the background, so a report you have just asked for has no totals yet. Its status says whether they are still coming, and a report that failed carries the reason it will never have them. |
+
+<AccordionGroup>
+<Accordion title="pay_report full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  end_date?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  id?: string | null,
+  name?: string | null,
+  overlapping_shifts?: string | null,
+  published_at?: string | null,
+  schedule_ids?: string[] | null,
+  start_date?: string | null,
+  status?: string | null,
+  total_duration_seconds?: number | null,
+  total_pay_by_currency?: Record<string, number> | null,
+  unpaid_shifts?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpublish
+
+`payReports.unpublish`
+
+Unpublish Pay Reports V2.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.incidentio.api.payReports.unpublish({ id: '01FCNDV6P870EA6S7TK1DSYDG0', unpublish_reason: 'The date range is wrong and one schedule was incorrectly synced.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | Unique identifier for this pay report |
+| `unpublish_reason` | `string` | Yes | Why this report is being unpublished |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pay_report` | `object \| null` | No | A pay report values the time a set of users spent on-call over a date window, using the rates from a pay config. This is a summary: the headline totals, and the parameters the report was generated with. The shifts behind those totals, and the per-user and per-schedule breakdowns, come from downloading the report as CSV. Reports are immutable snapshots: once generated, changing the pay config or the schedules behind it will not change the report. Generate a new one instead. A report starts as a draft and becomes visible to everyone in your organisation when you publish it. Reports are generated in the background, so a report you have just asked for has no totals yet. Its status says whether they are still coming, and a report that failed carries the reason it will never have them. |
+
+<AccordionGroup>
+<Accordion title="pay_report full type">
+
+```text
+{
+  created_at?: string | null,
+  creator?: {
+    alert?: {
+      id?: string | null,
+      title?: string | null
+    } | null,
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    user?: {
+      email?: string | null,
+      id?: string | null,
+      name?: string | null,
+      role?: string | null,
+      slack_user_id?: string | null
+    } | null,
+    workflow?: {
+      id?: string | null,
+      name?: string | null
+    } | null
+  } | null,
+  end_date?: string | null,
+  error_code?: string | null,
+  error_message?: string | null,
+  id?: string | null,
+  name?: string | null,
+  overlapping_shifts?: string | null,
+  published_at?: string | null,
+  schedule_ids?: string[] | null,
+  start_date?: string | null,
+  status?: string | null,
+  total_duration_seconds?: number | null,
+  total_pay_by_currency?: Record<string, number> | null,
+  unpaid_shifts?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2238 @@
+---
+title: "Elasticsearch API: Transform"
+sidebarTitle: "Transform"
+description: "Elasticsearch API reference for Transform: 13 `elasticsearch.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Elasticsearch API reference](/plugins/elasticsearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transform.get`
+
+Get transforms (GET /_transform/&#123;transform_id&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.transform.get({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string \| string[]` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: 1. Contains wildcard expressions and there are no transforms that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. If this parameter is false, the request returns a 404 status code when there are no matches or only partial matches. |
+| `from` | `number` | No | Skips the specified number of transforms. |
+| `size` | `number` | No | Specifies the maximum number of transforms to obtain. |
+| `exclude_generated` | `boolean` | No | Excludes fields that were automatically added when creating the transform. This allows the configuration to be in an acceptable format to be retrieved and then added to another cluster. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `transforms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transforms full type">
+
+```text
+{
+  authorization?: {
+    api_key?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    roles?: string[] | null,
+    service_account?: string | null
+  } | null,
+  create_time?: number | null,
+  create_time_string?: string | number | null,
+  description?: string | null,
+  dest?: {
+    index?: string | null,
+    aliases?: {
+      alias?: string | null,
+      move_on_creation?: boolean | null
+    }[] | null,
+    pipeline?: string | null
+  } | null,
+  frequency?: string | string | string | null,
+  id?: string | null,
+  latest?: {
+    sort?: string | null,
+    unique_key?: string[] | null
+  } | null,
+  pivot?: {
+    aggregations?: Record<string, any> | null,
+    group_by?: Record<string, {
+      date_histogram?: any | null,
+      geotile_grid?: (
+        {
+        }& {
+        }
+      )& {
+        field?: string | null,
+        precision?: number | null,
+        shard_size?: number | null,
+        size?: number | null,
+        bounds?: {
+          top?: number | null,
+          bottom?: number | null,
+          left?: number | null,
+          right?: number | null
+        } | {
+          top_left?: {
+            lat?: number | null,
+            lon?: number | null
+          } | {
+            geohash?: string | null
+          } | number[] | string | null,
+          bottom_right?: {
+            lat?: number | null,
+            lon?: number | null
+          } | {
+            geohash?: string | null
+          } | number[] | string | null
+        } | {
+          top_right?: {
+            lat?: number | null,
+            lon?: number | null
+          } | {
+            geohash?: string | null
+          } | number[] | string | null,
+          bottom_left?: {
+            lat?: number | null,
+            lon?: number | null
+          } | {
+            geohash?: string | null
+          } | number[] | string | null
+        } | {
+          wkt?: string | null
+        } | null
+      } | null,
+      histogram?: any | null,
+      terms?: any | null
+    }> | null
+  } | null,
+  retention_policy?: {
+    time?: {
+      field?: string | null,
+      max_age?: string | string | string | null
+    } | null
+  } | null,
+  settings?: {
+    align_checkpoints?: boolean | null,
+    dates_as_epoch_millis?: boolean | null,
+    deduce_mappings?: boolean | null,
+    docs_per_second?: number | null,
+    max_page_search_size?: number | null,
+    use_point_in_time?: boolean | null,
+    num_failure_retries?: number | null,
+    unattended?: boolean | null,
+    indexer_request_timeout?: string | string | string | string | null | null
+  } | null,
+  source?: {
+    index?: string | string[] | null,
+    query?: any | null,
+    runtime_mappings?: any | null
+  } | null,
+  sync?: {
+    time?: {
+      delay?: string | string | string | null,
+      field?: string | null
+    } | null
+  } | null,
+  version?: string | null,
+  _meta?: Record<string, {
+  }> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## nodeStats.get
+
+`transform.nodeStats.get`
+
+Get node stats (GET /_transform/_node_stats).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.transform.nodeStats.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="total full type">
+
+```text
+{
+  scheduler?: {
+    registered_transform_count?: number | null,
+    peek_transform?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewTransform
+
+`transform.previewTransform`
+
+Preview a transform (POST /_transform/&#123;transform_id&#125;/_preview).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.transform.previewTransform({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `dest` | `object` | No | The destination for the transform. |
+| `description` | `string` | No | Free text description of the transform. |
+| `frequency` | `string \| -1 \| 0` | No | The interval between checks for changes in the source indices when the transform is running continuously. Also determines the retry interval in the event of transient failures while the transform is searching or indexing. The minimum value is 1s and the maximum is 1h. |
+| `pivot` | `object` | No | The pivot method transforms the data by aggregating and grouping it. These objects define the group by fields and the aggregation to reduce the data. |
+| `source` | `object` | No | The source of the data for the transform. |
+| `settings` | `object` | No | Defines optional transform settings. |
+| `sync` | `object` | No | Defines the properties transforms require to run continuously. |
+| `retention_policy` | `object` | No | Defines a retention policy for the transform. Data that meets the defined criteria is deleted from the destination index. |
+| `latest` | `object` | No | The latest method transforms the data by finding the latest document for each unique key. |
+
+<AccordionGroup>
+<Accordion title="dest full type">
+
+```text
+{
+  index?: string,
+  aliases?: {
+    alias: string,
+    move_on_creation?: boolean
+  }[],
+  pipeline?: string
+}
+```
+</Accordion>
+
+<Accordion title="pivot full type">
+
+```text
+{
+  aggregations?: Record<string, any>,
+  group_by?: Record<string, {
+    date_histogram?: any,
+    geotile_grid?: (
+      {
+      }& {
+      }
+    )& {
+      field?: string,
+      precision?: number,
+      shard_size?: number,
+      size?: number,
+      bounds?: {
+        top: number,
+        bottom: number,
+        left: number,
+        right: number
+      } | {
+        top_left: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string,
+        bottom_right: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string
+      } | {
+        top_right: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string,
+        bottom_left: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string
+      } | {
+        wkt: string
+      }
+    },
+    histogram?: any,
+    terms?: any
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index: string | string[],
+  query?: any,
+  runtime_mappings?: any
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  align_checkpoints?: boolean,
+  dates_as_epoch_millis?: boolean,
+  deduce_mappings?: boolean,
+  docs_per_second?: number,
+  max_page_search_size?: number,
+  use_point_in_time?: boolean,
+  num_failure_retries?: number,
+  unattended?: boolean,
+  indexer_request_timeout?: string | -1 | 0 | string | null
+}
+```
+</Accordion>
+
+<Accordion title="sync full type">
+
+```text
+{
+  time?: {
+    delay?: string | -1 | 0,
+    field: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="retention_policy full type">
+
+```text
+{
+  time?: {
+    field: string,
+    max_age: string | -1 | 0
+  }
+}
+```
+</Accordion>
+
+<Accordion title="latest full type">
+
+```text
+{
+  sort: string,
+  unique_key: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `generated_dest_index` | `object \| null` | No | — |
+| `preview` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="generated_dest_index full type">
+
+```text
+{
+  aliases?: Record<string, {
+    filter?: any | null,
+    index_routing?: string | null,
+    is_hidden?: boolean | null,
+    is_write_index?: boolean | null,
+    routing?: string | null,
+    search_routing?: string | null
+  }> | null,
+  mappings?: {
+    all_field?: {
+      analyzer?: string | null,
+      enabled?: boolean | null,
+      omit_norms?: boolean | null,
+      search_analyzer?: string | null,
+      similarity?: string | null,
+      store?: boolean | null,
+      store_term_vector_offsets?: boolean | null,
+      store_term_vector_payloads?: boolean | null,
+      store_term_vector_positions?: boolean | null,
+      store_term_vectors?: boolean | null
+    } | null,
+    date_detection?: boolean | null,
+    dynamic?: string | null,
+    dynamic_date_formats?: string[] | null,
+    dynamic_templates?: Record<string, {
+      match?: string | string[] | null,
+      path_match?: string | string[] | null,
+      unmatch?: string | string[] | null,
+      path_unmatch?: string | string[] | null,
+      match_mapping_type?: string | string[] | null,
+      unmatch_mapping_type?: string | string[] | null,
+      match_pattern?: string | null
+    }& {
+      mapping?: any | null,
+      runtime?: any | null
+    }>[] | null,
+    _field_names?: {
+      enabled?: boolean | null
+    } | null,
+    index_field?: {
+      enabled?: boolean | null
+    } | null,
+    _meta?: Record<string, {
+    }> | null,
+    numeric_detection?: boolean | null,
+    properties?: Record<string, any> | null,
+    _routing?: {
+      required?: boolean | null
+    } | null,
+    _size?: {
+      enabled?: boolean | null
+    } | null,
+    _source?: {
+      enabled?: boolean | null,
+      excludes?: string[] | null,
+      includes?: string[] | null,
+      mode?: string | null
+    } | null,
+    runtime?: Record<string, any> | null,
+    enabled?: boolean | null,
+    subobjects?: string | null,
+    _data_stream_timestamp?: {
+      enabled?: boolean | null
+    } | null
+  } | null,
+  settings?: {
+    index?: (recursive) | null,
+    mode?: string | null,
+    routing_path?: string | string[] | null,
+    soft_deletes?: {
+      enabled?: boolean | null,
+      retention_lease?: {
+        period?: string | string | string | null
+      } | null
+    } | null,
+    sort?: {
+      field?: string | string[] | null,
+      order?: string | string[] | null,
+      mode?: string | string[] | null,
+      missing?: string | string[] | null
+    } | null,
+    number_of_shards?: number | string | null,
+    number_of_replicas?: number | string | null,
+    number_of_routing_shards?: number | null,
+    check_on_startup?: string | null,
+    codec?: string | null,
+    routing_partition_size?: number | string | null,
+    load_fixed_bitset_filters_eagerly?: boolean | null,
+    hidden?: boolean | string | null,
+    auto_expand_replicas?: string | string | null | null,
+    merge?: {
+      scheduler?: {
+        max_thread_count?: number | string | null,
+        max_merge_count?: number | string | null
+      } | null
+    } | null,
+    search?: {
+      idle?: {
+        after?: string | string | string | null
+      } | null,
+      slowlog?: {
+        level?: string | null,
+        source?: number | null,
+        reformat?: boolean | null,
+        threshold?: {
+          query?: {
+            warn?: string | string | string | null,
+            info?: string | string | string | null,
+            debug?: string | string | string | null,
+            trace?: string | string | string | null
+          } | null,
+          fetch?: {
+            warn?: string | string | string | null,
+            info?: string | string | string | null,
+            debug?: string | string | string | null,
+            trace?: string | string | string | null
+          } | null
+        } | null
+      } | null
+    } | null,
+    refresh_interval?: string | string | string | null,
+    max_result_window?: number | string | null,
+    max_inner_result_window?: number | null,
+    max_rescore_window?: number | null,
+    max_docvalue_fields_search?: number | null,
+    max_script_fields?: number | null,
+    max_ngram_diff?: number | null,
+    max_shingle_diff?: number | null,
+    blocks?: {
+      read_only?: boolean | string | null,
+      read_only_allow_delete?: boolean | string | null,
+      read?: boolean | string | null,
+      write?: boolean | string | null,
+      metadata?: boolean | string | null
+    } | null,
+    max_refresh_listeners?: number | null,
+    analyze?: {
+      max_token_count?: number | string | null
+    } | null,
+    highlight?: {
+      max_analyzed_offset?: number | null
+    } | null,
+    max_terms_count?: number | null,
+    max_regex_length?: number | null,
+    routing?: {
+      allocation?: {
+        enable?: string | null,
+        include?: {
+          _tier_preference?: string | null,
+          _id?: string | null
+        } | null,
+        require?: Record<string, string | string[]> | null,
+        initial_recovery?: {
+          _id?: string | null
+        } | null,
+        disk?: {
+          threshold_enabled?: boolean | string | null
+        } | null
+      } | null,
+      rebalance?: {
+        enable?: string | null
+      } | null
+    } | null,
+    unassigned?: {
+      node_left?: {
+        delayed_timeout?: string | string | string | null
+      } | null
+    } | null,
+    gc_deletes?: string | string | string | null,
+    default_pipeline?: string | null,
+    final_pipeline?: string | null,
+    lifecycle?: {
+      name?: string | null,
+      indexing_complete?: boolean | string | null,
+      origination_date?: number | null,
+      parse_origination_date?: boolean | null,
+      step?: {
+        wait_time_threshold?: string | string | string | null
+      } | null,
+      rollover_alias?: string | null,
+      prefer_ilm?: boolean | string | null
+    } | null,
+    provided_name?: string | null,
+    creation_date?: number | string | null,
+    creation_date_string?: string | number | null,
+    uuid?: string | null,
+    version?: {
+      created?: string | null,
+      created_string?: string | null
+    } | null,
+    verified_before_close?: boolean | string | null,
+    format?: string | number | null,
+    max_slices_per_scroll?: number | null,
+    translog?: {
+      sync_interval?: string | string | string | null,
+      durability?: string | null,
+      flush_threshold_size?: number | string | null,
+      retention?: {
+        size?: number | string | null,
+        age?: string | string | string | null
+      } | null
+    } | null,
+    query_string?: {
+      lenient?: boolean | string | null
+    } | null,
+    priority?: number | string | null,
+    top_metrics_max_size?: number | null,
+    analysis?: {
+      analyzer?: Record<string, {
+        type?: string | null,
+        char_filter?: string | string[] | null,
+        filter?: string | string[] | null,
+        position_increment_gap?: number | null,
+        position_offset_gap?: number | null,
+        tokenizer?: string | null
+      } | {
+        type?: string | null,
+        version?: string | null,
+        max_output_size?: number | null,
+        separator?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        version?: string | null
+      } | {
+        type?: string | null,
+        version?: string | null,
+        decompound_mode?: string | null,
+        stoptags?: string[] | null,
+        user_dictionary?: string | null
+      } | {
+        type?: string | null,
+        version?: string | null,
+        flags?: string | null,
+        lowercase?: boolean | null,
+        pattern?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        version?: string | null
+      } | {
+        type?: string | null,
+        max_token_length?: number | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        version?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        version?: string | null
+      } | {
+        type?: string | null,
+        method?: string | null,
+        mode?: string | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null,
+        user_dictionary_rules?: string[] | null,
+        lenient?: boolean | null,
+        mode?: string | null,
+        user_dictionary?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null
+      } | {
+        type?: string | null,
+        version?: string | null,
+        language?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null
+      } | {
+        type?: string | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null,
+        stopwords_case?: boolean | null,
+        stem_exclusion?: string[] | null
+      }> | null,
+      char_filter?: Record<string, string | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        escaped_tags?: string[] | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        mappings?: string[] | null,
+        mappings_path?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        flags?: string | null,
+        pattern?: string | null,
+        replacement?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        mode?: string | null,
+        name?: string | null,
+        unicode_set_filter?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        normalize_kana?: boolean | null,
+        normalize_kanji?: boolean | null
+      }> | null,
+      filter?: Record<string, string | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        preserve_original?: boolean | string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        ignored_scripts?: string[] | null,
+        output_unigrams?: boolean | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        common_words?: string | string[] | null,
+        common_words_path?: string | null,
+        ignore_case?: boolean | null,
+        query_mode?: boolean | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        filter?: string[] | null,
+        script?: any | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        delimiter?: string | null,
+        encoding?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        max_gram?: number | null,
+        min_gram?: number | null,
+        side?: string | null,
+        preserve_original?: boolean | string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        articles?: string | string[] | null,
+        articles_path?: string | null,
+        articles_case?: boolean | string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        max_output_size?: number | null,
+        separator?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        dedup?: boolean | null,
+        dictionary?: string | null,
+        locale?: string | null,
+        longest_only?: boolean | null
+      } | (
+        {
+          version?: string | null
+        }& {
+          max_subword_size?: number | null,
+          min_subword_size?: number | null,
+          min_word_size?: number | null,
+          only_longest_match?: boolean | null,
+          word_list?: string[] | null,
+          word_list_path?: string | null
+        }
+      )& {
+        type?: string | null,
+        hyphenation_patterns_path?: string | null,
+        no_sub_matches?: boolean | null,
+        no_overlapping_matches?: boolean | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        mode?: string | null,
+        types?: string[] | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        keep_words?: string[] | null,
+        keep_words_case?: boolean | null,
+        keep_words_path?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        ignore_case?: boolean | null,
+        keywords?: string | string[] | null,
+        keywords_path?: string | null,
+        keywords_pattern?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        max?: number | null,
+        min?: number | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        consume_all_tokens?: boolean | null,
+        max_token_count?: number | string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        language?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        bucket_count?: number | null,
+        hash_count?: number | null,
+        hash_set_size?: number | null,
+        with_rotation?: boolean | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        filters?: string[] | null,
+        preserve_original?: boolean | string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        max_gram?: number | null,
+        min_gram?: number | null,
+        preserve_original?: boolean | string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        stoptags?: string[] | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        patterns?: string[] | null,
+        preserve_original?: boolean | string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        all?: boolean | null,
+        flags?: string | null,
+        pattern?: string | null,
+        replacement?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        script?: any | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        filler_token?: string | null,
+        max_shingle_size?: number | string | null,
+        min_shingle_size?: number | string | null,
+        output_unigrams?: boolean | null,
+        output_unigrams_if_no_shingles?: boolean | null,
+        token_separator?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        language?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        rules?: string[] | null,
+        rules_path?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        language?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        ignore_case?: boolean | null,
+        remove_trailing?: boolean | null,
+        stopwords?: string | string | string[] | null,
+        stopwords_path?: string | null
+      } | (
+        {
+          version?: string | null
+        }& {
+          expand?: boolean | null,
+          format?: string | null,
+          lenient?: boolean | null,
+          synonyms?: string[] | null,
+          synonyms_path?: string | null,
+          synonyms_set?: string | string[] | null,
+          tokenizer?: string | null,
+          updateable?: boolean | null
+        }
+      )& {
+        type?: string | null
+      } | (
+        {
+          version?: string | null
+        }& {
+          expand?: boolean | null,
+          format?: string | null,
+          lenient?: boolean | null,
+          synonyms?: string[] | null,
+          synonyms_path?: string | null,
+          synonyms_set?: string | string[] | null,
+          tokenizer?: string | null,
+          updateable?: boolean | null
+        }
+      )& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        length?: number | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        only_on_same_position?: boolean | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null
+      } | (
+        {
+          version?: string | null
+        }& {
+          catenate_all?: boolean | null,
+          catenate_numbers?: boolean | null,
+          catenate_words?: boolean | null,
+          generate_number_parts?: boolean | null,
+          generate_word_parts?: boolean | null,
+          preserve_original?: boolean | string | null,
+          protected_words?: string[] | null,
+          protected_words_path?: string | null,
+          split_on_case_change?: boolean | null,
+          split_on_numerics?: boolean | null,
+          stem_english_possessive?: boolean | null,
+          type_table?: string[] | null,
+          type_table_path?: string | null
+        }
+      )& {
+        type?: string | null,
+        adjust_offsets?: boolean | null,
+        ignore_keywords?: boolean | null
+      } | (
+        {
+          version?: string | null
+        }& {
+          catenate_all?: boolean | null,
+          catenate_numbers?: boolean | null,
+          catenate_words?: boolean | null,
+          generate_number_parts?: boolean | null,
+          generate_word_parts?: boolean | null,
+          preserve_original?: boolean | string | null,
+          protected_words?: string[] | null,
+          protected_words_path?: string | null,
+          split_on_case_change?: boolean | null,
+          split_on_numerics?: boolean | null,
+          stem_english_possessive?: boolean | null,
+          type_table?: string[] | null,
+          type_table_path?: string | null
+        }
+      )& {
+        type?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        stopwords?: string | string | string[] | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        minimum_length?: number | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        use_romaji?: boolean | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        stoptags?: string[] | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        alternate?: string | null,
+        caseFirst?: string | null,
+        caseLevel?: boolean | null,
+        country?: string | null,
+        decomposition?: string | null,
+        hiraganaQuaternaryMode?: boolean | null,
+        language?: string | null,
+        numeric?: boolean | null,
+        rules?: string | null,
+        strength?: string | null,
+        variableTop?: string | null,
+        variant?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        unicode_set_filter?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        name?: string | null
+      } | {
+        version?: string | null
+      }& {
+        type?: string | null,
+        dir?: string | null,
+        id?: string | null
+      } | {
+… 3,847 more lines. The plugin package's TypeScript types have the full type.
+```
+</Accordion>
+
+<Accordion title="preview full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## scheduleNowTransform
+
+`transform.scheduleNowTransform`
+
+Schedule a transform to start now.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.transform.scheduleNowTransform({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Controls the time to wait for the scheduling to take place |
+| `defer` | `boolean` | No | When true, defers the scheduling by the transform's configured sync delay instead of triggering immediately. The transform will process new data after the delay elapses rather than right away. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## transform.delete
+
+`transform.transform.delete`
+
+Delete a transform (DELETE /_transform/&#123;transform_id&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.elasticsearch.api.transform.transform.delete({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `force` | `boolean` | No | If this value is false, the transform must be stopped before it can be deleted. If true, the transform is deleted regardless of its current state. |
+| `delete_dest_index` | `boolean` | No | If this value is true, the destination index is deleted together with the transform. If false, the destination index will not be deleted |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## transform.replace
+
+`transform.transform.replace`
+
+Create a transform (PUT /_transform/&#123;transform_id&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.transform.transform.replace({
+	transform_id: 'checkout-by-service',
+	source: { index: 'checkout-events' },
+	dest: { index: 'checkout-by-service' },
+	pivot: {
+		group_by: {
+			service: {
+				terms: { field: 'service' },
+			},
+		},
+		aggregations: {
+			requests: {
+				value_count: { field: 'traceId' },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `defer_validation` | `boolean` | No | When the transform is created, a series of validations occur to ensure its success. For example, there is a check for the existence of the source indices and a check that the destination index is not part of the source index pattern. You can use this parameter to skip the checks, for example when the source index does not exist until after the transform is created. The validations are always run when you start the transform, however, with the exception of privilege checks. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `dest` | `object` | Yes | The destination for the transform. |
+| `description` | `string` | No | Free text description of the transform. |
+| `frequency` | `string \| -1 \| 0` | No | The interval between checks for changes in the source indices when the transform is running continuously. Also determines the retry interval in the event of transient failures while the transform is searching or indexing. The minimum value is `1s` and the maximum is `1h`. |
+| `latest` | `object` | No | The latest method transforms the data by finding the latest document for each unique key. |
+| `_meta` | `object` | No | Defines optional transform metadata. |
+| `pivot` | `object` | No | The pivot method transforms the data by aggregating and grouping it. These objects define the group by fields and the aggregation to reduce the data. |
+| `retention_policy` | `object` | No | Defines a retention policy for the transform. Data that meets the defined criteria is deleted from the destination index. |
+| `settings` | `object` | No | Defines optional transform settings. |
+| `source` | `object` | Yes | The source of the data for the transform. |
+| `sync` | `object` | No | Defines the properties transforms require to run continuously. |
+
+<AccordionGroup>
+<Accordion title="dest full type">
+
+```text
+{
+  index?: string,
+  aliases?: {
+    alias: string,
+    move_on_creation?: boolean
+  }[],
+  pipeline?: string
+}
+```
+</Accordion>
+
+<Accordion title="latest full type">
+
+```text
+{
+  sort: string,
+  unique_key: string[]
+}
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="pivot full type">
+
+```text
+{
+  aggregations?: Record<string, any>,
+  group_by?: Record<string, {
+    date_histogram?: any,
+    geotile_grid?: (
+      {
+      }& {
+      }
+    )& {
+      field?: string,
+      precision?: number,
+      shard_size?: number,
+      size?: number,
+      bounds?: {
+        top: number,
+        bottom: number,
+        left: number,
+        right: number
+      } | {
+        top_left: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string,
+        bottom_right: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string
+      } | {
+        top_right: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string,
+        bottom_left: {
+          lat: number,
+          lon: number
+        } | {
+          geohash: string
+        } | number[] | string
+      } | {
+        wkt: string
+      }
+    },
+    histogram?: any,
+    terms?: any
+  }>
+}
+```
+</Accordion>
+
+<Accordion title="retention_policy full type">
+
+```text
+{
+  time?: {
+    field: string,
+    max_age: string | -1 | 0
+  }
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  align_checkpoints?: boolean,
+  dates_as_epoch_millis?: boolean,
+  deduce_mappings?: boolean,
+  docs_per_second?: number,
+  max_page_search_size?: number,
+  use_point_in_time?: boolean,
+  num_failure_retries?: number,
+  unattended?: boolean,
+  indexer_request_timeout?: string | -1 | 0 | string | null
+}
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index: string | string[],
+  query?: any,
+  runtime_mappings?: any
+}
+```
+</Accordion>
+
+<Accordion title="sync full type">
+
+```text
+{
+  time?: {
+    delay?: string | -1 | 0,
+    field: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## transform.reset
+
+`transform.transform.reset`
+
+Reset a transform (POST /_transform/&#123;transform_id&#125;/_reset).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.transform.transform.reset({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `force` | `boolean` | No | If this value is `true`, the transform is reset regardless of its current state. If it's `false`, the transform must be stopped before it can be reset. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## transform.start
+
+`transform.transform.start`
+
+Start a transform (POST /_transform/&#123;transform_id&#125;/_start).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.transform.transform.start({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `from` | `string` | No | Restricts the set of transformed entities to those changed after this time. Relative times like now-30d are supported. Only applicable for continuous transforms. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## transform.stop
+
+`transform.transform.stop`
+
+Stop transforms (POST /_transform/&#123;transform_id&#125;/_stop).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.elasticsearch.api.transform.transform.stop({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: contains wildcard expressions and there are no transforms that match; contains the `_all` string or no identifiers and there are no matches; contains wildcard expressions and there are only partial matches. If it is true, the API returns a successful acknowledgement message when there are no matches. When there are only partial matches, the API stops the appropriate transforms. If it is false, the request returns a 404 status code when there are no matches or only partial matches. |
+| `force` | `boolean` | No | If it is true, the API forcefully stops the transforms. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response when `wait_for_completion` is `true`. If no response is received before the timeout expires, the request returns a timeout exception. However, the request continues processing and eventually moves the transform to a STOPPED state. |
+| `wait_for_checkpoint` | `boolean` | No | If it is true, the transform does not completely stop until the current checkpoint is completed. If it is false, the transform stops as soon as possible. |
+| `wait_for_completion` | `boolean` | No | If it is true, the API blocks until the indexer state completely stops. If it is false, the API returns immediately and the indexer is stopped asynchronously in the background. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## transform.update
+
+`transform.transform.update`
+
+Update a transform (POST /_transform/&#123;transform_id&#125;/_update).
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.transform.transform.update({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string` | Yes | — |
+| `defer_validation` | `boolean` | No | When true, deferrable validations are not run. This behavior may be desired if the source index does not exist until after the transform is created. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+| `dest` | `object` | No | The destination for the transform. |
+| `description` | `string` | No | Free text description of the transform. |
+| `frequency` | `string \| -1 \| 0` | No | The interval between checks for changes in the source indices when the transform is running continuously. Also determines the retry interval in the event of transient failures while the transform is searching or indexing. The minimum value is 1s and the maximum is 1h. |
+| `_meta` | `object` | No | Defines optional transform metadata. |
+| `source` | `object` | No | The source of the data for the transform. |
+| `settings` | `object` | No | Defines optional transform settings. |
+| `sync` | `object` | No | Defines the properties transforms require to run continuously. |
+| `retention_policy` | `object \| string \| null` | No | Defines a retention policy for the transform. Data that meets the defined criteria is deleted from the destination index. |
+
+<AccordionGroup>
+<Accordion title="dest full type">
+
+```text
+{
+  index?: string,
+  aliases?: {
+    alias: string,
+    move_on_creation?: boolean
+  }[],
+  pipeline?: string
+}
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+Record<string, {
+}>
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index: string | string[],
+  query?: any,
+  runtime_mappings?: any
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  align_checkpoints?: boolean,
+  dates_as_epoch_millis?: boolean,
+  deduce_mappings?: boolean,
+  docs_per_second?: number,
+  max_page_search_size?: number,
+  use_point_in_time?: boolean,
+  num_failure_retries?: number,
+  unattended?: boolean,
+  indexer_request_timeout?: string | -1 | 0 | string | null
+}
+```
+</Accordion>
+
+<Accordion title="sync full type">
+
+```text
+{
+  time?: {
+    delay?: string | -1 | 0,
+    field: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="retention_policy full type">
+
+```text
+{
+  time?: {
+    field: string,
+    max_age: string | -1 | 0
+  }
+} | string | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `authorization` | `object \| null` | No | — |
+| `create_time` | `number \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `dest` | `object \| null` | No | — |
+| `frequency` | `string \| string \| string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `latest` | `object \| null` | No | — |
+| `pivot` | `object \| null` | No | — |
+| `retention_policy` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `sync` | `object \| null` | No | — |
+| `version` | `string \| null` | No | — |
+| `_meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="authorization full type">
+
+```text
+{
+  api_key?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  roles?: string[] | null,
+  service_account?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dest full type">
+
+```text
+{
+  index?: string | null,
+  aliases?: {
+    alias?: string | null,
+    move_on_creation?: boolean | null
+  }[] | null,
+  pipeline?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="latest full type">
+
+```text
+{
+  sort?: string | null,
+  unique_key?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="pivot full type">
+
+```text
+{
+  aggregations?: Record<string, any> | null,
+  group_by?: Record<string, {
+    date_histogram?: any | null,
+    geotile_grid?: (
+      {
+      }& {
+      }
+    )& {
+      field?: string | null,
+      precision?: number | null,
+      shard_size?: number | null,
+      size?: number | null,
+      bounds?: {
+        top?: number | null,
+        bottom?: number | null,
+        left?: number | null,
+        right?: number | null
+      } | {
+        top_left?: {
+          lat?: number | null,
+          lon?: number | null
+        } | {
+          geohash?: string | null
+        } | number[] | string | null,
+        bottom_right?: {
+          lat?: number | null,
+          lon?: number | null
+        } | {
+          geohash?: string | null
+        } | number[] | string | null
+      } | {
+        top_right?: {
+          lat?: number | null,
+          lon?: number | null
+        } | {
+          geohash?: string | null
+        } | number[] | string | null,
+        bottom_left?: {
+          lat?: number | null,
+          lon?: number | null
+        } | {
+          geohash?: string | null
+        } | number[] | string | null
+      } | {
+        wkt?: string | null
+      } | null
+    } | null,
+    histogram?: any | null,
+    terms?: any | null
+  }> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="retention_policy full type">
+
+```text
+{
+  time?: {
+    field?: string | null,
+    max_age?: string | string | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  align_checkpoints?: boolean | null,
+  dates_as_epoch_millis?: boolean | null,
+  deduce_mappings?: boolean | null,
+  docs_per_second?: number | null,
+  max_page_search_size?: number | null,
+  use_point_in_time?: boolean | null,
+  num_failure_retries?: number | null,
+  unattended?: boolean | null,
+  indexer_request_timeout?: string | string | string | string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  index?: string | string[] | null,
+  query?: any | null,
+  remote?: {
+    connect_timeout?: string | string | string | null,
+    headers?: Record<string, string> | null,
+    host?: string | null,
+    username?: string | null,
+    password?: string | null,
+    api_key?: string | null,
+    socket_timeout?: string | string | string | null
+  } | null,
+  size?: number | null,
+  slice?: {
+    field?: string | null,
+    id?: string | null,
+    max?: number | null
+  } | null,
+  sort?: any | null,
+  _source?: boolean | {
+    exclude_vectors?: boolean | null,
+    excludes?: string | string[] | null,
+    includes?: string | string[] | null
+  } | null,
+  runtime_mappings?: any | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sync full type">
+
+```text
+{
+  time?: {
+    delay?: string | string | string | null,
+    field?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_meta full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transformStats.get
+
+`transform.transformStats.get`
+
+Get transform stats (GET /_transform/&#123;transform_id&#125;/_stats).
+
+**Risk:** `read`
+
+```ts
+await corsair.elasticsearch.api.transform.transformStats.get({ transform_id: 'checkout-hourly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transform_id` | `string \| string[]` | Yes | — |
+| `allow_no_match` | `boolean` | No | Specifies what to do when the request: 1. Contains wildcard expressions and there are no transforms that match. 2. Contains the _all string or no identifiers and there are no matches. 3. Contains wildcard expressions and there are only partial matches. If this parameter is false, the request returns a 404 status code when there are no matches or only partial matches. |
+| `basic` | `boolean` | No | If true, the response includes `id`, `state`, `node`, `stats`, `health`, and basic `checkpointing` information (the last and next checkpoint numbers, and the next checkpoint's `position` and `progress`). Skips statistics that require heavy computations to calculate: `operations_behind`, `changes_last_detected_at`, `last_search_time`, and the checkpoint timestamps. |
+| `from` | `number` | No | Skips the specified number of transforms. |
+| `size` | `number` | No | Specifies the maximum number of transforms to obtain. |
+| `timeout` | `string \| -1 \| 0` | No | Controls the time to wait for the stats |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | — |
+| `transforms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transforms full type">
+
+```text
+{
+  checkpointing?: {
+    changes_last_detected_at?: number | null,
+    changes_last_detected_at_string?: string | number | null,
+    last?: {
+      checkpoint?: number | null,
+      checkpoint_progress?: {
+        docs_indexed?: number | null,
+        docs_processed?: number | null,
+        docs_remaining?: number | null,
+        percent_complete?: number | null,
+        total_docs?: number | null
+      } | null,
+      timestamp?: string | number | null,
+      timestamp_millis?: number | null,
+      time_upper_bound?: string | number | null,
+      time_upper_bound_millis?: number | null
+    } | null,
+    next?: {
+      checkpoint?: number | null,
+      checkpoint_progress?: {
+        docs_indexed?: number | null,
+        docs_processed?: number | null,
+        docs_remaining?: number | null,
+        percent_complete?: number | null,
+        total_docs?: number | null
+      } | null,
+      timestamp?: string | number | null,
+      timestamp_millis?: number | null,
+      time_upper_bound?: string | number | null,
+      time_upper_bound_millis?: number | null
+    } | null,
+    operations_behind?: number | null,
+    last_search_time?: number | null,
+    last_search_time_string?: string | number | null
+  } | null,
+  health?: {
+    status?: string | null,
+    issues?: {
+      type?: string | null,
+      issue?: string | null,
+      details?: string | null,
+      count?: number | null,
+      first_occurrence?: number | null,
+      first_occurence_string?: string | number | null
+    }[] | null
+  } | null,
+  id?: string | null,
+  node?: {
+    attributes?: Record<string, string> | null,
+    ephemeral_id?: string | null,
+    id?: string | null,
+    name?: string | null,
+    transport_address?: string | null
+  } | null,
+  reason?: string | null,
+  state?: string | null,
+  stats?: {
+    delete_time_in_ms?: number | null,
+    documents_indexed?: number | null,
+    documents_deleted?: number | null,
+    documents_processed?: number | null,
+    exponential_avg_checkpoint_duration_ms?: number | null,
+    exponential_avg_documents_indexed?: number | null,
+    exponential_avg_documents_processed?: number | null,
+    index_failures?: number | null,
+    index_time_in_ms?: number | null,
+    index_total?: number | null,
+    pages_processed?: number | null,
+    processing_time_in_ms?: number | null,
+    processing_total?: number | null,
+    search_failures?: number | null,
+    search_time_in_ms?: number | null,
+    search_total?: number | null,
+    trigger_count?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upgradeMode.set
+
+`transform.upgradeMode.set`
+
+Set upgrade_mode for transform indices.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.transform.upgradeMode.set({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | When `true`, it enables `upgrade_mode` which temporarily halts all transform tasks and prohibits new transform tasks from starting. |
+| `timeout` | `string \| -1 \| 0` | No | The time to wait for the request to be completed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acknowledged` | `boolean \| null` | No | For a successful response, this value is always true. On failure, an exception is returned instead. |
+
+
+
+---
+
+## upgradeTransforms
+
+`transform.upgradeTransforms`
+
+Upgrade all transforms.
+
+**Risk:** `write`
+
+```ts
+await corsair.elasticsearch.api.transform.upgradeTransforms({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dry_run` | `boolean` | No | When true, the request checks for updates but does not run them. |
+| `timeout` | `string \| -1 \| 0` | No | Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `needs_update` | `number \| null` | No | The number of transforms that need to be upgraded. |
+| `no_action` | `number \| null` | No | The number of transforms that don’t require upgrading. |
+| `updated` | `number \| null` | No | The number of transforms that have been upgraded. |
+
+
+
+---
+

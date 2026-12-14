@@ -1,0 +1,380 @@
+---
+title: "Lucid API: Repositories"
+sidebarTitle: "Repositories"
+description: "Lucid API reference for Repositories: 9 `lucid.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lucid API reference](/plugins/lucid/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`repositories.create`
+
+Create Repository (POST /repositories).
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.repositories.create({
+	name: 'Quarterly planning',
+	users: [{ userId: 1, role: 'REPOSITORY_OWNER' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Display name for the repository |
+| `accessType` | `UNRESTRICTED \| RESTRICTED` | No | Determines repository visibility. UNRESTRICTED repositories are visible to all users on the account, RESTRICTED are visible to specific authorized groups and individuals. |
+| `users` | `object[]` | Yes | List of users to add to the repository. Must contain at least one owner. |
+| `groups` | `number[]` | No | Optional. Group Ids of groups whose members should have access to this repository. Only applicable to RESTRICTED repositories. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  userId: number,
+  role: REPOSITORY_OWNER | REPOSITORY_MEMBER
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string \| null` | No | Unique identifier for a repository folder, prefixed with `repo_` |
+| `name` | `string \| null` | No | Display name of the repository |
+| `accessType` | `string \| null` | No | Determines repository visibility. UNRESTRICTED repositories are visible to all users on the account, RESTRICTED are visible to specific authorized groups and individuals. |
+| `created` | `string \| null` | No | The date and time the repository was created |
+
+
+
+---
+
+## get
+
+`repositories.get`
+
+Get Repository (GET /repositories/&#123;repositoryId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.repositories.get({ repositoryId: 'repo_2000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string \| null` | No | Unique identifier for a repository folder, prefixed with `repo_` |
+| `name` | `string \| null` | No | Display name of the repository |
+| `accessType` | `string \| null` | No | Determines repository visibility. UNRESTRICTED repositories are visible to all users on the account, RESTRICTED are visible to specific authorized groups and individuals. |
+| `created` | `string \| null` | No | The date and time the repository was created |
+
+
+
+---
+
+## groups.add
+
+`repositories.groups.add`
+
+Add Groups as Members on Repository.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.repositories.groups.add({
+	repositoryId: 'repo_2000008',
+	groups: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
+| `groups` | `number[]` | Yes | Array of group IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## groups.list
+
+`repositories.groups.list`
+
+List Repository Groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.repositories.groups.list({ repositoryId: 'repo_2000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  repositoryId?: string | null,
+  groupId?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groups.remove
+
+`repositories.groups.remove`
+
+Remove Groups from Repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.repositories.groups.remove({
+	repositoryId: 'repo_2000008',
+	groups: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
+| `groups` | `number[]` | Yes | Array of group IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## list
+
+`repositories.list`
+
+List Repositories (GET /repositories).
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.repositories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  repositoryId?: string | null,
+  name?: string | null,
+  accessType?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.add
+
+`repositories.users.add`
+
+Create or Update Repository User Roles.
+
+**Risk:** `write`
+
+```ts
+await corsair.lucid.api.repositories.users.add({
+	repositoryId: 'repo_2000008',
+	users: [{ userId: 1, role: 'REPOSITORY_OWNER' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
+| `users` | `object[]` | Yes | Array of users and their roles to add or update on the repository |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  userId: number,
+  role: REPOSITORY_OWNER | REPOSITORY_MEMBER
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+
+## users.list
+
+`repositories.users.list`
+
+List Repository User Collaborators.
+
+**Risk:** `read`
+
+```ts
+await corsair.lucid.api.repositories.users.list({ repositoryId: 'repo_2000008' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | This page of results. |
+| `nextCursor` | `string \| null` | Yes | Pass as pageToken to read the next page; null on the last page. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  repositoryId?: string | null,
+  userId?: number | null,
+  role?: string | null,
+  created?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## users.remove
+
+`repositories.users.remove`
+
+Remove Users from Repository.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lucid.api.repositories.users.remove({
+	repositoryId: 'repo_2000008',
+	users: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repositoryId` | `string` | Yes | Unique identifier for a repository folder, prefixed with `repo_` |
+| `users` | `number[]` | Yes | Array of user IDs to remove from the repository |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Lucid accepted the call; it answered with no body. |
+
+
+
+---
+

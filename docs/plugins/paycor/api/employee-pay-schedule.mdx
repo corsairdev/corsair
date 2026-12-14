@@ -1,0 +1,64 @@
+---
+title: "Paycor API: Employee Pay Schedule"
+sidebarTitle: "Employee Pay Schedule"
+description: "Paycor API reference for Employee Pay Schedule: 1 `paycor.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Paycor API reference](/plugins/paycor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`employeePaySchedule.list`
+
+This API will return upcoming pay scheduled for a given employee (upcoming check dates), or allow looking up the check date for specific pay period dates. * You must either specify the exact Period Start & End Date, or leave them blank. * Alternatively you may consider 'GET Legal Entity Pay Schedule' which takes a range parameter. * You can look up pay period dates from 'GET Legal Entity Pay Schedule' (scheduled dates) or 'GET Legal Entity Pay Data' (actual dates) * The actual pay dates may change depending on when the client admin processes payroll. Data Access: View Employee Pay Schedule. Pass the response continuationToken to fetch the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.paycor.api.employeePaySchedule.list({ employeeId: 'b706c508-b0a6-0000-0000-000050ea0300' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | Yes | ID of the Employee for which you want to get the Pay Schedule |
+| `periodStartDate` | `string \| null` | No | Exact Period Start Date of Pay Schedule, to lookup specific payrun. |
+| `periodEndDate` | `string \| null` | No | Exact Period End Date of Pay Schedule, if you wish to filter - defaults to showing upcoming (future) runs |
+| `continuationToken` | `string \| null` | No | Token to get the next set of Employee Pay Schedule |
+| `include` | `AdditionalRuns[] \| null` | No | Options to include more data: Additional Runs |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  hasMoreResults?: boolean | null,
+  continuationToken?: string | null | null,
+  additionalResultsUrl?: string | null | null,
+  records?: {
+    periodStartDate?: string | null | null,
+    periodEndDate?: string | null | null,
+    checkDate?: string | null | null,
+    processDate?: string | null | null,
+    plannerId?: string | null,
+    payrollStatus?: string | null
+  }[] | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

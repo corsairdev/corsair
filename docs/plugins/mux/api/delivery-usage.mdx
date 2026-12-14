@@ -1,0 +1,75 @@
+---
+title: "Mux API: Delivery Usage"
+sidebarTitle: "Delivery Usage"
+description: "Mux API reference for Delivery Usage: 1 `mux.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Mux API reference](/plugins/mux/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`deliveryUsage.list`
+
+Returns a list of delivery usage records and their associated Asset IDs or Live Stream IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.mux.api.deliveryUsage.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Offset by this many pages, of the size of `limit` |
+| `limit` | `number` | No | Number of items to include in the response |
+| `asset_id` | `string` | No | Filter response to return delivery usage for this asset only. You cannot specify both the `asset_id` and `live_stream_id` parameters together. |
+| `live_stream_id` | `string` | No | Filter response to return delivery usage for assets for this live stream. You cannot specify both the `asset_id` and `live_stream_id` parameters together. |
+| `timeframe[]` | `string[]` | No | Time window to get delivery usage information. timeframe[0] indicates the start time, timeframe[1] indicates the end time in seconds since the Unix epoch. Default time window is 1 hour representing usage from 13th to 12th hour from when the request is made. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `timeframe` | `number[] \| null` | No | — |
+| `limit` | `number \| null` | No | Number of assets returned in this response. Default value is 100. |
+| `page` | `number \| null` | No | Offset by this many pages, of the size of `limit`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  live_stream_id?: string | null,
+  asset_id?: string | null,
+  passthrough?: string | null,
+  created_at?: string | null,
+  deleted_at?: string | null,
+  asset_state?: string | null,
+  asset_duration?: number | null,
+  asset_resolution_tier?: string | null,
+  asset_encoding_tier?: string | null,
+  asset_video_quality?: string | null,
+  delivered_seconds?: number | null,
+  delivered_seconds_by_resolution?: {
+    tier_2160p?: number | null,
+    tier_1440p?: number | null,
+    tier_1080p?: number | null,
+    tier_720p?: number | null,
+    tier_audio_only?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

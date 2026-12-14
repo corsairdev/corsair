@@ -1,0 +1,259 @@
+---
+title: "Mistral AI API: Voices"
+sidebarTitle: "Voices"
+description: "Mistral AI API reference for Voices: 5 `mistralai.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mistral AI API reference](/plugins/mistralai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`voices.create`
+
+Create a custom voice from a base64 audio sample
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.voices.create({ name: 'Narrator', languages: ['en'], sample_audio: '<base64 audio>', sample_filename: 'sample.wav' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `languages` | `string[]` | No | — |
+| `gender` | `female \| male \| neutral` | No | — |
+| `age` | `number` | No | — |
+| `tags` | `string[]` | No | — |
+| `description` | `string` | No | — |
+| `retention_notice` | `number` | No | — |
+| `color` | `string` | No | — |
+| `sample_audio` | `string` | No | Base64 audio sample of the voice to clone. |
+| `sample_filename` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `age` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `retention_notice` | `number \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `user_id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `type` | `string` | Yes | preset or custom. |
+
+
+
+---
+
+## delete
+
+`voices.delete`
+
+Delete a custom voice; cannot be undone
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mistralai.api.voices.delete({ voice_id: '<voice id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | Voice id, from voices.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `age` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `retention_notice` | `number \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `user_id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `type` | `string` | Yes | preset or custom. |
+
+
+
+---
+
+## get
+
+`voices.get`
+
+Get a voice
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.voices.get({ voice_id: '<voice id>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | Voice id, from voices.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `age` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `retention_notice` | `number \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `user_id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `type` | `string` | Yes | preset or custom. |
+
+
+
+---
+
+## list
+
+`voices.list`
+
+List preset and custom voices for audio.speech; page with page_token
+
+**Risk:** `read`
+
+```ts
+await corsair.mistralai.api.voices.list({ type: 'preset', page_size: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | next_page_token from the previous page. |
+| `type` | `all \| custom \| preset` | No | — |
+| `gender` | `(female \| male \| neutral)[]` | No | — |
+| `language` | `string[]` | No | — |
+| `query` | `string` | No | — |
+| `kind` | `ivc \| pvc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `next_page_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  slug?: string | null,
+  languages?: string[] | null,
+  gender?: string | null,
+  age?: number | null,
+  tags?: string[] | null,
+  color?: string | null,
+  description?: string | null,
+  retention_notice?: number | null,
+  created_at: string,
+  user_id?: string | null,
+  kind?: string | null,
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`voices.update`
+
+Change a custom voice's name, languages, tags or details
+
+**Risk:** `write`
+
+```ts
+await corsair.mistralai.api.voices.update({ voice_id: '<voice id>', tags: ['calm', 'narration'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | Voice id, from voices.list. |
+| `name` | `string` | No | — |
+| `languages` | `string[]` | No | — |
+| `gender` | `female \| male \| neutral` | No | — |
+| `age` | `number` | No | — |
+| `tags` | `string[]` | No | — |
+| `description` | `string` | No | — |
+| `retention_notice` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `slug` | `string \| null` | No | — |
+| `languages` | `string[] \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `age` | `number \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `color` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `retention_notice` | `number \| null` | No | — |
+| `created_at` | `string` | Yes | — |
+| `user_id` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `type` | `string` | Yes | preset or custom. |
+
+
+
+---
+

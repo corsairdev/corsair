@@ -1,0 +1,213 @@
+---
+title: "Zep API: Tasks"
+sidebarTitle: "Tasks"
+description: "Zep API reference for Tasks: 2 `zep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zep API reference](/plugins/zep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`tasks.get`
+
+Get task. (GET /tasks/&#123;task_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.tasks.get({ task_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_uuid` | `string` | Yes | Task UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed_at` | `string \| null` | No | The time the task reached a terminal status; absent while it is still in progress. |
+| `created_at` | `string \| null` | No | The time the task was created. |
+| `error` | `object \| null` | No | — |
+| `progress` | `object \| null` | No | — |
+| `result` | `object \| null` | No | — |
+| `started_at` | `string \| null` | No | The time a worker began processing the task; absent until then. |
+| `status` | `string \| null` | No | The service returns the task state. Valid values are pending, processing, succeeded, partial, and failed. A task has no canceled state. When a batch becomes canceled, its batch.process task becomes failed, and the task error code is batch_canceled. |
+| `type` | `string \| null` | No | The kind of asynchronous operation the task represents. |
+| `updated_at` | `string \| null` | No | The time the task was last updated. |
+| `uuid` | `string \| null` | No | The unique identifier of the task, used to poll its status. |
+
+<AccordionGroup>
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  details?: Record<string, any> | null,
+  message?: string | null,
+  param?: string | null,
+  request_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="progress full type">
+
+```text
+{
+  stage?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="result full type">
+
+```text
+{
+  content_policy?: {
+    category_keys?: string[] | null,
+    dropped_count?: number | null,
+    failed_count?: number | null,
+    retained_count?: number | null,
+    revision?: number | null,
+    status?: string | null,
+    violated?: boolean | null,
+    violated_count?: number | null
+  } | null,
+  edge_uuid?: string | null,
+  edges?: {
+    edge_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  }[] | null,
+  episode_uuid?: string | null,
+  episodes?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    episode_uuid?: string | null
+  }[] | null,
+  hyperedge_uuid?: string | null,
+  skill_uuid?: string | null,
+  source_node_uuid?: string | null,
+  target_node_uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks. (GET /tasks)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `status` | `pending \| processing \| succeeded \| partial \| failed` | No | — |
+| `type` | `user.delete \| agent.delete \| thread.delete \| graph.delete \| graph.add \| graph.add_nodes \| graph.add_edges \| graph.add_fact_triple \| graph.add_triple \| graph.edge.add \| graph.clone \| graph.warm \| graph.episode.delete \| graph.node.delete \| graph.edge.delete \| graph.hyperedge.add \| graph.hyperedge.create_edge \| graph.hyperedge.delete \| graph.hyperedge.delete_edge \| thread.add_messages \| batch.process \| agent.trajectory.finalize \| agent.trajectory.repair.task_family \| agent.trajectory.repair.evidence_deletion \| agent.trajectory_import.run \| agent.trajectory_import.delete \| agent.verifier.repair.evidence_invalidation \| agent.skill.repair.source_deletion \| agent.skill.export \| agent.skill.import` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The tasks on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching tasks, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

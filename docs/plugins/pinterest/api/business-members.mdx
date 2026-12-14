@@ -1,0 +1,398 @@
+---
+title: "Pinterest API: Business Members"
+sidebarTitle: "Business Members"
+description: "Pinterest API reference for Business Members: 6 `pinterest.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pinterest API reference](/plugins/pinterest/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteAssetAccess
+
+`businessMembers.deleteAssetAccess`
+
+Terminate multiple members' access to an asset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessMembers.deleteAssetAccess({
+	business_id: '689613899099765649',
+	accesses: [{ asset_id: '549755885175', member_id: '140943737684417' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `accesses` | `object[]` | Yes | List of members asset access to be deleted |
+
+<AccordionGroup>
+<Accordion title="accesses full type">
+
+```text
+{
+  asset_id: string,
+  member_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of member asset permissions that were deleted. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asset_id?: string | null,
+  member_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteMany
+
+`businessMembers.deleteMany`
+
+Terminate memberships between the specified members and your business.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessMembers.deleteMany({
+	business_id: '689613899099765649',
+	members: [{ business_role: 'EMPLOYEE', member_id: '140943737684417' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Business id |
+| `members` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  business_role: EMPLOYEE | BIZ_ADMIN,
+  member_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted_members` | `string[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`businessMembers.list`
+
+Get all members of the specified business. The return response will include the member's business_role and assets they have access to if assets_summary=TRUE.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.businessMembers.list({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `fetch_system_users` | `boolean` | No | Fetches system users if True. Fetches regular user employees if False. |
+| `assets_summary` | `boolean` | No | Include assets summary in the response if this is true. The assets summary returns a dictionary representing a summary of the assets for the business user ID, with information like the ad accounts and profiles the user has permissions for and what those permissions are |
+| `business_roles` | `(EMPLOYEE \| BIZ_ADMIN)[]` | No | A list of business roles to filter the members by. Only members whose roles are in the specified roles will be returned. |
+| `member_ids` | `string` | No | A list of business members ids separated by comma. |
+| `start_index` | `number` | No | An index to start fetching the results from. Only the results starting from this index will be returned. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assets_summary?: {
+    ad_accounts?: {
+      id?: string | null,
+      permissions?: string[] | null
+    }[] | null,
+    profiles?: {
+      id?: string | null,
+      permissions?: string[] | null
+    }[] | null
+  } | null | null,
+  business_partner_type?: string | null,
+  business_roles?: string[] | null,
+  created_by_business?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null | null,
+  created_by_user?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null | null,
+  created_time?: number | null | null,
+  id?: string | null,
+  is_shared_partner?: boolean | null,
+  user?: {
+    email?: string | null | null,
+    id?: string | null | null,
+    username?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`businessMembers.listAssets`
+
+Get assets on which you assigned asset permissions to the given member. Can be used to: - get all assets, regardless of asset type or - get assets of one asset type by using the asset_type query. The return response will include the permissions the member has to that asset and the asset type.
+
+**Risk:** `read`
+
+```ts
+await corsair.pinterest.api.businessMembers.listAssets({ business_id: '689613899099765649', member_id: '140943737684417' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `member_id` | `string` | Yes | The member id to fetch assets for. |
+| `asset_type` | `AD_ACCOUNT \| PROFILE \| ASSET_GROUP \| CATALOG \| CONSUMER \| CONVERSION_TAG` | No | A resource type to filter the assets by. Only assets of the specified type will be returned. |
+| `start_index` | `number` | No | An index to start fetching the results from. Only the results starting from this index will be returned. |
+| `sort_by` | `NAME \| ID \| PERMISSIONS` | No | The field to sort member assets by |
+| `sort_ascending` | `boolean` | No | Sort assets in ascending order |
+| `search_by` | `NAME \| ID \| NAME_OR_ID \| OWNER_NAME \| NAME_OR_OWNER` | No | The field to search member assets by |
+| `search_value` | `string` | No | The value to search for |
+| `asset_permission_type` | `AGGREGATED_PERMISSION \| DIRECT_PERMISSION` | No | Permission aggregation type for asset access |
+| `ad_account_statuses` | `(ACTIVE \| PAUSED \| ARCHIVED)[]` | No | A list of ad account statuses to filter the assets by. Only used when asset_type is AD_ACCOUNT. |
+| `bookmark` | `string` | No | Cursor used to fetch the next page of items |
+| `page_size` | `number` | No | Maximum number of items to include in a single page. See documentation on [Pagination](/docs/reference/pagination/) for more information. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bookmark` | `string \| null \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `total_data_count` | `number \| null` | No | Total number of assets matching the query |
+| `total_data_count_by_status` | `object \| null` | No | Breakdown of asset counts by entity status (ad accounts only) |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  asset_group_info?: {
+    ad_accounts_ids?: string[] | null,
+    asset_group_description?: string | null | null,
+    asset_group_name?: string | null | null,
+    asset_group_types?: string[] | null,
+    catalogs_ids?: string[] | null,
+    created_by?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null,
+    created_time?: number | null | null,
+    id?: string | null,
+    owner?: {
+      email?: string | null | null,
+      id?: string | null | null,
+      username?: string | null | null
+    } | null,
+    profiles_ids?: string[] | null,
+    updated_time?: number | null | null
+  } | null,
+  asset_id?: string | null,
+  asset_type?: string | null,
+  permissions?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total_data_count_by_status full type">
+
+```text
+{
+  ACTIVE?: number | null,
+  ARCHIVED?: number | null,
+  PAUSED?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`businessMembers.update`
+
+Changes members' roles in the business: each item names its `member_id` and `business_role`, EMPLOYEE (sees only the assets assigned to them) or BIZ_ADMIN (full control of roles, employees, partners and asset access).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessMembers.update({
+	business_id: '689613899099765649',
+	items: [{ business_role: 'EMPLOYEE', member_id: '140943737684417' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Business id |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  business_role: EMPLOYEE | BIZ_ADMIN,
+  member_id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of members with updated business access role. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  business_role?: string | null,
+  member_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAssetAccess
+
+`businessMembers.updateAssetAccess`
+
+Grant multiple members access to assets and/or update multiple member's exisiting permissions to an asset. Note: Not all listed permissions are applicable to each asset type. For example, PROFILE_PUBLISHER would not be applicable to an asset of type AD_ACCOUNT. The permission level PROFILE_PUBLISHER is only available to an asset of the type PROFILE.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pinterest.api.businessMembers.updateAssetAccess({ business_id: '689613899099765649' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_id` | `string` | Yes | Unique identifier of the requesting business. |
+| `accesses` | `object[]` | No | List of member asset accesses to assign or update. |
+
+<AccordionGroup>
+<Accordion title="accesses full type">
+
+```text
+{
+  asset_id: string,
+  member_id: string,
+  permissions: (ADMIN | ANALYST | FINANCE_MANAGER | FINANCE_EDIT | FINANCE_VIEW | AUDIENCE_MANAGER | CAMPAIGN_MANAGER | CATALOGS_MANAGER | CATALOGS_VIEWER | PROFILE_PUBLISHER | CONSUMER_USER | BIZ_PINNER_LIST_SHARER | BIZ_CONVERSION_SEGMENT_SHARER | BIZ_CONVERSION_SEGMENT_RESTRICTED_SHARER)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | List of assigned/updated member asset access. If there is an error, an exception object will be returned. If the action was successfully completed, a response object will be returned. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  response?: {
+    asset_id?: string | null,
+    member_id?: string | null,
+    permissions?: string[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

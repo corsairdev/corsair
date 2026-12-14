@@ -1,0 +1,116 @@
+---
+title: "Instantly API: Engage Items"
+sidebarTitle: "Engage Items"
+description: "Instantly API reference for Engage Items: 2 `instantly.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Instantly API reference](/plugins/instantly/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteMany
+
+`engageItems.deleteMany`
+
+Delete up to 100 AI agents or automations from Engage at once
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.instantly.api.engageItems.deleteMany({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string,
+  type?: ai_agent | automation
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted_ids?: string[] | null,
+  failed?: any[] | null
+} | {
+  parse_warning: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`engageItems.list`
+
+List Engage items: campaigns, AI agents, automations, broadcasts and journeys in one list
+
+**Risk:** `read`
+
+```ts
+await corsair.instantly.api.engageItems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | The number of items to return |
+| `starting_after` | `string` | No | The ID of the last item in the previous page - used for pagination. You can use the value of the `next_starting_after` field from the previous response. |
+| `type` | `string` | No | Comma-separated item types: ai_agent, automation |
+| `status` | `string` | No | Comma-separated status values: Active, Paused, Draft, Error |
+| `ai_agent_type` | `1 \| 2 \| 3 \| 4 \| 7 \| 8 \| 9 \| 10 \| 6 \| 11` | No | Filter by agent sub-type. Implies type=ai_agent — automations have no sub-type.; 1 AI Inbox Manager, 2 AI Sales Agent, 3 AI Deliverability Agent, 4 AI Affiliate Agent, 6 AI Lead Finder Agent, 7 AI Recruiting Agent, 8 AI Investment Agent, 9 AI User Research Agent, 10 AI Partnership |
+| `search` | `string` | No | Text search on agent name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_starting_after` | `string \| null` | No | Pass as starting_after to get the next page; absent on the last page |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  resource_id?: string | null,
+  type?: string | null,
+  workspace_id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  metadata?: Record<string, any> | null,
+  timestamp_created?: string | null,
+  timestamp_updated?: string | null,
+  tags?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

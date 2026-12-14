@@ -1,0 +1,337 @@
+---
+title: "Ordinal API: Approvals"
+sidebarTitle: "Approvals"
+description: "Ordinal API reference for Approvals: 4 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`approvals.create`
+
+Create one or more approval requests for a post
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.approvals.create({
+	body: {
+		postId: '550e8400-e29b-41d4-a716-446655440000',
+		approvals: [{
+			userId: '550e8400-e29b-41d4-a716-446655440011',
+			message: 'Please review the messaging before we publish',
+			dueDate: '2026-01-14T17:00:00.000Z',
+			isBlocking: true,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  postId: string,
+  approvals: {
+    userId: string,
+    message?: string,
+    dueDate?: string,
+    isBlocking?: boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  createdApprovals?: {
+    approvedAt?: string | null,
+    createdAt?: string | null,
+    dueDate?: string | null,
+    id?: string | null,
+    isBlocking?: boolean | null,
+    message?: string | null,
+    requestedBy?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null,
+    status?: string | null,
+    user?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null
+  }[] | null,
+  existingApprovals?: {
+    approvedAt?: string | null,
+    createdAt?: string | null,
+    dueDate?: string | null,
+    id?: string | null,
+    isBlocking?: boolean | null,
+    message?: string | null,
+    requestedBy?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null,
+    status?: string | null,
+    user?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`approvals.delete`
+
+Delete an approval request
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.approvals.delete({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deletedApproval?: {
+    id?: string | null,
+    status?: string | null,
+    isBlocking?: boolean | null,
+    message?: string | null,
+    dueDate?: string | null,
+    approvedAt?: string | null,
+    createdAt?: string | null,
+    user?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      createdAt?: string | null
+    } | null,
+    requestedBy?: {
+      id?: string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      createdAt?: string | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`approvals.list`
+
+List all approval requests across the workspace in one paginated stream. Use for incremental sync by external integrations instead of polling each post individually. Supports keyset pagination and filters by status, post, approver, requester, and date range. Approvals on archived posts are included; filter client-side with post.archivedAt. Soft-deleted approvals are omitted from results.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.approvals.list({
+	postIds: ['550e8400-e29b-41d4-a716-446655440000', '550e8400-e29b-41d4-a716-446655440001'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `sortBy` | `createdAt \| updatedAt` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `updatedAtMin` | `string` | No | — |
+| `updatedAtMax` | `string` | No | — |
+| `createdAtMin` | `string` | No | — |
+| `createdAtMax` | `string` | No | — |
+| `statuses` | `string[]` | No | — |
+| `postIds` | `string[]` | No | — |
+| `approverIds` | `string[]` | No | — |
+| `requestedByIds` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  approvals?: {
+    approvedAt?: any | null,
+    approver?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null,
+    createdAt?: string | null,
+    dueDate?: string | null,
+    id?: string | null,
+    isBlocking?: boolean | null,
+    message?: string | null,
+    post?: {
+      archivedAt?: any | null,
+      channels?: any | null,
+      id?: any | null,
+      isIdea?: any | null,
+      publishAt?: any | null,
+      publishDate?: any | null,
+      status?: any | null,
+      title?: any | null,
+      url?: any | null
+    } | null,
+    postId?: string | null,
+    requestedBy?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null,
+    status?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByPost
+
+`approvals.listByPost`
+
+List all approval requests for a specific post
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.approvals.listByPost({ postId: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `postId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  approvals?: {
+    approvedAt?: any | null,
+    createdAt?: string | null,
+    dueDate?: string | null,
+    id?: string | null,
+    isBlocking?: boolean | null,
+    message?: string | null,
+    requestedBy?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null,
+    status?: string | null,
+    user?: {
+      createdAt?: any | null,
+      firstName?: any | null,
+      id?: any | null,
+      lastName?: any | null
+    } | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

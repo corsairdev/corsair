@@ -1,0 +1,82 @@
+---
+title: "Lark API: Timeoff Events"
+sidebarTitle: "Timeoff Events"
+description: "Lark API reference for Timeoff Events: 2 `lark.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Lark API reference](/plugins/lark/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeoffEvents.create`
+
+Create Timeoff Event. Creates a leave event for a specified user. The event can be a common leave event or an all-day event. After a leave event is created, the leave information will be displayed in the personal signature page within a specified period of time. Everyone who sees the user's calendar sees the leave. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `calendar:time_off:create`, `calendar:timeoff`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lark.api.timeoffEvents.create({
+	user_id: 'ou_XXXXXXXXXX',
+	timezone: 'Asia/Shanghai',
+	start_time: '2021-01-01',
+	end_time: '2021-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id_type` | `open_id \| union_id \| user_id` | No | User ID categories Values: `open_id`: Identifies a user to an app. The same user has different Open IDs in different apps. How to get Open ID; `union_id`: Identifies a user to a tenant that acts as a developer. A user has the same Union ID in apps developed by the same developer, and has different Union IDs in app...; `user_id`: Identifies a user to a tenant. The same user has different User IDs in different tenants. |
+| `user_id` | `string` | Yes | User ID. The ID type needs to be consistent with the value of user_id_type. For information about user IDs, see User-related ID concepts. |
+| `timezone` | `string` | Yes | Time zone. |
+| `start_time` | `string` | Yes | Leave start time. Any of the following formats are supported: - Second-level timestamp: The leave event set through the timestamp is a normal event, that is, leave is requested by the hour. Value example `1609430400` - Date format: The leave event set by date is a full-day event. Value example `2021-01-01` Note: The time format selected for start_time and end_time must be consistent, otherwise it will be invalid. |
+| `end_time` | `string` | Yes | Leave end time. Any of the following formats are supported: - Second-level timestamp: The leave event set through the timestamp is a normal event, that is, leave is requested by the hour. Value example `1609430400` - Date format: The leave event set by date is a full-day event. Value example `2021-01-01` Note: The time format selected for start_time and end_time must be consistent, otherwise it will be invalid. |
+| `title` | `string` | No | Customize the leave event title. Default: empty, use default title |
+| `description` | `string` | No | Customize leave event description. Default: empty, use default description |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeoff_event_id` | `string \| null` | No | Leave event ID. This ID can be used to delete the leave event later. |
+| `user_id` | `string \| null` | No | User ID. For information about user IDs, see User-related ID concepts. |
+| `timezone` | `string \| null` | No | Time zone. |
+| `start_time` | `string \| null` | No | Leave start time. Possible time formats returned: - Second level timestamp, for example `1609430400` - Date, for example `2021-01-01` |
+| `end_time` | `string \| null` | No | Leave end time. Possible time formats returned: - Second level timestamp, for example `1609430400` - Date, for example `2021-01-01` |
+| `title` | `string \| null` | No | Leave event title. |
+| `description` | `string \| null` | No | Leave event description. |
+
+
+
+---
+
+## delete
+
+`timeoffEvents.delete`
+
+Delete Timeoff Event. Deletes a specified leave event. After a leave event is deleted, the leave information disappears from the personal signature page of the user. An app can only delete leave events created by the app. Needs an app (tenant) token: the `api_key` sign-in. Scopes (any one): `calendar:time_off:delete`, `calendar:timeoff`. Rate limit: 1000 per minute & 50 per second.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.lark.api.timeoffEvents.delete({ timeoff_event_id: 'timeoff:XXXXXX-XXXX-0917-1623-aa493d591a39' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeoff_event_id` | `string` | Yes | Leave event ID, obtained from the returned results when creating a leave event. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

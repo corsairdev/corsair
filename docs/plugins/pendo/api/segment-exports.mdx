@@ -1,0 +1,121 @@
+---
+title: "Pendo API: Segment Exports"
+sidebarTitle: "Segment Exports"
+description: "Pendo API reference for Segment Exports: 3 `pendo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pendo API reference](/plugins/pendo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`segmentExports.download`
+
+Get the segment export results in CSV format once it has completed processing.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.segmentExports.download({ segmentId: 'mock-segmentId', jobId: 'mock-jobId', contentType: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+| `contentType` | `csv` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## getStatus
+
+`segmentExports.getStatus`
+
+Retrieve the status of a segment export. The jobId is returned in the response of the "Start export of segment visitors" request above.
+
+**Risk:** `read`
+
+```ts
+await corsair.pendo.api.segmentExports.getStatus({ segmentId: 'mock-segmentId', jobId: 'mock-jobId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | — |
+| `contentType` | `string \| null` | Yes | — |
+
+
+
+---
+
+## start
+
+`segmentExports.start`
+
+Start an asynchronous export of the visitors in a Segment.
+
+**Risk:** `write`
+
+```ts
+await corsair.pendo.api.segmentExports.start({ segmentId: 'mock-segmentId' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null,
+  statusUrl?: string | null
+} | {
+  success: true,
+  status: number,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

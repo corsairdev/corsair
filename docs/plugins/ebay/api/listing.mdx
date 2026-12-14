@@ -1,0 +1,164 @@
+---
+title: "eBay API: Listing"
+sidebarTitle: "Listing"
+description: "eBay API reference for Listing: 3 `ebay.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [eBay API reference](/plugins/ebay/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrReplaceSkuLocationMapping
+
+`listing.createOrReplaceSkuLocationMapping`
+
+listing.createOrReplaceSkuLocationMapping. eBay PUT /sell/inventory/v1/listing/&#123;listingId&#125;/sku/&#123;sku&#125;/locations.
+
+**Risk:** `write`
+
+```ts
+await corsair.ebay.api.listing.createOrReplaceSkuLocationMapping({ listingId: '1ce55ee8-e583-5437-96e3-9ff1e56cf900', sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `string` | Yes | This path parameter specifies the unique identifier of the listing for which multiple fulfillment center locations will be mapped to a SKU within that listing.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/offer/methods/getOffers" target="_blank "&gt;getOffers&lt;/a&gt; method of the Inventory API or the &lt;a href="/devzone/xml/docs/reference/ebay/getmyebayselling.html" target="_blank "&gt;GetMyEbaySelling&lt;/a&gt; method of the Trading API to retrieve all listing IDs for all active listings. |
+| `sku` | `string` | Yes | This path parameter specifies the seller-defined SKU value of the item/variation for which multiple fulfillment center locations will be mapped. This SKU value must be defined in the listing specified in &lt;b&gt;listingId&lt;/b&gt; parameter.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/offer/methods/getOffers" target="_blank "&gt;getOffers&lt;/a&gt; method of the Inventory API or the &lt;a href="/devzone/xml/docs/reference/ebay/getmyebayselling.html" target="_blank "&gt;GetMyEbaySelling&lt;/a&gt; method of the Trading API to retrieve all listing IDs for all active listings.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; SKU values can be updated by a seller at any time. If a seller updates a SKU value that is being used for location mapping, this change will not be reflected until the mapping is updated through the &lt;b&gt;createOrReplaceSkuLocationMapping&lt;/b&gt; method.&lt;/span&gt; |
+| `locations` | `object[]` | No | This array represents a collection of fulfillment center locations mapped to a SKU.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; Only the first 50 locations mapped to a SKU will be considered when calculating estimated delivery dates. Sellers can set up more than 50 locations using this method, but only the first 50 locations will be considered for calculating the estimates.&lt;/span&gt; |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  merchantLocationKey?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteSkuLocationMapping
+
+`listing.deleteSkuLocationMapping`
+
+listing.deleteSkuLocationMapping. eBay DELETE /sell/inventory/v1/listing/&#123;listingId&#125;/sku/&#123;sku&#125;/locations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ebay.api.listing.deleteSkuLocationMapping({ listingId: '1ce55ee8-e583-5437-96e3-9ff1e56cf900', sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `string` | Yes | This path parameter specifies the unique identifier of the listing that the SKU belongs to for which all mapped locations will be removed.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/offer/methods/getOffers" target="_blank "&gt;getOffers&lt;/a&gt; method of the &lt;b&gt;Inventory API&lt;/b&gt; or the &lt;a href="/devzone/xml/docs/reference/ebay/getmyebayselling.html" target="_blank "&gt;GetMyEbaySelling&lt;/a&gt; method of the &lt;b&gt;Trading API&lt;/b&gt; to retrieve all listing IDs for all active listings. |
+| `sku` | `string` | Yes | This path parameter specifies the seller-defined SKU value of the item/variation for which location mappings will be removed. This SKU value must be defined in the listing specified in &lt;b&gt;listingId&lt;/b&gt; parameter&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/offer/methods/getOffers" target="_blank "&gt;getOffers&lt;/a&gt; method of the &lt;b&gt;Inventory API&lt;/b&gt; or the &lt;a href="/devzone/xml/docs/reference/ebay/getmyebayselling.html" target="_blank "&gt;GetMyEbaySelling&lt;/a&gt; method of the &lt;b&gt;Trading API&lt;/b&gt; to retrieve all SKUs for all active listings. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  category?: string | null,
+  domain?: string | null,
+  errorId?: number | null,
+  inputRefIds?: string[] | null,
+  longMessage?: string | null,
+  message?: string | null,
+  outputRefIds?: string[] | null,
+  parameters?: {
+    name?: string | null,
+    value?: string | null
+  }[] | null,
+  subdomain?: string | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSkuLocationMapping
+
+`listing.getSkuLocationMapping`
+
+listing.getSkuLocationMapping. eBay GET /sell/inventory/v1/listing/&#123;listingId&#125;/sku/&#123;sku&#125;/locations.
+
+**Risk:** `read`
+
+```ts
+await corsair.ebay.api.listing.getSkuLocationMapping({ listingId: '1ce55ee8-e583-5437-96e3-9ff1e56cf900', sku: 'TOTE-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `string` | Yes | This path parameter specifies the unique identifier of the listing that the SKU belongs to for which all mapped locations will be retrieved.&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/offer/methods/getOffers" target="_blank "&gt;getOffers&lt;/a&gt; method of the &lt;b&gt;Inventory API&lt;/b&gt; or the &lt;a href="/devzone/xml/docs/reference/ebay/getmyebayselling.html" target="_blank "&gt;GetMyEbaySelling&lt;/a&gt; method of the &lt;b&gt;Trading API&lt;/b&gt; to retrieve all listing IDs for all active listings. |
+| `sku` | `string` | Yes | This path parameter specifies the seller-defined SKU value of the item/variation for which location mappings will be retrieved. This SKU value must be defined in the listing specified in &lt;b&gt;listingId&lt;/b&gt; parameter&lt;br&gt;&lt;br&gt;Use the &lt;a href="/api-docs/sell/inventory/resources/offer/methods/getOffers" target="_blank "&gt;getOffers&lt;/a&gt; method of the &lt;b&gt;Inventory API&lt;/b&gt; or the &lt;a href="/devzone/xml/docs/reference/ebay/getmyebayselling.html" target="_blank "&gt;GetMyEbaySelling&lt;/a&gt; method of the &lt;b&gt;Trading API&lt;/b&gt; to retrieve all SKUs for all active listings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locations` | `object[] \| null` | No | This array represents a collection of fulfillment center locations mapped to a SKU.&lt;br&gt;&lt;br&gt;&lt;span class="tablenote"&gt;&lt;b&gt;Note:&lt;/b&gt; Only the first 50 locations mapped to a SKU will be considered when calculating estimated delivery dates. Sellers can set up more than 50 locations using this method, but only the first 50 locations will be considered for calculating the estimates.&lt;/span&gt; |
+
+<AccordionGroup>
+<Accordion title="locations full type">
+
+```text
+{
+  merchantLocationKey?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

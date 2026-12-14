@@ -1,0 +1,1830 @@
+---
+title: "Pipedream API: Actions"
+sidebarTitle: "Actions"
+description: "Pipedream API reference for Actions: 5 `pipedream.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pipedream API reference](/plugins/pipedream/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## configureProp
+
+`actions.configureProp`
+
+Configure a prop of an action to retrieve its options or validate its configuration.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.actions.configureProp({
+	project_id: 'proj_BgsRyvp',
+	id: 'slack-send-message',
+	external_user_id: 'user-abc-123',
+	prop_name: 'conversation',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | The component ID |
+| `version` | `string` | No | Component semantic version |
+| `external_user_id` | `string` | Yes | The external user ID |
+| `prop_name` | `string` | Yes | The name of the prop to configure |
+| `blocking` | `boolean` | No | Whether this operation should block until completion |
+| `configured_props` | `object` | No | The configured properties of the component |
+| `dynamic_props_id` | `string` | No | The ID for dynamic props |
+| `page` | `number` | No | Page number for paginated results |
+| `prev_context` | `Record<string, any>` | No | Previous context for pagination |
+| `query` | `string` | No | Search query for filtering options |
+| `platform_version` | `string` | No | Pin a later platform version for the execution runtime. Honored only when strictly later than the current default. |
+
+<AccordionGroup>
+<Accordion title="configured_props full type">
+
+```text
+Record<string, {
+  authProvisionId: string
+} | boolean | number | {
+  value: string,
+  query: string,
+  params: string[],
+  usePreparedStatements: boolean
+} | string | string[] | Record<string, any> | any>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | Available options (with labels) for the configured prop |
+| `stringOptions` | `string[] \| null` | No | Available options for the configured prop |
+| `observations` | `object[] \| null` | No | — |
+| `context` | `Record<string, any> \| null` | No | New context after configuring the prop |
+| `errors` | `string[] \| null` | No | Any errors that occurred during configuration |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+(
+  {
+    label?: string | null,
+    value?: string | number | boolean | null
+  } | {
+    __lv?: {
+      label?: string | null,
+      value?: string | number | boolean | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="observations full type">
+
+```text
+{
+  err?: {
+    name?: string | null,
+    message?: string | null,
+    stack?: string | null
+  } | null,
+  k?: string | null,
+  msg?: string | null,
+  ts?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`actions.list`
+
+Retrieve available actions with optional search and app filtering.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.actions.list({ project_id: 'proj_BgsRyvp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `after` | `string` | No | The cursor to start from for pagination |
+| `before` | `string` | No | The cursor to end before for pagination |
+| `limit` | `number` | No | The maximum number of results to return |
+| `q` | `string` | No | A full-text search query matched against the name, key and description of the actions |
+| `app` | `string` | No | The ID or name slug of the app to filter the actions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `page_info` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  version?: string | null,
+  configurable_props?: (
+    {
+      type?: string | null,
+      alertType?: string | null,
+      content?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      app?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: boolean | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      accessMode?: string | null,
+      sync?: boolean | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      static?: {
+        intervalSeconds?: number | null
+      } | {
+        cron?: string | null
+      } | null,
+      default?: {
+        intervalSeconds?: number | null
+      } | {
+        cron?: string | null
+      } | null,
+      options?: (
+        {
+          intervalSeconds?: number | null
+        } | {
+          cron?: string | null
+        }
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      eventNames?: string[] | null,
+      remote?: boolean | null,
+      static?: any[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      default?: number[] | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      customResponse?: boolean | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: {
+        auth?: {
+          type?: string | null,
+          username?: string | null,
+          password?: string | null,
+          token?: string | null
+        } | null,
+        body?: {
+          type?: string | null,
+          contentType?: string | null,
+          fields?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          mode?: string | null,
+          raw?: string | null
+        } | null,
+        headers?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        params?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        tab?: string | null,
+        method?: string | null,
+        url?: string | null
+      } | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      auth?: {
+        app?: string | null
+      } | null,
+      default?: {
+        value?: string | null,
+        query?: string | null,
+        params?: string[] | null,
+        usePreparedStatements?: boolean | null
+      } | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      baseIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      tableIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      tableIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      default?: number | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      secret?: boolean | null,
+      format?: string | null,
+      default?: string | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      secret?: boolean | null,
+      format?: string | null,
+      default?: string[] | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: Record<string, any> | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: any | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    }
+  )[] | null,
+  description?: string | null,
+  component_type?: string | null,
+  stash?: string | null,
+  annotations?: {
+    destructiveHint?: boolean | null,
+    idempotentHint?: boolean | null,
+    openWorldHint?: boolean | null,
+    readOnlyHint?: boolean | null,
+    title?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page_info full type">
+
+```text
+{
+  count?: number | null,
+  total_count?: number | null,
+  start_cursor?: string | null,
+  end_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reloadProps
+
+`actions.reloadProps`
+
+Reload the prop definition based on the currently configured props.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.actions.reloadProps({ project_id: 'proj_BgsRyvp', id: 'slack-send-message', external_user_id: 'user-abc-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | The component ID |
+| `version` | `string` | No | Component semantic version |
+| `external_user_id` | `string` | Yes | The external user ID |
+| `blocking` | `boolean` | No | Whether this operation should block until completion |
+| `configured_props` | `object` | No | The configured properties of the component |
+| `dynamic_props_id` | `string` | No | The ID for dynamic props |
+
+<AccordionGroup>
+<Accordion title="configured_props full type">
+
+```text
+Record<string, {
+  authProvisionId: string
+} | boolean | number | {
+  value: string,
+  query: string,
+  params: string[],
+  usePreparedStatements: boolean
+} | string | string[] | Record<string, any> | any>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `observations` | `object[] \| null` | No | — |
+| `errors` | `string[] \| null` | No | Any errors that occurred during configuration |
+| `dynamicProps` | `object \| null` | No | Dynamic properties of a saved component |
+
+<AccordionGroup>
+<Accordion title="observations full type">
+
+```text
+{
+  err?: {
+    name?: string | null,
+    message?: string | null,
+    stack?: string | null
+  } | null,
+  k?: string | null,
+  msg?: string | null,
+  ts?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dynamicProps full type">
+
+```text
+{
+  id?: string | null,
+  configurableProps?: (
+    {
+      type?: string | null,
+      alertType?: string | null,
+      content?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      app?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: boolean | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      accessMode?: string | null,
+      sync?: boolean | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      static?: {
+        intervalSeconds?: number | null
+      } | {
+        cron?: string | null
+      } | null,
+      default?: {
+        intervalSeconds?: number | null
+      } | {
+        cron?: string | null
+      } | null,
+      options?: (
+        {
+          intervalSeconds?: number | null
+        } | {
+          cron?: string | null
+        }
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      eventNames?: string[] | null,
+      remote?: boolean | null,
+      static?: any[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      default?: number[] | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      customResponse?: boolean | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: {
+        auth?: {
+          type?: string | null,
+          username?: string | null,
+          password?: string | null,
+          token?: string | null
+        } | null,
+        body?: {
+          type?: string | null,
+          contentType?: string | null,
+          fields?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          mode?: string | null,
+          raw?: string | null
+        } | null,
+        headers?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        params?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        tab?: string | null,
+        method?: string | null,
+        url?: string | null
+      } | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      auth?: {
+        app?: string | null
+      } | null,
+      default?: {
+        value?: string | null,
+        query?: string | null,
+        params?: string[] | null,
+        usePreparedStatements?: boolean | null
+      } | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      baseIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      tableIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      tableIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      default?: number | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      secret?: boolean | null,
+      format?: string | null,
+      default?: string | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      secret?: boolean | null,
+      format?: string | null,
+      default?: string[] | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: Record<string, any> | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: any | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    }
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retrieve
+
+`actions.retrieve`
+
+Get detailed configuration for a specific action by its key.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipedream.api.actions.retrieve({ project_id: 'proj_BgsRyvp', component_id: 'slack-send-message' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `component_id` | `string` | Yes | — |
+| `version` | `string` | No | Optional semantic version of the component to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | null,
+  name?: string | null,
+  version?: string | null,
+  configurable_props?: (
+    {
+      type?: string | null,
+      alertType?: string | null,
+      content?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      app?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: boolean | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      accessMode?: string | null,
+      sync?: boolean | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      static?: {
+        intervalSeconds?: number | null
+      } | {
+        cron?: string | null
+      } | null,
+      default?: {
+        intervalSeconds?: number | null
+      } | {
+        cron?: string | null
+      } | null,
+      options?: (
+        {
+          intervalSeconds?: number | null
+        } | {
+          cron?: string | null
+        }
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      eventNames?: string[] | null,
+      remote?: boolean | null,
+      static?: any[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      default?: number[] | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      customResponse?: boolean | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: {
+        auth?: {
+          type?: string | null,
+          username?: string | null,
+          password?: string | null,
+          token?: string | null
+        } | null,
+        body?: {
+          type?: string | null,
+          contentType?: string | null,
+          fields?: {
+            name?: string | null,
+            value?: string | null
+          }[] | null,
+          mode?: string | null,
+          raw?: string | null
+        } | null,
+        headers?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        params?: {
+          name?: string | null,
+          value?: string | null
+        }[] | null,
+        tab?: string | null,
+        method?: string | null,
+        url?: string | null
+      } | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      auth?: {
+        app?: string | null
+      } | null,
+      default?: {
+        value?: string | null,
+        query?: string | null,
+        params?: string[] | null,
+        usePreparedStatements?: boolean | null
+      } | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      baseIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      tableIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      tableIdProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      appProp?: string | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      min?: number | null,
+      max?: number | null,
+      default?: number | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      secret?: boolean | null,
+      format?: string | null,
+      default?: string | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      secret?: boolean | null,
+      format?: string | null,
+      default?: string[] | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: Record<string, any> | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    } | {
+      type?: string | null,
+      default?: any | null,
+      options?: (
+        {
+          label?: string | null,
+          value?: string | number | boolean | null
+        } | {
+          __lv?: {
+            label?: string | null,
+            value?: string | number | boolean | null
+          } | null
+        } | string | number | boolean
+      )[] | null,
+      name?: string | null,
+      label?: string | null,
+      description?: string | null,
+      optional?: boolean | null,
+      disabled?: boolean | null,
+      readOnly?: boolean | null,
+      hidden?: boolean | null,
+      remoteOptions?: boolean | null,
+      useQuery?: boolean | null,
+      reloadProps?: boolean | null,
+      withLabel?: boolean | null
+    }
+  )[] | null,
+  description?: string | null,
+  component_type?: string | null,
+  stash?: string | null,
+  annotations?: {
+    destructiveHint?: boolean | null,
+    idempotentHint?: boolean | null,
+    openWorldHint?: boolean | null,
+    readOnlyHint?: boolean | null,
+    title?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## run
+
+`actions.run`
+
+Execute an action with the provided configuration and return results. Needs approval: Runs a prebuilt action in another app with the external user's connected account; actions can send messages and create, change or delete records there.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipedream.api.actions.run({
+	project_id: 'proj_BgsRyvp',
+	id: 'slack-send-message',
+	external_user_id: 'user-abc-123',
+	configured_props: {
+		slack: { authProvisionId: 'apn_kVh9AoD' },
+		conversation: 'C0123456789',
+		text: 'Deploy finished',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | — |
+| `id` | `string` | Yes | The action component ID |
+| `version` | `string` | No | Action component semantic version |
+| `external_user_id` | `string` | Yes | The external user ID |
+| `configured_props` | `object` | No | The configured properties of the component |
+| `dynamic_props_id` | `string` | No | The ID for dynamic props |
+| `stash_id` | `string \| NEW \| boolean` | No | The ID of the File Stash to use for syncing the action's /tmp directory, or either `true` or 'NEW' to create a new stash |
+| `platform_version` | `string` | No | Pin a later platform version for the execution runtime. Honored only when strictly later than the current default. |
+| `debug` | `boolean` | No | Enable verbose debug logging for this execution. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="configured_props full type">
+
+```text
+Record<string, {
+  authProvisionId: string
+} | boolean | number | {
+  value: string,
+  query: string,
+  params: string[],
+  usePreparedStatements: boolean
+} | string | string[] | Record<string, any> | any>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exports` | `Record<string, any> \| null` | No | The key-value pairs resulting from calls to `$.export` |
+| `os` | `object[] \| null` | No | Any logs produced during the execution of the action |
+| `ret` | `any \| null` | No | The value returned by the action |
+| `stash_id` | `string \| null` | No | The ID of the File Stash |
+
+<AccordionGroup>
+<Accordion title="os full type">
+
+```text
+{
+  err?: {
+    name?: string | null,
+    message?: string | null,
+    stack?: string | null
+  } | null,
+  k?: string | null,
+  msg?: string | null,
+  ts?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,85 @@
+---
+title: "Mindbody webhooks: Client Sale"
+sidebarTitle: "Client Sale"
+description: "Mindbody webhooks for Client Sale: 1 event with payload and response types."
+---
+
+<Info>
+Part of the [Mindbody webhooks reference](/plugins/mindbody/webhooks), which has the map of every event and the HTTP handler setup. **New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Created
+
+`clientSale.created`
+
+Mindbody sends this event when a sale is made to a client. The body names the business (eventData.siteId) and the ids to read the rest with the Public API.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messageId` | `string` | Yes | — |
+| `eventId` | `clientSale.created` | Yes | — |
+| `eventSchemaVersion` | `number` | Yes | — |
+| `eventInstanceOriginationDateTime` | `string` | Yes | — |
+| `transactionKey` | `string` | No | — |
+| `eventData` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="eventData full type">
+
+```text
+{
+  siteId: number,
+  saleId?: number | null,
+  purchasingClientId?: string | null,
+  payments?: {
+    paymentId?: number | null,
+    paymentMethodId?: number | null,
+    paymentMethodName?: string | null,
+    paymentAmountPaid?: number | null,
+    paymentLastFour: any,
+    paymentNotes: any
+  }[] | null,
+  saleDateTime?: string | null,
+  soldById?: number | null,
+  soldByName?: string | null,
+  locationId?: number | null,
+  totalAmountPaid?: number | null,
+  items?: {
+    itemId?: number | null,
+    type?: string | null,
+    name?: string | null,
+    amountPaid?: number | null,
+    amountDiscounted?: number | null,
+    quantity?: number | null,
+    recipientClientId?: string | null,
+    paymentReferenceId?: number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**`webhookHooks` example**
+
+```ts
+mindbody({
+    webhookHooks: {
+        clientSale: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

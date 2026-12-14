@@ -1,0 +1,55 @@
+---
+title: "Procore API: Company Level Direct Cost Send To Review"
+sidebarTitle: "Company Level Direct Cost Send To Review"
+description: "Procore API reference for Company Level Direct Cost Send To Review: 1 `procore.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Procore API reference](/plugins/procore/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## send
+
+`companyLevelDirectCostSendToReview.send`
+
+Send Direct Costs to Review. Sends one or more Direct Costs to review by initiating the review workflow. Each Direct Cost must be in 'draft', 'revise_and_resubmit', or 'in_review' status, have all required fields populated, and have at least one line item. The billed amount must be greater than zero and the line item total cannot be negative. The number of Direct Costs that can be sent to review in a single request is limited to 30. This endpoint does not support concurrent requests. If a request is made while another request is in progress, the second request will be rejected with a 409 status code. Needs approval: its action (send) notifies people, moves money, changes access or removes data.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.procore.api.companyLevelDirectCostSendToReview.send({
+	company_id: '8',
+	items: [{ id: '100' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string` | Yes | Unique identifier for the company. |
+| `items` | `object[]` | Yes | Array of Direct Cost IDs to send to review |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Procore accepted the call; it answered with no body. |
+
+
+
+---
+

@@ -1,0 +1,399 @@
+---
+title: "Dify API: Space Settings"
+sidebarTitle: "Space Settings"
+description: "Dify API reference for Space Settings: 3 `dify.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dify API reference](/plugins/dify/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`spaceSettings.get`
+
+Returns the knowledge base's embedding model, retrieval settings, readiness, and the `revision` to send in Update Knowledge Base Settings. For when models can be set over the API, see Change Models or Retrieval Settings. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.spaceSettings.get({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active_profile_available` | `boolean \| null` | No | `true` when both an embedding model and retrieval settings are live, which happens after the first document is indexed. |
+| `active_profile_revisions` | `object \| null` | No | Revisions of the live models. Each is `null` until the first document is indexed. Once a profile is active, a change through [Update Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/update-knowledge-base-settings) runs as a migration. |
+| `capabilities` | `object \| null` | No | Readiness of the published settings. Three flags stand for retrieval depths, with `query` standing for `fast`. To check readiness for a specific depth, send that depth explicitly as `mode` and check its flag. Do not use a pending `retrieval.default_mode` to identify the depth of a query that omits `mode`. |
+| `configuration_state` | `string \| null` | No | `active` when an embedding model and complete retrieval settings (with an enabled rerank model) are stored. `setup-required` when either is missing. `validation-failed` when the pending settings failed validation while the first document was indexed. `issues` names the settings that failed. |
+| `embedding` | `object \| null` | No | Embedding model. The pending selection when one is stored, otherwise the live model. A pending selection can differ from the model queries use now. `null` when none is set. Its `dimension`, `revision`, and `vector_space_id` are informational, and no operation takes them. |
+| `issues` | `object[] \| null` | No | What keeps the knowledge base from being ready. Empty when nothing does. |
+| `retrieval` | `object \| null` | No | Retrieval settings. The pending selection when one is stored, otherwise the live settings. A pending selection can differ from the settings queries use now. `null` when none is set. |
+| `revision` | `number \| null` | No | Settings revision. Send it as `expectedRevision` in [Update Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/update-knowledge-base-settings). The other revision fields in this response are not that value. |
+
+<AccordionGroup>
+<Accordion title="active_profile_revisions full type">
+
+```text
+{
+  embedding?: number | null | null,
+  retrieval?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="capabilities full type">
+
+```text
+{
+  deep?: boolean | null,
+  index?: boolean | null,
+  ingest?: boolean | null,
+  query?: boolean | null,
+  research?: boolean | null,
+  source_sync?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="embedding full type">
+
+```text
+{
+  dimension?: number | null | null,
+  model?: string | null,
+  plugin_id?: string | null,
+  provider?: string | null,
+  revision?: number | null | null,
+  vector_space_id?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  code?: string | null,
+  field?: string | null,
+  retryable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="retrieval full type">
+
+```text
+{
+  default_mode?: string | null,
+  reasoning_model?: {
+    dimension?: number | null | null,
+    model?: string | null,
+    plugin_id?: string | null,
+    provider?: string | null,
+    revision?: number | null | null,
+    vector_space_id?: string | null | null
+  } | null,
+  rerank?: {
+    enabled?: boolean | null,
+    model?: {
+      model?: string | null,
+      pluginId?: string | null,
+      provider?: string | null
+    } | null | null
+  } | null,
+  revision?: number | null | null,
+  score_threshold?: {
+    enabled?: boolean | null,
+    stage?: string | null,
+    value?: number | null | null
+  } | null,
+  top_k?: number | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMigration
+
+`spaceSettings.getMigration`
+
+Returns the progress of the migration that Update Knowledge Base Settings started when it answered `202`. Poll it until `run_state` is `succeeded`, `failed`, or `canceled`. Once it has `succeeded`, read the new settings and their `revision` with Get Knowledge Base Settings. For the update-and-poll flow, see Change Models or Retrieval Settings. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `read`
+
+```ts
+await corsair.dify.api.spaceSettings.getMigration({ knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47', migration_id: '5e4d3c2b-1a0f-4e9d-8c7b-6a5f4e3d2c1b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `migration_id` | `string` | Yes | Migration ID: `migration.id` from the `202` response of [Update Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/update-knowledge-base-settings). No other operation returns it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `candidate_publication_fingerprint` | `string \| null \| null` | No | Internal. Not needed to follow the migration. |
+| `changed_kind` | `string \| null` | No | What the change touched: `embedding` or `retrieval`. |
+| `checkpoint` | `string \| null` | No | Last step reached: `queued`, `candidate-built`, `evaluated`, or `activated`. To tell when the migration ends, read `run_state`. |
+| `completed_at` | `string \| null \| null` | No | When the migration ended (`succeeded`, `failed`, or `canceled`), ISO 8601. `null` while it runs. |
+| `created_at` | `string \| null` | No | When the migration started, ISO 8601. |
+| `error_code` | `string \| null \| null` | No | Code of the last failure, for example `PROFILE_MIGRATION_ATTEMPTS_EXHAUSTED` or `VECTOR_SPACE_QUOTA_EXCEEDED`. `null` when none. |
+| `evaluation_summary` | `object \| null` | No | Flat map of results recorded for the migration. Not needed to follow the migration. `null` when none was recorded. |
+| `id` | `string \| null` | No | Migration ID. Pass it to [Get Settings Migration](https://docs.dify.ai/en/api-reference/settings/get-settings-migration). |
+| `knowledge_space_id` | `string \| null` | No | Internal ID of the knowledge base. Not the knowledge base ID in the path. |
+| `rebuild_scope` | `string \| null` | No | What the migration rebuilds: - `full-vector-space`: an embedding model change re-embeds every document. - `clone-publication`: any retrieval change reuses the current index. - `full-page-index-summary-outline`: deprecated. Older migrations may still report it; a reasoning model change reports `clone-publication`. |
+| `run_state` | `string \| null` | No | Progress of the migration: - `queued`, `running`: in progress. - `succeeded`: the new settings are in effect. - `failed`: stopped. `error_code` says why. Check the models in [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings) before trying the change again. - `canceled`: a newer change of the same kind replaced this migration before it finished. Follow the newer one. |
+| `updated_at` | `string \| null` | No | When the migration last changed, ISO 8601. |
+
+<AccordionGroup>
+<Accordion title="evaluation_summary full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spaceSettings.update`
+
+Changes the knowledge base's embedding model or retrieval settings. For setting models before and after content is indexed, see Change Models or Retrieval Settings. What happens depends on whether models are active yet: - Before the first document is indexed, the settings are stored as pending, and the call answers `200`. They are validated and take effect when the first document is indexed. Omitting `embedding` or `retrieval` leaves that group at its pending value. - Once models are active, the call returns `202` and the change runs as a migration. Poll Get Settings Migration with `migration.id` until it ends, then read the final settings. A change that needs no migration, such as resending the active embedding model, returns `200`. An embedding model change re-embeds every document. Retrieval changes, the reasoning model included, take effect without a rebuild: documents already indexed keep what the previous model built until you re-index them with Re-index Documents. Rules: - Send at least one of `embedding` or `retrieval`. Once models are active, send only one of them per call. - `retrieval` needs an enabled rerank model: send `rerank.enabled: true` and a `rerank.model` with it. - `retrieval` needs an embedding model, sent in the same call or stored earlier. Otherwise the call answers `409`. - `scoreThreshold.enabled: true` requires a `scoreThreshold.value`. Takes an Agent Knowledge Base (Beta) API key: a classic knowledge base key gets 401 "Invalid Agent Knowledge Base service credential".
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dify.api.spaceSettings.update({
+	knowledge_base_id: 'c2a2e3f4-7a51-4b9e-8d3c-2f6a1e0b9d47',
+	expectedRevision: 1,
+	embedding: { pluginId: 'langgenius/openai', provider: 'openai', model: 'text-embedding-3-small' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledge_base_id` | `string` | Yes | Knowledge base ID: the last segment of the Service API endpoint shown in the knowledge base's **API Access** dialog (`…/knowledge-fs/spaces/<knowledge base ID>`), and the segment after `/datasets/new/` in the address bar. |
+| `embedding` | `object \| null` | No | The embedding model used to index content. Once a model is active, changing it starts a migration that re-embeds every document. Find the values with [Get Available Models](https://docs.dify.ai/en/api-reference/models/get-available-models): `text-embedding` for embedding models, `llm` for the reasoning model, `rerank` for rerank models. `pluginId` is the plugin's `organization/plugin_name`, `provider` its provider name, `model` the model name. Get Available Models returns one `provider` string shaped `organization/plugin_name/provider_name`, so `langgenius/openai/openai` splits into `pluginId` `langgenius/openai` and `provider` `openai`. A bare `openai` stands for `langgenius/openai/openai`. |
+| `expectedRevision` | `number` | Yes | The current `revision` from [Get Knowledge Base Settings](https://docs.dify.ai/en/api-reference/settings/get-knowledge-base-settings). A stale value answers `409` and nothing changes. |
+| `retrieval` | `object \| null` | No | The retrieval settings a query uses: reasoning model, rerank model, score threshold, `topK`, and the depth to fall back on. |
+
+<AccordionGroup>
+<Accordion title="embedding full type">
+
+```text
+{
+  model: string,
+  pluginId: string,
+  provider: string
+} | null
+```
+</Accordion>
+
+<Accordion title="retrieval full type">
+
+```text
+{
+  defaultMode: fast | deep | research,
+  reasoningModel: {
+    model: string,
+    pluginId: string,
+    provider: string
+  },
+  rerank: {
+    enabled: true,
+    model: {
+      model: string,
+      pluginId: string,
+      provider: string
+    }
+  },
+  scoreThreshold: {
+    enabled: false,
+    stage?: mode-final | rerank,
+    value?: number | null
+  } | {
+    enabled: true,
+    value: number,
+    stage?: mode-final | rerank
+  },
+  topK: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  migration?: {
+  } | null | null,
+  settings?: {
+    active_profile_available?: boolean | null,
+    active_profile_revisions?: {
+      embedding?: number | null | null,
+      retrieval?: number | null | null
+    } | null,
+    capabilities?: {
+      deep?: boolean | null,
+      index?: boolean | null,
+      ingest?: boolean | null,
+      query?: boolean | null,
+      research?: boolean | null,
+      source_sync?: boolean | null
+    } | null,
+    configuration_state?: string | null,
+    embedding?: {
+      dimension?: number | null | null,
+      model?: string | null,
+      plugin_id?: string | null,
+      provider?: string | null,
+      revision?: number | null | null,
+      vector_space_id?: string | null | null
+    } | null | null,
+    issues?: {
+      code?: string | null,
+      field?: string | null,
+      retryable?: boolean | null
+    }[] | null,
+    retrieval?: {
+      default_mode?: string | null,
+      reasoning_model?: {
+        dimension?: number | null | null,
+        model?: string | null,
+        plugin_id?: string | null,
+        provider?: string | null,
+        revision?: number | null | null,
+        vector_space_id?: string | null | null
+      } | null,
+      rerank?: {
+        enabled?: boolean | null,
+        model?: {
+          model?: string | null,
+          pluginId?: string | null,
+          provider?: string | null
+        } | null | null
+      } | null,
+      revision?: number | null | null,
+      score_threshold?: {
+        enabled?: boolean | null,
+        stage?: string | null,
+        value?: number | null | null
+      } | null,
+      top_k?: number | null
+    } | null | null,
+    revision?: number | null
+  } | null
+} | {
+  migration?: {
+    candidate_publication_fingerprint?: string | null | null,
+    changed_kind?: string | null,
+    checkpoint?: string | null,
+    completed_at?: string | null | null,
+    created_at?: string | null,
+    error_code?: string | null | null,
+    evaluation_summary?: {
+    } | null | null,
+    id?: string | null,
+    knowledge_space_id?: string | null,
+    rebuild_scope?: string | null,
+    run_state?: string | null,
+    updated_at?: string | null
+  } | null,
+  settings?: {
+    active_profile_available?: boolean | null,
+    active_profile_revisions?: {
+      embedding?: number | null | null,
+      retrieval?: number | null | null
+    } | null,
+    capabilities?: {
+      deep?: boolean | null,
+      index?: boolean | null,
+      ingest?: boolean | null,
+      query?: boolean | null,
+      research?: boolean | null,
+      source_sync?: boolean | null
+    } | null,
+    configuration_state?: string | null,
+    embedding?: {
+      dimension?: number | null | null,
+      model?: string | null,
+      plugin_id?: string | null,
+      provider?: string | null,
+      revision?: number | null | null,
+      vector_space_id?: string | null | null
+    } | null | null,
+    issues?: {
+      code?: string | null,
+      field?: string | null,
+      retryable?: boolean | null
+    }[] | null,
+    retrieval?: {
+      default_mode?: string | null,
+      reasoning_model?: {
+        dimension?: number | null | null,
+        model?: string | null,
+        plugin_id?: string | null,
+        provider?: string | null,
+        revision?: number | null | null,
+        vector_space_id?: string | null | null
+      } | null,
+      rerank?: {
+        enabled?: boolean | null,
+        model?: {
+          model?: string | null,
+          pluginId?: string | null,
+          provider?: string | null
+        } | null | null
+      } | null,
+      revision?: number | null | null,
+      score_threshold?: {
+        enabled?: boolean | null,
+        stage?: string | null,
+        value?: number | null | null
+      } | null,
+      top_k?: number | null
+    } | null | null,
+    revision?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

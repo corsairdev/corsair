@@ -1,0 +1,154 @@
+---
+title: "Finnhub API: Forex"
+sidebarTitle: "Forex"
+description: "Finnhub API reference for Forex: 4 `finnhub.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finnhub API reference](/plugins/finnhub/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCandle
+
+`forex.getCandle`
+
+Forex Candles. Get candlestick data for forex symbols. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.forex.getCandle({
+	symbol: 'OANDA:EUR_USD',
+	resolution: 'D',
+	from: 1577836800,
+	to: 1578009600,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | Use symbol returned in &lt;code&gt;/forex/symbol&lt;/code&gt; endpoint for this field. |
+| `resolution` | `string` | Yes | Supported resolution includes &lt;code&gt;1, 5, 15, 30, 60, D, W, M &lt;/code&gt;.Some timeframes might not be available depending on the exchange. |
+| `from` | `number` | Yes | UNIX timestamp. Interval initial value. |
+| `to` | `number` | Yes | UNIX timestamp. Interval end value. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `o` | `number[] \| null` | No | List of open prices for returned candles. |
+| `h` | `number[] \| null` | No | List of high prices for returned candles. |
+| `l` | `number[] \| null` | No | List of low prices for returned candles. |
+| `c` | `number[] \| null` | No | List of close prices for returned candles. |
+| `v` | `number[] \| null` | No | List of volume data for returned candles. |
+| `t` | `number[] \| null` | No | List of timestamp for returned candles. |
+| `s` | `string \| null` | No | Status of the response. This field can either be ok or no_data. |
+
+
+
+---
+
+## getExchange
+
+`forex.getExchange`
+
+Forex Exchanges. List supported forex exchanges
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.forex.getExchange({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `string[]`
+
+
+---
+
+## getRates
+
+`forex.getRates`
+
+Forex rates. Get rates for all forex pairs. Some datasets require a paid plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.forex.getRates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string` | No | Base currency. Default to EUR. |
+| `date` | `string` | No | Date. Leave blank to get the latest data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `base` | `string \| null` | No | Base currency. |
+| `quote` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="quote full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSymbol
+
+`forex.getSymbol`
+
+Forex Symbol. List supported forex symbols.
+
+**Risk:** `read`
+
+```ts
+await corsair.finnhub.api.forex.getSymbol({ exchange: 'oanda' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exchange` | `string` | Yes | Exchange you want to get the list of symbols from. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  description?: string | null,
+  displaySymbol?: string | null,
+  symbol?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

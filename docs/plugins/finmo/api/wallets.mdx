@@ -1,0 +1,231 @@
+---
+title: "Finmo API: Wallets"
+sidebarTitle: "Wallets"
+description: "Finmo API reference for Wallets: 3 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`wallets.create`
+
+Create a Wallet. Finmo supports three types of wallet infrastructure: 1. Organization Wallets: Created automatically when you sign up with Finmo, these system-generated wallets include Payin, Payout, and Fees wallets. 2. Person Wallets: Designed for individual customers. 3. Company Wallets: Intended for business or organizational customers. These wallets also have an authorized officer linked to the company wallet. Represents an individual Wallet designated for a client, business, or customer. The Wallet serves as the central hub for all fina.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.finmo.api.wallets.create({ currency: 'AUD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | Customer reference (customer_*) |
+| `currency` | `string` | No | **Conditionally required:** Wallet Currency ("AUD"). Either currency or currency_list has to be passed |
+| `currency_list` | `string[]` | No | **Conditionally required:** Wallet Currency List (["USD", "AUD"]). Either currency or currency_list has to be passed |
+| `description` | `string` | No | Description for wallet creation |
+| `webhook_url` | `string` | No | Dynamic webhook url |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  raw_data?: string | null | null,
+  scope?: string | null,
+  updated_at?: string | null,
+  wallet_account?: {
+    actual_balance?: number | null,
+    available_balance?: number | null,
+    created_at?: string | null,
+    currency?: string | null,
+    deleted_at?: string | null | null,
+    is_active?: boolean | null,
+    is_deleted?: boolean | null,
+    is_settlement_allowed?: boolean | null,
+    org_id?: string | null,
+    updated_at?: string | null,
+    wallet_account_id?: string | null,
+    wallet_id?: string | null
+  }[] | null,
+  wallet_alias?: string | null,
+  wallet_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`wallets.get`
+
+Retrieve the details of a specific Wallet using the Wallet Reference ID (```wallet_*```).
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.wallets.get({ wallet_id: 'wallet_dfc929a4d23a49db9ef7703ddcbfd68d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wallet_id` | `string` | Yes | Wallet reference Id (wallet_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  scope?: string | null,
+  updated_at?: string | null,
+  wallet_account?: {
+    actual_balance?: number | null,
+    available_balance?: number | null,
+    created_at?: string | null,
+    currency?: string | null,
+    deleted_at?: string | null | null,
+    is_active?: boolean | null,
+    is_deleted?: boolean | null,
+    is_settlement_allowed?: boolean | null,
+    org_id?: string | null,
+    updated_at?: string | null,
+    wallet_account_id?: string | null,
+    wallet_id?: string | null
+  }[] | null,
+  wallet_alias?: string | null,
+  wallet_id?: string | null,
+  webhook_url?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wallets.list`
+
+Retrieve a list of all the Wallets. Use query parameters to filter the list. This API comes with Pagination support, you can customize ```limit``` and ```page``` query parameters as per the requirements. Use page and limit to paginate the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.wallets.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `PAYIN \| PAYOUT \| FEES \| GENERAL \| GCA` | No | Filter your wallets by type of wallet. Supported values are payin, payout, fees, general. Note: general category wallets are classified as customer wallet |
+| `created_at` | `string` | No | YYYY-MM-DD (UTC date). If you wish to search based on local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH timestamp |
+| `end_time` | `number` | No | EPOCH timestamp |
+| `limit` | `number` | No | Max number of transaction record per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+| `customer_id` | `string` | No | Customer reference id (use this to return all the wallets for a customer) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  category?: string | null,
+  created_at?: string | null,
+  customer_id?: string | null,
+  deleted_at?: string | null | null,
+  description?: string | null,
+  is_active?: boolean | null,
+  is_deleted?: boolean | null,
+  metadata?: {
+    any-custom-ref?: string | null
+  } | null,
+  org_id?: string | null,
+  scope?: string | null,
+  updated_at?: string | null,
+  wallet_alias?: string | null,
+  wallet_id?: string | null,
+  webhook_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

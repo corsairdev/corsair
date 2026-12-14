@@ -1,0 +1,489 @@
+---
+title: "LeadMagic API: Analytics"
+sidebarTitle: "Analytics"
+description: "LeadMagic API reference for Analytics: 7 `leadmagic.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [LeadMagic API reference](/plugins/leadmagic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCredits
+
+`analytics.getCredits`
+
+Get credit consumption history with daily breakdown.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.analytics.getCredits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Number of days to include (1-90) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `daily` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_credits?: number | null,
+  total_requests?: number | null,
+  chargeable_requests?: number | null,
+  avg_credits_per_request?: number | null,
+  chargeable_rate?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  date?: string | null,
+  total_credits?: number | null,
+  total_requests?: number | null,
+  chargeable_requests?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDaily
+
+`analytics.getDaily`
+
+Get detailed daily metrics with performance data.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.analytics.getDaily({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Number of days to include (1-90) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  total_requests?: number | null,
+  successful_requests?: number | null,
+  failed_requests?: number | null,
+  total_credits?: number | null,
+  p50_latency_ms?: number | null,
+  p95_latency_ms?: number | null,
+  p99_latency_ms?: number | null,
+  error_rate?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDashboard
+
+`analytics.getDashboard`
+
+Get a real-time snapshot of your account including credits, rate limits, and usage statistics.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.analytics.getDashboard({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `credits` | `object \| null` | No | — |
+| `rate_limit` | `object \| null` | No | — |
+| `concurrency` | `object \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="credits full type">
+
+```text
+{
+  current?: number | null,
+  formatted?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rate_limit full type">
+
+```text
+{
+  minute?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null,
+    utilization?: number | null
+  } | null,
+  daily?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null,
+    utilization?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="concurrency full type">
+
+```text
+{
+  current?: number | null,
+  peak?: number | null,
+  active_reservations?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  today?: {
+    requests?: number | null,
+    credits?: number | null,
+    chargeable_requests?: number | null,
+    chargeable_rate?: number | null,
+    unique_products?: number | null
+  } | null,
+  this_week?: {
+    requests?: number | null,
+    credits?: number | null,
+    chargeable_requests?: number | null,
+    chargeable_rate?: number | null,
+    unique_products?: number | null
+  } | null,
+  this_month?: {
+    requests?: number | null,
+    credits?: number | null,
+    chargeable_requests?: number | null,
+    chargeable_rate?: number | null,
+    unique_products?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDay
+
+`analytics.getDay`
+
+Get per-product breakdown for a specific day.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.analytics.getDay({ date: '2026-07-09' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Date in YYYY-MM-DD format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total_credits?: number | null,
+  total_requests?: number | null,
+  products_count?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  product_id?: string | null,
+  requests?: number | null,
+  credits?: number | null,
+  credits_percentage?: number | null,
+  avg_credits_per_request?: number | null,
+  max_credits?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProducts
+
+`analytics.getProducts`
+
+Get per-product usage with requests, credits, and success rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.analytics.getProducts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Number of days to include (1-90) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | — |
+| `products` | `object \| null` | No | — |
+| `daily` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+Record<string, {
+  total_requests?: number | null,
+  total_credits?: number | null,
+  successful_requests?: number | null,
+  failed_requests?: number | null,
+  success_rate?: number | null,
+  avg_credits_per_request?: number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`analytics.getSummary`
+
+Get lifetime statistics for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.analytics.getSummary({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | No | Start date (YYYY-MM-DD) |
+| `end_date` | `string` | No | End date (YYYY-MM-DD) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_api_requests` | `number \| null` | No | — |
+| `total_credits_consumed` | `number \| null` | No | — |
+| `unique_products_used` | `number \| null` | No | — |
+| `successful_requests` | `number \| null` | No | — |
+| `failed_requests` | `number \| null` | No | — |
+| `success_rate` | `number \| null` | No | — |
+| `avg_response_time_ms` | `number \| null` | No | — |
+| `first_request` | `string \| null \| null` | No | — |
+| `last_request` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getUsage
+
+`analytics.getUsage`
+
+Get daily usage summary with requests, credits consumed, and chargeable rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadmagic.api.analytics.getUsage({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Number of days to include (1-90) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `object \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `daily` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="period full type">
+
+```text
+{
+  start?: string | null,
+  end?: string | null,
+  days?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+  total_requests?: number | null,
+  chargeable_requests?: number | null,
+  total_credits?: number | null,
+  avg_credits_per_request?: number | null,
+  chargeable_rate?: number | null,
+  unique_products?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="daily full type">
+
+```text
+{
+  date?: string | null,
+  total_requests?: number | null,
+  chargeable_requests?: number | null,
+  total_credits?: number | null,
+  unique_products_used?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

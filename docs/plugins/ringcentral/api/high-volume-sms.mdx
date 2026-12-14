@@ -1,0 +1,554 @@
+---
+title: "RingCentral API: High Volume Sms"
+sidebarTitle: "High Volume Sms"
+description: "RingCentral API reference for High Volume Sms: 8 `ringcentral.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [RingCentral API reference](/plugins/ringcentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getBatch
+
+`highVolumeSms.getBatch`
+
+Get A2P SMS Batch. Returns information on a message batch. App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.getBatch({ accountId: '~', batchId: '55577' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `batchId` | `string` | Yes | Internal identifier of a message batch to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the message batch |
+| `from` | `string \| null` | No | Phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format from which the messages are going to be sent |
+| `batchSize` | `number \| null` | No | Total number of messages in the accepted batch |
+| `processedCount` | `number \| null` | No | Total number of messages currently processed in the batch |
+| `lastModifiedTime` | `string \| null` | No | The last time the batch was processed. |
+| `status` | `string \| null` | No | Current status of a message batch |
+| `creationTime` | `string \| null` | No | The time at which the batch was created |
+| `rejected` | `object[] \| null` | No | The list of rejected/invalid recipients |
+| `cost` | `number \| null` | No | The estimated batch cost for completed batch. Calculated after batch processing is completed. |
+
+<AccordionGroup>
+<Accordion title="rejected full type">
+
+```text
+{
+  index?: number | null,
+  to?: string[] | null,
+  errorCode?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessage
+
+`highVolumeSms.getMessage`
+
+Get A2P SMS. Returns the details of an A2P SMS message by ID. App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.getMessage({ accountId: '~', messageId: '1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `messageId` | `string` | Yes | Internal identifier of a message to be retrieved |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Internal identifier of a message |
+| `from` | `string \| null` | No | Phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format from which the message was sent |
+| `to` | `string[] \| null` | No | List of phone numbers in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format to which the message was sent |
+| `text` | `string \| null` | No | Text of a message, maximum number of characters is 1000 |
+| `creationTime` | `string \| null` | No | The time when this is message was created. |
+| `lastModifiedTime` | `string \| null` | No | The time when this message was last updated. |
+| `messageStatus` | `string \| null` | No | Current status of a message |
+| `segmentCount` | `number \| null` | No | Number of segments of a message |
+| `cost` | `number \| null` | No | Cost of a message |
+| `batchId` | `string \| null` | No | The batch in which the message was submitted |
+| `direction` | `string \| null` | No | Direction of the SMS message |
+| `errorCode` | `string \| null` | No | The RC error code of the message sending failure reason |
+
+
+
+---
+
+## getStatuses
+
+`highVolumeSms.getStatuses`
+
+List A2P SMS Statuses. Retrieves a set of message counts by message status and error codes filtered by dates, batchId and message direction. App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.getStatuses({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `batchId` | `string` | No | Internal identifier of a message batch to filter the response |
+| `direction` | `Inbound \| Outbound` | No | Direction of the SMS message |
+| `dateFrom` | `string` | No | The end of the time range to filter the results in ISO 8601 format including timezone. Default is the 'dateTo' minus 24 hours |
+| `dateTo` | `string` | No | The end of the time range to filter the results in ISO 8601 format including timezone. Default is the current time |
+| `phoneNumber` | `string[]` | No | List of phone numbers (specified in 'to' or 'from' fields of a message) to filter the results. Maximum number of phone numbers allowed to be specified as filters is 15 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queued` | `object \| null` | No | Message status parameters |
+| `delivered` | `object \| null` | No | Message status parameters |
+| `deliveryFailed` | `object \| null` | No | Message status parameters |
+| `sent` | `object \| null` | No | Message status parameters |
+| `sendingFailed` | `object \| null` | No | Message status parameters |
+
+<AccordionGroup>
+<Accordion title="queued full type">
+
+```text
+{
+  cost?: number | null,
+  count?: number | null,
+  errorCodeCounts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="delivered full type">
+
+```text
+{
+  cost?: number | null,
+  count?: number | null,
+  errorCodeCounts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="deliveryFailed full type">
+
+```text
+{
+  cost?: number | null,
+  count?: number | null,
+  errorCodeCounts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sent full type">
+
+```text
+{
+  cost?: number | null,
+  count?: number | null,
+  errorCodeCounts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sendingFailed full type">
+
+```text
+{
+  cost?: number | null,
+  count?: number | null,
+  errorCodeCounts?: Record<string, number> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBatches
+
+`highVolumeSms.listBatches`
+
+List A2P SMS Batches. Returns the list of A2P batches sent from the current account. The list can be filtered by message batch ID and/or from phone number. App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.listBatches({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `dateFrom` | `string` | No | The end of the time range to filter the results in ISO 8601 format including timezone. Default is the 'dateTo' minus 24 hours |
+| `dateTo` | `string` | No | The end of the time range to filter the results in ISO 8601 format including timezone. Default is the current time |
+| `from` | `string` | No | Phone number in E.164 format from which the messages are going to be sent |
+| `status` | `(Queued \| Processing \| Sent \| Completed)[]` | No | A list of batch statuses to filter the results |
+| `pageToken` | `string` | No | The page token of the page to be retrieved |
+| `perPage` | `number` | No | The number of records to be returned per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | An array containing individual batches |
+| `paging` | `object \| null` | No | Pagination details |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: string | null,
+  from?: string | null,
+  batchSize?: number | null,
+  processedCount?: number | null,
+  lastModifiedTime?: string | null,
+  status?: string | null,
+  creationTime?: string | null,
+  rejected?: {
+    index?: number | null,
+    to?: string[] | null,
+    errorCode?: string | null,
+    description?: string | null
+  }[] | null,
+  cost?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  pageToken?: string | null,
+  perPage?: number | null,
+  firstPageToken?: string | null,
+  previousPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`highVolumeSms.listMessages`
+
+List A2P SMS Messages. Returns the list of outbound/inbound A2P messages sent from/to A2P phone numbers of the current account. The list can be filtered by message batch ID and/or phone number. App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.listMessages({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `batchId` | `string` | No | Internal identifier of a message batch to filter the response |
+| `direction` | `Inbound \| Outbound` | No | Direction of the SMS message |
+| `dateFrom` | `string` | No | The end of the time range to filter the results in ISO 8601 format including timezone. Default is the 'dateTo' minus 24 hours |
+| `dateTo` | `string` | No | The end of the time range to filter the results in ISO 8601 format including timezone. Default is the current time |
+| `view` | `Simple \| Detailed` | No | Indicates if the response has to be detailed, includes text in the response if detailed |
+| `phoneNumber` | `string[]` | No | List of phone numbers (specified in 'to' or 'from' fields of a message) to filter the results. Maximum number of phone numbers allowed to be specified as filters is 15 |
+| `pageToken` | `string` | No | The page token of the page to be retrieved. |
+| `perPage` | `number` | No | The number of messages to be returned per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | An array containing individual messages |
+| `paging` | `object \| null` | No | Pagination details |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  batchId?: string | null,
+  from?: string | null,
+  to?: string[] | null,
+  creationTime?: string | null,
+  lastModifiedTime?: string | null,
+  messageStatus?: string | null,
+  segmentCount?: number | null,
+  text?: string | null,
+  cost?: number | null,
+  direction?: string | null,
+  errorCode?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  pageToken?: string | null,
+  perPage?: number | null,
+  firstPageToken?: string | null,
+  previousPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOptOuts
+
+`highVolumeSms.listOptOuts`
+
+List Opted Out Numbers. Returns the list of numbers opted out from the account. The list can be filtered by `to`/`from` phone number query parameters. Specifying `text/csv` in the `Accept` header lets download the data in the CSV format. App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `read`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.listOptOuts({ accountId: '~' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `from` | `string` | No | The sender's phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format for filtering messages. The asterisk value "*" means any number in `from` field |
+| `to` | `string` | No | The receiver's phone number (`to` field) in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format for filtering messages |
+| `status` | `optout \| optin \| all` | No | The status (opted out, opted in, or both) to be used as the filter |
+| `pageToken` | `string` | No | The page token of the page to be retrieved |
+| `perPage` | `number` | No | The number of records to be returned for the page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `records` | `object[] \| null` | No | List of individual opt-out number records |
+| `paging` | `object \| null` | No | Pagination details |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  status?: string | null,
+  source?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  pageToken?: string | null,
+  perPage?: number | null,
+  firstPageToken?: string | null,
+  previousPageToken?: string | null,
+  nextPageToken?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendBatch
+
+`highVolumeSms.sendBatch`
+
+Send A2P SMS. Allows to send high volume of A2P (Application-to-Person) SMS messages (in message batches). Only phone number with the `A2PSmsSender` feature can be used as a sender. RingCentral sends every message in the batch (High Volume SMS, billed per message). App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.sendBatch({
+	accountId: '~',
+	from: '+15551234567',
+	text: 'Hello, World!',
+	messages: [{
+		to: ['15551234477'],
+		text: 'Hello, World!',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `from` | `string` | Yes | Sender's phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format. |
+| `text` | `string` | No | Text to send to `messages.to` phone numbers. Can be overridden on a per-message basis |
+| `messages` | `object[]` | Yes | Individual messages |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  to: string[],
+  text?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier of the message batch |
+| `from` | `string \| null` | No | Phone number in [E.164](https://www.itu.int/rec/T-REC-E.164-201011-I) format from which the messages are going to be sent |
+| `batchSize` | `number \| null` | No | Total number of messages in the accepted batch |
+| `processedCount` | `number \| null` | No | Total number of messages currently processed in the batch |
+| `lastModifiedTime` | `string \| null` | No | The last time the batch was processed. |
+| `status` | `string \| null` | No | Current status of a message batch |
+| `creationTime` | `string \| null` | No | The time at which the batch was created |
+| `rejected` | `object[] \| null` | No | The list of rejected/invalid recipients |
+| `cost` | `number \| null` | No | The estimated batch cost for completed batch. Calculated after batch processing is completed. |
+
+<AccordionGroup>
+<Accordion title="rejected full type">
+
+```text
+{
+  index?: number | null,
+  to?: string[] | null,
+  errorCode?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOptOuts
+
+`highVolumeSms.updateOptOuts`
+
+Add Opt-In/Out Numbers. Adds multiple opt-outs and/or opt-ins for the specified sender number and a set of recipient numbers. Changing opt-outs decides whether numbers receive High Volume SMS again. App permission: A2PSMS. Rate limit group: Light.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ringcentral.api.highVolumeSms.updateOptOuts({
+	accountId: '~',
+	from: '+15551234455',
+	optOuts: ['+15551237755', '+15551237756'],
+	optIns: ['+15551237799', '+15551237798'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string` | Yes | Internal identifier of the RingCentral account (can be set to "~" to indicate that the account associated with current authorization session should be used) |
+| `from` | `string` | Yes | The phone number of a sender which the recipients should be opted out from or opted in to |
+| `optOuts` | `string[]` | No | The list of phone numbers to be opted out |
+| `optIns` | `string[]` | No | The list of phone numbers to be opted in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `optIns` | `object \| null` | No | Contains successful and failed opt-ins |
+| `optOuts` | `object \| null` | No | Contains successful and failed opt-outs |
+
+<AccordionGroup>
+<Accordion title="optIns full type">
+
+```text
+{
+  successful?: string[] | null,
+  failed?: {
+    to?: string | null,
+    errorMessage?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="optOuts full type">
+
+```text
+{
+  successful?: string[] | null,
+  failed?: {
+    to?: string | null,
+    errorMessage?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

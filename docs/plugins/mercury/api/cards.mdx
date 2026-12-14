@@ -1,0 +1,756 @@
+---
+title: "Mercury API: Cards"
+sidebarTitle: "Cards"
+description: "Mercury API reference for Cards: 8 `mercury.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Mercury API reference](/plugins/mercury/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`cards.cancel`
+
+Cancel a card. Mercury POST /api/v1/cards/&#123;cardId&#125;/cancel.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.cards.cancel({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Unique identifier for a card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | The Mercury account this card is associated with. |
+| `budgets` | `object[] \| null` | No | One entry per active budget linked to this card and cardholder. Empty under cardLimit, or when this response has no active budget for the cardholder. |
+| `categoryLocks` | `string[] \| null` | No | Mercury spend-category locks applied to this card, in no particular order. Empty when the card has no category restrictions. |
+| `createdAt` | `string \| null` | No | — |
+| `expiration` | `object \| null` | No | Month and year the card expires. |
+| `id` | `string \| null` | No | Unique identifier for the card. |
+| `isAgentCard` | `boolean \| null` | No | Whether the card is managed by the agentic spend-management agent. Only agent cards can have their full details revealed. |
+| `isSingleUse` | `boolean \| null` | No | Whether the card closes automatically after its first approved purchase. A used single-use card reports a @singleUseConsumed@ status. |
+| `kind` | `string \| null` | No | — |
+| `lastFour` | `string \| null` | No | Last four digits of the card's primary account number (PAN). |
+| `merchantLock` | `object \| null` | No | Information about a merchant that can be used for spend controls like merchant locking. |
+| `nameOnCard` | `string \| null` | No | Cardholder name printed on the card. |
+| `nickname` | `string \| null \| null` | No | Optional user-assigned label for the card. |
+| `physicalCardStatus` | `string \| null \| null` | No | — |
+| `spendLimit` | `object \| null` | No | Spending controls applied to a card |
+| `spendLimitType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Mercury User who owns the card. |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  amountCents?: number | null,
+  id?: string | null,
+  name?: string | null,
+  remainingAmountCents?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchantLock full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents?: number | null,
+  atmAmountCents?: number | null | null,
+  interval?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`cards.create`
+
+Create a card. Mercury POST /api/v1/cards.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mercury.api.cards.create({ kind: 'debit', type: 'virtual', userId: 'c2b2dc68-43e1-5d37-b6d6-c20a7e2a0f1a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | ID for a Mercury account. |
+| `cardConfiguration` | `object \| null` | No | The configuration of a card. Used both as the read-side response alongside @cardConfiguration@ and as an alternative input at issuance time. |
+| `kind` | `debit \| credit` | Yes | — |
+| `nickname` | `string \| null` | No | Optional user-assigned label for the card. |
+| `spendLimit` | `object \| null` | No | — |
+| `type` | `virtual` | Yes | — |
+| `userId` | `string` | Yes | ID for the user |
+
+<AccordionGroup>
+<Accordion title="cardConfiguration full type">
+
+```text
+{
+  singleUse: boolean
+} | null
+```
+</Accordion>
+
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents: number,
+  interval: daily | weekly | monthly | yearly
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | The Mercury account this card is associated with. |
+| `budgets` | `object[] \| null` | No | One entry per active budget linked to this card and cardholder. Empty under cardLimit, or when this response has no active budget for the cardholder. |
+| `categoryLocks` | `string[] \| null` | No | Mercury spend-category locks applied to this card, in no particular order. Empty when the card has no category restrictions. |
+| `createdAt` | `string \| null` | No | — |
+| `expiration` | `object \| null` | No | Month and year the card expires. |
+| `id` | `string \| null` | No | Unique identifier for the card. |
+| `isAgentCard` | `boolean \| null` | No | Whether the card is managed by the agentic spend-management agent. Only agent cards can have their full details revealed. |
+| `isSingleUse` | `boolean \| null` | No | Whether the card closes automatically after its first approved purchase. A used single-use card reports a @singleUseConsumed@ status. |
+| `kind` | `string \| null` | No | — |
+| `lastFour` | `string \| null` | No | Last four digits of the card's primary account number (PAN). |
+| `merchantLock` | `object \| null` | No | Information about a merchant that can be used for spend controls like merchant locking. |
+| `nameOnCard` | `string \| null` | No | Cardholder name printed on the card. |
+| `nickname` | `string \| null \| null` | No | Optional user-assigned label for the card. |
+| `physicalCardStatus` | `string \| null \| null` | No | — |
+| `spendLimit` | `object \| null` | No | Spending controls applied to a card |
+| `spendLimitType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Mercury User who owns the card. |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  amountCents?: number | null,
+  id?: string | null,
+  name?: string | null,
+  remainingAmountCents?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchantLock full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents?: number | null,
+  atmAmountCents?: number | null | null,
+  interval?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## freeze
+
+`cards.freeze`
+
+Freeze a card. Mercury POST /api/v1/cards/&#123;cardId&#125;/freeze.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.cards.freeze({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Unique identifier for a card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | The Mercury account this card is associated with. |
+| `budgets` | `object[] \| null` | No | One entry per active budget linked to this card and cardholder. Empty under cardLimit, or when this response has no active budget for the cardholder. |
+| `categoryLocks` | `string[] \| null` | No | Mercury spend-category locks applied to this card, in no particular order. Empty when the card has no category restrictions. |
+| `createdAt` | `string \| null` | No | — |
+| `expiration` | `object \| null` | No | Month and year the card expires. |
+| `id` | `string \| null` | No | Unique identifier for the card. |
+| `isAgentCard` | `boolean \| null` | No | Whether the card is managed by the agentic spend-management agent. Only agent cards can have their full details revealed. |
+| `isSingleUse` | `boolean \| null` | No | Whether the card closes automatically after its first approved purchase. A used single-use card reports a @singleUseConsumed@ status. |
+| `kind` | `string \| null` | No | — |
+| `lastFour` | `string \| null` | No | Last four digits of the card's primary account number (PAN). |
+| `merchantLock` | `object \| null` | No | Information about a merchant that can be used for spend controls like merchant locking. |
+| `nameOnCard` | `string \| null` | No | Cardholder name printed on the card. |
+| `nickname` | `string \| null \| null` | No | Optional user-assigned label for the card. |
+| `physicalCardStatus` | `string \| null \| null` | No | — |
+| `spendLimit` | `object \| null` | No | Spending controls applied to a card |
+| `spendLimitType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Mercury User who owns the card. |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  amountCents?: number | null,
+  id?: string | null,
+  name?: string | null,
+  remainingAmountCents?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchantLock full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents?: number | null,
+  atmAmountCents?: number | null | null,
+  interval?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cards.get`
+
+Get a card. Mercury GET /api/v1/cards/&#123;cardId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.cards.get({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Unique identifier for a card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | The Mercury account this card is associated with. |
+| `budgets` | `object[] \| null` | No | One entry per active budget linked to this card and cardholder. Empty under cardLimit, or when this response has no active budget for the cardholder. |
+| `categoryLocks` | `string[] \| null` | No | Mercury spend-category locks applied to this card, in no particular order. Empty when the card has no category restrictions. |
+| `createdAt` | `string \| null` | No | — |
+| `expiration` | `object \| null` | No | Month and year the card expires. |
+| `id` | `string \| null` | No | Unique identifier for the card. |
+| `isAgentCard` | `boolean \| null` | No | Whether the card is managed by the agentic spend-management agent. Only agent cards can have their full details revealed. |
+| `isSingleUse` | `boolean \| null` | No | Whether the card closes automatically after its first approved purchase. A used single-use card reports a @singleUseConsumed@ status. |
+| `kind` | `string \| null` | No | — |
+| `lastFour` | `string \| null` | No | Last four digits of the card's primary account number (PAN). |
+| `merchantLock` | `object \| null` | No | Information about a merchant that can be used for spend controls like merchant locking. |
+| `nameOnCard` | `string \| null` | No | Cardholder name printed on the card. |
+| `nickname` | `string \| null \| null` | No | Optional user-assigned label for the card. |
+| `physicalCardStatus` | `string \| null \| null` | No | — |
+| `spendLimit` | `object \| null` | No | Spending controls applied to a card |
+| `spendLimitType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Mercury User who owns the card. |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  amountCents?: number | null,
+  id?: string | null,
+  name?: string | null,
+  remainingAmountCents?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchantLock full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents?: number | null,
+  atmAmountCents?: number | null | null,
+  interval?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cards.list`
+
+List cards. Mercury GET /api/v1/cards.
+
+**Risk:** `read`
+
+```ts
+await corsair.mercury.api.cards.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string[]` | No | Filter cards by one or more account IDs. |
+| `status` | `(active \| frozen \| cancelled \| inactive \| expired \| suspended \| singleUseConsumed)[]` | No | Filter cards by one or more statuses. |
+| `type` | `(virtual \| physical)[]` | No | Filter cards by type (virtual or physical). |
+| `kind` | `(debit \| credit)[]` | No | Filter cards by kind (debit or credit). |
+| `userId` | `string` | No | Filter cards by the cardholder's user ID. |
+| `isAgentCard` | `boolean` | No | Filter cards by whether they are for Agent use. |
+| `isSingleUse` | `boolean` | No | Filter cards by whether they are Single-use |
+| `limit` | `number` | No | Maximum number of results to return. Allowed range: 1 to 1000. Defaults to 500 |
+| `order` | `asc \| desc` | No | Sort order. Can be 'asc' or 'desc'. Defaults to 'asc' |
+| `start_after` | `string` | No | The ID of the card to start the page after (exclusive). When provided, results will begin with the card immediately following this ID. Use this for standard forward pagination to get the next page of results. Cannot be combined with end_before. |
+| `end_before` | `string` | No | The ID of the card to end the page before (exclusive). When provided, results will end just before this ID and work backwards. Use this for reverse pagination or to retrieve previous pages. Cannot be combined with start_after. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cards` | `object[] \| null` | No | List of cards in the current page. |
+| `page` | `object \| null` | No | Pagination cursors for navigating to next/previous pages. |
+
+<AccordionGroup>
+<Accordion title="cards full type">
+
+```text
+{
+  accountId?: string | null,
+  budgets?: {
+    amountCents?: number | null,
+    id?: string | null,
+    name?: string | null,
+    remainingAmountCents?: number | null
+  }[] | null,
+  categoryLocks?: string[] | null,
+  createdAt?: string | null,
+  expiration?: {
+    month?: number | null,
+    year?: number | null
+  } | null,
+  id?: string | null,
+  isAgentCard?: boolean | null,
+  isSingleUse?: boolean | null,
+  kind?: string | null,
+  lastFour?: string | null,
+  merchantLock?: {
+    id?: string | null,
+    name?: string | null
+  } | null | null,
+  nameOnCard?: string | null,
+  nickname?: string | null | null,
+  physicalCardStatus?: string | null | null,
+  spendLimit?: {
+    amountCents?: number | null,
+    atmAmountCents?: number | null | null,
+    interval?: string | null
+  } | null | null,
+  spendLimitType?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updatedAt?: string | null,
+  userId?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="page full type">
+
+```text
+{
+  nextPage?: string | null,
+  previousPage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reveal
+
+`cards.reveal`
+
+Reveal card details. Mercury GET /api/v1/cards/&#123;cardId&#125;/reveal.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mercury.api.cards.reveal({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Unique identifier for a card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardNumber` | `string \| null` | No | The card's full primary account number (PAN). |
+| `cvc` | `string \| null` | No | The card's card verification code (CVC). |
+| `expiration` | `object \| null` | No | Month and year the card expires. |
+
+<AccordionGroup>
+<Accordion title="expiration full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unfreeze
+
+`cards.unfreeze`
+
+Unfreeze a card. Mercury POST /api/v1/cards/&#123;cardId&#125;/unfreeze.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.cards.unfreeze({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Unique identifier for a card |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | The Mercury account this card is associated with. |
+| `budgets` | `object[] \| null` | No | One entry per active budget linked to this card and cardholder. Empty under cardLimit, or when this response has no active budget for the cardholder. |
+| `categoryLocks` | `string[] \| null` | No | Mercury spend-category locks applied to this card, in no particular order. Empty when the card has no category restrictions. |
+| `createdAt` | `string \| null` | No | — |
+| `expiration` | `object \| null` | No | Month and year the card expires. |
+| `id` | `string \| null` | No | Unique identifier for the card. |
+| `isAgentCard` | `boolean \| null` | No | Whether the card is managed by the agentic spend-management agent. Only agent cards can have their full details revealed. |
+| `isSingleUse` | `boolean \| null` | No | Whether the card closes automatically after its first approved purchase. A used single-use card reports a @singleUseConsumed@ status. |
+| `kind` | `string \| null` | No | — |
+| `lastFour` | `string \| null` | No | Last four digits of the card's primary account number (PAN). |
+| `merchantLock` | `object \| null` | No | Information about a merchant that can be used for spend controls like merchant locking. |
+| `nameOnCard` | `string \| null` | No | Cardholder name printed on the card. |
+| `nickname` | `string \| null \| null` | No | Optional user-assigned label for the card. |
+| `physicalCardStatus` | `string \| null \| null` | No | — |
+| `spendLimit` | `object \| null` | No | Spending controls applied to a card |
+| `spendLimitType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Mercury User who owns the card. |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  amountCents?: number | null,
+  id?: string | null,
+  name?: string | null,
+  remainingAmountCents?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchantLock full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents?: number | null,
+  atmAmountCents?: number | null | null,
+  interval?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cards.update`
+
+Update a card. Mercury POST /api/v1/cards/&#123;cardId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.mercury.api.cards.update({ cardId: 'e845b4d2-cfed-531f-b042-2a4ab9655c94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string` | Yes | Unique identifier for a card |
+| `nickname` | `string \| null` | No | Nickname update action. Omit the field to keep the current nickname, send null or an empty/whitespace-only string to clear it, or send a string to set it. |
+| `spendLimit` | `object \| null` | No | Spending controls applied to a card |
+
+<AccordionGroup>
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents: number,
+  atmAmountCents?: number | null,
+  interval: daily | weekly | monthly | yearly
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| null` | No | The Mercury account this card is associated with. |
+| `budgets` | `object[] \| null` | No | One entry per active budget linked to this card and cardholder. Empty under cardLimit, or when this response has no active budget for the cardholder. |
+| `categoryLocks` | `string[] \| null` | No | Mercury spend-category locks applied to this card, in no particular order. Empty when the card has no category restrictions. |
+| `createdAt` | `string \| null` | No | — |
+| `expiration` | `object \| null` | No | Month and year the card expires. |
+| `id` | `string \| null` | No | Unique identifier for the card. |
+| `isAgentCard` | `boolean \| null` | No | Whether the card is managed by the agentic spend-management agent. Only agent cards can have their full details revealed. |
+| `isSingleUse` | `boolean \| null` | No | Whether the card closes automatically after its first approved purchase. A used single-use card reports a @singleUseConsumed@ status. |
+| `kind` | `string \| null` | No | — |
+| `lastFour` | `string \| null` | No | Last four digits of the card's primary account number (PAN). |
+| `merchantLock` | `object \| null` | No | Information about a merchant that can be used for spend controls like merchant locking. |
+| `nameOnCard` | `string \| null` | No | Cardholder name printed on the card. |
+| `nickname` | `string \| null \| null` | No | Optional user-assigned label for the card. |
+| `physicalCardStatus` | `string \| null \| null` | No | — |
+| `spendLimit` | `object \| null` | No | Spending controls applied to a card |
+| `spendLimitType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | Mercury User who owns the card. |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  amountCents?: number | null,
+  id?: string | null,
+  name?: string | null,
+  remainingAmountCents?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expiration full type">
+
+```text
+{
+  month?: number | null,
+  year?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="merchantLock full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="spendLimit full type">
+
+```text
+{
+  amountCents?: number | null,
+  atmAmountCents?: number | null | null,
+  interval?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

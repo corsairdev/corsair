@@ -1,0 +1,679 @@
+---
+title: "MongoDB Atlas API: Organizations"
+sidebarTitle: "Organizations"
+description: "MongoDB Atlas API reference for Organizations: 13 `mongodbatlas.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MongoDB Atlas API reference](/plugins/mongodbatlas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createOrg
+
+`organizations.createOrg`
+
+Create One Organization: creates one organization in MongoDB Cloud and links it to the requesting Service Account's or API Key's organization
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.organizations.createOrg({ name: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `object` | No | Organization Service Account that Atlas creates for this organization. If omitted, Atlas doesn't create an organization Service Account for this organization. If specified, this object requires all body parameters. Note that API Keys cannot be specified in the same request. |
+| `federationSettingsId` | `string` | No | Unique 24-hexadecimal digit string that identifies the federation to link the newly created organization to. If specified, the proposed Organization Owner of the new organization must have the Organization Owner role in an organization associated with the federation. |
+| `name` | `string` | Yes | Human-readable label that identifies the organization. |
+| `orgOwnerId` | `string` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user that you want to assign the Organization Owner role. This user must be a member of the same organization as the calling API key. If you provide `federationSettingsId`, this user must instead have the Organization Owner role on an organization in the specified federation. This parameter is required only when you authenticate with Programmatic API Keys. |
+| `serviceAccount` | `object` | No | Organization Service Account that Atlas creates for this organization. If omitted, Atlas doesn't create an organization Service Account for this organization. If specified, this object requires all body parameters. Note that API Keys cannot be specified in the same request. |
+| `skipDefaultAlertsSettings` | `boolean` | No | Disables automatic alert creation. When set to true, no organization level alerts will be created automatically. |
+
+<AccordionGroup>
+<Accordion title="apiKey full type">
+
+```text
+{
+  desc: string,
+  roles: (ORG_OWNER | ORG_MEMBER | ORG_GROUP_CREATOR | ORG_BILLING_ADMIN | ORG_BILLING_READ_ONLY | ORG_STREAM_PROCESSING_ADMIN | ORG_READ_ONLY | null)[]
+}
+```
+</Accordion>
+
+<Accordion title="serviceAccount full type">
+
+```text
+{
+  description: string,
+  name: string,
+  roles: (ORG_MEMBER | ORG_READ_ONLY | ORG_BILLING_ADMIN | ORG_BILLING_READ_ONLY | ORG_STREAM_PROCESSING_ADMIN | ORG_GROUP_CREATOR | ORG_OWNER)[],
+  secretExpiresAfterHours?: number | null,
+  withoutInitialSecret?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiKey` | `object \| null` | No | Details of the Programmatic API Keys. |
+| `federationSettingsId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the federation that you linked the newly created organization to. |
+| `orgOwnerId` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the MongoDB Cloud user that you assigned the Organization Owner role in the new organization. |
+| `organization` | `object \| null` | No | Details that describe the organization. |
+| `serviceAccount` | `object \| null` | No | Organization Service Account that Atlas created for the organization. |
+| `skipDefaultAlertsSettings` | `boolean \| null` | No | Disables automatic alert creation. When set to true, no organization level alerts will be created automatically. |
+
+<AccordionGroup>
+<Accordion title="apiKey full type">
+
+```text
+{
+  desc?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  privateKey?: string | null,
+  publicKey?: string | null,
+  roles?: {
+    groupId?: string | null,
+    orgId?: string | null,
+    roleName?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null,
+  isDeleted?: boolean | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  skipDefaultAlertsSettings?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="serviceAccount full type">
+
+```text
+{
+  clientId?: string | null,
+  createdAt?: string | null,
+  description?: string | null,
+  name?: string | null,
+  roles?: string[] | null,
+  secrets?: {
+    createdAt?: string | null,
+    expiresAt?: string | null,
+    id?: string | null,
+    lastUsedAt?: string | null | null,
+    maskedSecretValue?: string | null,
+    secret?: string | null
+  }[] | null,
+  systemManaged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteOrg
+
+`organizations.deleteOrg`
+
+Remove One Organization: removes one specified organization
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.organizations.deleteOrg({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | MongoDBAtlas accepted the call; it answered with no body (or an empty object). |
+
+
+
+---
+
+## getOrg
+
+`organizations.getOrg`
+
+Return One Organization: returns one organization to which the requesting Service Account or API Key has access
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.organizations.getOrg({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the organization. |
+| `isDeleted` | `boolean \| null` | No | Flag that indicates whether this organization has been deleted. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the organization. |
+| `skipDefaultAlertsSettings` | `boolean \| null` | No | Disables automatic alert creation. When set to true, no organization level alerts will be created automatically. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgDelegationSettings
+
+`organizations.getOrgDelegationSettings`
+
+Return Delegation Settings for One Organization: returns the delegation settings for the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.organizations.getOrgDelegationSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delegatedMcpAccess` | `string \| null \| null` | No | Policy that controls how MCP (Model Context Protocol) delegated access is permitted within this organization. Possible values are `DISALLOWED`, `READ_ONLY`, and `READ_WRITE`. Defaults to `DISALLOWED`. |
+| `delegatedPartnerAccess` | `string \| null \| null` | No | Policy that controls whether partner delegated access is permitted within this organization. Possible values are `DISALLOWED` and `READ_WRITE`. Defaults to `DISALLOWED`. |
+| `idleRefreshTokenLifetime` | `number \| null \| null` | No | Maximum number of seconds a refresh token may be idle before it expires. When not set, the system default applies. |
+| `maximumRefreshTokenLifetime` | `number \| null \| null` | No | Maximum lifetime of a refresh token in seconds, regardless of activity. When not set, the system default applies. |
+
+
+
+---
+
+## getOrgGroups
+
+`organizations.getOrgGroups`
+
+Return All Projects in One Organization: returns multiple projects in the specified organization (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.organizations.getOrgGroups({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `name` | `string` | No | Human-readable label of the project to use to filter the returned list. Performs a case-insensitive search for a project within the organization which is prefixed by the specified name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  clusterCount?: number | null,
+  created?: string | null,
+  id?: string | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  orgId?: string | null,
+  regionUsageRestrictions?: string | null,
+  tags?: {
+    key?: string | null,
+    value?: string | null
+  }[] | null,
+  withDefaultAlertsSettings?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrgMaintenanceSettings
+
+`organizations.getOrgMaintenanceSettings`
+
+Return Maintenance Settings for One Organization: returns maintenance settings for the specified organization
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.organizations.getOrgMaintenanceSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effectiveWaveAssignmentMode` | `string \| null` | No | Wave assignment mode that Atlas uses when scheduling maintenance for projects in this organization. This read-only field takes precedence over `waveAssignmentMode` for scheduling. It matches `waveAssignmentMode` except when cross-organization maintenance sequencing is enabled and this organization is a linked non-paying organization, in which case it reflects the paying organization's `waveAssignmentMode`. Possible values are `MANUAL` and `ENV_TAG_MAPPING`. Defaults to `MANUAL` when no mode is c |
+| `waveAssignmentMode` | `string \| null \| null` | No | Mode explicitly configured for this organization that determines how maintenance waves are assigned to projects. Possible values are `MANUAL` and `ENV_TAG_MAPPING`. Omitted from the response when no explicit preference has been set; in that case `effectiveWaveAssignmentMode` reflects the value the system uses (`MANUAL` by default). Atlas uses read-only `effectiveWaveAssignmentMode` (not this field) for scheduling. In a cross-organization billing hierarchy, a linked non-paying organization cannot |
+
+
+
+---
+
+## getOrgSettings
+
+`organizations.getOrgSettings`
+
+Return Settings for One Organization: returns details about the specified organization's settings
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.organizations.getOrgSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiAccessListRequired` | `boolean \| null` | No | Flag that indicates whether to require API operations to originate from an IP Address added to the API access list for the specified organization. |
+| `customSessionTimeouts` | `object \| null` | No | Defines the session timeout settings for managing user sessions at the organization level. When set to null, the field's value is unset, and the default timeout settings are applied. |
+| `genAIFeaturesEnabled` | `boolean \| null` | No | Flag that indicates whether this organization has access to generative AI features. This setting only applies to Atlas Commercial and is enabled by default. Once this setting is turned on, Project Owners may be able to enable or disable individual AI features at the project level. |
+| `maxServiceAccountSecretValidityInHours` | `number \| null` | No | Number that represents the maximum period before expiry in hours for new Atlas Admin API Service Account secrets within the specified organization. |
+| `multiFactorAuthRequired` | `boolean \| null` | No | Flag that indicates whether to require users to set up Multi-Factor Authentication (MFA) before accessing the specified organization. To learn more, see: https://www.mongodb.com/docs/atlas/security-multi-factor-authentication/. |
+| `operationsContact` | `string \| null \| null` | No | String that specifies a distribution list email address for the specified organization to receive proactive notifications about its infrastructure. The operations contact is used for notifications only and is not authorized to make decisions or approvals. Passing an explicit null clears the existing operations contact (if any). An empty string is invalid and is rejected with a validation error. Addresses are trimmed and converted to lowercase before validation; each normalized address must conta |
+| `restrictEmployeeAccess` | `boolean \| null` | No | Flag that indicates whether to block MongoDB Support from accessing Atlas infrastructure and cluster logs for any deployment in the specified organization without explicit permission. Once this setting is turned on, you can grant MongoDB Support a 24-hour bypass access to the Atlas deployment to resolve support issues. To learn more, see: https://www.mongodb.com/docs/atlas/security-restrict-support-access/. |
+| `securityContact` | `string \| null` | No | String that specifies a single email address for the specified organization to receive security-related notifications. Specifying a security contact does not grant them authorization or access to Atlas for security decisions or approvals. An empty string is valid and clears the existing security contact (if any). Addresses are trimmed and converted to lowercase before validation; each normalized address must contain at most 254 characters. |
+| `streamsCrossGroupEnabled` | `boolean \| null` | No | Flag that indicates whether a group's Atlas Stream Processing workspaces in this organization can create connections to other group's clusters in the same organization. |
+
+<AccordionGroup>
+<Accordion title="customSessionTimeouts full type">
+
+```text
+{
+  absoluteSessionTimeoutInSeconds?: number | null,
+  idleSessionTimeoutInSeconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrgs
+
+`organizations.listOrgs`
+
+Return All Organizations: returns all organizations to which the requesting Service Account or API Key has access (paged with pageNum / itemsPerPage)
+
+**Risk:** `read`
+
+```ts
+await corsair.mongodbatlas.api.organizations.listOrgs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCount` | `boolean` | No | Flag that indicates whether MongoDB Cloud calculates the total number of items for the response. When set to `false`, MongoDB Cloud may skip an additional count operation. The response may still include `totalCount` when the count is available without additional calculation. |
+| `itemsPerPage` | `number` | No | Number of items that the response returns per page. |
+| `pageNum` | `number` | No | Number of the page that displays the current set of the total objects that the response returns. |
+| `name` | `string` | No | Human-readable label of the organization to use to filter the returned list. Performs a case-insensitive search for an organization that starts with the specified name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `results` | `object[] \| null` | No | List of returned documents that MongoDB Cloud provides when completing this request. |
+| `totalCount` | `number \| null` | No | Total number of documents available. When `includeCount` is set to `false`, MongoDB Cloud may omit this value or return it when the count is available without additional calculation. The total number is an estimate and may not be exact. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  isDeleted?: boolean | null,
+  links?: {
+    href?: string | null,
+    rel?: string | null
+  }[] | null,
+  name?: string | null,
+  skipDefaultAlertsSettings?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetOrgMaintenanceSettings
+
+`organizations.resetOrgMaintenanceSettings`
+
+Reset Maintenance Settings for One Organization: resets maintenance settings for the specified organization to their default values
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mongodbatlas.api.organizations.resetOrgMaintenanceSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effectiveWaveAssignmentMode` | `string \| null` | No | Wave assignment mode that Atlas uses when scheduling maintenance for projects in this organization. This read-only field takes precedence over `waveAssignmentMode` for scheduling. It matches `waveAssignmentMode` except when cross-organization maintenance sequencing is enabled and this organization is a linked non-paying organization, in which case it reflects the paying organization's `waveAssignmentMode`. Possible values are `MANUAL` and `ENV_TAG_MAPPING`. Defaults to `MANUAL` when no mode is c |
+| `waveAssignmentMode` | `string \| null \| null` | No | Mode explicitly configured for this organization that determines how maintenance waves are assigned to projects. Possible values are `MANUAL` and `ENV_TAG_MAPPING`. Omitted from the response when no explicit preference has been set; in that case `effectiveWaveAssignmentMode` reflects the value the system uses (`MANUAL` by default). Atlas uses read-only `effectiveWaveAssignmentMode` (not this field) for scheduling. In a cross-organization billing hierarchy, a linked non-paying organization cannot |
+
+
+
+---
+
+## updateOrg
+
+`organizations.updateOrg`
+
+Update One Organization: updates one organization
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.organizations.updateOrg({ orgId: '5f43e7f0a1b2c3d4e5f60718', name: 'Cluster0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `name` | `string` | Yes | Human-readable label that identifies the organization. |
+| `skipDefaultAlertsSettings` | `boolean` | No | Disables automatic alert creation. When set to true, no organization level alerts will be created automatically. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique 24-hexadecimal digit string that identifies the organization. |
+| `isDeleted` | `boolean \| null` | No | Flag that indicates whether this organization has been deleted. |
+| `links` | `object[] \| null` | No | List of one or more Uniform Resource Locators (URLs) that point to API sub-resources, related API resources, or both. RFC 5988 outlines these relationships. |
+| `name` | `string \| null` | No | Human-readable label that identifies the organization. |
+| `skipDefaultAlertsSettings` | `boolean \| null` | No | Disables automatic alert creation. When set to true, no organization level alerts will be created automatically. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  rel?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrgDelegationSettings
+
+`organizations.updateOrgDelegationSettings`
+
+Update Delegation Settings for One Organization: updates the delegation settings for the specified organization
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.organizations.updateOrgDelegationSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `delegatedMcpAccess` | `DISALLOWED \| READ_ONLY \| READ_WRITE \| null` | No | Policy that controls how MCP (Model Context Protocol) delegated access is permitted within this organization. Possible values are `DISALLOWED`, `READ_ONLY`, and `READ_WRITE`. Defaults to `DISALLOWED`. |
+| `delegatedPartnerAccess` | `DISALLOWED \| READ_WRITE \| null` | No | Policy that controls whether partner delegated access is permitted within this organization. Possible values are `DISALLOWED` and `READ_WRITE`. Defaults to `DISALLOWED`. |
+| `idleRefreshTokenLifetime` | `number \| null` | No | Maximum number of seconds a refresh token may be idle before it expires. Omit to leave unchanged; set to null to reset to the system default. Must be between 1 and 31536000 (1 year) when provided. |
+| `maximumRefreshTokenLifetime` | `number \| null` | No | Maximum lifetime of a refresh token in seconds, regardless of activity. Omit to leave unchanged; set to null to reset to the system default. Must be between 1 and 31536000 (1 year) when provided. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `delegatedMcpAccess` | `string \| null \| null` | No | Policy that controls how MCP (Model Context Protocol) delegated access is permitted within this organization. Possible values are `DISALLOWED`, `READ_ONLY`, and `READ_WRITE`. Defaults to `DISALLOWED`. |
+| `delegatedPartnerAccess` | `string \| null \| null` | No | Policy that controls whether partner delegated access is permitted within this organization. Possible values are `DISALLOWED` and `READ_WRITE`. Defaults to `DISALLOWED`. |
+| `idleRefreshTokenLifetime` | `number \| null \| null` | No | Maximum number of seconds a refresh token may be idle before it expires. When not set, the system default applies. |
+| `maximumRefreshTokenLifetime` | `number \| null \| null` | No | Maximum lifetime of a refresh token in seconds, regardless of activity. When not set, the system default applies. |
+
+
+
+---
+
+## updateOrgMaintenanceSettings
+
+`organizations.updateOrgMaintenanceSettings`
+
+Update Maintenance Settings for One Organization: updates maintenance settings for the specified organization
+
+**Risk:** `write`
+
+```ts
+await corsair.mongodbatlas.api.organizations.updateOrgMaintenanceSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `waveAssignmentMode` | `MANUAL \| ENV_TAG_MAPPING` | No | Mode configured for this organization that determines how maintenance waves are assigned to projects. Possible values are `MANUAL` and `ENV_TAG_MAPPING`. Defaults to `MANUAL` when unset. Set the organization to `ENV_TAG_MAPPING` mode to have Atlas derive the maintenance wave from each project's environment tag. The tag key must be `environment`. The tag value determines the wave: `development` or `test` maps to Wave 1, `staging` maps to Wave 2, and `production` maps to Wave 3. Only this field ca |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `effectiveWaveAssignmentMode` | `string \| null` | No | Wave assignment mode that Atlas uses when scheduling maintenance for projects in this organization. This read-only field takes precedence over `waveAssignmentMode` for scheduling. It matches `waveAssignmentMode` except when cross-organization maintenance sequencing is enabled and this organization is a linked non-paying organization, in which case it reflects the paying organization's `waveAssignmentMode`. Possible values are `MANUAL` and `ENV_TAG_MAPPING`. Defaults to `MANUAL` when no mode is c |
+| `waveAssignmentMode` | `string \| null \| null` | No | Mode explicitly configured for this organization that determines how maintenance waves are assigned to projects. Possible values are `MANUAL` and `ENV_TAG_MAPPING`. Omitted from the response when no explicit preference has been set; in that case `effectiveWaveAssignmentMode` reflects the value the system uses (`MANUAL` by default). Atlas uses read-only `effectiveWaveAssignmentMode` (not this field) for scheduling. In a cross-organization billing hierarchy, a linked non-paying organization cannot |
+
+
+
+---
+
+## updateOrgSettings
+
+`organizations.updateOrgSettings`
+
+Update Settings for One Organization: updates the organization's settings
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mongodbatlas.api.organizations.updateOrgSettings({ orgId: '5f43e7f0a1b2c3d4e5f60718' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgId` | `string` | Yes | Unique 24-hexadecimal digit string that identifies the organization that contains your projects. Use the [`/orgs`](#tag/Organizations/operation/listOrganizations) endpoint to retrieve all organizations to which the authenticated user has access. |
+| `apiAccessListRequired` | `boolean` | No | Flag that indicates whether to require API operations to originate from an IP Address added to the API access list for the specified organization. |
+| `customSessionTimeouts` | `object` | No | Defines the session timeout settings for managing user sessions at the organization level. When set to null, the field's value is unset, and the default timeout settings are applied. |
+| `genAIFeaturesEnabled` | `boolean` | No | Flag that indicates whether this organization has access to generative AI features. This setting only applies to Atlas Commercial and is enabled by default. Once this setting is turned on, Project Owners may be able to enable or disable individual AI features at the project level. |
+| `maxServiceAccountSecretValidityInHours` | `number` | No | Number that represents the maximum period before expiry in hours for new Atlas Admin API Service Account secrets within the specified organization. |
+| `multiFactorAuthRequired` | `boolean` | No | Flag that indicates whether to require users to set up Multi-Factor Authentication (MFA) before accessing the specified organization. To learn more, see: https://www.mongodb.com/docs/atlas/security-multi-factor-authentication/. |
+| `operationsContact` | `string \| null` | No | String that specifies a distribution list email address for the specified organization to receive proactive notifications about its infrastructure. The operations contact is used for notifications only and is not authorized to make decisions or approvals. Passing an explicit null clears the existing operations contact (if any). An empty string is invalid and is rejected with a validation error. Addresses are trimmed and converted to lowercase before validation; each normalized address must conta |
+| `restrictEmployeeAccess` | `boolean` | No | Flag that indicates whether to block MongoDB Support from accessing Atlas infrastructure and cluster logs for any deployment in the specified organization without explicit permission. Once this setting is turned on, you can grant MongoDB Support a 24-hour bypass access to the Atlas deployment to resolve support issues. To learn more, see: https://www.mongodb.com/docs/atlas/security-restrict-support-access/. |
+| `securityContact` | `string` | No | String that specifies a single email address for the specified organization to receive security-related notifications. Specifying a security contact does not grant them authorization or access to Atlas for security decisions or approvals. An empty string is valid and clears the existing security contact (if any). Addresses are trimmed and converted to lowercase before validation; each normalized address must contain at most 254 characters. |
+| `streamsCrossGroupEnabled` | `boolean` | No | Flag that indicates whether a group's Atlas Stream Processing workspaces in this organization can create connections to other group's clusters in the same organization. |
+
+<AccordionGroup>
+<Accordion title="customSessionTimeouts full type">
+
+```text
+{
+  absoluteSessionTimeoutInSeconds?: number,
+  idleSessionTimeoutInSeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `apiAccessListRequired` | `boolean \| null` | No | Flag that indicates whether to require API operations to originate from an IP Address added to the API access list for the specified organization. |
+| `customSessionTimeouts` | `object \| null` | No | Defines the session timeout settings for managing user sessions at the organization level. When set to null, the field's value is unset, and the default timeout settings are applied. |
+| `genAIFeaturesEnabled` | `boolean \| null` | No | Flag that indicates whether this organization has access to generative AI features. This setting only applies to Atlas Commercial and is enabled by default. Once this setting is turned on, Project Owners may be able to enable or disable individual AI features at the project level. |
+| `maxServiceAccountSecretValidityInHours` | `number \| null` | No | Number that represents the maximum period before expiry in hours for new Atlas Admin API Service Account secrets within the specified organization. |
+| `multiFactorAuthRequired` | `boolean \| null` | No | Flag that indicates whether to require users to set up Multi-Factor Authentication (MFA) before accessing the specified organization. To learn more, see: https://www.mongodb.com/docs/atlas/security-multi-factor-authentication/. |
+| `operationsContact` | `string \| null \| null` | No | String that specifies a distribution list email address for the specified organization to receive proactive notifications about its infrastructure. The operations contact is used for notifications only and is not authorized to make decisions or approvals. Passing an explicit null clears the existing operations contact (if any). An empty string is invalid and is rejected with a validation error. Addresses are trimmed and converted to lowercase before validation; each normalized address must conta |
+| `restrictEmployeeAccess` | `boolean \| null` | No | Flag that indicates whether to block MongoDB Support from accessing Atlas infrastructure and cluster logs for any deployment in the specified organization without explicit permission. Once this setting is turned on, you can grant MongoDB Support a 24-hour bypass access to the Atlas deployment to resolve support issues. To learn more, see: https://www.mongodb.com/docs/atlas/security-restrict-support-access/. |
+| `securityContact` | `string \| null` | No | String that specifies a single email address for the specified organization to receive security-related notifications. Specifying a security contact does not grant them authorization or access to Atlas for security decisions or approvals. An empty string is valid and clears the existing security contact (if any). Addresses are trimmed and converted to lowercase before validation; each normalized address must contain at most 254 characters. |
+| `streamsCrossGroupEnabled` | `boolean \| null` | No | Flag that indicates whether a group's Atlas Stream Processing workspaces in this organization can create connections to other group's clusters in the same organization. |
+
+<AccordionGroup>
+<Accordion title="customSessionTimeouts full type">
+
+```text
+{
+  absoluteSessionTimeoutInSeconds?: number | null,
+  idleSessionTimeoutInSeconds?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,372 @@
+---
+title: "SMTP2GO API: Smtp Users"
+sidebarTitle: "Smtp Users"
+description: "SMTP2GO API reference for Smtp Users: 5 `smtp2go.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SMTP2GO API reference](/plugins/smtp2go/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`smtpUsers.add`
+
+Add an SMTP user: add a new SMTP user to your account. Full details of the available options for new user accounts can be found in the SMTP User Guide.
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.smtpUsers.add({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | A username to access the SMTP2GO service via SMTP. Length = 5 to 100 |
+| `email_password` | `string` | No | A valid password for your new SMTP User. Must have an entropy of at least 64 bits. Consider using a password generator or leave blank for an auto generated value. Ideally contain at least: 12… |
+| `description` | `string` | No | A comment or description of your new SMTP User |
+| `custom_ratelimit` | `boolean` | No | If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period. Default: false |
+| `custom_ratelimit_value` | `number` | No | If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true. |
+| `custom_ratelimit_period` | `string` | No | If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: "\\ [hour[s]\|day[s]\|week[s]\|month[s]] [hh:mm:ss]".Examples:… |
+| `ip_pool` | `number` | No | If passed, any emails sent with this SMTP user will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+| `feedback_enabled` | `boolean` | No | If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. Default: false |
+| `feedback_domain` | `string` | No | The domain to insert into the custom feedback links via the unsubscribe footer. Default: blankWarning: In order to use the SMTP2go feedback handling feature, this parameter needs to be set to… |
+| `feedback_html` | `string` | No | The HTML content to insert into the custom feedback email body via the unsubscribe footer. Default: blank System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address =… |
+| `feedback_text` | `string` | No | The text content to insert into the custom feedback email body via the unsubscribe footer. Default: blankSystem Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address =… |
+| `open_tracking_enabled` | `boolean` | No | If true, open tracking will be enabled for this user. Default: false |
+| `click_tracking_enabled` | `boolean` | No | If true, click tracking will be enabled for this user. Default: false |
+| `archive_enabled` | `boolean` | No | If true, archiving (available on paid plans) will be enabled for this user. Default: false. |
+| `audit_email` | `string` | No | If passed, this email will be BCC'd on all emails sent by this SMTP User |
+| `bounce_notifications` | `string` | No | If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the… |
+| `status` | `string` | No | The initial status of the SMTP user, one of ['allowed', 'blocked', 'sandbox'], defaults to 'allowed' |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    comments?: string | null,
+    username?: string | null,
+    email_password?: string | null,
+    sending_allowed?: boolean | null,
+    custom_ratelimit?: boolean | null,
+    custom_ratelimit_value?: number | null,
+    custom_ratelimit_period?: string | null,
+    default_ratelimit_value?: string | null,
+    default_ratelimit_period?: string | null,
+    ippool?: number | null,
+    description?: string | null,
+    feedback_enabled?: boolean | null,
+    feedback_domain?: string | null,
+    feedback_html?: string | null,
+    feedback_text?: string | null,
+    archive_enabled?: boolean | null,
+    open_tracking_enabled?: boolean | null,
+    audit_email?: string | null,
+    bounce_notifications?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## edit
+
+`smtpUsers.edit`
+
+Edit SMTP user details: update an SMTP user's details with the parameters passed. Full details of the available options for SMTP user accounts is found in the SMTP User Guide.
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.smtpUsers.edit({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | A valid username of your existing SMTP User that you wish to edit |
+| `email_password` | `string` | No | A valid password for your new SMTP User. Must have an entropy of at least 64 bits. Consider using a password generator or leave blank for an auto generated value. Ideally contain at least: 12… |
+| `description` | `string` | No | A comment or description of your new SMTP User |
+| `custom_ratelimit` | `boolean` | No | If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period. |
+| `custom_ratelimit_value` | `number` | No | If passed, defines the maximum number of emails this user can send in the custom_ratelimit_period. Values: 1 to 2147483647 |
+| `custom_ratelimit_period` | `string` | No | If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value. Syntax: " &#123;hour[s]\|day[s]\|week[s]\|month[s]&#125;[,hh:mm:ss]". Examples: "1… |
+| `ip_pool` | `number` | No | If passed, any emails sent with this SMTP user will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+| `feedback_enabled` | `boolean` | No | If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. Default: false |
+| `feedback_domain` | `string` | No | The domain to insert into the custom feedback links via the unsubscribe footer |
+| `feedback_html` | `string` | No | The HTML content to insert into the custom feedback email body via the unsubscribe footer |
+| `feedback_text` | `string` | No | The text content to insert into the custom feedback email body via the unsubscribe footer |
+| `open_tracking_enabled` | `boolean` | No | If true, open tracking will be enabled for this user. Default: false |
+| `click_tracking_enabled` | `boolean` | No | If true, click tracking will be enabled for this user. Default: false |
+| `archive_enabled` | `boolean` | No | If true, archiving will be enabled for this user. Default: false |
+| `audit_email` | `string` | No | If passed, this email will be BCC'd on all emails sent by this SMTP User |
+| `bounce_notifications` | `string` | No | If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the… |
+| `status` | `string` | No | If passed will set the status of the SMTP user, one of ['allowed', 'blocked', 'sandbox'] |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    comments?: string | null,
+    username?: string | null,
+    email_password?: string | null,
+    sending_allowed?: boolean | null,
+    custom_ratelimit?: boolean | null,
+    custom_ratelimit_value?: number | null,
+    custom_ratelimit_period?: string | null,
+    default_ratelimit_value?: string | null,
+    default_ratelimit_period?: string | null,
+    ippool?: number | null,
+    description?: string | null,
+    feedback_enabled?: boolean | null,
+    feedback_domain?: string | null,
+    feedback_html?: string | null,
+    feedback_text?: string | null,
+    archive_enabled?: boolean | null,
+    open_tracking_enabled?: boolean | null,
+    audit_email?: string | null,
+    bounce_notifications?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`smtpUsers.list`
+
+View SMTP users: returns a list of all SMTP users that are managed by this account, or details of a specific user, when you include the [username] in your request. If no users are…
+
+**Risk:** `read`
+
+```ts
+await corsair.smtp2go.api.smtpUsers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | If passed, a valid SMTP2GO username of your existing SMTP User that you wish to view |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    comments?: string | null,
+    username?: string | null,
+    email_password?: string | null,
+    sending_allowed?: boolean | null,
+    custom_ratelimit?: boolean | null,
+    custom_ratelimit_value?: number | null,
+    custom_ratelimit_period?: string | null,
+    default_ratelimit_value?: string | null,
+    default_ratelimit_period?: string | null,
+    ippool?: number | null,
+    description?: string | null,
+    feedback_enabled?: boolean | null,
+    feedback_domain?: string | null,
+    feedback_html?: string | null,
+    feedback_text?: string | null,
+    archive_enabled?: boolean | null,
+    open_tracking_enabled?: boolean | null,
+    audit_email?: string | null,
+    bounce_notifications?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`smtpUsers.patch`
+
+Patch an SMTP user: patch an existing SMTP user ignoring missing properties
+
+**Risk:** `write`
+
+```ts
+await corsair.smtp2go.api.smtpUsers.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | A valid username of your existing SMTP User that you wish to edit |
+| `email_password` | `string` | No | A valid SMTP2GO password for your existing SMTP User. Must have an entropy of at least 64 bits. Consider using a password generator or leave blank for an auto generated value. |
+| `description` | `string` | No | A comment or description of the SMTP user |
+| `custom_ratelimit` | `boolean` | No | If true, a custom rate limit will be enabled for this user, and defined by the custom_ratelimit_value and custom_ratelimit_period. |
+| `custom_ratelimit_value` | `number` | No | If passed, defines the limit of emails this user can send in the period specified in custom_ratelimit_period.Note: Only stores this value if custom_ratelimit is true. |
+| `custom_ratelimit_period` | `string` | No | If passed, defines the period for which this user will be limited to the number of emails specified in custom_ratelimit_value.Syntax: "\\ [hour[s]\|day[s]\|week[s]\|month[s]] [hh:mm:ss]".Examples:… |
+| `ip_pool` | `number` | No | If passed, any emails sent with this API key will use dedicated IP's in this IP Pool, This value can be found on the /v3/dedicated_ips/view endpoint. |
+| `feedback_enabled` | `boolean` | No | If true, custom feedback via the unsubscribe footer will be enabled and defined by the below settings. |
+| `feedback_html` | `string` | No | The HTML content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `feedback_text` | `string` | No | The text content to insert into the custom feedback email body via the unsubscribe footer.System Variables (Only available here):Unsubscribe URL = %%UNSUBSCRIBE%% Email address = %%EMAIL%% |
+| `open_tracking_enabled` | `boolean` | No | If true, open tracking will be enabled for this SMTP user. |
+| `click_tracking_enabled` | `boolean` | No | If true, click tracking will be enabled for this SMTP user. |
+| `archive_enabled` | `boolean` | No | If true, archiving (available on paid plans) will be enabled for this SMTP user. |
+| `audit_email` | `string` | No | If passed, this email will be BCC'd on all emails sent by this SMTP user. |
+| `bounce_notifications` | `string` | No | If passed, will control how bounce notifications are handled. Must be one of [from, drop, or a valid email address]. [from] will return the email to sender, [drop] will discard the event, and the… |
+| `status` | `string` | No | The initial status of the SMTP user, one of ['allowed', 'blocked', 'sandbox']. |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    comments?: string | null,
+    username?: string | null,
+    email_password?: string | null,
+    sending_allowed?: boolean | null,
+    custom_ratelimit?: boolean | null,
+    custom_ratelimit_value?: number | null,
+    custom_ratelimit_period?: string | null,
+    default_ratelimit_value?: string | null,
+    default_ratelimit_period?: string | null,
+    ippool?: number | null,
+    description?: string | null,
+    feedback_enabled?: boolean | null,
+    feedback_domain?: string | null,
+    feedback_html?: string | null,
+    feedback_text?: string | null,
+    archive_enabled?: boolean | null,
+    open_tracking_enabled?: boolean | null,
+    audit_email?: string | null,
+    bounce_notifications?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`smtpUsers.remove`
+
+Remove an SMTP user: remove an SMTP user from your account (deletes the SMTP login)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smtp2go.api.smtpUsers.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | A valid SMTP2GO username of your existing SMTP User that you wish to remove |
+| `subaccount_id` | `string` | No | If you wish to make this API call on behalf of a subaccount then include its unique ID here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  results?: {
+    comments?: string | null,
+    username?: string | null,
+    email_password?: string | null,
+    sending_allowed?: boolean | null,
+    custom_ratelimit?: boolean | null,
+    custom_ratelimit_value?: number | null,
+    custom_ratelimit_period?: string | null,
+    default_ratelimit_value?: string | null,
+    default_ratelimit_period?: string | null,
+    ippool?: number | null,
+    description?: string | null,
+    feedback_enabled?: boolean | null,
+    feedback_domain?: string | null,
+    feedback_html?: string | null,
+    feedback_text?: string | null,
+    archive_enabled?: boolean | null,
+    open_tracking_enabled?: boolean | null,
+    audit_email?: string | null,
+    bounce_notifications?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

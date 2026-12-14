@@ -1,0 +1,151 @@
+---
+title: "Finmo API: Transactions"
+sidebarTitle: "Transactions"
+description: "Finmo API reference for Transactions: 2 `finmo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Finmo API reference](/plugins/finmo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`transactions.get`
+
+Retrieve the details of a specific Transaction using the Transaction Reference ID (```txn_*```). To search by using other Parameters or to get multiple results, see List all Transaction.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.transactions.get({ transaction_id: 'txn_f8e33d81462a441bbb66c4ba9f7909f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string` | Yes | Transaction Reference (txn_*) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null | null,
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  event_description?: string | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  event_type?: string | null,
+  fees_currency?: string | null,
+  fees_including_tax?: number | null,
+  fees_without_tax?: number | null,
+  invoice_id?: string | null,
+  is_reconciled?: boolean | null,
+  is_settled?: boolean | null,
+  net_amount?: number | null,
+  org_id?: string | null,
+  scope?: string | null,
+  settlement_id?: string | null | null,
+  tax_on_fees?: number | null,
+  transaction_id?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`transactions.list`
+
+Retrieve all wallet transactions by ```customer_id```. It supports filtering by event type. Use this API to search and view transactions, including payin, payout, refund, virtual accounts, top-ups, and all other transfers that occur across the wallets. This single endpoint can be used for reconciliation and is equivalent to the 'Transactions' tab on the dashboard. Transactions in this list are all ```COMPLETED``` transactions, similar to Wallet Transactions, and will provide you with the following fields: * Transaction date & time * Transaction event typ.
+
+**Risk:** `read`
+
+```ts
+await corsair.finmo.api.transactions.list({ page: 1, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `string` | No | Fetch all wallet transactions by Customer_id |
+| `event_type` | `string` | No | Event Type (PAYIN, PAYOUT, REFUND, VA_PAYIN etc.) |
+| `is_settled` | `boolean` | No | Settlement status (true or false) |
+| `is_reconciled` | `boolean` | No | Finmo reconciliation status (true or false) |
+| `created_at` | `string` | No | UTC date. If you need to use local time then use start_time and end_time fields |
+| `start_time` | `number` | No | EPOCH Timestamp |
+| `end_time` | `number` | No | EPOCH Timestamp |
+| `limit` | `number` | No | Max number of transaction record per page. Default is 10 transactions per page |
+| `page` | `number` | No | The page number to return. If unspecified, the first page is returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `request_id` | `string \| null` | No | — |
+| `request_time` | `string \| null` | No | — |
+| `status_code` | `number \| null` | No | — |
+| `status_text` | `string \| null` | No | — |
+| `success` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  additional_data?: string | null | null,
+  amount?: number | null,
+  created_at?: string | null,
+  currency?: string | null,
+  customer_id?: string | null | null,
+  event_description?: string | null,
+  event_id?: string | null,
+  event_name?: string | null,
+  event_type?: string | null,
+  fees_currency?: string | null,
+  fees_including_tax?: number | null,
+  fees_without_tax?: number | null,
+  invoice_id?: string | null,
+  is_reconciled?: boolean | null,
+  is_settled?: boolean | null,
+  net_amount?: number | null,
+  org_id?: string | null,
+  scope?: string | null,
+  settlement_id?: string | null | null,
+  tax_on_fees?: number | null,
+  transaction_id?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

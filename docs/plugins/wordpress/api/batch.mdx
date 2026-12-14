@@ -1,0 +1,57 @@
+---
+title: "WordPress API: Batch"
+sidebarTitle: "Batch"
+description: "WordPress API reference for Batch: 1 `wordpress.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [WordPress API reference](/plugins/wordpress/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## run
+
+`batch.run`
+
+Run up to 25 write requests (POST, PUT, PATCH, DELETE on routes that allow batching) in one call; with validation require-all-validate nothing runs unless every request validates
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wordpress.api.batch.run({
+	requests: [{
+		method: 'POST',
+		path: '/wp/v2/posts',
+		body: { title: 'Batch post', status: 'draft' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `validation` | `require-all-validate \| normal` | No | — |
+| `requests` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="requests full type">
+
+```text
+{
+  method?: POST | PUT | PATCH | DELETE,
+  path: string,
+  body?: {
+  },
+  headers?: Record<string, string | string[]>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `any`
+
+
+---
+

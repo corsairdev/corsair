@@ -1,0 +1,194 @@
+---
+title: "Clover API: Merchants"
+sidebarTitle: "Merchants"
+description: "Clover API reference for Merchants: 2 `clover.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`merchants.get`
+
+Get a single merchant. Clover GET /v3/merchants/&#123;mId&#125;.
+
+**Risk:** `read`
+
+```ts
+await corsair.clover.api.merchants.get({ mId: '3D19QN31ANYR5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant identifier (mId). |
+| `expand` | `string` | No | Expandable fields to display additional nested information: [employees, bankProcessing, externalMerchant, merchantBoarding, merchantL3Prerequisite, deviceBoarding, programExpress, hierarchy, shifts, orders, address, logos, owner, items, tags, tenders, payments, gateway, printers, modifierGroups, properties, tipSuggestions, openingHours, partnerApp, selfBoardingApplication, enterprises, equipment, equipmentSummary] |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Merchant unique identifier. |
+| `name` | `string \| null` | No | Merchant name. |
+| `reseller_id` | `string \| null` | No | Reseller identifier for the merchant. |
+| `owner` | `object \| null` | No | Merchant's account owner. |
+| `address` | `object \| null` | No | Address of the merchant. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  nickname?: string | null,
+  customId?: string | null,
+  email?: string | null,
+  inviteSent?: boolean | null,
+  claimedTime?: number | null,
+  deletedTime?: number | null,
+  pin?: string | null,
+  unhashedPin?: string | null,
+  role?: string | null,
+  roles?: {
+    id?: string | null
+  }[] | null,
+  isOwner?: boolean | null,
+  shifts?: {
+    id?: string | null
+  }[] | null,
+  payments?: {
+    id?: string | null
+  }[] | null,
+  orders?: {
+    id?: string | null
+  }[] | null,
+  employeeCards?: {
+    id?: string | null
+  }[] | null,
+  merchant?: {
+    id?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string | null,
+  address2?: string | null,
+  address3?: string | null,
+  city?: string | null,
+  country?: string | null,
+  state?: string | null,
+  zip?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`merchants.update`
+
+Update a merchant. Clover POST /v3/merchants/&#123;mId&#125;.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.merchants.update({
+	mId: 'fe46178e-8b62-57a4-b990-c50e889beb34',
+	name: '',
+	owner: { name: '' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mId` | `string` | Yes | Merchant Id |
+| `expand` | `string` | No | Expandable fields: [employees, bankProcessing, externalMerchant, merchantBoarding, merchantL3Prerequisite, deviceBoarding, programExpress, hierarchy, shifts, orders, address, logos, owner, items, tags, tenders, payments, gateway, printers, modifierGroups, properties, tipSuggestions, openingHours, partnerApp, selfBoardingApplication, enterprises, equipment, equipmentSummary] |
+| `id` | `string` | No | Unique identifier |
+| `name` | `string` | Yes | Name of the merchant |
+| `owner` | `object` | Yes | The account that owns this merchant |
+| `address` | `object` | No | The address of the merchant. |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string,
+  name: string,
+  nickname?: string,
+  customId?: string,
+  email?: string,
+  inviteSent?: boolean,
+  claimedTime?: number,
+  deletedTime?: number,
+  pin?: string,
+  unhashedPin?: string,
+  role?: OWNER | ADMIN | MANAGER | EMPLOYEE,
+  roles?: {
+    id?: string
+  }[],
+  isOwner?: boolean,
+  shifts?: {
+    id?: string
+  }[],
+  payments?: {
+    id?: string
+  }[],
+  orders?: {
+    id?: string
+  }[],
+  employeeCards?: {
+    id?: string
+  }[],
+  merchant?: {
+    id?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="address full type">
+
+```text
+{
+  address1?: string,
+  address2?: string,
+  address3?: string,
+  city?: string,
+  country?: string,
+  state?: string,
+  zip?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Clover accepted the call; it answered with no body. |
+
+
+
+---
+

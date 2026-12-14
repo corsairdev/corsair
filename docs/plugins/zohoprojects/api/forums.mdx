@@ -1,0 +1,226 @@
+---
+title: "Zoho Projects API: Forums"
+sidebarTitle: "Forums"
+description: "Zoho Projects API reference for Forums: 6 `zohoprojects.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zoho Projects API reference](/plugins/zohoprojects/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forums.create`
+
+Add a new forum to a specific project.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.zohoprojects.api.forums.create({
+	portal_id: '123456789',
+	project_id: '123456789',
+	title: 'Quarterly review',
+	content: 'Quarterly inventory report',
+	category_id: '123456789',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `title` | `string` | Yes | Enter the forum title |
+| `content` | `string` | Yes | Enter the forum content |
+| `category_id` | `string` | Yes | Enter the project category ID You can obtain it from the [Get Forum Categories API](forums/forum_categories#forums-forum_categories-get_categories) (the "id" field in the response). |
+| `tags` | `string[]` | No | Enter the tags to add to the forum post |
+| `flag` | `internal \| external` | No | Mark the forum as &lt;b&gt;internal&lt;/b&gt; (visible only to project users) or &lt;b&gt;external&lt;/b&gt; (visible to both project and client users)&lt;/br&gt; Accepted values: &lt;code&gt;internal&lt;/code&gt;,&lt;code&gt;external&lt;/code&gt; |
+| `type` | `normal \| question` | No | Enter the forum type &lt;/br&gt; Accepted values: &lt;code&gt;normal&lt;/code&gt;,&lt;code&gt;question&lt;/code&gt; |
+| `is_sticky` | `boolean` | No | Specify whether to mark the post as sticky &lt;/br&gt; Accepted values: &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+| `is_announcement` | `boolean` | No | Specify whether to mark the post as announcement &lt;/br&gt; Accepted values: &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+| `notify` | `string[]` | No | Enter the ZPUID of the users to notify You can obtain it from the [Get Project Users API](users/project_users#users-project_users-get_all_users) (the "id" field in the response). |
+| `attachment_ids` | `string[]` | No | Enter the attachment IDs You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## delete
+
+`forums.delete`
+
+Delete a forum from a specific project.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zohoprojects.api.forums.delete({ portal_id: '123456789', project_id: '123456789', forum_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `forum_id` | `string` | Yes | Identifier of a forum. Obtained from the [Get Forums API](forums#forums-get_forums_in_a_project) - the "id" field in the response corresponds to forum_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | ZohoProjects accepted the call; it answered with no body. |
+
+
+
+---
+
+## getTasksOfAForum
+
+`forums.getTasksOfAForum`
+
+Retrieve all tasks associated with a specific forum in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.forums.getTasksOfAForum({ portal_id: '123456789', project_id: '123456789', forum_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `forum_id` | `string` | Yes | Identifier of a forum. Obtained from the [Get Forums API](forums#forums-get_forums_in_a_project) - the "id" field in the response corresponds to forum_id. |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`forums.list`
+
+Retrieve all forums in a specific project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.forums.list({ portal_id: '123456789', project_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `sort_by` | `created_time \| updated_time \| last_activity` | No | Enter the sort criteria. Accepted values: &lt;/br&gt; &lt;code&gt;created_time&lt;/code&gt;,&lt;code&gt;updated_time&lt;/code&gt;,&lt;code&gt;last_activity&lt;/code&gt; |
+| `sort_order` | `asc \| desc` | No | Enter the sort order. Accepted values:&lt;/br&gt; &lt;code&gt;asc&lt;/code&gt;,&lt;code&gt;desc&lt;/code&gt; |
+| `page` | `number` | No | Enter the page number. |
+| `per_page` | `number` | No | Enter the number of entries to be displayed per page. |
+| `filter` | `object` | No | Enter the filter criteria to narrow down the forum results. Available fields: title, category, flag (internal, external), tags, type (regular, question and answer), sticky (true, false), announcement (true, false), posted_by (ZUID), commented_by (ZUID) and posted_time. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  criteria?: {
+    field_name?: string,
+    criteria_condition?: string,
+    value?: string[]
+  }[],
+  pattern?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`forums.update`
+
+Update a forum in a specific project.
+
+**Risk:** `write`
+
+```ts
+await corsair.zohoprojects.api.forums.update({ portal_id: '123456789', project_id: '123456789', forum_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `forum_id` | `string` | Yes | Identifier of a forum. Obtained from the [Get Forums API](forums#forums-get_forums_in_a_project) - the "id" field in the response corresponds to forum_id. |
+| `title` | `string` | No | Enter the forum title |
+| `content` | `string` | No | Enter the forum content |
+| `category_id` | `string` | No | Enter the project category ID You can obtain it from the [Get Forum Categories API](forums/forum_categories#forums-forum_categories-get_categories) (the "id" field in the response). |
+| `tags` | `string[]` | No | Enter the tags to add to the forum post |
+| `flag` | `internal \| external` | No | Mark the forum as &lt;b&gt;internal&lt;/b&gt; (visible only to project users) or &lt;b&gt;external&lt;/b&gt; (visible to both project and client users)&lt;/br&gt; Accepted values: &lt;code&gt;internal&lt;/code&gt;,&lt;code&gt;external&lt;/code&gt; |
+| `type` | `normal \| question` | No | Enter the forum type &lt;/br&gt; Accepted values: &lt;code&gt;normal&lt;/code&gt;,&lt;code&gt;question&lt;/code&gt; |
+| `is_sticky` | `boolean` | No | Specify whether to mark the post as sticky &lt;/br&gt; Accepted values: &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+| `is_announcement` | `boolean` | No | Specify whether to mark the post as announcement &lt;/br&gt; Accepted values: &lt;code&gt;true&lt;/code&gt;,&lt;code&gt;false&lt;/code&gt; |
+| `attachment_ids` | `string[]` | No | Enter the attachment IDs You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `delete_attachment_ids` | `string[]` | No | Enter the attachment IDs to remove You can obtain it from the [Get Project Attachments API](attachments#attachments-get_project_attachments) (the "attachment_id" field in the response). |
+| `thirdparty_id` | `string[]` | No | Enter the WorkDrive resource IDs of the files to associate. The WorkDrive resource ID is different from the attachment ID in Zoho Projects. Up to 50 IDs can be passed in a single request. To retrieve the resource ID, refer to the ([WorkDrive Upload Large File API](https://workdrive.zoho.com/apidocs/v1/filesfolders/uploadlargefile)). Users without upload permission to the folder or team folder can upload files up to 20 MB only. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## viewForumDetails
+
+`forums.viewForumDetails`
+
+Retrieve the details of a specific forum in a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.zohoprojects.api.forums.viewForumDetails({ portal_id: '123456789', project_id: '123456789', forum_id: '123456789' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `portal_id` | `string` | Yes | Unique, immutable identifier of the portal in Zoho Projects. You can obtain it from the [Get Portals API](portals#portals-get_all_portals) (the "id" field in the response). |
+| `project_id` | `string` | Yes | Unique, immutable identifier of the project within the specified portal. You can obtain it from the [Get Projects API](projects#projects-get_all_projects) (the "id" field in the response). |
+| `forum_id` | `string` | Yes | Identifier of a forum. Obtained from the [Get Forums API](forums#forums-get_forums_in_a_project) - the "id" field in the response corresponds to forum_id. |
+
+
+
+**Output:** _empty object_
+
+
+---
+

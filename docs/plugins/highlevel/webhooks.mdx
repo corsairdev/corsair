@@ -1,0 +1,1511 @@
+---
+title: "HighLevel webhooks"
+sidebarTitle: "Webhooks"
+description: "HighLevel incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The HighLevel plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/highlevel/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `AppointmentCreate` (`AppointmentCreate`)
+- `CampaignStatusUpdate` (`CampaignStatusUpdate`)
+- `ContactCreate` (`ContactCreate`)
+- `ContactDelete` (`ContactDelete`)
+- `ContactDndUpdate` (`ContactDndUpdate`)
+- `ContactTagUpdate` (`ContactTagUpdate`)
+- `ContactUpdate` (`ContactUpdate`)
+- `ConversationUnreadUpdate` (`ConversationUnreadUpdate`)
+- `InboundMessage` (`InboundMessage`)
+- `INSTALL` (`INSTALL`)
+- `LCEmailStats` (`LCEmailStats`)
+- `LocationCreate` (`LocationCreate`)
+- `LocationUpdate` (`LocationUpdate`)
+- `NoteCreate` (`NoteCreate`)
+- `NoteDelete` (`NoteDelete`)
+- `NoteUpdate` (`NoteUpdate`)
+- `OpportunityAssignedToUpdate` (`OpportunityAssignedToUpdate`)
+- `OpportunityCreate` (`OpportunityCreate`)
+- `OpportunityDelete` (`OpportunityDelete`)
+- `OpportunityMonetaryValueUpdate` (`OpportunityMonetaryValueUpdate`)
+- `OpportunityStageUpdate` (`OpportunityStageUpdate`)
+- `OpportunityStatusUpdate` (`OpportunityStatusUpdate`)
+- `OpportunityUpdate` (`OpportunityUpdate`)
+- `OrderCreate` (`OrderCreate`)
+- `OrderStatusUpdate` (`OrderStatusUpdate`)
+- `OutboundMessage` (`OutboundMessage`)
+- `PLAN_CHANGE` (`PLAN_CHANGE`)
+- `TaskComplete` (`TaskComplete`)
+- `TaskCreate` (`TaskCreate`)
+- `TaskDelete` (`TaskDelete`)
+- `UNINSTALL` (`UNINSTALL`)
+- `UserCreate` (`UserCreate`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Appointment Create
+
+### Appointment Create
+
+`AppointmentCreate`
+
+HighLevel AppointmentCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `appointment` | `Record<string, any> \| null` | No | — |
+| `type` | `AppointmentCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        AppointmentCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Campaign Status Update
+
+### Campaign Status Update
+
+`CampaignStatusUpdate`
+
+HighLevel CampaignStatusUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `templateId` | `string \| null` | No | — |
+| `replied` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `CampaignStatusUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        CampaignStatusUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact Create
+
+### Contact Create
+
+`ContactCreate`
+
+HighLevel ContactCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dateOfBirth` | `string \| null` | No | — |
+| `dnd` | `boolean \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `postalCode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+| `type` | `ContactCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        ContactCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact Delete
+
+### Contact Delete
+
+`ContactDelete`
+
+HighLevel ContactDelete delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dateOfBirth` | `string \| null` | No | — |
+| `dnd` | `boolean \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `postalCode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+| `type` | `ContactDelete` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        ContactDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact Dnd Update
+
+### Contact Dnd Update
+
+`ContactDndUpdate`
+
+HighLevel ContactDndUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dateOfBirth` | `string \| null` | No | — |
+| `dnd` | `boolean \| null` | No | — |
+| `dndSettings` | `Record<string, any> \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `postalCode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+| `type` | `ContactDndUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        ContactDndUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact Tag Update
+
+### Contact Tag Update
+
+`ContactTagUpdate`
+
+HighLevel ContactTagUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dateOfBirth` | `string \| null` | No | — |
+| `dnd` | `boolean \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `postalCode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+| `type` | `ContactTagUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        ContactTagUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Contact Update
+
+### Contact Update
+
+`ContactUpdate`
+
+HighLevel ContactUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `address1` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dateOfBirth` | `string \| null` | No | — |
+| `dnd` | `boolean \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `postalCode` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `tags` | `any[] \| null` | No | — |
+| `website` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `customFields` | `any[] \| null` | No | — |
+| `type` | `ContactUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        ContactUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Conversation Unread Update
+
+### Conversation Unread Update
+
+`ConversationUnreadUpdate`
+
+HighLevel ConversationUnreadUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `unreadCount` | `number \| null` | No | — |
+| `inbox` | `boolean \| null` | No | — |
+| `starred` | `boolean \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `type` | `ConversationUnreadUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        ConversationUnreadUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Inbound Message
+
+### Inbound Message
+
+`InboundMessage`
+
+HighLevel InboundMessage delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `conversationProviderId` | `string \| null` | No | — |
+| `callDuration` | `number \| null` | No | — |
+| `callStatus` | `string \| null` | No | — |
+| `type` | `InboundMessage` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        InboundMessage: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## INSTALL
+
+### INSTALL
+
+`INSTALL`
+
+HighLevel INSTALL delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `planId` | `string \| null` | No | — |
+| `trial` | `Record<string, any> \| null` | No | — |
+| `isWhitelabelCompany` | `boolean \| null` | No | — |
+| `whitelabelDetails` | `Record<string, any> \| null` | No | — |
+| `companyName` | `string \| null` | No | — |
+| `type` | `INSTALL` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        INSTALL: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## LCEmail Stats
+
+### LCEmail Stats
+
+`LCEmailStats`
+
+HighLevel LCEmailStats delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `webhookPayload` | `Record<string, any> \| null` | No | — |
+| `type` | `LCEmailStats` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        LCEmailStats: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Location Create
+
+### Location Create
+
+`LocationCreate`
+
+HighLevel LocationCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `stripeProductId` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `type` | `LocationCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        LocationCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Location Update
+
+### Location Update
+
+`LocationUpdate`
+
+HighLevel LocationUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `stripeProductId` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `type` | `LocationUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        LocationUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note Create
+
+### Note Create
+
+`NoteCreate`
+
+HighLevel NoteCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `NoteCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        NoteCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note Delete
+
+### Note Delete
+
+`NoteDelete`
+
+HighLevel NoteDelete delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `NoteDelete` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        NoteDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Note Update
+
+### Note Update
+
+`NoteUpdate`
+
+HighLevel NoteUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `NoteUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        NoteUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Opportunity Assigned To Update
+
+### Opportunity Assigned To Update
+
+`OpportunityAssignedToUpdate`
+
+HighLevel OpportunityAssignedToUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `monetaryValue` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `pipelineStageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `OpportunityAssignedToUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OpportunityAssignedToUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Opportunity Create
+
+### Opportunity Create
+
+`OpportunityCreate`
+
+HighLevel OpportunityCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `monetaryValue` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `pipelineStageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `OpportunityCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OpportunityCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Opportunity Delete
+
+### Opportunity Delete
+
+`OpportunityDelete`
+
+HighLevel OpportunityDelete delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `monetaryValue` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `pipelineStageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `OpportunityDelete` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OpportunityDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Opportunity Monetary Value Update
+
+### Opportunity Monetary Value Update
+
+`OpportunityMonetaryValueUpdate`
+
+HighLevel OpportunityMonetaryValueUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `monetaryValue` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `pipelineStageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `OpportunityMonetaryValueUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OpportunityMonetaryValueUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Opportunity Stage Update
+
+### Opportunity Stage Update
+
+`OpportunityStageUpdate`
+
+HighLevel OpportunityStageUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `monetaryValue` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `pipelineStageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `OpportunityStageUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OpportunityStageUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Opportunity Status Update
+
+### Opportunity Status Update
+
+`OpportunityStatusUpdate`
+
+HighLevel OpportunityStatusUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `monetaryValue` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `pipelineStageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `OpportunityStatusUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OpportunityStatusUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Opportunity Update
+
+### Opportunity Update
+
+`OpportunityUpdate`
+
+HighLevel OpportunityUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `monetaryValue` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pipelineId` | `string \| null` | No | — |
+| `pipelineStageId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `type` | `OpportunityUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OpportunityUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order Create
+
+### Order Create
+
+`OrderCreate`
+
+HighLevel OrderCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string \| null` | No | — |
+| `altType` | `string \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `contactSnapshot` | `Record<string, any> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `liveMode` | `boolean \| null` | No | — |
+| `items` | `any[] \| null` | No | — |
+| `amountSummary` | `Record<string, any> \| null` | No | — |
+| `taxSummary` | `any[] \| null` | No | — |
+| `source` | `Record<string, any> \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `type` | `OrderCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OrderCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order Status Update
+
+### Order Status Update
+
+`OrderStatusUpdate`
+
+HighLevel OrderStatusUpdate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `altId` | `string \| null` | No | — |
+| `altType` | `string \| null` | No | — |
+| `_id` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `contactSnapshot` | `Record<string, any> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `fulfillmentStatus` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `amount` | `number \| null` | No | — |
+| `liveMode` | `boolean \| null` | No | — |
+| `items` | `any[] \| null` | No | — |
+| `amountSummary` | `Record<string, any> \| null` | No | — |
+| `taxSummary` | `any[] \| null` | No | — |
+| `source` | `Record<string, any> \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `type` | `OrderStatusUpdate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OrderStatusUpdate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Outbound Message
+
+### Outbound Message
+
+`OutboundMessage`
+
+HighLevel OutboundMessage delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `attachments` | `any[] \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `contentType` | `string \| null` | No | — |
+| `conversationId` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `direction` | `string \| null` | No | — |
+| `messageType` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `messageId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `conversationProviderId` | `string \| null` | No | — |
+| `callDuration` | `number \| null` | No | — |
+| `callStatus` | `string \| null` | No | — |
+| `type` | `OutboundMessage` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        OutboundMessage: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## PLAN CHANGE
+
+### PLAN CHANGE
+
+`PLAN_CHANGE`
+
+HighLevel PLAN_CHANGE delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `currentPlanId` | `string \| null` | No | — |
+| `newPlanId` | `string \| null` | No | — |
+| `type` | `PLAN_CHANGE` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        PLAN_CHANGE: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task Complete
+
+### Task Complete
+
+`TaskComplete`
+
+HighLevel TaskComplete delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `type` | `TaskComplete` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        TaskComplete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task Create
+
+### Task Create
+
+`TaskCreate`
+
+HighLevel TaskCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `type` | `TaskCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        TaskCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task Delete
+
+### Task Delete
+
+`TaskDelete`
+
+HighLevel TaskDelete delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `assignedTo` | `string \| null` | No | — |
+| `body` | `string \| null` | No | — |
+| `contactId` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `dateAdded` | `string \| null` | No | — |
+| `dueDate` | `string \| null` | No | — |
+| `type` | `TaskDelete` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        TaskDelete: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## UNINSTALL
+
+### UNINSTALL
+
+`UNINSTALL`
+
+HighLevel UNINSTALL delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `appId` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `type` | `UNINSTALL` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        UNINSTALL: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+
+## User Create
+
+### User Create
+
+`UserCreate`
+
+HighLevel UserCreate delivery.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `extension` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `permissions` | `Record<string, any> \| null` | No | — |
+| `type` | `UserCreate` | Yes | — |
+
+
+
+**`webhookHooks` example**
+
+```ts
+highlevel({
+    webhookHooks: {
+        UserCreate: {
+            before(ctx, args) {
+                return { ctx, args };
+            },
+            after(ctx, response) {
+            },
+        },
+    },
+})
+```
+
+---
+

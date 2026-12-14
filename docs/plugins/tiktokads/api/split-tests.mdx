@@ -1,0 +1,289 @@
+---
+title: "TikTok Ads API: Split Tests"
+sidebarTitle: "Split Tests"
+description: "TikTok Ads API reference for Split Tests: 5 `tiktokads.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [TikTok Ads API reference](/plugins/tiktokads/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`splitTests.create`
+
+Use this endpoint to create a split test group. Before you start, see here to find out the prerequisites of creating a split test and here to find out how to create a split test. Currently, we support split test at ad group level and campaign level. For ad group level split test, the total budget will be evenly distributed to each group. Permission scope: Ads Management &gt;Split Test &gt; Split Test.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.splitTests.create({
+	advertiser_id: '7012345678901234567',
+	start_time: '2024-03-09 02:42:13',
+	end_time: '2024-03-10 02:42:13',
+	object_ids: ['7012345678901230000', '7012345678901230000'],
+	key_metric: 'FOCUSED_VIEW_RATE',
+	test_variable: 'BIDDING_OPTIMIZATION',
+	budget: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `split_test_level` | `string` | No | Split test level. Enum values: - `ADGROUP`(Ad group level split test.) - `CAMPAIGN`(Campaign level split test.) Default value: `ADGROUP`. Note : - Campaign-level split tests are currently an allowlist-only feature. If you would like to access it, please contact your TikTok representative. |
+| `object_ids` | `string[]` | No | `adgroup_ids` bound to this split-test. - For ad group level split test, input either this field or `cells`. - For campaign level split test, input `cells` instead of this field. |
+| `cells` | `object[]` | No | Required when `split_test_level` is set to `CAMPAIGN`. List of cells in split test. The length must be 2. |
+| `test_variable` | `string` | No | Split test variable. It will NOT affect your test results. Enum values: - `BIDDING_OPTIMIZATION`: Set different optimization values for bidding & optimization fields to compare how optimization methods impact your ad performance. |
+| `key_metric` | `string` | No | The key metric you want to monitor. Enum values: - `UNSET`: Unset. - `CONVERT_RATE`: CVR (Conversion rate). - `CLICK_THROUGH_RATE`: Click through rate (CTR). - `COST_PER_SHOW`: Cost per mille (CPM). - `COST_PER_CONVERT`: Cost per conversion. - `COST_PER_REACH`: Cost per reach. |
+| `budget` | `number` | No | - Required when `split_test_level` is set to `ADGROUP`. - Do not specify this field when `split_test_level` is set to `CAMPAIGN`. Otherwise, an error will occur. The total split test budget. - For ad group level split test, the budget will be distributed to each group evenly. |
+| `start_time` | `string` | Yes | The start time of this split test, in the format of YYYY-MM-DD HH:MM:SS (UTC+0). Example: 2022-01-01 00:00:00. Note: - The time of campaign level split test can only be set to hour level. Thus, any MM and SS input will default to 00. |
+| `end_time` | `string` | Yes | The end time of this split test, in the format of YYYY-MM-DD HH:MM:SS (UTC+0). Example: 2022-01-01 00:00:00. Note: - The time of campaign level split test can only be set to hour level. Thus, any MM and SS input will default to 00. |
+
+<AccordionGroup>
+<Accordion title="cells full type">
+
+```text
+{
+  object_ids?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  split_test_group_id?: any | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## end
+
+`splitTests.end`
+
+Use this endpoint to stop an ad group level or campaign level split test. - In an ad group level split test, once the test is stopped, the status for both ad groups will be inactive. - In a campaign level split test, once the test is stopped, campaigns and ad groups will still follow their own schedule, which is independent from the split test schedule. Permission scope: Ads Management &gt;Split Test &gt; Split Test.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.splitTests.end({ advertiser_id: 'xxx', split_test_group_id: 'xx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `split_test_group_id` | `string` | Yes | Split test group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getResult
+
+`splitTests.getResult`
+
+Use this endpoint at least 24 hours after the test ends to get test results, including p-values for each metric. Permission scope: Ads Management &gt;Split Test &gt; Split Test.
+
+**Risk:** `read`
+
+```ts
+await corsair.tiktokads.api.splitTests.getResult({ advertiser_id: '7012345678901234567', split_test_group_id: '7012345678901230000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `split_test_group_id` | `string` | Yes | Split test group ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  split_test_status?: any | null,
+  split_test_level?: any | null,
+  object_info?: (
+    {
+      adgroup_id?: any | null,
+      adgroup_name?: any | null,
+      optimization_goal?: any | null
+    } | null
+  )[] | null | null,
+  cells?: (
+    {
+      object_ids?: any[] | null | null
+    } | null
+  )[] | null | null,
+  test_variable?: any | null,
+  key_metric?: any | null,
+  start_time?: any | null,
+  end_time?: any | null,
+  p_value_info?: (
+    {
+      metric?: any | null,
+      p_value?: any | null
+    } | null
+  )[] | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## promote
+
+`splitTests.promote`
+
+Use this endpoint to run the winning ad group in your ad group level split test. Once you make this call, the other ad group in your test will be paused and become inactive, while the budget of the winning ad group will be doubled. Before you start, use /split_test/result/get/ to get `metric` and its corresponding `p_value` . Permission scope: Ads Management &gt;Split Test &gt; Split Test.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.splitTests.promote({ advertiser_id: 'xx', split_test_group_id: 'xx', winning_object_id: 'xx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `split_test_group_id` | `string` | Yes | Split test group ID. |
+| `winning_object_id` | `string` | Yes | The winning ad group ID. You can use /split_test/result/get/ to get `metric` and its corresponding`p_value`. There will be a winning ad group when P value Note : Do not specify this field for campaign level split test. Otherwise, an error will occur. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`splitTests.update`
+
+Use this endpoint to update the start time and end time of a split test. Permission scope: Ads Management &gt;Split Test &gt; Split Test.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tiktokads.api.splitTests.update({
+	advertiser_id: 'xx',
+	start_time: '2022-10-21 22:00:00',
+	end_time: '2022-10-22 22:00:00',
+	split_test_group_id: 'xxx',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `advertiser_id` | `string` | Yes | Advertiser ID. |
+| `split_test_group_id` | `string` | Yes | Split test group ID. |
+| `start_time` | `string` | Yes | The start time of this split test, in the format of YYYY-MM-DD HH:MM:SS (UTC+0). Example: 2022-01-01 00:00:00. Note : - For campaign level split tests, - The time can only be set to hour level. Thus, any MM and SS input will default to 00. |
+| `end_time` | `string` | Yes | The end time of this split test, in the format of YYYY-MM-DD HH:MM:SS(UTC+0). Example: 2022-01-01 00:00:00. Note : - For campaign level split tests, - The time can only be set to hour level. Thus, any MM and SS input will default to 00. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `number \| null` | No | — |
+| `message` | `any \| null` | No | — |
+| `data` | `object \| null` | No | — |
+| `request_id` | `any \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

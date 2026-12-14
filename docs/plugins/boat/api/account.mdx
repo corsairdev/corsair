@@ -1,0 +1,427 @@
+---
+title: "Boat API: Account"
+sidebarTitle: "Account"
+description: "Boat API reference for Account: 5 `boat.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Boat API reference](/plugins/boat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCallerAddress
+
+`account.getCallerAddress`
+
+Get the caller's address. The public address that this request comes from, as boat sees it. Use it as an entry of network.inboundAllow. Your network can use another address for the other IP version (IPv4 or IPv6): add both. Any key or session can call this route. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.account.getCallerAddress({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `address` | `string \| null \| null` | No | The public address that this request comes from, as boat sees it. Null when boat cannot tell. Use it as an entry of `network.inboundAllow`. |
+
+
+
+---
+
+## getDataRetention
+
+`account.getDataRetention`
+
+Get account data-retention policy. Returns the current zero-data-retention policy. Per-Boat API keys cannot access this account-wide setting. Responses are never cached. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.account.getDataRetention({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `enabledAt` | `string \| null \| null` | No | — |
+| `queuedSandboxes` | `number \| null` | No | Archived Sandboxes newly queued for deletion by this policy update. |
+| `acceptedDeletionOperationsIrreversible` | `boolean \| null` | No | Always true on updates. Disabling the policy does not cancel accepted deletion operations. |
+| `snapshotsOff` | `boolean \| null` | No | When true, every new sandbox of this account is created with snapshots off. |
+| `snapshotsOffAt` | `string \| null \| null` | No | — |
+| `monitoringOff` | `boolean \| null` | No | When true, every new sandbox of this account is created with monitoring off. |
+| `monitoringOffAt` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## getLimits
+
+`account.getLimits`
+
+Get Boat limits. Check remaining machine starts, included VM time, the wallet, overage prices, access readiness, and concurrent-sandbox capacity for the wallet a create would bill: the org / X-Boat-Org you pass (id or name), else the account's active wallet, else personal.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.account.getLimits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `org` | `string` | No | Billing wallet for this request: an organization you belong to, by id (`team_…`) or by name as `GET /orgs` lists it (case-insensitive), or `personal`. Omitted, the account's active wallet applies (`PATCH /orgs/active`; personal until set). Two organizations sharing the name answer `409 ambiguous_org` and need the id. Sandboxes and snapshots stay creator-private. On `/environments` routes, only this query parameter selects the organization's shared environments; the `X-Boat-Org` header and the active wallet do not apply there. Members read them, owners and admins change them. |
+| `teamId` | `string` | No | Legacy alias for `org`. Takes precedence over `org` / `X-Boat-Org` when set. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string \| null` | No | Stable success envelope discriminator added by v1. |
+| `accessTier` | `string \| null` | No | — |
+| `blockedReason` | `string \| null \| null` | No | — |
+| `currentLimits` | `object \| null` | No | — |
+| `standardLimits` | `object \| null` | No | — |
+| `trialLimits` | `object \| null` | No | — |
+| `upgradeEffects` | `object \| null` | No | — |
+| `canStart` | `boolean \| null` | No | Whether the authenticated account can create or operate sandboxes right now. |
+| `checkoutRequired` | `boolean \| null` | No | — |
+| `startBlockedReason` | `string \| null \| null` | No | — |
+| `contactMessage` | `string \| null \| null` | No | — |
+| `activeSandboxes` | `number \| null` | No | — |
+| `activeStates` | `string[] \| null` | No | — |
+| `maxActiveSandboxes` | `number \| null` | No | — |
+| `maxCreationRequestsPerMinute` | `number \| null` | No | — |
+| `maxCreationRequestsPerDay` | `number \| null \| null` | No | — |
+| `startLimits` | `object \| null` | No | Plan caps for machine starts. Null on unlimited accounts. Create, fork and resume each count as one start. |
+| `wallet` | `object \| null` | No | The one wallet of this account or organization, in US dollars. It pays overage only: VM time past the plan, saved snapshots past the included count, extra starts and the AI proxy. It never pays the plan. Null on unlimited accounts. |
+| `planIncluded` | `object \| null` | No | What the plan includes this billing period. Null on unlimited accounts. |
+| `overagePrices` | `object \| null` | No | What the wallet pays past the plan. |
+| `nextStartDollars` | `number \| null \| null` | No | What the next start costs now. 0 inside every limit; null when it would be refused. |
+| `startLimitsWithWallet` | `object \| null` | No | Start ceilings with extra starts: the hour and day limits times `overagePrices.startLimitMultiplier`, and the minute limit times `overagePrices.startMinuteLimitMultiplier`. Starts above `startLimits` and up to these ceilings are paid from the wallet at the `overagePrices.startBrackets` prices. Null when extra starts are not available now (before the first payment, an empty wallet, extra starts set to fail, or an unlimited account). |
+| `starts` | `object \| null` | No | Remaining machine starts in the rolling minute, hour and day windows. Null windows mean the account is unlimited. |
+| `creditBalanceHours` | `number \| null \| null` | No | Deprecated. Read `planIncluded.vmHoursRemaining` and `wallet.balanceDollars`. |
+| `packBalanceHours` | `number \| null` | No | Deprecated. Read `wallet.balanceDollars`. |
+| `packBalanceDollars` | `number \| null` | No | Deprecated. Read `wallet.balanceDollars`. |
+| `hasPaymentHistory` | `boolean \| null` | No | — |
+| `subscriptionQuotaSeconds` | `number \| null` | No | — |
+| `subscriptionRemainingSeconds` | `number \| null` | No | — |
+| `packBalanceSeconds` | `number \| null` | No | Deprecated. Read `wallet.balanceDollars`. |
+| `creditPurchasedSeconds` | `number \| null` | No | Deprecated. |
+| `creditUsedSeconds` | `number \| null` | No | — |
+| `liveUsageSeconds` | `number \| null` | No | — |
+| `creditSecondsPerDollar` | `number \| null` | No | — |
+| `sandboxPlanKey` | `string \| null` | No | Current plan key, or `trial` before any payment. |
+| `sandboxPlanDollars` | `number \| null` | No | Monthly price of the current plan in dollars. |
+| `sandboxPlanTiers` | `object[] \| null` | No | Every plan tier and its limits. |
+| `accountPlan` | `string \| null` | No | — |
+| `plan` | `string \| null \| null` | No | `service` for service accounts, otherwise null. |
+| `planName` | `string \| null \| null` | No | `Service` for service accounts, otherwise null. |
+| `serviceAccount` | `boolean \| null` | No | — |
+| `unlimited` | `boolean \| null` | No | True when the account has no machine-time or start limits. |
+| `hasSeatPlan` | `boolean \| null` | No | True when an organization has an active per-seat plan. |
+| `last24hUsageSeconds` | `number \| null` | No | Machine time used in the last 24 hours, in seconds. Useful to estimate how long the included time and the wallet last. |
+| `trialComputeCapSeconds` | `number \| null \| null` | No | Lifetime VM-time allowance for new sandboxes while the account has not paid, a plan trial included. Null once the account has paid. |
+| `trialComputeUsedSeconds` | `number \| null \| null` | No | VM time already used against trialComputeCapSeconds. Null once the account has paid. |
+| `trialLine` | `string \| null \| null` | No | The trial limits in one readable line. Null on paid accounts. |
+| `machineTypes` | `object[] \| null` | No | Each sandbox type, and whether this account can create it now. A blocked type carries the reason. |
+| `giftLimit` | `object \| null` | No | Fair-use caps on a gifted account, or null when there are none. |
+| `billingStatus` | `string \| null` | No | Account access state returned by the current backend. Billing endpoints are not part of v1. |
+| `subscriptionStatus` | `string \| null \| null` | No | — |
+| `subscriptionCancelAtPeriodEnd` | `boolean \| null` | No | — |
+| `hasSubscription` | `boolean \| null` | No | — |
+| `subscriptionTrialEndsAt` | `string \| null \| null` | No | — |
+| `subscriptionCurrentPeriodEnd` | `string \| null \| null` | No | — |
+| `creditBalanceSeconds` | `number \| null` | No | Deprecated. Read `planIncluded.vmHoursRemaining` and `wallet.balanceDollars`. |
+| `teamId` | `string \| null` | No | Present when limits were read for a team wallet (`?teamId=`, `?org=`, or `X-Boat-Org`). |
+| `teamRole` | `string \| null` | No | Caller's role on that team when `teamId` is present. |
+
+<AccordionGroup>
+<Accordion title="currentLimits full type">
+
+```text
+{
+  activeSandboxes?: number | null,
+  creationRatePerMinute?: number | null,
+  creationRequestsPerHour?: number | null | null,
+  creationRequestsPerDay?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="standardLimits full type">
+
+```text
+{
+  activeSandboxes?: number | null,
+  creationRatePerMinute?: number | null,
+  creationRequestsPerHour?: number | null | null,
+  creationRequestsPerDay?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trialLimits full type">
+
+```text
+{
+  activeSandboxes?: number | null,
+  creationRatePerMinute?: number | null,
+  creationRequestsPerHour?: number | null | null,
+  creationRequestsPerDay?: number | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="upgradeEffects full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="startLimits full type">
+
+```text
+{
+  perMinute?: number | null,
+  perHour?: number | null,
+  perDay?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="wallet full type">
+
+```text
+{
+  balanceDollars?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="planIncluded full type">
+
+```text
+{
+  vmHours?: number | null,
+  vmHoursRemaining?: number | null,
+  periodEnd?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="overagePrices full type">
+
+```text
+{
+  vmHourDollars?: number | null,
+  savedSnapshotDayDollars?: number | null,
+  startBrackets?: {
+    aboveMultiple?: number | null,
+    upToMultiple?: number | null,
+    dollars?: number | null
+  }[] | null,
+  startLimitMultiplier?: number | null,
+  startMinuteLimitMultiplier?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="startLimitsWithWallet full type">
+
+```text
+{
+  perMinute?: number | null,
+  perHour?: number | null,
+  perDay?: number | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="starts full type">
+
+```text
+{
+  unlimited?: boolean | null,
+  minute?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null
+  } | null | null,
+  hour?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null
+  } | null | null,
+  day?: {
+    limit?: number | null,
+    used?: number | null,
+    remaining?: number | null
+  } | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sandboxPlanTiers full type">
+
+```text
+{
+  key?: string | null,
+  dollars?: number | null,
+  displayPrice?: string | null,
+  maxActiveSandboxes?: number | null,
+  startsPerMinute?: number | null,
+  startsPerHour?: number | null,
+  startsPerDay?: number | null,
+  includedSeconds?: number | null,
+  purchasable?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="machineTypes full type">
+
+```text
+{
+  type?: string | null,
+  available?: boolean | null,
+  reason?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="giftLimit full type">
+
+```text
+{
+  maxActiveSandboxes?: number | null | null,
+  maxTtlSeconds?: number | null | null,
+  line?: string | null | null,
+  message?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMe
+
+`account.getMe`
+
+Get current Boat user. Returns GitHub identity for the authenticated Boat account.
+
+**Risk:** `read`
+
+```ts
+await corsair.boat.api.account.getMe({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | null,
+  login?: string | null,
+  email?: string | null | null,
+  displayName?: string | null,
+  connectionMethod?: string | null,
+  connectionMethods?: string[] | null,
+  accountPlan?: string | null,
+  serviceAccount?: boolean | null,
+  accountStatus?: string | null,
+  suspended?: boolean | null,
+  suspendedAt?: string | null | null,
+  suspendedReason?: string | null | null,
+  closed?: boolean | null,
+  closedAt?: string | null | null,
+  purgeAt?: string | null | null,
+  purgedAt?: string | null | null,
+  closureContactEmail?: string | null,
+  zeroDataRetention?: boolean | null,
+  zeroDataRetentionEnabledAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDataRetention
+
+`account.updateDataRetention`
+
+Update account data-retention policy. Requires an interactive sandbox session; API keys and legacy permanent tokens are refused. Enabling requires the exact confirmation phrase delete archived sandbox data. Disabling affects future archives only and cannot cancel deletion operations already accepted. An organization API key gets 403 api_key_org_forbidden here (live 11-28): it needs a personal account key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.boat.api.account.updateDataRetention({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | — |
+| `snapshotsOff` | `boolean` | No | Turn snapshots off for every sandbox created from now on. Existing sandboxes keep their setting. While on, a create or fork that passes `snapshots: true` is refused with 409 `snapshots_off_for_account`. |
+| `monitoringOff` | `boolean` | No | Turn monitoring off for every sandbox created from now on. Existing sandboxes keep their setting. While on, a create or fork that passes `monitoring: true` is refused with 409 `monitoring_off_for_account`. |
+| `confirmation` | `delete archived sandbox data` | No | Required when enabling and must exactly equal `delete archived sandbox data`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `type` | `string & string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `enabledAt` | `string \| null \| null` | No | — |
+| `queuedSandboxes` | `number \| null` | No | Archived Sandboxes newly queued for deletion by this policy update. |
+| `acceptedDeletionOperationsIrreversible` | `boolean \| null` | No | Always true on updates. Disabling the policy does not cancel accepted deletion operations. |
+| `snapshotsOff` | `boolean \| null` | No | When true, every new sandbox of this account is created with snapshots off. |
+| `snapshotsOffAt` | `string \| null \| null` | No | — |
+| `monitoringOff` | `boolean \| null` | No | When true, every new sandbox of this account is created with monitoring off. |
+| `monitoringOffAt` | `string \| null \| null` | No | — |
+
+
+
+---
+

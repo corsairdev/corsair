@@ -1,0 +1,611 @@
+---
+title: "Crowdin API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Crowdin API reference for Webhooks: 10 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Add Webhook (POST /webhooks).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.webhooks.create({
+	name: 'Checkout',
+	url: 'https://checkout.test/article',
+	events: ['project.created'],
+	requestType: 'POST',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Webhook name |
+| `url` | `string` | Yes | Webhook URL |
+| `events` | `(project.created \| project.deleted)[]` | Yes | Webhook events |
+| `requestType` | `POST \| GET` | Yes | Webhook request type |
+| `isActive` | `boolean` | No | Defines whether webhook is active |
+| `batchingEnabled` | `boolean` | No | Defines whether webhook batching is enabled |
+| `contentType` | `multipart/form-data \| application/json \| application/x-www-form-urlencoded` | No | Webhook content type |
+| `headers` | `object` | No | Webhook headers |
+| `payload` | `object` | No | Custom webhook payload |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+{
+  project.created?: {
+  } | any[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null,
+  url?: string | null | null,
+  events?: string[] | null,
+  headers?: string[] | null,
+  payload?: Record<string, {
+  } | any[]> | null,
+  isActive?: boolean | null,
+  batchingEnabled?: boolean | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete Webhook (DELETE /webhooks/&#123;organizationWebhookId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.webhooks.delete({ organizationWebhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationWebhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## deliveries.get
+
+`webhooks.deliveries.get`
+
+Get Organization Webhook Delivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.webhooks.deliveries.get({ organizationWebhookId: 1, deliveryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationWebhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+| `deliveryId` | `number` | Yes | ID of the webhook delivery. Get via [List Organization Webhook Deliveries](#operation/api.webhooks.deliveries.getMany) or [List All Organization Webhook Deliveries](#operation/api.webhooks.deliveries.getAll) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  webhookId?: number & number | null,
+  event?: string & string | null,
+  url?: string & string | null,
+  status?: string & string | null,
+  responseStatusCode?: (number | null)& (number | null) | null,
+  responseBody?: (string | null)& (string | null) | null,
+  fileId?: (number | null)& (number | null) | null,
+  languageId?: (string | null)& (string | null) | null,
+  createdAt?: string & string | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  headers?: {
+  } | null,
+  payload?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveries.list
+
+`webhooks.deliveries.list`
+
+List Organization Webhook Deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.webhooks.deliveries.list({ organizationWebhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationWebhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+| `status` | `success \| failed` | No | Filter results to deliveries with the given status. One of: `success` for a 2xx or 304 answer of the target server, `failed` for any other answer or no answer |
+| `events` | `string` | No | Filter results to deliveries of the given events. It can be one event or a list of comma-separated ones |
+| `createdAfter` | `string` | No | Filter results to deliveries sent at or after the given date, in ISO 8601 format |
+| `createdBefore` | `string` | No | Filter results to deliveries sent at or before the given date, in ISO 8601 format |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    webhookId?: number | null,
+    event?: string | null,
+    url?: string | null,
+    status?: string | null,
+    responseStatusCode?: number | null | null,
+    responseBody?: string | null | null,
+    fileId?: number | null | null,
+    languageId?: string | null | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveries.listAll
+
+`webhooks.deliveries.listAll`
+
+List All Organization Webhook Deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.webhooks.deliveries.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhookIds` | `string` | No | Filter results to deliveries of the given webhooks, including deleted ones. It can be one ID or a list of comma-separated ID values. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+| `status` | `success \| failed` | No | Filter results to deliveries with the given status. One of: `success` for a 2xx or 304 answer of the target server, `failed` for any other answer or no answer |
+| `events` | `string` | No | Filter results to deliveries of the given events. It can be one event or a list of comma-separated ones |
+| `createdAfter` | `string` | No | Filter results to deliveries sent at or after the given date, in ISO 8601 format |
+| `createdBefore` | `string` | No | Filter results to deliveries sent at or before the given date, in ISO 8601 format |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    webhookId?: number | null,
+    event?: string | null,
+    url?: string | null,
+    status?: string | null,
+    responseStatusCode?: number | null | null,
+    responseBody?: string | null | null,
+    fileId?: number | null | null,
+    languageId?: string | null | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deliveries.resend
+
+`webhooks.deliveries.resend`
+
+Resend Organization Webhook Delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.webhooks.deliveries.resend({ organizationWebhookId: 1, deliveryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationWebhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+| `deliveryId` | `number` | Yes | ID of the webhook delivery. Get via [List Organization Webhook Deliveries](#operation/api.webhooks.deliveries.getMany) or [List All Organization Webhook Deliveries](#operation/api.webhooks.deliveries.getAll) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  webhookId?: number | null,
+  event?: string | null,
+  url?: string | null,
+  status?: string | null,
+  responseStatusCode?: number | null | null,
+  responseBody?: string | null | null,
+  fileId?: number | null | null,
+  languageId?: string | null | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Get Webhook (GET /webhooks/&#123;organizationWebhookId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.webhooks.get({ organizationWebhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationWebhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null,
+  url?: string | null | null,
+  events?: string[] | null,
+  headers?: string[] | null,
+  payload?: Record<string, {
+  } | any[]> | null,
+  isActive?: boolean | null,
+  batchingEnabled?: boolean | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List Webhooks (GET /webhooks).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    webUrl?: string | null,
+    id?: number | null,
+    name?: string | null,
+    url?: string | null | null,
+    events?: string[] | null,
+    headers?: string[] | null,
+    payload?: Record<string, {
+    } | any[]> | null,
+    isActive?: boolean | null,
+    batchingEnabled?: boolean | null,
+    requestType?: string | null,
+    contentType?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tests.create
+
+`webhooks.tests.create`
+
+Test Organization Webhook.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.webhooks.tests.create({ organizationWebhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationWebhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+| `event` | `string` | No | Event to send a sample payload for. Must be one of the webhook `events`. Default is the first event of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event?: string | null,
+  url?: string | null,
+  payload?: {
+  } | any[] | null,
+  status?: string | null,
+  responseStatusCode?: number | null | null,
+  responseBody?: string | null | null,
+  error?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Edit Webhook (PATCH /webhooks/&#123;organizationWebhookId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.webhooks.update({ organizationWebhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationWebhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.webhooks.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /isActive | /batchingEnabled | /contentType | /events | /headers | /requestType | /payload
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string | null,
+  id?: number | null,
+  name?: string | null,
+  url?: string | null | null,
+  events?: string[] | null,
+  headers?: string[] | null,
+  payload?: Record<string, {
+  } | any[]> | null,
+  isActive?: boolean | null,
+  batchingEnabled?: boolean | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

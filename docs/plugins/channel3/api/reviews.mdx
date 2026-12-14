@@ -1,0 +1,129 @@
+---
+title: "Channel3 API: Reviews"
+sidebarTitle: "Reviews"
+description: "Channel3 API reference for Reviews: 2 `channel3.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Channel3 API reference](/plugins/channel3/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`reviews.list`
+
+List a product's reviews, newest first. A filtered page can hold fewer than `limit` items or none, so keep paging until `next_cursor` is null.
+
+**Risk:** `read`
+
+```ts
+await corsair.channel3.api.reviews.list({ product_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+| `cursor` | `string \| null` | No | Pagination cursor |
+| `limit` | `number` | No | Max results (1-100) |
+| `reviewer_type` | `human \| agent \| null` | No | Filter by "human" or "agent" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  product_id?: string | null,
+  rating?: number | null,
+  review_text?: string | null | null,
+  reviewer?: {
+    type?: string | null,
+    display_name?: string | null | null
+  } | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`reviews.submit`
+
+Leave a star rating and optional written review on a product. Reviews are final and cannot be edited.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.channel3.api.reviews.submit({
+	product_id: 'example',
+	rating: 1,
+	reviewer: { type: 'human' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string` | Yes | — |
+| `rating` | `number` | Yes | Star rating from 1 to 5. |
+| `review_text` | `string \| null` | No | Optional written review. |
+| `reviewer` | `object` | Yes | — |
+| `user_id` | `string \| null` | No | Optional stable identifier for the reviewer in your system. Each user can review a product once. Without it, every request creates a new review, up to 100 per product. |
+
+<AccordionGroup>
+<Accordion title="reviewer full type">
+
+```text
+{
+  type: human | agent,
+  display_name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `product_id` | `string \| null` | No | — |
+| `rating` | `number \| null` | No | — |
+| `review_text` | `string \| null \| null` | No | — |
+| `reviewer` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="reviewer full type">
+
+```text
+{
+  type?: string | null,
+  display_name?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

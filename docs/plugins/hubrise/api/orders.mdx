@@ -1,0 +1,663 @@
+---
+title: "HubRise API: Orders"
+sidebarTitle: "Orders"
+description: "HubRise API reference for Orders: 7 `hubrise.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [HubRise API reference](/plugins/hubrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`orders.create`
+
+Create an order at the connected location.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubrise.api.orders.create({
+	body: {
+		status: 'new',
+		items: [{ product_name: 'Example pizza', price: '9.00 EUR', quantity: '1' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed,
+  confirmed_time?: string,
+  driver_pickup_url?: string,
+  seller_notes?: string,
+  collection_code?: string,
+  private_ref?: string,
+  custom_fields?: Record<string, JsonValue>,
+  ref?: string,
+  service_type?: delivery | collection | eat_in,
+  service_type_ref?: string,
+  channel?: string,
+  expected_time?: string,
+  expected_time_pickup?: boolean,
+  asap?: boolean,
+  customer_notes?: string,
+  items?: {
+    private_ref?: string,
+    product_name: string,
+    sku_name?: string,
+    sku_ref?: string,
+    price: string,
+    quantity: string,
+    subtotal?: string,
+    tax_rate?: string,
+    subset?: string,
+    customer_notes?: string,
+    points_earned?: string,
+    points_used?: string,
+    options?: {
+      option_list_name?: string,
+      name: string,
+      ref?: string,
+      price: string,
+      quantity: number
+    }[],
+    deal_line?: {
+      deal_key: string,
+      position?: number,
+      label?: string,
+      pricing_effect?: string,
+      pricing_value?: string
+    }
+  }[],
+  deals?: Record<string, {
+    name?: string,
+    ref?: string
+  }>,
+  discounts?: {
+    private_ref?: string,
+    ref?: string,
+    name?: string,
+    price_off?: string,
+    pricing_effect?: string,
+    pricing_value?: string
+  }[],
+  charges?: {
+    private_ref?: string,
+    ref?: string,
+    name: string,
+    type?: string,
+    price: string,
+    tax_rate?: string
+  }[],
+  payments?: {
+    private_ref?: string,
+    ref?: string,
+    name: string,
+    type?: string,
+    amount: string,
+    info?: Record<string, JsonValue>
+  }[],
+  coupon_codes?: string[],
+  customer_id?: string,
+  customer_list_id?: string,
+  customer_private_ref?: string,
+  customer?: {
+    email?: string,
+    first_name?: string,
+    last_name?: string,
+    gender?: male | female,
+    birth_date?: string,
+    company_name?: string,
+    phone?: string,
+    phone_access_code?: string,
+    address_1?: string,
+    address_2?: string,
+    postal_code?: string,
+    city?: string,
+    state?: string,
+    country?: string,
+    latitude?: string,
+    longitude?: string,
+    delivery_notes?: string,
+    sms_marketing?: boolean,
+    email_marketing?: boolean
+  },
+  loyalty_operations?: {
+    ref?: string,
+    delta: string,
+    reason?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  location_id?: string,
+  status?: string,
+  total?: string | null,
+  items?: {
+    id?: string
+  }[],
+  customer?: {
+    id?: string | null,
+    customer_list_id?: string,
+    anonymised?: boolean,
+    loyalty_cards?: {
+      id?: string
+    }[]
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`orders.get`
+
+Read an order at a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.orders.get({ location_id: '3r4s3-1', order_id: 'ord123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | — |
+| `order_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  location_id?: string,
+  status?: string,
+  total?: string | null,
+  items?: {
+    id?: string
+  }[],
+  customer?: {
+    id?: string | null,
+    customer_list_id?: string,
+    anonymised?: boolean,
+    loyalty_cards?: {
+      id?: string
+    }[]
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getCurrent
+
+`orders.getCurrent`
+
+Read an order at the connected location.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.orders.getCurrent({ order_id: 'ord123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  location_id?: string,
+  status?: string,
+  total?: string | null,
+  items?: {
+    id?: string
+  }[],
+  customer?: {
+    id?: string | null,
+    customer_list_id?: string,
+    anonymised?: boolean,
+    loyalty_cards?: {
+      id?: string
+    }[]
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders for the connected location.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.orders.list({ count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `string` | No | — |
+| `private_ref` | `string` | No | — |
+| `customer_id` | `string` | No | — |
+| `created_by` | `string` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items: {
+    id?: string,
+    location_id?: string,
+    status?: string,
+    total?: string | null,
+    items?: {
+      id?: string
+    }[],
+    customer?: {
+      id?: string | null,
+      customer_list_id?: string,
+      anonymised?: boolean,
+      loyalty_cards?: {
+        id?: string
+      }[]
+    } | null
+  }[],
+  nextCursor?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForAccount
+
+`orders.listForAccount`
+
+List orders across the connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.orders.listForAccount({ count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `string` | No | — |
+| `private_ref` | `string` | No | — |
+| `customer_id` | `string` | No | — |
+| `created_by` | `string` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items: {
+    id?: string,
+    location_id?: string,
+    status?: string,
+    total?: string | null,
+    items?: {
+      id?: string
+    }[],
+    customer?: {
+      id?: string | null,
+      customer_list_id?: string,
+      anonymised?: boolean,
+      loyalty_cards?: {
+        id?: string
+      }[]
+    } | null
+  }[],
+  nextCursor?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForLocation
+
+`orders.listForLocation`
+
+List orders at a location.
+
+**Risk:** `read`
+
+```ts
+await corsair.hubrise.api.orders.listForLocation({ location_id: '3r4s3-1', count: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | — |
+| `count` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `status` | `string` | No | — |
+| `private_ref` | `string` | No | — |
+| `customer_id` | `string` | No | — |
+| `created_by` | `string` | No | — |
+| `after` | `string` | No | — |
+| `before` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  items: {
+    id?: string,
+    location_id?: string,
+    status?: string,
+    total?: string | null,
+    items?: {
+      id?: string
+    }[],
+    customer?: {
+      id?: string | null,
+      customer_list_id?: string,
+      anonymised?: boolean,
+      loyalty_cards?: {
+        id?: string
+      }[]
+    } | null
+  }[],
+  nextCursor?: string
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`orders.update`
+
+Update an order and its items, charges, discounts, or payments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.hubrise.api.orders.update({
+	location_id: '3r4s3-1',
+	order_id: 'ord123',
+	body: { status: 'accepted' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | — |
+| `order_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status?: new | received | accepted | in_preparation | awaiting_collection | in_delivery | completed | rejected | cancelled | delivery_failed,
+  confirmed_time?: string,
+  driver_pickup_url?: string,
+  seller_notes?: string,
+  collection_code?: string,
+  private_ref?: string,
+  custom_fields?: Record<string, JsonValue>,
+  items?: (
+    {
+      private_ref?: string,
+      product_name: string,
+      sku_name?: string,
+      sku_ref?: string,
+      price: string,
+      quantity: string,
+      subtotal?: string,
+      tax_rate?: string,
+      subset?: string,
+      customer_notes?: string,
+      points_earned?: string,
+      points_used?: string,
+      options?: {
+        option_list_name?: string,
+        name: string,
+        ref?: string,
+        price: string,
+        quantity: number
+      }[],
+      deal_line?: {
+        deal_key: string,
+        position?: number,
+        label?: string,
+        pricing_effect?: string,
+        pricing_value?: string
+      }
+    } | {
+      id: string,
+      deleted: true
+    } | {
+      id: string,
+      private_ref: string
+    }
+  )[],
+  discounts?: (
+    {
+      private_ref?: string,
+      ref?: string,
+      name?: string,
+      price_off?: string,
+      pricing_effect?: string,
+      pricing_value?: string
+    } | {
+      id: string,
+      deleted: true
+    } | {
+      id: string,
+      private_ref: string
+    }
+  )[],
+  charges?: (
+    {
+      private_ref?: string,
+      ref?: string,
+      name: string,
+      type?: string,
+      price: string,
+      tax_rate?: string
+    } | {
+      id: string,
+      deleted: true
+    } | {
+      id: string,
+      private_ref: string
+    }
+  )[],
+  payments?: (
+    {
+      private_ref?: string,
+      ref?: string,
+      name: string,
+      type?: string,
+      amount: string,
+      info?: Record<string, JsonValue>
+    } | {
+      id: string,
+      deleted: true
+    } | {
+      id: string,
+      private_ref: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string,
+  location_id?: string,
+  status?: string,
+  total?: string | null,
+  items?: {
+    id?: string
+  }[],
+  customer?: {
+    id?: string | null,
+    customer_list_id?: string,
+    anonymised?: boolean,
+    loyalty_cards?: {
+      id?: string
+    }[]
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

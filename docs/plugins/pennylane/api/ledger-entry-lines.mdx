@@ -1,0 +1,513 @@
+---
+title: "Pennylane API: Ledger Entry Lines"
+sidebarTitle: "Ledger Entry Lines"
+description: "Pennylane API reference for Ledger Entry Lines: 7 `pennylane.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Pennylane API reference](/plugins/pennylane/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createLettering
+
+`ledgerEntryLines.createLettering`
+
+This endpoint lets you letter ledger entry lines together. All received entry lines will be lettered together. If a passed entry line is already lettered, then the lettering will be applied to its associated lettered entry lines as well.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.ledgerEntryLines.createLettering({
+	unbalanced_lettering_strategy: 'none',
+	ledger_entry_lines: [{ id: 3455 }, { id: 3455 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `unbalanced_lettering_strategy` | `none \| partial` | Yes | - `none`: the API won't let you create an unbalanced lettering and will respond with an error. - `partial`: a potentially unbalanced lettering will be created. |
+| `ledger_entry_lines` | `object[]` | Yes | The list of ledger entry lines you want to letter together. You can provide ledger entry lines already lettered and they don't have to be part of the same lettering. All received entry lines will be lettered together. If a passed entry line is already lettered, then the lettering will be applied to its lettered entry lines as well. For example: Ledger entry lines `A` and `B` are already lettered together. `C` in not lettered. When requesting `[A, C]` to be lettered, the final lettering will be `[A, B, C]`. |
+
+<AccordionGroup>
+<Accordion title="ledger_entry_lines full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteLettering
+
+`ledgerEntryLines.deleteLettering`
+
+This endpoint lets you unletter ledger entry lines.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.ledgerEntryLines.deleteLettering({
+	unbalanced_lettering_strategy: 'none',
+	ledger_entry_lines: [{ id: 3455 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `unbalanced_lettering_strategy` | `none \| partial` | Yes | - `none`: the API won't let you create an unbalanced lettering and will respond with an error. - `partial`: a potentially unbalanced lettering will be created. |
+| `ledger_entry_lines` | `object[]` | Yes | The list of ledger entry lines you want to unletter. |
+
+<AccordionGroup>
+<Accordion title="ledger_entry_lines full type">
+
+```text
+{
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Pennylane accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`ledgerEntryLines.get`
+
+Retrieve a ledger entry line. The request applies to the authorized Pennylane company.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntryLines.get({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | The unique identifier of the ledger entry line |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | ID of the entry line |
+| `debit` | `string \| null` | No | Debit amount for the entry line |
+| `credit` | `string \| null` | No | Credit amount for the entry line |
+| `label` | `string \| null` | No | Label that describes the entry line |
+| `categories` | `object[] \| null` | No | — |
+| `ledger_account` | `object \| null` | No | — |
+| `journal` | `object \| null` | No | — |
+| `date` | `string \| null` | No | Date of the ledger entry line (ISO 8601) |
+| `ledger_entry` | `object \| null` | No | — |
+| `lettered_ledger_entry_lines` | `object \| null` | No | Ledger entry lines that are lettered with this entry line. |
+| `quantity` | `string & any \| null \| null` | No | — |
+| `unit` | `string \| null \| null` | No | Unit code as stored on the line (UN/ECE recommendation 20 code) |
+| `alternative_quantity` | `string & any \| null \| null` | No | — |
+| `alternative_unit` | `string \| null \| null` | No | Alternative unit of the quantity (UN/ECE recommendation 20 code) |
+| `created_at` | `string \| null` | No | The time the entry line has been created |
+| `updated_at` | `string \| null` | No | The last time the entry line has been updated |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ledger_account full type">
+
+```text
+{
+  id?: number | null,
+  number?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="journal full type">
+
+```text
+{
+  id?: number | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ledger_entry full type">
+
+```text
+{
+  id?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lettered_ledger_entry_lines full type">
+
+```text
+{
+  ids?: number[] | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ledgerEntryLines.list`
+
+List ledger entry lines &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `ledger_entries:readonly`, `ledger_entries:all`. This operation applies to the authorized Pennylane company.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntryLines.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `filter` | `string` | No | You can choose to filter items on specific fields. Available fields : `id`, `journal_id`, `ledger_account_id`, `ledger_entry_id`, `date` Available operators : `lt`, `lteq`, `gt`, `gteq`, `eq`, `not_eq`, `in`, `not_in` |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id`, `date` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  debit?: string | null,
+  credit?: string | null,
+  label?: string | null,
+  categories?: {
+    id?: number | null,
+    label?: string | null,
+    weight?: string | null,
+    category_group?: {
+      id?: number | null
+    } | null,
+    analytical_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null,
+  journal?: {
+    id?: number | null,
+    url?: string | null
+  } | null,
+  date?: string | null,
+  ledger_entry?: {
+    id?: number | null
+  } | null,
+  lettered_ledger_entry_lines?: {
+    ids?: number[] | null,
+    url?: string | null
+  } | null,
+  quantity?: string & any | null | null,
+  unit?: string | null | null,
+  alternative_quantity?: string & any | null | null,
+  alternative_unit?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`ledgerEntryLines.listCategories`
+
+List categories of a Ledger Entry line &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `ledger_entries:readonly`, `ledger_entries:all`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntryLines.listCategories({ ledger_entry_line_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_entry_line_id` | `number` | Yes | Existing Ledger Entry line (id) |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : - `id` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  weight?: string | null,
+  category_group?: {
+    id?: number | null
+  } | null,
+  analytical_code?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ledger_account?: {
+    id?: number | null,
+    url?: string | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLetteredLedgerEntryLines
+
+`ledgerEntryLines.listLetteredLedgerEntryLines`
+
+List ledger entry lines lettered to a given ledger entry line &gt; ℹ️ &gt; This endpoint requires one of the following scopes: `ledger_entries:readonly`, `ledger_entries:all`. Use the Pennylane resource identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.pennylane.api.ledgerEntryLines.listLetteredLedgerEntryLines({ ledger_entry_line_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_entry_line_id` | `number` | Yes | Ledger Entry line (id) |
+| `cursor` | `string` | No | Cursor for pagination. Use this to fetch the next set of results. The cursor is an opaque string returned in the previous response's metadata. Leave empty for the first request. |
+| `limit` | `number` | No | Number of items to return per request. Defaults to 20 if not specified. Must be between 1 and 100. |
+| `sort` | `string` | No | Only available in the new version of the API. You can choose to sort items on specific attributes Sort field may be prefixed with `-` for descending order. Example : `id` will sort by ascending order, `-id` will sort by descending order. Available fields : `id`, `date` |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `has_more` | `boolean \| null \| null` | No | Indicates whether additional results are available beyond this set. Use this flag to determine if another request is needed. |
+| `next_cursor` | `string \| null \| null` | No | Cursor to retrieve the next set of results. Include this value in the cursor parameter of your next request to fetch subsequent items. A `null` `next_cursor` in the response indicates no further results. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  debit?: string | null,
+  credit?: string | null,
+  label?: string | null,
+  categories?: {
+    id?: number | null,
+    label?: string | null,
+    weight?: string | null,
+    category_group?: {
+      id?: number | null
+    } | null,
+    analytical_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  ledger_account?: {
+    id?: number | null,
+    number?: string | null,
+    url?: string | null
+  } | null,
+  journal?: {
+    id?: number | null,
+    url?: string | null
+  } | null,
+  date?: string | null,
+  ledger_entry?: {
+    id?: number | null
+  } | null,
+  lettered_ledger_entry_lines?: {
+    ids?: number[] | null,
+    url?: string | null
+  } | null,
+  quantity?: string & any | null | null,
+  unit?: string | null | null,
+  alternative_quantity?: string & any | null | null,
+  alternative_unit?: string | null | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateCategories
+
+`ledgerEntryLines.updateCategories`
+
+This endpoint replaces already existing categories on the Ledger Entry line with new values. If an empty array of categories_ids is provided, it will remove all categories from the Ledger Entry line.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pennylane.api.ledgerEntryLines.updateCategories({
+	ledger_entry_line_id: 123,
+	data: [{ id: 394, weight: '0.6575' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_entry_line_id` | `number` | Yes | Existing Ledger Entry line (id) |
+| `companyId` | `string` | No | Numeric ID of the company to act on. Required when authenticating with a firm token. Ignored when the token is already bound to a company. |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: number,
+  weight: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ledger_entry_line` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ledger_entry_line full type">
+
+```text
+{
+  id?: number | null,
+  label?: string | null,
+  categories?: {
+    id?: number | null,
+    label?: string | null,
+    weight?: string | null,
+    category_group?: {
+      id?: number | null
+    } | null,
+    analytical_code?: string | null | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ledger_account?: {
+      id?: number | null,
+      url?: string | null
+    } | null | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

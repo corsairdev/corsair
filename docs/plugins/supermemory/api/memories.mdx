@@ -1,0 +1,262 @@
+---
+title: "Supermemory API: Memories"
+sidebarTitle: "Memories"
+description: "Supermemory API reference for Memories: 3 `supermemory.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Supermemory API reference](/plugins/supermemory/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## forget
+
+`memories.forget`
+
+Forget memories by ID. Remove exact memories from normal recall while preserving their audit history. Each ID is handled independently and any missing or ineligible memory is reported without rolling back successful changes. Forgets the memories with these ids; cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.memories.forget({
+	namespace: 'user_ada',
+	ids: ['doc_ada_notes'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace containing the memories to forget. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+| `ids` | `string[]` | Yes | Memory identifiers to remove from normal recall |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of memories matched by this operation |
+| `errors` | `object[] \| null` | No | Per-memory failures for exact-ID requests |
+| `matches` | `object[] \| null` | No | Memories selected by the operation, whether previewed or forgotten |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matches full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## forgetMatching
+
+`memories.forgetMatching`
+
+Forget memories semantically. Describe what should be forgotten in natural language, then preview or apply the matching set. Use dry-run results with the exact-ID endpoint when you need a reviewable, drift-free workflow. Forgets every memory the query matches; cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.supermemory.api.memories.forgetMatching({ namespace: 'user_ada', query: 'meeting preferences', dryRun: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace containing the memories to forget. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+| `query` | `string` | Yes | Natural-language description of the memories that should be forgotten |
+| `dryRun` | `boolean` | Yes | When true, preview matching memories without changing their recall state |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Number of memories matched by this operation |
+| `errors` | `object[] \| null` | No | Per-memory failures for exact-ID requests |
+| `matches` | `object[] \| null` | No | Memories selected by the operation, whether previewed or forgotten |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  id?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="matches full type">
+
+```text
+{
+  id?: string | null,
+  memory?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`memories.get`
+
+Get memory. Retrieve one memory by ID. Optionally include its versions (up to three steps away, nearest first), its direct extends and derives links, up to relatedLimit each, and its source document.
+
+**Risk:** `read`
+
+```ts
+await corsair.supermemory.api.memories.get({ namespace: 'user_ada', id: 'doc_ada_notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `namespace` | `string` | Yes | Namespace containing the memories to forget. This can be an ID for your user, a project ID, or any other identifier you wish to use to scope memories. |
+| `id` | `string` | Yes | Memory identifier |
+| `include` | `(related \| documents)[]` | No | Comma-separated extras. related: the memory's version history and connected memories. documents: the source document, also attached to each related memory when both are requested. |
+| `relatedLimit` | `number` | No | Maximum parents, children and siblings to return, applied to each list separately. Parents and children are earlier and later versions up to three steps away, nearest first; siblings are direct extends or derives links. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Stable memory identifier |
+| `memory` | `string \| null` | No | Learned fact or context extracted from the document |
+| `metadata` | `Record<string, any> \| null` | No | Memory metadata, including temporal context; empty object when none |
+| `isStatic` | `boolean \| null` | No | Whether the memory belongs to the stable profile section |
+| `isInference` | `boolean \| null` | No | Whether the memory was inferred rather than explicitly stated |
+| `isLatest` | `boolean \| null` | No | Whether this is the newest version in its memory chain |
+| `isForgotten` | `boolean \| null` | No | Whether this memory has been excluded from normal recall |
+| `version` | `number \| null` | No | Version number within the memory chain |
+| `system` | `object \| null` | No | Lifecycle timestamps maintained by Supermemory |
+| `included` | `object \| null` | No | Requested extras |
+
+<AccordionGroup>
+<Accordion title="system full type">
+
+```text
+{
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  related?: {
+    parents?: {
+      id?: string | null,
+      relation?: string | null,
+      version?: number | null | null,
+      memory?: string | null,
+      metadata?: Record<string, any> | null,
+      system?: {
+        updatedAt?: string | null
+      } | null,
+      document?: {
+        id?: string | null,
+        title?: string | null | null,
+        type?: string | null | null,
+        metadata?: Record<string, any> | null,
+        summary?: string | null | null,
+        system?: {
+          createdAt?: string | null,
+          updatedAt?: string | null
+        } | null
+      } | null
+    }[] | null,
+    children?: {
+      id?: string | null,
+      relation?: string | null,
+      version?: number | null | null,
+      memory?: string | null,
+      metadata?: Record<string, any> | null,
+      system?: {
+        updatedAt?: string | null
+      } | null,
+      document?: {
+        id?: string | null,
+        title?: string | null | null,
+        type?: string | null | null,
+        metadata?: Record<string, any> | null,
+        summary?: string | null | null,
+        system?: {
+          createdAt?: string | null,
+          updatedAt?: string | null
+        } | null
+      } | null
+    }[] | null,
+    siblings?: {
+      id?: string | null,
+      relation?: string | null,
+      version?: number | null | null,
+      memory?: string | null,
+      metadata?: Record<string, any> | null,
+      system?: {
+        updatedAt?: string | null
+      } | null,
+      document?: {
+        id?: string | null,
+        title?: string | null | null,
+        type?: string | null | null,
+        metadata?: Record<string, any> | null,
+        summary?: string | null | null,
+        system?: {
+          createdAt?: string | null,
+          updatedAt?: string | null
+        } | null
+      } | null
+    }[] | null
+  } | null,
+  document?: {
+    id?: string | null,
+    title?: string | null | null,
+    type?: string | null | null,
+    metadata?: Record<string, any> | null,
+    summary?: string | null | null,
+    system?: {
+      createdAt?: string | null,
+      updatedAt?: string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,2614 @@
+---
+title: "Chargebee API: Gifts"
+sidebarTitle: "Gifts"
+description: "Chargebee API reference for Gifts: 7 `chargebee.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Chargebee API reference](/plugins/chargebee/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`gifts.cancel`
+
+Cancel a gift. This API allows to cancel gifts. Only gift in 'scheduled' and 'unclaimed' states can be cancelled.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.chargebee.api.gifts.cancel({ giftId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `giftId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift` | `object \| null` | No | Gift represents a subscription of a customer(**recipient** ) to a 'gift plan' which has been gifted by another customer(**gifter**). It may also have addons and coupons. Gift will be created only on immediate successful payment collection from the gifter's payment method. Gift is initially created in '**scheduled** ' state. The gift can be scheduled to be notified on a particular date to the recipient by passing 'scheduled_at'. If not, the recipient is notified immediately. Gift will be moved to '**unclaimed** ' state on the date of notification. If you pass auto_claim as true, gift status will be moved to '**claimed**' immediately, otherwise, the gift will remain 'unclaimed' till the recipient claims the gift. If the gift is not claimed before the claim_expiry_date, it will be moved to the '**expired**' state. #### GIFT SUBSCRIPTION Gift subscriptions will be created in '**future** ' state. Once the gift is claimed, the subscription will be moved to '**non-renewing**' state. #### INVOICE Gift subscriptions will be invoiced immediately. The invoice created has **is_gifted** as 'true' and **term_finalized** as 'false'. This is because initially the invoice term_start and term_end are set as the subscription's start_date till the end of the plan period. Once the gift is claimed, the invoice's term_finalized will be marked as 'true'. The term_start will be changed to the actual invoice's term, which is the gift-claim date and the term_end will be changed till plan's period. |
+| `subscription` | `object \| null` | No | A Chargebee subscription connects a customer record to products/services. It describes what the customer has signed up for and how often they're charged for it. The essential components of a subscription are: * A [plan-item price](/docs/api/item_prices). * Any addon- and charge-item prices applied to the subscription. * Any [coupons](/docs/api/coupons) applied. * Any [discounts](/docs/api/discounts) applied. The charges in a subscription are billed via invoices. **Note:** The maximum number of subscriptions for any given [customer](/docs/api/customers) ([active](/docs/api/subscriptions/subscription-object#status) or not) is 900. #### Subscription billing frequencies Chargebee offers two billing frequency options for subscriptions: * **Plan-based billing** (`default`): Subscriptions are billed based on the billing period defined for the item price of the `item_type` `plan`. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/subscriptions#plan-based-billing). * **Multi-frequency billing** : Subscriptions are billed according to the billing period of each recurring item price within the subscription. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing). **Important** [Limitations](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing#limitations) of Multi-frequency billing. The selection of the billing frequency preference is configured at the site level. #### Item price compatibility in a subscription When creating or updating a subscription, one of the item prices specified under subscription_items must be a plan-item price. The remaining must be compatible addon- or charge-item prices. An item price is compatible with a plan-item price if their currencies are the same. Additionally, an addon-item price is compatible with a plan-item price only if their billing frequencies meet the following conditions: \| `period_unit` for plan-item price \| Compatible `period_unit` for addon-item price \| Compatible period for addon-item price \| \|-----------------------------------\|-----------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `day` \| `day` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `10`, then the period of the addon-item price can be `10`, `5`, `2`, or `1`. \| \| `week` \| `week` or `day` \| The `period` (in days) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the period of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `week`, `period` can be `2` or `1`. * for `period_unit` as `day`, `period` can be `14`, `7`, `2`, or `1`. \| \| `month` \| `month` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `6`, then the `period` of the addon-item price can be `6`, `3`, `2`, or `1`. \| \| `year` \| `year` or `month` \| The `period` (in months) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the `period` of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `year`, `period` can be `2` or `1`. * for `period_unit` as `month`, `period` can be `24`, `12`, `8`, `6`, `4`, `3`, `2`, or `1`. \| #### Tax provider fields **Avalara** : Merchants using **Avalara Sales Tax** can optionally associate each item price with a locationCode (from their Avalara company locations), so tax can be resolved correctly at the line item level. \| Field ID \| Field Value \| APIs \| \|--------------------------------------------------------------------------------\|----------------------------------------------------------------------\|--------------------------------------------------------------------------------\| \| `locationCode` \| Merchant to configure it on Avalara Platform under company locations \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| **Anrok**: Canadian customers can have multiple tax registration numbers. We currently support only sharing one tax registration number with Anrok. So we added a new field which can have comma separated multiple tax reg numbers for Anrok. Values configured in the field is passed as it is to Anrok for accurate tax calculation \| Field ID \| Field Value \| APIs \| \|---------------------------------------------------------------------------------------------------------------------------------------\|---------------------------------------------------------------\|---------------------------------------------------------------------------------------------------------------------------------------\| \| `additionalTaxRegistrationNumber` \| Canadian tax registration numbers in comma separated fashion. \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| **Vertex**: Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Vertex Platform for seamless integration **Note:** Field Id like `customerCode` , `customerClass` , and`taxExempted` belong to the customer object. Field Id like `productCode` , `productClass` , `productTaxCode` , and `productClass` belong to the product object. \| Field ID \| Field Value \| APIs \| \|-----------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productCode` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `customerCode` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `customerClass` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **Taxamo:** Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Taxamo Platform for seamless integration \| Field Id \| Field Value \| APIs \| \|------------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productTaxCode` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `taxExempted` \| Merchant to configure it on Taxamo Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **cbtaxes**: With CBTaxes, you can activate India IGST for customers located in Special Economic Zones (SEZ), implement zero-rated tax for SEZ customers, enable India IGST for customers outside of India, and set up zero-rated tax for customers outside of India. \| Field ID \| Field Value \| APIs \| \|---------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `indiaSez` \| `SEZ_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaSez` \| `SEZ_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **All**: For tax inclusive tax calculation, For tax exclusive tax calculation. This is currently used for price type overriding at customer level \| Field ID \| Field Value \| APIs \| \|-------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `priceType` \| `TAX_INCLUSIVE` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| \| `TAX_EXCLUSIVE` \| \| \| \| `SITE_DEFAULT` or blank \| Removes price type override, and allows site level configuration to be used for tax calculation. \| #### Ramps API compatibility mode If you want to schedule changes on a subscription, use the [Ramps API](/docs/api/ramps). If you are currently scheduling changes through the [Update subscription API](/docs/api/subscriptions/update-subscription-for-items), migrate to the Ramps API. To get started, [request access for Subscription Ramps](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/subscription-ramps&ref=feature). Chargebee will enable Ramps compatibility mode for your site. Once enabled, you can test the Ramps API without impacting your existing integrations. The following parts of the Billing API have subtle differences in behavior when the Ramps feature is disabled versus when it is enabled with compatibility mode. (Follow the links to learn more.) * The value of the [`subscription.has_scheduled_changes`](/docs/api/subscriptions/subscription-object#has_scheduled_changes) attribute. * [Update subscription](/docs/api/subscriptions/update-subscription-for-items#impact-scheduled-changes) * [Create Checkout for updating a subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription#impact-scheduled-changes) * [Remove scheduled changes](/docs/api/subscriptions/remove-scheduled-changes) * [Retrieve with scheduled changes](/docs/api/subscriptions/retrieve-with-scheduled-changes) * [Create a quote for updating a subscription](/docs/api/quotes/create-a-quote-for-update-subscription-items) * [Edit a quote for updating a subscription](/docs/api/quotes/edit-update-subscription-quote-for-items) * [Portal sessions](/docs/api/portal_sessions#scheduled-subscription-changes) |
+
+<AccordionGroup>
+<Accordion title="gift full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scheduled_at?: number | null,
+  auto_claim?: boolean | null,
+  no_expiry?: boolean | null,
+  claim_expiry_date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  gifter?: {
+    customer_id?: string | null,
+    invoice_id?: string | null,
+    signature?: string | null,
+    note?: string | null
+  } | null,
+  gift_receiver?: {
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  gift_timelines?: {
+    status?: string | null,
+    occurred_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  currency_code?: string | null,
+  billing_period?: number | null,
+  billing_period_unit?: string | null,
+  start_date?: number | null,
+  trial_end?: number | null,
+  remaining_billing_cycles?: number | null,
+  po_number?: string | null,
+  auto_collection?: string | null,
+  plan_quantity_in_decimal?: string | null,
+  plan_unit_price_in_decimal?: string | null,
+  customer_id?: string | null,
+  status?: string | null,
+  trial_start?: number | null,
+  trial_end_action?: string | null,
+  current_term_start?: number | null,
+  current_term_end?: number | null,
+  next_billing_at?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  activated_at?: number | null,
+  contract_term_billing_cycle_on_renewal?: number | null,
+  override_relationship?: boolean | null,
+  pause_date?: number | null,
+  resume_date?: number | null,
+  cancelled_at?: number | null,
+  cancel_reason?: string | null,
+  created_from_ip?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  has_scheduled_advance_invoices?: boolean | null,
+  has_scheduled_changes?: boolean | null,
+  payment_source_id?: string | null,
+  plan_free_quantity_in_decimal?: string | null,
+  plan_amount_in_decimal?: string | null,
+  cancel_schedule_created_at?: number | null,
+  offline_payment_method?: string | null,
+  channel?: string | null,
+  net_term_days?: number | null,
+  active_id?: string | null,
+  due_invoices_count?: number | null,
+  due_since?: number | null,
+  total_dues?: number | null,
+  mrr?: number | null,
+  exchange_rate?: number | null,
+  base_currency_code?: string | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  changes_scheduled_at?: number | null,
+  cancel_reason_code?: string | null,
+  free_period?: number | null,
+  free_period_unit?: string | null,
+  create_pending_invoices?: boolean | null,
+  auto_close_invoices?: boolean | null,
+  business_entity_id?: string | null,
+  decommissioned?: boolean | null,
+  brand_id?: string | null,
+  subscription_items?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    next_billing_at?: number | null,
+    amount_in_decimal?: string | null,
+    billing_period?: number | null,
+    billing_period_unit?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    trial_end?: number | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    charge_on_event?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    proration_type?: string | null,
+    usage_accumulation_reset_frequency?: string | null,
+    description?: string | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  charged_items?: {
+    item_price_id?: string | null,
+    last_charged_at?: number | null
+  }[] | null,
+  coupons?: {
+    coupon_id?: string | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_code?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_info?: {
+    referral_code?: string | null,
+    coupon_code?: string | null,
+    referrer_id?: string | null,
+    external_reference_id?: string | null,
+    reward_status?: string | null,
+    referral_system?: string | null,
+    account_id?: string | null,
+    campaign_id?: string | null,
+    external_campaign_id?: string | null,
+    friend_offer_type?: string | null,
+    referrer_reward_type?: string | null,
+    notify_referral_system?: string | null,
+    destination_url?: string | null,
+    post_purchase_widget_enabled?: boolean | null
+  } | null,
+  billing_override?: {
+    max_excess_payment_usage?: number | null,
+    max_refundable_credits_usage?: number | null
+  } | null,
+  contract_term?: {
+    id?: string | null,
+    status?: string | null,
+    contract_start?: number | null,
+    contract_end?: number | null,
+    billing_cycle?: number | null,
+    action_at_term_end?: string | null,
+    total_contract_value?: number | null,
+    total_contract_value_before_tax?: number | null,
+    cancellation_cutoff_period?: number | null,
+    created_at?: number | null,
+    subscription_id?: string | null,
+    remaining_billing_cycles?: number | null
+  } | null,
+  discounts?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    currency_code?: string | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_id?: string | null,
+    index?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## claim
+
+`gifts.claim`
+
+Claim a gift. Claiming a gift will move the status to 'claimed'. Only gifts in 'unclaimed' state can be claimed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.gifts.claim({ giftId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `giftId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift` | `object \| null` | No | Gift represents a subscription of a customer(**recipient** ) to a 'gift plan' which has been gifted by another customer(**gifter**). It may also have addons and coupons. Gift will be created only on immediate successful payment collection from the gifter's payment method. Gift is initially created in '**scheduled** ' state. The gift can be scheduled to be notified on a particular date to the recipient by passing 'scheduled_at'. If not, the recipient is notified immediately. Gift will be moved to '**unclaimed** ' state on the date of notification. If you pass auto_claim as true, gift status will be moved to '**claimed**' immediately, otherwise, the gift will remain 'unclaimed' till the recipient claims the gift. If the gift is not claimed before the claim_expiry_date, it will be moved to the '**expired**' state. #### GIFT SUBSCRIPTION Gift subscriptions will be created in '**future** ' state. Once the gift is claimed, the subscription will be moved to '**non-renewing**' state. #### INVOICE Gift subscriptions will be invoiced immediately. The invoice created has **is_gifted** as 'true' and **term_finalized** as 'false'. This is because initially the invoice term_start and term_end are set as the subscription's start_date till the end of the plan period. Once the gift is claimed, the invoice's term_finalized will be marked as 'true'. The term_start will be changed to the actual invoice's term, which is the gift-claim date and the term_end will be changed till plan's period. |
+| `subscription` | `object \| null` | No | A Chargebee subscription connects a customer record to products/services. It describes what the customer has signed up for and how often they're charged for it. The essential components of a subscription are: * A [plan-item price](/docs/api/item_prices). * Any addon- and charge-item prices applied to the subscription. * Any [coupons](/docs/api/coupons) applied. * Any [discounts](/docs/api/discounts) applied. The charges in a subscription are billed via invoices. **Note:** The maximum number of subscriptions for any given [customer](/docs/api/customers) ([active](/docs/api/subscriptions/subscription-object#status) or not) is 900. #### Subscription billing frequencies Chargebee offers two billing frequency options for subscriptions: * **Plan-based billing** (`default`): Subscriptions are billed based on the billing period defined for the item price of the `item_type` `plan`. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/subscriptions#plan-based-billing). * **Multi-frequency billing** : Subscriptions are billed according to the billing period of each recurring item price within the subscription. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing). **Important** [Limitations](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing#limitations) of Multi-frequency billing. The selection of the billing frequency preference is configured at the site level. #### Item price compatibility in a subscription When creating or updating a subscription, one of the item prices specified under subscription_items must be a plan-item price. The remaining must be compatible addon- or charge-item prices. An item price is compatible with a plan-item price if their currencies are the same. Additionally, an addon-item price is compatible with a plan-item price only if their billing frequencies meet the following conditions: \| `period_unit` for plan-item price \| Compatible `period_unit` for addon-item price \| Compatible period for addon-item price \| \|-----------------------------------\|-----------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `day` \| `day` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `10`, then the period of the addon-item price can be `10`, `5`, `2`, or `1`. \| \| `week` \| `week` or `day` \| The `period` (in days) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the period of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `week`, `period` can be `2` or `1`. * for `period_unit` as `day`, `period` can be `14`, `7`, `2`, or `1`. \| \| `month` \| `month` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `6`, then the `period` of the addon-item price can be `6`, `3`, `2`, or `1`. \| \| `year` \| `year` or `month` \| The `period` (in months) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the `period` of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `year`, `period` can be `2` or `1`. * for `period_unit` as `month`, `period` can be `24`, `12`, `8`, `6`, `4`, `3`, `2`, or `1`. \| #### Tax provider fields **Avalara** : Merchants using **Avalara Sales Tax** can optionally associate each item price with a locationCode (from their Avalara company locations), so tax can be resolved correctly at the line item level. \| Field ID \| Field Value \| APIs \| \|--------------------------------------------------------------------------------\|----------------------------------------------------------------------\|--------------------------------------------------------------------------------\| \| `locationCode` \| Merchant to configure it on Avalara Platform under company locations \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| **Anrok**: Canadian customers can have multiple tax registration numbers. We currently support only sharing one tax registration number with Anrok. So we added a new field which can have comma separated multiple tax reg numbers for Anrok. Values configured in the field is passed as it is to Anrok for accurate tax calculation \| Field ID \| Field Value \| APIs \| \|---------------------------------------------------------------------------------------------------------------------------------------\|---------------------------------------------------------------\|---------------------------------------------------------------------------------------------------------------------------------------\| \| `additionalTaxRegistrationNumber` \| Canadian tax registration numbers in comma separated fashion. \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| **Vertex**: Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Vertex Platform for seamless integration **Note:** Field Id like `customerCode` , `customerClass` , and`taxExempted` belong to the customer object. Field Id like `productCode` , `productClass` , `productTaxCode` , and `productClass` belong to the product object. \| Field ID \| Field Value \| APIs \| \|-----------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productCode` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `customerCode` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `customerClass` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **Taxamo:** Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Taxamo Platform for seamless integration \| Field Id \| Field Value \| APIs \| \|------------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productTaxCode` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `taxExempted` \| Merchant to configure it on Taxamo Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **cbtaxes**: With CBTaxes, you can activate India IGST for customers located in Special Economic Zones (SEZ), implement zero-rated tax for SEZ customers, enable India IGST for customers outside of India, and set up zero-rated tax for customers outside of India. \| Field ID \| Field Value \| APIs \| \|---------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `indiaSez` \| `SEZ_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaSez` \| `SEZ_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **All**: For tax inclusive tax calculation, For tax exclusive tax calculation. This is currently used for price type overriding at customer level \| Field ID \| Field Value \| APIs \| \|-------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `priceType` \| `TAX_INCLUSIVE` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| \| `TAX_EXCLUSIVE` \| \| \| \| `SITE_DEFAULT` or blank \| Removes price type override, and allows site level configuration to be used for tax calculation. \| #### Ramps API compatibility mode If you want to schedule changes on a subscription, use the [Ramps API](/docs/api/ramps). If you are currently scheduling changes through the [Update subscription API](/docs/api/subscriptions/update-subscription-for-items), migrate to the Ramps API. To get started, [request access for Subscription Ramps](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/subscription-ramps&ref=feature). Chargebee will enable Ramps compatibility mode for your site. Once enabled, you can test the Ramps API without impacting your existing integrations. The following parts of the Billing API have subtle differences in behavior when the Ramps feature is disabled versus when it is enabled with compatibility mode. (Follow the links to learn more.) * The value of the [`subscription.has_scheduled_changes`](/docs/api/subscriptions/subscription-object#has_scheduled_changes) attribute. * [Update subscription](/docs/api/subscriptions/update-subscription-for-items#impact-scheduled-changes) * [Create Checkout for updating a subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription#impact-scheduled-changes) * [Remove scheduled changes](/docs/api/subscriptions/remove-scheduled-changes) * [Retrieve with scheduled changes](/docs/api/subscriptions/retrieve-with-scheduled-changes) * [Create a quote for updating a subscription](/docs/api/quotes/create-a-quote-for-update-subscription-items) * [Edit a quote for updating a subscription](/docs/api/quotes/edit-update-subscription-quote-for-items) * [Portal sessions](/docs/api/portal_sessions#scheduled-subscription-changes) |
+
+<AccordionGroup>
+<Accordion title="gift full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scheduled_at?: number | null,
+  auto_claim?: boolean | null,
+  no_expiry?: boolean | null,
+  claim_expiry_date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  gifter?: {
+    customer_id?: string | null,
+    invoice_id?: string | null,
+    signature?: string | null,
+    note?: string | null
+  } | null,
+  gift_receiver?: {
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  gift_timelines?: {
+    status?: string | null,
+    occurred_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  currency_code?: string | null,
+  billing_period?: number | null,
+  billing_period_unit?: string | null,
+  start_date?: number | null,
+  trial_end?: number | null,
+  remaining_billing_cycles?: number | null,
+  po_number?: string | null,
+  auto_collection?: string | null,
+  plan_quantity_in_decimal?: string | null,
+  plan_unit_price_in_decimal?: string | null,
+  customer_id?: string | null,
+  status?: string | null,
+  trial_start?: number | null,
+  trial_end_action?: string | null,
+  current_term_start?: number | null,
+  current_term_end?: number | null,
+  next_billing_at?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  activated_at?: number | null,
+  contract_term_billing_cycle_on_renewal?: number | null,
+  override_relationship?: boolean | null,
+  pause_date?: number | null,
+  resume_date?: number | null,
+  cancelled_at?: number | null,
+  cancel_reason?: string | null,
+  created_from_ip?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  has_scheduled_advance_invoices?: boolean | null,
+  has_scheduled_changes?: boolean | null,
+  payment_source_id?: string | null,
+  plan_free_quantity_in_decimal?: string | null,
+  plan_amount_in_decimal?: string | null,
+  cancel_schedule_created_at?: number | null,
+  offline_payment_method?: string | null,
+  channel?: string | null,
+  net_term_days?: number | null,
+  active_id?: string | null,
+  due_invoices_count?: number | null,
+  due_since?: number | null,
+  total_dues?: number | null,
+  mrr?: number | null,
+  exchange_rate?: number | null,
+  base_currency_code?: string | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  changes_scheduled_at?: number | null,
+  cancel_reason_code?: string | null,
+  free_period?: number | null,
+  free_period_unit?: string | null,
+  create_pending_invoices?: boolean | null,
+  auto_close_invoices?: boolean | null,
+  business_entity_id?: string | null,
+  decommissioned?: boolean | null,
+  brand_id?: string | null,
+  subscription_items?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    next_billing_at?: number | null,
+    amount_in_decimal?: string | null,
+    billing_period?: number | null,
+    billing_period_unit?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    trial_end?: number | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    charge_on_event?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    proration_type?: string | null,
+    usage_accumulation_reset_frequency?: string | null,
+    description?: string | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  charged_items?: {
+    item_price_id?: string | null,
+    last_charged_at?: number | null
+  }[] | null,
+  coupons?: {
+    coupon_id?: string | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_code?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_info?: {
+    referral_code?: string | null,
+    coupon_code?: string | null,
+    referrer_id?: string | null,
+    external_reference_id?: string | null,
+    reward_status?: string | null,
+    referral_system?: string | null,
+    account_id?: string | null,
+    campaign_id?: string | null,
+    external_campaign_id?: string | null,
+    friend_offer_type?: string | null,
+    referrer_reward_type?: string | null,
+    notify_referral_system?: string | null,
+    destination_url?: string | null,
+    post_purchase_widget_enabled?: boolean | null
+  } | null,
+  billing_override?: {
+    max_excess_payment_usage?: number | null,
+    max_refundable_credits_usage?: number | null
+  } | null,
+  contract_term?: {
+    id?: string | null,
+    status?: string | null,
+    contract_start?: number | null,
+    contract_end?: number | null,
+    billing_cycle?: number | null,
+    action_at_term_end?: string | null,
+    total_contract_value?: number | null,
+    total_contract_value_before_tax?: number | null,
+    cancellation_cutoff_period?: number | null,
+    created_at?: number | null,
+    subscription_id?: string | null,
+    remaining_billing_cycles?: number | null
+  } | null,
+  discounts?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    currency_code?: string | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_id?: string | null,
+    index?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`gifts.create`
+
+Create a gift. Note: This operation optionally supports 3DS verification flow. To achieve the same, create the Payment Intent and pass it as input parameter to this API. Creates a gift subscription with the gifter and receiver. Only plans marked as gift plans can be used to create gift subscription. Product Catalog 1.0 sites only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.gifts.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `scheduled_at` | `number` | No | Indicates the date on which the gift notification is sent to the receiver. If not passed, the receiver is notified immediately. |
+| `auto_claim` | `boolean` | No | When `true` , the claim happens automatically. When not passed, the default value in the site settings is used. |
+| `no_expiry` | `boolean` | No | When `true` , indicates that the gift does not expire. Do not pass or pass as `false` when `auto_claim` is set. . |
+| `claim_expiry_date` | `number` | No | The date until which the gift can be claimed. Must be set to a value after `scheduled_at`. If the gift is not claimed within `claim_expiry_date` , it will expire and the subscription will move to `cancelled` state. When not passed, the value specified in the site settings will be used. Pass as `NULL` or do not pass when `auto_claim` or `no_expiry` are set. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or coupon codes. |
+| `gifter` | `object` | No | Parameters for gifter |
+| `gift_receiver` | `object` | No | Parameters for gift_receiver |
+| `payment_intent` | `object` | No | Parameters for payment_intent |
+| `shipping_address` | `object` | No | Parameters for shipping_address |
+| `subscription` | `object` | No | Parameters for subscription |
+| `addons` | `object` | No | Parameters for addons |
+
+<AccordionGroup>
+<Accordion title="gifter full type">
+
+```text
+{
+  customer_id: string,
+  signature: string,
+  note?: string,
+  payment_src_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="gift_receiver full type">
+
+```text
+{
+  customer_id: string,
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+{
+  id?: string,
+  gateway_account_id?: string,
+  gw_token?: string,
+  payment_method_type?: card | ideal | sofort | bancontact | google_pay | dotpay | giropay | apple_pay | upi | netbanking_emandates | paypal_express_checkout | direct_debit | boleto | venmo | amazon_payments | pay_to | faster_payments | sepa_instant_transfer | klarna_pay_now | online_banking_poland | payconiq_by_bancontact | electronic_payment_standard | kbc_payment_button | pay_by_bank | trustly | stablecoin | kakao_pay | naver_pay | revolut_pay | cash_app_pay | wechat_pay | alipay | twint | go_pay | grab_pay | pay_co | after_pay | swish | payme | pix | klarna | alipay_hk | paypay | gcash | south_korean_cards | paynow | bizum | promptpay | dana | touch_n_go | tamara | qpay | ovo | momo | mercado_pago | nequi | nupay | picpay | thai_qr | blik | fpx | wero | p24 | affirm_pay | rakuten_pay,
+  reference_id?: string,
+  additional_information?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  plan_id: string,
+  plan_quantity?: number,
+  plan_quantity_in_decimal?: string
+}
+```
+</Accordion>
+
+<Accordion title="addons full type">
+
+```text
+{
+  id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift` | `object \| null` | No | Gift represents a subscription of a customer(**recipient** ) to a 'gift plan' which has been gifted by another customer(**gifter**). It may also have addons and coupons. Gift will be created only on immediate successful payment collection from the gifter's payment method. Gift is initially created in '**scheduled** ' state. The gift can be scheduled to be notified on a particular date to the recipient by passing 'scheduled_at'. If not, the recipient is notified immediately. Gift will be moved to '**unclaimed** ' state on the date of notification. If you pass auto_claim as true, gift status will be moved to '**claimed**' immediately, otherwise, the gift will remain 'unclaimed' till the recipient claims the gift. If the gift is not claimed before the claim_expiry_date, it will be moved to the '**expired**' state. #### GIFT SUBSCRIPTION Gift subscriptions will be created in '**future** ' state. Once the gift is claimed, the subscription will be moved to '**non-renewing**' state. #### INVOICE Gift subscriptions will be invoiced immediately. The invoice created has **is_gifted** as 'true' and **term_finalized** as 'false'. This is because initially the invoice term_start and term_end are set as the subscription's start_date till the end of the plan period. Once the gift is claimed, the invoice's term_finalized will be marked as 'true'. The term_start will be changed to the actual invoice's term, which is the gift-claim date and the term_end will be changed till plan's period. |
+| `subscription` | `object \| null` | No | Subscription represents the recurring items a customer has subscribed to. The recurring items can be - plan, addons. It may also contain the discount items like coupons. Subscriptions are invoiced at the start of every term based on the recurring items and charged immediately against the customer's credit card if 'auto_collection' is turned 'on', otherwise the resulting invoice will be created as 'Payment Due'. **Note:** The maximum number of subscriptions for any given [customer](/docs/api/customers) ([active](/docs/api/subscriptions/subscription-object#status) or not) is 900. Tax provider fields **Avalara** : Merchants using **Avalara Sales Tax** can optionally associate each item price with a locationCode (from their Avalara company locations), so tax can be resolved correctly at the line item level. \| Field ID \| Field Value \| APIs \| \|--------------------------------------------------------------------------------\|----------------------------------------------------------------------\|--------------------------------------------------------------------------------\| \| `locationCode` \| Merchant to configure it on Avalara Platform under company locations \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| **Anrok**: Canadian customers can have multiple tax registration numbers. We currently support only sharing one tax registration number with Anrok. So we added a new field which can have comma separated multiple tax reg numbers for Anrok. Values configured in the field is passed as it is to Anrok for accurate tax calculation \| Field ID \| Field Value \| APIs \| \|---------------------------------------------------------------------------------------------------------------------------------------\|---------------------------------------------------------------\|---------------------------------------------------------------------------------------------------------------------------------------\| \| `additionalTaxRegistrationNumber` \| Canadian tax registration numbers in comma separated fashion. \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| **Vertex**: Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Vertex Platform for seamless integration **Note:** Field Id like `customerCode` , `customerClass` , and`taxExempted` belong to the customer object. Field Id like `productCode` , `productClass` , `productTaxCode` , and `productClass` belong to the product object. \| Field ID \| Field Value \| APIs \| \|-----------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productCode` \| Merchant to configure it on Vertex Platform \| APIs having [Plan](/docs/api/v2/pcv-1/plans/plan-object)(PC1), [Addons](/docs/api/v2/pcv-1/addons/addon-object)(PC1) and [Item Prices](/docs/api/item_prices/item-price-object)(PC2) attributes. \| \| `productClass` \| Merchant to configure it on Vertex Platform \| APIs having [Plan](/docs/api/v2/pcv-1/plans/plan-object)(PC1), [Addons](/docs/api/v2/pcv-1/addons/addon-object)(PC1) and [Item Prices](/docs/api/item_prices/item-price-object)(PC2) attributes. \| \| `customerCode` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `customerClass` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **Taxamo:** Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Taxamo Platform for seamless integration \| Field Id \| Field Value \| APIs \| \|------------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productTaxCode` \| Merchant to configure it on Taxamo Platform \| APIs having [Plan](/docs/api/v2/pcv-1/plans/plan-object)(PC1), [Addons](/docs/api/v2/pcv-1/addons/addon-object)(PC1) and Item Prices (PC2) attributes. \| \| `productClass` \| Merchant to configure it on Taxamo Platform \| APIs having [Plan](/docs/api/v2/pcv-1/plans/plan-object)(PC1), [Addons](/docs/api/v2/pcv-1/addons/addon-object)(PC1) and Item Prices (PC2) attributes. \| \| `taxExempted` \| Merchant to configure it on Taxamo Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **cbtaxes**: With CBTaxes, you can activate India IGST for customers located in Special Economic Zones (SEZ), implement zero-rated tax for SEZ customers, enable India IGST for customers outside of India, and set up zero-rated tax for customers outside of India. \| Field ID \| Field Value \| APIs \| \|---------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `indiaSez` \| `SEZ_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaSez` \| `SEZ_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **All**: For tax inclusive tax calculation, For tax exclusive tax calculation. This is currently used for price type overriding at customer level \| Field ID \| Field Value \| APIs \| \|-------------\|-----------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `priceType` \| `TAX_INCLUSIVE` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| \| `TAX_EXCLUSIVE` \| \| \| \| `SITE_DEFAULT` \| Removes price type override, and allows site level configuration to be used for tax calculation. \| **Note:** Make sure you choose the correct **Field ID** and **Available APIs** combination from the table above. All Product Catalog APIs include [Plans](/docs/api/v2/pcv-1/plans) , [Addons](/docs/api/v2/pcv-1/addons) , [Coupons](/docs/api/v2/pcv-1/coupons) , [Coupon Sets](/docs/api/v2/pcv-1/coupon_sets) , [Coupon Codes](/docs/api/v2/pcv-1/coupon_codes) . |
+| `invoice` | `object \| null` | No | Invoices are statements containing charges, adjustments and any discounts for a subscription specific to a term. For every subscription a draft invoice (upcoming invoice) is used to track all the charges, credits and adjustments for the current term. Generally, an invoice is closed at start of the next term. However, cancellation and other such operations on subscription may trigger premature closing. While closing the invoice, in addition to recurring charges, credits and coupons are applied to calculate the final amount that is due. When invoice is closed, an attempt to charge the credit card is made. If the payment succeeds, it is marked as **paid** . If the payment fails, the invoice is marked as **payment_due** and retry settings are taken into account. If no retry attempts are configured, the invoice is marked as **not_paid** . If the amount due is zero or negative, the invoice is immediately marked as **paid** and the balance if any is carried forward to the next term of the invoice. **Note:** If *consolidated invoicing* is enabled, the attribute *invoice.subscription_id* should **not** be used (as it will not be present if the invoice has lines from multiple subscriptions). Instead to know the related subscriptions, their [line_items](/docs/api/invoices/invoice-object#line_items) *subscription_id* attribute should be referred. |
+
+<AccordionGroup>
+<Accordion title="gift full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scheduled_at?: number | null,
+  auto_claim?: boolean | null,
+  no_expiry?: boolean | null,
+  claim_expiry_date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  gifter?: {
+    customer_id?: string | null,
+    invoice_id?: string | null,
+    signature?: string | null,
+    note?: string | null
+  } | null,
+  gift_receiver?: {
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  gift_timelines?: {
+    status?: string | null,
+    occurred_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  currency_code?: string | null,
+  plan_id?: string | null,
+  plan_quantity?: number | null,
+  plan_unit_price?: number | null,
+  setup_fee?: number | null,
+  billing_period?: number | null,
+  billing_period_unit?: string | null,
+  start_date?: number | null,
+  trial_end?: number | null,
+  remaining_billing_cycles?: number | null,
+  po_number?: string | null,
+  auto_collection?: string | null,
+  plan_quantity_in_decimal?: string | null,
+  plan_unit_price_in_decimal?: string | null,
+  customer_id?: string | null,
+  plan_amount?: number | null,
+  plan_free_quantity?: number | null,
+  status?: string | null,
+  trial_start?: number | null,
+  trial_end_action?: string | null,
+  current_term_start?: number | null,
+  current_term_end?: number | null,
+  next_billing_at?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  activated_at?: number | null,
+  gift_id?: string | null,
+  contract_term_billing_cycle_on_renewal?: number | null,
+  override_relationship?: boolean | null,
+  pause_date?: number | null,
+  resume_date?: number | null,
+  cancelled_at?: number | null,
+  cancel_reason?: string | null,
+  affiliate_token?: string | null,
+  created_from_ip?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  has_scheduled_advance_invoices?: boolean | null,
+  has_scheduled_changes?: boolean | null,
+  payment_source_id?: string | null,
+  plan_free_quantity_in_decimal?: string | null,
+  plan_amount_in_decimal?: string | null,
+  cancel_schedule_created_at?: number | null,
+  offline_payment_method?: string | null,
+  channel?: string | null,
+  active_id?: string | null,
+  due_invoices_count?: number | null,
+  due_since?: number | null,
+  total_dues?: number | null,
+  mrr?: number | null,
+  exchange_rate?: number | null,
+  base_currency_code?: string | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  changes_scheduled_at?: number | null,
+  cancel_reason_code?: string | null,
+  free_period?: number | null,
+  free_period_unit?: string | null,
+  create_pending_invoices?: boolean | null,
+  auto_close_invoices?: boolean | null,
+  business_entity_id?: string | null,
+  decommissioned?: boolean | null,
+  brand_id?: string | null,
+  addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null,
+    amount?: number | null,
+    trial_end?: number | null,
+    remaining_billing_cycles?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price_in_decimal?: string | null,
+    amount_in_decimal?: string | null,
+    proration_type?: string | null
+  }[] | null,
+  event_based_addons?: {
+    id?: string | null,
+    quantity?: number | null,
+    unit_price?: number | null,
+    on_event?: string | null,
+    charge_once?: boolean | null,
+    quantity_in_decimal?: string | null,
+    unit_price_in_decimal?: string | null
+  }[] | null,
+  charged_event_based_addons?: {
+    id?: string | null,
+    last_charged_at?: number | null
+  }[] | null,
+  coupons?: {
+    coupon_id?: string | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_code?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_info?: {
+    referral_code?: string | null,
+    coupon_code?: string | null,
+    referrer_id?: string | null,
+    external_reference_id?: string | null,
+    reward_status?: string | null,
+    referral_system?: string | null,
+    account_id?: string | null,
+    campaign_id?: string | null,
+    external_campaign_id?: string | null,
+    friend_offer_type?: string | null,
+    referrer_reward_type?: string | null,
+    notify_referral_system?: string | null,
+    destination_url?: string | null,
+    post_purchase_widget_enabled?: boolean | null
+  } | null,
+  contract_term?: {
+    id?: string | null,
+    status?: string | null,
+    contract_start?: number | null,
+    contract_end?: number | null,
+    billing_cycle?: number | null,
+    action_at_term_end?: string | null,
+    total_contract_value?: number | null,
+    total_contract_value_before_tax?: number | null,
+    cancellation_cutoff_period?: number | null,
+    created_at?: number | null,
+    subscription_id?: string | null,
+    remaining_billing_cycles?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  payment_owner?: string | null,
+  subscription_id?: string | null,
+  recurring?: boolean | null,
+  status?: string | null,
+  date?: number | null,
+  due_date?: number | null,
+  net_term_days?: number | null,
+  po_number?: string | null,
+  vat_number?: string | null,
+  price_type?: string | null,
+  exchange_rate?: number | null,
+  local_currency_exchange_rate?: number | null,
+  currency_code?: string | null,
+  local_currency_code?: string | null,
+  tax?: number | null,
+  sub_total?: number | null,
+  sub_total_in_local_currency?: number | null,
+  total?: number | null,
+  total_in_local_currency?: number | null,
+  amount_due?: number | null,
+  amount_adjusted?: number | null,
+  amount_paid?: number | null,
+  paid_at?: number | null,
+  write_off_amount?: number | null,
+  credits_applied?: number | null,
+  dunning_status?: string | null,
+  next_retry_at?: number | null,
+  voided_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  line_items_next_offset?: string | null,
+  first_invoice?: boolean | null,
+  new_sales_amount?: number | null,
+  has_advance_charges?: boolean | null,
+  offline_payment_method?: string | null,
+  term_finalized?: boolean | null,
+  is_gifted?: boolean | null,
+  generated_at?: number | null,
+  expected_payment_date?: number | null,
+  amount_to_collect?: number | null,
+  round_off_amount?: number | null,
+  retry_segment_id?: string | null,
+  void_reason_code?: string | null,
+  deleted?: boolean | null,
+  tax_category?: string | null,
+  vat_number_prefix?: string | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null,
+  exchange_rates?: {
+    currency_code?: string | null,
+    rate?: number | null
+  }[] | null,
+  line_items?: {
+    id?: string | null,
+    subscription_id?: string | null,
+    date_from?: number | null,
+    date_to?: number | null,
+    unit_amount?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    pricing_model?: string | null,
+    is_taxed?: boolean | null,
+    tax_amount?: number | null,
+    tax_rate?: number | null,
+    unit_amount_in_decimal?: string | null,
+    quantity_in_decimal?: string | null,
+    amount_in_decimal?: string | null,
+    discount_amount?: number | null,
+    item_level_discount_amount?: number | null,
+    metered?: boolean | null,
+    is_percentage_pricing?: boolean | null,
+    reference_line_item_id?: string | null,
+    description?: string | null,
+    entity_description?: string | null,
+    entity_type?: string | null,
+    tax_exempt_reason?: string | null,
+    entity_id?: string | null,
+    customer_id?: string | null,
+    proration_mode?: string | null
+  }[] | null,
+  line_item_tiers?: {
+    line_item_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    quantity_used?: number | null,
+    unit_amount?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    quantity_used_in_decimal?: string | null,
+    unit_amount_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  line_item_discounts?: {
+    line_item_id?: string | null,
+    discount_type?: string | null,
+    coupon_id?: string | null,
+    entity_id?: string | null,
+    discount_amount?: number | null
+  }[] | null,
+  line_item_taxes?: {
+    line_item_id?: string | null,
+    tax_name?: string | null,
+    tax_rate?: number | null,
+    date_to?: number | null,
+    date_from?: number | null,
+    prorated_taxable_amount?: number | null,
+    is_partial_tax_applied?: boolean | null,
+    is_non_compliance_tax?: boolean | null,
+    taxable_amount?: number | null,
+    tax_amount?: number | null,
+    tax_juris_type?: string | null,
+    tax_juris_name?: string | null,
+    tax_juris_code?: string | null,
+    tax_amount_in_local_currency?: number | null,
+    local_currency_code?: string | null
+  }[] | null,
+  line_item_credits?: {
+    cn_id?: string | null,
+    applied_amount?: number | null,
+    line_item_id?: string | null
+  }[] | null,
+  line_item_addresses?: {
+    line_item_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  }[] | null,
+  discounts?: {
+    amount?: number | null,
+    description?: string | null,
+    line_item_id?: string | null,
+    entity_type?: string | null,
+    discount_type?: string | null,
+    entity_id?: string | null,
+    coupon_set_code?: string | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  tax_origin?: {
+    country?: string | null,
+    registration_number?: string | null
+  } | null,
+  linked_taxes_withheld?: {
+    id?: string | null,
+    amount?: number | null,
+    description?: string | null,
+    date?: number | null,
+    reference_number?: string | null
+  }[] | null,
+  linked_payments?: {
+    txn_id?: string | null,
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    txn_status?: string | null,
+    txn_date?: number | null,
+    txn_amount?: number | null
+  }[] | null,
+  reference_transactions?: {
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    txn_id?: string | null,
+    txn_status?: string | null,
+    txn_date?: number | null,
+    txn_amount?: number | null,
+    txn_type?: string | null,
+    amount_capturable?: number | null,
+    authorization_reason?: string | null
+  }[] | null,
+  dunning_attempts?: {
+    attempt?: number | null,
+    transaction_id?: string | null,
+    dunning_type?: string | null,
+    created_at?: number | null,
+    txn_status?: string | null,
+    txn_amount?: number | null,
+    retry_engine?: string | null
+  }[] | null,
+  applied_credits?: {
+    cn_id?: string | null,
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_status?: string | null,
+    tax_application?: string | null
+  }[] | null,
+  adjustment_credit_notes?: {
+    cn_id?: string | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_total?: number | null,
+    cn_status?: string | null
+  }[] | null,
+  issued_credit_notes?: {
+    cn_id?: string | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_total?: number | null,
+    cn_status?: string | null
+  }[] | null,
+  linked_orders?: {
+    id?: string | null,
+    document_number?: string | null,
+    status?: string | null,
+    order_type?: string | null,
+    reference_id?: string | null,
+    fulfillment_status?: string | null,
+    batch_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  notes?: {
+    note?: string | null,
+    entity_id?: string | null,
+    entity_type?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  statement_descriptor?: {
+    id?: string | null,
+    descriptor?: string | null
+  } | null,
+  einvoice?: {
+    id?: string | null,
+    reference_id?: string | null,
+    reference_number?: string | null,
+    status?: string | null,
+    message?: string | null,
+    provider_references?: any[] | null
+  } | null,
+  site_details_at_creation?: {
+    timezone?: string | null,
+    organization_address?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createForItems
+
+`gifts.createForItems`
+
+Create a gift subscription for items. Create a gift subscription with items like plans, addons, or charges and gift it to an existing customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.gifts.createForItems({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `scheduled_at` | `number` | No | Indicates the date on which the gift notification is sent to the receiver. If not passed, the receiver is notified immediately. |
+| `auto_claim` | `boolean` | No | When `true` , the claim happens automatically. When not passed, the default value in the site settings is used. |
+| `no_expiry` | `boolean` | No | When `true` , indicates that the gift does not expire. Do not pass or pass as `false` when `auto_claim` is set. . |
+| `claim_expiry_date` | `number` | No | The date until which the gift can be claimed. Must be set to a value after `scheduled_at`. If the gift is not claimed within `claim_expiry_date` , it will expire and the subscription will move to `cancelled` state. When not passed, the value specified in the site settings will be used. Pass as `NULL` or do not pass when `auto_claim` or `no_expiry` are set. |
+| `coupon_ids` | `string[]` | No | List of coupons to be applied to this subscription. You can provide coupon ids or coupon codes. |
+| `meta_data` | `object` | No | A [collection of key-value pairs](/docs/api/advanced-features) that provides extra information about the subscription. **Constraints** * Character limit: 65,535. |
+| `gifter` | `object` | No | Parameters for gifter |
+| `gift_receiver` | `object` | No | Parameters for gift_receiver |
+| `payment_intent` | `object` | No | Parameters for payment_intent |
+| `shipping_address` | `object` | No | Parameters for shipping_address |
+| `subscription_items` | `object` | No | Parameters for subscription_items |
+| `item_tiers` | `object` | No | Parameters for item_tiers |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="gifter full type">
+
+```text
+{
+  customer_id: string,
+  signature: string,
+  note?: string,
+  payment_src_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="gift_receiver full type">
+
+```text
+{
+  customer_id: string,
+  first_name: string,
+  last_name: string,
+  email: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_intent full type">
+
+```text
+{
+  id?: string,
+  gateway_account_id?: string,
+  gw_token?: string,
+  payment_method_type?: card | ideal | sofort | bancontact | google_pay | dotpay | giropay | apple_pay | upi | netbanking_emandates | paypal_express_checkout | direct_debit | boleto | venmo | amazon_payments | pay_to | faster_payments | sepa_instant_transfer | klarna_pay_now | online_banking_poland | payconiq_by_bancontact | electronic_payment_standard | kbc_payment_button | pay_by_bank | trustly | stablecoin | kakao_pay | naver_pay | revolut_pay | cash_app_pay | wechat_pay | alipay | twint | go_pay | grab_pay | pay_co | after_pay | swish | payme | pix | klarna | alipay_hk | paypay | gcash | south_korean_cards | paynow | bizum | promptpay | dana | touch_n_go | tamara | qpay | ovo | momo | mercado_pago | nequi | nupay | picpay | thai_qr | blik | fpx | wero | p24 | affirm_pay | rakuten_pay,
+  reference_id?: string,
+  additional_information?: {
+  }
+}
+```
+</Accordion>
+
+<Accordion title="shipping_address full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  company?: string,
+  phone?: string,
+  line1?: string,
+  line2?: string,
+  line3?: string,
+  city?: string,
+  state_code?: string,
+  state?: string,
+  zip?: string,
+  country?: string,
+  validation_status?: not_validated | valid | partially_valid | invalid
+}
+```
+</Accordion>
+
+<Accordion title="subscription_items full type">
+
+```text
+{
+  item_price_id?: string[],
+  quantity?: number[],
+  quantity_in_decimal?: string[],
+  unit_price?: number[],
+  unit_price_in_decimal?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="item_tiers full type">
+
+```text
+{
+  item_price_id?: string[],
+  starting_unit?: number[],
+  ending_unit?: number[],
+  price?: number[],
+  starting_unit_in_decimal?: string[],
+  ending_unit_in_decimal?: string[],
+  price_in_decimal?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift` | `object \| null` | No | Gift represents a subscription of a customer(**recipient** ) to a 'gift plan' which has been gifted by another customer(**gifter**). It may also have addons and coupons. Gift will be created only on immediate successful payment collection from the gifter's payment method. Gift is initially created in '**scheduled** ' state. The gift can be scheduled to be notified on a particular date to the recipient by passing 'scheduled_at'. If not, the recipient is notified immediately. Gift will be moved to '**unclaimed** ' state on the date of notification. If you pass auto_claim as true, gift status will be moved to '**claimed**' immediately, otherwise, the gift will remain 'unclaimed' till the recipient claims the gift. If the gift is not claimed before the claim_expiry_date, it will be moved to the '**expired**' state. #### GIFT SUBSCRIPTION Gift subscriptions will be created in '**future** ' state. Once the gift is claimed, the subscription will be moved to '**non-renewing**' state. #### INVOICE Gift subscriptions will be invoiced immediately. The invoice created has **is_gifted** as 'true' and **term_finalized** as 'false'. This is because initially the invoice term_start and term_end are set as the subscription's start_date till the end of the plan period. Once the gift is claimed, the invoice's term_finalized will be marked as 'true'. The term_start will be changed to the actual invoice's term, which is the gift-claim date and the term_end will be changed till plan's period. |
+| `subscription` | `object \| null` | No | A Chargebee subscription connects a customer record to products/services. It describes what the customer has signed up for and how often they're charged for it. The essential components of a subscription are: * A [plan-item price](/docs/api/item_prices). * Any addon- and charge-item prices applied to the subscription. * Any [coupons](/docs/api/coupons) applied. * Any [discounts](/docs/api/discounts) applied. The charges in a subscription are billed via invoices. **Note:** The maximum number of subscriptions for any given [customer](/docs/api/customers) ([active](/docs/api/subscriptions/subscription-object#status) or not) is 900. #### Subscription billing frequencies Chargebee offers two billing frequency options for subscriptions: * **Plan-based billing** (`default`): Subscriptions are billed based on the billing period defined for the item price of the `item_type` `plan`. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/subscriptions#plan-based-billing). * **Multi-frequency billing** : Subscriptions are billed according to the billing period of each recurring item price within the subscription. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing). **Important** [Limitations](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing#limitations) of Multi-frequency billing. The selection of the billing frequency preference is configured at the site level. #### Item price compatibility in a subscription When creating or updating a subscription, one of the item prices specified under subscription_items must be a plan-item price. The remaining must be compatible addon- or charge-item prices. An item price is compatible with a plan-item price if their currencies are the same. Additionally, an addon-item price is compatible with a plan-item price only if their billing frequencies meet the following conditions: \| `period_unit` for plan-item price \| Compatible `period_unit` for addon-item price \| Compatible period for addon-item price \| \|-----------------------------------\|-----------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `day` \| `day` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `10`, then the period of the addon-item price can be `10`, `5`, `2`, or `1`. \| \| `week` \| `week` or `day` \| The `period` (in days) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the period of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `week`, `period` can be `2` or `1`. * for `period_unit` as `day`, `period` can be `14`, `7`, `2`, or `1`. \| \| `month` \| `month` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `6`, then the `period` of the addon-item price can be `6`, `3`, `2`, or `1`. \| \| `year` \| `year` or `month` \| The `period` (in months) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the `period` of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `year`, `period` can be `2` or `1`. * for `period_unit` as `month`, `period` can be `24`, `12`, `8`, `6`, `4`, `3`, `2`, or `1`. \| #### Tax provider fields **Avalara** : Merchants using **Avalara Sales Tax** can optionally associate each item price with a locationCode (from their Avalara company locations), so tax can be resolved correctly at the line item level. \| Field ID \| Field Value \| APIs \| \|--------------------------------------------------------------------------------\|----------------------------------------------------------------------\|--------------------------------------------------------------------------------\| \| `locationCode` \| Merchant to configure it on Avalara Platform under company locations \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| **Anrok**: Canadian customers can have multiple tax registration numbers. We currently support only sharing one tax registration number with Anrok. So we added a new field which can have comma separated multiple tax reg numbers for Anrok. Values configured in the field is passed as it is to Anrok for accurate tax calculation \| Field ID \| Field Value \| APIs \| \|---------------------------------------------------------------------------------------------------------------------------------------\|---------------------------------------------------------------\|---------------------------------------------------------------------------------------------------------------------------------------\| \| `additionalTaxRegistrationNumber` \| Canadian tax registration numbers in comma separated fashion. \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| **Vertex**: Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Vertex Platform for seamless integration **Note:** Field Id like `customerCode` , `customerClass` , and`taxExempted` belong to the customer object. Field Id like `productCode` , `productClass` , `productTaxCode` , and `productClass` belong to the product object. \| Field ID \| Field Value \| APIs \| \|-----------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productCode` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `customerCode` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `customerClass` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **Taxamo:** Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Taxamo Platform for seamless integration \| Field Id \| Field Value \| APIs \| \|------------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productTaxCode` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `taxExempted` \| Merchant to configure it on Taxamo Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **cbtaxes**: With CBTaxes, you can activate India IGST for customers located in Special Economic Zones (SEZ), implement zero-rated tax for SEZ customers, enable India IGST for customers outside of India, and set up zero-rated tax for customers outside of India. \| Field ID \| Field Value \| APIs \| \|---------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `indiaSez` \| `SEZ_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaSez` \| `SEZ_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **All**: For tax inclusive tax calculation, For tax exclusive tax calculation. This is currently used for price type overriding at customer level \| Field ID \| Field Value \| APIs \| \|-------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `priceType` \| `TAX_INCLUSIVE` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| \| `TAX_EXCLUSIVE` \| \| \| \| `SITE_DEFAULT` or blank \| Removes price type override, and allows site level configuration to be used for tax calculation. \| #### Ramps API compatibility mode If you want to schedule changes on a subscription, use the [Ramps API](/docs/api/ramps). If you are currently scheduling changes through the [Update subscription API](/docs/api/subscriptions/update-subscription-for-items), migrate to the Ramps API. To get started, [request access for Subscription Ramps](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/subscription-ramps&ref=feature). Chargebee will enable Ramps compatibility mode for your site. Once enabled, you can test the Ramps API without impacting your existing integrations. The following parts of the Billing API have subtle differences in behavior when the Ramps feature is disabled versus when it is enabled with compatibility mode. (Follow the links to learn more.) * The value of the [`subscription.has_scheduled_changes`](/docs/api/subscriptions/subscription-object#has_scheduled_changes) attribute. * [Update subscription](/docs/api/subscriptions/update-subscription-for-items#impact-scheduled-changes) * [Create Checkout for updating a subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription#impact-scheduled-changes) * [Remove scheduled changes](/docs/api/subscriptions/remove-scheduled-changes) * [Retrieve with scheduled changes](/docs/api/subscriptions/retrieve-with-scheduled-changes) * [Create a quote for updating a subscription](/docs/api/quotes/create-a-quote-for-update-subscription-items) * [Edit a quote for updating a subscription](/docs/api/quotes/edit-update-subscription-quote-for-items) * [Portal sessions](/docs/api/portal_sessions#scheduled-subscription-changes) |
+| `invoice` | `object \| null` | No | An invoice is a commercial document representing a sale of products/services offered by you to a customer. It enumerates all the charges, adjustments, payments, discounts and taxes associated with the sale. An invoice is said to be a recurring one when it is has at least one charge for [a plan or an addon item price](/docs/api/items). It is a non-recurring one when it has charges for only charge-item prices or [one-time charges](https://www.chargebee.com/docs/2.0/charges.html). The item prices for any given billing term of a subscription are billed via an invoice at the beginning of the term (unless the charges are left unbilled). However, item prices that belong to `metered` items are billed at the end of the term via a `pending` invoice that can [close automatically](https://www.chargebee.com/docs/billing/2.0/usage-based-billing/metered_billing#configuring-metered-billing) or via [an API call](/docs/api/invoices/close-a-pending-invoice). Moreover, when there are no `metered` items in the subscription, the invoices can still be generated as `pending` while [creating](/docs/api/subscriptions/create-subscription-for-items) or [updating](/docs/api/subscriptions/update-subscription-for-items) a subscription. #### Auto-collection If [auto-collection](https://www.chargebee.com/docs/2.0/customers.html#auto-collection-status) is enabled, then immediately on invoice generation (or, in case of subscriptions that have `create_pending_invoices` as `true`, on [invoice closure](/docs/api/invoices/close-a-pending-invoice)), the [payment method](/docs/api/customers/customer-object#payment_method) on file is charged: * If the payment succeeds, the invoice is marked as `paid`. * On payment failure, the invoice is marked as `payment_due` and [dunning settings](https://www.chargebee.com/docs/2.0/dunning-v2.html) are taken into account for payment retries. * If no retry attempts are configured, or when retries are exhausted, the invoice is marked as `not_paid`. * the amount due is zero or negative, the invoice is immediately marked as `paid` and the balance, if any, is added to [excess payments](https://www.chargebee.com/docs/2.0/customers.html#excess-payments) for the customer. **Note:** If [consolidated invoicing](https://www.chargebee.com/docs/2.0/consolidated-invoicing.html) is enabled, the attribute `subscription_id` is unavailable when the invoice has line items from multiple subscriptions. The individual subscription ids are seen under `line_items.subscription_id`. #### Recurring and non-recurring invoices A recurring invoice contains at least one line item that is billed on a recurring basis. Specifically, it has at least one [`line_items[]`](/docs/api/invoices/invoice-object#line_items) with `entity_type` set to `plan_item_price` or `addon_item_price`. A non-recurring invoice contains no recurring line items. #### Refundable amount for an invoice The refundable amount for an invoice is the (amount paid on the invoice + refundable credit applied on the invoice + taxes withheld on the invoice) minus (amount issued as refundable credit notes from the invoice). Each of these amounts is obtained from the invoice resource as follows: * Amount paid on the invoice: [`amount_paid`](/docs/api/invoices/invoice-object#invoice_amount_paid) * Refundable credit applied on the invoice: [`credits_applied`](/docs/api/invoices/invoice-object#invoice_credits_applied) * Taxes withheld on the invoice: Sum of [`linked_taxes_withheld[].amount`](/docs/api/invoices/invoice-object#invoice_linked_taxes_withheld) * Amount issued as refundable credit notes from the invoice: Sum of [`issued_credit_notes[i].cn_total`](/docs/api/invoices/invoice-object#invoice_issued_credit_notes) where `issued_credit_notes[i].cn_status` is `refunded` or `refund_due`. |
+
+<AccordionGroup>
+<Accordion title="gift full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scheduled_at?: number | null,
+  auto_claim?: boolean | null,
+  no_expiry?: boolean | null,
+  claim_expiry_date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  gifter?: {
+    customer_id?: string | null,
+    invoice_id?: string | null,
+    signature?: string | null,
+    note?: string | null
+  } | null,
+  gift_receiver?: {
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  gift_timelines?: {
+    status?: string | null,
+    occurred_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  currency_code?: string | null,
+  billing_period?: number | null,
+  billing_period_unit?: string | null,
+  start_date?: number | null,
+  trial_end?: number | null,
+  remaining_billing_cycles?: number | null,
+  po_number?: string | null,
+  auto_collection?: string | null,
+  plan_quantity_in_decimal?: string | null,
+  plan_unit_price_in_decimal?: string | null,
+  customer_id?: string | null,
+  status?: string | null,
+  trial_start?: number | null,
+  trial_end_action?: string | null,
+  current_term_start?: number | null,
+  current_term_end?: number | null,
+  next_billing_at?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  activated_at?: number | null,
+  contract_term_billing_cycle_on_renewal?: number | null,
+  override_relationship?: boolean | null,
+  pause_date?: number | null,
+  resume_date?: number | null,
+  cancelled_at?: number | null,
+  cancel_reason?: string | null,
+  created_from_ip?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  has_scheduled_advance_invoices?: boolean | null,
+  has_scheduled_changes?: boolean | null,
+  payment_source_id?: string | null,
+  plan_free_quantity_in_decimal?: string | null,
+  plan_amount_in_decimal?: string | null,
+  cancel_schedule_created_at?: number | null,
+  offline_payment_method?: string | null,
+  channel?: string | null,
+  net_term_days?: number | null,
+  active_id?: string | null,
+  due_invoices_count?: number | null,
+  due_since?: number | null,
+  total_dues?: number | null,
+  mrr?: number | null,
+  exchange_rate?: number | null,
+  base_currency_code?: string | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  changes_scheduled_at?: number | null,
+  cancel_reason_code?: string | null,
+  free_period?: number | null,
+  free_period_unit?: string | null,
+  create_pending_invoices?: boolean | null,
+  auto_close_invoices?: boolean | null,
+  business_entity_id?: string | null,
+  decommissioned?: boolean | null,
+  brand_id?: string | null,
+  subscription_items?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    next_billing_at?: number | null,
+    amount_in_decimal?: string | null,
+    billing_period?: number | null,
+    billing_period_unit?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    trial_end?: number | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    charge_on_event?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    proration_type?: string | null,
+    usage_accumulation_reset_frequency?: string | null,
+    description?: string | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  charged_items?: {
+    item_price_id?: string | null,
+    last_charged_at?: number | null
+  }[] | null,
+  coupons?: {
+    coupon_id?: string | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_code?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_info?: {
+    referral_code?: string | null,
+    coupon_code?: string | null,
+    referrer_id?: string | null,
+    external_reference_id?: string | null,
+    reward_status?: string | null,
+    referral_system?: string | null,
+    account_id?: string | null,
+    campaign_id?: string | null,
+    external_campaign_id?: string | null,
+    friend_offer_type?: string | null,
+    referrer_reward_type?: string | null,
+    notify_referral_system?: string | null,
+    destination_url?: string | null,
+    post_purchase_widget_enabled?: boolean | null
+  } | null,
+  billing_override?: {
+    max_excess_payment_usage?: number | null,
+    max_refundable_credits_usage?: number | null
+  } | null,
+  contract_term?: {
+    id?: string | null,
+    status?: string | null,
+    contract_start?: number | null,
+    contract_end?: number | null,
+    billing_cycle?: number | null,
+    action_at_term_end?: string | null,
+    total_contract_value?: number | null,
+    total_contract_value_before_tax?: number | null,
+    cancellation_cutoff_period?: number | null,
+    created_at?: number | null,
+    subscription_id?: string | null,
+    remaining_billing_cycles?: number | null
+  } | null,
+  discounts?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    currency_code?: string | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_id?: string | null,
+    index?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | null,
+  customer_id?: string | null,
+  payment_owner?: string | null,
+  subscription_id?: string | null,
+  recurring?: boolean | null,
+  status?: string | null,
+  date?: number | null,
+  due_date?: number | null,
+  net_term_days?: number | null,
+  po_number?: string | null,
+  vat_number?: string | null,
+  price_type?: string | null,
+  exchange_rate?: number | null,
+  local_currency_exchange_rate?: number | null,
+  currency_code?: string | null,
+  local_currency_code?: string | null,
+  tax?: number | null,
+  sub_total?: number | null,
+  sub_total_in_local_currency?: number | null,
+  total?: number | null,
+  total_in_local_currency?: number | null,
+  amount_due?: number | null,
+  amount_adjusted?: number | null,
+  amount_paid?: number | null,
+  paid_at?: number | null,
+  write_off_amount?: number | null,
+  credits_applied?: number | null,
+  dunning_status?: string | null,
+  next_retry_at?: number | null,
+  voided_at?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  line_items_next_offset?: string | null,
+  first_invoice?: boolean | null,
+  new_sales_amount?: number | null,
+  has_advance_charges?: boolean | null,
+  offline_payment_method?: string | null,
+  term_finalized?: boolean | null,
+  is_gifted?: boolean | null,
+  generated_at?: number | null,
+  expected_payment_date?: number | null,
+  amount_to_collect?: number | null,
+  round_off_amount?: number | null,
+  retry_segment_id?: string | null,
+  void_reason_code?: string | null,
+  deleted?: boolean | null,
+  tax_category?: string | null,
+  vat_number_prefix?: string | null,
+  channel?: string | null,
+  business_entity_id?: string | null,
+  brand_id?: string | null,
+  exchange_rates?: {
+    currency_code?: string | null,
+    rate?: number | null
+  }[] | null,
+  line_items?: {
+    id?: string | null,
+    subscription_id?: string | null,
+    date_from?: number | null,
+    date_to?: number | null,
+    unit_amount?: number | null,
+    quantity?: number | null,
+    amount?: number | null,
+    pricing_model?: string | null,
+    is_taxed?: boolean | null,
+    tax_amount?: number | null,
+    tax_rate?: number | null,
+    unit_amount_in_decimal?: string | null,
+    quantity_in_decimal?: string | null,
+    amount_in_decimal?: string | null,
+    discount_amount?: number | null,
+    item_level_discount_amount?: number | null,
+    metered?: boolean | null,
+    is_percentage_pricing?: boolean | null,
+    reference_line_item_id?: string | null,
+    description?: string | null,
+    entity_description?: string | null,
+    entity_type?: string | null,
+    tax_exempt_reason?: string | null,
+    entity_id?: string | null,
+    customer_id?: string | null,
+    proration_mode?: string | null
+  }[] | null,
+  line_item_tiers?: {
+    line_item_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    quantity_used?: number | null,
+    unit_amount?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    quantity_used_in_decimal?: string | null,
+    unit_amount_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null
+  }[] | null,
+  line_item_discounts?: {
+    line_item_id?: string | null,
+    discount_type?: string | null,
+    coupon_id?: string | null,
+    entity_id?: string | null,
+    discount_amount?: number | null
+  }[] | null,
+  line_item_taxes?: {
+    line_item_id?: string | null,
+    tax_name?: string | null,
+    tax_rate?: number | null,
+    date_to?: number | null,
+    date_from?: number | null,
+    prorated_taxable_amount?: number | null,
+    is_partial_tax_applied?: boolean | null,
+    is_non_compliance_tax?: boolean | null,
+    taxable_amount?: number | null,
+    tax_amount?: number | null,
+    tax_juris_type?: string | null,
+    tax_juris_name?: string | null,
+    tax_juris_code?: string | null,
+    tax_amount_in_local_currency?: number | null,
+    local_currency_code?: string | null
+  }[] | null,
+  line_item_credits?: {
+    cn_id?: string | null,
+    applied_amount?: number | null,
+    line_item_id?: string | null
+  }[] | null,
+  line_item_addresses?: {
+    line_item_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  }[] | null,
+  discounts?: {
+    amount?: number | null,
+    description?: string | null,
+    line_item_id?: string | null,
+    entity_type?: string | null,
+    discount_type?: string | null,
+    entity_id?: string | null,
+    coupon_set_code?: string | null
+  }[] | null,
+  taxes?: {
+    name?: string | null,
+    amount?: number | null,
+    description?: string | null
+  }[] | null,
+  tax_origin?: {
+    country?: string | null,
+    registration_number?: string | null
+  } | null,
+  linked_taxes_withheld?: {
+    id?: string | null,
+    amount?: number | null,
+    description?: string | null,
+    date?: number | null,
+    reference_number?: string | null
+  }[] | null,
+  linked_payments?: {
+    txn_id?: string | null,
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    txn_status?: string | null,
+    txn_date?: number | null,
+    txn_amount?: number | null
+  }[] | null,
+  reference_transactions?: {
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    txn_id?: string | null,
+    txn_status?: string | null,
+    txn_date?: number | null,
+    txn_amount?: number | null,
+    txn_type?: string | null,
+    amount_capturable?: number | null,
+    authorization_reason?: string | null
+  }[] | null,
+  dunning_attempts?: {
+    attempt?: number | null,
+    transaction_id?: string | null,
+    dunning_type?: string | null,
+    created_at?: number | null,
+    txn_status?: string | null,
+    txn_amount?: number | null,
+    retry_engine?: string | null
+  }[] | null,
+  applied_credits?: {
+    cn_id?: string | null,
+    applied_amount?: number | null,
+    applied_at?: number | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_status?: string | null,
+    tax_application?: string | null
+  }[] | null,
+  adjustment_credit_notes?: {
+    cn_id?: string | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_total?: number | null,
+    cn_status?: string | null
+  }[] | null,
+  issued_credit_notes?: {
+    cn_id?: string | null,
+    cn_reason_code?: string | null,
+    cn_create_reason_code?: string | null,
+    cn_date?: number | null,
+    cn_total?: number | null,
+    cn_status?: string | null
+  }[] | null,
+  linked_orders?: {
+    id?: string | null,
+    document_number?: string | null,
+    status?: string | null,
+    order_type?: string | null,
+    reference_id?: string | null,
+    fulfillment_status?: string | null,
+    batch_id?: string | null,
+    created_at?: number | null
+  }[] | null,
+  notes?: {
+    note?: string | null,
+    entity_id?: string | null,
+    entity_type?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  billing_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  statement_descriptor?: {
+    id?: string | null,
+    descriptor?: string | null
+  } | null,
+  einvoice?: {
+    id?: string | null,
+    reference_id?: string | null,
+    reference_number?: string | null,
+    status?: string | null,
+    message?: string | null,
+    provider_references?: any[] | null
+  } | null,
+  site_details_at_creation?: {
+    timezone?: string | null,
+    organization_address?: {
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`gifts.get`
+
+Retrieve a gift. Retrieves a gift subscription. This API accepts the gift 'id' and returns the gift along with the subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.gifts.get({ giftId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `giftId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift` | `object \| null` | No | Gift represents a subscription of a customer(**recipient** ) to a 'gift plan' which has been gifted by another customer(**gifter**). It may also have addons and coupons. Gift will be created only on immediate successful payment collection from the gifter's payment method. Gift is initially created in '**scheduled** ' state. The gift can be scheduled to be notified on a particular date to the recipient by passing 'scheduled_at'. If not, the recipient is notified immediately. Gift will be moved to '**unclaimed** ' state on the date of notification. If you pass auto_claim as true, gift status will be moved to '**claimed**' immediately, otherwise, the gift will remain 'unclaimed' till the recipient claims the gift. If the gift is not claimed before the claim_expiry_date, it will be moved to the '**expired**' state. #### GIFT SUBSCRIPTION Gift subscriptions will be created in '**future** ' state. Once the gift is claimed, the subscription will be moved to '**non-renewing**' state. #### INVOICE Gift subscriptions will be invoiced immediately. The invoice created has **is_gifted** as 'true' and **term_finalized** as 'false'. This is because initially the invoice term_start and term_end are set as the subscription's start_date till the end of the plan period. Once the gift is claimed, the invoice's term_finalized will be marked as 'true'. The term_start will be changed to the actual invoice's term, which is the gift-claim date and the term_end will be changed till plan's period. |
+| `subscription` | `object \| null` | No | A Chargebee subscription connects a customer record to products/services. It describes what the customer has signed up for and how often they're charged for it. The essential components of a subscription are: * A [plan-item price](/docs/api/item_prices). * Any addon- and charge-item prices applied to the subscription. * Any [coupons](/docs/api/coupons) applied. * Any [discounts](/docs/api/discounts) applied. The charges in a subscription are billed via invoices. **Note:** The maximum number of subscriptions for any given [customer](/docs/api/customers) ([active](/docs/api/subscriptions/subscription-object#status) or not) is 900. #### Subscription billing frequencies Chargebee offers two billing frequency options for subscriptions: * **Plan-based billing** (`default`): Subscriptions are billed based on the billing period defined for the item price of the `item_type` `plan`. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/subscriptions#plan-based-billing). * **Multi-frequency billing** : Subscriptions are billed according to the billing period of each recurring item price within the subscription. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing). **Important** [Limitations](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing#limitations) of Multi-frequency billing. The selection of the billing frequency preference is configured at the site level. #### Item price compatibility in a subscription When creating or updating a subscription, one of the item prices specified under subscription_items must be a plan-item price. The remaining must be compatible addon- or charge-item prices. An item price is compatible with a plan-item price if their currencies are the same. Additionally, an addon-item price is compatible with a plan-item price only if their billing frequencies meet the following conditions: \| `period_unit` for plan-item price \| Compatible `period_unit` for addon-item price \| Compatible period for addon-item price \| \|-----------------------------------\|-----------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `day` \| `day` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `10`, then the period of the addon-item price can be `10`, `5`, `2`, or `1`. \| \| `week` \| `week` or `day` \| The `period` (in days) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the period of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `week`, `period` can be `2` or `1`. * for `period_unit` as `day`, `period` can be `14`, `7`, `2`, or `1`. \| \| `month` \| `month` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `6`, then the `period` of the addon-item price can be `6`, `3`, `2`, or `1`. \| \| `year` \| `year` or `month` \| The `period` (in months) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the `period` of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `year`, `period` can be `2` or `1`. * for `period_unit` as `month`, `period` can be `24`, `12`, `8`, `6`, `4`, `3`, `2`, or `1`. \| #### Tax provider fields **Avalara** : Merchants using **Avalara Sales Tax** can optionally associate each item price with a locationCode (from their Avalara company locations), so tax can be resolved correctly at the line item level. \| Field ID \| Field Value \| APIs \| \|--------------------------------------------------------------------------------\|----------------------------------------------------------------------\|--------------------------------------------------------------------------------\| \| `locationCode` \| Merchant to configure it on Avalara Platform under company locations \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| **Anrok**: Canadian customers can have multiple tax registration numbers. We currently support only sharing one tax registration number with Anrok. So we added a new field which can have comma separated multiple tax reg numbers for Anrok. Values configured in the field is passed as it is to Anrok for accurate tax calculation \| Field ID \| Field Value \| APIs \| \|---------------------------------------------------------------------------------------------------------------------------------------\|---------------------------------------------------------------\|---------------------------------------------------------------------------------------------------------------------------------------\| \| `additionalTaxRegistrationNumber` \| Canadian tax registration numbers in comma separated fashion. \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| **Vertex**: Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Vertex Platform for seamless integration **Note:** Field Id like `customerCode` , `customerClass` , and`taxExempted` belong to the customer object. Field Id like `productCode` , `productClass` , `productTaxCode` , and `productClass` belong to the product object. \| Field ID \| Field Value \| APIs \| \|-----------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productCode` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `customerCode` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `customerClass` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **Taxamo:** Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Taxamo Platform for seamless integration \| Field Id \| Field Value \| APIs \| \|------------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productTaxCode` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `taxExempted` \| Merchant to configure it on Taxamo Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **cbtaxes**: With CBTaxes, you can activate India IGST for customers located in Special Economic Zones (SEZ), implement zero-rated tax for SEZ customers, enable India IGST for customers outside of India, and set up zero-rated tax for customers outside of India. \| Field ID \| Field Value \| APIs \| \|---------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `indiaSez` \| `SEZ_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaSez` \| `SEZ_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **All**: For tax inclusive tax calculation, For tax exclusive tax calculation. This is currently used for price type overriding at customer level \| Field ID \| Field Value \| APIs \| \|-------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `priceType` \| `TAX_INCLUSIVE` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| \| `TAX_EXCLUSIVE` \| \| \| \| `SITE_DEFAULT` or blank \| Removes price type override, and allows site level configuration to be used for tax calculation. \| #### Ramps API compatibility mode If you want to schedule changes on a subscription, use the [Ramps API](/docs/api/ramps). If you are currently scheduling changes through the [Update subscription API](/docs/api/subscriptions/update-subscription-for-items), migrate to the Ramps API. To get started, [request access for Subscription Ramps](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/subscription-ramps&ref=feature). Chargebee will enable Ramps compatibility mode for your site. Once enabled, you can test the Ramps API without impacting your existing integrations. The following parts of the Billing API have subtle differences in behavior when the Ramps feature is disabled versus when it is enabled with compatibility mode. (Follow the links to learn more.) * The value of the [`subscription.has_scheduled_changes`](/docs/api/subscriptions/subscription-object#has_scheduled_changes) attribute. * [Update subscription](/docs/api/subscriptions/update-subscription-for-items#impact-scheduled-changes) * [Create Checkout for updating a subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription#impact-scheduled-changes) * [Remove scheduled changes](/docs/api/subscriptions/remove-scheduled-changes) * [Retrieve with scheduled changes](/docs/api/subscriptions/retrieve-with-scheduled-changes) * [Create a quote for updating a subscription](/docs/api/quotes/create-a-quote-for-update-subscription-items) * [Edit a quote for updating a subscription](/docs/api/quotes/edit-update-subscription-quote-for-items) * [Portal sessions](/docs/api/portal_sessions#scheduled-subscription-changes) |
+
+<AccordionGroup>
+<Accordion title="gift full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scheduled_at?: number | null,
+  auto_claim?: boolean | null,
+  no_expiry?: boolean | null,
+  claim_expiry_date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  gifter?: {
+    customer_id?: string | null,
+    invoice_id?: string | null,
+    signature?: string | null,
+    note?: string | null
+  } | null,
+  gift_receiver?: {
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  gift_timelines?: {
+    status?: string | null,
+    occurred_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  currency_code?: string | null,
+  billing_period?: number | null,
+  billing_period_unit?: string | null,
+  start_date?: number | null,
+  trial_end?: number | null,
+  remaining_billing_cycles?: number | null,
+  po_number?: string | null,
+  auto_collection?: string | null,
+  plan_quantity_in_decimal?: string | null,
+  plan_unit_price_in_decimal?: string | null,
+  customer_id?: string | null,
+  status?: string | null,
+  trial_start?: number | null,
+  trial_end_action?: string | null,
+  current_term_start?: number | null,
+  current_term_end?: number | null,
+  next_billing_at?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  activated_at?: number | null,
+  contract_term_billing_cycle_on_renewal?: number | null,
+  override_relationship?: boolean | null,
+  pause_date?: number | null,
+  resume_date?: number | null,
+  cancelled_at?: number | null,
+  cancel_reason?: string | null,
+  created_from_ip?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  has_scheduled_advance_invoices?: boolean | null,
+  has_scheduled_changes?: boolean | null,
+  payment_source_id?: string | null,
+  plan_free_quantity_in_decimal?: string | null,
+  plan_amount_in_decimal?: string | null,
+  cancel_schedule_created_at?: number | null,
+  offline_payment_method?: string | null,
+  channel?: string | null,
+  net_term_days?: number | null,
+  active_id?: string | null,
+  due_invoices_count?: number | null,
+  due_since?: number | null,
+  total_dues?: number | null,
+  mrr?: number | null,
+  exchange_rate?: number | null,
+  base_currency_code?: string | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  changes_scheduled_at?: number | null,
+  cancel_reason_code?: string | null,
+  free_period?: number | null,
+  free_period_unit?: string | null,
+  create_pending_invoices?: boolean | null,
+  auto_close_invoices?: boolean | null,
+  business_entity_id?: string | null,
+  decommissioned?: boolean | null,
+  brand_id?: string | null,
+  subscription_items?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    next_billing_at?: number | null,
+    amount_in_decimal?: string | null,
+    billing_period?: number | null,
+    billing_period_unit?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    trial_end?: number | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    charge_on_event?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    proration_type?: string | null,
+    usage_accumulation_reset_frequency?: string | null,
+    description?: string | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  charged_items?: {
+    item_price_id?: string | null,
+    last_charged_at?: number | null
+  }[] | null,
+  coupons?: {
+    coupon_id?: string | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_code?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_info?: {
+    referral_code?: string | null,
+    coupon_code?: string | null,
+    referrer_id?: string | null,
+    external_reference_id?: string | null,
+    reward_status?: string | null,
+    referral_system?: string | null,
+    account_id?: string | null,
+    campaign_id?: string | null,
+    external_campaign_id?: string | null,
+    friend_offer_type?: string | null,
+    referrer_reward_type?: string | null,
+    notify_referral_system?: string | null,
+    destination_url?: string | null,
+    post_purchase_widget_enabled?: boolean | null
+  } | null,
+  billing_override?: {
+    max_excess_payment_usage?: number | null,
+    max_refundable_credits_usage?: number | null
+  } | null,
+  contract_term?: {
+    id?: string | null,
+    status?: string | null,
+    contract_start?: number | null,
+    contract_end?: number | null,
+    billing_cycle?: number | null,
+    action_at_term_end?: string | null,
+    total_contract_value?: number | null,
+    total_contract_value_before_tax?: number | null,
+    cancellation_cutoff_period?: number | null,
+    created_at?: number | null,
+    subscription_id?: string | null,
+    remaining_billing_cycles?: number | null
+  } | null,
+  discounts?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    currency_code?: string | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_id?: string | null,
+    index?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`gifts.list`
+
+List gifts. Retrieves the list of gifts.
+
+**Risk:** `read`
+
+```ts
+await corsair.chargebee.api.gifts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `limit` | `number` | No | The number of resources to be returned. |
+| `offset` | `string` | No | Determines your position in the list for pagination. To ensure that the next page is retrieved correctly, always set `offset` to the value of `next_offset` obtained in the previous iteration of the API call. |
+| `status` | `object` | No | optional, enumerated string filter Status of the gift. Possible values are : scheduled, unclaimed, claimed, cancelled, expired. **Supported operators :** is, is_not, in, not_in **Example →** *status\\[is\\] = "claimed"* |
+| `gift_receiver` | `object` | No | Parameters for gift_receiver |
+| `gifter` | `object` | No | Parameters for gifter |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  is?: scheduled | unclaimed | claimed | cancelled | expired,
+  is_not?: scheduled | unclaimed | claimed | cancelled | expired,
+  in?: string,
+  not_in?: string
+}
+```
+</Accordion>
+
+<Accordion title="gift_receiver full type">
+
+```text
+{
+  email?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  },
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="gifter full type">
+
+```text
+{
+  customer_id?: {
+    is?: string,
+    is_not?: string,
+    starts_with?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `next_offset` | `string \| null` | No | This attribute is returned only if more resources are present. To fetch the next set of resources use this value for the input parameter `offset`. |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  gift?: {
+    id?: string | null,
+    status?: string | null,
+    scheduled_at?: number | null,
+    auto_claim?: boolean | null,
+    no_expiry?: boolean | null,
+    claim_expiry_date?: number | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    gifter?: {
+      customer_id?: string | null,
+      invoice_id?: string | null,
+      signature?: string | null,
+      note?: string | null
+    } | null,
+    gift_receiver?: {
+      customer_id?: string | null,
+      subscription_id?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null
+    } | null,
+    gift_timelines?: {
+      status?: string | null,
+      occurred_at?: number | null
+    }[] | null
+  } | null,
+  subscription?: {
+    id?: string | null,
+    currency_code?: string | null,
+    billing_period?: number | null,
+    billing_period_unit?: string | null,
+    start_date?: number | null,
+    trial_end?: number | null,
+    remaining_billing_cycles?: number | null,
+    po_number?: string | null,
+    auto_collection?: string | null,
+    plan_quantity_in_decimal?: string | null,
+    plan_unit_price_in_decimal?: string | null,
+    customer_id?: string | null,
+    status?: string | null,
+    trial_start?: number | null,
+    trial_end_action?: string | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    next_billing_at?: number | null,
+    created_at?: number | null,
+    started_at?: number | null,
+    activated_at?: number | null,
+    contract_term_billing_cycle_on_renewal?: number | null,
+    override_relationship?: boolean | null,
+    pause_date?: number | null,
+    resume_date?: number | null,
+    cancelled_at?: number | null,
+    cancel_reason?: string | null,
+    created_from_ip?: string | null,
+    resource_version?: number | null,
+    updated_at?: number | null,
+    has_scheduled_advance_invoices?: boolean | null,
+    has_scheduled_changes?: boolean | null,
+    payment_source_id?: string | null,
+    plan_free_quantity_in_decimal?: string | null,
+    plan_amount_in_decimal?: string | null,
+    cancel_schedule_created_at?: number | null,
+    offline_payment_method?: string | null,
+    channel?: string | null,
+    net_term_days?: number | null,
+    active_id?: string | null,
+    due_invoices_count?: number | null,
+    due_since?: number | null,
+    total_dues?: number | null,
+    mrr?: number | null,
+    exchange_rate?: number | null,
+    base_currency_code?: string | null,
+    invoice_notes?: string | null,
+    meta_data?: {
+    } | null,
+    deleted?: boolean | null,
+    changes_scheduled_at?: number | null,
+    cancel_reason_code?: string | null,
+    free_period?: number | null,
+    free_period_unit?: string | null,
+    create_pending_invoices?: boolean | null,
+    auto_close_invoices?: boolean | null,
+    business_entity_id?: string | null,
+    decommissioned?: boolean | null,
+    brand_id?: string | null,
+    subscription_items?: {
+      item_price_id?: string | null,
+      item_type?: string | null,
+      quantity?: number | null,
+      quantity_in_decimal?: string | null,
+      unit_price?: number | null,
+      unit_price_in_decimal?: string | null,
+      amount?: number | null,
+      current_term_start?: number | null,
+      current_term_end?: number | null,
+      next_billing_at?: number | null,
+      amount_in_decimal?: string | null,
+      billing_period?: number | null,
+      billing_period_unit?: string | null,
+      free_quantity?: number | null,
+      free_quantity_in_decimal?: string | null,
+      trial_end?: number | null,
+      billing_cycles?: number | null,
+      service_period_days?: number | null,
+      charge_on_event?: string | null,
+      charge_once?: boolean | null,
+      charge_on_option?: string | null,
+      proration_type?: string | null,
+      usage_accumulation_reset_frequency?: string | null,
+      description?: string | null
+    }[] | null,
+    item_tiers?: {
+      item_price_id?: string | null,
+      starting_unit?: number | null,
+      ending_unit?: number | null,
+      price?: number | null,
+      starting_unit_in_decimal?: string | null,
+      ending_unit_in_decimal?: string | null,
+      price_in_decimal?: string | null,
+      pricing_type?: string | null,
+      package_size?: number | null,
+      index?: number | null
+    }[] | null,
+    charged_items?: {
+      item_price_id?: string | null,
+      last_charged_at?: number | null
+    }[] | null,
+    coupons?: {
+      coupon_id?: string | null,
+      apply_till?: number | null,
+      applied_count?: number | null,
+      coupon_code?: string | null
+    }[] | null,
+    shipping_address?: {
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      company?: string | null,
+      phone?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      line3?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      validation_status?: string | null
+    } | null,
+    referral_info?: {
+      referral_code?: string | null,
+      coupon_code?: string | null,
+      referrer_id?: string | null,
+      external_reference_id?: string | null,
+      reward_status?: string | null,
+      referral_system?: string | null,
+      account_id?: string | null,
+      campaign_id?: string | null,
+      external_campaign_id?: string | null,
+      friend_offer_type?: string | null,
+      referrer_reward_type?: string | null,
+      notify_referral_system?: string | null,
+      destination_url?: string | null,
+      post_purchase_widget_enabled?: boolean | null
+    } | null,
+    billing_override?: {
+      max_excess_payment_usage?: number | null,
+      max_refundable_credits_usage?: number | null
+    } | null,
+    contract_term?: {
+      id?: string | null,
+      status?: string | null,
+      contract_start?: number | null,
+      contract_end?: number | null,
+      billing_cycle?: number | null,
+      action_at_term_end?: string | null,
+      total_contract_value?: number | null,
+      total_contract_value_before_tax?: number | null,
+      cancellation_cutoff_period?: number | null,
+      created_at?: number | null,
+      subscription_id?: string | null,
+      remaining_billing_cycles?: number | null
+    } | null,
+    discounts?: {
+      id?: string | null,
+      invoice_name?: string | null,
+      description?: string | null,
+      type?: string | null,
+      percentage?: number | null,
+      amount?: number | null,
+      quantity?: number | null,
+      currency_code?: string | null,
+      duration_type?: string | null,
+      period?: number | null,
+      period_unit?: string | null,
+      included_in_mrr?: boolean | null,
+      apply_on?: string | null,
+      item_price_id?: string | null,
+      created_at?: number | null,
+      apply_till?: number | null,
+      applied_count?: number | null,
+      coupon_id?: string | null,
+      index?: number | null
+    }[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`gifts.update`
+
+Update a gift. Updates the attributes of a gift. ### Prerequisites \& Constraints * The gift must be in the scheduled status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.chargebee.api.gifts.update({ giftId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventActions` | `all-disabled` | No | skip all actions to be done on the events |
+| `eventEmail` | `all-disabled` | No | skip only emails |
+| `eventWebhook` | `all-disabled` | No | skip only webhooks |
+| `businessEntityHeader` | `string` | No | If the site has multiple business entities, you can use this custom HTTP header to specify the business entity for which Chargebee should perform the operation. |
+| `giftId` | `string` | Yes | — |
+| `scheduled_at` | `number` | No | The new date/time at which the gift notification email is to be sent. The value must be greater than the current time. If [`no_expiry`](/docs/api/gifts/gift-object#no_expiry) is false, the value must also be less than [`claim_expiry_date`](/docs/api/gifts/gift-object#claim_expiry_date). |
+| `comment` | `string` | No | An internal comment. The comments are not retrievable via API and are only available on request via [Chargebee Support](https://www.chargebee.com/docs/billing/2.0/kb/getting-started/how-to-contact-chargebees-support-team?utm_source=docs_api&utm_medium=content&utm_campaign=support). |
+| `gift_receiver` | `object` | No | Parameters for gift_receiver. |
+
+<AccordionGroup>
+<Accordion title="gift_receiver full type">
+
+```text
+{
+  email?: string,
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift` | `object \| null` | No | Gift represents a subscription of a customer(**recipient** ) to a 'gift plan' which has been gifted by another customer(**gifter**). It may also have addons and coupons. Gift will be created only on immediate successful payment collection from the gifter's payment method. Gift is initially created in '**scheduled** ' state. The gift can be scheduled to be notified on a particular date to the recipient by passing 'scheduled_at'. If not, the recipient is notified immediately. Gift will be moved to '**unclaimed** ' state on the date of notification. If you pass auto_claim as true, gift status will be moved to '**claimed**' immediately, otherwise, the gift will remain 'unclaimed' till the recipient claims the gift. If the gift is not claimed before the claim_expiry_date, it will be moved to the '**expired**' state. #### GIFT SUBSCRIPTION Gift subscriptions will be created in '**future** ' state. Once the gift is claimed, the subscription will be moved to '**non-renewing**' state. #### INVOICE Gift subscriptions will be invoiced immediately. The invoice created has **is_gifted** as 'true' and **term_finalized** as 'false'. This is because initially the invoice term_start and term_end are set as the subscription's start_date till the end of the plan period. Once the gift is claimed, the invoice's term_finalized will be marked as 'true'. The term_start will be changed to the actual invoice's term, which is the gift-claim date and the term_end will be changed till plan's period. |
+| `subscription` | `object \| null` | No | A Chargebee subscription connects a customer record to products/services. It describes what the customer has signed up for and how often they're charged for it. The essential components of a subscription are: * A [plan-item price](/docs/api/item_prices). * Any addon- and charge-item prices applied to the subscription. * Any [coupons](/docs/api/coupons) applied. * Any [discounts](/docs/api/discounts) applied. The charges in a subscription are billed via invoices. **Note:** The maximum number of subscriptions for any given [customer](/docs/api/customers) ([active](/docs/api/subscriptions/subscription-object#status) or not) is 900. #### Subscription billing frequencies Chargebee offers two billing frequency options for subscriptions: * **Plan-based billing** (`default`): Subscriptions are billed based on the billing period defined for the item price of the `item_type` `plan`. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/subscriptions#plan-based-billing). * **Multi-frequency billing** : Subscriptions are billed according to the billing period of each recurring item price within the subscription. [Learn more](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing). **Important** [Limitations](https://www.chargebee.com/docs/billing/2.0/subscriptions/multi-frequency-billing#limitations) of Multi-frequency billing. The selection of the billing frequency preference is configured at the site level. #### Item price compatibility in a subscription When creating or updating a subscription, one of the item prices specified under subscription_items must be a plan-item price. The remaining must be compatible addon- or charge-item prices. An item price is compatible with a plan-item price if their currencies are the same. Additionally, an addon-item price is compatible with a plan-item price only if their billing frequencies meet the following conditions: \| `period_unit` for plan-item price \| Compatible `period_unit` for addon-item price \| Compatible period for addon-item price \| \|-----------------------------------\|-----------------------------------------------\|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `day` \| `day` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `10`, then the period of the addon-item price can be `10`, `5`, `2`, or `1`. \| \| `week` \| `week` or `day` \| The `period` (in days) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the period of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `week`, `period` can be `2` or `1`. * for `period_unit` as `day`, `period` can be `14`, `7`, `2`, or `1`. \| \| `month` \| `month` \| The `period` of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `6`, then the `period` of the addon-item price can be `6`, `3`, `2`, or `1`. \| \| `year` \| `year` or `month` \| The `period` (in months) of the plan-item price should be divisible by the `period` of the addon-item price. **Example** If the `period` of the plan-item price is `2`, then the `period` of the addon-item price can be as follows depending on the value of `period_unit`: * for `period_unit` as `year`, `period` can be `2` or `1`. * for `period_unit` as `month`, `period` can be `24`, `12`, `8`, `6`, `4`, `3`, `2`, or `1`. \| #### Tax provider fields **Avalara** : Merchants using **Avalara Sales Tax** can optionally associate each item price with a locationCode (from their Avalara company locations), so tax can be resolved correctly at the line item level. \| Field ID \| Field Value \| APIs \| \|--------------------------------------------------------------------------------\|----------------------------------------------------------------------\|--------------------------------------------------------------------------------\| \| `locationCode` \| Merchant to configure it on Avalara Platform under company locations \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| **Anrok**: Canadian customers can have multiple tax registration numbers. We currently support only sharing one tax registration number with Anrok. So we added a new field which can have comma separated multiple tax reg numbers for Anrok. Values configured in the field is passed as it is to Anrok for accurate tax calculation \| Field ID \| Field Value \| APIs \| \|---------------------------------------------------------------------------------------------------------------------------------------\|---------------------------------------------------------------\|---------------------------------------------------------------------------------------------------------------------------------------\| \| `additionalTaxRegistrationNumber` \| Canadian tax registration numbers in comma separated fashion. \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| \| APIs involving customer attributes. Also includes APIs where we are creating new customers. Eg: estimate, subscription, hosted pages. \| **Vertex**: Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Vertex Platform for seamless integration **Note:** Field Id like `customerCode` , `customerClass` , and`taxExempted` belong to the customer object. Field Id like `productCode` , `productClass` , `productTaxCode` , and `productClass` belong to the product object. \| Field ID \| Field Value \| APIs \| \|-----------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productCode` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Vertex Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `customerCode` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `customerClass` \| Merchant to configure it on Vertex Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **Taxamo:** Chargebee shares field IDs and corresponding values with merchants, who then configure them on the Taxamo Platform for seamless integration \| Field Id \| Field Value \| APIs \| \|------------------\|---------------------------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `productTaxCode` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `productClass` \| Merchant to configure it on Taxamo Platform \| APIs having [Item Prices](/docs/api/item_prices/item-price-object) attributes. \| \| `taxExempted` \| Merchant to configure it on Taxamo Platform \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **cbtaxes**: With CBTaxes, you can activate India IGST for customers located in Special Economic Zones (SEZ), implement zero-rated tax for SEZ customers, enable India IGST for customers outside of India, and set up zero-rated tax for customers outside of India. \| Field ID \| Field Value \| APIs \| \|---------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `indiaSez` \| `SEZ_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaSez` \| `SEZ_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_IGST_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| `indiaExport` \| `EXPORT_ZERO_RATED_TAX` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| **All**: For tax inclusive tax calculation, For tax exclusive tax calculation. This is currently used for price type overriding at customer level \| Field ID \| Field Value \| APIs \| \|-------------\|-------------------------\|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------\| \| `priceType` \| `TAX_INCLUSIVE` \| APIs involving [customer](/docs/api/customers/customer-object) attributes. Also includes APIs where we are creating new customers. For example: [estimate](/docs/api/estimates/estimate-for-creating-a-customer-and-subscription), [subscription](/docs/api/subscriptions), [hosted pages](/docs/api/hosted_pages/checkout-charge-items-and-one-time-charges). \| \| \| `TAX_EXCLUSIVE` \| \| \| \| `SITE_DEFAULT` or blank \| Removes price type override, and allows site level configuration to be used for tax calculation. \| #### Ramps API compatibility mode If you want to schedule changes on a subscription, use the [Ramps API](/docs/api/ramps). If you are currently scheduling changes through the [Update subscription API](/docs/api/subscriptions/update-subscription-for-items), migrate to the Ramps API. To get started, [request access for Subscription Ramps](https://app.chargebee.com/login?forward=https://app.chargebee.com/request_access/subscription-ramps&ref=feature). Chargebee will enable Ramps compatibility mode for your site. Once enabled, you can test the Ramps API without impacting your existing integrations. The following parts of the Billing API have subtle differences in behavior when the Ramps feature is disabled versus when it is enabled with compatibility mode. (Follow the links to learn more.) * The value of the [`subscription.has_scheduled_changes`](/docs/api/subscriptions/subscription-object#has_scheduled_changes) attribute. * [Update subscription](/docs/api/subscriptions/update-subscription-for-items#impact-scheduled-changes) * [Create Checkout for updating a subscription](/docs/api/hosted_pages/create-checkout-to-update-a-subscription#impact-scheduled-changes) * [Remove scheduled changes](/docs/api/subscriptions/remove-scheduled-changes) * [Retrieve with scheduled changes](/docs/api/subscriptions/retrieve-with-scheduled-changes) * [Create a quote for updating a subscription](/docs/api/quotes/create-a-quote-for-update-subscription-items) * [Edit a quote for updating a subscription](/docs/api/quotes/edit-update-subscription-quote-for-items) * [Portal sessions](/docs/api/portal_sessions#scheduled-subscription-changes) |
+
+<AccordionGroup>
+<Accordion title="gift full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  scheduled_at?: number | null,
+  auto_claim?: boolean | null,
+  no_expiry?: boolean | null,
+  claim_expiry_date?: number | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  gifter?: {
+    customer_id?: string | null,
+    invoice_id?: string | null,
+    signature?: string | null,
+    note?: string | null
+  } | null,
+  gift_receiver?: {
+    customer_id?: string | null,
+    subscription_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null
+  } | null,
+  gift_timelines?: {
+    status?: string | null,
+    occurred_at?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="subscription full type">
+
+```text
+{
+  id?: string | null,
+  currency_code?: string | null,
+  billing_period?: number | null,
+  billing_period_unit?: string | null,
+  start_date?: number | null,
+  trial_end?: number | null,
+  remaining_billing_cycles?: number | null,
+  po_number?: string | null,
+  auto_collection?: string | null,
+  plan_quantity_in_decimal?: string | null,
+  plan_unit_price_in_decimal?: string | null,
+  customer_id?: string | null,
+  status?: string | null,
+  trial_start?: number | null,
+  trial_end_action?: string | null,
+  current_term_start?: number | null,
+  current_term_end?: number | null,
+  next_billing_at?: number | null,
+  created_at?: number | null,
+  started_at?: number | null,
+  activated_at?: number | null,
+  contract_term_billing_cycle_on_renewal?: number | null,
+  override_relationship?: boolean | null,
+  pause_date?: number | null,
+  resume_date?: number | null,
+  cancelled_at?: number | null,
+  cancel_reason?: string | null,
+  created_from_ip?: string | null,
+  resource_version?: number | null,
+  updated_at?: number | null,
+  has_scheduled_advance_invoices?: boolean | null,
+  has_scheduled_changes?: boolean | null,
+  payment_source_id?: string | null,
+  plan_free_quantity_in_decimal?: string | null,
+  plan_amount_in_decimal?: string | null,
+  cancel_schedule_created_at?: number | null,
+  offline_payment_method?: string | null,
+  channel?: string | null,
+  net_term_days?: number | null,
+  active_id?: string | null,
+  due_invoices_count?: number | null,
+  due_since?: number | null,
+  total_dues?: number | null,
+  mrr?: number | null,
+  exchange_rate?: number | null,
+  base_currency_code?: string | null,
+  invoice_notes?: string | null,
+  meta_data?: {
+  } | null,
+  deleted?: boolean | null,
+  changes_scheduled_at?: number | null,
+  cancel_reason_code?: string | null,
+  free_period?: number | null,
+  free_period_unit?: string | null,
+  create_pending_invoices?: boolean | null,
+  auto_close_invoices?: boolean | null,
+  business_entity_id?: string | null,
+  decommissioned?: boolean | null,
+  brand_id?: string | null,
+  subscription_items?: {
+    item_price_id?: string | null,
+    item_type?: string | null,
+    quantity?: number | null,
+    quantity_in_decimal?: string | null,
+    unit_price?: number | null,
+    unit_price_in_decimal?: string | null,
+    amount?: number | null,
+    current_term_start?: number | null,
+    current_term_end?: number | null,
+    next_billing_at?: number | null,
+    amount_in_decimal?: string | null,
+    billing_period?: number | null,
+    billing_period_unit?: string | null,
+    free_quantity?: number | null,
+    free_quantity_in_decimal?: string | null,
+    trial_end?: number | null,
+    billing_cycles?: number | null,
+    service_period_days?: number | null,
+    charge_on_event?: string | null,
+    charge_once?: boolean | null,
+    charge_on_option?: string | null,
+    proration_type?: string | null,
+    usage_accumulation_reset_frequency?: string | null,
+    description?: string | null
+  }[] | null,
+  item_tiers?: {
+    item_price_id?: string | null,
+    starting_unit?: number | null,
+    ending_unit?: number | null,
+    price?: number | null,
+    starting_unit_in_decimal?: string | null,
+    ending_unit_in_decimal?: string | null,
+    price_in_decimal?: string | null,
+    pricing_type?: string | null,
+    package_size?: number | null,
+    index?: number | null
+  }[] | null,
+  charged_items?: {
+    item_price_id?: string | null,
+    last_charged_at?: number | null
+  }[] | null,
+  coupons?: {
+    coupon_id?: string | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_code?: string | null
+  }[] | null,
+  shipping_address?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    company?: string | null,
+    phone?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    line3?: string | null,
+    city?: string | null,
+    state_code?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    validation_status?: string | null
+  } | null,
+  referral_info?: {
+    referral_code?: string | null,
+    coupon_code?: string | null,
+    referrer_id?: string | null,
+    external_reference_id?: string | null,
+    reward_status?: string | null,
+    referral_system?: string | null,
+    account_id?: string | null,
+    campaign_id?: string | null,
+    external_campaign_id?: string | null,
+    friend_offer_type?: string | null,
+    referrer_reward_type?: string | null,
+    notify_referral_system?: string | null,
+    destination_url?: string | null,
+    post_purchase_widget_enabled?: boolean | null
+  } | null,
+  billing_override?: {
+    max_excess_payment_usage?: number | null,
+    max_refundable_credits_usage?: number | null
+  } | null,
+  contract_term?: {
+    id?: string | null,
+    status?: string | null,
+    contract_start?: number | null,
+    contract_end?: number | null,
+    billing_cycle?: number | null,
+    action_at_term_end?: string | null,
+    total_contract_value?: number | null,
+    total_contract_value_before_tax?: number | null,
+    cancellation_cutoff_period?: number | null,
+    created_at?: number | null,
+    subscription_id?: string | null,
+    remaining_billing_cycles?: number | null
+  } | null,
+  discounts?: {
+    id?: string | null,
+    invoice_name?: string | null,
+    description?: string | null,
+    type?: string | null,
+    percentage?: number | null,
+    amount?: number | null,
+    quantity?: number | null,
+    currency_code?: string | null,
+    duration_type?: string | null,
+    period?: number | null,
+    period_unit?: string | null,
+    included_in_mrr?: boolean | null,
+    apply_on?: string | null,
+    item_price_id?: string | null,
+    created_at?: number | null,
+    apply_till?: number | null,
+    applied_count?: number | null,
+    coupon_id?: string | null,
+    index?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

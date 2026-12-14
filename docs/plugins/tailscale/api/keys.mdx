@@ -1,0 +1,364 @@
+---
+title: "Tailscale API: Keys"
+sidebarTitle: "Keys"
+description: "Tailscale API reference for Keys: 5 `tailscale.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tailscale API reference](/plugins/tailscale/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`keys.create`
+
+Create an auth key (keyType "auth", the default) that adds a device to the tailnet, or a trust credential (keyType "client" for an OAuth client, "federated" for a federated identity). For an agent or server, make the auth key preauthorized, tagged (capabilities.devices.create.tags) and ephemeral so the node is removed when it goes offline. The secret is returned once in `key`: hand it to the machine right away, never paste it into chat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tailscale.api.keys.create({
+	description: 'agent node',
+	expirySeconds: 3600,
+	capabilities: {
+		devices: {
+			create: {
+				reusable: false,
+				ephemeral: true,
+				preauthorized: true,
+				tags: ['tag:agent'],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `keyType` | `auth \| client \| federated` | No | The type of key to create. Defaults to "auth" if omitted. |
+| `description` | `string` | No | A short string specifying the purpose of the key. Can be a maximum of 50 alphanumeric characters. Hyphens and spaces are also allowed. |
+| `capabilities` | `object` | No | — |
+| `expirySeconds` | `number` | No | Specifies the duration in seconds until the key expires. Defaults to 90 days if not supplied. Only applies to auth keys. |
+| `scopes` | `string[]` | No | A list of scopes to grant to the key. At least one scope is required for OAuth clients and federated identities. See [trust credentials scopes](https://tailscale.com/docs/reference/trust-credentials#scopes) for a list of available scopes. Only applies to OAuth clients and federated identities. |
+| `tags` | `string[]` | No | A list of tags associated to the trust credential. Auth keys created with this credential must have these exact tags, or tags owned by the credential's tags. Mandatory if the scopes include "devices:core" or "auth_keys". Only applies to OAuth clients and federated identities. |
+| `issuer` | `string` | No | The issuer of the OIDC identity token used in the token exchange. Must be a valid and publicly reachable https:// URL. Only applies to federated identities. |
+| `subject` | `string` | No | The pattern used when matching against the `sub` claim from an OIDC identity token. Patterns can include `*` characters to match against any character. Only applies to federated identities. |
+| `audience` | `string` | No | The value used when matching against the `aud` claim from an OIDC identity token. Specifying the audience is optional as Tailscale will generate a secure audience at creation time by default. It is recommended to let Tailscale generate the audience unless the identity provider you are integrating with requires a specific audience format. Only applies to federated identities. |
+| `customClaimRules` | `Record<string, string>` | No | A map of claim names to pattern strings used to match against arbitrary claims in the OIDC identity token. Patterns can include `*` characters to match against any character. Only applies to federated identities. |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  devices?: {
+    create?: {
+      reusable?: boolean,
+      ephemeral?: boolean,
+      preauthorized?: boolean,
+      tags?: string[],
+      nodeAttributes?: Record<string, string | number | boolean>
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | The secret key material (only populated at creation time). |
+| `keyType` | `string \| null` | No | The type of key. Can be one of "auth", "client", "federated", or "api". - "auth" refers to machine auth keys. - "client" refers to OAuth clients. - "federated" refers to federated identities. - "api" refers to personal API access tokens or tokens generated using an OAuth client or federated identity. |
+| `expirySeconds` | `number \| null` | No | Duration in seconds until the key expires. Only applies to auth keys. |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `expires` | `string \| null` | No | — |
+| `revoked` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `scopes` | `string[] \| null` | No | A list of scopes granted to the key. Only applies to OAuth clients, API access tokens, and federated identities. |
+| `tags` | `string[] \| null` | No | A list of tags associated to the trust credential. Auth keys created with this client must have these exact tags, or tags owned by the client's tags. Mandatory if the scopes include "devices:core" or "auth_keys". Only applies to OAuth clients and federated identities. |
+| `description` | `string \| null` | No | — |
+| `invalid` | `boolean \| null` | No | Response for a revoked (deleted) or expired key will have an `invalid` field set to true. |
+| `userId` | `string \| null` | No | ID of the user who created this key, empty for keys created by trust credentials. |
+| `audience` | `string \| null` | No | The value used when matching against the `aud` claim from an OIDC identity token. Specifying the audience is optional as Tailscale will generate a secure audience at creation time by default. It is recommended to let Tailscale generate the audience unless the identity provider you are integrating with requires a specific audience format. Only applies to federated identities. |
+| `issuer` | `string \| null` | No | The issuer of the OIDC identity token used in the token exchange. Must be a valid and publicly reachable https:// URL. Only applies to federated identities. |
+| `subject` | `string \| null` | No | The pattern used when matching against the `sub` claim from an OIDC identity token. This pattern can include `*` characters to match against any character. Only applies to federated identities. |
+| `customClaimRules` | `Record<string, string> \| null` | No | A map of claim names to pattern strings used to match against arbitrary claims in the OIDC identity token. Patterns can include `*` characters to match against any character. Only applies to federated identities. |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  devices?: {
+    create?: {
+      reusable?: boolean | null,
+      ephemeral?: boolean | null,
+      preauthorized?: boolean | null,
+      tags?: string[] | null,
+      nodeAttributes?: Record<string, string | number | boolean> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`keys.delete`
+
+Revoke a key. Devices already added with an auth key stay; anything using a revoked API token or OAuth client stops working. Cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tailscale.api.keys.delete({ keyId: 'kXYZ123CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `keyId` | `string` | Yes | The id of the key. The key ID can be found in the [admin console](https://login.tailscale.com/admin/settings/keys). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Tailscale accepted the call; it answers with no body. |
+
+
+
+---
+
+## get
+
+`keys.get`
+
+Get a key: type, description, scopes, tags, created, expires, revoked. Never returns the secret.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.keys.get({ keyId: 'kXYZ123CNTRL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `keyId` | `string` | Yes | The id of the key. The key ID can be found in the [admin console](https://login.tailscale.com/admin/settings/keys). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | The secret key material (only populated at creation time). |
+| `keyType` | `string \| null` | No | The type of key. Can be one of "auth", "client", "federated", or "api". - "auth" refers to machine auth keys. - "client" refers to OAuth clients. - "federated" refers to federated identities. - "api" refers to personal API access tokens or tokens generated using an OAuth client or federated identity. |
+| `expirySeconds` | `number \| null` | No | Duration in seconds until the key expires. Only applies to auth keys. |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `expires` | `string \| null` | No | — |
+| `revoked` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `scopes` | `string[] \| null` | No | A list of scopes granted to the key. Only applies to OAuth clients, API access tokens, and federated identities. |
+| `tags` | `string[] \| null` | No | A list of tags associated to the trust credential. Auth keys created with this client must have these exact tags, or tags owned by the client's tags. Mandatory if the scopes include "devices:core" or "auth_keys". Only applies to OAuth clients and federated identities. |
+| `description` | `string \| null` | No | — |
+| `invalid` | `boolean \| null` | No | Response for a revoked (deleted) or expired key will have an `invalid` field set to true. |
+| `userId` | `string \| null` | No | ID of the user who created this key, empty for keys created by trust credentials. |
+| `audience` | `string \| null` | No | The value used when matching against the `aud` claim from an OIDC identity token. Specifying the audience is optional as Tailscale will generate a secure audience at creation time by default. It is recommended to let Tailscale generate the audience unless the identity provider you are integrating with requires a specific audience format. Only applies to federated identities. |
+| `issuer` | `string \| null` | No | The issuer of the OIDC identity token used in the token exchange. Must be a valid and publicly reachable https:// URL. Only applies to federated identities. |
+| `subject` | `string \| null` | No | The pattern used when matching against the `sub` claim from an OIDC identity token. This pattern can include `*` characters to match against any character. Only applies to federated identities. |
+| `customClaimRules` | `Record<string, string> \| null` | No | A map of claim names to pattern strings used to match against arbitrary claims in the OIDC identity token. Patterns can include `*` characters to match against any character. Only applies to federated identities. |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  devices?: {
+    create?: {
+      reusable?: boolean | null,
+      ephemeral?: boolean | null,
+      preauthorized?: boolean | null,
+      tags?: string[] | null,
+      nodeAttributes?: Record<string, string | number | boolean> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`keys.list`
+
+List the keys of the caller (all: true for every key in the tailnet): auth keys, API access tokens, OAuth clients and federated identities, with expiry, scopes and tags. Never returns the secrets.
+
+**Risk:** `read`
+
+```ts
+await corsair.tailscale.api.keys.list({ all: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `all` | `boolean` | Yes | If set to true, this will return all auth keys, API access tokens and OAuth clients for the tailnet. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keys` | `object[] \| null` | No | A list of the active keys. |
+
+<AccordionGroup>
+<Accordion title="keys full type">
+
+```text
+{
+  id?: string | null,
+  key?: string | null,
+  keyType?: string | null,
+  expirySeconds?: number | null,
+  created?: string | null,
+  updated?: string | null,
+  expires?: string | null,
+  revoked?: string | null,
+  capabilities?: {
+    devices?: {
+      create?: {
+        reusable?: boolean | null,
+        ephemeral?: boolean | null,
+        preauthorized?: boolean | null,
+        tags?: string[] | null,
+        nodeAttributes?: Record<string, string | number | boolean> | null
+      } | null
+    } | null
+  } | null,
+  scopes?: string[] | null,
+  tags?: string[] | null,
+  description?: string | null,
+  invalid?: boolean | null,
+  userId?: string | null,
+  audience?: string | null,
+  issuer?: string | null,
+  subject?: string | null,
+  customClaimRules?: Record<string, string> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`keys.update`
+
+Change an OAuth client's or federated identity's description, scopes or tags (auth keys and API tokens can't be edited).
+
+**Risk:** `write`
+
+```ts
+await corsair.tailscale.api.keys.update({
+	keyId: 'kXYZ123CNTRL',
+	keyType: 'client',
+	scopes: ['devices:core:read', 'policy_file:read'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tailnet` | `string` | No | The tailnet ID (T1234CNTRL, from Settings → General) or "-", the tailnet the key belongs to. Defaults to the plugin's `tailnet` option, else "-". |
+| `keyId` | `string` | Yes | The id of the key. The key ID can be found in the [admin console](https://login.tailscale.com/admin/settings/keys). |
+| `keyType` | `client \| federated` | No | The type of the key being updated. |
+| `description` | `string` | No | A short string specifying the purpose of the key. Can be a maximum of 50 alphanumeric characters. Hyphens and spaces are also allowed. |
+| `scopes` | `string[]` | No | A list of scopes to grant to the key. At least one scope is required. See [trust credentials scopes](https://tailscale.com/docs/reference/trust-credentials#scopes) for a list of available scopes. |
+| `tags` | `string[]` | No | A list of tags associated to the trust credential. Auth keys created with this credential must have these exact tags, or tags owned by the credential's tags. Mandatory if the scopes include "devices:core" or "auth_keys". |
+| `issuer` | `string` | No | The issuer of the OIDC identity token used in the token exchange. Must be a valid https:// URL. Only applies to federated identities. |
+| `subject` | `string` | No | The pattern used when matching against the `sub` claim from an OIDC identity token. Patterns can include `*` characters to match against any character. Only applies to federated identities. |
+| `audience` | `string` | No | The value used when matching against the `aud` claim from an OIDC identity token. Only applies to federated identities. |
+| `customClaimRules` | `Record<string, string>` | No | A map of claim names to pattern strings used to match against arbitrary claims in the OIDC identity token. Patterns can include `*` characters to match against any character. Only applies to federated identities. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `key` | `string \| null` | No | The secret key material (only populated at creation time). |
+| `keyType` | `string \| null` | No | The type of key. Can be one of "auth", "client", "federated", or "api". - "auth" refers to machine auth keys. - "client" refers to OAuth clients. - "federated" refers to federated identities. - "api" refers to personal API access tokens or tokens generated using an OAuth client or federated identity. |
+| `expirySeconds` | `number \| null` | No | Duration in seconds until the key expires. Only applies to auth keys. |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+| `expires` | `string \| null` | No | — |
+| `revoked` | `string \| null` | No | — |
+| `capabilities` | `object \| null` | No | — |
+| `scopes` | `string[] \| null` | No | A list of scopes granted to the key. Only applies to OAuth clients, API access tokens, and federated identities. |
+| `tags` | `string[] \| null` | No | A list of tags associated to the trust credential. Auth keys created with this client must have these exact tags, or tags owned by the client's tags. Mandatory if the scopes include "devices:core" or "auth_keys". Only applies to OAuth clients and federated identities. |
+| `description` | `string \| null` | No | — |
+| `invalid` | `boolean \| null` | No | Response for a revoked (deleted) or expired key will have an `invalid` field set to true. |
+| `userId` | `string \| null` | No | ID of the user who created this key, empty for keys created by trust credentials. |
+| `audience` | `string \| null` | No | The value used when matching against the `aud` claim from an OIDC identity token. Specifying the audience is optional as Tailscale will generate a secure audience at creation time by default. It is recommended to let Tailscale generate the audience unless the identity provider you are integrating with requires a specific audience format. Only applies to federated identities. |
+| `issuer` | `string \| null` | No | The issuer of the OIDC identity token used in the token exchange. Must be a valid and publicly reachable https:// URL. Only applies to federated identities. |
+| `subject` | `string \| null` | No | The pattern used when matching against the `sub` claim from an OIDC identity token. This pattern can include `*` characters to match against any character. Only applies to federated identities. |
+| `customClaimRules` | `Record<string, string> \| null` | No | A map of claim names to pattern strings used to match against arbitrary claims in the OIDC identity token. Patterns can include `*` characters to match against any character. Only applies to federated identities. |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  devices?: {
+    create?: {
+      reusable?: boolean | null,
+      ephemeral?: boolean | null,
+      preauthorized?: boolean | null,
+      tags?: string[] | null,
+      nodeAttributes?: Record<string, string | number | boolean> | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,93 @@
+---
+title: "DocuSeal API: Tools"
+sidebarTitle: "Tools"
+description: "DocuSeal API reference for Tools: 2 `docuseal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [DocuSeal API reference](/plugins/docuseal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## mergePdfs
+
+`tools.mergePdfs`
+
+Merge two or more base64-encoded PDFs into one and return it base64-encoded; stores nothing
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.tools.mergePdfs({ files: ['<base64 PDF>', '<base64 PDF>'] });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `string[]` | Yes | Base64-encoded PDF files, merged in this order (at least 2). |
+
+Stateless: the merged PDF comes back base64-encoded and nothing is stored. Not in the published OpenAPI file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string` | Yes | The merged PDF, base64-encoded. |
+
+
+
+---
+
+## verifyPdf
+
+`tools.verifyPdf`
+
+Check a base64-encoded signed PDF's digital signatures and whether it matches a document this account completed
+
+**Risk:** `read`
+
+```ts
+await corsair.docuseal.api.tools.verifyPdf({ file: '<base64 signed PDF>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string` | Yes | A base64-encoded signed PDF. |
+
+`checksum_status` is `verified` when the file is a document this account completed. Not in the published OpenAPI file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checksum_status` | `string` | Yes | `verified` when the file matches a document this account completed, else `not_found`. |
+| `signatures` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="signatures full type">
+
+```text
+{
+  verification_result?: {
+    type?: string | null,
+    content?: string | null
+  }[] | null,
+  signer_name?: string | null,
+  signing_reason?: string | null,
+  signing_time?: string | null,
+  signature_type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

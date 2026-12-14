@@ -1,0 +1,1655 @@
+---
+title: "Voiceflow API: Documents"
+sidebarTitle: "Documents"
+description: "Voiceflow API reference for Documents: 12 `voiceflow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Voiceflow API reference](/plugins/voiceflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createManagedSitemap
+
+`documents.createManagedSitemap`
+
+Creates one sitemap document that imports the pages its sitemap lists as URL documents and re-syncs them on `refreshRate`, adding newly listed pages and removing dropped ones. The response is the sitemap document with status `PENDING`; fetch it by ID to read its status and, on `ERROR`, `data.sync.failure.message`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.documents.createManagedSitemap({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', sitemapURL: 'https://www.voiceflow.com/sitemap.xml' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `markdownConversion` | `boolean \| true \| false` | No | When enabled, HTML is automatically converted to markdown to generate better chunks. |
+| `llmBasedChunks` | `boolean \| true \| false` | No | When enabled, an LLM groups the content into logical sections by topic instead of splitting it on a fixed size. Best for complex documents covering varied topics. |
+| `llmGeneratedQ` | `boolean \| true \| false` | No | When enabled, an LLM will be used to generate a question based on the document context and specific chunk, then prepend it to the chunk. This enhances retrieval by aligning chunks with potential user queries. |
+| `llmContentSummarization` | `boolean \| true \| false` | No | When enabled, an LLM summarizes and rewrites the content, removing unnecessary information and focusing on important parts to optimize for retrieval. Limited to 15 rows per table upload. |
+| `llmPrependContext` | `boolean \| true \| false` | No | When enabled, an LLM generates a context summary based on the document and chunk context, and prepends it to each chunk. This improves retrieval by providing additional context to each chunk. Note: If both llmGeneratedQ and llmPrependContext are set to true, llmGeneratedQ takes precedence, and the context summarization will not be applied. |
+| `singleChunk` | `boolean \| true \| false` | No | When enabled, the whole document is stored as a single chunk, so retrieval returns it in full. Documents above the embedding model input limit (about 30,000 characters) are split into chunks as usual. Takes precedence over llmBasedChunks. |
+| `sitemapURL` | `string` | Yes | The HTTPS URL of the sitemap to read. A bare site URL works too — when it does not end in `.xml`, `/sitemap.xml`, `/sitemap_index.xml` and `/sitemap/sitemap.xml` are probed in turn. |
+| `patterns` | `object` | No | Which of the pages the sitemap lists it keeps. Matching is case-insensitive and unanchored: a pattern with no `*` matches any URL containing it as a substring (`/blog/`), while `*` matches any run of characters (`*/tag/*`, `*.pdf`). |
+| `refreshRate` | `daily \| weekly \| monthly \| never` | No | How often the sitemap is re-read to add the pages it newly lists and remove the ones it no longer does. Its pages are re-crawled on the same schedule. |
+| `metadata` | `object[]` | No | Metadata tags attached to the sitemap and to every page it imports, used to filter knowledge base retrieval at runtime. |
+| `folderID` | `string` | No | The ID of the Knowledge Base folder to file the sitemap and the pages it imports under. Omit to create them at the top level. |
+
+<AccordionGroup>
+<Accordion title="patterns full type">
+
+```text
+{
+  include?: string[],
+  exclude?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSitemap
+
+`documents.createSitemap`
+
+Reads a sitemap and creates one URL document for each page it lists, applying the same `refreshRate`, metadata, and folder to every document. These documents do not re-read the sitemap afterward; create a managed sitemap for a site that should stay current.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.documents.createSitemap({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', sitemapURL: 'https://www.voiceflow.com/sitemap.xml' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `markdownConversion` | `boolean \| true \| false` | No | When enabled, HTML is automatically converted to markdown to generate better chunks. |
+| `llmBasedChunks` | `boolean \| true \| false` | No | When enabled, an LLM groups the content into logical sections by topic instead of splitting it on a fixed size. Best for complex documents covering varied topics. |
+| `llmGeneratedQ` | `boolean \| true \| false` | No | When enabled, an LLM will be used to generate a question based on the document context and specific chunk, then prepend it to the chunk. This enhances retrieval by aligning chunks with potential user queries. |
+| `llmContentSummarization` | `boolean \| true \| false` | No | When enabled, an LLM summarizes and rewrites the content, removing unnecessary information and focusing on important parts to optimize for retrieval. Limited to 15 rows per table upload. |
+| `llmPrependContext` | `boolean \| true \| false` | No | When enabled, an LLM generates a context summary based on the document and chunk context, and prepends it to each chunk. This improves retrieval by providing additional context to each chunk. Note: If both llmGeneratedQ and llmPrependContext are set to true, llmGeneratedQ takes precedence, and the context summarization will not be applied. |
+| `singleChunk` | `boolean \| true \| false` | No | When enabled, the whole document is stored as a single chunk, so retrieval returns it in full. Documents above the embedding model input limit (about 30,000 characters) are split into chunks as usual. Takes precedence over llmBasedChunks. |
+| `sitemapURL` | `string` | Yes | The HTTPS URL of the sitemap to read. A bare site URL works too — when it does not end in `.xml`, `/sitemap.xml`, `/sitemap_index.xml` and `/sitemap/sitemap.xml` are probed in turn. |
+| `exclude` | `string[]` | No | Patterns that drop a URL from the import when any one of them matches. Matching is case-insensitive and unanchored: a pattern with no `*` matches any URL containing it as a substring (`/blog/`), while `*` matches any run of characters (`*/tag/*`, `*.pdf`). |
+| `metadata` | `object[]` | No | Metadata tags attached to the document, used to filter knowledge base retrieval at runtime. |
+| `refreshRate` | `daily \| weekly \| monthly \| never` | No | How often the URL is automatically re-crawled to refresh the document content. |
+| `folderID` | `string` | No | The ID of the Knowledge Base folder to file every document the import creates or reuses under. Without it, new documents start at the top level and reused ones keep their folder. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | How many documents the import produced, counting reused ones. |
+| `excluded` | `number \| null` | No | How many valid URLs the `exclude` patterns removed. Zero when no patterns were given. |
+| `dropped` | `number \| null` | No | How many entries the sitemap listed that are not usable URLs and were skipped. |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createTable
+
+`documents.createTable`
+
+Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.documents.createTable({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	name: 'Shipping FAQ',
+	items: [{ question: 'How long does shipping take?', answer: 'Orders ship within two business days.' }],
+	schema: {
+		searchableFields: ['question'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `maxChunkSize` | `string \| number` | No | Determines how granularly each document is broken up. Range available is 500-1500 tokens, default is 1000. Smaller chunk size means narrower context, faster response, less tokens consumed, and greater risk of less accurate answers. Max chunk size affects the total amount of chunks parsed from a document - i.e., larger chunks means less chunks retrieved. |
+| `overwrite` | `boolean \| true \| false` | No | If set to true, the existing table with the same name will be overwritten. |
+| `markdownConversion` | `boolean \| true \| false` | No | When enabled, HTML is automatically converted to markdown to generate better chunks. |
+| `llmBasedChunks` | `boolean \| true \| false` | No | Whether to split the document into chunks with a model rather than by fixed size. |
+| `llmGeneratedQ` | `boolean \| true \| false` | No | When enabled, an LLM will be used to generate a question based on the document context and specific chunk, then prepend it to the chunk. This enhances retrieval by aligning chunks with potential user queries. |
+| `llmContentSummarization` | `boolean \| true \| false` | No | When enabled, an LLM summarizes and rewrites the content, removing unnecessary information and focusing on important parts to optimize for retrieval. Limited to 15 rows per table upload. |
+| `llmPrependContext` | `boolean \| true \| false` | No | When enabled, an LLM generates a context summary based on the document and chunk context, and prepends it to each chunk. This improves retrieval by providing additional context to each chunk. Note: If both llmGeneratedQ and llmPrependContext are set to true, llmGeneratedQ takes precedence, and the context summarization will not be applied. |
+| `singleChunk` | `boolean \| true \| false` | No | When enabled, the whole document is stored as a single chunk, so retrieval returns it in full. Documents above the embedding model input limit (about 30,000 characters) are split into chunks as usual. Takes precedence over llmBasedChunks. |
+| `url` | `string` | No | An optional source URL to associate with the table document. |
+| `name` | `string` | Yes | — |
+| `items` | `Record<string, any>[]` | Yes | The table rows to ingest; each row is a flat object and becomes its own chunk. |
+| `schema` | `object` | Yes | Declares which top-level keys of each row are full-text searchable versus row-level metadata. |
+| `metadata` | `object[]` | No | Metadata tags attached to the document, used to filter knowledge base retrieval at runtime. |
+| `folderID` | `string` | No | The ID of the Knowledge Base folder to file the document under. Without it, a new document starts at the top level and a document this overwrites keeps its folder; move one to the top level with `folderID: null` on the document update. File names and URLs are unique across the whole Knowledge Base, not per folder, so an overwrite replaces the one document with that name or URL and, with `folderID`, moves it into this folder. |
+
+<AccordionGroup>
+<Accordion title="schema full type">
+
+```text
+{
+  metadataFields?: string[],
+  searchableFields: string[]
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createText
+
+`documents.createText`
+
+Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.documents.createText({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	file: { base64: 'T3JkZXJzIHNoaXAgd2l0aGluIHR3byBidXNpbmVzcyBkYXlzLiBSZXR1cm5zIGFyZSBhY2NlcHRlZCBmb3IgMzAgZGF5cy4=', filename: 'shipping-policy.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `maxChunkSize` | `string \| number` | No | Determines how granularly each document is broken up. Range available is 500-1500 tokens, default is 1000. Smaller chunk size means narrower context, faster response, less tokens consumed, and greater risk of less accurate answers. Max chunk size affects the total amount of chunks parsed from a document - i.e., larger chunks means less chunks retrieved. |
+| `overwrite` | `boolean \| true \| false` | No | If set to true, the existing table with the same name will be overwritten. |
+| `markdownConversion` | `boolean \| true \| false` | No | When enabled, HTML is automatically converted to markdown to generate better chunks. |
+| `llmBasedChunks` | `boolean \| true \| false` | No | Whether to split the document into chunks with a model rather than by fixed size. |
+| `llmGeneratedQ` | `boolean \| true \| false` | No | When enabled, an LLM will be used to generate a question based on the document context and specific chunk, then prepend it to the chunk. This enhances retrieval by aligning chunks with potential user queries. |
+| `llmContentSummarization` | `boolean \| true \| false` | No | When enabled, an LLM summarizes and rewrites the content, removing unnecessary information and focusing on important parts to optimize for retrieval. Limited to 15 rows per table upload. |
+| `llmPrependContext` | `boolean \| true \| false` | No | When enabled, an LLM generates a context summary based on the document and chunk context, and prepends it to each chunk. This improves retrieval by providing additional context to each chunk. Note: If both llmGeneratedQ and llmPrependContext are set to true, llmGeneratedQ takes precedence, and the context summarization will not be applied. |
+| `singleChunk` | `boolean \| true \| false` | No | When enabled, the whole document is stored as a single chunk, so retrieval returns it in full. Documents above the embedding model input limit (about 30,000 characters) are split into chunks as usual. Takes precedence over llmBasedChunks. |
+| `url` | `string` | No | An optional source URL to associate with the uploaded document. |
+| `canEdit` | `boolean` | No | If true, the document content can be edited in the Creator after upload. |
+| `metadata` | `string` | No | A JSON-encoded array of `{ key, values }` metadata tags attached to the document, used to filter knowledge base retrieval at runtime. |
+| `folderID` | `string` | No | The ID of the Knowledge Base folder to file the document under. Without it, a new document starts at the top level and a document this overwrites keeps its folder; move one to the top level with `folderID: null` on the document update. File names and URLs are unique across the whole Knowledge Base, not per folder, so an overwrite replaces the one document with that name or URL and, with `folderID`, moves it into this folder. |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createUrl
+
+`documents.createUrl`
+
+Adds a document to the knowledge base, a source the knowledge base retrieves from. The response carries the ID that later calls address it by.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.documents.createUrl({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main', url: 'https://www.voiceflow.com/docs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `maxChunkSize` | `string \| number` | No | Determines how granularly each document is broken up. Range available is 500-1500 tokens, default is 1000. Smaller chunk size means narrower context, faster response, less tokens consumed, and greater risk of less accurate answers. Max chunk size affects the total amount of chunks parsed from a document - i.e., larger chunks means less chunks retrieved. |
+| `overwrite` | `boolean \| true \| false` | No | If set to true, the existing table with the same name will be overwritten. |
+| `markdownConversion` | `boolean \| true \| false` | No | When enabled, HTML is automatically converted to markdown to generate better chunks. |
+| `llmBasedChunks` | `boolean \| true \| false` | No | Whether to split the document into chunks with a model rather than by fixed size. |
+| `llmGeneratedQ` | `boolean \| true \| false` | No | When enabled, an LLM will be used to generate a question based on the document context and specific chunk, then prepend it to the chunk. This enhances retrieval by aligning chunks with potential user queries. |
+| `llmContentSummarization` | `boolean \| true \| false` | No | When enabled, an LLM summarizes and rewrites the content, removing unnecessary information and focusing on important parts to optimize for retrieval. Limited to 15 rows per table upload. |
+| `llmPrependContext` | `boolean \| true \| false` | No | When enabled, an LLM generates a context summary based on the document and chunk context, and prepends it to each chunk. This improves retrieval by providing additional context to each chunk. Note: If both llmGeneratedQ and llmPrependContext are set to true, llmGeneratedQ takes precedence, and the context summarization will not be applied. |
+| `singleChunk` | `boolean \| true \| false` | No | When enabled, the whole document is stored as a single chunk, so retrieval returns it in full. Documents above the embedding model input limit (about 30,000 characters) are split into chunks as usual. Takes precedence over llmBasedChunks. |
+| `url` | `string` | Yes | The URL of the web page to crawl and ingest into the knowledge base. |
+| `metadata` | `object[]` | No | Metadata tags attached to the document, used to filter knowledge base retrieval at runtime. |
+| `refreshRate` | `daily \| weekly \| monthly \| never` | No | How often the URL is automatically re-crawled to refresh the document content. |
+| `folderID` | `string` | No | The ID of the Knowledge Base folder to file the document under. Without it, a new document starts at the top level and a document this overwrites keeps its folder; move one to the top level with `folderID: null` on the document update. File names and URLs are unique across the whole Knowledge Base, not per folder, so an overwrite replaces the one document with that name or URL and, with `folderID`, moves it into this folder. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Deletes a single document by ID. A document is a source the knowledge base retrieves from. The response carries only a confirmation message, so refetch the documents to see what is left.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.documents.delete({ documentID: '6745c1a9e3b0f2a1d4c8e90d', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentID` | `string` | Yes | The ID of the knowledge base document to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the deletion. |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Returns a single document by ID, with the fields that define it. A document is a source the knowledge base retrieves from.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.documents.get({ documentID: '6745c1a9e3b0f2a1d4c8e90d', projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentID` | `string` | Yes | The ID of the knowledge base document to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null,
+  chunks?: {
+    chunkID?: string | null,
+    content?: string | null,
+    metadata?: Record<string, any> | null
+  }[] | null,
+  metadata?: {
+    key?: string | null,
+    values?: string[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Returns every document in the knowledge base. A document is a source the knowledge base retrieves from. The call takes no paging parameters, so one request yields the whole set.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.documents.list({ projectID: '6745c1a9e3b0f2a1d4c8e901', environmentAlias: 'main' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `sitemapDocumentID` | `string` | No | When provided, only the pages imported by the sitemap document with this ID are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documents` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="documents full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChanges
+
+`documents.listChanges`
+
+List the pages that sitemap syncs added or removed, and that refreshes found changed, in a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.documents.listChanges({
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	from: '2026-11-01T00:00:00.000Z',
+	to: '2026-11-30T23:59:59.000Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `from` | `string` | Yes | Only changes recorded at or after this ISO 8601 timestamp are returned. |
+| `to` | `string` | Yes | Only changes recorded before this ISO 8601 timestamp are returned. |
+| `sitemapDocumentID` | `string` | No | When provided, only changes to the pages of the sitemap document with this ID are returned. |
+| `type` | `added \| updated \| removed` | No | When provided, only changes of this type are returned. |
+| `cursor` | `string` | No | The nextCursor of the previous page. Leave it out for the first page. |
+| `limit` | `number` | No | The most changes to return. Defaults to 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changes` | `object[] \| null` | No | Newest first. |
+| `nextCursor` | `string \| null` | No | Present when more changes follow. Send it as cursor. |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  date?: string | null,
+  type?: string | null,
+  documentID?: string | null | null,
+  url?: string | null | null,
+  sitemapDocumentID?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewSitemap
+
+`documents.previewSitemap`
+
+Reads a sitemap and returns the page URLs an import would turn into documents, without creating anything. Call it before creating from the sitemap to see the set, the plan's per-import limit, and whether the list was truncated.
+
+**Risk:** `read`
+
+```ts
+await corsair.voiceflow.api.documents.previewSitemap({ projectID: '6745c1a9e3b0f2a1d4c8e901', sitemapURL: 'https://www.voiceflow.com/sitemap.xml' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `sitemapURL` | `string` | Yes | The HTTPS URL of the sitemap to read. A bare site URL works too — when it does not end in `.xml`, `/sitemap.xml`, `/sitemap_index.xml` and `/sitemap/sitemap.xml` are probed in turn. |
+| `exclude` | `string[]` | No | Patterns that drop a URL from the import when any one of them matches. Matching is case-insensitive and unanchored: a pattern with no `*` matches any URL containing it as a substring (`/blog/`), while `*` matches any run of characters (`*/tag/*`, `*.pdf`). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[] \| null` | No | The URLs that would be imported, in sitemap order, capped at `limit` entries. |
+| `total` | `number \| null` | No | How many URLs the sitemap yields once `exclude` is applied, before the cap. |
+| `limit` | `number \| null` | No | The most URL documents this plan allows in a single import. |
+| `truncated` | `boolean \| null` | No | True when `total` is above `limit`, meaning `urls` is only part of what the sitemap holds. |
+| `excluded` | `number \| null` | No | How many valid URLs the `exclude` patterns removed. Zero when no patterns were given. |
+| `dropped` | `number \| null` | No | How many entries the sitemap listed that are not usable URLs and were skipped. |
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Replace the complete content of a text or Markdown document, update metadata tags or move it to another Knowledge base folder in the selected Environment draft. Content isolation is workspace-gated. Replacing a document shared by another draft or published version can create a separate copy with a new ID. Read the response message, list documents again in that Environment to resolve its current ID, then Get document until status is SUCCESS. Set folderID to null to move the document to the top level.
+
+**Risk:** `write`
+
+```ts
+await corsair.voiceflow.api.documents.update({
+	documentID: '6745c1a9e3b0f2a1d4c8e90d',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	content: 'Orders ship within one business day. Returns are accepted for 30 days.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentID` | `string` | Yes | The current Knowledge base document ID in the selected Environment. A content replacement can fork this document; resolve its current ID again before polling the result. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `metadata` | `object[]` | No | Replaces the document's metadata tags. Leave it out to keep them. |
+| `folderID` | `string \| null` | No | The ID of the Knowledge Base folder to move the document into, or null to move it to the top level. Leave it out to keep its folder. |
+| `content` | `string` | No | The whole new text of a text or Markdown document. Replaces its content and reprocesses it. With Environment-specific content enabled, replacing a document used by another draft or published version can create a new document ID for the selected draft; resolve its current ID again before polling. Earlier shared-content workspaces update the document wherever it is held. Refused for other document types. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  values: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | A human-readable message confirming the update. |
+
+
+
+---
+
+## updateManagedSitemap
+
+`documents.updateManagedSitemap`
+
+Changes the import settings of an existing managed sitemap: its include and exclude patterns, its refresh rate, and its smart chunking. A new set of patterns replaces the stored set whole and applies from the sitemap's next sync.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.voiceflow.api.documents.updateManagedSitemap({
+	documentID: '6745c1a9e3b0f2a1d4c8e90d',
+	projectID: '6745c1a9e3b0f2a1d4c8e901',
+	environmentAlias: 'main',
+	refreshRate: 'weekly',
+	patterns: {
+		include: ['/help/'],
+		exclude: ['/blog/'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentID` | `string` | Yes | The ID of the managed sitemap document to operate on. |
+| `projectID` | `string` | Yes | The ID of the project to operate on. |
+| `environmentAlias` | `string` | Yes | The alias of the environment to operate on (e.g. `main`). |
+| `patterns` | `object` | No | Replaces the stored patterns whole, so send both lists even when changing one. Matching is case-insensitive and unanchored: a pattern with no `*` matches any URL containing it as a substring (`/blog/`), while `*` matches any run of characters (`*/tag/*`, `*.pdf`). |
+| `refreshRate` | `daily \| weekly \| monthly \| never` | No | How often the sitemap is re-read to add the pages it newly lists and remove the ones it no longer does. Its pages are re-crawled on the same schedule. Also applied to the pages it has already imported. |
+| `markdownConversion` | `boolean \| true \| false` | No | When enabled, HTML is automatically converted to markdown to generate better chunks. |
+| `llmBasedChunks` | `boolean \| true \| false` | No | When enabled, an LLM groups the content into logical sections by topic instead of splitting it on a fixed size. Best for complex documents covering varied topics. |
+| `llmGeneratedQ` | `boolean \| true \| false` | No | When enabled, an LLM will be used to generate a question based on the document context and specific chunk, then prepend it to the chunk. This enhances retrieval by aligning chunks with potential user queries. |
+| `llmContentSummarization` | `boolean \| true \| false` | No | When enabled, an LLM summarizes and rewrites the content, removing unnecessary information and focusing on important parts to optimize for retrieval. Limited to 15 rows per table upload. |
+| `llmPrependContext` | `boolean \| true \| false` | No | When enabled, an LLM generates a context summary based on the document and chunk context, and prepends it to each chunk. This improves retrieval by providing additional context to each chunk. Note: If both llmGeneratedQ and llmPrependContext are set to true, llmGeneratedQ takes precedence, and the context summarization will not be applied. |
+| `singleChunk` | `boolean \| true \| false` | No | When enabled, the whole document is stored as a single chunk, so retrieval returns it in full. Documents above the embedding model input limit (about 30,000 characters) are split into chunks as usual. Takes precedence over llmBasedChunks. |
+
+<AccordionGroup>
+<Accordion title="patterns full type">
+
+```text
+{
+  include: string[],
+  exclude: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `document` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id?: string | null,
+  data?: {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    title?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    contentChangedAt?: string | null,
+    accessTokenID?: number | null,
+    integrationExternalID?: string | null,
+    source?: string | null,
+    sitemapDocumentID?: string | null | null,
+    integrationDocumentID?: string | null | null,
+    integrationPath?: string[] | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    canEdit?: boolean | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    rowsCount?: number | null,
+    url?: string | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    url?: string | null,
+    refreshRate?: string | null,
+    refreshTime?: string | null | null,
+    refreshTimezone?: string | null | null,
+    lastSuccessUpdate?: string | null,
+    lastRefreshScheduledFor?: string | null | null,
+    patterns?: {
+      include?: string[] | null,
+      exclude?: string[] | null
+    } | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | {
+    type?: string | null,
+    name?: string | null,
+    source?: string | null,
+    config?: {
+      filters?: Record<string, any> | null,
+      preserveStructure?: boolean | null,
+      importMetadata?: boolean | null,
+      connection?: {
+        fingerprint?: string | null
+      } | null,
+      exclude?: {
+        key?: string | null,
+        name?: string | null
+      }[] | null
+    } | null,
+    refreshRate?: string | null,
+    lastSuccessUpdate?: string | null,
+    sync?: {
+      syncedAt?: string | null,
+      startedAt?: string | null | null,
+      addedCount?: number | null,
+      removedCount?: number | null,
+      failure?: {
+        message?: string | null,
+        at?: string | null,
+        code?: string | null
+      } | null | null
+    } | null | null
+  } | null | null,
+  status?: {
+    type?: string | null,
+    data?: any | null
+  } | null,
+  smartChunking?: {
+    markdownConversion?: boolean | string | null,
+    llmBasedChunks?: boolean | string | null,
+    llmGeneratedQ?: boolean | string | null,
+    llmContentSummarization?: boolean | string | null,
+    llmPrependContext?: boolean | string | null,
+    singleChunk?: boolean | string | null
+  } | null | null,
+  folderID?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

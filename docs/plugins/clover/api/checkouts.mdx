@@ -1,0 +1,111 @@
+---
+title: "Clover API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "Clover API reference for Checkouts: 1 `clover.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Clover API reference](/plugins/clover/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`checkouts.create`
+
+Create checkout. Clover POST /invoicingcheckoutservice/v1/checkouts.
+
+**Risk:** `write`
+
+```ts
+await corsair.clover.api.checkouts.create({
+	shoppingCart: {
+		lineItems: [{ price: 1, name: '', unitQty: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchantId` | `string` | No | Clover merchant identifier (mid). |
+| `pageConfigUuid` | `string` | No | Optional. The universally unique identifier (UUID) for the page configuration. This is especially useful for merchants who operate multiple locations and need a distinct checkout experience for each location. If you do not provide this parameter, the page uses the default configuration for the merchant. |
+| `customer` | `object` | No | Customer details for the checkout. Note: 1- If merchant uses hosted checkout with the customer information feature enabled (HCO_CUSTOMER_INFO_FEATURE_ENABLED), then it is mandatory to enter the customer’s firstname, lastname, and email address information to create a hosted checkout session. The merchant can also customize which fields are required on the Merchant Dashboard &gt; Account & Setup &gt; Hosted Checkout &gt; Customer Information &gt; Customize. 2- If the merchant uses hosted checkout without enabling the customer information feature, then only the customer's first name or last name or email address is required to create a hosted checkout session. |
+| `redirectUrls` | `object` | No | — |
+| `shoppingCart` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customer full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  email?: string,
+  phoneNumber?: string,
+  address?: {
+    address1?: string,
+    address2?: string,
+    state?: string,
+    city?: string,
+    country?: string,
+    zip?: string
+  },
+  customerMetaData?: {
+    businessName?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="redirectUrls full type">
+
+```text
+{
+  success?: string,
+  failure?: string,
+  cancel?: string
+}
+```
+</Accordion>
+
+<Accordion title="shoppingCart full type">
+
+```text
+{
+  lineItems: {
+    note?: string,
+    price: number,
+    name: string,
+    unitQty: number,
+    itemRefUuid?: string,
+    taxRates?: {
+      rate?: number,
+      taxAmount?: number,
+      name?: string,
+      id: string
+    }[]
+  }[],
+  total?: number,
+  subtotal?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `href` | `string \| null` | No | Hosted reference identifier (ID). |
+| `checkoutSessionId` | `string \| null` | No | Checkout session identifier. |
+| `createdTime` | `string \| null` | No | Time of checkout. |
+| `expirationTime` | `string \| null` | No | Checkout session expiry time. |
+| `deletedTime` | `string \| null` | No | Time when checkout was deleted. |
+
+
+
+---
+

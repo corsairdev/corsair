@@ -1,0 +1,335 @@
+---
+title: "Microsoft Fabric API: One Lake Settings"
+sidebarTitle: "One Lake Settings"
+description: "Microsoft Fabric API reference for One Lake Settings: 6 `microsoftfabric.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Microsoft Fabric API reference](/plugins/microsoftfabric/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`oneLakeSettings.get`
+
+Get workspace OneLake settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeSettings.get({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  diagnostics?: {
+    status?: string | null,
+    destination?: {
+      type?: string & string | null,
+      lakehouse?: {
+        referenceType?: string & string | null,
+        itemId?: string | null,
+        workspaceId?: string | null
+      } | {
+        referenceType?: string & string | null,
+        variableReference?: string | null
+      } | null
+    } | null
+  } | null,
+  immutabilityPolicies?: {
+    scope?: string | null,
+    retentionDays?: number | null
+  }[] | null,
+  lifecycle?: {
+    defaultTier?: string | null,
+    policy?: string | null,
+    accessTimeTracking?: boolean | null
+  } | null,
+  fileSoftDelete?: {
+    status?: string & string | null,
+    retentionPeriodInDays?: number | null
+  } | {
+    status?: string & string | null
+  } | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## modifyAccessTimeTracking
+
+`oneLakeSettings.modifyAccessTimeTracking`
+
+Enables or disables OneLake access time tracking for a workspace. Enables or disables Azure Storage `LastAccessTime` tracking for OneLake files in the workspace. When enabled, file reads and writes update the file's last access timestamp; metadata-only operations, such as checking properties, metadata, or tags, do not. Changes take effect immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeSettings.modifyAccessTimeTracking({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227', status: 'Enabled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `status` | `Enabled \| Disabled` | Yes | The status of OneLake access time tracking. When enabled, Azure Storage updates the LastAccessTime property on file reads and writes. Additional status values may be added over time. Enabled: Access time tracking is enabled. Azure Storage updates LastAccessTime on file reads and writes; Disabled: Access time tracking is disabled. LastAccessTime is not updated on file access. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## modifyDefaultTier
+
+`oneLakeSettings.modifyDefaultTier`
+
+Modifies the default OneLake storage tier for a workspace. All files without an explicitly set tier will be moved to the new default tier. You will be billed for any transactions resulting from movement between tiers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeSettings.modifyDefaultTier({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227', defaultTier: 'Cool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `defaultTier` | `Hot \| Cool \| Cold` | Yes | The new default access tier for the workspace. Additional access tier values may be added over time. Hot: Hot access tier; Cool: Cool access tier; Cold: Cold access tier. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  defaultTier?: string | null
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## modifyDiagnostics
+
+`oneLakeSettings.modifyDiagnostics`
+
+Enables or disables workspace OneLake diagnostic settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeSettings.modifyDiagnostics({
+	workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227',
+	status: 'Enabled',
+	destination: {
+		type: 'Lakehouse',
+		lakehouse: { referenceType: 'ById', itemId: 'eceb53c6-6227-41f1-a649-62ebe7ee9eb1', workspaceId: '85173301-af01-49c9-b667-03edc44517da' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `status` | `string` | Yes | The status of the diagnostics settings. |
+| `destination` | `object` | No | The destination where OneLake diagnostic logs are stored. |
+
+<AccordionGroup>
+<Accordion title="destination full type">
+
+```text
+{
+  type: string & Lakehouse,
+  lakehouse?: {
+    referenceType: (ById | ByVariable)& ById,
+    itemId: string,
+    workspaceId: string
+  } | {
+    referenceType: (ById | ByVariable)& ByVariable,
+    variableReference: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: Running,
+  operationId?: string,
+  location?: string,
+  jobInstanceId?: string,
+  retryAfterSeconds?: number
+} | {
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## modifyFileSoftDelete
+
+`oneLakeSettings.modifyFileSoftDelete`
+
+Modifies the file soft-delete settings for a workspace. Modifies the file soft-delete retention settings for OneLake files in the workspace. When enabled, deleted files are retained for the specified period before permanent deletion. When disabled, files deleted after disabling bypass retention and are permanently removed immediately. Files already in a soft-deleted state retain their existing expiry. Repeating the same complete settings requests the same target configuration, but is not a no-op. Keeping the status Enabled while changing the retention period changes the policy. This operation completes synchronously when the requested policy has been applied to the workspace's main storage account. Audit-storage synchronization is an internal OneLake concern, outside this operation's completion contract. A failed response does not guarantee that the policy is unchanged; retrying the same complete settings requests the same target configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeSettings.modifyFileSoftDelete({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227', status: 'Enabled', retentionPeriodInDays: 14 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `status` | `Disabled \| Enabled` | Yes | Which kind: Disabled, Enabled. |
+| `retentionPeriodInDays` | `number` | No | The number of days deleted files are retained before permanent deletion. Valid range is 1 to 365 days. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## modifyImmutabilityPolicy
+
+`oneLakeSettings.modifyImmutabilityPolicy`
+
+Create or update OneLake immutability settings. Set immutability policy for data stored in OneLake. Currently, this feature supports configuring a retention period specifically for diagnostic logs within a workspace, ensuring they remain unaltered once written.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftfabric.api.oneLakeSettings.modifyImmutabilityPolicy({ workspaceId: 'cfafbeb1-8037-4d0c-896e-a46fb27ff227', scope: 'DiagnosticLogs', retentionDays: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | Yes | The workspace ID. |
+| `scope` | `DiagnosticLogs` | Yes | The scope of immutability policy. Additional Immutability Scope types may be added over time. DiagnosticLogs: Immutability policy for diagnostic logs. |
+| `retentionDays` | `number` | Yes | Retention Days for the action. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status?: number,
+  etag?: string
+} | {
+  success: true,
+  status: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

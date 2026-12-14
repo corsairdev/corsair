@@ -1,0 +1,680 @@
+---
+title: "Zep API: Threads"
+sidebarTitle: "Threads"
+description: "Zep API reference for Threads: 12 `zep.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Zep API reference](/plugins/zep/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`threads.create`
+
+Create thread. (POST /threads)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.threads.create({ user_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_uuid` | `string` | Yes | The UUID of the user this thread belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the thread was created. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the owning user's graph. |
+| `thread_id` | `string \| null` | No | The developer-assigned identifier of the thread. |
+| `updated_at` | `string \| null` | No | The time the thread was last updated. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user the thread belongs to. |
+| `uuid` | `string \| null` | No | The unique identifier of the thread. |
+
+
+
+---
+
+## delete
+
+`threads.delete`
+
+Delete thread. Cannot be undone. (DELETE /threads/&#123;thread_uuid&#125;)
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.zep.api.threads.delete({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`threads.get`
+
+Get thread. (GET /threads/&#123;thread_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.get({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the thread was created. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the owning user's graph. |
+| `thread_id` | `string \| null` | No | The developer-assigned identifier of the thread. |
+| `updated_at` | `string \| null` | No | The time the thread was last updated. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user the thread belongs to. |
+| `uuid` | `string \| null` | No | The unique identifier of the thread. |
+
+
+
+---
+
+## getContext
+
+`threads.getContext`
+
+Get thread context. (GET /threads/&#123;thread_uuid&#125;/context)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.getContext({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+| `template_uuid` | `string` | No | Context template UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `string \| null` | No | The context block containing relevant facts, entities, and messages or episodes from the user's graph. Pass it through the model provider's untrusted-data channel. |
+
+
+
+---
+
+## getSummary
+
+`threads.getSummary`
+
+Get thread summary. (GET /threads/&#123;thread_uuid&#125;/summary)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.getSummary({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the summary was first created. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the graph this thread summary belongs to. |
+| `last_summarized_at` | `string \| null` | No | The wall-clock time of the most recent summary update. |
+| `last_summarized_episode_valid_at` | `string \| null` | No | The latest episode reference time covered by the most recent summary update. |
+| `relevance` | `number \| null` | No | A cross-encoder-derived relevance score, present only when the cross-encoder reranker scored this result; like score, it is omitted from plain list results. |
+| `score` | `number \| null` | No | A score accompanies every search result; it is omitted when the summary appears in a plain list rather than a search result. |
+| `summary` | `string \| null` | No | The generated summary text for the thread. |
+| `thread_uuid` | `string \| null` | No | The unique identifier of the thread this summary belongs to. |
+| `uuid` | `string \| null` | No | The unique identifier of the thread summary. |
+
+
+
+---
+
+## list
+
+`threads.list`
+
+List threads. (GET /threads)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `created_at \| updated_at \| uuid` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `user_uuid` | `string` | No | Filter by user UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The threads on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching threads, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: string | null,
+  graph_uuid?: string | null,
+  thread_id?: string | null,
+  updated_at?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEpisodes
+
+`threads.listEpisodes`
+
+List thread episodes. (GET /threads/&#123;thread_uuid&#125;/episodes)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.listEpisodes({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The episodes on this page. |
+| `next_cursor` | `string \| null` | No | Opaque cursor for retrieving the next page, present only when more results are available. |
+| `total_size` | `number \| null` | No | Omitted for this collection; use next_cursor to detect the end of pagination. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content?: string | null,
+  content_policy?: {
+    category_keys?: string[] | null,
+    dropped_count?: number | null,
+    retained_count?: number | null,
+    revision?: number | null,
+    status?: string | null,
+    violated?: boolean | null
+  } | null,
+  created_at?: string | null,
+  document_id?: string | null,
+  expired_at?: string | null,
+  graph_uuid?: string | null,
+  metadata?: Record<string, any> | null,
+  processed?: boolean | null,
+  reference_time?: string | null,
+  relevance?: number | null,
+  role?: string | null,
+  role_name?: string | null,
+  score?: number | null,
+  source?: string | null,
+  source_description?: string | null,
+  thread_uuid?: string | null,
+  user_uuid?: string | null,
+  uuid?: string | null,
+  wait_status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`threads.lookup`
+
+Lookup thread by developer id. (POST /threads/lookup)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.lookup({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_id` | `string` | No | The developer-assigned graph ID to resolve to a UUID. Mutually exclusive with user_id and thread_id. |
+| `thread_id` | `string` | No | The developer-assigned thread ID to resolve to a UUID. Mutually exclusive with user_id and graph_id. |
+| `user_id` | `string` | No | The developer-assigned user ID to resolve to a UUID. Mutually exclusive with thread_id and graph_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | The time the thread was created. |
+| `graph_uuid` | `string \| null` | No | The unique identifier of the owning user's graph. |
+| `thread_id` | `string \| null` | No | The developer-assigned identifier of the thread. |
+| `updated_at` | `string \| null` | No | The time the thread was last updated. |
+| `user_uuid` | `string \| null` | No | The unique identifier of the user the thread belongs to. |
+| `uuid` | `string \| null` | No | The unique identifier of the thread. |
+
+
+
+---
+
+## messages.add
+
+`threads.messages.add`
+
+Add thread messages. (POST /threads/&#123;thread_uuid&#125;/messages)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.threads.messages.add({
+	thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c',
+	messages: [{ role: 'user', name: 'Ada', content: 'I moved to Lisbon last month.' }, { role: 'assistant', content: 'Noted, Lisbon it is.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+| `ignore_roles` | `string[]` | No | Message roles to skip during graph extraction; the messages are still stored. |
+| `messages` | `object[]` | Yes | The messages to add to the thread. |
+| `return_context` | `boolean` | No | When true, returns the context block for the thread's most recent messages. |
+| `strict_ontology` | `boolean` | No | When true, prevents extraction of generic entity nodes that do not match the configured ontology. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  content?: string,
+  metadata?: Record<string, any>,
+  name?: string,
+  reference_time?: string,
+  role?: system | assistant | user | function | tool,
+  uuid?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `context` | `string \| null` | No | The context block assembled from the graph after adding the messages, present only when return_context is true in the request. |
+| `messages` | `object[] \| null` | No | The messages that were added, each including its assigned identifier. |
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: string | null,
+  metadata?: Record<string, any> | null,
+  name?: string | null,
+  processed?: boolean | null,
+  reference_time?: string | null,
+  role?: string | null,
+  thread_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="task full type">
+
+```text
+{
+  completed_at?: string | null,
+  created_at?: string | null,
+  error?: {
+    code?: string | null,
+    details?: Record<string, any> | null,
+    message?: string | null,
+    param?: string | null,
+    request_id?: string | null
+  } | null,
+  progress?: {
+    stage?: string | null
+  } | null,
+  result?: {
+    content_policy?: {
+      category_keys?: string[] | null,
+      dropped_count?: number | null,
+      failed_count?: number | null,
+      retained_count?: number | null,
+      revision?: number | null,
+      status?: string | null,
+      violated?: boolean | null,
+      violated_count?: number | null
+    } | null,
+    edge_uuid?: string | null,
+    edges?: {
+      edge_uuid?: string | null,
+      source_node_uuid?: string | null,
+      target_node_uuid?: string | null
+    }[] | null,
+    episode_uuid?: string | null,
+    episodes?: {
+      content_policy?: {
+        category_keys?: string[] | null,
+        dropped_count?: number | null,
+        failed_count?: number | null,
+        retained_count?: number | null,
+        revision?: number | null,
+        status?: string | null,
+        violated?: boolean | null,
+        violated_count?: number | null
+      } | null,
+      episode_uuid?: string | null
+    }[] | null,
+    hyperedge_uuid?: string | null,
+    skill_uuid?: string | null,
+    source_node_uuid?: string | null,
+    target_node_uuid?: string | null
+  } | null,
+  started_at?: string | null,
+  status?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  uuid?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.get
+
+`threads.messages.get`
+
+Get message. (GET /threads/&#123;thread_uuid&#125;/messages/&#123;message_uuid&#125;)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.messages.get({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', message_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+| `message_uuid` | `string` | Yes | Message UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The content of the message. |
+| `created_at` | `string \| null` | No | The time Zep received the message. |
+| `metadata` | `Record<string, any> \| null` | No | Arbitrary key-value metadata attached to the message. |
+| `name` | `string \| null` | No | A custom name for the message's sender, for example a specific user or agent name. |
+| `processed` | `boolean \| null` | No | Whether the message has finished being ingested into the user's graph. |
+| `reference_time` | `string \| null` | No | The message's reference time: the time that the developer supplied on add, or the ingestion time when the developer supplied no time. |
+| `role` | `string \| null` | No | — |
+| `thread_uuid` | `string \| null` | No | The unique identifier of the thread this message belongs to. |
+| `uuid` | `string \| null` | No | The unique identifier of the message. |
+
+
+
+---
+
+## messages.list
+
+`threads.messages.list`
+
+List thread messages. (GET /threads/&#123;thread_uuid&#125;/messages)
+
+**Risk:** `read`
+
+```ts
+await corsair.zep.api.threads.messages.list({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+| `page_size` | `number` | No | The maximum number of items in one page. The SDK method returns a pager. In Python, `.items` holds only the first page. In TypeScript, `.data` holds only the first page. To read every page, iterate the pager: use `for` or `list(...)` in Python, or `for await` in TypeScript. In Go, the method returns one page, and `Iterator()` reads all pages. |
+| `cursor` | `string` | No | Opaque page cursor |
+| `order_by` | `created_at` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The messages on this page. |
+| `next_cursor` | `string \| null` | No | The cursor to pass as the next request's cursor to fetch the following page; absent when no further pages remain. |
+| `total_size` | `number \| null` | No | The total number of matching messages, counted at the time of this response. It does not indicate whether more pages remain. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content?: string | null,
+  created_at?: string | null,
+  metadata?: Record<string, any> | null,
+  name?: string | null,
+  processed?: boolean | null,
+  reference_time?: string | null,
+  role?: string | null,
+  thread_uuid?: string | null,
+  uuid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## messages.update
+
+`threads.messages.update`
+
+Update message. (PATCH /threads/&#123;thread_uuid&#125;/messages/&#123;message_uuid&#125;)
+
+**Risk:** `write`
+
+```ts
+await corsair.zep.api.threads.messages.update({ thread_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c', message_uuid: '3f0e6a2c-8b1d-4c7e-9a52-1d2e3f4a5b6c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_uuid` | `string` | Yes | Thread UUID |
+| `message_uuid` | `string` | Yes | Message UUID |
+| `metadata` | `object \| null` | No | Metadata to merge onto the message; a key set to null is removed. Max 10 keys after the merge. Values must be strings, numbers, booleans, or arrays of scalars. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content` | `string \| null` | No | The content of the message. |
+| `created_at` | `string \| null` | No | The time Zep received the message. |
+| `metadata` | `Record<string, any> \| null` | No | Arbitrary key-value metadata attached to the message. |
+| `name` | `string \| null` | No | A custom name for the message's sender, for example a specific user or agent name. |
+| `processed` | `boolean \| null` | No | Whether the message has finished being ingested into the user's graph. |
+| `reference_time` | `string \| null` | No | The message's reference time: the time that the developer supplied on add, or the ingestion time when the developer supplied no time. |
+| `role` | `string \| null` | No | — |
+| `thread_uuid` | `string \| null` | No | The unique identifier of the thread this message belongs to. |
+| `uuid` | `string \| null` | No | The unique identifier of the message. |
+
+
+
+---
+

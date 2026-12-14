@@ -1,0 +1,161 @@
+---
+title: "SignNow API: Request Logs"
+sidebarTitle: "Request Logs"
+description: "SignNow API reference for Request Logs: 2 `signnow.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SignNow API reference](/plugins/signnow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLogs
+
+`requestLogs.getLogs`
+
+Get logs (GET /request-logs).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.requestLogs.getLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `any` | No | Allowed values: any positive integer starting from 1. |
+| `page` | `any` | No | Allowed values: any positive integer starting from 1. |
+| `sortCreated` | `any` | No | Sort results in ascending or descending order. Possible values: asc/desc. Format: `?sort[email]=asc` |
+| `filters` | `string` | No | JSON-encoded SignNow filter array. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | Request logs of the user's active applications. |
+| `meta` | `object \| null` | No | Pagination details. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  error?: boolean | null,
+  created?: number | null,
+  request?: {
+    ip?: string | null,
+    uri?: string | null,
+    body?: string | null,
+    host?: string | null,
+    query?: string | null,
+    method?: string | null,
+    source?: string | null,
+    headers?: string | null
+  } | null,
+  user_id?: string | null,
+  response?: {
+    body?: string | null,
+    code?: number | null,
+    time?: string | null,
+    headers?: string | null
+  } | null,
+  request_id?: string | null,
+  api_version?: string | null,
+  application_id?: string | null,
+  application_name?: string | null,
+  application_owner_email?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | null,
+    links?: {
+      next?: string | null,
+      previous?: string | null
+    } | null,
+    total?: number | null,
+    per_page?: number | null,
+    total_pages?: number | null,
+    current_page?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequestLog
+
+`requestLogs.getRequestLog`
+
+Get request log (GET /request-logs/&#123;request_id&#125;).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signnow.api.requestLogs.getRequestLog({ request_id: '328caaff-08d6-4461-bd52-bb2fbd556420' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `any` | Yes | Can be retrieved from `GET /request-logs` request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Request log. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  error?: boolean | null,
+  created?: number | null,
+  request?: {
+    ip?: string | null,
+    uri?: string | null,
+    body?: string | null,
+    host?: string | null,
+    query?: string | null,
+    method?: string | null,
+    source?: string | null,
+    headers?: string | null
+  } | null,
+  user_id?: string | null,
+  response?: {
+    body?: string | null,
+    code?: number | null,
+    time?: string | null,
+    headers?: string | null
+  } | null,
+  request_id?: string | null,
+  api_version?: string | null,
+  application_id?: string | null,
+  application_name?: string | null,
+  application_owner_email?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,91 @@
+---
+title: "Sentry API: Chunk Upload"
+sidebarTitle: "Chunk Upload"
+description: "Sentry API reference for Chunk Upload: 2 `sentry.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Sentry API reference](/plugins/sentry/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOptions
+
+`chunkUpload.getOptions`
+
+Retrieve Chunk Upload Options. Return the URL and limits to use when uploading file chunks, such as the chunk size, the number of chunks per request, and the supported compression. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:ci, project:admin, project:read, project:releases, project:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.sentry.api.chunkUpload.getOptions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | URL to upload chunks to |
+| `chunkSize` | `number \| null` | No | Size of each chunk in bytes |
+| `chunksPerRequest` | `number \| null` | No | Maximum number of chunks in one upload request |
+| `maxFileSize` | `number \| null` | No | Maximum size of an assembled file in bytes |
+| `maxRequestSize` | `number \| null` | No | Maximum size of one upload request in bytes |
+| `concurrency` | `number \| null` | No | Maximum number of upload requests to run at the same time |
+| `hashAlgorithm` | `string \| null` | No | Algorithm used to checksum chunks, always sha1 |
+| `compression` | `(string \| null)[] \| null` | No | Compression formats the server accepts for chunks, such as gzip and zstd. Empty when compression is off |
+| `accept` | `(string \| null)[] \| null` | No | Kinds of files the server can assemble from chunks, such as debug_files or artifact_bundles |
+
+
+
+---
+
+## upload
+
+`chunkUpload.upload`
+
+Upload File Chunks. Upload file chunks so they can be assembled into debug information files or artifact bundles. Send requests to the URL from the chunk upload options, which uses the region-specific domain (for example `us.sentry.io` or `de.sentry.io`). Chunks may be compressed with one of the codecs listed in the options. Experimental in Sentry's API: it may change without notice. Token scopes (any one): org:ci, project:admin, project:releases, project:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sentry.api.chunkUpload.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id_or_slug` | `string` | Yes | The ID or slug of the organization the resource belongs to. |
+| `file` | `object[]` | Yes | The chunks to upload. Name each part after the SHA-1 checksum of its uncompressed content. Repeat the field for each chunk, up to `chunksPerRequest` per request. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `undefined`
+
+
+---
+

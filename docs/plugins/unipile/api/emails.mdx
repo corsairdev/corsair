@@ -1,0 +1,839 @@
+---
+title: "Unipile API: Emails"
+sidebarTitle: "Emails"
+description: "Unipile API reference for Emails: 11 `unipile.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Unipile API reference](/plugins/unipile/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`emails.get`
+
+Get one email: headers, sender and recipients, body, folders or labels, and attachment metadata (download with emails.getAttachment)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.emails.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | ID of the Email to retrieve. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `meta_only` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the email. |
+| `message_id` | `string` | Yes | The Message-ID header value of the email. Use `id` in Unipile requests. |
+| `thread_id` | `string \| null` | No | The thread identifier. For IMAP, Unipile uses the server-provided thread ID when available. |
+| `body` | `string` | Yes | The complete body of the email: HTML when available, otherwise plain text. An empty string when the email has no body or meta_only=true. |
+| `body_plain` | `string` | Yes | The complete plain-text body of the email. Uses the original plain-text version when available, otherwise text converted from HTML. |
+| `snippet` | `string` | Yes | A short preview of the email, not its complete plain-text body. Use body_plain for the full text. |
+| `subject` | `string` | Yes | The subject of the email. |
+| `headers` | `object[]` | Yes | List of headers. A single email can sometimes have multiple headers with the same key name. |
+| `from` | `object[] \| null` | No | The list of attendees that the email was sent from. |
+| `to` | `object[] \| null` | No | The list of attendees that the email was sent to. |
+| `cc` | `object[]` | Yes | The list of attendees that the email was CC'd to. An empty array when none are available. |
+| `bcc` | `object[]` | Yes | The list of attendees that the email was BCC'd to. An empty array when none are available. |
+| `reply_to` | `object[]` | Yes | The list of attendees that the replies should be sent to. An empty array when none are available. |
+| `date` | `string` | Yes | The date the email was sent. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `attachments` | `object[]` | Yes | The attachments of the email. |
+| `folders` | `string[]` | Yes | The IDs of folders the email is in. For Gmail, the IDs of labels assigned to the email, excluding the UNREAD system label, which is exposed through is_unread in… |
+| `categories` | `string[] \| null` | No | List of categories assigned to the email. |
+| `is_unread` | `boolean` | Yes | Is the email unread. For Gmail, this reflects the UNREAD system label. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`emails.getAttachment`
+
+Download an email attachment. Returns the type and size only, unless include_content is set (then base64, up to max_bytes)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.emails.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_content` | `boolean` | No | Return the file itself as base64 in content_base64. Off by default: only the type and size come back |
+| `max_bytes` | `number` | No | Largest file to return with include_content (default 5 MB); bigger files come back without content |
+| `email_id` | `string` | Yes | — |
+| `attachment_id` | `string` | Yes | — |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `string` | Yes | MIME type Unipile sent |
+| `size_bytes` | `number` | Yes | Size of the file in bytes |
+| `filename` | `string \| null` | No | File name from Content-Disposition, when sent |
+| `content_base64` | `string \| null` | No | The file as base64, only with include_content |
+| `content_omitted` | `string \| null` | No | Why content_base64 is missing although include_content was set |
+
+
+
+---
+
+## getThread
+
+`emails.getThread`
+
+Get a whole email conversation by the email's thread_id (not its id). IMAP threads are inferred from headers and can be incomplete
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.emails.getThread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thread_id` | `string` | Yes | ID of the thread to retrieve. For IMAP, use the thread_id returned by an email; results based on header-derived IDs may be incomplete. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `meta_only` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the thread. |
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  object: string,
+  id: string,
+  message_id: string,
+  thread_id?: string | null,
+  body: string,
+  body_plain: string,
+  snippet: string,
+  subject: string,
+  headers: any[],
+  from?: any[] | null,
+  to?: any[] | null,
+  cc: any[],
+  bcc: any[],
+  reply_to: any[],
+  date: string,
+  attachments: any[],
+  folders: string[],
+  categories?: string[] | null,
+  is_unread: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+List emails across folders, newest first, with filters (folder, from, to, date, text) and cursor paging; meta_only skips bodies. Gmail and Outlook; IMAP only with Initial Sync, otherwise use emails.listInFolder
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.emails.list({ account_id: 'acc_9f2c1d7e', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `q` | `string` | No | — |
+| `meta_only` | `boolean` | No | — |
+| `to` | `string` | No | — |
+| `from` | `string` | No | — |
+| `any_email` | `string` | No | — |
+| `has_attachment` | `boolean` | No | — |
+| `is_starred` | `boolean` | No | — |
+| `is_unread` | `boolean` | No | — |
+| `before` | `string` | No | — |
+| `exclude_folder` | `string` | No | — |
+| `after` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  message_id: string,
+  thread_id?: string | null,
+  body: string,
+  body_plain: string,
+  snippet: string,
+  subject: string,
+  headers: any[],
+  from?: any[] | null,
+  to?: any[] | null,
+  cc: any[],
+  bcc: any[],
+  reply_to: any[],
+  date: string,
+  attachments: any[],
+  folders: string[],
+  categories?: string[] | null,
+  is_unread: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInFolder
+
+`emails.listInFolder`
+
+List the emails in one folder or Gmail label (folder_id from folders.list), newest first. Works on IMAP without Initial Sync
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.emails.listInFolder({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | Yes | ID of the Folder to retrieve emails from. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `q` | `string` | No | — |
+| `meta_only` | `boolean` | No | — |
+| `to` | `string` | No | — |
+| `from` | `string` | No | — |
+| `any_email` | `string` | No | — |
+| `has_attachment` | `boolean` | No | — |
+| `is_starred` | `boolean` | No | — |
+| `is_unread` | `boolean` | No | — |
+| `before` | `string` | No | — |
+| `exclude_folder` | `string` | No | — |
+| `after` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  id: string,
+  message_id: string,
+  thread_id?: string | null,
+  body: string,
+  body_plain: string,
+  snippet: string,
+  subject: string,
+  headers: any[],
+  from?: any[] | null,
+  to?: any[] | null,
+  cc: any[],
+  bcc: any[],
+  reply_to: any[],
+  date: string,
+  attachments: any[],
+  folders: string[],
+  categories?: string[] | null,
+  is_unread: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSenders
+
+`emails.listSenders`
+
+List the addresses the account can send from: the main address plus aliases (Gmail; Outlook on Microsoft 365 or Exchange)
+
+**Risk:** `read`
+
+```ts
+await corsair.unipile.api.emails.listSenders({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total_count` | `number \| null` | No | Total number of results if supported by the provider. |
+| `next_cursor` | `string \| null` | No | Cursor to get the next page of results if supported. Else use `offset`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  object: string,
+  email: string,
+  display_name?: string | null,
+  is_primary: boolean,
+  is_default?: boolean | null,
+  verification_status: string,
+  signature?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`emails.markRead`
+
+Mark an email as read for the account (does not trigger the sender's tracking pixel)
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.emails.markRead({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | ID of the Email to mark as read. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## markUnread
+
+`emails.markUnread`
+
+Mark an email as unread
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.emails.markUnread({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | ID of the Email to mark as unread. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+
+## modify
+
+`emails.modify`
+
+Move an email or set its labels: folders_ids replaces them all (on Gmail list every label to keep; Outlook allows one folder). Archive, junk or flag by moving to the folder with that role
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.emails.modify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | ID of the Email to modify. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `folders_ids` | `string[]` | No | The ID(s) of the folder(s) to apply, overwriting all folders previously associated with the Email. Outlook emails can be in a single folder only. Google allows a single email to appear in multiple folders. |
+| `specifics` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="specifics full type">
+
+```text
+{
+  outlook?: {
+    categories?: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the email. |
+| `message_id` | `string` | Yes | The Message-ID header value of the email. Use `id` in Unipile requests. |
+| `thread_id` | `string \| null` | No | The thread identifier. For IMAP, Unipile uses the server-provided thread ID when available. |
+| `body` | `string` | Yes | The complete body of the email: HTML when available, otherwise plain text. An empty string when the email has no body or meta_only=true. |
+| `body_plain` | `string` | Yes | The complete plain-text body of the email. Uses the original plain-text version when available, otherwise text converted from HTML. |
+| `snippet` | `string` | Yes | A short preview of the email, not its complete plain-text body. Use body_plain for the full text. |
+| `subject` | `string` | Yes | The subject of the email. |
+| `headers` | `object[]` | Yes | List of headers. A single email can sometimes have multiple headers with the same key name. |
+| `from` | `object[] \| null` | No | The list of attendees that the email was sent from. |
+| `to` | `object[] \| null` | No | The list of attendees that the email was sent to. |
+| `cc` | `object[]` | Yes | The list of attendees that the email was CC'd to. An empty array when none are available. |
+| `bcc` | `object[]` | Yes | The list of attendees that the email was BCC'd to. An empty array when none are available. |
+| `reply_to` | `object[]` | Yes | The list of attendees that the replies should be sent to. An empty array when none are available. |
+| `date` | `string` | Yes | The date the email was sent. Uses ISO 8601 UTC datetime (YYYY-MM-DDTHH:MM:SS.sssZ). |
+| `attachments` | `object[]` | Yes | The attachments of the email. |
+| `folders` | `string[]` | Yes | The IDs of folders the email is in. For Gmail, the IDs of labels assigned to the email, excluding the UNREAD system label, which is exposed through is_unread in… |
+| `categories` | `string[] \| null` | No | List of categories assigned to the email. |
+| `is_unread` | `boolean` | Yes | Is the email unread. For Gmail, this reflects the UNREAD system label. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  object?: string | null,
+  id?: string | null,
+  file_size?: number | null,
+  is_inline?: boolean | null,
+  content_id?: string | null,
+  is_unavailable?: boolean | null,
+  mimetype?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  content?: string | null,
+  type?: string | null,
+  duration?: number | null,
+  voice_note?: boolean | null,
+  size?: Record<string, any> | null,
+  sticker?: boolean | null,
+  gif?: boolean | null,
+  filename?: string | null,
+  media_type?: string | null,
+  author?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  organization?: string | null,
+  phones?: any[] | null,
+  emails?: any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`emails.send`
+
+Send an email (from must be one of emails.listSenders; reply in-thread with reply_to_message_id), with base64 attachments and optional open/click tracking. Gmail advises 50-100 a day. Never retried after a timeout or 5xx
+
+**Risk:** `write`
+
+```ts
+await corsair.unipile.api.emails.send({ account_id: 'acc_9f2c1d7e', to: [{ email: 'maya@example.com', display_name: 'Maya Ruiz' }], subject: 'Following up', plain_text: 'Does Tuesday at 10 work?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+| `html` | `string` | No | The HTML content of the email. Required for tracking. |
+| `plain_text` | `string` | No | The plain text content of the email. |
+| `subject` | `string` | No | Subject of the email. |
+| `from` | `object` | No | — |
+| `to` | `object[]` | Yes | List of attendees to set in `to` header. |
+| `cc` | `object[]` | No | List of attendees to set in `cc` header. |
+| `bcc` | `object[]` | No | List of attendees to set in `bcc` header. |
+| `reply_to` | `object[]` | No | List of attendees to set in the standard `Reply-To` header. Recipients answering the email will reply to these addresses instead of `from`. To reply inside an existing conversation, use `reply_to_message_id` instead. |
+| `reply_to_message_id` | `string` | No | The ID of the email message that you're replying to. For Gmail and Outlook, this is the provider ID for the email message that you're replying to. |
+| `attachments` | `object[]` | No | The list of file attachments to the email. |
+| `custom_headers` | `object[]` | No | An array of custom headers to add to the email. Each header overrides any existing header with the same name (case-insensitive), including headers set by other fields such as `to`, `cc`, `bcc`, `from`, `subject`, or `reply_to`. |
+| `tracking_options` | `object` | No | Configuration of tracking for this email. |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="cc full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="bcc full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="reply_to full type">
+
+```text
+{
+  email: string,
+  display_name?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  content: string,
+  content_type: string,
+  filename: string,
+  metadata?: {
+    duration?: number
+  },
+  content_id?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="custom_headers full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tracking_options full type">
+
+```text
+{
+  opens?: boolean,
+  clicks?: boolean,
+  label?: string,
+  custom_domain?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+| `id` | `string` | Yes | The ID of the email. |
+| `message_id` | `string \| null` | No | The Message-ID header value of the email. Use `id` in Unipile requests. May be absent when the header could not be retrieved after sending (the email has been s… |
+
+
+
+---
+
+## trash
+
+`emails.trash`
+
+Move an email to the provider's trash. Permanent deletion is not available
+
+**Risk:** `destructive`
+
+```ts
+await corsair.unipile.api.emails.trash({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | ID of the Email to trash. |
+| `account_id` | `string` | Yes | Unipile account ID (acc_…) of the connected account to act as, from accounts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | Yes | — |
+
+
+
+---
+

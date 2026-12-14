@@ -1,0 +1,114 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated from the MYOB Business reference, official SDK and Postman collection.
+# docs-examples.test.ts parses every example with its input schema.
+displayName: MYOB
+domain: myob.com
+category: finance
+description: "Manage MYOB Business and AccountRight online company files, contacts, invoices, bills, accounts, items and tax codes."
+recommendedAuth: oauth_2
+overviewNote: |
+  Register a MYOB developer application and authorize with OAuth 2.0. Set clientId to the registered MYOB app ID or store it as the account’s myob_client_id. Pass the company file GUID as companyId on each accounting call. Capture the businessId from the MYOB authorization redirect during an app-managed OAuth flow, or get the GUID from the app that handled the MYOB grant. A Corsair Hub connection does not populate companyId automatically.
+  The plugin uses the online MYOB Business and AccountRight endpoint. For a file that requires a separate login, store the base64 username and password pair as the account's `company_file_token` credential.
+  List operations accept `top` and `skip`. Read the record to obtain its current `RowVersion` before an update.
+examples:
+  read:
+    path: companyFiles.get
+    title: Get the authorized company file
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984"}
+  write:
+    path: customers.create
+    title: Create a customer
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "LastName": "Postman", "FirstName": "Test", "IsIndividual": true, "DisplayID": "PMN001", "SellingDetails": {"TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "FreightTaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}}
+apiExamples:
+  accounts.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Name": "Postman Example Account", "DisplayID": "9-9901", "Classification": "Liability", "Type": "OtherLiability", "Number": 9901, "Description": "An example account", "IsActive": true, "TaxCode": {"UID": "d44e4059-0cb1-43ad-8424-7afc0ed2417f", "Code": "N-T"}}
+  accounts.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dc7c6467-d1db-4026-a9bd-126996cef479"}
+  accounts.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dc7c6467-d1db-4026-a9bd-126996cef479"}
+  accounts.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  accounts.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dc7c6467-d1db-4026-a9bd-126996cef479", "Name": "Clearing Accounts - Master", "DisplayID": "1-1200", "Classification": "Asset", "Type": "OtherAsset", "Number": 1200, "Description": "", "ParentAccount": {"UID": "285f93c9-14ba-458c-a7f5-7819ddf2e12a", "Name": "Current Assets", "DisplayID": "1-1000"}, "IsActive": true, "OpeningBalance": 0, "IsHeader": true, "LastReconciledDate": null, "RowVersion": "-5543080119293181952"}
+  companyFiles.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984"}
+  customers.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "LastName": "Postman", "FirstName": "Test", "IsIndividual": true, "DisplayID": "PMN001", "SellingDetails": {"TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "FreightTaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}}
+  customers.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dd2088e1-92aa-42c5-9203-7060393839a3"}
+  customers.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dd2088e1-92aa-42c5-9203-7060393839a3"}
+  customers.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  customers.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "dd2088e1-92aa-42c5-9203-7060393839a3", "LastName": "Postman", "FirstName": "Tester", "IsIndividual": true, "DisplayID": "PMN001", "SellingDetails": {"TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "FreightTaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}, "RowVersion": "6180357058752151552"}
+  itemBills.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Number": "PSMN002", "Date": "2018-09-02T00:00:00", "Supplier": {"UID": "df923d44-d6ef-4843-88a4-ffd547609a40"}, "ShipToAddress": "Postman Sample, Address, Here", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-09-21T00:00:00", "Discount": 0, "DueDate": "2018-10-02T00:00:00"}, "IsTaxInclusive": false, "IsReportable": false, "Lines": [{"Type": "Transaction", "Description": "Iten 123", "BillQuantity": 100, "ReceivedQuantity": 100, "BackorderQuantity": 0, "Total": 1000, "UnitPrice": 10, "Job": null, "DiscountPercent": 0, "TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "Item": {"UID": "fed621c4-9e1b-4afa-a9f0-d7a85d0557bf"}}], "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": 1100, "Comment": "", "PromisedDate": null, "JournalMemo": "Purchase; 786", "BillDeliveryStatus": "Print", "Status": "Debit", "Order": null}
+  itemBills.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "02e9635c-3cc4-45b6-a4f6-ecff91e89131"}
+  itemBills.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "02e9635c-3cc4-45b6-a4f6-ecff91e89131"}
+  itemBills.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  itemBills.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "02e9635c-3cc4-45b6-a4f6-ecff91e89131", "Number": "PSMN002", "Date": "2018-09-02T00:00:00", "Supplier": {"UID": "df923d44-d6ef-4843-88a4-ffd547609a40"}, "ShipToAddress": "Postman Sample, Address, Here", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-10-01T00:00:00", "Discount": 0, "DueDate": "2018-10-30T00:00:00"}, "IsTaxInclusive": false, "IsReportable": false, "Lines": [{"RowID": 6244, "Type": "Transaction", "Description": "Iten 123", "BillQuantity": 100, "ReceivedQuantity": 100, "BackorderQuantity": 0, "Total": 1000, "UnitPrice": 10, "Job": null, "DiscountPercent": 0, "TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "Item": {"UID": "fed621c4-9e1b-4afa-a9f0-d7a85d0557bf"}, "RowVersion": "8560227986840748032"}], "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": 1100, "Comment": "", "PromisedDate": null, "JournalMemo": "An update from Postman", "BillDeliveryStatus": "Print", "Status": "Open", "Order": null, "RowVersion": "8416112798764892160"}
+  itemInvoices.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Number": "PSMN002", "Date": "2018-09-02T00:00:00", "Customer": {"UID": "dde4659b-7bb3-4ef7-9312-c13b2fa02f58"}, "PromisedDate": null, "Status": "Open", "Lines": [{"ShipQuantity": 100, "UnitPrice": 10, "DiscountPercent": 0, "Item": {"UID": "fed621c4-9e1b-4afa-a9f0-d7a85d0557bf"}, "Type": "Transaction", "Description": "Iten 123", "Total": 1000, "TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}], "ShipToAddress": "Postman Sample, Address, Here", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-10-01T00:00:00", "Discount": 0, "DueDate": "2018-10-30T00:00:00", "FinanceCharge": 0}, "IsTaxInclusive": false, "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": 1100, "Comment": "", "JournalMemo": "Purchase; 786", "InvoiceDeliveryStatus": "Print", "OnlinePaymentMethod": "All"}
+  itemInvoices.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "958ca072-c6be-4409-b3a4-c048151bd71a"}
+  itemInvoices.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "958ca072-c6be-4409-b3a4-c048151bd71a"}
+  itemInvoices.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  itemInvoices.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "958ca072-c6be-4409-b3a4-c048151bd71a", "Number": "PSMN002", "Date": "2018-09-02T00:00:00", "Customer": {"UID": "dde4659b-7bb3-4ef7-9312-c13b2fa02f58"}, "PromisedDate": null, "Status": "Open", "Lines": [{"RowID": 6260, "ShipQuantity": 100, "UnitPrice": 10, "DiscountPercent": 0, "Item": {"UID": "fed621c4-9e1b-4afa-a9f0-d7a85d0557bf"}, "Type": "Transaction", "Description": "Iten 123", "Total": 1000, "TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "RowVersion": "4670525283676192768"}], "ShipToAddress": "Postman Sample, Address, Here", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-10-01T00:00:00", "Discount": 0, "DueDate": "2018-10-30T00:00:00", "FinanceCharge": 0}, "IsTaxInclusive": false, "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": 1100, "Comment": "", "JournalMemo": "Purchase; 786", "InvoiceDeliveryStatus": "Print", "OnlinePaymentMethod": "All", "RowVersion": "3805834155221057536"}
+  items.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Number": "ITM00101", "Name": "Postman Collection", "IsActive": true, "Description": "A wonderful collection of API endpoints", "IncomeAccount": {"UID": "40ecbafd-51c0-40f3-9a28-d6a2b6d7422a"}, "BuyingDetails": {"TaxCode": {"UID": "5b7f388f-623f-44fe-8498-89e0e29b0698"}}, "SellingDetails": {"TaxCode": {"UID": "5b7f388f-623f-44fe-8498-89e0e29b0698"}}}
+  items.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "b2989e8b-031c-4ab8-a397-0345ba5c2ff0"}
+  items.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "b2989e8b-031c-4ab8-a397-0345ba5c2ff0"}
+  items.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  items.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "b2989e8b-031c-4ab8-a397-0345ba5c2ff0", "Number": "ITM00101", "Name": "Postman Collection", "IsActive": true, "Description": "A wonderful collection of API endpoints", "UseDescription": false, "IsBought": false, "IsSold": false, "IsInventoried": false, "BuyingDetails": null, "SellingDetails": null, "RowVersion": "-6933843581174022144"}
+  serviceBills.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Number": "PSMN0001", "Date": "2018-09-02T00:00:00", "Supplier": {"UID": "ae2305ba-13d3-4a32-ad45-23d109f932c4"}, "ShipToAddress": "Somewhere Over, The Rainbow", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-03-01T00:00:00", "Discount": 0, "DueDate": "2018-03-30T00:00:00"}, "IsTaxInclusive": true, "IsReportable": false, "Lines": [{"Type": "Transaction", "Description": "Postman Sample Update", "Account": {"UID": "ce84af88-225a-4e85-9674-8c269d78d6ca"}, "Total": -1200256, "Job": null, "TaxCode": {"UID": "56dd406b-0dcc-4110-bedf-b8a7f778450f"}}], "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": -1200256, "Comment": "", "PromisedDate": "2018-10-02T00:00:00", "JournalMemo": "Postman sample service", "BillDeliveryStatus": "Print", "Status": "Debit", "Order": null}
+  serviceBills.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "3d944fd5-b129-461f-92bf-10b0c81feac4"}
+  serviceBills.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "3d944fd5-b129-461f-92bf-10b0c81feac4"}
+  serviceBills.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  serviceBills.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "3d944fd5-b129-461f-92bf-10b0c81feac4", "Number": "PSMN0001", "Date": "2018-09-02T00:00:00", "Supplier": {"UID": "ae2305ba-13d3-4a32-ad45-23d109f932c4"}, "ShipToAddress": "Somewhere Over, The Rainbow", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-10-01T00:00:00", "Discount": 0, "DueDate": "2018-10-30T00:00:00"}, "IsTaxInclusive": true, "IsReportable": false, "Lines": [{"RowID": 6247, "Type": "Transaction", "Description": "Postman Sample Updated Service", "Account": {"UID": "ce84af88-225a-4e85-9674-8c269d78d6ca"}, "Total": -1200256, "Job": null, "TaxCode": {"UID": "56dd406b-0dcc-4110-bedf-b8a7f778450f"}, "RowVersion": "3660593067238359040"}], "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": -1200256, "Comment": "", "PromisedDate": "2018-10-02T00:00:00", "JournalMemo": "Postman sample service", "BillDeliveryStatus": "Print", "Status": "Debit", "Order": null, "RowVersion": "3516477879162503168"}
+  serviceInvoices.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Number": "PSMN0001", "Date": "2018-09-02T00:00:00", "Customer": {"UID": "dde4659b-7bb3-4ef7-9312-c13b2fa02f58"}, "PromisedDate": "2018-10-02T00:00:00", "Status": "Credit", "Lines": [{"Type": "Transaction", "Description": "Postman Sample Update", "Total": -1200256, "Account": {"UID": "ce84af88-225a-4e85-9674-8c269d78d6ca"}, "TaxCode": {"UID": "56dd406b-0dcc-4110-bedf-b8a7f778450f"}}], "ShipToAddress": "Somewhere Over, The Rainbow", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-10-01T00:00:00", "Discount": 0, "DueDate": "2018-10-30T00:00:00", "FinanceCharge": 0}, "IsTaxInclusive": true, "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": -1200256, "Comment": "", "JournalMemo": "Postman sample service", "InvoiceDeliveryStatus": "Print", "OnlinePaymentMethod": "All"}
+  serviceInvoices.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "a6a4742a-a091-4f26-be91-341b6bc802a3"}
+  serviceInvoices.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "a6a4742a-a091-4f26-be91-341b6bc802a3"}
+  serviceInvoices.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  serviceInvoices.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "a6a4742a-a091-4f26-be91-341b6bc802a3", "Number": "PSMN0001", "Date": "2018-09-02T00:00:00", "Customer": {"UID": "dde4659b-7bb3-4ef7-9312-c13b2fa02f58"}, "PromisedDate": "2018-10-02T00:00:00", "Status": "Credit", "Lines": [{"RowID": 6262, "Type": "Transaction", "Description": "Postman Sample Update", "Total": -1200256, "Account": {"UID": "ce84af88-225a-4e85-9674-8c269d78d6ca"}, "TaxCode": {"UID": "56dd406b-0dcc-4110-bedf-b8a7f778450f"}, "RowVersion": "-6570459386240565248"}], "ShipToAddress": "Somewhere Over, The Rainbow", "Terms": {"PaymentIsDue": "DayOfMonthAfterEOM", "DiscountDate": 1, "BalanceDueDate": 30, "DiscountForEarlyPayment": 0, "MonthlyChargeForLatePayment": 0, "DiscountExpiryDate": "2018-10-01T00:00:00", "Discount": 0, "DueDate": "2018-10-30T00:00:00", "FinanceCharge": 0}, "IsTaxInclusive": true, "Freight": 0, "FreightTaxCode": {"UID": "e4b03cbc-a1aa-4fe0-92a2-bc34530e1fc3"}, "TotalAmount": -1200256, "Comment": "", "JournalMemo": "Postman sample service", "InvoiceDeliveryStatus": "Print", "OnlinePaymentMethod": "All", "RowVersion": "-6714574574316421120"}
+  suppliers.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "CompanyName": "Postman Supplier Example", "IsIndividual": false, "DisplayID": "PMN002", "BuyingDetails": {"TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "FreightTaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}}
+  suppliers.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "7d567b8e-51df-4fce-b3fe-4e96683a9116"}
+  suppliers.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "7d567b8e-51df-4fce-b3fe-4e96683a9116"}
+  suppliers.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  suppliers.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "7d567b8e-51df-4fce-b3fe-4e96683a9116", "CompanyName": "Example Postman Supplier", "IsIndividual": false, "DisplayID": "PMN002", "BuyingDetails": {"TaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}, "FreightTaxCode": {"UID": "3bd2fbea-54d7-4115-8030-b84360048465"}}, "RowVersion": "-8735564907098931200"}
+  taxCodes.create:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "Code": "PSM", "Description": "Postman Example Code", "Type": "NoABN_TFN", "Rate": 65, "IsRateNegative": false, "WithholdingCreditAccount": {"UID": "a0579584-78cb-4029-b5f0-18bf7ea9611e"}, "WithholdingPayableAccount": {"UID": "6f31b742-03f2-4b65-9759-80bb74650e1c"}, "LuxuryCarTaxThreshold": 0}
+  taxCodes.delete:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "bd0f9821-4437-4ec2-9c95-c1bdbdd26c7b"}
+  taxCodes.get:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "bd0f9821-4437-4ec2-9c95-c1bdbdd26c7b"}
+  taxCodes.list:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "top": 10, "skip": 0}
+  taxCodes.update:
+    args: {"companyId": "0c7fc03e-e474-42dc-9a46-2fa91694d984", "recordId": "bd0f9821-4437-4ec2-9c95-c1bdbdd26c7b", "Code": "PSM", "Description": "Postman Example Code", "Type": "NoABN_TFN", "Rate": 65, "IsRateNegative": false, "WithholdingCreditAccount": {"UID": "a0579584-78cb-4029-b5f0-18bf7ea9611e"}, "WithholdingPayableAccount": {"UID": "6f31b742-03f2-4b65-9759-80bb74650e1c"}, "LuxuryCarTaxThreshold": 0, "RowVersion": "-3768375993085984768"}

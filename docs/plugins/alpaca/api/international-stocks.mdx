@@ -1,0 +1,401 @@
+---
+title: "Alpaca API: International Stocks"
+sidebarTitle: "International Stocks"
+description: "Alpaca API reference for International Stocks: 7 `alpaca.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Alpaca API reference](/plugins/alpaca/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bars
+
+`internationalStocks.bars`
+
+The historical bars API provides aggregates for a list of symbols between the specified times. Bars are not adjusted after splits or dividends. Symbol mapping is also not supported: in case of a name change the symbol active at the time must be used. Bars may include prints that were later corrected or cancelled. Corrections and cancel/error events are not applied. Daily, weekly and monthly bars start at midnight in the market's time zone. Weekly bars start on the market's first trading day of the week. The bars of each symbol are sorted by timestamp. The order of symbols is not guaranteed. Continue with `next_page_token`.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.internationalStocks.bars({
+	feed: 'xetr',
+	symbols: 'BMW:XETR,SAP:XETR',
+	timeframe: '1Min',
+	start: '2026-09-23T01:02:03.123456789Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `euroctp \| xetr \| xhkg \| xlon \| xsau` | Yes | — |
+| `symbols` | `string` | Yes | A comma-separated list of symbols with a limit of 1000. Each symbol must be in `TICKER:MIC` format, where MIC is the ISO 10383 defined code of the symbol's primary market. The market must be one the feed covers, e.g. `XETR` on `xetr`; `euroctp` accepts any market. |
+| `timeframe` | `string` | Yes | The timeframe represented by each bar in aggregation. You can use any of the following values: `[1-59]Min` or `[1-59]T`, e.g. `5Min` or `5T` creates 5-minute aggregations; `[1-23]Hour` or `[1-23]H`, e.g. `12Hour` or `12H` creates 12-hour aggregations; `1Day` or `1D` creates 1-day aggregations; `1Week` or `1W` creates 1-week aggregations; `[1,2,3,4,6,12]Month` or `[1,2,3,4,6,12]M`, e.g. `3Month` or `3M` creates 3-month aggregations. |
+| `start` | `string \| string` | Yes | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. A date means the start of that day in the market's time zone. |
+| `end` | `string \| string` | No | The inclusive end of the interval. A data point is returned when `start <= t <= end`. Format: RFC-3339 or YYYY-MM-DD. A date means the end of that day in the market's time zone. Defaults to the current time if not specified. |
+| `sort` | `(asc \| desc) & string` | No | Sort the data points of each symbol by timestamp in ascending or descending order. |
+| `page_size` | `number` | No | The maximum number of data points to return in the response page. The page_size applies to the total number of data points across all symbols, not per symbol. The API may return fewer, even if more data points exist in the requested interval. Always check `next_page_token` for more pages. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | Bars keyed by symbol (`TICKER:MIC`). |
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: string | null,
+  h?: string | null,
+  l?: string | null,
+  n?: string | null,
+  o?: string | null,
+  t?: string | null,
+  v?: string | null,
+  vw?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestBars
+
+`internationalStocks.latestBars`
+
+The latest bars endpoint provides the latest minute bar for the given symbols. Bars are not adjusted after splits or dividends. Symbol mapping is also not supported: in case of a name change the symbol active at the time must be used. Latest bars may include prints that were later corrected or cancelled. Corrections and cancel/error events are not applied.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.internationalStocks.latestBars({ feed: 'xetr', symbols: 'BMW:XETR,SAP:XETR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `delayed_xlon \| euroctp \| xetr \| xhkg \| xlon \| xsau` | Yes | — |
+| `symbols` | `string` | Yes | A comma-separated list of symbols with a limit of 1000. Each symbol must be in `TICKER:MIC` format, where MIC is the ISO 10383 defined code of the symbol's primary market. The market must be one the feed covers, e.g. `XETR` on `xetr`; `euroctp` accepts any market. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `bars` | `object \| null` | No | The latest minute bars keyed by symbol (`TICKER:MIC`). |
+
+<AccordionGroup>
+<Accordion title="bars full type">
+
+```text
+Record<string, {
+  c?: string | null,
+  h?: string | null,
+  l?: string | null,
+  n?: string | null,
+  o?: string | null,
+  t?: string | null,
+  v?: string | null,
+  vw?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestQuotes
+
+`internationalStocks.latestQuotes`
+
+The latest quotes endpoint provides the latest best bid and ask prices for the given symbols.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.internationalStocks.latestQuotes({ feed: 'xetr', symbols: 'BMW:XETR,SAP:XETR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `delayed_xlon \| euroctp \| xetr \| xhkg \| xlon \| xsau` | Yes | — |
+| `symbols` | `string` | Yes | A comma-separated list of symbols with a limit of 1000. Each symbol must be in `TICKER:MIC` format, where MIC is the ISO 10383 defined code of the symbol's primary market. The market must be one the feed covers, e.g. `XETR` on `xetr`; `euroctp` accepts any market. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotes` | `object \| null` | No | The latest quotes keyed by symbol (`TICKER:MIC`). |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  ap?: string | null,
+  as?: string | null,
+  bp?: string | null,
+  bs?: string | null,
+  t?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## latestTrades
+
+`internationalStocks.latestTrades`
+
+The latest trades endpoint provides the latest trade for the given symbols.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.internationalStocks.latestTrades({ feed: 'xetr', symbols: 'BMW:XETR,SAP:XETR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `delayed_xlon \| euroctp \| xetr \| xhkg \| xlon \| xsau` | Yes | — |
+| `symbols` | `string` | Yes | A comma-separated list of symbols with a limit of 1000. Each symbol must be in `TICKER:MIC` format, where MIC is the ISO 10383 defined code of the symbol's primary market. The market must be one the feed covers, e.g. `XETR` on `xetr`; `euroctp` accepts any market. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trades` | `object \| null` | No | The latest trades keyed by symbol (`TICKER:MIC`). |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  i?: string | null,
+  m?: string | null,
+  p?: string | null,
+  s?: string | null,
+  t?: string | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## quotes
+
+`internationalStocks.quotes`
+
+The historical quotes API provides quote data for a list of symbols between the specified times. The quotes of each symbol are sorted by timestamp. The order of symbols is not guaranteed. Continue with `next_page_token`.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.internationalStocks.quotes({ feed: 'xetr', symbols: 'BMW:XETR,SAP:XETR', start: '2026-09-23T01:02:03.123456789Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `euroctp \| xetr \| xhkg \| xlon \| xsau` | Yes | — |
+| `symbols` | `string` | Yes | A comma-separated list of symbols with a limit of 1000. Each symbol must be in `TICKER:MIC` format, where MIC is the ISO 10383 defined code of the symbol's primary market. The market must be one the feed covers, e.g. `XETR` on `xetr`; `euroctp` accepts any market. |
+| `start` | `string \| string` | Yes | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. A date means the start of that day in the market's time zone. |
+| `end` | `string \| string` | No | The inclusive end of the interval. A data point is returned when `start <= t <= end`. Format: RFC-3339 or YYYY-MM-DD. A date means the end of that day in the market's time zone. Defaults to the current time if not specified. |
+| `sort` | `(asc \| desc) & string` | No | Sort the data points of each symbol by timestamp in ascending or descending order. |
+| `page_size` | `number` | No | The maximum number of data points to return in the response page. The page_size applies to the total number of data points across all symbols, not per symbol. The API may return fewer, even if more data points exist in the requested interval. Always check `next_page_token` for more pages. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `quotes` | `object \| null` | No | Quotes keyed by symbol (`TICKER:MIC`). |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  ap?: string | null,
+  as?: string | null,
+  bp?: string | null,
+  bs?: string | null,
+  t?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snapshots
+
+`internationalStocks.snapshots`
+
+The snapshot endpoint provides the latest trade, latest quote, minute bar, daily bar, and previous daily bar for each requested symbol. Bars are not adjusted after splits or dividends. Symbol mapping is also not supported: in case of a name change the symbol active at the time must be used. Trades, bars, and snapshots may include prints that were later corrected or cancelled. Corrections and cancel/error events are not applied.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.internationalStocks.snapshots({ feed: 'xetr', symbols: 'BMW:XETR,SAP:XETR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `delayed_xlon \| euroctp \| xetr \| xhkg \| xlon \| xsau` | Yes | — |
+| `symbols` | `string` | Yes | A comma-separated list of symbols with a limit of 1000. Each symbol must be in `TICKER:MIC` format, where MIC is the ISO 10383 defined code of the symbol's primary market. The market must be one the feed covers, e.g. `XETR` on `xetr`; `euroctp` accepts any market. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object \| null` | No | Snapshots keyed by symbol (`TICKER:MIC`). |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+Record<string, {
+  daily_bar?: {
+    c?: string | null,
+    h?: string | null,
+    l?: string | null,
+    n?: string | null,
+    o?: string | null,
+    t?: string | null,
+    v?: string | null,
+    vw?: string | null
+  } | null,
+  latest_quote?: {
+    ap?: string | null,
+    as?: string | null,
+    bp?: string | null,
+    bs?: string | null,
+    t?: string | null
+  } | null,
+  latest_trade?: {
+    i?: string | null,
+    m?: string | null,
+    p?: string | null,
+    s?: string | null,
+    t?: string | null
+  } | null,
+  minute_bar?: {
+    c?: string | null,
+    h?: string | null,
+    l?: string | null,
+    n?: string | null,
+    o?: string | null,
+    t?: string | null,
+    v?: string | null,
+    vw?: string | null
+  } | null,
+  prev_daily_bar?: {
+    c?: string | null,
+    h?: string | null,
+    l?: string | null,
+    n?: string | null,
+    o?: string | null,
+    t?: string | null,
+    v?: string | null,
+    vw?: string | null
+  } | null
+}> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trades
+
+`internationalStocks.trades`
+
+The historical trades API provides trade data for a list of symbols between the specified times. The trades of each symbol are sorted by timestamp. The order of symbols is not guaranteed. A page can contain one symbol when that symbol fills `page_size`. Continue with `next_page_token`.
+
+**Risk:** `read`
+
+```ts
+await corsair.alpaca.api.internationalStocks.trades({ feed: 'xetr', symbols: 'BMW:XETR,SAP:XETR', start: '2026-09-23T01:02:03.123456789Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `feed` | `euroctp \| xetr \| xhkg \| xlon \| xsau` | Yes | — |
+| `symbols` | `string` | Yes | A comma-separated list of symbols with a limit of 1000. Each symbol must be in `TICKER:MIC` format, where MIC is the ISO 10383 defined code of the symbol's primary market. The market must be one the feed covers, e.g. `XETR` on `xetr`; `euroctp` accepts any market. |
+| `start` | `string \| string` | Yes | The inclusive start of the interval. Format: RFC-3339 or YYYY-MM-DD. A date means the start of that day in the market's time zone. |
+| `end` | `string \| string` | No | The inclusive end of the interval. A data point is returned when `start <= t <= end`. Format: RFC-3339 or YYYY-MM-DD. A date means the end of that day in the market's time zone. Defaults to the current time if not specified. |
+| `sort` | `(asc \| desc) & string` | No | Sort the data points of each symbol by timestamp in ascending or descending order. |
+| `page_size` | `number` | No | The maximum number of data points to return in the response page. The page_size applies to the total number of data points across all symbols, not per symbol. The API may return fewer, even if more data points exist in the requested interval. Always check `next_page_token` for more pages. |
+| `page_token` | `string` | No | The pagination token from which to continue. The value to pass here is returned in specific requests when more data is available, usually because of a response result limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Pagination token for the next page. |
+| `trades` | `object \| null` | No | Trades keyed by symbol (`TICKER:MIC`). |
+
+<AccordionGroup>
+<Accordion title="trades full type">
+
+```text
+Record<string, {
+  i?: string | null,
+  m?: string | null,
+  p?: string | null,
+  s?: string | null,
+  t?: string | null
+}[]> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

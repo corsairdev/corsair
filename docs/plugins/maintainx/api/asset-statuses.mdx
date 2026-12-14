@@ -1,0 +1,172 @@
+---
+title: "MaintainX API: Asset Statuses"
+sidebarTitle: "Asset Statuses"
+description: "MaintainX API reference for Asset Statuses: 2 `maintainx.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [MaintainX API reference](/plugins/maintainx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`assetStatuses.list`
+
+List asset statuses
+
+**Risk:** `read`
+
+```ts
+await corsair.maintainx.api.assetStatuses.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `object` | No | — |
+| `organizationId` | `number` | No | — |
+| `organizationIds` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  cursor?: string,
+  limit?: number,
+  assetId?: number[],
+  sort?: createdAt | updatedAt | startedAt | endedAt | -createdAt | -updatedAt | -startedAt | -endedAt
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetStatuses` | `object[]` | Yes | — |
+| `nextCursor` | `string \| null` | Yes | The cursor to retrieve the next page of Asset Statuses. |
+| `nextPageUrl` | `string \| null` | Yes | Path with query parameters that can be used to retrieve the next page of Asset Statuses. |
+
+<AccordionGroup>
+<Accordion title="assetStatuses full type">
+
+```text
+{
+  id?: number,
+  customStatusId?: number | null,
+  assetId?: number,
+  status?: IGNORE | OFFLINE | ONLINE,
+  downtimeType?: PLANNED | UNPLANNED | null,
+  startedAt?: string,
+  endedAt?: string | null,
+  organizationId?: number,
+  creatorId?: number,
+  updaterId?: number | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null,
+  description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`assetStatuses.update`
+
+Update asset status
+
+**Risk:** `write`
+
+```ts
+await corsair.maintainx.api.assetStatuses.update({
+	path: { id: 1 },
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `path` | `object` | Yes | — |
+| `query` | `object` | No | — |
+| `body` | `object` | Yes | — |
+| `organizationId` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="path full type">
+
+```text
+{
+  id: number
+}
+```
+</Accordion>
+
+<Accordion title="query full type">
+
+```text
+{
+  skipWebhook?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="body full type">
+
+```text
+{
+  status?: IGNORE | OFFLINE | ONLINE,
+  customStatusId?: number | null,
+  downtimeType?: PLANNED | UNPLANNED | null,
+  startedAt?: string,
+  endedAt?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetStatus` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="assetStatus full type">
+
+```text
+{
+  id: number,
+  customStatusId?: number | null,
+  status?: IGNORE | OFFLINE | ONLINE,
+  downtimeType?: PLANNED | UNPLANNED | null,
+  startedAt: string,
+  endedAt?: string | null,
+  description?: string | null,
+  createdAt?: string,
+  updatedAt?: string,
+  deletedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

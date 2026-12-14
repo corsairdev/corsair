@@ -1,0 +1,403 @@
+---
+title: "SHOPLINE API: Shopline Payments"
+sidebarTitle: "Shopline Payments"
+description: "SHOPLINE API reference for Shopline Payments: 6 `shopline.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [SHOPLINE API reference](/plugins/shopline/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAccountBalance
+
+`shoplinePayments.getAccountBalance`
+
+Get the account balance information for a SHOPLINE Payments merchant. Required access scope * `read_payment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.shoplinePayments.getAccountBalance({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | No | The unique identifier for the SHOPLINE Payments merchant. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  balance?: {
+    payout_account_frozen_balance?: string | null,
+    pending_settlement_balance?: string | null,
+    revolving_margin_account_balance?: string | null,
+    account_identify_code?: string | null,
+    currency?: string | null,
+    fixed_margin_account_balance?: string | null,
+    payout_account_available_balance?: string | null,
+    payout_account_balance?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBillingRecords
+
+`shoplinePayments.getBillingRecords`
+
+Get billing records of the SHOPLINE Payments account. Required access scope * `read_payment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.shoplinePayments.getBillingRecords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | No | Payout ID. The billing records from the time of the previous payout (excluded) to the time of the billing record specified by `payout_id` (included) are returned. |
+| `since_id` | `string` | No | The ID of the billing record. When this value is provided, the query for billing records will start from the creation time (exclusive) of the specified billing record ID. |
+| `account_type` | `string` | No | The SHOPLINE Payments account type. Valid values are: * `PendingSettlementAccount`: The pending settlement account. * `PayoutAccount`: The payout account. * `RevolvingMarginAccount`: The revolving reserve account. * `FixedMarginAccount`: The fixed reserve account. |
+| `end_at` | `string` | No | Specify the latest date and time for billing records to query. Billing records generated at and before this time are returned. If `payout_id` is not passed, then both `start_at` and `end_at` must be specified. The time interval between `start_at` and `end_at` cannot exceed three months. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `start_at` | `string` | No | Specify the earliest date and time for billing records to query. Billing records generated at and after this time are returned. If `payout_id` is not passed, then both `start_at` and `end_at` must be specified. The time interval between `start_at` and `end_at` cannot exceed three months. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `is_settlement_details` | `string` | No | Whether to display billing details in the batch settlement report. Valid values are: * `true`: Display billing details instead of the settlement record. * `false`: Display the settlement record instead of billing details. Default value: `false` Settlement records refer to records whose `type` value is `SETTLEMENT`. Billing details refer to records whose `type` values match the enumerated values for each transaction scenario: * Payment * `PAYMENT` * `PAYMENT_FEE_RETURNED` * Refund * `REFUND` * `REFUND_FEE` * `REFUND_FROZEN` * `REFUND_UNFROZEN` * `REFUND_FEE_FROZEN` * `REFUND_FEE_UNFROZEN` * Pre-chargeback * `PRE_CHARGEBACK_FROZEN` * `PRE_CHARGEBACK_UNFROZEN` * `PRE_CHARGEBACK_FEE_FROZEN` * `PRE_CHARGEBACK_FEE_UNFROZEN` * `PRE_CHARGEBACK_ACCEPTED` * `PRE_CHARGEBACK_FEE` * Chargeback * `CHARGEBACK_INITIATED` * `CHARGEBACK_FEE` * `CHARGEBACK_WON` * `CHARGEBACK_LOST` * `CHARGEBACK_FROZEN` * `CHARGEBACK_UNFROZEN` * `CHARGEBACK_FEE_FROZEN` * `CHARGEBACK_FEE_UNFROZEN` * `CHARGEBACK_LOST_FROZEN` * `CHARGEBACK_LOST_UNFROZEN` * `CHARGEBACK_WON_FUND_RETURN` * `CHARGEBACK_LOST_FUND_RETURN` * Pre-arbitration * `PRE_ARBITRATION_INITIATED` * `PRE_ARBITRATION_FEE` * `PRE_ARBITRATION_INITIATED_FUND_RETURN` * `PRE_ARBITRATION_WON` * `PRE_ARBITRATION_WON_FUND_RETURN` * `PRE_ARBITRATION_LOST` * `PRE_ARBITRATION_FROZEN` * `PRE_ARBITRATION_UNFROZEN` * `PRE_ARBITRATION_FEE_FROZEN` * `PRE_ARBITRATION_FEE_UNFROZEN` * `PRE_ARBITRATION_LOST_FROZEN` * `PRE_ARBITRATION_LOST_UNFROZEN` * `PRE_ARBITRATION_LOST_FUND_RETURN` * Arbitration * `ARBITRATION_INITIATED` * `ARBITRATION_FEE` * `ARBITRATION_WON` * `ARBITRATION_WON_FEE_RETURNED` * `ARBITRATION_LOST` * `ARBITRATION_FROZEN` * `ARBITRATION_UNFROZEN` * `ARBITRATION_FEE_FROZEN` * `ARBITRATION_FEE_UNFROZEN` * `ARBITRATION_INITIATED_FUND_RETURN` * Reserve * `FIXED_RESERVE_COLLECTED` * `FIXED_RESERVE_RELEASED` * `ROLLING_RESERVE_COLLECTED` * `ROLLING_RESERVE_RELEASED_TO_FIXED_RESERVE` * `ROLLING_RESERVE_RELEASED_TO_PAYOUT_ACCOUNT` * Payout * `PAYOUT` * `PAYOUT_FAILED` * `PAYOUT_RETURNED` * `PAYOUT_FEE` * `PAYOUT_FROZEN` * `PAYOUT_UNFROZEN` * `PAYOUT_FEE_FROZEN` * `PAYOUT_FEE_UNFROZEN` * Finance * `TRANSFER` * `PLATFORM_TRANSFER` * `PLATFORM_TRANSFER_FEE` * `ADJUSTMENT` |
+| `limit` | `string` | No | The maximum number of billing records to to be returned in the query. Value range: 1-100 Default value: `50` |
+| `merchant_id` | `string` | No | The unique identifier for the SHOPLINE Payments merchant. |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactions?: {
+    account_balance?: string | null,
+    account_currency?: string | null,
+    account_identify_code?: string | null,
+    account_type?: string | null,
+    amount?: string | null,
+    exchange_rate?: string | null,
+    id?: string | null,
+    interchange_fee?: string | null,
+    net?: string | null,
+    other_fee?: string | null,
+    payment_method_fee?: string | null,
+    payout_account_available_balance?: string | null,
+    payout_account_frozen_balance?: string | null,
+    posted_at?: string | null,
+    revolving_margin_account_balance?: string | null,
+    scheme_fee?: string | null,
+    settlement_batch_id?: string | null,
+    source_order_id?: string | null,
+    source_order_transaction_id?: string | null,
+    total_fee?: string | null,
+    transaction_amount?: string | null,
+    transaction_currency?: string | null,
+    type?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMerchants
+
+`shoplinePayments.getMerchants`
+
+Get the basic information of all SHOPLINE Payments merchants activated by the store. Required access scope * `read_payment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.shoplinePayments.getMerchants({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  merchants?: {
+    entity_country?: string | null,
+    entity_name?: string | null,
+    initial_submission_time?: string | null,
+    merchant_id?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getPayouts
+
+`shoplinePayments.getPayouts`
+
+Get the payout records of the store. A payout refers to the transfer of funds from the SHOPLINE Payments account to the store's bank account. Required access scope * `read_payment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.shoplinePayments.getPayouts({ limit: 'example', end_at: '2026-04-09T10:00:00Z', start_at: '2026-04-09T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `string` | Yes | Maximum number of records to be returned in the query. The maximum number cannot exceed `100`. Default value: `50` |
+| `merchant_id` | `string` | No | The unique identifier for the SHOPLINE Payments merchant. |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `payout_transaction_no` | `string` | No | Payout transaction number, used to search for the payout transaction record by matching the exact number. |
+| `status` | `string` | No | The payout status. Valid values are: * `CREATED`: Created * `PROCESSING`: Processing * `SUCCESS`: Payout completed * `FAILED`: Payout failed |
+| `end_at` | `string` | Yes | Specify the latest creation date and time for payout records to query. Payout records created at and before this time are returned. `start_at` and `end_at` must be specified at the same time. The time interval between `start_at` and `end_at` cannot exceed three months. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `since_id` | `string` | No | Payout transaction number, used to filter the payout records processed before this payout transaction number. |
+| `start_at` | `string` | Yes | Specify the earliest creation date and time for payout records to query. Payout records created at and after this time are returned. `start_at` and `end_at` must be specified at the same time. The time interval between `start_at` and `end_at` cannot exceed three months. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payouts?: {
+    amount?: string | null,
+    currency?: string | null,
+    payout_transaction_no?: string | null,
+    status?: string | null,
+    time?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## payout
+
+`shoplinePayments.payout`
+
+Query detail of specified withdraw record. Does not support POS currently. Required access scope * `read_payment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.shoplinePayments.payout({ payout_id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payout_id` | `string` | Yes | Withdraw serial number |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  payouts?: {
+    amount?: string | null,
+    currency?: string | null,
+    date?: string | null,
+    id?: string | null,
+    status?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryStoreTransactionRecords
+
+`shoplinePayments.queryStoreTransactionRecords`
+
+Get a store's transaction records, including records of payments, refunds, and disputes. Required access scope * `read_payment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.shopline.api.shoplinePayments.queryStoreTransactionRecords({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_max` | `string` | No | Specify the latest creation date and time for transactions to query. Transactions created at and before this time are returned. The `date_min` and `date_max` parameters must be specified at the same time, and the maximum time interval between `date_min` and `date_max` cannot exceed 6 months. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `date_min` | `string` | No | Specify the earliest creation date and time for transactions to query. Transactions created at and after this time are returned. The `date_min` and `date_max` parameters must be specified at the same time, and the maximum time interval between `date_min` and `date_max` cannot exceed 6 months. `date_min` can only be specified to query transactions created within 12 months. Format: [ISO 8601](https://www.iso.org/iso-8601-date-and-time-format.html). |
+| `limit` | `string` | No | Maximum number of transaction records to be returned in the query. The maximum number cannot exceed 1000. Default value: 100 |
+| `page_info` | `string` | No | The unique identifier for pagination queries, used to locate a specific page. This parameter value is obtained from the `link` value in the response header of this API after you have queried the pagination information. For example, if the `link` value you obtained is ` ; rel="next"` , the value of `page_info` is `eyJzaW5jZUlkIjoiMTYwNTc1OTAxNTM4OTA4Mjk1MjExMTI3ODgiLCJkaXJlY3Rpb24iOiJuZXh0IiwibGltaXQiOjF9` . For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md). |
+| `trade_order_id` | `string` | No | The unique identifier for a payment, refund, or dispute. Precisely search for information on the specified order number. |
+| `transaction_type` | `string` | No | Transaction type. Valid values are: * `PAYMENT`: Payment transaction * `REFUND`: Refund transaction * `DISPUTE`: Dispute transaction |
+| `merchant_id` | `string` | No | The unique identifier for the SHOPLINE Payments merchant. |
+| `since_id` | `string` | No | The unique identifier for a payment, refund, or dispute. Filter transaction records that occurred before this order number for the `since_id` mode (query the first page of data). For more information on how to use pagination, refer to [Paging Mechanism](https://developer.shopline.com/docs/apps/api-instructions-for-use/paging-mechanism.md?lang=en). |
+| `status` | `string` | No | Transaction status. When `transaction_type` is `PAYMENT`, the valid values are: * `CREATED`: The transaction has been initiated. * `CUSTOMER_ACTION`: The transaction is pending customer action, such as confirmation or payment. * `PROCESSING`: The SHOPLINE Payments system is processing the transaction internally. * `SUCCEEDED`: The transaction was completed successfully. * `FAILED`: The transaction failed. * `CANCELED`: The transaction has been canceled. * `EXPIRED`: The transaction expired due to inactivity or time limits. When `transaction_type` is `REFUND`, the valid values are: * `CREATED`: The refund has been initiated. * `PROCESSING`: The SHOPLINE Payments system is processing the transaction internally. * `SUCCEEDED`: The refund was completed successfully. * `FAILED`: The refund failed. When `transaction_type` is `DISPUTE` and `dispute_type` is `CHARGEBACK` and `stage` is `CHARGEBACK`, the valid values are: * `CREATED`: The dispute has been initiated. * `EVIDENCE_RETURNED`: Evidence submitted by the merchant was returned due to being incomplete or insufficient. The merchant needs to resubmit evidence. * `EVIDENCE_REQUIRED`: SHOPLINE Payments requests additional evidence from the merchant. * `MERCHANT_SUBMITTED`: The merchant has submitted evidence for review. * `RESOLVED`: The dispute is resolved but requires further action to determine the final outcome (either `WON` or `LOST`). * `CANCELED`: The dispute was canceled, likely leading to a `WON` outcome for the merchant. * `EVIDENCE_UNDER_REVIEW`: SHOPLINE Payments is reviewing the evidence submitted by the merchant. * `LOST`: The dispute was resolved in favor of the customer, with funds being returned to the customer. * `WON`: The dispute was resolved in favor of the merchant. Merchant retains funds. * `EXPIRED`: The dispute expired due to inactivity. This likely leads to a `LOST` outcome for the merchant. * `SLP_EXPIRED`: The merchant failed to provide evidence within the allotted time. This likely results in an `EXPIRED` dispute. * `ACCEPTED`: The merchant's dispute acceptance has been submitted to the card association. This leads to a `LOST` outcome for the merchant. * `MERCHANT_ACCEPTED`: The merchant's dispute acceptance is pending submission to the card association. This leads to an `ACCEPTED` outcome for the customer. When `transaction_type` is `DISPUTE` and `dispute_type` is `CHARGEBACK` and `stage` is `PRE_ARBITRATION`, the valid values are: * `CREATED`：The pre-arbitration has been initiated. * `EVIDENCE_RETURNED`: Evidence submitted by the merchant was returned due to being incomplete or insufficient. The merchant needs to resubmit evidence. * `EVIDENCE_REQUIRED`: SHOPLINE Payments requests additional evidence from the merchant. * `MERCHANT_SUBMITTED`: The merchant has submitted evidence for review. * `EVIDENCE_UNDER_REVIEW`: SHOPLINE Payments is reviewing the evidence submitted by the merchant. * `LOST`: The dispute was resolved in favor of the customer, with funds being returned to the customer. * `WON`: The dispute was resolved in favor of the merchant. Merchant retains funds. * `SLP_EXPIRED`: The merchant failed to provide evidence within the allotted time. This likely results in a `LOST` dispute. * `MERCHANT_ACCEPTED`: The merchant's dispute acceptance is pending submission to the card association. This leads to a `LOST` outcome for the customer. When `transaction_type` is `DISPUTE` and `dispute_type` is `CHARGEBACK` and `stage` is `ARBITRATION`, the valid values are: * `CREATED`：The arbitration has been initiated. * `EVIDENCE_UNDER_REVIEW`: SHOPLINE Payments is reviewing the evidence submitted by the merchant. * `LOST`: The dispute was resolved in favor of the customer, with funds being returned to the customer. * `WON`: The dispute was resolved in favor of the merchant. Merchant retains funds. When `transaction_type` is `DISPUTE` and `dispute_type` is `PRE_CHARGEBACK`, the valid values are: * `PRE_CHARGEBACK_CREATED`: A pre-chargeback has been initiated. Per the regulations of some card schemes, the system will not issue an automatic refund. The merchant needs to decide whether to accept or reject the refund request. * `PRE_CHARGEBACK_IN_ACCEPT`: This is an intermediate status indicating the merchant has accepted the refund, either manually or through an automated rule. It will progress to `PRE_CHARGEBACK_ACCEPTED`. * `PRE_CHARGEBACK_IN_REJECT`: This is an intermediate status where the merchant has chosen to reject the refund request. It will progress to `PRE_CHARGEBACK_REJECTED`. * `PRE_CHARGEBACK_IN_EXPIRE`: This is an intermediate status where the merchant did not respond to the pre-chargeback within the allotted time. The case will be automatically resolved as either `PRE_CHARGEBACK_ACCEPTED` or `PRE_CHARGEBACK_REJECTED` based on predefined rules. * `PRE_CHARGEBACK_ACCEPTED`: The merchant accepted the pre-chargeback and initiated a refund. This is a terminal status. * `PRE_CHARGEBACK_REJECTED`: The merchant rejected the pre-chargeback, potentially leading to further action, such as a chargeback. This is a terminal status. When `transaction_type` is `DISPUTE` and `dispute_type` is `RETRIEVAL`, the valid values are: * `RETRIEVAL_CREATED`: The retrieval was created and is awaiting evidence. * `RETRIEVAL_SUBMITTED`: The merchant has submitted evidence for review. * `RETRIEVAL_RETURNED`: The evidence for the retrieval was returned. * `RETRIEVAL_EXPIRED`: The retrieval expired because the payment channel did not respond in time. * `RETRIEVAL_SLP_EXPIRED`: The retrieval expired because the merchant failed to provide evidence on time. * `RETRIEVAL_FINISHED`: The retrieval was completed successfully. * `RETRIEVAL_CANCELED`: The retrieval was canceled. When `transaction_type` is `DISPUTE` and `dispute_type` is `FRAUD_NOTIFICATION`, the valid value is: * `FRAUD_FINISHED`: Notification of potential fraudulent activity. The merchant should hold the shipment and contact the customer to verify the order, and consider issuing a refund to avoid a future chargeback. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactions?: {
+    additional_data?: {
+      arbitration_fee?: string | null,
+      channel_original_reason_code?: string | null,
+      channel_reason_msg?: string | null,
+      dispute_evidence_update_deadline?: string | null,
+      is_settled?: boolean | null,
+      prearbitration_fee?: string | null,
+      reserve_held?: string | null,
+      reserve_release_time?: string | null,
+      settle_time?: string | null,
+      statement_time?: string | null
+    } | null,
+    amount?: string | null,
+    channel_deal_id?: string | null,
+    create_time?: string | null,
+    credit_card?: {
+      auth_code?: string | null,
+      bin?: string | null,
+      brand?: string | null,
+      commercial_indicator?: string | null,
+      issuer_country?: string | null,
+      last4?: string | null,
+      type?: string | null
+    } | null,
+    currency?: string | null,
+    customer?: {
+      personal_info?: {
+        first_name?: string | null,
+        last_name?: string | null
+      } | null
+    } | null,
+    dispute_type?: string | null,
+    exchange?: {
+      amount?: string | null,
+      currency?: string | null,
+      rate?: string | null
+    } | null,
+    fee?: string | null,
+    fee_type?: string | null,
+    merchant_id?: string | null,
+    paid_amount?: string | null,
+    payment_method?: string | null,
+    payment_method_option?: {
+      installment?: {
+        count?: string | null
+      } | null
+    } | null,
+    payment_msg?: {
+      code?: string | null,
+      msg?: string | null
+    } | null,
+    reason?: string | null,
+    seller_order_id?: string | null,
+    stage?: string | null,
+    stage_final_amount?: string | null,
+    status?: string | null,
+    sub_payment_method?: string | null,
+    sub_status?: string | null,
+    trade_order_id?: string | null,
+    transaction_type?: string | null,
+    update_time?: string | null
+  }[] | null
+} | {
+  success: true,
+  status: number,
+  pageInfo?: {
+    next?: string,
+    previous?: string
+  },
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

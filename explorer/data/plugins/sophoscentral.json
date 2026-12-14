@@ -1,0 +1,644 @@
+{
+  "id": "sophoscentral",
+  "displayName": "Sophos Central",
+  "description": "Read Sophos Central endpoint inventory, alert metadata, and endpoint groups. Request scans and update checks.",
+  "npmPackageName": "@corsair-dev/sophoscentral",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "sophoscentral.api.alerts.get",
+      "shortPath": "alerts.get",
+      "description": "Read an alert by ID with its severity, category and raised time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "alertId",
+            "optional": false,
+            "type": "string",
+            "description": "Alert ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, category?: string | null, product?: string | null, raisedAt?: string | null, severity?: string | null, type?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.alerts.list",
+      "shortPath": "alerts.list",
+      "description": "List alert metadata for a tenant. Use the next key to read a later page of the filtered results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "You can find alerts that were raised on or after this time."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "You can find alerts that were raised before this time."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageFromKey",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the item from where to fetch a page."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, category?: string | null, product?: string | null, raisedAt?: string | null, severity?: string | null, type?: string | null }[] | null, pages?: { fromKey?: string | null, nextKey?: string | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.create",
+      "shortPath": "endpointGroups.create",
+      "description": "Create an empty computer or server group. Endpoints keep their current group assignments.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Group name."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "computer | server",
+            "description": "Endpoint group types."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Group description."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.get",
+      "shortPath": "endpointGroups.get",
+      "description": "Get the metadata and current endpoint count for a group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.list",
+      "shortPath": "endpointGroups.list",
+      "description": "List endpoint groups with numbered pagination and optional group-type filtering.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupType",
+            "optional": true,
+            "type": "computer | server",
+            "description": "Endpoint group type."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.listByType",
+      "shortPath": "endpointGroups.listByType",
+      "description": "List numbered pages of endpoint groups of the requested computer or server type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupType",
+            "optional": false,
+            "type": "computer | server",
+            "description": "Endpoint group type."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.listEndpoints",
+      "shortPath": "endpointGroups.listEndpoints",
+      "description": "List endpoints in the selected group. Send the returned next key to read another page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          },
+          {
+            "key": "pageFromKey",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the item from where to fetch a page."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, hostname?: string | null, health?: { overall?: string | null } | null, os?: { platform?: string | null, name?: string | null, majorVersion?: number | null, minorVersion?: number | null, build?: number | null } | null, group?: { name?: string | null, id?: string | null } | null, tamperProtectionSupported?: boolean | null, tamperProtectionEnabled?: boolean | null, lastSeenAt?: string | null, lastOsUpdateAt?: string | null, tags?: {}[] | null, online?: boolean | null, lastAgentUpdateAt?: string | null }[] | null, pages?: { fromKey?: string | null, nextKey?: string | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpointGroups.update",
+      "shortPath": "endpointGroups.update",
+      "description": "Change the display name, description or both for an existing endpoint group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint group ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New group name."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New group description."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, endpoints?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.get",
+      "shortPath": "endpoints.get",
+      "description": "Get operating system, group membership and health metadata for one managed endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, hostname?: string | null, health?: { overall?: string | null } | null, os?: { platform?: string | null, name?: string | null, majorVersion?: number | null, minorVersion?: number | null, build?: number | null } | null, group?: { name?: string | null, id?: string | null } | null, tamperProtectionSupported?: boolean | null, tamperProtectionEnabled?: boolean | null, lastSeenAt?: string | null, lastOsUpdateAt?: string | null, tags?: {}[] | null, online?: boolean | null, lastAgentUpdateAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.getAdaptiveProtection",
+      "shortPath": "endpoints.getAdaptiveProtection",
+      "description": "Read the actual and desired states of Adaptive Attack Protection for one endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { desiredState?: { enabled?: boolean | null } | null, actualState?: { enabled?: boolean | null, expiresAt?: string | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.list",
+      "shortPath": "endpoints.list",
+      "description": "List managed endpoint inventory and health. Use pages.nextKey as pageFromKey for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pageFromKey",
+            "optional": true,
+            "type": "string",
+            "description": "The key of the item from where to fetch a page."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "lastSeenBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Find endpoints that were last seen before the given date and time (UTC) or a duration relative to the current date and time (exclusive)."
+          },
+          {
+            "key": "lastSeenAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Find endpoints that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive)."
+          },
+          {
+            "key": "online",
+            "optional": true,
+            "type": "boolean",
+            "description": "Find endpoints currently online."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, hostname?: string | null, health?: { overall?: string | null } | null, os?: { platform?: string | null, name?: string | null, majorVersion?: number | null, minorVersion?: number | null, build?: number | null } | null, group?: { name?: string | null, id?: string | null } | null, tamperProtectionSupported?: boolean | null, tamperProtectionEnabled?: boolean | null, lastSeenAt?: string | null, lastOsUpdateAt?: string | null, tags?: {}[] | null, online?: boolean | null, lastAgentUpdateAt?: string | null }[] | null, pages?: { fromKey?: string | null, nextKey?: string | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.requestUpdateCheck",
+      "shortPath": "endpoints.requestUpdateCheck",
+      "description": "Ask an endpoint to check for current protection data and agent updates.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, status?: string | null, requestedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.endpoints.scan",
+      "shortPath": "endpoints.scan",
+      "description": "Request an endpoint protection scan and return the request status.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointId",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, status?: string | null, requestedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.peripherals.get",
+      "shortPath": "peripherals.get",
+      "description": "Read the model, type and last recorded action for a detected peripheral.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "peripheralId",
+            "optional": false,
+            "type": "string",
+            "description": "Peripheral ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, type?: string | null, category?: string | null, model?: string | null, modelId?: string | null, lastActionTaken?: string | null, firstSeenAt?: string | null, lastSeenAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.peripherals.list",
+      "shortPath": "peripherals.list",
+      "description": "List detected peripherals by numbered page. Returns model, type and observation timestamps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "The size of the page requested."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "lastSeenAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Find peripherals that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive)."
+          },
+          {
+            "key": "lastSeenBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Find peripherals that were last seen strictly before the given date and time (UTC) or a duration relative to the current date and time. Peripherals last seen exactly at the specified time are excluded."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, type?: string | null, category?: string | null, model?: string | null, modelId?: string | null, lastActionTaken?: string | null, firstSeenAt?: string | null, lastSeenAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Read a role and its assigned permission-set names by role ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roleId",
+            "optional": false,
+            "type": "string",
+            "description": "Role ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, description?: string | null, type?: string | null, principalType?: string | null, permissionSets?: string[] | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List Sophos Central roles and their permission-set names.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "predefined | custom",
+            "description": "Role type."
+          },
+          {
+            "key": "principalType",
+            "optional": true,
+            "type": "user | service",
+            "description": "Principal type of role."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, description?: string | null, type?: string | null, principalType?: string | null, permissionSets?: string[] | null, createdAt?: string | null, updatedAt?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.settings.getEventJournal",
+      "shortPath": "settings.getEventJournal",
+      "description": "Read the event journal disk limits and whether recommended settings apply to an endpoint type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpointType",
+            "optional": false,
+            "type": "computer | server",
+            "description": "Endpoint type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { useRecommended?: boolean | null, diskSpaceLimitInMB?: {} | null, diskSpaceLimitAsPercentage?: {} | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.settings.getTamperProtection",
+      "shortPath": "settings.getTamperProtection",
+      "description": "Read whether the tenant has enabled global tamper protection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { enabled?: boolean | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.userGroups.get",
+      "shortPath": "userGroups.get",
+      "description": "Get the display metadata for a directory group by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Group ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, displayName?: string | null, description?: string | null, users?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "sophoscentral.api.userGroups.list",
+      "shortPath": "userGroups.list",
+      "description": "List directory group metadata with numbered pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to fetch, starting with 1."
+          },
+          {
+            "key": "pageTotal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the number of pages should be calculated and returned in the response."
+          },
+          {
+            "key": "pageSize",
+            "optional": true,
+            "type": "number",
+            "description": "Size of the page requested."
+          },
+          {
+            "key": "sourceType",
+            "optional": true,
+            "type": "custom | activeDirectory | azureActiveDirectory | googleDirectory",
+            "description": "Source directory type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { items?: { id?: string | null, name?: string | null, displayName?: string | null, description?: string | null, users?: { total?: number | null } | null, createdAt?: string | null, updatedAt?: string | null }[] | null, pages?: { current?: number | null, size?: number | null, total?: number | null, items?: number | null, maxSize?: number | null } | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

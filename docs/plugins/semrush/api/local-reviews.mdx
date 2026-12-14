@@ -1,0 +1,456 @@
+---
+title: "Semrush API: Local Reviews"
+sidebarTitle: "Local Reviews"
+description: "Semrush API reference for Local Reviews: 7 `semrush.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Semrush API reference](/plugins/semrush/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addComment
+
+`localReviews.addComment`
+
+Adds a comment to a review, either as a top-level reply or as a response to an existing comment. The supports_reply field on the Review object indicates whether replying to a specific review is supported by its publisher. Publishes a public reply on the review site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.localReviews.addComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `review_id` | `string` | Yes | Unique identifier of the review to add a comment to. |
+| `location_id` | `string` | Yes | Unique identifier of the location the review belongs to. |
+| `content` | `string` | Yes | Text of the comment. Max. length is 2000 characters. |
+
+Publishes a public reply on the review site (Google, Facebook...). Check the review's `supports_reply` first.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  publish_date?: string | null,
+  author_name?: string | null,
+  content?: string | null,
+  by_owner?: boolean | null,
+  auto_reply?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteComment
+
+`localReviews.deleteComment`
+
+Permanently removes a comment from a review. The supports_comment_removal field on the Review object indicates whether removing comments is supported by its publisher.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.semrush.api.localReviews.deleteComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | Unique identifier of the comment to delete. |
+| `review_id` | `string` | Yes | Unique identifier of the review the comment belongs to. |
+| `location_id` | `string` | Yes | Unique identifier of the location the review belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAutoReplyConfig
+
+`localReviews.getAutoReplyConfig`
+
+Returns the review auto-reply settings configured for a specific location.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localReviews.getAutoReplyConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location for which you want to retrieve the review auto-reply settings. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  location_id?: string | null,
+  reply_to_positive_reviews?: boolean | null,
+  reply_to_negative_reviews?: boolean | null,
+  language_strategy?: string | null,
+  reply_tone?: string | null,
+  preferred_language_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`localReviews.list`
+
+Returns a paginated list of reviews for a specific location. If the location is frozen or the user doesn’t have permission, an error is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localReviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location for which you want to retrieve the reviews. |
+| `answered` | `boolean` | No | Filters the results by whether the reviews have been replied to. |
+| `auto_replied` | `boolean` | No | Filters the results by whether the reviews were replied to automatically. |
+| `ratings` | `string[]` | No | Filters the results to reviews with the specified star ratings. Multiple values can be provided. Supported values: 0, 1, 2, 3, 4, 5. |
+| `offset` | `number` | No | Starting point for the subset of records to be returned. Default is 0. |
+| `limit` | `number` | No | Maximum number of reviews to be returned in a single paginated response. Default is 50. Max. is 250. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null,
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  location_id?: string | null,
+  title?: string | null,
+  content?: string | null,
+  rating?: number | null,
+  author_name?: string | null,
+  publish_date?: string | null,
+  publisher?: {
+    name?: string | null
+  } | null,
+  url?: string | null,
+  supports_reply?: boolean | null,
+  supports_comment_edit?: boolean | null,
+  supports_comment_removal?: boolean | null,
+  comments?: {
+    id?: string | null,
+    parent_id?: string | null,
+    author_name?: string | null,
+    content?: string | null,
+    publish_date?: string | null,
+    by_owner?: boolean | null,
+    auto_reply?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## overview
+
+`localReviews.overview`
+
+Returns an overview of the reviews for a specific location, including review counts, rating distribution, and reply statistics. If the location is frozen or the user doesn’t have permission, an error is returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.semrush.api.localReviews.overview({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location for which you want to retrieve the review overview. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  auto_replied_count?: number | null,
+  average_rating?: number | null,
+  not_replied_count?: number | null,
+  rating_distribution?: {
+    five_stars_count?: number | null,
+    four_stars_count?: number | null,
+    three_stars_count?: number | null,
+    two_stars_count?: number | null,
+    one_star_count?: number | null,
+    no_rating_count?: number | null
+  } | null,
+  total_count?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAutoReplyConfig
+
+`localReviews.updateAutoReplyConfig`
+
+Replaces the review auto-reply settings for a specific location. Omitted body parameters are reset to their default values. With reply_to_positive_reviews or reply_to_negative_reviews on, Semrush publishes public replies to new reviews.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.localReviews.updateAutoReplyConfig({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `location_id` | `string` | Yes | Unique identifier of the location for which you want to update the review auto-reply settings. |
+| `reply_to_positive_reviews` | `boolean` | No | Enables or disables automatic replies for positive reviews (4 and 5 stars). Default value: false. |
+| `reply_to_negative_reviews` | `boolean` | No | Enables or disables automatic replies for negative reviews (1, 2, and 3 stars) and reviews without a rating. Default value: false. |
+| `language_strategy` | `string` | No | Strategy for selecting the language of the generated reply. Supported values: SPECIFIC_LANGUAGE, REVIEW_LANGUAGE. Default value: SPECIFIC_LANGUAGE. |
+| `reply_tone` | `string` | No | Desired tone of the generated reply. Supported values: FRIENDLY, PROFESSIONAL, CALM, ENERGETIC. Default value: FRIENDLY. |
+| `preferred_language_code` | `string` | No | Language of the generated reply. Used only when language_strategy is SPECIFIC_LANGUAGE. If not provided, defaults to AUTO, and the system selects the location’s country language. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  location_id?: string | null,
+  reply_to_positive_reviews?: boolean | null,
+  reply_to_negative_reviews?: boolean | null,
+  language_strategy?: string | null,
+  reply_tone?: string | null,
+  preferred_language_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateComment
+
+`localReviews.updateComment`
+
+Updates the text of an existing comment on a review. The supports_comment_edit field on the Review object indicates whether editing comments is supported by its publisher. Changes a public reply on the review site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.semrush.api.localReviews.updateComment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `string` | Yes | Unique identifier of the comment to update. |
+| `review_id` | `string` | Yes | Unique identifier of the review the comment belongs to. |
+| `location_id` | `string` | Yes | Unique identifier of the location the review belongs to. |
+| `content` | `string` | Yes | Updated text of the comment. Max. length is 2000 characters. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  request_id?: string | null,
+  status_code?: number | null,
+  success?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  parent_id?: string | null,
+  publish_date?: string | null,
+  author_name?: string | null,
+  content?: string | null,
+  by_owner?: boolean | null,
+  auto_reply?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

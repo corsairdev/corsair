@@ -1,0 +1,114 @@
+---
+title: "Rippling API: Employee Documents"
+sidebarTitle: "Employee Documents"
+description: "Rippling API reference for Employee Documents: 1 `rippling.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Rippling API reference](/plugins/rippling/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`employeeDocuments.create`
+
+Create a new employee document. Rippling scope: employee-documents.read-write.
+
+**Risk:** `write`
+
+```ts
+await corsair.rippling.api.employeeDocuments.create({
+	items: [{
+		worker_id: '10f5ebe6acb4467b71602be4',
+		documents: [{ file_id: '971c419dd609331343dee105' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | List of role/document items to process. No limit on number of items; total documents across all items must not exceed 40. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  worker_id: string,
+  documents: {
+    file_id: string,
+    name?: string | null,
+    signature_date?: string | null
+  }[],
+  folder_id?: string | null,
+  on_invalid_folder?: fail | fallback_to_root
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invalid_items` | `object[] \| null` | No | Items rejected before per-document processing |
+| `successful_results` | `object[] \| null` | No | Items where the role was located and per-document processing was attempted |
+
+<AccordionGroup>
+<Accordion title="invalid_items full type">
+
+```text
+{
+  worker_id?: string | null | null,
+  status?: string | null,
+  message?: string | null | null,
+  errors?: string[] | null | null,
+  error_code?: string | null | null,
+  document_results?: {
+    file_id?: string | null,
+    document_id?: string | null | null,
+    status?: string | null,
+    error?: string | null | null,
+    error_code?: string | null | null,
+    warnings?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="successful_results full type">
+
+```text
+{
+  worker_id?: string | null | null,
+  status?: string | null,
+  message?: string | null | null,
+  errors?: string[] | null | null,
+  error_code?: string | null | null,
+  document_results?: {
+    file_id?: string | null,
+    document_id?: string | null | null,
+    status?: string | null,
+    error?: string | null | null,
+    error_code?: string | null | null,
+    warnings?: {
+      code?: string | null,
+      message?: string | null
+    }[] | null | null
+  }[] | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

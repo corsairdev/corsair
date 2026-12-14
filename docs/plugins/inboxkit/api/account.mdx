@@ -1,0 +1,86 @@
+---
+title: "InboxKit API: Account"
+sidebarTitle: "Account"
+description: "InboxKit API reference for Account: 1 `inboxkit.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [InboxKit API reference](/plugins/inboxkit/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+The team's wallet balance, mailbox slots, current plan, auto top-up settings and price per mailbox.
+
+**Risk:** `read`
+
+```ts
+await corsair.inboxkit.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string \| null` | No | Team unique identifier |
+| `team` | `string \| null` | No | Team name |
+| `admin_email` | `string \| null` | No | Admin user email address |
+| `total_credits` | `number \| null` | No | Total wallet balance available |
+| `credits_used` | `number \| null` | No | Wallet balance consumed |
+| `credits_remaining` | `number \| null` | No | Remaining wallet balance available |
+| `credits_per_google_mailbox` | `number \| null` | No | Price set for each Google mailbox per month, in USD. |
+| `credits_per_ms_outlook_mailbox` | `number \| null` | No | Price set for each Microsoft Outlook mailbox per month, in USD. |
+| `credits_per_azure_domain` | `number \| null` | No | Your current price for each new Azure domain, per month, in USD. Azure is charged per domain, not per mailbox. |
+| `mailbox_renewal_cycle` | `string \| null` | No | How often your mailboxes and Azure domains are billed. A purchase is charged for one full cycle up front: 1 month for monthly, 3 for quarterly, 12 for yearly. |
+| `subscription_mailbox_slots_google` | `number \| null` | No | Google mailbox slots granted by the subscription plan. |
+| `subscription_mailbox_slots_google_used` | `number \| null` | No | Google slots currently occupied. Counted from live mailboxes, so it includes mailboxes scheduled for cancellation until their renewal date passes. |
+| `subscription_mailbox_slots_google_remaining` | `number \| null` | No | Google slots still free. This is how many more Google mailboxes a Google-only order can place on slots without drawing on the wallet balance, provided… |
+| `subscription_mailbox_slots_ms_outlook` | `number \| null` | No | Microsoft Outlook mailbox slots granted by the subscription plan. |
+| `subscription_mailbox_slots_ms_outlook_used` | `number \| null` | No | Microsoft Outlook slots currently occupied. Counted from live mailboxes, so it includes mailboxes scheduled for cancellation until their renewal date passes. |
+| `subscription_mailbox_slots_ms_outlook_remaining` | `number \| null` | No | Microsoft Outlook slots still free. This is how many more Outlook mailboxes an Outlook-only order can place on slots, provided… |
+| `subscription_mailbox_slots_total` | `number \| null` | No | Total slots across both platforms (Google + Microsoft Outlook). Azure is not included: it is priced per domain and has no slot pool. |
+| `subscription_mailbox_slots_used` | `number \| null` | No | Total slots occupied across both platforms. |
+| `subscription_mailbox_slots_remaining` | `number \| null` | No | Total slots still free across both platforms. IMPORTANT: this is the sum of the two per-platform remaining values, NOT total minus used. |
+| `subscription_mailbox_slots_purchasable` | `boolean \| null` | No | Whether slots can be spent right now. False when the team's subscription is past_due, unpaid, cancelled, incomplete or payment_failed, in which case every slot… |
+| `current_plan` | `object \| null` | No | Current subscription plan details |
+| `auto_topup_enabled` | `boolean \| null` | No | Whether automatic amount top-up is enabled |
+| `auto_topup_config` | `object \| null` | No | Auto top-up configuration settings |
+| `webhook_url` | `string \| null` | No | Webhook URL set for your account, or null when none is set. |
+
+<AccordionGroup>
+<Accordion title="current_plan full type">
+
+```text
+{
+  name?: string | null,
+  uid?: string | null,
+  cycle?: string | null,
+  pricing?: number | null,
+  renews_on?: string | null,
+  purchased_on?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="auto_topup_config full type">
+
+```text
+{
+  mode?: string | null,
+  drops_below?: number | null,
+  add_credits?: number | null,
+  forecast_hours?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

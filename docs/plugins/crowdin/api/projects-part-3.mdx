@@ -1,0 +1,4371 @@
+---
+title: "Crowdin API: Projects, part 3 of 3"
+sidebarTitle: "Projects (3/3)"
+description: "Crowdin API reference for Projects, part 3 of 3: 61 `crowdin.api.*` operations with input and output types."
+---
+
+<Info>
+This part has `projects.systemPlaceholders.update` to `projects.webhooksTests.create`. Part of the [Crowdin API reference](/plugins/crowdin/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## systemPlaceholders.update
+
+`projects.systemPlaceholders.update`
+
+Project System Placeholder Batch Operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.systemPlaceholders.update({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /wrappedAmpersand/isEnabled | /appleStringsdictPlural/isEnabled | /dollarInsideBraces/isEnabled | /dollarOutsideBraces/isEnabled | /wrappedColon/isEnabled | /wrappedDollar/isEnabled | /dollarParentheses/isEnabled | /i18nextNesting/isEnabled | /i18nextLegacy/isEnabled | /rubyInterpolation/isEnabled | /mailchimpMergeTag/isEnabled | /swiftInterpolation/isEnabled | /bracesTriple/isEnabled | /bracesDouble/isEnabled | /bracesSingle/isEnabled | /bracesDoubleFormatted/isEnabled | /dateTimePattern/isEnabled | /appleStringCatalogNamed/isEnabled | /printfSpecifier/isEnabled | /pythonPercentFormat/isEnabled | /railsI18n/isEnabled | /javaMessageFormat/isEnabled | /dotNetCompositeFormat/isEnabled | /twig/isEnabled | /phpInterpolation/isEnabled | /freemarkerDirective/isEnabled | /wrappedPercent/isEnabled | /dateTimeSpecifier/isEnabled,
+  value: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The rows one batch touched. No pagination: a batch answers with what it changed, not with a page of the project's placeholders. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: string | null,
+    isEnabled?: boolean | null,
+    label?: string | null,
+    examples?: string[] | null,
+    description?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.create
+
+`projects.tasks.create`
+
+Add Project Task (POST /projects/&#123;projectId&#125;/tasks).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tasks.create({ projectId: 42, title: 'Master branch', type: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileIds` | `number[]` | No | Task File Identifiers. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ One of fields `fileIds`, `directoryIds` or `branchIds` is required. They cannot be provided simultaneously |
+| `directoryIds` | `number[]` | No | Directory Identifiers. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ One of fields `fileIds`, `directoryIds` or `branchIds` is required. They cannot be provided simultaneously |
+| `branchIds` | `number[]` | No | Branch Identifiers. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ One of fields `fileIds`, `directoryIds` or `branchIds` is required. They cannot be provided simultaneously |
+| `title` | `string` | Yes | Task title |
+| `languageId` | `string` | No | Task Language Identifier. Get via [Project Target Languages](#operation/api.projects.get) |
+| `type` | `0 \| 1 \| 3 \| 2` | Yes | Task type: * 0 - translate * 1 - proofread |
+| `labelIds` | `number[] \| null \| number[]` | No | — |
+| `labelMatchRule` | `all \| any \| null` | No | Match rule for labels: - "all" - all labels must be present in string - "any" - any of the labels must be present in string __Note:__ Can only be used when `labelIds` parameter is provided |
+| `excludeLabelIds` | `number[] \| null \| number[]` | No | — |
+| `excludeLabelMatchRule` | `all \| any \| null` | No | Match rule for excluded labels: - "all" - all labels must be present in string - "any" - any of the labels must be present in string __Note:__ Can only be used when `excludeLabelIds` parameter is provided |
+| `status` | `todo \| in_progress` | No | Task status |
+| `description` | `string` | No | Task description |
+| `splitFiles` | `boolean` | No | Split files for task. Use `splitContent` instead |
+| `splitContent` | `boolean` | No | Split content for task |
+| `skipAssignedStrings` | `boolean \| boolean` | No | — |
+| `includePreTranslatedStringsOnly` | `boolean \| boolean` | No | — |
+| `assignees` | `object[]` | No | — |
+| `deadline` | `string \| string \| string` | No | — |
+| `startedAt` | `string \| string` | No | — |
+| `dateFrom` | `string \| string` | No | — |
+| `dateTo` | `string \| string` | No | — |
+| `translationsUpdatedDateFrom` | `string \| string \| string` | No | — |
+| `translationsUpdatedDateTo` | `string \| string \| string` | No | — |
+| `generateCostEstimate` | `boolean` | No | Generate cost estimate report for the task. Requires `reportSettingsTemplateId` |
+| `generateTranslationCost` | `boolean` | No | Generate translation cost report for the task. Requires `reportSettingsTemplateId` |
+| `reportSettingsTemplateId` | `number \| null` | No | Report Settings Templates Identifier. Get via [List Report Settings Templates](#operation/api.projects.reports.settings-templates.getMany). Required when `generateCostEstimate` or `generateTranslationCost` is `true` |
+| `batchId` | `number \| null` | No | Task Batch Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany). Allows grouping tasks into a batch |
+| `stringIds` | `number[]` | No | Task String Identifiers. Get via [List Strings](#operation/api.projects.strings.getMany) |
+| `precedingTaskId` | `number` | No | Translate Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `vendor` | `string \| null \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="assignees full type">
+
+```text
+{
+  id: number,
+  wordsCount?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  projectId?: number & number | null,
+  creatorId?: number & number | null,
+  type?: number & number | null,
+  status?: string & string | null,
+  title?: string & string | null,
+  batchId?: number & number | null,
+  assignees?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null,
+    wordsCount?: number | null,
+    wordsLeft?: number | null,
+    timeSpent?: number | null
+  }[]& {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null,
+    wordsCount?: number | null,
+    wordsLeft?: number | null,
+    timeSpent?: number | null
+  }[] | null,
+  assignedTeams?: {
+    id?: number | null,
+    wordsCount?: number | null,
+    timeSpent?: number | null
+  }[]& {
+    id?: number | null,
+    wordsCount?: number | null,
+    timeSpent?: number | null
+  }[] | null,
+  progress?: {
+    total?: number & number | null,
+    done?: number & number | null,
+    percent?: number & number | null
+  } | null,
+  translateProgress?: {
+    total?: number & number | null,
+    done?: number & number | null,
+    percent?: number & number | null
+  } | null,
+  sourceLanguageId?: string & string | null,
+  targetLanguageId?: string & string | null,
+  description?: any & any | null,
+  translationUrl?: string & string | null,
+  wordsCount?: number & number | null,
+  originalWordsCount?: number & number | null,
+  commentsCount?: number & number | null,
+  deadline?: string & string | null,
+  startedAt?: string & string | null,
+  resolvedAt?: string & string | null,
+  timeRange?: string & string | null,
+  translationsUpdatedTimeRange?: string & string | null,
+  workflowStepId?: number & number | null,
+  buyUrl?: string & string | null,
+  createdAt?: string & string | null,
+  updatedAt?: string & string | null,
+  sourceLanguage?: {
+    id?: string & string | null,
+    name?: string & string | null,
+    editorCode?: string & string | null,
+    twoLettersCode?: string & string | null,
+    threeLettersCode?: string & string | null,
+    locale?: string & string | null,
+    androidCode?: string & string | null,
+    bcp47Code?: string & string | null,
+    osxCode?: string & string | null,
+    osxLocale?: string & string | null,
+    pluralCategoryNames?: string[]& string[] | null,
+    pluralRules?: string & string | null,
+    pluralExamples?: string[]& string[] | null,
+    textDirection?: string & string | null,
+    dialectOf?: (string | null)& (string | null) | null
+  } | null,
+  targetLanguages?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[]& {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[] | null,
+  labelIds?: number[]& number[] | null,
+  labelMatchRule?: (string | null)& (string | null) | null,
+  excludeLabelIds?: number[]& number[] | null,
+  excludeLabelMatchRule?: (string | null)& (string | null) | null,
+  precedingTaskId?: number & number | null,
+  estimatedCost?: {
+    cost?: number & number | null,
+    date?: string & string | null,
+    currency?: string & string | null
+  } | null,
+  actualCost?: {
+    cost?: number & number | null,
+    date?: string & string | null,
+    currency?: string & string | null
+  } | null,
+  generateCostEstimate?: (boolean | null)& (boolean | null) | null,
+  generateTranslationCost?: (boolean | null)& (boolean | null) | null,
+  reportSettingsTemplateId?: (number | null)& (number | null) | null,
+  webUrl?: string & string | null,
+  vendor?: string | null,
+  filesCount?: number | null,
+  fileIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.delete
+
+`projects.tasks.delete`
+
+Delete Project Task (DELETE /projects/&#123;projectId&#125;/tasks/&#123;taskId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.tasks.delete({ projectId: 42, taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## tasks.get
+
+`projects.tasks.get`
+
+Get Project Task (GET /projects/&#123;projectId&#125;/tasks/&#123;taskId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.tasks.get({ projectId: 42, taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  projectId?: number & number | null,
+  creatorId?: number & number | null,
+  type?: number & number | null,
+  status?: string & string | null,
+  title?: string & string | null,
+  batchId?: number & number | null,
+  assignees?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null,
+    wordsCount?: number | null,
+    wordsLeft?: number | null,
+    timeSpent?: number | null
+  }[]& {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null,
+    wordsCount?: number | null,
+    wordsLeft?: number | null,
+    timeSpent?: number | null
+  }[] | null,
+  assignedTeams?: {
+    id?: number | null,
+    wordsCount?: number | null,
+    timeSpent?: number | null
+  }[]& {
+    id?: number | null,
+    wordsCount?: number | null,
+    timeSpent?: number | null
+  }[] | null,
+  progress?: {
+    total?: number & number | null,
+    done?: number & number | null,
+    percent?: number & number | null
+  } | null,
+  translateProgress?: {
+    total?: number & number | null,
+    done?: number & number | null,
+    percent?: number & number | null
+  } | null,
+  sourceLanguageId?: string & string | null,
+  targetLanguageId?: string & string | null,
+  description?: any & any | null,
+  translationUrl?: string & string | null,
+  wordsCount?: number & number | null,
+  originalWordsCount?: number & number | null,
+  commentsCount?: number & number | null,
+  deadline?: string & string | null,
+  startedAt?: string & string | null,
+  resolvedAt?: string & string | null,
+  timeRange?: string & string | null,
+  translationsUpdatedTimeRange?: string & string | null,
+  workflowStepId?: number & number | null,
+  buyUrl?: string & string | null,
+  createdAt?: string & string | null,
+  updatedAt?: string & string | null,
+  sourceLanguage?: {
+    id?: string & string | null,
+    name?: string & string | null,
+    editorCode?: string & string | null,
+    twoLettersCode?: string & string | null,
+    threeLettersCode?: string & string | null,
+    locale?: string & string | null,
+    androidCode?: string & string | null,
+    bcp47Code?: string & string | null,
+    osxCode?: string & string | null,
+    osxLocale?: string & string | null,
+    pluralCategoryNames?: string[]& string[] | null,
+    pluralRules?: string & string | null,
+    pluralExamples?: string[]& string[] | null,
+    textDirection?: string & string | null,
+    dialectOf?: (string | null)& (string | null) | null
+  } | null,
+  targetLanguages?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[]& {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[] | null,
+  labelIds?: number[]& number[] | null,
+  labelMatchRule?: (string | null)& (string | null) | null,
+  excludeLabelIds?: number[]& number[] | null,
+  excludeLabelMatchRule?: (string | null)& (string | null) | null,
+  precedingTaskId?: number & number | null,
+  estimatedCost?: {
+    cost?: number & number | null,
+    date?: string & string | null,
+    currency?: string & string | null
+  } | null,
+  actualCost?: {
+    cost?: number & number | null,
+    date?: string & string | null,
+    currency?: string & string | null
+  } | null,
+  generateCostEstimate?: (boolean | null)& (boolean | null) | null,
+  generateTranslationCost?: (boolean | null)& (boolean | null) | null,
+  reportSettingsTemplateId?: (number | null)& (number | null) | null,
+  webUrl?: string & string | null,
+  vendor?: string | null,
+  filesCount?: number | null,
+  fileIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.list
+
+`projects.tasks.list`
+
+List Project Tasks (GET /projects/&#123;projectId&#125;/tasks).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.tasks.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `orderBy` | `id \| type \| title \| status \| description \| createdAt \| updatedAt \| deadline \| startedAt \| resolvedAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+| `status` | `todo \| in_progress \| done \| closed` | No | List tasks with specified statuses. It can be one status or a list of comma-separated status values |
+| `assigneeId` | `number` | No | List tasks for specified assignee. |
+| `batchId` | `number` | No | Filter by task batch. Get `batchId` via [List Tasks](#operation/api.projects.tasks.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    projectId?: number & number | null,
+    creatorId?: number & number | null,
+    type?: number & number | null,
+    status?: string & string | null,
+    title?: string & string | null,
+    batchId?: number & number | null,
+    assignees?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null,
+      wordsCount?: number | null,
+      wordsLeft?: number | null,
+      timeSpent?: number | null
+    }[]& {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null,
+      wordsCount?: number | null,
+      wordsLeft?: number | null,
+      timeSpent?: number | null
+    }[] | null,
+    assignedTeams?: {
+      id?: number | null,
+      wordsCount?: number | null,
+      timeSpent?: number | null
+    }[]& {
+      id?: number | null,
+      wordsCount?: number | null,
+      timeSpent?: number | null
+    }[] | null,
+    progress?: {
+      total?: number & number | null,
+      done?: number & number | null,
+      percent?: number & number | null
+    } | null,
+    translateProgress?: {
+      total?: number & number | null,
+      done?: number & number | null,
+      percent?: number & number | null
+    } | null,
+    sourceLanguageId?: string & string | null,
+    targetLanguageId?: string & string | null,
+    description?: any & any | null,
+    translationUrl?: string & string | null,
+    wordsCount?: number & number | null,
+    originalWordsCount?: number & number | null,
+    commentsCount?: number & number | null,
+    deadline?: string & string | null,
+    startedAt?: string & string | null,
+    resolvedAt?: string & string | null,
+    timeRange?: string & string | null,
+    translationsUpdatedTimeRange?: string & string | null,
+    workflowStepId?: number & number | null,
+    buyUrl?: string & string | null,
+    createdAt?: string & string | null,
+    updatedAt?: string & string | null,
+    sourceLanguage?: {
+      id?: string & string | null,
+      name?: string & string | null,
+      editorCode?: string & string | null,
+      twoLettersCode?: string & string | null,
+      threeLettersCode?: string & string | null,
+      locale?: string & string | null,
+      androidCode?: string & string | null,
+      bcp47Code?: string & string | null,
+      osxCode?: string & string | null,
+      osxLocale?: string & string | null,
+      pluralCategoryNames?: string[]& string[] | null,
+      pluralRules?: string & string | null,
+      pluralExamples?: string[]& string[] | null,
+      textDirection?: string & string | null,
+      dialectOf?: (string | null)& (string | null) | null
+    } | null,
+    targetLanguages?: {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[]& {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[] | null,
+    labelIds?: number[]& number[] | null,
+    labelMatchRule?: (string | null)& (string | null) | null,
+    excludeLabelIds?: number[]& number[] | null,
+    excludeLabelMatchRule?: (string | null)& (string | null) | null,
+    precedingTaskId?: number & number | null,
+    estimatedCost?: {
+      cost?: number & number | null,
+      date?: string & string | null,
+      currency?: string & string | null
+    } | null,
+    actualCost?: {
+      cost?: number & number | null,
+      date?: string & string | null,
+      currency?: string & string | null
+    } | null,
+    generateCostEstimate?: (boolean | null)& (boolean | null) | null,
+    generateTranslationCost?: (boolean | null)& (boolean | null) | null,
+    reportSettingsTemplateId?: (number | null)& (number | null) | null,
+    webUrl?: string & string | null,
+    vendor?: string | null,
+    filesCount?: number | null,
+    fileIds?: number[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasks.update
+
+`projects.tasks.update`
+
+Edit Project Task (PATCH /projects/&#123;projectId&#125;/tasks/&#123;taskId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tasks.update({ projectId: 42, taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+(
+  {
+    op: replace | test,
+    path: /status | /title | /description | /deadline | /startedAt | /resolvedAt | /splitFiles | /splitContent | /fileIds | /directoryIds | /branchIds | /stringIds | /assignees | /dateFrom | /dateTo | /translationsUpdatedDateFrom | /translationsUpdatedDateTo | /labelIds | /labelMatchRule | /excludeLabelIds | /excludeLabelMatchRule | /skipAssignedStrings | /resetScope | /generateCostEstimate | /generateTranslationCost | /reportSettingsTemplateId | /batchId
+  } | {
+    op: replace | test,
+    path: /title | /description | /status | /assignees | /splitContent
+  } | {
+    op: replace | test,
+    path: /title | /description | /assignees | /deadline
+  } | {
+    op: replace | test,
+    path: /title | /description | /assignees
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  projectId?: number & number | null,
+  creatorId?: number & number | null,
+  type?: number & number | null,
+  status?: string & string | null,
+  title?: string & string | null,
+  batchId?: number & number | null,
+  assignees?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null,
+    wordsCount?: number | null,
+    wordsLeft?: number | null,
+    timeSpent?: number | null
+  }[]& {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null,
+    wordsCount?: number | null,
+    wordsLeft?: number | null,
+    timeSpent?: number | null
+  }[] | null,
+  assignedTeams?: {
+    id?: number | null,
+    wordsCount?: number | null,
+    timeSpent?: number | null
+  }[]& {
+    id?: number | null,
+    wordsCount?: number | null,
+    timeSpent?: number | null
+  }[] | null,
+  progress?: {
+    total?: number & number | null,
+    done?: number & number | null,
+    percent?: number & number | null
+  } | null,
+  translateProgress?: {
+    total?: number & number | null,
+    done?: number & number | null,
+    percent?: number & number | null
+  } | null,
+  sourceLanguageId?: string & string | null,
+  targetLanguageId?: string & string | null,
+  description?: any & any | null,
+  translationUrl?: string & string | null,
+  wordsCount?: number & number | null,
+  originalWordsCount?: number & number | null,
+  commentsCount?: number & number | null,
+  deadline?: string & string | null,
+  startedAt?: string & string | null,
+  resolvedAt?: string & string | null,
+  timeRange?: string & string | null,
+  translationsUpdatedTimeRange?: string & string | null,
+  workflowStepId?: number & number | null,
+  buyUrl?: string & string | null,
+  createdAt?: string & string | null,
+  updatedAt?: string & string | null,
+  sourceLanguage?: {
+    id?: string & string | null,
+    name?: string & string | null,
+    editorCode?: string & string | null,
+    twoLettersCode?: string & string | null,
+    threeLettersCode?: string & string | null,
+    locale?: string & string | null,
+    androidCode?: string & string | null,
+    bcp47Code?: string & string | null,
+    osxCode?: string & string | null,
+    osxLocale?: string & string | null,
+    pluralCategoryNames?: string[]& string[] | null,
+    pluralRules?: string & string | null,
+    pluralExamples?: string[]& string[] | null,
+    textDirection?: string & string | null,
+    dialectOf?: (string | null)& (string | null) | null
+  } | null,
+  targetLanguages?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[]& {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[] | null,
+  labelIds?: number[]& number[] | null,
+  labelMatchRule?: (string | null)& (string | null) | null,
+  excludeLabelIds?: number[]& number[] | null,
+  excludeLabelMatchRule?: (string | null)& (string | null) | null,
+  precedingTaskId?: number & number | null,
+  estimatedCost?: {
+    cost?: number & number | null,
+    date?: string & string | null,
+    currency?: string & string | null
+  } | null,
+  actualCost?: {
+    cost?: number & number | null,
+    date?: string & string | null,
+    currency?: string & string | null
+  } | null,
+  generateCostEstimate?: (boolean | null)& (boolean | null) | null,
+  generateTranslationCost?: (boolean | null)& (boolean | null) | null,
+  reportSettingsTemplateId?: (number | null)& (number | null) | null,
+  webUrl?: string & string | null,
+  vendor?: string | null,
+  filesCount?: number | null,
+  fileIds?: number[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksComments.create
+
+`projects.tasksComments.create`
+
+Add Project Task Comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tasksComments.create({ projectId: 42, taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `text` | `string` | No | Text comment |
+| `timeSpent` | `number` | No | Specifies the time spent on the task in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Task Comment Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  taskId?: number | null,
+  text?: string | null,
+  timeSpent?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksComments.delete
+
+`projects.tasksComments.delete`
+
+Delete Project Task Comment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.tasksComments.delete({ projectId: 42, taskId: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `commentId` | `number` | Yes | Unique identifier for the task comment. Obtain the ID using the [List Task Comments](#operation/api.projects.tasks.comments.getMany) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## tasksComments.get
+
+`projects.tasksComments.get`
+
+Get Project Task Comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.tasksComments.get({ projectId: 42, taskId: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `commentId` | `number` | Yes | Unique identifier for the task comment. Obtain the ID using the [List Task Comments](#operation/api.projects.tasks.comments.getMany) endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Task Comment Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  taskId?: number | null,
+  text?: string | null,
+  timeSpent?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksComments.list
+
+`projects.tasksComments.list`
+
+List Project Task Comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.tasksComments.list({ projectId: 42, taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    userId?: number | null,
+    taskId?: number | null,
+    text?: string | null,
+    timeSpent?: number | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksComments.update
+
+`projects.tasksComments.update`
+
+Edit Project Task Comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tasksComments.update({ projectId: 42, taskId: 1, commentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `commentId` | `number` | Yes | Unique identifier for the task comment. Obtain the ID using the [List Task Comments](#operation/api.projects.tasks.comments.getMany) endpoint. |
+| `body` | `object[]` | No | A JSON Patch document as defined by RFC 6902 |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace,
+  path: /text | /timeSpent,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Task Comment Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  userId?: number | null,
+  taskId?: number | null,
+  text?: string | null,
+  timeSpent?: number | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksExports.create
+
+`projects.tasksExports.create`
+
+Export Project Task Strings.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tasksExports.create({ projectId: 42, taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskId` | `number` | Yes | Task Identifier. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `xliffVersion` | `1.2 \| 2.0 \| 2.1 \| 2.2` | No | XLIFF version of the exported file. One of: `1.2`, `2.0`, `2.1`, `2.2`. Default is `1.2` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    url?: string | null,
+    expireIn?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## tasksSettingsTemplates.create
+
+`projects.tasksSettingsTemplates.create`
+
+Add Project Task Settings Template.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tasksSettingsTemplates.create({
+	projectId: 42,
+	name: 'Checkout',
+	config: {
+		languages: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `name` | `string` | Yes | Template name |
+| `config` | `object` | Yes | Defines task config |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  languages: {
+    languageId?: string,
+    userIds?: number[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  config?: {
+    languages?: {
+      languageId?: string | null,
+      userIds?: number[] | null
+    }[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksSettingsTemplates.delete
+
+`projects.tasksSettingsTemplates.delete`
+
+Delete Project Task Settings Template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.tasksSettingsTemplates.delete({ projectId: 42, taskSettingsTemplateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskSettingsTemplateId` | `number` | Yes | Task Settings Template Identifier. Get via [List Report Settings Template](#operation/api.projects.tasks.settings-templates.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## tasksSettingsTemplates.get
+
+`projects.tasksSettingsTemplates.get`
+
+Get Project Task Settings Template.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.tasksSettingsTemplates.get({ projectId: 42, taskSettingsTemplateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskSettingsTemplateId` | `number` | Yes | Task Settings Template Identifier. Get via [List Report Settings Template](#operation/api.projects.tasks.settings-templates.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  config?: {
+    languages?: {
+      languageId?: string | null,
+      userIds?: number[] | null
+    }[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksSettingsTemplates.list
+
+`projects.tasksSettingsTemplates.list`
+
+List Project Task Settings Templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.tasksSettingsTemplates.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    name?: string | null,
+    config?: {
+      languages?: {
+        languageId?: string | null,
+        userIds?: number[] | null
+      }[] | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tasksSettingsTemplates.update
+
+`projects.tasksSettingsTemplates.update`
+
+Edit Project Task Settings Template.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tasksSettingsTemplates.update({ projectId: 42, taskSettingsTemplateId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `taskSettingsTemplateId` | `number` | Yes | Task Settings Template Identifier. Get via [List Report Settings Template](#operation/api.projects.tasks.settings-templates.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /config | /config/languages
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null,
+  config?: {
+    languages?: {
+      languageId?: string | null,
+      userIds?: number[] | null
+    }[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## tmsConcordance.create
+
+`projects.tmsConcordance.create`
+
+Concordance search in project TMs.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.tmsConcordance.create({
+	projectId: 42,
+	sourceLanguageId: 'en',
+	targetLanguageId: 'de',
+	autoSubstitution: true,
+	minRelevant: 1,
+	expressions: ['status = translated'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `sourceLanguageId` | `string` | Yes | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `autoSubstitution` | `boolean` | Yes | Improves TM suggestions |
+| `minRelevant` | `number` | Yes | Show TM suggestions with specified minimum match |
+| `expressions` | `string[]` | Yes | Expressions to search __Note:__ Can't be used with `expression` in same request |
+| `expression` | `string` | No | Expression to search __Note:__ Can't be used with `expressions` in same request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    tm?: {
+      id?: number | null,
+      name?: string | null
+    } | null,
+    recordId?: number | null,
+    source?: string | null,
+    target?: string | null,
+    relevant?: number | null,
+    substituted?: string | null | null,
+    updatedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translations.create
+
+`projects.translations.create`
+
+Add Translation (POST /projects/&#123;projectId&#125;/translations).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translations.create({
+	projectId: 42,
+	languageId: 'uk',
+	stringId: 21,
+	text: 'Перейти до оплати',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) |
+| `languageId` | `string \| string` | Yes | — |
+| `text` | `string` | No | Translation text |
+| `pluralCategoryName` | `string` | No | Plural form. Acceptable keys are `zero`, `one`, `two`, `few`, `many`, and `other` __Note:__ Will be saved only if the source string has plurals and `pluralCategoryName` is equal to the one available for the language you add translations to |
+| `addToTm` | `boolean` | No | Defines whether to add translation to TM |
+| `provider` | `tm \| global_tm \| google \| microsoft \| crowdin \| deepl \| amazon \| google_automl \| modernmt \| custom_mt \| ai \| null` | No | Translation provider type. Required when providerId or isPreTranslated is specified __Note__: `global_tm` value can't be used with `providerId` in same request |
+| `providerId` | `number` | No | Provider specific identifier. Get via: * If `provider` is `tm` - [List TMs](#operation/api.tms.getMany) * If `provider` is `ai` - [List AI Prompts](#operation/api.ai.prompts.getMany) * If `provider` is `google`, `microsoft`, `crowdin`, `deepl`, `amazon`, `google_automl`, `modernmt` or `custom_mt` - [List MTs](#operation/api.mts.getMany) __Note__: Can't be used if `provider` value is `global_tm` |
+| `isPreTranslated` | `boolean` | No | Defines whether this is an auto-translated translation |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+| `storageId` | `number` | No | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    user?: {
+      id?: number & number | null,
+      username?: string & string | null,
+      fullName?: string & string | null,
+      avatarUrl?: string & string | null
+    } | null,
+    rating?: number & number | null,
+    createdAt?: string & string | null,
+    provider?: string | null | null,
+    providerId?: number | null | null,
+    isPreTranslated?: boolean | null,
+    matchRate?: number | null | null,
+    matchType?: string | null | null,
+    text?: string | null,
+    pluralCategoryName?: string | null | null
+  } | null
+} | {
+  data?: {
+    id?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    rating?: number | null,
+    createdAt?: string | null,
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translations.delete
+
+`projects.translations.delete`
+
+Delete Translation (DELETE /projects/&#123;projectId&#125;/translations/&#123;translationId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.translations.delete({ projectId: 42, translationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `translationId` | `number` | Yes | Translation Identifier. Get via [List String Translations](#operation/api.projects.translations.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## translations.deleteMany
+
+`projects.translations.deleteMany`
+
+Delete String/Asset Translations.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.translations.deleteMany({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) __Note:__ Can't be used together with `fileId` |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Can't be used together with `stringId` |
+| `languageId` | `string` | No | Language Identifier. Get via [Project Target Languages](#operation/api.projects.get) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## translations.get
+
+`projects.translations.get`
+
+Get Translation (GET /projects/&#123;projectId&#125;/translations/&#123;translationId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translations.get({ projectId: 42, translationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `translationId` | `number` | Yes | Translation Identifier. Get via [List String Translations](#operation/api.projects.translations.getMany) |
+| `denormalizePlaceholders` | `0 \| 1` | No | Enable denormalize placeholders |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    user?: {
+      id?: number & number | null,
+      username?: string & string | null,
+      fullName?: string & string | null,
+      avatarUrl?: string & string | null
+    } | null,
+    rating?: number & number | null,
+    createdAt?: string & string | null,
+    provider?: string | null | null,
+    providerId?: number | null | null,
+    isPreTranslated?: boolean | null,
+    matchRate?: number | null | null,
+    matchType?: string | null | null,
+    text?: string | null,
+    pluralCategoryName?: string | null | null
+  } | null
+} | {
+  data?: {
+    id?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    rating?: number | null,
+    createdAt?: string | null,
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translations.list
+
+`projects.translations.list`
+
+List String/Asset Translations.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translations.list({ projectId: 42, languageId: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `languageId` | `string` | Yes | Language Identifier. Get via [Project Target Languages](#operation/api.projects.get) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) __Note:__ Not supported for `assets` |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+| `orderBy` | `id \| text \| rating \| createdAt` | No | Read more about [sorting rules](#section/Introduction/Sorting) |
+| `denormalizePlaceholders` | `0 \| 1` | No | Enable denormalize placeholders |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    data?: {
+      id?: number & number | null,
+      user?: {
+        id?: number & number | null,
+        username?: string & string | null,
+        fullName?: string & string | null,
+        avatarUrl?: string & string | null
+      } | null,
+      rating?: number & number | null,
+      createdAt?: string & string | null,
+      provider?: string | null | null,
+      providerId?: number | null | null,
+      isPreTranslated?: boolean | null,
+      matchRate?: number | null | null,
+      matchType?: string | null | null,
+      text?: string | null,
+      pluralCategoryName?: string | null | null
+    } | null
+  } | {
+    data?: {
+      id?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null,
+        fullName?: string | null,
+        avatarUrl?: string | null
+      } | null,
+      rating?: number | null,
+      createdAt?: string | null,
+      url?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translations.replace
+
+`projects.translations.replace`
+
+Restore Translation (PUT /projects/&#123;projectId&#125;/translations/&#123;translationId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translations.replace({ projectId: 42, translationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `translationId` | `number` | Yes | Translation Identifier. Get via [List String Translations](#operation/api.projects.translations.getMany) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    user?: {
+      id?: number & number | null,
+      username?: string & string | null,
+      fullName?: string & string | null,
+      avatarUrl?: string & string | null
+    } | null,
+    rating?: number & number | null,
+    createdAt?: string & string | null,
+    provider?: string | null | null,
+    providerId?: number | null | null,
+    isPreTranslated?: boolean | null,
+    matchRate?: number | null | null,
+    matchType?: string | null | null,
+    text?: string | null,
+    pluralCategoryName?: string | null | null
+  } | null
+} | {
+  data?: {
+    id?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    rating?: number | null,
+    createdAt?: string | null,
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translations.update
+
+`projects.translations.update`
+
+Translation Batch Operations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translations.update({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: remove | add | replace
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    data?: {
+      id?: number & number | null,
+      user?: {
+        id?: number & number | null,
+        username?: string & string | null,
+        fullName?: string & string | null,
+        avatarUrl?: string & string | null
+      } | null,
+      rating?: number & number | null,
+      createdAt?: string & string | null,
+      provider?: string | null | null,
+      providerId?: number | null | null,
+      isPreTranslated?: boolean | null,
+      matchRate?: number | null | null,
+      matchType?: string | null | null,
+      text?: string | null,
+      pluralCategoryName?: string | null | null
+    } | null
+  } | {
+    data?: {
+      id?: number | null,
+      user?: {
+        id?: number | null,
+        username?: string | null,
+        fullName?: string | null,
+        avatarUrl?: string | null
+      } | null,
+      rating?: number | null,
+      createdAt?: string | null,
+      url?: string | null
+    } | null
+  }
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translations.validateQaChecks
+
+`projects.translations.validateQaChecks`
+
+Validate text by QA Checks.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translations.validateQaChecks({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `body` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  stringId: number,
+  languageId: string,
+  text: string,
+  pluralCategoryName?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    stringId?: number | null,
+    languageId?: string | null,
+    category?: string | null,
+    categoryDescription?: string | null,
+    validation?: string | null,
+    validationDescription?: string | null,
+    pluralId?: number | null,
+    pluralCategoryName?: string | null,
+    text?: string | null,
+    translation?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsAlignment.create
+
+`projects.translationsAlignment.create`
+
+Translation Alignment.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsAlignment.create({
+	projectId: 42,
+	sourceLanguageId: 'en',
+	targetLanguageId: 'de',
+	text: 'Continue to payment',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `sourceLanguageId` | `string` | Yes | Source Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `text` | `string` | Yes | Text for alignment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  words?: {
+    text?: string | null,
+    alignments?: {
+      sourceWord?: string | null,
+      sourceLemma?: string | null,
+      targetWord?: string | null,
+      targetLemma?: string | null,
+      match?: number | null,
+      probability?: number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsBuilds.create
+
+`projects.translationsBuilds.create`
+
+Build Project Translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsBuilds.create({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | No | Branch Identifier. Get via [List Branches](#operation/api.projects.branches.getMany) |
+| `targetLanguageIds` | `string[]` | No | Specify target languages for build. Get via [List Supported Languages](#operation/api.languages.getMany) * Leave this field empty to build all target languages |
+| `skipUntranslatedStrings` | `boolean` | No | Defines whether to export only translated strings __Note:__ `true` value can't be used with `skipUntranslatedFiles=true` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `skipUntranslatedFiles` | `boolean` | No | Defines whether to export only translated files __Note:__ `true` value can't be used with `skipUntranslatedStrings=true` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `exportApprovedOnly` | `boolean` | No | Defines whether to export only approved strings [More info](https://support.crowdin.com/project-settings/export/) |
+| `pseudo` | `boolean` | No | Flag for detecting pseudo translation |
+| `prefix` | `string` | No | Add special characters at the beginning of each string to show where messages have been concatenated together. |
+| `suffix` | `string` | No | Add special characters at the end of each string to show where messages have been concatenated together. |
+| `lengthTransformation` | `number` | No | Make string larger or shorter. Acceptable values must be from -50 to 100. Default is 0. |
+| `charTransformation` | `asian \| cyrillic \| european \| arabic` | No | Transforms characters to other languages. Acceptable values are: asian, cyrillic, european, arabic. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  projectId?: number & number | null,
+  status?: string & string | null,
+  progress?: number & number | null,
+  createdAt?: (string | null)& (string | null) | null,
+  updatedAt?: (string | null)& (string | null) | null,
+  finishedAt?: (string | null)& (string | null) | null,
+  error?: {
+    message?: string & string | null
+  } | null,
+  attributes?: {
+    branchId?: number | null | null,
+    directoryId?: number | null | null,
+    targetLanguageIds?: string[] | null,
+    skipUntranslatedStrings?: boolean | null,
+    skipUntranslatedFiles?: boolean | null,
+    exportApprovedOnly?: boolean | null
+  } | {
+    pseudo?: boolean | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    lengthTransformation?: number | null,
+    charTransformation?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsBuilds.delete
+
+`projects.translationsBuilds.delete`
+
+Cancel Build (DELETE /projects/&#123;projectId&#125;/translations/builds/&#123;buildId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.translationsBuilds.delete({ projectId: 42, buildId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `buildId` | `number` | Yes | Project Build Identifier. Get via [List Project Builds](#operation/api.projects.translations.builds.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## translationsBuilds.download
+
+`projects.translationsBuilds.download`
+
+Download Project Translations.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsBuilds.download({ projectId: 42, buildId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `buildId` | `number` | Yes | Project Build Identifier. Get via [List Project Builds](#operation/api.projects.translations.builds.getMany) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    url?: string | null,
+    expireIn?: string | null
+  } | null
+} | {
+  data?: {
+    id?: number & number | null,
+    projectId?: number & number | null,
+    status?: string & string | null,
+    progress?: number & number | null,
+    createdAt?: (string | null)& (string | null) | null,
+    updatedAt?: (string | null)& (string | null) | null,
+    finishedAt?: (string | null)& (string | null) | null,
+    error?: {
+      message?: string & string | null
+    } | null,
+    attributes?: {
+      branchId?: number | null | null,
+      directoryId?: number | null | null,
+      targetLanguageIds?: string[] | null,
+      skipUntranslatedStrings?: boolean | null,
+      skipUntranslatedFiles?: boolean | null,
+      exportApprovedOnly?: boolean | null
+    } | {
+      pseudo?: boolean | null,
+      prefix?: string | null,
+      suffix?: string | null,
+      lengthTransformation?: number | null,
+      charTransformation?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translationsBuilds.get
+
+`projects.translationsBuilds.get`
+
+Check Project Build Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsBuilds.get({ projectId: 42, buildId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `buildId` | `number` | Yes | Project Build Identifier. Get via [List Project Builds](#operation/api.projects.translations.builds.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  projectId?: number & number | null,
+  status?: string & string | null,
+  progress?: number & number | null,
+  createdAt?: (string | null)& (string | null) | null,
+  updatedAt?: (string | null)& (string | null) | null,
+  finishedAt?: (string | null)& (string | null) | null,
+  error?: {
+    message?: string & string | null
+  } | null,
+  attributes?: {
+    branchId?: number | null | null,
+    directoryId?: number | null | null,
+    targetLanguageIds?: string[] | null,
+    skipUntranslatedStrings?: boolean | null,
+    skipUntranslatedFiles?: boolean | null,
+    exportApprovedOnly?: boolean | null
+  } | {
+    pseudo?: boolean | null,
+    prefix?: string | null,
+    suffix?: string | null,
+    lengthTransformation?: number | null,
+    charTransformation?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsBuilds.list
+
+`projects.translationsBuilds.list`
+
+List Project Builds (GET /projects/&#123;projectId&#125;/translations/builds).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsBuilds.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `branchId` | `number` | No | Filter builds by `branchId` |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number & number | null,
+    projectId?: number & number | null,
+    status?: string & string | null,
+    progress?: number & number | null,
+    createdAt?: (string | null)& (string | null) | null,
+    updatedAt?: (string | null)& (string | null) | null,
+    finishedAt?: (string | null)& (string | null) | null,
+    error?: {
+      message?: string & string | null
+    } | null,
+    attributes?: {
+      branchId?: number | null | null,
+      directoryId?: number | null | null,
+      targetLanguageIds?: string[] | null,
+      skipUntranslatedStrings?: boolean | null,
+      skipUntranslatedFiles?: boolean | null,
+      exportApprovedOnly?: boolean | null
+    } | {
+      pseudo?: boolean | null,
+      prefix?: string | null,
+      suffix?: string | null,
+      lengthTransformation?: number | null,
+      charTransformation?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsBuildsDirectories.create
+
+`projects.translationsBuildsDirectories.create`
+
+Build Project Directory Translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsBuildsDirectories.create({ projectId: 42, directoryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `directoryId` | `number` | Yes | Directory Identifier. Get via [List Directories](#operation/api.projects.directories.getMany) |
+| `targetLanguageIds` | `string[]` | No | Specify target languages for build. Get via [List Supported Languages](#operation/api.languages.getMany) Leave this field empty to build all target languages |
+| `skipUntranslatedStrings` | `boolean` | No | Defines whether to export only translated strings __Note:__ `true` value can't be used with `skipUntranslatedFiles=true` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `skipUntranslatedFiles` | `boolean` | No | Defines whether to export only translated file __Note:__ `true` value can't be used with `skipUntranslatedStrings=true` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `exportApprovedOnly` | `boolean` | No | Defines whether to export only approved strings [More info](https://support.crowdin.com/project-settings/export/) |
+| `preserveFolderHierarchy` | `boolean` | No | Preserve folder hierarchy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  projectId?: number & number | null,
+  status?: string & string | null,
+  progress?: number & number | null,
+  createdAt?: (string | null)& (string | null) | null,
+  updatedAt?: (string | null)& (string | null) | null,
+  finishedAt?: (string | null)& (string | null) | null,
+  attributes?: {
+    directoryId?: number | null | null,
+    targetLanguageIds?: string[] | null,
+    skipUntranslatedStrings?: boolean | null,
+    skipUntranslatedFiles?: boolean | null,
+    exportApprovedOnly?: boolean | null,
+    preserveFolderHierarchy?: boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsBuildsFiles.create
+
+`projects.translationsBuildsFiles.create`
+
+Build Project File Translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsBuildsFiles.create({ projectId: 42, fileId: 54, targetLanguageId: 'uk' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `fileId` | `number` | Yes | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) |
+| `targetLanguageId` | `string` | Yes | Target Language Identifier. Get via [Project Target Languages](#operation/api.projects.get) |
+| `exportAsXliff` | `boolean` | No | Use [Export Project Translation](#operation/api.projects.translations.exports.post) instead. * Defines whether to export file in XLIFF format |
+| `skipUntranslatedStrings` | `boolean` | No | Defines whether to export only translated strings __Note:__ `true` value can't be used with `skipUntranslatedFiles=true` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `skipUntranslatedFiles` | `boolean` | No | Defines whether to export only translated file __Note:__ `true` value can't be used with `skipUntranslatedStrings=true` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `exportApprovedOnly` | `boolean` | No | Defines whether to export only approved strings [More info](https://support.crowdin.com/project-settings/export/) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    url?: string | null,
+    expireIn?: string | null,
+    etag?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translationsExports.create
+
+`projects.translationsExports.create`
+
+Export Project Translation.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsExports.create({ projectId: 42, targetLanguageId: 'uk', format: 'xliff' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `targetLanguageId` | `string` | Yes | Specify target language for export. Get via [List Supported Languages](#operation/api.languages.getMany) |
+| `format` | `string` | No | Defines export file format. Use API Type feature specified at the corresponding file format from [Crowdin Store](https://store.crowdin.com/tags/string-exporter) __Note:__ the `format` parameter is required in all cases except when you'd like to export translations for a single file in its original format |
+| `xliffVersion` | `1.2 \| 2.0 \| 2.1 \| 2.2` | No | XLIFF version of the exported file. One of: `1.2`, `2.0`, `2.1`, `2.2`. Default is `1.2` __Note:__ Can be used only when `format` is `xliff` |
+| `labelIds` | `number[]` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `branchIds` | `number[]` | No | Branch Identifiers. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Can't be used with `directoryIds` or `fileIds` in same request |
+| `directoryIds` | `number[]` | No | Directory Identifiers. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Can't be used with `branchIds` or `fileIds` in same request |
+| `fileIds` | `number[]` | No | File Identifiers. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Can't be used with `branchIds` or `directoryIds` in same request |
+| `skipUntranslatedStrings` | `boolean` | No | Defines whether to export only translated strings __Note:__ Can't be used with `skipUntranslatedFiles` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `skipUntranslatedFiles` | `boolean` | No | Defines whether to export only translated file __Note:__ Can't be used with `skipUntranslatedStrings` in same request [More info](https://support.crowdin.com/project-settings/export/) |
+| `exportApprovedOnly` | `boolean` | No | Defines whether to export only approved strings [More info](https://support.crowdin.com/project-settings/export/) |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  data?: {
+    url?: string | null,
+    expireIn?: string | null
+  } | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## translationsImports.create
+
+`projects.translationsImports.create`
+
+Import Translations (POST /projects/&#123;projectId&#125;/translations/imports).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsImports.create({ projectId: 42, storageId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `storageId` | `number` | Yes | Storage Identifier. Get via [List Storages](#operation/api.storages.getMany) |
+| `languageIds` | `string[]` | No | Language Identifiers. Get via [Project Target Languages](#operation/api.projects.get) |
+| `fileId` | `number` | No | File Identifier for import. Get via [List Files](#operation/api.projects.files.getMany) &lt;br&gt; **Note:** Required for content in all formats except XLIFF |
+| `importEqSuggestions` | `boolean` | No | Defines whether to add translation if it's the same as the source string |
+| `autoApproveImported` | `boolean` | No | Mark uploaded translations as approved |
+| `translateHidden` | `boolean` | No | Allow translations upload to hidden source strings |
+| `addToTm` | `boolean` | No | Defines whether to add translation to TM |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    storageId?: number | null,
+    fileId?: number | null,
+    importEqSuggestions?: boolean | null,
+    autoApproveImported?: boolean | null,
+    translateHidden?: boolean | null,
+    addToTm?: boolean | null,
+    languageIds?: string[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsImports.get
+
+`projects.translationsImports.get`
+
+Import Translations Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsImports.get({ projectId: 42, importTranslationId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `importTranslationId` | `string` | Yes | Import Translation Identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    storageId?: number | null,
+    fileId?: number | null,
+    importEqSuggestions?: boolean | null,
+    autoApproveImported?: boolean | null,
+    translateHidden?: boolean | null,
+    addToTm?: boolean | null,
+    languageIds?: string[] | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsImportsReport.get
+
+`projects.translationsImportsReport.get`
+
+Import Translations Report.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsImportsReport.get({ projectId: 42, importTranslationId: '3g7sv5q2j8xc0up7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `importTranslationId` | `string` | Yes | Import Translation Identifier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | Translation Import Report |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  languages?: {
+    id?: string | null,
+    files?: {
+      id?: string | null,
+      statistics?: {
+        phrases?: number | null,
+        words?: number | null
+      } | null
+    }[] | null | null,
+    skipped?: {
+      translationEqSource?: number | null,
+      hiddenStrings?: number | null,
+      qaCheck?: number | null
+    } | null,
+    skippedQaCheckCategories?: {
+    } | null | null
+  }[] | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacements.create
+
+`projects.translationsReplacements.create`
+
+Replace Text in Translations.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacements.create({
+	projectId: 42,
+	text: 'Continue to payment',
+	replaceWith: 'Простір',
+	languageIds: ['uk', 'de'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `text` | `string` | Yes | Text to find in the translations, 1 to 128 characters. Matched literally, without regular expressions |
+| `replaceWith` | `string` | Yes | Text that replaces every match, up to 10000 characters. Inserted literally: `$1` or `\\0` stay as typed. A translation that would become empty is skipped |
+| `matchMode` | `phrase \| allWords \| entireText` | No | How `text` is matched. One of: `phrase` finds the whole phrase anywhere in a translation, `allWords` finds translations that contain every word of `text` and replaces each of these words, `entireText` finds translations whose whole text equals `text`. Default is `phrase` |
+| `caseSensitive` | `boolean` | No | If `true`, the letter case of `text` must match. Default is `false` |
+| `languageIds` | `string[]` | Yes | Target languages to replace the translations in. Get via [Project Target Languages](#operation/api.projects.get) |
+| `fileIds` | `number[]` | No | Limit the replacement to the translations of the given files. Get via [List Files](#operation/api.projects.files.getMany). All project files by default __Note:__ Can't be used with `directoryIds` or `branchIds` in the same request |
+| `directoryIds` | `number[]` | No | Limit the replacement to the translations of the files in the given directories, nested directories included. Get via [List Directories](#operation/api.projects.directories.getMany) __Note:__ Can't be used with `fileIds` or `branchIds` in the same request |
+| `branchIds` | `number[]` | No | Limit the replacement to the translations of the files in the given branches. Get via [List Branches](#operation/api.projects.branches.getMany) __Note:__ Can't be used with `fileIds` or `directoryIds` in the same request |
+| `taskId` | `number \| null` | No | Limit the replacement to the strings of the given task. Get via [List Tasks](#operation/api.projects.tasks.getMany) |
+| `labelIds` | `number[]` | No | Limit the replacement to the translations of the strings with the given labels, matched as `labelMatchRule` sets. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `labelMatchRule` | `all \| any` | No | How a string is matched against `labelIds`. One of: `all` — the string carries every one of the labels, `any` — at least one of them. Default is `all` __Note:__ Must be used together with `labelIds` |
+| `translationIds` | `number[]` | No | Limit the replacement to the given translations, for example to the matches of a dry run that should really be replaced. Get via [List Translation Replacement Matches](#operation/api.projects.translations.replacements.matches.getMany) or [List Language Translations](#operation/api.projects.languages.translations.getMany). Up to 10000 IDs |
+| `dryRun` | `boolean` | No | If `true`, the matches are found and listed, but no translation is changed. Default is `false` |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    text?: string | null,
+    replaceWith?: string | null,
+    matchMode?: string | null,
+    caseSensitive?: boolean | null,
+    languageIds?: string[] | null,
+    fileIds?: number[] | null,
+    directoryIds?: number[] | null,
+    branchIds?: number[] | null,
+    taskId?: number | null | null,
+    labelIds?: number[] | null,
+    labelMatchRule?: string | null,
+    translationIds?: number[] | null,
+    dryRun?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacements.get
+
+`projects.translationsReplacements.get`
+
+Get Translation Replacement Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacements.get({ projectId: 42, replacementId: '6c1e5d0a-2b47-4f06-9d0e-3c8d1f6b2a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the translation replacement. Get via [Replace Text in Translations](#operation/api.projects.translations.replacements.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    text?: string | null,
+    replaceWith?: string | null,
+    matchMode?: string | null,
+    caseSensitive?: boolean | null,
+    languageIds?: string[] | null,
+    fileIds?: number[] | null,
+    directoryIds?: number[] | null,
+    branchIds?: number[] | null,
+    taskId?: number | null | null,
+    labelIds?: number[] | null,
+    labelMatchRule?: string | null,
+    translationIds?: number[] | null,
+    dryRun?: boolean | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacementsMatches.list
+
+`projects.translationsReplacementsMatches.list`
+
+List Translation Replacement Matches.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacementsMatches.list({ projectId: 42, replacementId: '6c1e5d0a-2b47-4f06-9d0e-3c8d1f6b2a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the translation replacement. Get via [Replace Text in Translations](#operation/api.projects.translations.replacements.post) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    translationId?: number | null,
+    stringId?: number | null,
+    languageId?: string | null,
+    text?: string | null | null,
+    replacedText?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacementsReverts.create
+
+`projects.translationsReplacementsReverts.create`
+
+Revert Translation Replacement.
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacementsReverts.create({ projectId: 42, replacementId: '6c1e5d0a-2b47-4f06-9d0e-3c8d1f6b2a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the translation replacement. Get via [Replace Text in Translations](#operation/api.projects.translations.replacements.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    replacementId?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacementsReverts.get
+
+`projects.translationsReplacementsReverts.get`
+
+Get Translation Replacement Revert Status.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacementsReverts.get({ projectId: 42, replacementId: '6c1e5d0a-2b47-4f06-9d0e-3c8d1f6b2a11', revertId: '0f3b8f14-9c1a-4b1e-8e3a-5d2f7c9a6b40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the translation replacement. Get via [Replace Text in Translations](#operation/api.projects.translations.replacements.post) |
+| `revertId` | `string` | Yes | ID of the translation replacement revert. Get via [List Translation Replacement Reverts](#operation/api.projects.translations.replacements.reverts.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | null,
+  status?: string | null,
+  progress?: number | null,
+  attributes?: {
+    replacementId?: string | null
+  } | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacementsReverts.list
+
+`projects.translationsReplacementsReverts.list`
+
+List Translation Replacement Reverts.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacementsReverts.list({ projectId: 42, replacementId: '6c1e5d0a-2b47-4f06-9d0e-3c8d1f6b2a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the translation replacement. Get via [Replace Text in Translations](#operation/api.projects.translations.replacements.post) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    identifier?: string | null,
+    status?: string | null,
+    progress?: number | null,
+    attributes?: {
+      replacementId?: string | null
+    } | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    startedAt?: string | null | null,
+    finishedAt?: string | null | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacementsRevertsSummary.get
+
+`projects.translationsReplacementsRevertsSummary.get`
+
+Get Translation Replacement Revert Summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacementsRevertsSummary.get({ projectId: 42, replacementId: '6c1e5d0a-2b47-4f06-9d0e-3c8d1f6b2a11', revertId: '0f3b8f14-9c1a-4b1e-8e3a-5d2f7c9a6b40' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the translation replacement. Get via [Replace Text in Translations](#operation/api.projects.translations.replacements.post) |
+| `revertId` | `string` | Yes | ID of the translation replacement revert. Get via [List Translation Replacement Reverts](#operation/api.projects.translations.replacements.reverts.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  status?: string | null,
+  details?: {
+    reverted?: number | null,
+    skipped?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## translationsReplacementsSummary.get
+
+`projects.translationsReplacementsSummary.get`
+
+Get Translation Replacement Summary.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.translationsReplacementsSummary.get({ projectId: 42, replacementId: '6c1e5d0a-2b47-4f06-9d0e-3c8d1f6b2a11' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `replacementId` | `string` | Yes | ID of the translation replacement. Get via [Replace Text in Translations](#operation/api.projects.translations.replacements.post) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dryRun?: boolean | null,
+  status?: string | null,
+  details?: {
+    matched?: number | null,
+    replaced?: number | null,
+    skippedProtected?: number | null,
+    skippedEmpty?: number | null,
+    skippedQaIssues?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Edit Project (PATCH /projects/&#123;projectId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.update({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: add | replace | remove | test,
+  path: /name | /targetLanguageIds | /cname | /visibility | /languageAccessPolicy | /glossaryAccess | /glossaryAccessOption | /description | /translateDuplicates | /isMtAllowed | /taskBasedAccessControl | /autoSubstitution | /skipUntranslatedStrings | /skipUntranslatedFiles | /exportApprovedOnly | /autoTranslateDialects | /publicDownloads | /hiddenStringsProofreadersAccess | /useGlobalTm | /showTmSuggestionsDialects | /tmApprovedSuggestionsOnly | /normalizePlaceholder | /tagsDetection | /saveMetaInfoInSource | /inContext | /inContextProcessHiddenStrings | /inContextPseudoLanguageId | /qaCheckIsActive | /qaCheckCategories | /qaCheckCategories/{
+    category
+  } | /qaChecksIgnorableCategories | /qaChecksIgnorableCategories/{
+    category
+  } | /languageMapping | /languageMapping/{
+    languageId
+  } | /languageMapping/{
+    languageId
+  }/{
+    mappingKey
+  } | /notificationSettings/translatorNewStrings | /notificationSettings/managerNewStrings | /notificationSettings/managerLanguageCompleted | /pseudoLanguageId | /defaultTmId | /defaultGlossaryId | /assignedStyleGuides | /assignedGlossaries | /assignedTms | /assignedTms/{
+    tmId
+  } | /tmPenalties | /tmPenalties/{
+    penaltyKey
+  } | /tmContextType | /tmPreTranslate | /mtPreTranslate | /aiPreTranslate | /preTranslationAiPromptId | /editorSuggestionAiPromptId | /qaCheckActionAiPromptId | /contextReviewAiPromptId | /savingsReportSettingsTemplateId
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  webUrl?: string & (string & string) | null,
+  id?: number & (number & number) | null,
+  type?: number & (number & number) | null,
+  userId?: number & (number & number) | null,
+  sourceLanguageId?: string & (string & string) | null,
+  targetLanguageIds?: string[]& (string[]& string[]) | null,
+  languageAccessPolicy?: string & (string & string) | null,
+  name?: string & (string & string) | null,
+  cname?: (string | null)& ((string | null)& (string | null)) | null,
+  identifier?: string & (string & string) | null,
+  description?: string & (string & string) | null,
+  visibility?: string & (string & string) | null,
+  logo?: (string | null)& ((string | null)& (string | null)) | null,
+  publicDownloads?: (boolean | null)& ((boolean | null)& (boolean | null)) | null,
+  createdAt?: (string | null)& ((string | null)& (string | null)) | null,
+  updatedAt?: (string | null)& ((string | null)& (string | null)) | null,
+  lastActivity?: (string | null)& ((string | null)& (string | null)) | null,
+  sourceLanguage?: {
+    id?: string & (string & string) | null,
+    name?: string & (string & string) | null,
+    editorCode?: string & (string & string) | null,
+    twoLettersCode?: string & (string & string) | null,
+    threeLettersCode?: string & (string & string) | null,
+    locale?: string & (string & string) | null,
+    androidCode?: string & (string & string) | null,
+    bcp47Code?: string & (string & string) | null,
+    osxCode?: string & (string & string) | null,
+    osxLocale?: string & (string & string) | null,
+    pluralCategoryNames?: string[]& (string[]& string[]) | null,
+    pluralRules?: string & (string & string) | null,
+    pluralExamples?: string[]& (string[]& string[]) | null,
+    textDirection?: string & (string & string) | null,
+    dialectOf?: (string | null)& ((string | null)& (string | null)) | null
+  } | null,
+  targetLanguages?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    bcp47Code?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  }[]& (
+    {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[]& {
+      id?: string | null,
+      name?: string | null,
+      editorCode?: string | null,
+      twoLettersCode?: string | null,
+      threeLettersCode?: string | null,
+      locale?: string | null,
+      androidCode?: string | null,
+      bcp47Code?: string | null,
+      osxCode?: string | null,
+      osxLocale?: string | null,
+      pluralCategoryNames?: string[] | null,
+      pluralRules?: string | null,
+      pluralExamples?: string[] | null,
+      textDirection?: string | null,
+      dialectOf?: string | null | null
+    }[]
+  ) | null,
+  savingsReportSettingsTemplateId?: number & (number & number) | null,
+  translateDuplicates?: number | null,
+  tagsDetection?: number | null,
+  glossaryAccess?: boolean | null,
+  glossaryAccessOption?: string | null,
+  isMtAllowed?: boolean | null,
+  taskBasedAccessControl?: boolean | null,
+  hiddenStringsProofreadersAccess?: boolean | null,
+  autoSubstitution?: boolean | null,
+  exportTranslatedOnly?: boolean | null,
+  skipUntranslatedStrings?: boolean | null,
+  exportApprovedOnly?: boolean | null,
+  autoTranslateDialects?: boolean | null,
+  useGlobalTm?: boolean | null,
+  showTmSuggestionsDialects?: boolean | null,
+  tmApprovedSuggestionsOnly?: boolean | null,
+  isSuspended?: boolean | null,
+  qaCheckIsActive?: boolean | null,
+  qaCheckCategories?: {
+    empty?: boolean | null,
+    size?: boolean | null,
+    tags?: boolean | null,
+    spaces?: boolean | null,
+    variables?: boolean | null,
+    punctuation?: boolean | null,
+    symbolRegister?: boolean | null,
+    specialSymbols?: boolean | null,
+    wrongTranslation?: boolean | null,
+    spellcheck?: boolean | null,
+    icu?: boolean | null,
+    terms?: boolean | null,
+    duplicate?: boolean | null,
+    ftl?: boolean | null,
+    android?: boolean | null,
+    numbers?: boolean | null,
+    ai?: boolean | null,
+    outdated?: boolean | null,
+    mdx?: boolean | null,
+    unifiedPlaceholders?: boolean | null
+  } | null,
+  qaChecksIgnorableCategories?: {
+    empty?: boolean | null,
+    size?: boolean | null,
+    tags?: boolean | null,
+    spaces?: boolean | null,
+    variables?: boolean | null,
+    punctuation?: boolean | null,
+    symbolRegister?: boolean | null,
+    specialSymbols?: boolean | null,
+    wrongTranslation?: boolean | null,
+    spellcheck?: boolean | null,
+    icu?: boolean | null,
+    terms?: boolean | null,
+    duplicate?: boolean | null,
+    ftl?: boolean | null,
+    android?: boolean | null,
+    numbers?: boolean | null,
+    ai?: boolean | null,
+    outdated?: boolean | null,
+    mdx?: boolean | null,
+    unifiedPlaceholders?: boolean | null
+  } | null,
+  languageMapping?: {
+    uk?: {
+      name?: string | null,
+      two_letters_code?: string | null,
+      three_letters_code?: string | null,
+      locale?: string | null,
+      locale_with_underscore?: string | null,
+      android_code?: string | null,
+      osx_code?: string | null,
+      osx_locale?: string | null
+    } | null
+  } | null,
+  notificationSettings?: {
+    translatorNewStrings?: boolean | null,
+    managerNewStrings?: boolean | null,
+    managerLanguageCompleted?: boolean | null
+  } | null,
+  defaultTmId?: number | null,
+  defaultGlossaryId?: number | null,
+  assignedTms?: {
+    1?: {
+      priority?: number | null
+    } | null
+  } | null,
+  assignedGlossaries?: number[] | null,
+  assignedStyleGuides?: number[] | null,
+  tmPenalties?: {
+    autoSubstitution?: number | null,
+    tmPriority?: {
+      priority?: number | null,
+      penalty?: number | null
+    } | null,
+    multipleTranslations?: number | null,
+    timeSinceLastUsage?: {
+      months?: number | null,
+      penalty?: number | null
+    } | null,
+    timeSinceLastModified?: {
+      months?: number | null,
+      penalty?: number | null
+    } | null
+  } | null,
+  normalizePlaceholder?: boolean | null,
+  tmPreTranslate?: {
+    enabled?: boolean | null,
+    autoApproveOption?: string | null,
+    minimumMatchRatio?: string | null
+  } | null,
+  mtPreTranslate?: {
+    enabled?: boolean | null,
+    mts?: {
+      mtId?: number | null,
+      languageIds?: string[] | null
+    }[] | null
+  } | null,
+  aiPreTranslate?: {
+    enabled?: boolean | null,
+    aiPrompts?: {
+      aiPromptId?: number | null,
+      languageIds?: string[] | null
+    }[] | null
+  } | null,
+  preTranslationAiPromptId?: number | null | null,
+  editorSuggestionAiPromptId?: number | null | null,
+  qaCheckActionAiPromptId?: number | null | null,
+  contextReviewAiPromptId?: number | null | null,
+  inContext?: boolean | null,
+  inContextProcessHiddenStrings?: boolean | null,
+  inContextPseudoLanguageId?: string | null | null,
+  inContextPseudoLanguage?: {
+    id?: string | null,
+    name?: string | null,
+    editorCode?: string | null,
+    twoLettersCode?: string | null,
+    threeLettersCode?: string | null,
+    locale?: string | null,
+    androidCode?: string | null,
+    osxCode?: string | null,
+    osxLocale?: string | null,
+    pluralCategoryNames?: string[] | null,
+    pluralRules?: string | null,
+    pluralExamples?: string[] | null,
+    textDirection?: string | null,
+    dialectOf?: string | null | null
+  } | null | null,
+  saveMetaInfoInSource?: boolean | null,
+  skipUntranslatedFiles?: boolean | null,
+  tmContextType?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## votes.create
+
+`projects.votes.create`
+
+Add Vote (POST /projects/&#123;projectId&#125;/votes).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.votes.create({ projectId: 42, mark: 'up', translationId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `mark` | `up \| down` | Yes | Vote type: * 'up' — upvote translation * 'down' — downvote translation |
+| `translationId` | `number` | Yes | Translation Identifier. Get via [List String Translations](#operation/api.projects.translations.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null
+  } | null,
+  translationId?: number | null,
+  votedAt?: string | null,
+  mark?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## votes.delete
+
+`projects.votes.delete`
+
+Cancel Vote (DELETE /projects/&#123;projectId&#125;/votes/&#123;voteId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.votes.delete({ projectId: 42, voteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `voteId` | `number` | Yes | Vote Identifier. Get via [List Translation Votes](#operation/api.projects.votes.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## votes.get
+
+`projects.votes.get`
+
+Get Vote (GET /projects/&#123;projectId&#125;/votes/&#123;voteId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.votes.get({ projectId: 42, voteId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `voteId` | `number` | Yes | Vote Identifier. Get via [List Translation Votes](#operation/api.projects.votes.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  user?: {
+    id?: number | null,
+    username?: string | null,
+    fullName?: string | null,
+    avatarUrl?: string | null
+  } | null,
+  translationId?: number | null,
+  votedAt?: string | null,
+  mark?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## votes.list
+
+`projects.votes.list`
+
+List Translation Votes.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.votes.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `stringId` | `number` | No | String Identifier. Get via [List Strings](#operation/api.projects.strings.getMany) &lt;br&gt; **Note:** Must be used together with `languageId`. Not supported for `assets` |
+| `languageId` | `string` | No | Language Identifier. Get via [Project Target Languages](#operation/api.projects.get) |
+| `translationId` | `number` | No | Translation Identifier. Get via [List String Translations](#operation/api.projects.translations.getMany) &lt;br&gt; **Note:** Can't be used with `languageId` in the same request |
+| `fileId` | `number` | No | File Identifier. Get via [List Files](#operation/api.projects.files.getMany) __Note:__ Must be used together with `languageId` |
+| `labelIds` | `string` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `excludeLabelIds` | `string` | No | Label Identifiers. Get via [List Labels](#operation/api.projects.labels.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    user?: {
+      id?: number | null,
+      username?: string | null,
+      fullName?: string | null,
+      avatarUrl?: string | null
+    } | null,
+    translationId?: number | null,
+    votedAt?: string | null,
+    mark?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.create
+
+`projects.webhooks.create`
+
+Add Webhook (POST /projects/&#123;projectId&#125;/webhooks).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.webhooks.create({
+	projectId: 42,
+	name: 'Checkout',
+	url: 'https://checkout.test/article',
+	events: ['file.added'],
+	requestType: 'POST',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `name` | `string` | Yes | Webhook name |
+| `url` | `string` | Yes | Webhook URL |
+| `events` | `(file.added \| file.updated \| file.reverted \| file.deleted \| file.translated \| file.approved \| file.qa.finished \| project.translated \| project.approved \| project.qa.finished \| project.built \| preTranslation.completed \| translation.updated \| string.added \| string.updated \| string.deleted \| string.labelsAssigned \| string.labelsUnassigned \| label.created \| label.updated \| label.deleted \| stringComment.created \| stringComment.updated \| stringComment.deleted \| stringComment.restored \| suggestion.added \| suggestion.updated \| suggestion.deleted \| suggestion.approved \| suggestion.disapproved \| task.added \| task.statusChanged \| task.updated \| task.deleted)[]` | Yes | You can configure webhooks for the following events: * 'file.added' — project file is added * 'file.updated' - project file is updated * 'file.reverted' - project file is reverted * 'file.deleted' - project file is deleted * 'file.translated' — project file is fully translated * 'file.approved' — project file is fully reviewed * 'file.qa.finished' - project file QA check is finished * 'project.translated' — all strings in project are translated * 'project.approved' — all strings in project are approved * 'project.qa.finished' — all strings in project are QA check is finished * 'project.built' - project are successfully built * 'preTranslation.completed' - Auto-Translation finishes, fails or is canceled * 'translation.updated' — final translation of string is updated (using Replace in suggestions feature) * 'string.added' — source string is added * 'string.updated' — source string is updated * 'string.deleted' — source string is deleted * 'string.labelsAssigned' — labels are assigned to source string * 'string.labelsUnassigned' — labels are unassigned from source string * 'label.created' — label is created * 'label.updated' — label is updated * 'label.deleted' — label is deleted * 'stringComment.created' - string comment/issue is added * 'stringComment.updated' - string comment/issue is updated * 'stringComment.deleted' - string comment/issue is deleted * 'stringComment.restored' - string comment/issue is restored * 'suggestion.added' — one of source strings is translated * 'suggestion.updated' — translation for source string is updated (using Replace in suggestions feature) * 'suggestion.deleted' — one of translations is deleted * 'suggestion.approved' — translation for string is approved * 'suggestion.disapproved' — approval for previously added translation is removed * 'task.added' - task is added * 'task.statusChanged' - task status was changed * 'task.updated' - task is updated * 'task.deleted' - task is deleted |
+| `requestType` | `POST \| GET` | Yes | Webhook request type |
+| `isActive` | `boolean` | No | Defines whether webhook is active |
+| `batchingEnabled` | `boolean` | No | Defines whether webhook batching is enabled |
+| `contentType` | `multipart/form-data \| application/json \| application/x-www-form-urlencoded` | No | Webhook content type |
+| `headers` | `object` | No | Webhook headers |
+| `payload` | `object` | No | Custom webhook payload. Read more about [Events payload examples](https://developer.crowdin.com/webhooks). Additionally, you can check out Events payloads while creating webhooks via UI in your Crowdin project &gt; Tools tab &gt; Webhooks section &gt; click Add webhook. |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="payload full type">
+
+```text
+Record<string, {
+} | any[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  name?: string | null,
+  url?: string | null | null,
+  events?: string[] | null,
+  headers?: string[] | null,
+  payload?: Record<string, {
+  } | any[]> | null,
+  isActive?: boolean | null,
+  batchingEnabled?: boolean | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.delete
+
+`projects.webhooks.delete`
+
+Delete Webhook (DELETE /projects/&#123;projectId&#125;/webhooks/&#123;webhookId&#125;).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crowdin.api.projects.webhooks.delete({ projectId: 42, webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Crowdin accepted the call; it answered with no body. |
+
+
+
+---
+
+## webhooks.get
+
+`projects.webhooks.get`
+
+Get Webhook (GET /projects/&#123;projectId&#125;/webhooks/&#123;webhookId&#125;).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.webhooks.get({ projectId: 42, webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  name?: string | null,
+  url?: string | null | null,
+  events?: string[] | null,
+  headers?: string[] | null,
+  payload?: Record<string, {
+  } | any[]> | null,
+  isActive?: boolean | null,
+  batchingEnabled?: boolean | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.list
+
+`projects.webhooks.list`
+
+List Webhooks (GET /projects/&#123;projectId&#125;/webhooks).
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.webhooks.list({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    projectId?: number | null,
+    name?: string | null,
+    url?: string | null | null,
+    events?: string[] | null,
+    headers?: string[] | null,
+    payload?: Record<string, {
+    } | any[]> | null,
+    isActive?: boolean | null,
+    batchingEnabled?: boolean | null,
+    requestType?: string | null,
+    contentType?: string | null | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    webUrl?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooks.update
+
+`projects.webhooks.update`
+
+Edit Webhook (PATCH /projects/&#123;projectId&#125;/webhooks/&#123;webhookId&#125;).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.webhooks.update({ projectId: 42, webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+| `body` | `object[]` | No | A JSON Patch document as defined by &lt;a href="https://tools.ietf.org/html/rfc6902#section-3" target="_blank"&gt;RFC 6902&lt;/a&gt; |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  op: replace | test,
+  path: /name | /isActive | /batchingEnabled | /contentType | /events | /headers | /requestType | /payload
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  projectId?: number | null,
+  name?: string | null,
+  url?: string | null | null,
+  events?: string[] | null,
+  headers?: string[] | null,
+  payload?: Record<string, {
+  } | any[]> | null,
+  isActive?: boolean | null,
+  batchingEnabled?: boolean | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  webUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooksDeliveries.get
+
+`projects.webhooksDeliveries.get`
+
+Get Webhook Delivery.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.webhooksDeliveries.get({ projectId: 42, webhookId: 1, deliveryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+| `deliveryId` | `number` | Yes | ID of the webhook delivery. Get via [List Webhook Deliveries](#operation/api.projects.webhooks.deliveries.getMany) or [List All Webhook Deliveries](#operation/api.projects.webhooks.deliveries.getAll) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number & number | null,
+  webhookId?: number & number | null,
+  event?: string & string | null,
+  url?: string & string | null,
+  status?: string & string | null,
+  responseStatusCode?: (number | null)& (number | null) | null,
+  responseBody?: (string | null)& (string | null) | null,
+  fileId?: (number | null)& (number | null) | null,
+  languageId?: (string | null)& (string | null) | null,
+  createdAt?: string & string | null,
+  requestType?: string | null,
+  contentType?: string | null | null,
+  headers?: {
+  } | null,
+  payload?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooksDeliveries.list
+
+`projects.webhooksDeliveries.list`
+
+List Webhook Deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.webhooksDeliveries.list({ projectId: 42, webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+| `status` | `success \| failed` | No | Filter results to deliveries with the given status. One of: `success` for a 2xx or 304 answer of the target server, `failed` for any other answer or no answer |
+| `events` | `string` | No | Filter results to deliveries of the given events. It can be one event or a list of comma-separated ones |
+| `createdAfter` | `string` | No | Filter results to deliveries sent at or after the given date, in ISO 8601 format |
+| `createdBefore` | `string` | No | Filter results to deliveries sent at or before the given date, in ISO 8601 format |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    webhookId?: number | null,
+    event?: string | null,
+    url?: string | null,
+    status?: string | null,
+    responseStatusCode?: number | null | null,
+    responseBody?: string | null | null,
+    fileId?: number | null | null,
+    languageId?: string | null | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooksDeliveries.listAll
+
+`projects.webhooksDeliveries.listAll`
+
+List All Webhook Deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.crowdin.api.projects.webhooksDeliveries.listAll({ projectId: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookIds` | `string` | No | Filter results to deliveries of the given webhooks, including deleted ones. It can be one ID or a list of comma-separated ID values. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+| `status` | `success \| failed` | No | Filter results to deliveries with the given status. One of: `success` for a 2xx or 304 answer of the target server, `failed` for any other answer or no answer |
+| `events` | `string` | No | Filter results to deliveries of the given events. It can be one event or a list of comma-separated ones |
+| `createdAfter` | `string` | No | Filter results to deliveries sent at or after the given date, in ISO 8601 format |
+| `createdBefore` | `string` | No | Filter results to deliveries sent at or before the given date, in ISO 8601 format |
+| `limit` | `number` | No | A maximum number of items to retrieve |
+| `offset` | `number` | No | A starting offset in the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | Pagination Response Model |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  data?: {
+    id?: number | null,
+    webhookId?: number | null,
+    event?: string | null,
+    url?: string | null,
+    status?: string | null,
+    responseStatusCode?: number | null | null,
+    responseBody?: string | null | null,
+    fileId?: number | null | null,
+    languageId?: string | null | null,
+    createdAt?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  offset?: number | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooksDeliveries.resend
+
+`projects.webhooksDeliveries.resend`
+
+Resend Webhook Delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crowdin.api.projects.webhooksDeliveries.resend({ projectId: 42, webhookId: 1, deliveryId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+| `deliveryId` | `number` | Yes | ID of the webhook delivery. Get via [List Webhook Deliveries](#operation/api.projects.webhooks.deliveries.getMany) or [List All Webhook Deliveries](#operation/api.projects.webhooks.deliveries.getAll) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  webhookId?: number | null,
+  event?: string | null,
+  url?: string | null,
+  status?: string | null,
+  responseStatusCode?: number | null | null,
+  responseBody?: string | null | null,
+  fileId?: number | null | null,
+  languageId?: string | null | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## webhooksTests.create
+
+`projects.webhooksTests.create`
+
+Test Webhook (POST /projects/&#123;projectId&#125;/webhooks/&#123;webhookId&#125;/tests).
+
+**Risk:** `write`
+
+```ts
+await corsair.crowdin.api.projects.webhooksTests.create({ projectId: 42, webhookId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `number` | Yes | Project Identifier. Get via [List Projects](#operation/api.projects.getMany) |
+| `webhookId` | `number` | Yes | Webhook Identifier. Get via [List Webhooks](#operation/api.projects.webhooks.getMany) |
+| `event` | `string` | No | Event to send a sample payload for. Must be one of the webhook `events`. Default is the first event of the webhook |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  event?: string | null,
+  url?: string | null,
+  payload?: {
+  } | any[] | null,
+  status?: string | null,
+  responseStatusCode?: number | null | null,
+  responseBody?: string | null | null,
+  error?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

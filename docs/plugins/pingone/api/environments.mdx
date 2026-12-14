@@ -1,0 +1,1990 @@
+---
+title: "PingOne API: Environments"
+sidebarTitle: "Environments"
+description: "PingOne API reference for Environments: 12 `pingone.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [PingOne API reference](/plugins/pingone/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`environments.create`
+
+Creates a new environment associated with the organization encoded in the access token. In the request body, the `name`, `region`, and `type` attributes are required. The value of the `name` attribute must be unique within the organization. The `billOfMaterials` attribute allows you to specify the Ping products associated with this environment. If you have a trial license, you cannot create `PRODUCTION` environments or promote `SANDBOX` environments to `PRODUCTION`. Needs the PingOne permission `orgmgt:create:environment`.
+
+**Risk:** `write`
+
+```ts
+await corsair.pingone.api.environments.create({
+	name: 'New-Env_de0fb5e5-7e31-5cdb-8198-d122cd1b8f9c',
+	description: 'New environment description',
+	type: 'SANDBOX',
+	region: 'NA',
+	icon: 'https://pingidentity.com/icons/environment.jpg',
+	billOfMaterials: {
+		products: [{
+			type: 'PING_ONE_BASE',
+			description: 'New environment product description',
+			console: { href: 'https://pingidentity.com' },
+		}],
+	},
+	license: { id: '4c049568-0418-5578-85c7-070ea144b70a' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `region` | `AP \| AU \| CA \| EU \| NA \| SG` | Yes | — |
+| `type` | `PRODUCTION \| SANDBOX` | Yes | — |
+| `license` | `object` | Yes | — |
+| `billOfMaterials` | `object` | No | — |
+| `description` | `string` | No | — |
+| `icon` | `string` | No | — |
+| `subtype` | `DEV \| QA \| STAGING \| TESTING \| UAT` | No | — |
+
+<AccordionGroup>
+<Accordion title="license full type">
+
+```text
+{
+  id: string,
+  package?: string
+}
+```
+</Accordion>
+
+<Accordion title="billOfMaterials full type">
+
+```text
+{
+  products: {
+    type: IDENTITY_CLOUD | PING_ACCESS | PING_AUTHORIZE | PING_CENTRAL | PING_DATA_GOVERNANCE | PING_DATA_SYNC | PING_DIRECTORY | PING_FEDERATE | PING_ID | PING_ID_SDK | PING_INTELLIGENCE | PING_ONE_AUTHORIZE | PING_ONE_BASE | PING_ONE_CREDENTIALS | PING_ONE_DAVINCI | PING_ONE_FOR_ENTERPRISE | PING_ONE_FOR_SAAS | PING_ONE_FRAUD | PING_ONE_ID | PING_ONE_LEGACY | PING_ONE_MFA | PING_ONE_ORCHESTRATE | PING_ONE_PROVISIONING | PING_ONE_RISK | PING_ONE_VERIFY,
+    bookmarks?: {
+      href: string,
+      name: string
+    }[],
+    console?: {
+      href?: string
+    },
+    deployment?: {
+    },
+    description?: string,
+    softwareLicense?: {
+    },
+    tags?: string[]
+  }[],
+  solutionType?: CIAM_TRIAL | CUSTOMER | WF_TRIAL | WORKFORCE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `billOfMaterials` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `environmentCapabilities` | `object \| null` | No | — |
+| `hardDeleteAllowedAt` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `license` | `object \| null` | No | — |
+| `pingoneAccountId` | `string \| null` | No | — |
+| `softDeletedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billOfMaterials full type">
+
+```text
+{
+  products?: {
+    type?: string | null,
+    bookmarks?: {
+      href?: string | null,
+      name?: string | null
+    }[] | null,
+    console?: {
+      href?: string | null
+    } | null,
+    deployment?: {
+      id?: string | null
+    } | null,
+    description?: string | null,
+    id?: string | null,
+    softwareLicense?: {
+      id?: string | null
+    } | null,
+    tags?: string[] | null
+  }[] | null,
+  solutionType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environmentCapabilities full type">
+
+```text
+{
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    self?: {
+      href?: string | null,
+      name?: string | null,
+      profile?: string | null,
+      title?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  canAddResources?: boolean | null,
+  canAssignCustomRolesEverywhere?: boolean | null,
+  canAssignUsersRoles?: boolean | null,
+  canContactSupport?: boolean | null,
+  canCreateConnections?: boolean | null,
+  canCreateCustomDomain?: boolean | null,
+  canPromoteToProd?: boolean | null,
+  canSendMfaNotificationsOutsideWhitelist?: boolean | null,
+  canSendPasswordManagementNotifications?: boolean | null,
+  canSendVerificationFlowNotifications?: boolean | null,
+  canUseAadhaar?: boolean | null,
+  canUseAamva?: boolean | null,
+  canUseAccountOwnership?: boolean | null,
+  canUseAccountProtection?: boolean | null,
+  canUseAccountTakeoverDetection?: boolean | null,
+  canUseApiAccessManagement?: boolean | null,
+  canUseApplicationPermissions?: boolean | null,
+  canUseBotMaliciousDeviceDetection?: boolean | null,
+  canUseCredentialSharingDetection?: boolean | null,
+  canUseCredentials?: boolean | null,
+  canUseCredentialsPushNotifications?: boolean | null,
+  canUseCustomSchema?: boolean | null,
+  canUseDaVinciAdminPortal?: boolean | null,
+  canUseDataAnalyticsSupport?: boolean | null,
+  canUseDataBasedVerifications?: boolean | null,
+  canUseDataVerificationGroup1?: boolean | null,
+  canUseDataVerificationGroup2?: boolean | null,
+  canUseDataVerificationGroup3?: boolean | null,
+  canUseDataVerificationGroup4?: boolean | null,
+  canUseDataVerificationGroup5?: boolean | null,
+  canUseDeviceReputationScoring?: boolean | null,
+  canUseDigitalVerifications?: boolean | null,
+  canUseDocumentMatch?: boolean | null,
+  canUseDynamicAuthorization?: boolean | null,
+  canUseEditNotificationTemplate?: boolean | null,
+  canUseEmailOtp?: boolean | null,
+  canUseFaceMatch?: boolean | null,
+  canUseFraudDataEnrichment?: boolean | null,
+  canUseGlobalWatchlist?: boolean | null,
+  canUseIdentities?: boolean | null,
+  canUseIdentityProviders?: boolean | null,
+  canUseInboundProvisioning?: boolean | null,
+  canUseIntelligence?: boolean | null,
+  canUseIntelligenceAdvancedPredictors?: boolean | null,
+  canUseIntelligenceAnonymousNetworkDetection?: boolean | null,
+  canUseIntelligenceDataConsent?: boolean | null,
+  canUseIntelligenceEditPolicyScores?: boolean | null,
+  canUseIntelligenceGeoVelocity?: boolean | null,
+  canUseIntelligenceLastTransactionOlderThan?: boolean | null,
+  canUseIntelligenceLimitedCompositePredictor?: boolean | null,
+  canUseIntelligenceNewDevicePredictor?: boolean | null,
+  canUseIntelligenceProtect?: boolean | null,
+  canUseIntelligenceReputation?: boolean | null,
+  canUseIntelligenceRisk?: boolean | null,
+  canUseIntelligenceTrustDevicePredictor?: boolean | null,
+  canUseKerberosGateway?: boolean | null,
+  canUseLdapGateway?: boolean | null,
+  canUseLiveAgent?: boolean | null,
+  canUseManualIDStepUpInspection?: boolean | null,
+  canUseManualIdInspection?: boolean | null,
+  canUseMfa?: boolean | null,
+  canUseMfaCiam?: boolean | null,
+  canUseMfaFido2Devices?: boolean | null,
+  canUseMfaPushNotifications?: boolean | null,
+  canUseMfaVoiceOtp?: boolean | null,
+  canUseMfaWf?: boolean | null,
+  canUseMyAccount?: boolean | null,
+  canUseNewAccountFraudDetection?: boolean | null,
+  canUseOATHToken?: boolean | null,
+  canUseOrchestration?: boolean | null,
+  canUsePasswordManagement?: boolean | null,
+  canUsePasswordOnlyAuthentication?: boolean | null,
+  canUsePasswordPolicy?: boolean | null,
+  canUsePingIDApp?: boolean | null,
+  canUsePingIdDesktop?: boolean | null,
+  canUsePingIdDesktopGen2?: boolean | null,
+  canUsePingSmsAccount?: boolean | null,
+  canUsePlatform?: boolean | null,
+  canUseProtectTransactions?: boolean | null,
+  canUseProvisioning?: boolean | null,
+  canUseRadiusGateway?: boolean | null,
+  canUseScheduledFlows?: boolean | null,
+  canUseSmsOtp?: boolean | null,
+  canUseTotp?: boolean | null,
+  canUseUniversalDeviceId?: boolean | null,
+  canUseVerificationFlow?: boolean | null,
+  canUseVerify?: boolean | null,
+  canUseVerifyPushNotifications?: boolean | null,
+  canUseVerifyVoice?: boolean | null,
+  canUseWhatsAppOtp?: boolean | null,
+  canUseWinLogin?: boolean | null,
+  canUseYubikey?: boolean | null,
+  canUsersUpdateSelf?: boolean | null,
+  environmentId?: string | null,
+  getcanUseUniversalCapture?: boolean | null,
+  licenseQuantities?: {
+    numberOfAadhaar?: number | null,
+    numberOfAccountOwnership?: number | null,
+    numberOfDataVerificationGroup1?: number | null,
+    numberOfDataVerificationGroup2?: number | null,
+    numberOfDataVerificationGroup3?: number | null,
+    numberOfDataVerificationGroup4?: number | null,
+    numberOfDataVerificationGroup5?: number | null,
+    numberOfDataVerifications?: number | null,
+    numberOfDeviceReputationScoring?: number | null,
+    numberOfGlobalWatchlist?: number | null,
+    numberOfLiveAgent?: number | null,
+    rlgAnalyticsRpm?: {
+      limit?: number | null
+    } | null,
+    rlgAppRegRpm?: {
+      limit?: number | null
+    } | null,
+    rlgAuditRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthnRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthnStartRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthzBulkRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthzRps?: {
+      limit?: number | null
+    } | null,
+    rlgCatchAllRps?: {
+      limit?: number | null
+    } | null,
+    rlgConfigRpm?: {
+      limit?: number | null
+    } | null,
+    rlgCredRpm?: {
+      limit?: number | null
+    } | null,
+    rlgDirAccessRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirBulkRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirFixedRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirWriteRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowCallbackRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowExecRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowStartRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaFixedRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaPollingRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaRps?: {
+      limit?: number | null
+    } | null,
+    rlgPrivilegeRps?: {
+      limit?: number | null
+    } | null,
+    rlgRiskEvalsRps?: {
+      limit?: number | null
+    } | null,
+    rlgTokenCheckRps?: {
+      limit?: number | null
+    } | null,
+    rlgVerifyRpm?: {
+      limit?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+{
+  id?: string | null,
+  package?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`environments.delete`
+
+Deletes an environment from the organization. You can delete `SANDBOX` environments using this operation. To delete a `PRODUCTION` environment, you'll need to first use the Update environment status request. Refer to Deleting environments. When successful, the `DELETE` request returns a code `204 No Content` message. Needs the PingOne permission `orgmgt:delete:environment`.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pingone.api.environments.delete({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | PingOne accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`environments.get`
+
+Returns data only for the environment resource identified by its ID in the request URL. Needs the PingOne permission `orgmgt:read:environment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.environments.get({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `expand` | `string` | No | — |
+| `limit` | `string` | No | N/A |
+| `order` | `string` | No | N/A |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `billOfMaterials` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `environmentCapabilities` | `object \| null` | No | — |
+| `hardDeleteAllowedAt` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `license` | `object \| null` | No | — |
+| `pingoneAccountId` | `string \| null` | No | — |
+| `softDeletedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billOfMaterials full type">
+
+```text
+{
+  products?: {
+    type?: string | null,
+    bookmarks?: {
+      href?: string | null,
+      name?: string | null
+    }[] | null,
+    console?: {
+      href?: string | null
+    } | null,
+    deployment?: {
+      id?: string | null
+    } | null,
+    description?: string | null,
+    id?: string | null,
+    softwareLicense?: {
+      id?: string | null
+    } | null,
+    tags?: string[] | null
+  }[] | null,
+  solutionType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environmentCapabilities full type">
+
+```text
+{
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    self?: {
+      href?: string | null,
+      name?: string | null,
+      profile?: string | null,
+      title?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  canAddResources?: boolean | null,
+  canAssignCustomRolesEverywhere?: boolean | null,
+  canAssignUsersRoles?: boolean | null,
+  canContactSupport?: boolean | null,
+  canCreateConnections?: boolean | null,
+  canCreateCustomDomain?: boolean | null,
+  canPromoteToProd?: boolean | null,
+  canSendMfaNotificationsOutsideWhitelist?: boolean | null,
+  canSendPasswordManagementNotifications?: boolean | null,
+  canSendVerificationFlowNotifications?: boolean | null,
+  canUseAadhaar?: boolean | null,
+  canUseAamva?: boolean | null,
+  canUseAccountOwnership?: boolean | null,
+  canUseAccountProtection?: boolean | null,
+  canUseAccountTakeoverDetection?: boolean | null,
+  canUseApiAccessManagement?: boolean | null,
+  canUseApplicationPermissions?: boolean | null,
+  canUseBotMaliciousDeviceDetection?: boolean | null,
+  canUseCredentialSharingDetection?: boolean | null,
+  canUseCredentials?: boolean | null,
+  canUseCredentialsPushNotifications?: boolean | null,
+  canUseCustomSchema?: boolean | null,
+  canUseDaVinciAdminPortal?: boolean | null,
+  canUseDataAnalyticsSupport?: boolean | null,
+  canUseDataBasedVerifications?: boolean | null,
+  canUseDataVerificationGroup1?: boolean | null,
+  canUseDataVerificationGroup2?: boolean | null,
+  canUseDataVerificationGroup3?: boolean | null,
+  canUseDataVerificationGroup4?: boolean | null,
+  canUseDataVerificationGroup5?: boolean | null,
+  canUseDeviceReputationScoring?: boolean | null,
+  canUseDigitalVerifications?: boolean | null,
+  canUseDocumentMatch?: boolean | null,
+  canUseDynamicAuthorization?: boolean | null,
+  canUseEditNotificationTemplate?: boolean | null,
+  canUseEmailOtp?: boolean | null,
+  canUseFaceMatch?: boolean | null,
+  canUseFraudDataEnrichment?: boolean | null,
+  canUseGlobalWatchlist?: boolean | null,
+  canUseIdentities?: boolean | null,
+  canUseIdentityProviders?: boolean | null,
+  canUseInboundProvisioning?: boolean | null,
+  canUseIntelligence?: boolean | null,
+  canUseIntelligenceAdvancedPredictors?: boolean | null,
+  canUseIntelligenceAnonymousNetworkDetection?: boolean | null,
+  canUseIntelligenceDataConsent?: boolean | null,
+  canUseIntelligenceEditPolicyScores?: boolean | null,
+  canUseIntelligenceGeoVelocity?: boolean | null,
+  canUseIntelligenceLastTransactionOlderThan?: boolean | null,
+  canUseIntelligenceLimitedCompositePredictor?: boolean | null,
+  canUseIntelligenceNewDevicePredictor?: boolean | null,
+  canUseIntelligenceProtect?: boolean | null,
+  canUseIntelligenceReputation?: boolean | null,
+  canUseIntelligenceRisk?: boolean | null,
+  canUseIntelligenceTrustDevicePredictor?: boolean | null,
+  canUseKerberosGateway?: boolean | null,
+  canUseLdapGateway?: boolean | null,
+  canUseLiveAgent?: boolean | null,
+  canUseManualIDStepUpInspection?: boolean | null,
+  canUseManualIdInspection?: boolean | null,
+  canUseMfa?: boolean | null,
+  canUseMfaCiam?: boolean | null,
+  canUseMfaFido2Devices?: boolean | null,
+  canUseMfaPushNotifications?: boolean | null,
+  canUseMfaVoiceOtp?: boolean | null,
+  canUseMfaWf?: boolean | null,
+  canUseMyAccount?: boolean | null,
+  canUseNewAccountFraudDetection?: boolean | null,
+  canUseOATHToken?: boolean | null,
+  canUseOrchestration?: boolean | null,
+  canUsePasswordManagement?: boolean | null,
+  canUsePasswordOnlyAuthentication?: boolean | null,
+  canUsePasswordPolicy?: boolean | null,
+  canUsePingIDApp?: boolean | null,
+  canUsePingIdDesktop?: boolean | null,
+  canUsePingIdDesktopGen2?: boolean | null,
+  canUsePingSmsAccount?: boolean | null,
+  canUsePlatform?: boolean | null,
+  canUseProtectTransactions?: boolean | null,
+  canUseProvisioning?: boolean | null,
+  canUseRadiusGateway?: boolean | null,
+  canUseScheduledFlows?: boolean | null,
+  canUseSmsOtp?: boolean | null,
+  canUseTotp?: boolean | null,
+  canUseUniversalDeviceId?: boolean | null,
+  canUseVerificationFlow?: boolean | null,
+  canUseVerify?: boolean | null,
+  canUseVerifyPushNotifications?: boolean | null,
+  canUseVerifyVoice?: boolean | null,
+  canUseWhatsAppOtp?: boolean | null,
+  canUseWinLogin?: boolean | null,
+  canUseYubikey?: boolean | null,
+  canUsersUpdateSelf?: boolean | null,
+  environmentId?: string | null,
+  getcanUseUniversalCapture?: boolean | null,
+  licenseQuantities?: {
+    numberOfAadhaar?: number | null,
+    numberOfAccountOwnership?: number | null,
+    numberOfDataVerificationGroup1?: number | null,
+    numberOfDataVerificationGroup2?: number | null,
+    numberOfDataVerificationGroup3?: number | null,
+    numberOfDataVerificationGroup4?: number | null,
+    numberOfDataVerificationGroup5?: number | null,
+    numberOfDataVerifications?: number | null,
+    numberOfDeviceReputationScoring?: number | null,
+    numberOfGlobalWatchlist?: number | null,
+    numberOfLiveAgent?: number | null,
+    rlgAnalyticsRpm?: {
+      limit?: number | null
+    } | null,
+    rlgAppRegRpm?: {
+      limit?: number | null
+    } | null,
+    rlgAuditRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthnRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthnStartRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthzBulkRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthzRps?: {
+      limit?: number | null
+    } | null,
+    rlgCatchAllRps?: {
+      limit?: number | null
+    } | null,
+    rlgConfigRpm?: {
+      limit?: number | null
+    } | null,
+    rlgCredRpm?: {
+      limit?: number | null
+    } | null,
+    rlgDirAccessRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirBulkRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirFixedRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirWriteRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowCallbackRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowExecRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowStartRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaFixedRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaPollingRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaRps?: {
+      limit?: number | null
+    } | null,
+    rlgPrivilegeRps?: {
+      limit?: number | null
+    } | null,
+    rlgRiskEvalsRps?: {
+      limit?: number | null
+    } | null,
+    rlgTokenCheckRps?: {
+      limit?: number | null
+    } | null,
+    rlgVerifyRpm?: {
+      limit?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+{
+  id?: string | null,
+  package?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getActiveIdentityCounts
+
+`environments.getActiveIdentityCounts`
+
+Returns active identity counts over a specified time period. You need to specify a SCIM filtering expression (URL-encoded) that designates a start date. The end date is set automatically to the current date, and cannot be set manually in the request. Note: Currently, the active identity count does not return product-specific counts (such as, for PingOne SSO, MFA, or Protect), nor does it count active users when DaVinci is used. For more information about SCIM syntax and operators, paging, ordering, and limiting collections, refer to Conventions. Needs the PingOne permission `orgmgt:read:environment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.environments.getActiveIdentityCounts({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	filter: 'startDate ge "2026-11-01T00:00:00Z"',
+	limit: 10,
+	order: '-startDate',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `order` | `string` | No | — |
+| `samplePeriod` | `string` | No | — |
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `cursor` | `string` | No | The page to return: the `cursor` value from the `_links.next` (or `_links.prev`) href of the previous page. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getBillOfMaterials
+
+`environments.getBillOfMaterials`
+
+Returns the Bill of Materials (BOM) for the specified environment. If the environment does not have an associated BOM, which can occur with older environments, the service creates a default PingOne-related BOM and returns information showing products and services defined in the environment's license. Needs the PingOne permission `orgmgt:read:environment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.environments.getBillOfMaterials({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `solutionType` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  name?: string | null,
+  profile?: string | null,
+  title?: string | null,
+  type?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  type?: string | null,
+  bookmarks?: {
+    href?: string | null,
+    name?: string | null
+  }[] | null,
+  console?: {
+    href?: string | null
+  } | null,
+  deployment?: {
+    id?: string | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  softwareLicense?: {
+    id?: string | null
+  } | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCapabilities
+
+`environments.getCapabilities`
+
+Returns the specified environment's current capabilities. Needs the PingOne permission `orgmgt:read:environment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.environments.getCapabilities({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+
+
+
+**Output:** `any`
+
+
+---
+
+## getTotalIdentities
+
+`environments.getTotalIdentities`
+
+You can get the total count of unique identities associated with a selected environment for a specified time period (per day). This call must provide a SCIM filtering expression in the request URL that designates a date range. Needs the PingOne permission `orgmgt:read:environment`.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.environments.getTotalIdentities({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', filter: 'startDate eq "2019-05-01T19:00:00Z" and endDate eq "2019-05-31T19:00:00Z"' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  totalIdentities?: {
+    date?: string | null,
+    totalIdentities?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`environments.list`
+
+You can get all environment resources for an organization, a selected set of environments (using a filter), or a specific environment. This request supports the `limit` parameter (for example, `?limit=1`). You can also use `limit` in conjunction with an `eq` SCIM filtering expression that includes `organization.id` or `license.id` (for example, `?filter=license.id eq "34f0efac-21d9-4a17-8a35-196bb3362983"&limit=1`. If you use `limit` with other supported SCIM filtering options, `limit` is ignored. The `GET /environments` and environments.get endpoints allow an `expand` query parameter on the `billOfMaterials` embedded resource. Queries that expand `billOfMaterials` show the licensed product information encapsulated in the environment's Bill of Materials as an `_embedded` resource.
+
+**Risk:** `read`
+
+```ts
+await corsair.pingone.api.environments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string` | No | — |
+| `filter` | `string` | No | — |
+| `order` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `size` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+{
+  environments?: {
+    name?: string | null,
+    region?: string | null,
+    type?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    id?: string | null,
+    organization?: {
+      id?: string | null
+    } | null,
+    _embedded?: Record<string, {
+    }> | null,
+    _links?: {
+      self?: {
+        href?: string | null,
+        name?: string | null,
+        profile?: string | null,
+        title?: string | null,
+        type?: string | null
+      } | null
+    } | null,
+    billOfMaterials?: {
+      products?: {
+        type?: string | null,
+        bookmarks?: {
+          href?: string | null,
+          name?: string | null
+        }[] | null,
+        console?: {
+          href?: string | null
+        } | null,
+        deployment?: {
+          id?: string | null
+        } | null,
+        description?: string | null,
+        id?: string | null,
+        softwareLicense?: {
+          id?: string | null
+        } | null,
+        tags?: string[] | null
+      }[] | null,
+      solutionType?: string | null
+    } | null,
+    description?: string | null,
+    environmentCapabilities?: {
+      _embedded?: Record<string, {
+      }> | null,
+      _links?: {
+        self?: {
+          href?: string | null,
+          name?: string | null,
+          profile?: string | null,
+          title?: string | null,
+          type?: string | null
+        } | null
+      } | null,
+      canAddResources?: boolean | null,
+      canAssignCustomRolesEverywhere?: boolean | null,
+      canAssignUsersRoles?: boolean | null,
+      canContactSupport?: boolean | null,
+      canCreateConnections?: boolean | null,
+      canCreateCustomDomain?: boolean | null,
+      canPromoteToProd?: boolean | null,
+      canSendMfaNotificationsOutsideWhitelist?: boolean | null,
+      canSendPasswordManagementNotifications?: boolean | null,
+      canSendVerificationFlowNotifications?: boolean | null,
+      canUseAadhaar?: boolean | null,
+      canUseAamva?: boolean | null,
+      canUseAccountOwnership?: boolean | null,
+      canUseAccountProtection?: boolean | null,
+      canUseAccountTakeoverDetection?: boolean | null,
+      canUseApiAccessManagement?: boolean | null,
+      canUseApplicationPermissions?: boolean | null,
+      canUseBotMaliciousDeviceDetection?: boolean | null,
+      canUseCredentialSharingDetection?: boolean | null,
+      canUseCredentials?: boolean | null,
+      canUseCredentialsPushNotifications?: boolean | null,
+      canUseCustomSchema?: boolean | null,
+      canUseDaVinciAdminPortal?: boolean | null,
+      canUseDataAnalyticsSupport?: boolean | null,
+      canUseDataBasedVerifications?: boolean | null,
+      canUseDataVerificationGroup1?: boolean | null,
+      canUseDataVerificationGroup2?: boolean | null,
+      canUseDataVerificationGroup3?: boolean | null,
+      canUseDataVerificationGroup4?: boolean | null,
+      canUseDataVerificationGroup5?: boolean | null,
+      canUseDeviceReputationScoring?: boolean | null,
+      canUseDigitalVerifications?: boolean | null,
+      canUseDocumentMatch?: boolean | null,
+      canUseDynamicAuthorization?: boolean | null,
+      canUseEditNotificationTemplate?: boolean | null,
+      canUseEmailOtp?: boolean | null,
+      canUseFaceMatch?: boolean | null,
+      canUseFraudDataEnrichment?: boolean | null,
+      canUseGlobalWatchlist?: boolean | null,
+      canUseIdentities?: boolean | null,
+      canUseIdentityProviders?: boolean | null,
+      canUseInboundProvisioning?: boolean | null,
+      canUseIntelligence?: boolean | null,
+      canUseIntelligenceAdvancedPredictors?: boolean | null,
+      canUseIntelligenceAnonymousNetworkDetection?: boolean | null,
+      canUseIntelligenceDataConsent?: boolean | null,
+      canUseIntelligenceEditPolicyScores?: boolean | null,
+      canUseIntelligenceGeoVelocity?: boolean | null,
+      canUseIntelligenceLastTransactionOlderThan?: boolean | null,
+      canUseIntelligenceLimitedCompositePredictor?: boolean | null,
+      canUseIntelligenceNewDevicePredictor?: boolean | null,
+      canUseIntelligenceProtect?: boolean | null,
+      canUseIntelligenceReputation?: boolean | null,
+      canUseIntelligenceRisk?: boolean | null,
+      canUseIntelligenceTrustDevicePredictor?: boolean | null,
+      canUseKerberosGateway?: boolean | null,
+      canUseLdapGateway?: boolean | null,
+      canUseLiveAgent?: boolean | null,
+      canUseManualIDStepUpInspection?: boolean | null,
+      canUseManualIdInspection?: boolean | null,
+      canUseMfa?: boolean | null,
+      canUseMfaCiam?: boolean | null,
+      canUseMfaFido2Devices?: boolean | null,
+      canUseMfaPushNotifications?: boolean | null,
+      canUseMfaVoiceOtp?: boolean | null,
+      canUseMfaWf?: boolean | null,
+      canUseMyAccount?: boolean | null,
+      canUseNewAccountFraudDetection?: boolean | null,
+      canUseOATHToken?: boolean | null,
+      canUseOrchestration?: boolean | null,
+      canUsePasswordManagement?: boolean | null,
+      canUsePasswordOnlyAuthentication?: boolean | null,
+      canUsePasswordPolicy?: boolean | null,
+      canUsePingIDApp?: boolean | null,
+      canUsePingIdDesktop?: boolean | null,
+      canUsePingIdDesktopGen2?: boolean | null,
+      canUsePingSmsAccount?: boolean | null,
+      canUsePlatform?: boolean | null,
+      canUseProtectTransactions?: boolean | null,
+      canUseProvisioning?: boolean | null,
+      canUseRadiusGateway?: boolean | null,
+      canUseScheduledFlows?: boolean | null,
+      canUseSmsOtp?: boolean | null,
+      canUseTotp?: boolean | null,
+      canUseUniversalDeviceId?: boolean | null,
+      canUseVerificationFlow?: boolean | null,
+      canUseVerify?: boolean | null,
+      canUseVerifyPushNotifications?: boolean | null,
+      canUseVerifyVoice?: boolean | null,
+      canUseWhatsAppOtp?: boolean | null,
+      canUseWinLogin?: boolean | null,
+      canUseYubikey?: boolean | null,
+      canUsersUpdateSelf?: boolean | null,
+      environmentId?: string | null,
+      getcanUseUniversalCapture?: boolean | null,
+      licenseQuantities?: {
+        numberOfAadhaar?: number | null,
+        numberOfAccountOwnership?: number | null,
+        numberOfDataVerificationGroup1?: number | null,
+        numberOfDataVerificationGroup2?: number | null,
+        numberOfDataVerificationGroup3?: number | null,
+        numberOfDataVerificationGroup4?: number | null,
+        numberOfDataVerificationGroup5?: number | null,
+        numberOfDataVerifications?: number | null,
+        numberOfDeviceReputationScoring?: number | null,
+        numberOfGlobalWatchlist?: number | null,
+        numberOfLiveAgent?: number | null,
+        rlgAnalyticsRpm?: {
+          limit?: number | null
+        } | null,
+        rlgAppRegRpm?: {
+          limit?: number | null
+        } | null,
+        rlgAuditRps?: {
+          limit?: number | null
+        } | null,
+        rlgAuthnRps?: {
+          limit?: number | null
+        } | null,
+        rlgAuthnStartRps?: {
+          limit?: number | null
+        } | null,
+        rlgAuthzBulkRps?: {
+          limit?: number | null
+        } | null,
+        rlgAuthzRps?: {
+          limit?: number | null
+        } | null,
+        rlgCatchAllRps?: {
+          limit?: number | null
+        } | null,
+        rlgConfigRpm?: {
+          limit?: number | null
+        } | null,
+        rlgCredRpm?: {
+          limit?: number | null
+        } | null,
+        rlgDirAccessRps?: {
+          limit?: number | null
+        } | null,
+        rlgDirBulkRps?: {
+          limit?: number | null
+        } | null,
+        rlgDirFixedRps?: {
+          limit?: number | null
+        } | null,
+        rlgDirWriteRps?: {
+          limit?: number | null
+        } | null,
+        rlgDvFlowCallbackRps?: {
+          limit?: number | null
+        } | null,
+        rlgDvFlowExecRps?: {
+          limit?: number | null
+        } | null,
+        rlgDvFlowStartRps?: {
+          limit?: number | null
+        } | null,
+        rlgMfaFixedRps?: {
+          limit?: number | null
+        } | null,
+        rlgMfaPollingRps?: {
+          limit?: number | null
+        } | null,
+        rlgMfaRps?: {
+          limit?: number | null
+        } | null,
+        rlgPrivilegeRps?: {
+          limit?: number | null
+        } | null,
+        rlgRiskEvalsRps?: {
+          limit?: number | null
+        } | null,
+        rlgTokenCheckRps?: {
+          limit?: number | null
+        } | null,
+        rlgVerifyRpm?: {
+          limit?: number | null
+        } | null
+      } | null
+    } | null,
+    hardDeleteAllowedAt?: string | null,
+    icon?: string | null,
+    license?: {
+      id?: string | null,
+      package?: string | null
+    } | null,
+    pingoneAccountId?: string | null,
+    softDeletedAt?: string | null,
+    status?: string | null,
+    subtype?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  next?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  prev?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null,
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`environments.update`
+
+To update the configuration of your environment, you can use this call to modify the attributes of the specified environment. Note: The environment's `region` attribute cannot be modified in a `PUT` request. The `region` attribute value is defined when the environment resource is created (`POST` request) and cannot be changed. Needs the PingOne permission `orgmgt:update:environment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.environments.update({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	name: 'Updated-Environment-Name',
+	region: 'NA',
+	type: 'SANDBOX',
+	description: 'Updated Description',
+	billOfMaterials: {
+		products: [{
+			type: 'PING_ONE_BASE',
+			description: 'New environment product description',
+			console: { href: 'https://pingidentity.com' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `name` | `string` | Yes | — |
+| `region` | `AP \| AU \| CA \| EU \| NA \| SG` | Yes | — |
+| `type` | `PRODUCTION \| SANDBOX` | Yes | — |
+| `billOfMaterials` | `object` | No | — |
+| `description` | `string` | No | — |
+| `icon` | `string` | No | — |
+| `license` | `object` | No | — |
+| `status` | `ACTIVE \| DELETE_PENDING` | No | — |
+| `subtype` | `DEV \| QA \| STAGING \| TESTING \| UAT` | No | — |
+
+<AccordionGroup>
+<Accordion title="billOfMaterials full type">
+
+```text
+{
+  products: {
+    type: IDENTITY_CLOUD | PING_ACCESS | PING_AUTHORIZE | PING_CENTRAL | PING_DATA_GOVERNANCE | PING_DATA_SYNC | PING_DIRECTORY | PING_FEDERATE | PING_ID | PING_ID_SDK | PING_INTELLIGENCE | PING_ONE_AUTHORIZE | PING_ONE_BASE | PING_ONE_CREDENTIALS | PING_ONE_DAVINCI | PING_ONE_FOR_ENTERPRISE | PING_ONE_FOR_SAAS | PING_ONE_FRAUD | PING_ONE_ID | PING_ONE_LEGACY | PING_ONE_MFA | PING_ONE_ORCHESTRATE | PING_ONE_PROVISIONING | PING_ONE_RISK | PING_ONE_VERIFY,
+    bookmarks?: {
+      href: string,
+      name: string
+    }[],
+    console?: {
+      href?: string
+    },
+    deployment?: {
+    },
+    description?: string,
+    softwareLicense?: {
+    },
+    tags?: string[]
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+{
+  id: string,
+  package?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `region` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `organization` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `billOfMaterials` | `object \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `environmentCapabilities` | `object \| null` | No | — |
+| `hardDeleteAllowedAt` | `string \| null` | No | — |
+| `icon` | `string \| null` | No | — |
+| `license` | `object \| null` | No | — |
+| `pingoneAccountId` | `string \| null` | No | — |
+| `softDeletedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `subtype` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | null,
+    name?: string | null,
+    profile?: string | null,
+    title?: string | null,
+    type?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billOfMaterials full type">
+
+```text
+{
+  products?: {
+    type?: string | null,
+    bookmarks?: {
+      href?: string | null,
+      name?: string | null
+    }[] | null,
+    console?: {
+      href?: string | null
+    } | null,
+    deployment?: {
+      id?: string | null
+    } | null,
+    description?: string | null,
+    id?: string | null,
+    softwareLicense?: {
+      id?: string | null
+    } | null,
+    tags?: string[] | null
+  }[] | null,
+  solutionType?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="environmentCapabilities full type">
+
+```text
+{
+  _embedded?: Record<string, {
+  }> | null,
+  _links?: {
+    self?: {
+      href?: string | null,
+      name?: string | null,
+      profile?: string | null,
+      title?: string | null,
+      type?: string | null
+    } | null
+  } | null,
+  canAddResources?: boolean | null,
+  canAssignCustomRolesEverywhere?: boolean | null,
+  canAssignUsersRoles?: boolean | null,
+  canContactSupport?: boolean | null,
+  canCreateConnections?: boolean | null,
+  canCreateCustomDomain?: boolean | null,
+  canPromoteToProd?: boolean | null,
+  canSendMfaNotificationsOutsideWhitelist?: boolean | null,
+  canSendPasswordManagementNotifications?: boolean | null,
+  canSendVerificationFlowNotifications?: boolean | null,
+  canUseAadhaar?: boolean | null,
+  canUseAamva?: boolean | null,
+  canUseAccountOwnership?: boolean | null,
+  canUseAccountProtection?: boolean | null,
+  canUseAccountTakeoverDetection?: boolean | null,
+  canUseApiAccessManagement?: boolean | null,
+  canUseApplicationPermissions?: boolean | null,
+  canUseBotMaliciousDeviceDetection?: boolean | null,
+  canUseCredentialSharingDetection?: boolean | null,
+  canUseCredentials?: boolean | null,
+  canUseCredentialsPushNotifications?: boolean | null,
+  canUseCustomSchema?: boolean | null,
+  canUseDaVinciAdminPortal?: boolean | null,
+  canUseDataAnalyticsSupport?: boolean | null,
+  canUseDataBasedVerifications?: boolean | null,
+  canUseDataVerificationGroup1?: boolean | null,
+  canUseDataVerificationGroup2?: boolean | null,
+  canUseDataVerificationGroup3?: boolean | null,
+  canUseDataVerificationGroup4?: boolean | null,
+  canUseDataVerificationGroup5?: boolean | null,
+  canUseDeviceReputationScoring?: boolean | null,
+  canUseDigitalVerifications?: boolean | null,
+  canUseDocumentMatch?: boolean | null,
+  canUseDynamicAuthorization?: boolean | null,
+  canUseEditNotificationTemplate?: boolean | null,
+  canUseEmailOtp?: boolean | null,
+  canUseFaceMatch?: boolean | null,
+  canUseFraudDataEnrichment?: boolean | null,
+  canUseGlobalWatchlist?: boolean | null,
+  canUseIdentities?: boolean | null,
+  canUseIdentityProviders?: boolean | null,
+  canUseInboundProvisioning?: boolean | null,
+  canUseIntelligence?: boolean | null,
+  canUseIntelligenceAdvancedPredictors?: boolean | null,
+  canUseIntelligenceAnonymousNetworkDetection?: boolean | null,
+  canUseIntelligenceDataConsent?: boolean | null,
+  canUseIntelligenceEditPolicyScores?: boolean | null,
+  canUseIntelligenceGeoVelocity?: boolean | null,
+  canUseIntelligenceLastTransactionOlderThan?: boolean | null,
+  canUseIntelligenceLimitedCompositePredictor?: boolean | null,
+  canUseIntelligenceNewDevicePredictor?: boolean | null,
+  canUseIntelligenceProtect?: boolean | null,
+  canUseIntelligenceReputation?: boolean | null,
+  canUseIntelligenceRisk?: boolean | null,
+  canUseIntelligenceTrustDevicePredictor?: boolean | null,
+  canUseKerberosGateway?: boolean | null,
+  canUseLdapGateway?: boolean | null,
+  canUseLiveAgent?: boolean | null,
+  canUseManualIDStepUpInspection?: boolean | null,
+  canUseManualIdInspection?: boolean | null,
+  canUseMfa?: boolean | null,
+  canUseMfaCiam?: boolean | null,
+  canUseMfaFido2Devices?: boolean | null,
+  canUseMfaPushNotifications?: boolean | null,
+  canUseMfaVoiceOtp?: boolean | null,
+  canUseMfaWf?: boolean | null,
+  canUseMyAccount?: boolean | null,
+  canUseNewAccountFraudDetection?: boolean | null,
+  canUseOATHToken?: boolean | null,
+  canUseOrchestration?: boolean | null,
+  canUsePasswordManagement?: boolean | null,
+  canUsePasswordOnlyAuthentication?: boolean | null,
+  canUsePasswordPolicy?: boolean | null,
+  canUsePingIDApp?: boolean | null,
+  canUsePingIdDesktop?: boolean | null,
+  canUsePingIdDesktopGen2?: boolean | null,
+  canUsePingSmsAccount?: boolean | null,
+  canUsePlatform?: boolean | null,
+  canUseProtectTransactions?: boolean | null,
+  canUseProvisioning?: boolean | null,
+  canUseRadiusGateway?: boolean | null,
+  canUseScheduledFlows?: boolean | null,
+  canUseSmsOtp?: boolean | null,
+  canUseTotp?: boolean | null,
+  canUseUniversalDeviceId?: boolean | null,
+  canUseVerificationFlow?: boolean | null,
+  canUseVerify?: boolean | null,
+  canUseVerifyPushNotifications?: boolean | null,
+  canUseVerifyVoice?: boolean | null,
+  canUseWhatsAppOtp?: boolean | null,
+  canUseWinLogin?: boolean | null,
+  canUseYubikey?: boolean | null,
+  canUsersUpdateSelf?: boolean | null,
+  environmentId?: string | null,
+  getcanUseUniversalCapture?: boolean | null,
+  licenseQuantities?: {
+    numberOfAadhaar?: number | null,
+    numberOfAccountOwnership?: number | null,
+    numberOfDataVerificationGroup1?: number | null,
+    numberOfDataVerificationGroup2?: number | null,
+    numberOfDataVerificationGroup3?: number | null,
+    numberOfDataVerificationGroup4?: number | null,
+    numberOfDataVerificationGroup5?: number | null,
+    numberOfDataVerifications?: number | null,
+    numberOfDeviceReputationScoring?: number | null,
+    numberOfGlobalWatchlist?: number | null,
+    numberOfLiveAgent?: number | null,
+    rlgAnalyticsRpm?: {
+      limit?: number | null
+    } | null,
+    rlgAppRegRpm?: {
+      limit?: number | null
+    } | null,
+    rlgAuditRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthnRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthnStartRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthzBulkRps?: {
+      limit?: number | null
+    } | null,
+    rlgAuthzRps?: {
+      limit?: number | null
+    } | null,
+    rlgCatchAllRps?: {
+      limit?: number | null
+    } | null,
+    rlgConfigRpm?: {
+      limit?: number | null
+    } | null,
+    rlgCredRpm?: {
+      limit?: number | null
+    } | null,
+    rlgDirAccessRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirBulkRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirFixedRps?: {
+      limit?: number | null
+    } | null,
+    rlgDirWriteRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowCallbackRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowExecRps?: {
+      limit?: number | null
+    } | null,
+    rlgDvFlowStartRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaFixedRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaPollingRps?: {
+      limit?: number | null
+    } | null,
+    rlgMfaRps?: {
+      limit?: number | null
+    } | null,
+    rlgPrivilegeRps?: {
+      limit?: number | null
+    } | null,
+    rlgRiskEvalsRps?: {
+      limit?: number | null
+    } | null,
+    rlgTokenCheckRps?: {
+      limit?: number | null
+    } | null,
+    rlgVerifyRpm?: {
+      limit?: number | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+{
+  id?: string | null,
+  package?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBillOfMaterials
+
+`environments.updateBillOfMaterials`
+
+Updates the Bill of Materials (BOM) for the specified environment. PingOne platform licensed features in BOM must be included in the environment's license. Needs the PingOne permission `orgmgt:update:environment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.environments.updateBillOfMaterials({
+	environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04',
+	products: [{
+		type: 'PING_DIRECTORY',
+		description: 'PingOne Directory',
+		bookmarks: [{ name: 'PingDirectory admin documentation', href: 'https://docs.pingidentity.com/bundle/pingdirectory-83/page/tyt1564011416169.html' }, { name: 'PingDirectory API reference', href: 'https://apidocs.pingidentity.com/pingdirectory/directory/v1/api/guide/' }],
+	}, {
+		type: 'PING_ONE_MFA',
+		description: 'PingOne MFA',
+		bookmarks: [{ name: 'PingOne MFA admin documentation', href: 'https://docs.pingidentity.com/bundle/pingoneMFA/page/sur1595922082774.html' }, { name: 'PingOne API reference', href: 'https://apidocs.pingidentity.com/pingone/platform/v1/api/' }],
+	}, { type: 'PING_ONE_PROVISIONING', description: 'PingOne Provisioning' }, {
+		type: 'PING_ONE_RISK',
+		description: 'PingOne Risk',
+		bookmarks: [{ name: 'PingOne Risk admin documentation', href: 'https://docs.pingidentity.com/bundle/pingoneRisk/page/ytr1603474916048.html' }, { name: 'PingOne API reference', href: 'https://apidocs.pingidentity.com/pingone/platform/v1/api/' }],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `products` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  type: IDENTITY_CLOUD | PING_ACCESS | PING_AUTHORIZE | PING_CENTRAL | PING_DATA_GOVERNANCE | PING_DATA_SYNC | PING_DIRECTORY | PING_FEDERATE | PING_ID | PING_ID_SDK | PING_INTELLIGENCE | PING_ONE_AUTHORIZE | PING_ONE_BASE | PING_ONE_CREDENTIALS | PING_ONE_DAVINCI | PING_ONE_FOR_ENTERPRISE | PING_ONE_FOR_SAAS | PING_ONE_FRAUD | PING_ONE_ID | PING_ONE_LEGACY | PING_ONE_MFA | PING_ONE_ORCHESTRATE | PING_ONE_PROVISIONING | PING_ONE_RISK | PING_ONE_VERIFY,
+  bookmarks?: {
+    href: string,
+    name: string
+  }[],
+  console?: {
+    href?: string
+  },
+  deployment?: {
+  },
+  description?: string,
+  softwareLicense?: {
+  },
+  tags?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_embedded` | `object \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `solutionType` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_embedded full type">
+
+```text
+Record<string, {
+}> | null
+```
+</Accordion>
+
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null,
+  name?: string | null,
+  profile?: string | null,
+  title?: string | null,
+  type?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  type?: string | null,
+  bookmarks?: {
+    href?: string | null,
+    name?: string | null
+  }[] | null,
+  console?: {
+    href?: string | null
+  } | null,
+  deployment?: {
+    id?: string | null
+  } | null,
+  description?: string | null,
+  id?: string | null,
+  softwareLicense?: {
+    id?: string | null
+  } | null,
+  tags?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateStatus
+
+`environments.updateStatus`
+
+Changes the status of a `PRODUCTION` environment. The status can be: `ACTIVE` indicating an operational environment. You can restore an environment currently having a `DELETE_PENDING` status, by setting the status to `ACTIVE`. In this case, you need to also specify your PingOne license ID. This status is not set on new environments, nor on any existing environments.; `DELETE_PENDING` indicating an environment that's in a soft delete state, and subject to a waiting period, can be completely deleted. You can set a currently `ACTIVE` or `null` environment to a `DELETE_PENDING` state. The environment is then non-operational.; `null` indicating an operational environment that has not been through the soft-delete process. Refer to Deleting environments and Restoring environments for more information. Needs the PingOne permission `orgmgt:update:environment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.environments.updateStatus({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', status: 'DELETE_PENDING' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `status` | `ACTIVE \| DELETE_PENDING` | Yes | The status of an environment. (*Required for the Update Environment Status request.) This can be null, `ACTIVE` and `DELETE_PENDING` (soft-delete). The maximum number of Production environments that can be in the `DELETE_PENDING` state is set to 100. |
+| `license` | `object` | No | The PingOne license to assign to the environment when setting the status to `ACTIVE`. This property is only required when setting the status to `ACTIVE`. |
+
+<AccordionGroup>
+<Accordion title="license full type">
+
+```text
+{
+  id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `billOfMaterials` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `description` | `string \| null` | No | A string that specifies the description of the population. |
+| `hardDeletedAllowedAt` | `string \| null` | No | The time when the soft-deleted Production environment (set to `DELETE_PENDING` status) can be completely deleted (a hard delete). When a soft-deleted environment is restored, this value is cleared. |
+| `icon` | `string \| null` | No | The URL referencing the image to use for the environment icon. The supported image types are JPEG/JPG, PNG, and GIF. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `license` | `object \| null` | No | — |
+| `name` | `string \| null` | No | A string that specifies the environment name, which must be provided and must be unique within an organization. |
+| `organization` | `object \| null` | No | — |
+| `region` | `string \| string \| null` | No | — |
+| `softDeletedAt` | `string \| null` | No | The time the Production environment was set to the `DELETE_PENDING` status. When a soft-deleted environment is restored, this value is cleared. |
+| `status` | `string \| null` | No | The status of an environment. (*Required for the Update Environment Status request.) This can be null, `ACTIVE` and `DELETE_PENDING` (soft-delete). The maximum number of Production environments that can be in the `DELETE_PENDING` state is set to 100. |
+| `type` | `string \| null` | No | A string that specifies the type of environment to use. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="billOfMaterials full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  solutionType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  products?: {
+    id?: string | null,
+    type?: string | null,
+    description?: string | null,
+    console?: {
+      href?: string | null
+    } | null,
+    tags?: string[] | null,
+    deployment?: {
+      id?: string | null
+    } | null,
+    bookmarks?: {
+      name?: string | null,
+      href?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateType
+
+`environments.updateType`
+
+To update the configuration of your environment, you can use this call to change the environment type. Note: Once you have promoted a `SANDBOX` environment to a `PRODUCTION` environment, you cannot then demote the environment back to `SANDBOX`.If you have a trial license, you cannot create `PRODUCTION` environments or promote `SANDBOX` environments to `PRODUCTION`. Needs the PingOne permission `orgmgt:update:environment`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pingone.api.environments.updateType({ environmentID: '8fdd890e-313a-5ca5-981e-30a81f324f04', type: 'PRODUCTION' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `environmentID` | `string` | Yes | The ID (UUID) of the environment. environments.list lists the environments the worker app can reach. |
+| `type` | `PRODUCTION \| SANDBOX` | No | A string that specifies the type of environment to use. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `billOfMaterials` | `object \| null` | No | — |
+| `createdAt` | `string \| null` | No | The time the resource was created. |
+| `description` | `string \| null` | No | A string that specifies the description of the population. |
+| `hardDeletedAllowedAt` | `string \| null` | No | The time when the soft-deleted Production environment (set to `DELETE_PENDING` status) can be completely deleted (a hard delete). When a soft-deleted environment is restored, this value is cleared. |
+| `icon` | `string \| null` | No | The URL referencing the image to use for the environment icon. The supported image types are JPEG/JPG, PNG, and GIF. |
+| `id` | `string \| null` | No | A string that specifies the resource’s unique identifier. |
+| `license` | `object \| null` | No | — |
+| `name` | `string \| null` | No | A string that specifies the environment name, which must be provided and must be unique within an organization. |
+| `organization` | `object \| null` | No | — |
+| `region` | `string \| string \| null` | No | — |
+| `softDeletedAt` | `string \| null` | No | The time the Production environment was set to the `DELETE_PENDING` status. When a soft-deleted environment is restored, this value is cleared. |
+| `status` | `string \| null` | No | The status of an environment. (*Required for the Update Environment Status request.) This can be null, `ACTIVE` and `DELETE_PENDING` (soft-delete). The maximum number of Production environments that can be in the `DELETE_PENDING` state is set to 100. |
+| `type` | `string \| null` | No | A string that specifies the type of environment to use. |
+| `updatedAt` | `string \| null` | No | The time the resource was last updated. |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+Record<string, {
+  href?: string | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="billOfMaterials full type">
+
+```text
+{
+  _links?: Record<string, {
+    href?: string | null
+  }> | null,
+  solutionType?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  products?: {
+    id?: string | null,
+    type?: string | null,
+    description?: string | null,
+    console?: {
+      href?: string | null
+    } | null,
+    tags?: string[] | null,
+    deployment?: {
+      id?: string | null
+    } | null,
+    bookmarks?: {
+      name?: string | null,
+      href?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="license full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="organization full type">
+
+```text
+{
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

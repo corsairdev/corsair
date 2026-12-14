@@ -1,0 +1,390 @@
+---
+title: "Dailybot API: Form Responses"
+sidebarTitle: "Form Responses"
+description: "Dailybot API reference for Form Responses: 7 `dailybot.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Dailybot API reference](/plugins/dailybot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`formResponses.create`
+
+Submit a new response to a form. The content field maps each question UUID to its answer value. Optionally use automation mode (no submitter attribution), anonymous mode (random generated name), guest identity (external person metadata), or a submission source label for traceability. The response is posted to the form's report channels.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.formResponses.create({
+	uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46',
+	content: { 'a2c4e6f8-0b1d-4f3a-8c5e-7a9b1d3f5c27': 'Checkout returned 500s for 12 minutes.' },
+	automation: true,
+	submission_source: 'pagerduty:incident-sync',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `content` | `object` | Yes | Answers keyed by question UUID: strings, booleans, numbers, or arrays for multiple choice. |
+| `automation` | `boolean` | No | Submit as an automation: channel notifications show no submitter. |
+| `anonymous` | `boolean` | No | Submit anonymously: notifications show a random name. |
+| `guest_user` | `object` | No | External person behind an automation submission (used only with automation true). |
+| `submission_source` | `string` | No | Provenance label, such as zapier:feedback-sync (up to 512 characters). |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="guest_user full type">
+
+```text
+{
+  full_name?: string,
+  email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  form?: string | null | null,
+  content?: {
+  } | null | null,
+  response_completed?: boolean | null | null,
+  has_issue?: boolean | null | null,
+  blockers_status?: string | null | null,
+  is_anonymous?: boolean | null | null,
+  is_dailybot_bot?: boolean | null | null,
+  is_guest_user?: boolean | null | null,
+  guest_user?: {
+  } | null | null,
+  submission_source?: string | null | null,
+  created_at?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## decide
+
+`formResponses.decide`
+
+Approves or denies a pending response on an approval form, as an approver with approve permission. The page documents it only as a curl example. Records the approval decision; the requester sees it, with any comment, in reports and response detail.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.formResponses.decide({ uuid: 'c4e8a2f6-1b3d-4c5e-9f7a-0d2b4e6a8c13', response_uuid: 'f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84', action_status: 'approved' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `response_uuid` | `string` | Yes | Form response UUID. |
+| `action_status` | `approved \| denied` | Yes | The decision: approved or denied. |
+| `comment` | `string` | No | Short comment for the requester; only when the form has approval_flow_comments_enabled (over-limit comments are refused). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`formResponses.delete`
+
+Deletes a form response.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.formResponses.delete({ uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46', response_uuid: 'f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `response_uuid` | `string` | Yes | Form response UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Dailybot accepted the call; it answered with no body. |
+
+
+
+---
+
+## get
+
+`formResponses.get`
+
+Retrieve a single form response identified by uuid. Returns current_state, allowed_transitions, and content.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.formResponses.get({ uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46', response_uuid: 'f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `response_uuid` | `string` | Yes | Form response UUID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| null \| null` | No | Uuid |
+| `form` | `string \| null \| null` | No | Uuid |
+| `content` | `any[] \| null \| null` | No | — |
+| `current_state` | `string \| null \| null` | No | — |
+| `allowed_transitions` | `string[] \| null \| null` | No | — |
+| `response_completed` | `boolean \| null \| null` | No | — |
+| `has_issue` | `boolean \| null \| null` | No | — |
+| `blockers_status` | `string \| null \| null` | No | — |
+| `is_anonymous` | `boolean \| null \| null` | No | — |
+| `is_dailybot_bot` | `boolean \| null \| null` | No | — |
+| `is_guest_user` | `boolean \| null \| null` | No | — |
+| `guest_user` | `object \| null` | No | &#123; full_name, email &#125; |
+| `submission_source` | `string \| null \| null` | No | — |
+| `flow_status` | `string \| null \| null` | No | Approval status: approved, denied, or null (pending/no flow) |
+| `created_at` | `string \| null \| null` | No | ISO 8601 |
+| `updated_at` | `string \| null \| null` | No | ISO 8601 |
+
+<AccordionGroup>
+<Accordion title="guest_user full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`formResponses.list`
+
+Paginated list of form responses. By default returns only the caller's own responses. With all=true or any advanced filter (submission_sources, submitter_user_ids, flow_status), returns all responses and requires VIEW_REPORTS permission. Supports full-text search, submission source filtering, workflow state filtering, approval flow status, date ranges, and sorting.
+
+**Risk:** `read`
+
+```ts
+await corsair.dailybot.api.formResponses.list({
+	uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46',
+	all: true,
+	flow_status: 'pending',
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `all` | `boolean` | No | Return all responses. Requires VIEW_REPORTS permission on the form. Default: false (own responses only). |
+| `user` | `string` | No | Filter by specific submitter UUID. Requires VIEW_REPORTS permission. Invalid UUIDs return 400 invalid_user_identifier. |
+| `search` | `string` | No | Full-text search across response content, submitter name, and submitter email. Anonymous member identities are not searchable (privacy). Max 256 chars. |
+| `submission_sources` | `string` | No | Filter by submission origin. Comma-separated, OR semantics. Values: member, anonymous, automation, public. Requires VIEW_REPORTS permission. |
+| `submitter_user_ids` | `string` | No | Filter by submitter UUIDs. Comma-separated (max 50), OR semantics. Requires VIEW_REPORTS permission. |
+| `flow_status` | `pending \| approved \| denied` | No | Approval flow status. One of: pending, approved, denied. Silently ignored if the form has no approval flow. Requires VIEW_REPORTS permission. |
+| `state` | `string` | No | Workflow state key (e.g. draft, in_review, done). Returns 400 invalid_workflow_state if the form has no workflow. |
+| `order` | `recent \| oldest` | No | Sort direction. One of: recent (newest first), oldest. Default: recent. |
+| `is_ascend` | `boolean` | No | When true, equivalent to order=oldest. Default: false. |
+| `start_date` | `string` | No | Filter by creation date range start. Inclusive, caller's timezone. |
+| `end_date` | `string` | No | Filter by creation date range end. Inclusive, caller's timezone. |
+| `offset` | `number` | No | Pagination offset. Default: 0. |
+| `limit` | `number` | No | Page size. Default: 25, max: 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of matching items across all pages. |
+| `next` | `string \| null \| null` | No | URL of the next page, or null on the last page. |
+| `previous` | `string \| null \| null` | No | URL of the previous page, or null on the first page. |
+| `results` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+}[]& (
+  {
+  }[] | null
+) | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## transition
+
+`formResponses.transition`
+
+Moves a form response to another workflow state (one of its allowed_transitions), with an optional note. Moves the response through the form's workflow, which others see in reports; going back needs a transition the workflow allows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dailybot.api.formResponses.transition({
+	uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46',
+	response_uuid: 'f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84',
+	to_state: 'in_review',
+	note: 'Assigned to the on-call engineer.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `response_uuid` | `string` | Yes | Form response UUID. |
+| `to_state` | `string` | Yes | Workflow state to move to (one of the response's allowed_transitions). |
+| `note` | `string` | No | Note stored with the transition. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  form?: string | null | null,
+  current_state?: string | null | null,
+  allowed_transitions?: string[] | null | null,
+  content?: any[] | null | null,
+  updated_at?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`formResponses.update`
+
+Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions. The answers it names overwrite the saved ones, which are not kept (as lost as with formResponses.delete).
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dailybot.api.formResponses.update({ uuid: 'e7b3d9f1-4a6c-4e8b-a2d0-5f7c9e1b3d46', response_uuid: 'f9a1c3e5-7b2d-4e6f-8a0c-3e5a7c9b1d84', response_completed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | Form UUID. |
+| `response_uuid` | `string` | Yes | Form response UUID. |
+| `content` | `object \| any[]` | No | Answers (keyed by question UUID, as on create). |
+| `response_completed` | `boolean` | No | Marks the response complete. |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  uuid?: string | null | null,
+  form?: string | null | null,
+  content?: any[] | null | null,
+  current_state?: string | null | null,
+  allowed_transitions?: string[] | null | null,
+  response_completed?: boolean | null | null,
+  updated_at?: string | null | null
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

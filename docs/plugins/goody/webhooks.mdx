@@ -1,0 +1,3169 @@
+---
+title: "Goody webhooks"
+sidebarTitle: "Webhooks"
+description: "Goody incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+---
+
+The Goody plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/goody/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `orderBatches`
+  - `completed` (`orderBatches.completed`)
+  - `created` (`orderBatches.created`)
+- `orders`
+  - `canceled` (`orders.canceled`)
+  - `created` (`orders.created`)
+  - `delivered` (`orders.delivered`)
+  - `giftAccepted` (`orders.giftAccepted`)
+  - `giftOpened` (`orders.giftOpened`)
+  - `refunded` (`orders.refunded`)
+  - `shipped` (`orders.shipped`)
+  - `thankYouNoteAdded` (`orders.thankYouNoteAdded`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // A refusal (bad signature) carries no status and answers 400; a handler
+    // that threw comes back with 500, so the sender retries it.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Order Batches
+
+### Completed
+
+`orderBatches.completed`
+
+Emitted when an order batch finishes processing and all orders have been created
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order_batch.completed \| gift_batch.completed` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  send_status: pending | complete | failed | canceled,
+  from_name: string,
+  message?: string | null,
+  orders_count?: number,
+  gifts_count?: number,
+  orders_preview?: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link?: string,
+    individual_gift_link_shared?: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    gift_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }[],
+  gifts_preview?: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link?: string,
+    individual_gift_link_shared?: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    gift_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }[],
+  recipients_count: number,
+  recipients_preview: {
+    first_name: string,
+    last_name?: string | null,
+    email?: string | null
+  }[],
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  is_scheduled_send?: boolean,
+  scheduled_send_on?: string | null,
+  expires_at?: string | null,
+  send_method?: email_and_link | link_multiple_custom_list | direct_send | null,
+  batch_name?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  reference_id: string,
+  customer_reference_id?: string | null,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order_batch.completed | gift_batch.completed,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    send_status: pending | complete | failed | canceled,
+    from_name: string,
+    message?: string | null,
+    orders_count?: number,
+    gifts_count?: number,
+    orders_preview?: {
+      id: string,
+      recipient_first_name: string,
+      recipient_last_name?: string | null,
+      recipient_email?: string | null,
+      status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+      individual_gift_link?: string,
+      individual_gift_link_shared?: string,
+      cart: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      },
+      shipments: {
+        id: string,
+        status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+        brand_name: string,
+        tracking_carrier?: string | null,
+        tracking_number?: string | null,
+        tracking_url?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null,
+        delivery_eta?: string | null
+      }[],
+      workspace_id?: string | null,
+      workspace_name?: string | null,
+      expires_at?: string | null,
+      card_id?: string | null,
+      payment_method_id?: string | null,
+      message?: string | null,
+      thank_you_note?: string | null,
+      view_count_recipient?: number,
+      is_swapped?: boolean,
+      order_batch_id?: string,
+      gift_batch_id?: string,
+      amounts: {
+        amount_product: number,
+        amount_shipping: number,
+        amount_processing_fee?: number | null,
+        amount_credit_applied?: number | null,
+        amount_pre_tax_total: number,
+        amount_tax?: number | null,
+        amount_total?: number | null,
+        amount_global_relay_cost?: number | null
+      },
+      event_times?: {
+        created_at: string,
+        notified_at?: string | null,
+        opened_at?: string | null,
+        accepted_at?: string | null,
+        pending_payment_at?: string | null,
+        paid_at?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null
+      } | null,
+      original_cart?: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      } | null,
+      original_amounts?: {
+        original_amount_product?: number | null,
+        original_amount_shipping?: number | null,
+        original_amount_credit_applied?: number | null,
+        original_amount_pre_tax_total?: number | null
+      } | null,
+      sender: {
+        first_name: string,
+        last_name: string,
+        email: string
+      },
+      payment_link?: string | null,
+      reference_id: string,
+      funding_source?: string | null
+    }[],
+    gifts_preview?: {
+      id: string,
+      recipient_first_name: string,
+      recipient_last_name?: string | null,
+      recipient_email?: string | null,
+      status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+      individual_gift_link?: string,
+      individual_gift_link_shared?: string,
+      cart: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      },
+      shipments: {
+        id: string,
+        status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+        brand_name: string,
+        tracking_carrier?: string | null,
+        tracking_number?: string | null,
+        tracking_url?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null,
+        delivery_eta?: string | null
+      }[],
+      workspace_id?: string | null,
+      workspace_name?: string | null,
+      expires_at?: string | null,
+      card_id?: string | null,
+      payment_method_id?: string | null,
+      message?: string | null,
+      thank_you_note?: string | null,
+      view_count_recipient?: number,
+      is_swapped?: boolean,
+      order_batch_id?: string,
+      gift_batch_id?: string,
+      amounts: {
+        amount_product: number,
+        amount_shipping: number,
+        amount_processing_fee?: number | null,
+        amount_credit_applied?: number | null,
+        amount_pre_tax_total: number,
+        amount_tax?: number | null,
+        amount_total?: number | null,
+        amount_global_relay_cost?: number | null
+      },
+      event_times?: {
+        created_at: string,
+        notified_at?: string | null,
+        opened_at?: string | null,
+        accepted_at?: string | null,
+        pending_payment_at?: string | null,
+        paid_at?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null
+      } | null,
+      original_cart?: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      } | null,
+      original_amounts?: {
+        original_amount_product?: number | null,
+        original_amount_shipping?: number | null,
+        original_amount_credit_applied?: number | null,
+        original_amount_pre_tax_total?: number | null
+      } | null,
+      sender: {
+        first_name: string,
+        last_name: string,
+        email: string
+      },
+      payment_link?: string | null,
+      reference_id: string,
+      funding_source?: string | null
+    }[],
+    recipients_count: number,
+    recipients_preview: {
+      first_name: string,
+      last_name?: string | null,
+      email?: string | null
+    }[],
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    is_scheduled_send?: boolean,
+    scheduled_send_on?: string | null,
+    expires_at?: string | null,
+    send_method?: email_and_link | link_multiple_custom_list | direct_send | null,
+    batch_name?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    reference_id: string,
+    customer_reference_id?: string | null,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orderBatches: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`orderBatches.created`
+
+Emitted when an order batch is created (immediately or scheduled)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order_batch.created \| gift_batch.created` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  send_status: pending | complete | failed | canceled,
+  from_name: string,
+  message?: string | null,
+  orders_count?: number,
+  gifts_count?: number,
+  orders_preview?: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link?: string,
+    individual_gift_link_shared?: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    gift_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }[],
+  gifts_preview?: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link?: string,
+    individual_gift_link_shared?: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    gift_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }[],
+  recipients_count: number,
+  recipients_preview: {
+    first_name: string,
+    last_name?: string | null,
+    email?: string | null
+  }[],
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  is_scheduled_send?: boolean,
+  scheduled_send_on?: string | null,
+  expires_at?: string | null,
+  send_method?: email_and_link | link_multiple_custom_list | direct_send | null,
+  batch_name?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  reference_id: string,
+  customer_reference_id?: string | null,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order_batch.created | gift_batch.created,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    send_status: pending | complete | failed | canceled,
+    from_name: string,
+    message?: string | null,
+    orders_count?: number,
+    gifts_count?: number,
+    orders_preview?: {
+      id: string,
+      recipient_first_name: string,
+      recipient_last_name?: string | null,
+      recipient_email?: string | null,
+      status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+      individual_gift_link?: string,
+      individual_gift_link_shared?: string,
+      cart: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      },
+      shipments: {
+        id: string,
+        status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+        brand_name: string,
+        tracking_carrier?: string | null,
+        tracking_number?: string | null,
+        tracking_url?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null,
+        delivery_eta?: string | null
+      }[],
+      workspace_id?: string | null,
+      workspace_name?: string | null,
+      expires_at?: string | null,
+      card_id?: string | null,
+      payment_method_id?: string | null,
+      message?: string | null,
+      thank_you_note?: string | null,
+      view_count_recipient?: number,
+      is_swapped?: boolean,
+      order_batch_id?: string,
+      gift_batch_id?: string,
+      amounts: {
+        amount_product: number,
+        amount_shipping: number,
+        amount_processing_fee?: number | null,
+        amount_credit_applied?: number | null,
+        amount_pre_tax_total: number,
+        amount_tax?: number | null,
+        amount_total?: number | null,
+        amount_global_relay_cost?: number | null
+      },
+      event_times?: {
+        created_at: string,
+        notified_at?: string | null,
+        opened_at?: string | null,
+        accepted_at?: string | null,
+        pending_payment_at?: string | null,
+        paid_at?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null
+      } | null,
+      original_cart?: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      } | null,
+      original_amounts?: {
+        original_amount_product?: number | null,
+        original_amount_shipping?: number | null,
+        original_amount_credit_applied?: number | null,
+        original_amount_pre_tax_total?: number | null
+      } | null,
+      sender: {
+        first_name: string,
+        last_name: string,
+        email: string
+      },
+      payment_link?: string | null,
+      reference_id: string,
+      funding_source?: string | null
+    }[],
+    gifts_preview?: {
+      id: string,
+      recipient_first_name: string,
+      recipient_last_name?: string | null,
+      recipient_email?: string | null,
+      status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+      individual_gift_link?: string,
+      individual_gift_link_shared?: string,
+      cart: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      },
+      shipments: {
+        id: string,
+        status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+        brand_name: string,
+        tracking_carrier?: string | null,
+        tracking_number?: string | null,
+        tracking_url?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null,
+        delivery_eta?: string | null
+      }[],
+      workspace_id?: string | null,
+      workspace_name?: string | null,
+      expires_at?: string | null,
+      card_id?: string | null,
+      payment_method_id?: string | null,
+      message?: string | null,
+      thank_you_note?: string | null,
+      view_count_recipient?: number,
+      is_swapped?: boolean,
+      order_batch_id?: string,
+      gift_batch_id?: string,
+      amounts: {
+        amount_product: number,
+        amount_shipping: number,
+        amount_processing_fee?: number | null,
+        amount_credit_applied?: number | null,
+        amount_pre_tax_total: number,
+        amount_tax?: number | null,
+        amount_total?: number | null,
+        amount_global_relay_cost?: number | null
+      },
+      event_times?: {
+        created_at: string,
+        notified_at?: string | null,
+        opened_at?: string | null,
+        accepted_at?: string | null,
+        pending_payment_at?: string | null,
+        paid_at?: string | null,
+        shipped_at?: string | null,
+        delivered_at?: string | null
+      } | null,
+      original_cart?: {
+        id: string,
+        items: {
+          id: string,
+          product: {
+            id: string,
+            name: string,
+            brand: {
+              id: string,
+              name: string
+            }
+          },
+          quantity: number
+        }[]
+      } | null,
+      original_amounts?: {
+        original_amount_product?: number | null,
+        original_amount_shipping?: number | null,
+        original_amount_credit_applied?: number | null,
+        original_amount_pre_tax_total?: number | null
+      } | null,
+      sender: {
+        first_name: string,
+        last_name: string,
+        email: string
+      },
+      payment_link?: string | null,
+      reference_id: string,
+      funding_source?: string | null
+    }[],
+    recipients_count: number,
+    recipients_preview: {
+      first_name: string,
+      last_name?: string | null,
+      email?: string | null
+    }[],
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    is_scheduled_send?: boolean,
+    scheduled_send_on?: string | null,
+    expires_at?: string | null,
+    send_method?: email_and_link | link_multiple_custom_list | direct_send | null,
+    batch_name?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    reference_id: string,
+    customer_reference_id?: string | null,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orderBatches: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Canceled
+
+`orders.canceled`
+
+Emitted when an order has been canceled
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.canceled` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.canceled,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`orders.created`
+
+Emitted when an individual order is created and ready
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.created` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.created,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delivered
+
+`orders.delivered`
+
+Emitted when all shipments for an order have been delivered
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.delivered` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.delivered,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Gift Accepted
+
+`orders.giftAccepted`
+
+Emitted when a recipient accepts a gift
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.gift_accepted` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.gift_accepted,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            giftAccepted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Gift Opened
+
+`orders.giftOpened`
+
+Emitted when a recipient opens a gift
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.gift_opened` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.gift_opened,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            giftOpened: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`orders.refunded`
+
+Emitted when an order has been refunded
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.refunded` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.refunded,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Shipped
+
+`orders.shipped`
+
+Emitted when an order starts shipping (first shipment for multi-shipment orders)
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.shipped` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.shipped,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            shipped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Thank You Note Added
+
+`orders.thankYouNoteAdded`
+
+Emitted when a recipient adds a thank you note after accepting a gift
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `order.thank_you_note_added` | Yes | — |
+| `id` | `string` | No | — |
+| `event_id` | `string` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  recipient_first_name: string,
+  recipient_last_name?: string | null,
+  recipient_email?: string | null,
+  status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+  individual_gift_link: string,
+  cart: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  },
+  cart_selections?: {
+    id: string,
+    cart_item_id: string,
+    quantity_index: number,
+    variants: string[]
+  }[] | null,
+  shipments: {
+    id: string,
+    status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+    brand_name: string,
+    tracking_carrier?: string | null,
+    tracking_number?: string | null,
+    tracking_url?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null,
+    delivery_eta?: string | null
+  }[],
+  workspace_id?: string | null,
+  workspace_name?: string | null,
+  expires_at?: string | null,
+  card_id?: string | null,
+  payment_method_id?: string | null,
+  message?: string | null,
+  thank_you_note?: string | null,
+  view_count_recipient?: number,
+  is_swapped?: boolean,
+  order_batch_id?: string,
+  amounts: {
+    amount_product: number,
+    amount_shipping: number,
+    amount_processing_fee?: number | null,
+    amount_credit_applied?: number | null,
+    amount_pre_tax_total: number,
+    amount_tax?: number | null,
+    amount_total?: number | null,
+    amount_global_relay_cost?: number | null
+  },
+  event_times?: {
+    created_at: string,
+    notified_at?: string | null,
+    opened_at?: string | null,
+    accepted_at?: string | null,
+    pending_payment_at?: string | null,
+    paid_at?: string | null,
+    shipped_at?: string | null,
+    delivered_at?: string | null
+  } | null,
+  original_cart?: {
+    id: string,
+    items: {
+      id: string,
+      product: {
+        id: string,
+        name: string,
+        brand: {
+          id: string,
+          name: string
+        }
+      },
+      quantity: number
+    }[]
+  } | null,
+  original_amounts?: {
+    original_amount_product?: number | null,
+    original_amount_shipping?: number | null,
+    original_amount_credit_applied?: number | null,
+    original_amount_pre_tax_total?: number | null
+  } | null,
+  sender: {
+    first_name: string,
+    last_name: string,
+    email: string
+  },
+  payment_link?: string | null,
+  reference_id: string,
+  funding_source?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event_type: order.thank_you_note_added,
+  id?: string,
+  event_id?: string,
+  data: {
+    id: string,
+    recipient_first_name: string,
+    recipient_last_name?: string | null,
+    recipient_email?: string | null,
+    status: created | notified | opened | accepted | pending_payment | paid | ordered | shipped | delivered | failed | canceled,
+    individual_gift_link: string,
+    cart: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    },
+    cart_selections?: {
+      id: string,
+      cart_item_id: string,
+      quantity_index: number,
+      variants: string[]
+    }[] | null,
+    shipments: {
+      id: string,
+      status: pending | tracking | shipped | delivered | delivered_override | failed | failed_unset_tracking | failed_with_reship,
+      brand_name: string,
+      tracking_carrier?: string | null,
+      tracking_number?: string | null,
+      tracking_url?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null,
+      delivery_eta?: string | null
+    }[],
+    workspace_id?: string | null,
+    workspace_name?: string | null,
+    expires_at?: string | null,
+    card_id?: string | null,
+    payment_method_id?: string | null,
+    message?: string | null,
+    thank_you_note?: string | null,
+    view_count_recipient?: number,
+    is_swapped?: boolean,
+    order_batch_id?: string,
+    amounts: {
+      amount_product: number,
+      amount_shipping: number,
+      amount_processing_fee?: number | null,
+      amount_credit_applied?: number | null,
+      amount_pre_tax_total: number,
+      amount_tax?: number | null,
+      amount_total?: number | null,
+      amount_global_relay_cost?: number | null
+    },
+    event_times?: {
+      created_at: string,
+      notified_at?: string | null,
+      opened_at?: string | null,
+      accepted_at?: string | null,
+      pending_payment_at?: string | null,
+      paid_at?: string | null,
+      shipped_at?: string | null,
+      delivered_at?: string | null
+    } | null,
+    original_cart?: {
+      id: string,
+      items: {
+        id: string,
+        product: {
+          id: string,
+          name: string,
+          brand: {
+            id: string,
+            name: string
+          }
+        },
+        quantity: number
+      }[]
+    } | null,
+    original_amounts?: {
+      original_amount_product?: number | null,
+      original_amount_shipping?: number | null,
+      original_amount_credit_applied?: number | null,
+      original_amount_pre_tax_total?: number | null
+    } | null,
+    sender: {
+      first_name: string,
+      last_name: string,
+      email: string
+    },
+    payment_link?: string | null,
+    reference_id: string,
+    funding_source?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+goody({
+    webhookHooks: {
+        orders: {
+            thankYouNoteAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

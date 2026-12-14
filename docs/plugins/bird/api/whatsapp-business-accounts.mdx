@@ -1,0 +1,258 @@
+---
+title: "Bird API: Whatsapp Business Accounts"
+sidebarTitle: "Whatsapp Business Accounts"
+description: "Bird API reference for Whatsapp Business Accounts: 3 `bird.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Bird API reference](/plugins/bird/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`whatsappBusinessAccounts.get`
+
+Get a WhatsApp Business Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappBusinessAccounts.get({ business_account_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_ref` | `string` | Yes | WhatsApp Business Account ID (`waa_` prefix) or the WhatsApp Business Account ID Meta reports in `waba`. A value that parses as a valid ID resolves by ID; any other value resolves as Meta's ID. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for the WhatsApp Business Account. |
+| `waba` | `string \| null` | No | Meta's own identifier for this WhatsApp Business Account. This is the value to send when creating a template on the account. |
+| `name` | `string \| null` | No | The account's name, as WhatsApp reports it. |
+| `status` | `string \| null` | No | WhatsApp's own state for this account as of `meta_synced_at`. The status is `active` until WhatsApp reports otherwise. WhatsApp already considers an account usable if Bird could connect a number under it. The absence of a reading is therefore not evidence of another state. |
+| `account_review_status` | `string \| null` | No | How far WhatsApp's review of this account had got as of `meta_synced_at`. Absent until WhatsApp has reported it. |
+| `business_verification_status` | `string \| null` | No | Whether Meta had verified the business behind this account as of `meta_synced_at`. Absent until Meta has reported it. |
+| `marketing_messages_onboarding_status` | `string \| null` | No | Whether this account can use WhatsApp's Marketing Messages API, as of `meta_synced_at`. Absent until WhatsApp has reported it. Distinct from the owning portfolio's `marketing_messages_onboarding_status` (`portfolio.marketing_messages_onboarding_status`), which Meta gives the same field name but a different vocabulary: this one is the account's own eligibility, that one is the portfolio's Terms-of-Service progress. |
+| `portfolio` | `object \| null` | No | The Meta business portfolio that owns this account. Absent until Meta has reported it. The portfolio is where a messaging limit is set, so every account it owns shares one. |
+| `ban` | `object \| null` | No | WhatsApp's ban on this account, absent unless Bird was told of one. `status` is what the account said when Bird last read it; this is what WhatsApp announced, which arrives only on the webhook that announces it and is never re-read. |
+| `next` | `object[] \| null` | No | What to do next about this account's ban. Each entry names one action and says why it is worth taking. An empty list means Bird holds no `ban` record for this account. A ban Bird was never told of still shows as `banned` on the account's numbers, whose own `next` carries the appeal, and as Meta error `141014` on the `waba` entity in `meta_health_status`. Neither list says whether the account can send; `meta_health_status` does. While `ban` is present this links the account restrictions and appeals guide, which names `ban.appeal_url`, because neither Bird nor this API can lift a ban. |
+| `meta_health_status` | `object \| null` | No | Meta's own messaging health for this account as of `meta_synced_at`. Absent until Bird has read it, and absent again when the stored reading did not parse at all. An entity whose verdict falls outside this vocabulary is dropped on its own and the rest of the report still ships, so `entities` can be shorter than Meta's. A `blocked` verdict on the `waba` entity is why template sends fail with Meta's `#200` even though the number reads `active`: for example `error_code` `141006` names a payment method Meta rejected on the account. |
+| `meta_synced_at` | `string \| null` | No | When Bird last read this account's state from WhatsApp. `status`, `account_review_status`, `business_verification_status`, `marketing_messages_onboarding_status`, `portfolio` and `meta_health_status` are all that reading rather than live values; Bird re-reads roughly hourly. Absent for an account Bird has never read back. |
+| `created_at` | `string \| null` | No | When this account was connected. |
+| `updated_at` | `string \| null` | No | When this account was last changed. |
+
+<AccordionGroup>
+<Accordion title="portfolio full type">
+
+```text
+{
+  meta_id?: string | null,
+  name?: string | null,
+  marketing_messages_onboarding_status?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ban full type">
+
+```text
+{
+  state?: string | null,
+  occurred_at?: string | null,
+  appeal_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="next full type">
+
+```text
+{
+  kind?: string | null,
+  description?: string | null,
+  operation?: string | null,
+  params?: Record<string, string> | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta_health_status full type">
+
+```text
+{
+  can_send_message?: string | null,
+  entities?: {
+    entity_type?: string | null,
+    meta_id?: string | null,
+    can_send_message?: string | null,
+    can_receive_call_sip?: string | null,
+    additional_info?: string[] | null,
+    errors?: {
+      error_code?: number | null,
+      error_description?: string | null,
+      possible_solution?: string | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReachEstimate
+
+`whatsappBusinessAccounts.getReachEstimate`
+
+Estimate marketing reach for a maximum price.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappBusinessAccounts.getReachEstimate({
+	business_account_ref: '8a0f3a52-4b8e-4c8e-9a53-1f7c2a3b4c5d',
+	countries: ['US'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `business_account_ref` | `string` | Yes | WhatsApp Business Account ID (`waa_` prefix) or the WhatsApp Business Account ID Meta reports in `waba`. A value that parses as a valid ID resolves by ID; any other value resolves as Meta's ID. |
+| `countries` | `string[]` | Yes | The recipients' country, as an ISO 3166-1 alpha-2 code. Exactly one, because Meta refuses an estimate for more than one country. |
+| `window` | `1d \| 7d \| 14d \| 28d` | No | How many days of recent auctions a reach estimate is based on, ending now. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_code` | `string \| null` | No | ISO 4217 three-letter currency code. |
+| `estimates` | `object[] \| null` | No | One estimate per candidate bid, in ascending bid order. |
+
+<AccordionGroup>
+<Accordion title="estimates full type">
+
+```text
+{
+  bid_amount?: number | null,
+  users?: number | null,
+  deliveries_lower_bound?: number | null,
+  deliveries_upper_bound?: number | null,
+  cost_lower_bound?: number | null,
+  cost_upper_bound?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`whatsappBusinessAccounts.list`
+
+List WhatsApp Business Accounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.bird.api.whatsappBusinessAccounts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `created_at` | No | Sortable fields for a WhatsApp Business Account list. |
+| `order` | `asc \| desc` | No | Sort direction, ascending or descending. |
+| `limit` | `number` | No | Maximum number of items to return per page. |
+| `starting_after` | `string` | No | Cursor from the `next_cursor` field of a previous list response. Returns items immediately after the cursor position in the current sort order. |
+| `ending_before` | `string` | No | Cursor from the `prev_cursor` or `refresh_cursor` field of a previous list response. Returns items immediately before the cursor position in the current sort order. `prev_cursor` returns the preceding page. `refresh_cursor` anchors at the first row of that response, which on a newest-first sort is how to fetch the items that have appeared since. |
+| `workspaceId` | `string` | No | Workspace context for the request. Required for dashboard authentication and master keys. Workspace keys and access tokens already identify their workspace; send that workspace or omit the header. A different one is rejected. |
+| `organizationId` | `string` | No | Organization context for the request. Required for dashboard authentication. An API key or access token carries its own organization, so send either that organization or no header at all; a different one is rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | The WhatsApp Business Accounts your workspace has connected. |
+| `next_cursor` | `string \| null \| null` | No | Cursor for the next page. Pass back as `starting_after` to advance forward. `null` when no next page exists. |
+| `prev_cursor` | `string \| null \| null` | No | Cursor for the previous page. Pass back as `ending_before` to step backward. `null` when no previous page exists. |
+| `refresh_cursor` | `string \| null \| null` | No | Refresh anchor, the first row of this response. Pass back as `ending_before` to fetch what precedes it in the current sort order. On a newest-first sort those are the items that have appeared since; on any other sort they are the items that sort earlier, so refreshing such a list means re-fetching it instead. Non-`null` whenever `data` is non-empty; `null` only on an empty page. Distinct from `prev_cursor`. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  waba?: string | null,
+  name?: string | null,
+  status?: string | null,
+  account_review_status?: string | null,
+  business_verification_status?: string | null,
+  marketing_messages_onboarding_status?: string | null,
+  portfolio?: {
+    meta_id?: string | null,
+    name?: string | null,
+    marketing_messages_onboarding_status?: string | null
+  } | null,
+  ban?: {
+    state?: string | null,
+    occurred_at?: string | null,
+    appeal_url?: string | null
+  } | null,
+  next?: {
+    kind?: string | null,
+    description?: string | null,
+    operation?: string | null,
+    params?: Record<string, string> | null,
+    url?: string | null
+  }[] | null,
+  meta_health_status?: {
+    can_send_message?: string | null,
+    entities?: {
+      entity_type?: string | null,
+      meta_id?: string | null,
+      can_send_message?: string | null,
+      can_receive_call_sip?: string | null,
+      additional_info?: string[] | null,
+      errors?: {
+        error_code?: number | null,
+        error_description?: string | null,
+        possible_solution?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  meta_synced_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

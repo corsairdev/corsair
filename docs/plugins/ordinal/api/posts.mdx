@@ -1,0 +1,804 @@
+---
+title: "Ordinal API: Posts"
+sidebarTitle: "Posts"
+description: "Ordinal API reference for Posts: 8 `ordinal.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Ordinal API reference](/plugins/ordinal/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`posts.archive`
+
+Archive a post by ID. The post is moved to Trash and will be permanently deleted after 30 days. Use the unarchive endpoint to restore it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.posts.archive({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  archivedAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`posts.create`
+
+Create a new post in the workspace. At least one channel (linkedIn, x, instagram, or tikTok) is required.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.posts.create({
+	body: {
+		title: 'Q4 Product Launch Announcement',
+		publishAt: '2026-01-15T14:00:00.000Z',
+		status: 'Scheduled',
+		linkedIn: {
+			profileId: '550e8400-e29b-41d4-a716-446655440001',
+			copy: 'Excited to announce our new product launch! 🚀\n\nHuge thanks to @[John Doe](urn:li:person:ABC123xyz) and the @[Acme Inc](urn:li:organization:123456) team for making this happen.\n\nKey highlights:\n• Feature A\n• Feature B\n• Feature C\n\n#ProductLaunch #Innovation',
+			assets: [{ assetId: '550e8400-e29b-41d4-a716-446655440010' }],
+		},
+		x: {
+			profileId: '550e8400-e29b-41d4-a716-446655440003',
+			tweets: [{
+				copy: 'Excited to announce our new product launch! 🚀\n\nA thread on what we\'ve been building 🧵',
+				assets: [{ assetId: '550e8400-e29b-41d4-a716-446655440011' }],
+			}, { copy: 'Key highlights:\n• Feature A\n• Feature B\n• Feature C' }],
+		},
+		instagram: {
+			profileId: '550e8400-e29b-41d4-a716-446655440004',
+			type: 'Reel',
+			copy: 'Check out our new product! 🚀',
+			assets: [{
+				assetId: '550e8400-e29b-41d4-a716-446655440012',
+				tags: [{ username: 'tryordinal', x: 0.5, y: 0.5 }],
+			}],
+			shareToFeed: true,
+			coverPhotoId: '550e8400-e29b-41d4-a716-446655440013',
+			collaborators: ['tryordinal'],
+		},
+		labelIds: ['550e8400-e29b-41d4-a716-446655440002'],
+		notes: 'Internal note: Coordinate with marketing team',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  publishAt: string,
+  status: Tentative | ToDo | InProgress | ForReview | Blocked | Finalized | Scheduled | Posted,
+  labelIds?: string[],
+  campaignId?: string,
+  notes?: string,
+  linkedIn?: {
+    profileId?: string,
+    copy?: string,
+    documentTitle?: string,
+    assets?: {
+      assetId: string
+    }[],
+    poll?: {
+      question?: string,
+      duration?: ONE_DAY | THREE_DAYS | ONE_WEEK | TWO_WEEKS,
+      options?: {
+        id?: string,
+        text?: string
+      }[]
+    },
+    linkPreview?: {
+      url?: string,
+      title?: string,
+      description?: string,
+      thumbnailId?: string
+    }
+  },
+  x?: {
+    profileId: string,
+    tweets: {
+      copy: string,
+      assets?: {
+        assetId: string
+      }[]
+    }[]
+  },
+  instagram?: {
+    profileId?: string,
+    type: Feed,
+    copy?: string,
+    assets?: {
+      assetId: string,
+      tags?: {
+        username: string,
+        x?: number,
+        y?: number
+      }[]
+    }[],
+    collaborators?: string[],
+    location?: {
+      pageId: string,
+      name: string
+    } | null
+  } | {
+    profileId?: string,
+    type: Reel,
+    copy?: string,
+    assets?: {
+      assetId: string,
+      tags?: {
+        username: string,
+        x?: number,
+        y?: number
+      }[]
+    }[],
+    coverPhotoId?: string,
+    shareToFeed?: boolean,
+    trialReelGraduationStrategy?: MANUAL | SS_PERFORMANCE,
+    collaborators?: string[],
+    location?: {
+      pageId: string,
+      name: string
+    } | null
+  } | {
+    profileId?: string,
+    type: Story,
+    assets?: {
+      assetId: string,
+      tags?: {
+        username: string,
+        x?: number,
+        y?: number
+      }[]
+    }[]
+  },
+  tikTok?: {
+    profileId: string,
+    copy: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY,
+    isCommentDisabled?: boolean,
+    isDuetDisabled?: boolean,
+    isStitchDisabled?: boolean,
+    isPromotingBusiness?: boolean,
+    isPaidPartnership?: boolean,
+    videoCoverTimestampMs?: JsonValue | null
+  },
+  youTubeShorts?: {
+    profileId: string,
+    title: string,
+    description?: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyStatus?: public | private | unlisted,
+    categoryId?: string,
+    notifySubscribers?: boolean,
+    isEmbeddable?: boolean,
+    isSelfDeclaredMadeForKids?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  channels?: string[] | null,
+  status?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  linkedIn?: {
+    copy?: string | null,
+    assets?: {
+      duration?: any | null,
+      height?: any | null,
+      id?: any | null,
+      mimetype?: any | null,
+      name?: any | null,
+      size?: any | null,
+      url?: any | null,
+      width?: any | null
+    }[] | null
+  } | null,
+  x?: {
+    tweets?: {
+      assets?: any | null,
+      copy?: any | null
+    }[] | null
+  } | null,
+  instagram?: {
+    type?: string | null,
+    copy?: string | null,
+    assets?: {
+      duration?: any | null,
+      height?: any | null,
+      id?: any | null,
+      mimetype?: any | null,
+      name?: any | null,
+      size?: any | null,
+      tags?: any | null,
+      url?: any | null,
+      width?: any | null
+    }[] | null,
+    shareToFeed?: boolean | null,
+    collaborators?: string[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`posts.get`
+
+Get a specific post by ID
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.posts.get({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  post?: {
+    id?: string | null,
+    url?: string | null,
+    title?: string | null,
+    channels?: string[] | null,
+    status?: string | null,
+    publishDate?: string | null,
+    publishAt?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    labels?: {
+      backgroundColor?: any | null,
+      color?: any | null,
+      id?: any | null,
+      name?: any | null
+    }[] | null,
+    linkedIn?: {
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        detail?: string | null
+      } | null,
+      copy?: string | null,
+      assets?: any[] | null
+    } | null,
+    x?: {
+      profile?: {
+        id?: string | null,
+        name?: string | null,
+        detail?: string | null
+      } | null,
+      tweets?: any[] | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`posts.list`
+
+List all posts in the workspace with pagination and filtering. Archived posts are excluded from results.
+
+**Risk:** `read`
+
+```ts
+await corsair.ordinal.api.posts.list({ limit: 20, status: 'Scheduled' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `ids` | `string[]` | No | — |
+| `status` | `Tentative \| ToDo \| InProgress \| ForReview \| Blocked \| Finalized \| Scheduled \| Posted` | No | — |
+| `channel` | `LinkedIn \| Twitter \| Instagram \| TikTok \| YouTubeShorts` | No | — |
+| `linkedInProfileId` | `string` | No | — |
+| `xProfileId` | `string` | No | — |
+| `instagramProfileId` | `string` | No | — |
+| `tikTokProfileId` | `string` | No | — |
+| `youTubeProfileId` | `string` | No | — |
+| `labelIds` | `string[]` | No | — |
+| `publishDateMin` | `string` | No | — |
+| `publishDateMax` | `string` | No | — |
+| `createdAtMin` | `string` | No | — |
+| `createdAtMax` | `string` | No | — |
+| `sortBy` | `createdAt \| publishAt` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  posts?: {
+    channels?: any[] | null,
+    createdAt?: string | null,
+    id?: string | null,
+    labels?: any[] | null,
+    linkedIn?: {
+      assets?: any | null,
+      copy?: any | null,
+      profile?: any | null
+    } | null,
+    publishAt?: string | null,
+    publishDate?: string | null,
+    status?: string | null,
+    title?: string | null,
+    updatedAt?: string | null,
+    url?: string | null,
+    x?: {
+      profile?: any | null,
+      tweets?: any | null
+    } | null
+  }[] | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## schedule
+
+`posts.schedule`
+
+Schedule a post for publishing, or reschedule an already scheduled post to a new time. The post must have at least one channel with a connected profile. Archived posts cannot be scheduled; unarchive them first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.posts.schedule({
+	id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: { publishAt: '2026-01-20T14:00:00.000Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  publishAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  channels?: string[] | null,
+  status?: string | null,
+  publishDate?: string | null,
+  publishAt?: string | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unarchive
+
+`posts.unarchive`
+
+Restore an archived post from Trash. The post will no longer be scheduled for permanent deletion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.posts.unarchive({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  workspaceId?: string | null,
+  archivedAt?: any | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unschedule
+
+`posts.unschedule`
+
+Cancel a scheduled post. The post status will be changed to Finalized and any pending scheduled publishes will be cancelled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.posts.unschedule({ id: '497f6eca-6276-4993-bfeb-53cbbbba6f08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  channels?: string[] | null,
+  status?: string | null,
+  publishDate?: string | null,
+  publishAt?: string | null,
+  updatedAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`posts.update`
+
+Update an existing post by ID. All fields are optional - only include the fields you want to update. Archived posts cannot be updated; unarchive them first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ordinal.api.posts.update({
+	id: '497f6eca-6276-4993-bfeb-53cbbbba6f08',
+	body: {
+		title: 'Updated: Q4 Product Launch Announcement',
+		publishAt: '2026-01-16T15:00:00.000Z',
+		status: 'Finalized',
+		linkedIn: { copy: 'Updated content for our product launch! 🚀\n\nShoutout to @[Jane Smith](urn:li:person:XYZ789abc) for leading this effort.\n\nWe\'ve added even more features:\n• Feature D\n• Feature E\n\n#ProductLaunch #Innovation' },
+		x: {
+			tweets: [{ copy: 'Updated content for our product launch! 🚀\n\nWe\'ve added even more features 🧵' }, { copy: '• Feature D\n• Feature E\n\n#ProductLaunch #Innovation' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  publishAt?: string,
+  status?: Tentative | ToDo | InProgress | ForReview | Blocked | Finalized | Scheduled | Posted,
+  labelIds?: string[],
+  campaignId?: string | null,
+  notes?: string | null,
+  linkedIn?: {
+    profileId?: string,
+    copy?: string,
+    documentTitle?: string,
+    assets?: {
+      assetId: string
+    }[],
+    poll?: {
+      question?: string,
+      duration?: ONE_DAY | THREE_DAYS | ONE_WEEK | TWO_WEEKS,
+      options?: {
+        id?: string,
+        text?: string
+      }[]
+    },
+    linkPreview?: {
+      url?: string,
+      title?: string,
+      description?: string,
+      thumbnailId?: string
+    }
+  },
+  x?: {
+    profileId?: string,
+    tweets: {
+      copy: string,
+      assets?: {
+        assetId: string
+      }[]
+    }[]
+  },
+  instagram?: {
+    profileId?: string,
+    type: Feed,
+    copy?: string,
+    assets?: {
+      assetId: string,
+      tags?: {
+        username: string,
+        x?: number,
+        y?: number
+      }[]
+    }[],
+    collaborators?: string[],
+    location?: {
+      pageId: string,
+      name: string
+    } | null
+  } | {
+    profileId?: string,
+    type: Reel,
+    copy?: string,
+    assets?: {
+      assetId: string,
+      tags?: {
+        username: string,
+        x?: number,
+        y?: number
+      }[]
+    }[],
+    coverPhotoId?: string,
+    shareToFeed?: boolean,
+    trialReelGraduationStrategy?: MANUAL | SS_PERFORMANCE,
+    collaborators?: string[],
+    location?: {
+      pageId: string,
+      name: string
+    } | null
+  } | {
+    profileId?: string,
+    type: Story,
+    assets?: {
+      assetId: string,
+      tags?: {
+        username: string,
+        x?: number,
+        y?: number
+      }[]
+    }[]
+  },
+  tikTok?: {
+    profileId: string,
+    copy: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyLevel?: PUBLIC_TO_EVERYONE | FOLLOWER_OF_CREATOR | MUTUAL_FOLLOW_FRIENDS | SELF_ONLY,
+    isCommentDisabled?: boolean,
+    isDuetDisabled?: boolean,
+    isStitchDisabled?: boolean,
+    isPromotingBusiness?: boolean,
+    isPaidPartnership?: boolean,
+    videoCoverTimestampMs?: JsonValue | null
+  },
+  youTubeShorts?: {
+    profileId: string,
+    title: string,
+    description?: string,
+    assets: {
+      assetId: string
+    }[],
+    privacyStatus?: public | private | unlisted,
+    categoryId?: string,
+    notifySubscribers?: boolean,
+    isEmbeddable?: boolean,
+    isSelfDeclaredMadeForKids?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  channels?: string[] | null,
+  status?: string | null,
+  publishDate?: string | null,
+  publishAt?: string | null,
+  updatedAt?: string | null,
+  linkedIn?: {
+    copy?: string | null
+  } | null,
+  x?: {
+    tweets?: {
+      copy?: any | null
+    }[] | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

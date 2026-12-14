@@ -1,0 +1,373 @@
+---
+title: "Tempo Timesheets API: Customers"
+sidebarTitle: "Customers"
+description: "Tempo Timesheets API reference for Customers: 7 `tempo.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Tempo Timesheets API reference](/plugins/tempo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customers.create`
+
+Creates a new Customer using the provided input and returns the newly created Customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.customers.create({ key: 'CLOUDBAY_DEVELOPMENT', name: 'Cloudbay: Development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | The key of the `Customer` |
+| `name` | `string` | Yes | The name of the `Customer` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## customerAccounts
+
+`customers.customerAccounts`
+
+Retrieves a list of Accounts associated with the given Customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.customers.customerAccounts({ id: 1, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `id` | `number` | Yes | An integer uniquely identifying the customer |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    category?: {
+      id?: number | null,
+      key?: string | null,
+      name?: string | null,
+      self?: string | null,
+      type?: {
+        name?: string | null
+      } | null
+    } | null,
+    contact?: {
+      accountId?: string | null,
+      self?: string | null,
+      type?: string | null
+    } | {
+      displayName?: string | null,
+      type?: string | null
+    } | null,
+    customer?: {
+      id?: number | null,
+      key?: string | null,
+      name?: string | null,
+      self?: string | null
+    } | null,
+    global?: boolean | null,
+    id?: number | null,
+    key?: string | null,
+    lead?: {
+      accountId?: string | null,
+      self?: string | null
+    } | null,
+    links?: {
+      self?: string | null
+    } | null,
+    monthlyBudget?: number | null,
+    name?: string | null,
+    self?: string | null,
+    status?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`customers.delete`
+
+Deletes the Customer with the given key.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.tempo.api.customers.delete({ key: 'DEV' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+| `status` | `number` | Yes | — |
+| `body` | `any` | No | — |
+
+
+
+---
+
+## get
+
+`customers.get`
+
+Retrieves an existing Customer for the given id.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.customers.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`customers.list`
+
+Retrieves a list of all Customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.tempo.api.customers.list({ offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`customers.search`
+
+Retrieves a list of existing Customers that matches the given search parameters.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.customers.search({
+	ids: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip over a number of elements by specifying an offset value for the query |
+| `limit` | `number` | No | Limit the number of elements on the response |
+| `ids` | `number[]` | No | A list of `Customer` ids |
+| `keys` | `string[]` | No | A list of `Customer` keys |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  metadata?: {
+    count?: number | null,
+    limit?: number | null,
+    next?: string | null,
+    offset?: number | null,
+    previous?: string | null
+  } | null,
+  results?: {
+    id?: number | null,
+    key?: string | null,
+    name?: string | null,
+    self?: string | null
+  }[] | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`customers.update`
+
+Updates the Customer with the given key using the provided input and returns the updated Customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.tempo.api.customers.update({ key: 'DEV', name: 'Cloudbay: Development' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string` | Yes | — |
+| `name` | `string` | Yes | The name of the `Customer` |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: number | null,
+  key?: string | null,
+  name?: string | null,
+  self?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

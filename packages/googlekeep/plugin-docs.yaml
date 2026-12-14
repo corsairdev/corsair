@@ -1,0 +1,37 @@
+displayName: Google Keep
+domain: keep.google.com
+category: docs
+description: Read and create Google Keep notes, manage note permissions, and download attachments in Google Workspace.
+recommendedAuth: oauth_2
+overviewNote: |
+  Google Workspace administrators must authorize the OAuth client for Keep. Use a confidential OAuth client with the https://www.googleapis.com/auth/keep scope and enable the Google Keep API in its Cloud project. OAuth client delegation reaches the signed-in user's notes. Google Keep API access requires an eligible Workspace domain.
+
+  A Hub-managed connection depends on the Hub administrator enabling Google Keep and its scope. The SDK uses the OAuth client path by default.
+examples:
+  read:
+    path: notes.list
+    title: List untrashed notes
+    args: {pageSize: 10, filter: "trashed = false"}
+  write:
+    path: notes.create
+    title: Create a checklist note
+    args:
+      title: Project handoff
+      body: {list: {listItems: [{text: {text: Review the design}}, {text: {text: Send feedback}}]}}
+apiExamples:
+  notes.list:
+    args: {pageSize: 10, filter: "trashed = false"}
+  notes.get:
+    args: {name: "notes/1rF1MivA5l0"}
+  notes.create:
+    args: {title: "Project handoff", body: {text: {text: "Review the design before the next meeting."}}}
+  notes.delete:
+    args: {name: "notes/1rF1MivA5l0"}
+  permissions.createMany:
+    args: {parent: "notes/1rF1MivA5l0", requests: [{permission: {email: "writer@example.com", role: "WRITER"}}]}
+  permissions.deleteMany:
+    args: {parent: "notes/1rF1MivA5l0", names: ["notes/1rF1MivA5l0/permissions/8bD1G"]}
+  attachments.get:
+    args: {name: "notes/1rF1MivA5l0/attachments/59Y6n"}
+  attachments.download:
+    args: {name: "notes/1rF1MivA5l0/attachments/59Y6n", mimeType: "image/png"}

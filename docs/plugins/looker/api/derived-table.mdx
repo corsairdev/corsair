@@ -1,0 +1,173 @@
+---
+title: "Looker API: Derived Table"
+sidebarTitle: "Derived Table"
+description: "Looker API reference for Derived Table: 5 `looker.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [Looker API reference](/plugins/looker/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## graphModel.get
+
+`derivedTable.graphModel.get`
+
+Get Derived Table graph for model.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.derivedTable.graphModel.get({ model: 'ecommerce' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | The name of the Lookml model. |
+| `format` | `string` | No | The format of the graph. Valid values are [dot]. Default is `dot` |
+| `color` | `string` | No | Color denoting the build status of the graph. Grey = not built, green = built, yellow = building, red = error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_text` | `string \| null` | No | The graph structure in the dot language that can be rendered into an image. |
+
+
+
+---
+
+## graphView.get
+
+`derivedTable.graphView.get`
+
+Get subgraph of derived table and dependencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.derivedTable.graphView.get({ view: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `view` | `string` | Yes | The derived table's view name. |
+| `models` | `string` | No | The models where this derived table is defined. |
+| `workspace` | `string` | No | The model directory to look in, either `dev` or `production`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `graph_text` | `string \| null` | No | The graph structure in the dot language that can be rendered into an image. |
+
+
+
+---
+
+## start.get
+
+`derivedTable.start.get`
+
+Start a PDT materialization.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.derivedTable.start.get({ model_name: 'ecommerce', view_name: 'orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model_name` | `string` | Yes | The model of the PDT to start building. |
+| `view_name` | `string` | Yes | The view name of the PDT to start building. |
+| `force_rebuild` | `string` | No | Force rebuild of required dependent PDTs, even if they are already materialized. |
+| `force_full_incremental` | `string` | No | Force involved incremental PDTs to fully re-materialize. |
+| `workspace` | `string` | No | Workspace in which to materialize selected PDT ('dev' or default 'production'). |
+| `source` | `string` | No | The source of this request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `materialization_id` | `string \| null` | No | The ID of the enqueued materialization task |
+| `resp_text` | `string \| null \| null` | No | Detailed response in text format |
+
+
+
+---
+
+## status.get
+
+`derivedTable.status.get`
+
+Check status of a PDT materialization.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.derivedTable.status.get({ materialization_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `materialization_id` | `string` | Yes | The materialization id to check status for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `materialization_id` | `string \| null` | No | The ID of the enqueued materialization task |
+| `resp_text` | `string \| null \| null` | No | Detailed response in text format |
+
+
+
+---
+
+## stop.get
+
+`derivedTable.stop.get`
+
+Stop a PDT materialization.
+
+**Risk:** `read`
+
+```ts
+await corsair.looker.api.derivedTable.stop.get({ materialization_id: '101' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `materialization_id` | `string` | Yes | The materialization id to stop. |
+| `source` | `string` | No | The source of this request. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `materialization_id` | `string \| null` | No | The ID of the enqueued materialization task |
+| `resp_text` | `string \| null \| null` | No | Detailed response in text format |
+
+
+
+---
+

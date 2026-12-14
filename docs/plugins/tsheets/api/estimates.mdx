@@ -1,0 +1,297 @@
+---
+title: "QuickBooks Time API: Estimates"
+sidebarTitle: "Estimates"
+description: "QuickBooks Time API reference for Estimates: 3 `tsheets.api.*` operations with input and output types."
+---
+
+<Info>
+Part of the [QuickBooks Time API reference](/plugins/tsheets/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`estimates.create`
+
+Create one or more TSheets Estimates. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.estimates.create({
+	data: [{ project_id: 1301299, estimate_by: 'customfields', estimate_by__id: 1247597 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean,
+  project_id: number,
+  estimate_by: string,
+  estimate_by__id?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    estimates?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      project_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      estimate_by?: string | null,
+      estimate_by__id?: number | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    projects?: Record<string, {
+      id?: number | null,
+      jobcode_id?: number | null,
+      parent_jobcode_id?: number | null,
+      name?: string | null,
+      status?: string | null,
+      description?: string | null,
+      start_date?: string | null,
+      due_date?: string | null,
+      completed_date?: string | null,
+      active?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      linked_objects?: {
+        notes_read_times?: any[] | null
+      } | null
+    }> | null,
+    customfields?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      required?: number | null,
+      applies_to?: string | null,
+      type?: string | null,
+      short_code?: string | null,
+      regex_filter?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      ui_preference?: string | null,
+      required_customfields?: any[] | null,
+      show_to_all?: boolean | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`estimates.list`
+
+Retrieves a list of estimates, with optional filters to narrow down the results. Increment page while more is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.tsheets.api.estimates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Comma-separated list of estimate ids. |
+| `active` | `yes \| no \| both` | No | 'yes', 'no', or 'both'. Default is 'yes'. |
+| `modified_before` | `string` | No | Only estimates modified before this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) |
+| `modified_since` | `string` | No | Only estimates modified since this date/time will be returned, in ISO 8601 format (`YYYY-MM-DDThh:mm:ss±hh:mm`) |
+| `supplemental_data` | `yes \| no` | No | 'yes' or 'no'. Default is 'yes'. Indicates whether supplemental data should be returned. |
+| `limit` | `number` | No | Represents how many results you'd like to retrieve per request. Default is 200. Max is 200. If present, this value must be: an integer, greater than zero, and not greater than 200. Setting `limit` less than 1 or greater than 200 will result in an error. |
+| `page` | `number` | No | Represents the page of results you'd like to retrieve. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    estimates?: Record<string, {
+      id?: number | null,
+      project_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      estimate_by?: string | null,
+      estimate_by__id?: number | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    projects?: Record<string, {
+      id?: number | null,
+      jobcode_id?: number | null,
+      name?: string | null,
+      status?: string | null,
+      description?: string | null,
+      start_date?: string | null,
+      due_date?: string | null,
+      completed_date?: string | null,
+      active?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null
+    }> | null,
+    customfields?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      name?: string | null,
+      short_code?: string | null,
+      required?: number | null,
+      applies_to?: string | null,
+      type?: string | null,
+      regex_filter?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      required_customfields?: any[] | null,
+      ui_preference?: string | null
+    }> | null
+  } | null,
+  more?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`estimates.update`
+
+Edit one or more TSheets Estimates. Inspect the per-item status before retrying a batch.
+
+**Risk:** `write`
+
+```ts
+await corsair.tsheets.api.estimates.update({
+	data: [{ id: 840923, active: false }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  active?: boolean,
+  id: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  results?: {
+    estimates?: Record<string, {
+      _status_code?: number | null,
+      _status_message?: string | null,
+      id?: number | null,
+      project_id?: number | null,
+      active?: boolean | null,
+      created?: string | null,
+      last_modified?: string | null,
+      estimate_by?: string | null,
+      estimate_by__id?: number | null
+    }> | null
+  } | null,
+  supplemental_data?: {
+    projects?: Record<string, {
+      id?: number | null,
+      jobcode_id?: number | null,
+      parent_jobcode_id?: number | null,
+      name?: string | null,
+      status?: string | null,
+      description?: string | null,
+      start_date?: string | null,
+      due_date?: string | null,
+      completed_date?: string | null,
+      active?: boolean | null,
+      last_modified?: string | null,
+      created?: string | null,
+      linked_objects?: {
+        notes_read_times?: any[] | null
+      } | null
+    }> | null,
+    customfields?: Record<string, {
+      id?: number | null,
+      active?: boolean | null,
+      required?: number | null,
+      applies_to?: string | null,
+      type?: string | null,
+      short_code?: string | null,
+      regex_filter?: string | null,
+      name?: string | null,
+      last_modified?: string | null,
+      created?: string | null,
+      ui_preference?: string | null,
+      required_customfields?: any[] | null,
+      show_to_all?: boolean | null
+    }> | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

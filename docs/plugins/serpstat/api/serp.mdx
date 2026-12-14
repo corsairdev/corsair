@@ -1,0 +1,72 @@
+---
+title: "Serpstat API: Serp"
+sidebarTitle: "Serp"
+description: "Serpstat API reference for Serp: 1 `serpstat.api.*` operation with input and output types."
+---
+
+<Info>
+Part of the [Serpstat API reference](/plugins/serpstat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRealtime
+
+`serp.getRealtime`
+
+JSON-RPC method `SerpstatSerpProcedure.getRealtimeSerp`. Returns a live (real-time) search engine results page for a given keyword. Data is requested directly from the search engine at the time of the API call. Results are **cached for 1 hour** per unique combination of parameters. &gt; **Renamed**: Previously known as `RtApiProcedure.getKeywordSerp`. The old method name has been removed - calling it returns `-32601 Method not found`. &gt; **Not to be confused** with `tasks.getKeywordSerp` from RT API v2 (`POST /rt/api/v2`), which is a batch task-based API with separate dollar billing. ## Cost Billed in **public API limits** (`API_MAX_LINES`): ``` cost = 5 x (serp_type = ai_overview ? 2 : 1) x pages ``` | `serp_type` | `pages` | Cost | Calculation | |---|---|---|---| | `organic` | 1 | **5** | 5 x 1 x 1 | | `paid` | 1 | **5** | 5 x 1 x 1 | | `ai_overview` | 1 | **10** | 5 x 2 x 1 | | `organic` | 3 | **15** | 5 x 1 x 3 | | `ai_overview` | 3 | **30** | 5 x 2 x 3 | | `organic` | 10 | **50** | 5 x 1 x 10 | | `ai_overview` | 10 | **100** | 5 x 2 x 10 | **Special cases:** | Case | Cost | |---|---| | Cache hit (same request within 1 hour) | Full price | | Service failure / timeout | **1 limit** | | No results found (`-32002`) | **1 limit** | | `pages` &lt;= 0 (normalized to 1) | **5** | The request is rejected if available limits are less than the **calculated cost** of the specific request (not a fixed threshold). Insufficient limits return `32012 Limits exceeded`. Spent limits are returned in `spent_limits`; remaining balance in `left_limits`. ## Errors | Code | Condition | |---|---| | `-34005` | Invalid `search_engine` | | `-34007` | Invalid `serp_type` (allowed: `organic`, `paid`, `ai_overview`) | | `-34006` | Invalid `device_type` (allowed: `desktop`, `mobile`) | | `-34010` | Invalid `country` - geolocation could not be determined | | `32012` | Available limits less than the cost of this request | | `-32002` | No data for requested query - **1 limit** charged | Validation errors (`search_engine`, `device_type`, `serp_type`) occur **before** balance check - invalid requests cost nothing.
+
+**Risk:** `read`
+
+```ts
+await corsair.serpstat.api.serp.getRealtime({
+	keyword: 'yoga melbourne cbd',
+	country: 'au',
+	lang: 'en',
+	device_type: 'desktop',
+	serp_type: 'organic',
+	pages: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `keyword` | `string` | Yes | Keyword to search for |
+| `country` | `string` | Yes | ISO country code (e.g. au, us, de). Determines search geolocation. |
+| `lang` | `string` | Yes | Search language ISO code (e.g. en, uk, de) |
+| `device_type` | `desktop \| mobile` | Yes | Device type |
+| `serp_type` | `organic \| paid \| ai_overview` | Yes | SERP type. ai_overview costs 2x the base rate. |
+| `pages` | `number` | Yes | Number of SERP pages to collect (page 1 onwards). Multiplies the cost. Values &lt;= 0 are normalized to 1. |
+| `search_engine` | `google` | No | Search engine. Default: google |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | SERP data. Fields are present only when non-empty. |
+| `spent_limits` | `any \| null` | No | API limits spent for this request |
+| `left_limits` | `any \| null` | No | Remaining API limits on the account |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  top?: {
+  }[] | null,
+  ads?: {
+  } | null,
+  aio_top?: {
+  }[] | null,
+  results?: any | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

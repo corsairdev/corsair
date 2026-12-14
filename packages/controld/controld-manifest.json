@@ -1,0 +1,2471 @@
+{
+  "source": "https://docs.controld.com/reference/get_profiles.md",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "account.get",
+      "method": "GET",
+      "path": "/users",
+      "tag": "Account",
+      "summary": "User Data",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "last_active": {
+                "type": "integer"
+              },
+              "proxy_access": {
+                "type": "integer"
+              },
+              "email_status": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "date": {
+                "type": "string"
+              },
+              "PK": {
+                "type": "string"
+              },
+              "twofa": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "last_active",
+              "proxy_access",
+              "email_status",
+              "status",
+              "date",
+              "PK",
+              "twofa"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "analytics.listLevels",
+      "method": "GET",
+      "path": "/analytics/levels",
+      "tag": "Analytics",
+      "summary": "List Log Levels",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "body": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "analytics.listRegions",
+      "method": "GET",
+      "path": "/analytics/endpoints",
+      "tag": "Analytics",
+      "summary": "List Storage Regions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "body": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "endpoints.create",
+      "method": "POST",
+      "path": "/devices",
+      "tag": "Endpoints",
+      "summary": "Create Endpoint",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Device name",
+            "type": "string",
+            "minLength": 1
+          },
+          "client_count": {
+            "description": "Number of devices using this Endpoint",
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "profile_id": {
+            "description": "Primary key of main profile to enforce on this device",
+            "type": "string"
+          },
+          "profile_id2": {
+            "description": "Primary key of a second profile to enforce",
+            "type": "string"
+          },
+          "icon": {
+            "description": "Device icon/type",
+            "type": "string"
+          },
+          "stats": {
+            "description": "Set analytics level on device. 0 = off, 1 = basic, 2 = full",
+            "type": "integer",
+            "enum": [0, 1, 2]
+          },
+          "restricted": {
+            "description": "Make this device restricted, only previously authorized IPs will be able to query against it",
+            "type": "integer",
+            "enum": [0, 1]
+          },
+          "desc": {
+            "description": "Add a description or comment to the device",
+            "type": "string"
+          }
+        },
+        "required": ["name", "client_count", "profile_id", "icon"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "PK": {
+                "type": "string"
+              },
+              "ts": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "stats": {
+                "type": "integer"
+              },
+              "device_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "restricted": {
+                "type": "integer"
+              },
+              "learn_ip": {
+                "type": "integer"
+              },
+              "bump_tls": {
+                "type": "integer"
+              },
+              "desc": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "object",
+                "properties": {
+                  "PK": {
+                    "type": "string"
+                  },
+                  "updated": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": ["PK", "updated", "name"]
+              }
+            },
+            "required": [
+              "PK",
+              "ts",
+              "name",
+              "stats",
+              "device_id",
+              "status",
+              "icon",
+              "restricted",
+              "learn_ip",
+              "bump_tls",
+              "desc",
+              "profile"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["body", "success", "message"]
+      }
+    },
+    {
+      "id": "endpoints.delete",
+      "method": "DELETE",
+      "path": "/devices/{device_id}",
+      "tag": "Endpoints",
+      "summary": "Delete Endpoint",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Device/Resolver ID",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["device_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["body", "success", "message"]
+      }
+    },
+    {
+      "id": "endpoints.list",
+      "method": "GET",
+      "path": "/devices",
+      "tag": "Endpoints",
+      "summary": "List All Endpoints",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "devices": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "string"
+                    },
+                    "ts": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "stats": {
+                      "type": "integer"
+                    },
+                    "device_id": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "restricted": {
+                      "type": "integer"
+                    },
+                    "learn_ip": {
+                      "type": "integer"
+                    },
+                    "desc": {
+                      "type": "string"
+                    },
+                    "profile": {
+                      "type": "object",
+                      "properties": {
+                        "PK": {
+                          "type": "string"
+                        },
+                        "updated": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["PK", "updated", "name"]
+                    },
+                    "icon": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "PK",
+                    "ts",
+                    "name",
+                    "device_id",
+                    "status",
+                    "learn_ip",
+                    "profile"
+                  ]
+                }
+              },
+              "activity": {
+                "type": "boolean"
+              }
+            },
+            "required": ["devices", "activity"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "endpoints.listTypes",
+      "method": "GET",
+      "path": "/devices/types",
+      "tag": "Endpoints",
+      "summary": "List Endpoint Types",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "types": {
+                "type": "object",
+                "properties": {
+                  "os": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "icons": {
+                        "type": "object",
+                        "properties": {
+                          "mobile-ios": {
+                            "type": "string"
+                          },
+                          "mobile-android": {
+                            "type": "string"
+                          },
+                          "desktop-windows": {
+                            "type": "string"
+                          },
+                          "desktop-mac": {
+                            "type": "string"
+                          },
+                          "desktop-linux": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "mobile-ios",
+                          "mobile-android",
+                          "desktop-windows",
+                          "desktop-mac",
+                          "desktop-linux"
+                        ]
+                      }
+                    },
+                    "required": ["name", "icons"]
+                  },
+                  "browser": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "icons": {
+                        "type": "object",
+                        "properties": {
+                          "browser-chrome": {
+                            "type": "string"
+                          },
+                          "browser-firefox": {
+                            "type": "string"
+                          },
+                          "browser-edge": {
+                            "type": "string"
+                          },
+                          "browser-brave": {
+                            "type": "string"
+                          },
+                          "browser-other": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "browser-chrome",
+                          "browser-firefox",
+                          "browser-edge",
+                          "browser-brave",
+                          "browser-other"
+                        ]
+                      }
+                    },
+                    "required": ["name", "icons"]
+                  },
+                  "tv": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "icons": {
+                        "type": "object",
+                        "properties": {
+                          "tv": {
+                            "type": "string"
+                          },
+                          "tv-apple": {
+                            "type": "string"
+                          },
+                          "tv-android": {
+                            "type": "string"
+                          },
+                          "tv-firetv": {
+                            "type": "string"
+                          },
+                          "tv-samsung": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "tv",
+                          "tv-apple",
+                          "tv-android",
+                          "tv-firetv",
+                          "tv-samsung"
+                        ]
+                      }
+                    },
+                    "required": ["name", "icons"]
+                  },
+                  "router": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "icons": {
+                        "type": "object",
+                        "properties": {
+                          "router": {
+                            "type": "string"
+                          },
+                          "router-openwrt": {
+                            "type": "string"
+                          },
+                          "router-ubiquiti": {
+                            "type": "string"
+                          },
+                          "router-asus": {
+                            "type": "string"
+                          },
+                          "router-ddwrt": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "router",
+                          "router-openwrt",
+                          "router-ubiquiti",
+                          "router-asus",
+                          "router-ddwrt"
+                        ]
+                      },
+                      "setup_url": {
+                        "type": "string"
+                      }
+                    },
+                    "required": ["name", "icons", "setup_url"]
+                  }
+                },
+                "required": ["os", "browser", "tv", "router"]
+              }
+            },
+            "required": ["types"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "endpoints.update",
+      "method": "PUT",
+      "path": "/devices/{device_id}",
+      "tag": "Endpoints",
+      "summary": "Modify Endpoint",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "device_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Device/Resolver ID",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "description": "New Device name",
+            "type": "string",
+            "minLength": 1
+          },
+          "client_count": {
+            "description": "Number of devices using this Endpoint",
+            "type": "string",
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "profile_id": {
+            "description": "Primary key of main profile to enforce on this device",
+            "type": "string"
+          },
+          "profile_id2": {
+            "description": "Primary key of a second profile to enforce -1 to remove.",
+            "type": "string"
+          },
+          "stats": {
+            "description": "Set analytics level on device. 0 = off, 1 = basic, 2 = full",
+            "type": "integer",
+            "enum": [0, 1, 2]
+          },
+          "restricted": {
+            "description": "Make this device restricted. 0 to disable, 1 to enable.",
+            "type": "integer",
+            "enum": [0, 1]
+          },
+          "desc": {
+            "description": "Add a description or comment to the device",
+            "type": "string"
+          }
+        },
+        "required": ["device_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "PK": {
+                "type": "string"
+              },
+              "ts": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "stats": {
+                "type": "integer"
+              },
+              "device_id": {
+                "type": "string"
+              },
+              "status": {
+                "type": "integer"
+              },
+              "restricted": {
+                "type": "integer"
+              },
+              "learn_ip": {
+                "type": "integer"
+              },
+              "desc": {
+                "type": "string"
+              },
+              "profile": {
+                "type": "object",
+                "properties": {
+                  "PK": {
+                    "type": "string"
+                  },
+                  "updated": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  }
+                },
+                "required": ["PK", "updated", "name"]
+              }
+            },
+            "required": [
+              "PK",
+              "ts",
+              "name",
+              "stats",
+              "device_id",
+              "status",
+              "restricted",
+              "learn_ip",
+              "desc",
+              "profile"
+            ]
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["body", "success", "message"]
+      }
+    },
+    {
+      "id": "filters.listExternal",
+      "method": "GET",
+      "path": "/profiles/{profile_id}/filters/external",
+      "tag": "Profiles",
+      "summary": "Filters - List 3rd Party",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "body": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "filters.listNative",
+      "method": "GET",
+      "path": "/profiles/{profile_id}/filters",
+      "tag": "Profiles",
+      "summary": "Filters - List Native",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "filters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "additional": {
+                      "type": "string"
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "options": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "title": {
+                            "type": "string"
+                          },
+                          "description": {
+                            "type": "string"
+                          },
+                          "type": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "status": {
+                            "type": "integer"
+                          }
+                        },
+                        "required": [
+                          "title",
+                          "description",
+                          "type",
+                          "name",
+                          "status"
+                        ]
+                      }
+                    },
+                    "status": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "PK",
+                    "name",
+                    "description",
+                    "additional",
+                    "sources",
+                    "options",
+                    "status"
+                  ]
+                }
+              }
+            },
+            "required": ["filters"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "filters.set",
+      "method": "PUT",
+      "path": "/profiles/{profile_id}/filters/filter/{filter}",
+      "tag": "Profiles",
+      "summary": "Filters - Modify",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "filter": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Filter name",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "description": "Status of the filter. 1 to enable, 0 to disable.",
+            "type": "integer",
+            "enum": [0, 1]
+          }
+        },
+        "required": ["profile_id", "filter", "status"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "filters": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["filters"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "filters.setBatch",
+      "method": "PUT",
+      "path": "/profiles/{profile_id}/filters",
+      "tag": "Profiles",
+      "summary": "Filters - Batch Modify",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "filters": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "filter": {
+                  "type": "string",
+                  "description": "Filter name from the List FIlters endpoint"
+                },
+                "status": {
+                  "type": "integer",
+                  "enum": [0, 1],
+                  "minimum": 0,
+                  "maximum": 1,
+                  "description": "Desired status of the filter. disabled (0) or enabled (1)"
+                }
+              },
+              "required": ["filter", "status"]
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["profile_id", "filters"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "filters": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["filters"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "folders.list",
+      "method": "GET",
+      "path": "/profiles/{profile_id}/groups",
+      "tag": "Profiles",
+      "summary": "Rule Folders - List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "groups": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "integer"
+                    },
+                    "group": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "object",
+                      "properties": {
+                        "status": {
+                          "type": "integer"
+                        },
+                        "do": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["do", "status"]
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["PK", "group", "action", "count"]
+                }
+              }
+            },
+            "required": ["groups"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "internalDomains.list",
+      "method": "GET",
+      "path": "/network-settings/internal-domains",
+      "tag": "Organization",
+      "summary": "Internal Domains - List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "inheritance": {
+                "type": "object",
+                "properties": {
+                  "apply_to_suborgs": {
+                    "type": "boolean",
+                    "description": "The parent Organization shares its entries with all Sub-Organizations."
+                  },
+                  "inherited_from_parent": {
+                    "type": "boolean",
+                    "description": "This Organization receives entries from its parent."
+                  }
+                },
+                "required": ["apply_to_suborgs", "inherited_from_parent"]
+              },
+              "internal_domains": {
+                "type": "object",
+                "properties": {
+                  "local": {
+                    "type": "array",
+                    "description": "Entries owned by this Organization.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "domain": {
+                          "type": "string",
+                          "description": "Lowercase domain suffix. Matches the domain and all of its subdomains."
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": ["os", "resolvers"],
+                          "description": "`os` uses the Endpoint's current network or VPN DNS. `resolvers` uses the addresses in `resolvers`."
+                        },
+                        "comment": {
+                          "type": "string"
+                        },
+                        "inherited": {
+                          "type": "boolean",
+                          "description": "True when the entry is inherited from the parent Organization. Inherited entries are read-only."
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "domain",
+                        "mode",
+                        "comment",
+                        "inherited"
+                      ]
+                    }
+                  },
+                  "inherited": {
+                    "type": "array",
+                    "description": "Read-only entries shared by the parent Organization.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "domain": {
+                          "type": "string",
+                          "description": "Lowercase domain suffix. Matches the domain and all of its subdomains."
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": ["os", "resolvers"],
+                          "description": "`os` uses the Endpoint's current network or VPN DNS. `resolvers` uses the addresses in `resolvers`."
+                        },
+                        "comment": {
+                          "type": "string"
+                        },
+                        "inherited": {
+                          "type": "boolean",
+                          "description": "True when the entry is inherited from the parent Organization. Inherited entries are read-only."
+                        },
+                        "created_at": {
+                          "type": "string"
+                        },
+                        "updated_at": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "domain",
+                        "mode",
+                        "comment",
+                        "inherited"
+                      ]
+                    }
+                  },
+                  "effective": {
+                    "type": "array",
+                    "description": "What Endpoints receive: local and inherited entries combined, sorted by domain. A local entry replaces an inherited entry for the same domain.",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "domain": {
+                          "type": "string"
+                        },
+                        "mode": {
+                          "type": "string",
+                          "enum": ["os", "resolvers"]
+                        }
+                      },
+                      "required": ["domain", "mode"]
+                    }
+                  }
+                },
+                "required": ["local", "inherited", "effective"]
+              }
+            },
+            "required": ["inheritance", "internal_domains"]
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "organizations.get",
+      "method": "GET",
+      "path": "/organizations/organization",
+      "tag": "Organization",
+      "summary": "View Organization Info",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "organization": {
+                "type": "object",
+                "properties": {
+                  "website": {
+                    "type": "string"
+                  },
+                  "address": {
+                    "type": "string"
+                  },
+                  "max_profiles": {
+                    "type": "integer"
+                  },
+                  "status": {
+                    "type": "integer"
+                  },
+                  "stats_endpoint": {
+                    "type": "string"
+                  },
+                  "max_users": {
+                    "type": "integer"
+                  },
+                  "max_legacy_resolvers": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "price_users": {
+                    "type": "integer"
+                  },
+                  "date": {
+                    "type": "string"
+                  },
+                  "max_routers": {
+                    "type": "integer"
+                  },
+                  "price_routers": {
+                    "type": "integer"
+                  },
+                  "max_sub_orgs": {
+                    "type": "integer"
+                  },
+                  "contact_email": {
+                    "type": "string"
+                  },
+                  "PK": {
+                    "type": "string"
+                  },
+                  "members": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": ["count"]
+                  },
+                  "profiles": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": ["count", "max"]
+                  },
+                  "users": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      },
+                      "price": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": ["count", "max", "price"]
+                  },
+                  "routers": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      },
+                      "price": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": ["count", "max", "price"]
+                  },
+                  "sub_organizations": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer"
+                      },
+                      "max": {
+                        "type": "integer"
+                      }
+                    },
+                    "required": ["count", "max"]
+                  }
+                },
+                "required": [
+                  "website",
+                  "address",
+                  "max_profiles",
+                  "status",
+                  "stats_endpoint",
+                  "max_users",
+                  "max_legacy_resolvers",
+                  "name",
+                  "price_users",
+                  "date",
+                  "max_routers",
+                  "price_routers",
+                  "max_sub_orgs",
+                  "contact_email",
+                  "PK",
+                  "members",
+                  "profiles",
+                  "users",
+                  "routers",
+                  "sub_organizations"
+                ]
+              }
+            },
+            "required": ["organization"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "organizations.listChildren",
+      "method": "GET",
+      "path": "/organizations/sub_organizations",
+      "tag": "Organization",
+      "summary": "View Sub-Organizations",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "sub_organizations": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "contact_name": {
+                      "type": "string"
+                    },
+                    "stats_endpoint": {
+                      "type": "string"
+                    },
+                    "max_legacy_resolvers": {
+                      "type": "integer"
+                    },
+                    "max_profiles": {
+                      "type": "integer"
+                    },
+                    "max_routers": {
+                      "type": "integer"
+                    },
+                    "max_users": {
+                      "type": "integer"
+                    },
+                    "parent_org": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "PK": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["name", "PK"]
+                    },
+                    "twofa_req": {
+                      "type": "integer"
+                    },
+                    "contact_email": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "date": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "parent_profile": {
+                      "type": "object",
+                      "properties": {
+                        "PK": {
+                          "type": "string"
+                        },
+                        "updated": {
+                          "type": "integer"
+                        },
+                        "name": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["PK", "updated", "name"]
+                    },
+                    "website": {
+                      "type": "string"
+                    },
+                    "address": {
+                      "type": "string"
+                    },
+                    "PK": {
+                      "type": "string"
+                    },
+                    "members": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["count"]
+                    },
+                    "profiles": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["count", "max"]
+                    },
+                    "users": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        },
+                        "price": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["count", "max", "price"]
+                    },
+                    "routers": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        },
+                        "price": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["count", "max", "price"]
+                    },
+                    "sub_organizations": {
+                      "type": "object",
+                      "properties": {
+                        "count": {
+                          "type": "integer"
+                        },
+                        "max": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["count", "max"]
+                    }
+                  },
+                  "required": [
+                    "contact_name",
+                    "stats_endpoint",
+                    "max_legacy_resolvers",
+                    "max_profiles",
+                    "max_routers",
+                    "max_users",
+                    "parent_org",
+                    "twofa_req",
+                    "contact_email",
+                    "status",
+                    "date",
+                    "name",
+                    "PK",
+                    "members",
+                    "profiles",
+                    "users",
+                    "routers",
+                    "sub_organizations"
+                  ]
+                }
+              }
+            },
+            "required": ["sub_organizations"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "profiles.create",
+      "method": "POST",
+      "path": "/profiles",
+      "tag": "Profiles",
+      "summary": "Profiles - Create",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "description": "Name of the new profile",
+            "type": "string",
+            "minLength": 1
+          },
+          "clone_profile_id": {
+            "description": "Primary key of profile to clone. If ommited, a blank profile is created.",
+            "type": "string"
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "body": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "profiles.delete",
+      "method": "DELETE",
+      "path": "/profiles/{profile_id}",
+      "tag": "Profiles",
+      "summary": "Profiles - Delete",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "body": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "profiles.getDefaultRule",
+      "method": "GET",
+      "path": "/profiles/{profile_id}/default",
+      "tag": "Profiles",
+      "summary": "Default Rule - List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "default": {
+                "type": "object",
+                "properties": {
+                  "do": {
+                    "type": "integer"
+                  },
+                  "via": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "integer"
+                  }
+                },
+                "required": ["do", "via", "status"]
+              }
+            },
+            "required": ["default"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "profiles.list",
+      "method": "GET",
+      "path": "/profiles",
+      "tag": "Profiles",
+      "summary": "Profiles - List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "profiles": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "string"
+                    },
+                    "updated": {
+                      "type": "integer"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "stats": {
+                      "type": "integer"
+                    },
+                    "profile": {
+                      "type": "object",
+                      "properties": {
+                        "flt": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["count"]
+                        },
+                        "cflt": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["count"]
+                        },
+                        "ipflt": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["count"]
+                        },
+                        "rule": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["count"]
+                        },
+                        "svc": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["count"]
+                        },
+                        "grp": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["count"]
+                        },
+                        "opt": {
+                          "type": "object",
+                          "properties": {
+                            "count": {
+                              "type": "integer"
+                            },
+                            "data": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "PK": {
+                                    "type": "string"
+                                  },
+                                  "value": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": ["PK", "value"]
+                              }
+                            }
+                          },
+                          "required": ["count", "data"]
+                        },
+                        "da": {
+                          "type": "object",
+                          "items": {},
+                          "properties": {
+                            "do": {
+                              "type": "integer"
+                            },
+                            "via": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "integer"
+                            }
+                          },
+                          "required": ["do", "via", "status"]
+                        }
+                      },
+                      "required": [
+                        "flt",
+                        "cflt",
+                        "ipflt",
+                        "rule",
+                        "svc",
+                        "grp",
+                        "opt",
+                        "da"
+                      ]
+                    }
+                  },
+                  "required": ["PK", "updated", "name", "stats", "profile"]
+                }
+              }
+            },
+            "required": ["profiles"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "profiles.listOptions",
+      "method": "GET",
+      "path": "/profiles/options",
+      "tag": "Profiles",
+      "summary": "Profiles - List Options",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "type": {
+                      "type": "string"
+                    },
+                    "default_value": {
+                      "type": "integer"
+                    },
+                    "info_url": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "PK",
+                    "title",
+                    "description",
+                    "type",
+                    "default_value",
+                    "info_url"
+                  ]
+                }
+              }
+            },
+            "required": ["options"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "profiles.rename",
+      "method": "PUT",
+      "path": "/profiles/{profile_id}",
+      "tag": "Profiles",
+      "summary": "Profiles - Modify",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "description": "Rename profile to this name",
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["profile_id", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "body": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "restrictions.disable",
+      "method": "DELETE",
+      "path": "/profiles/{profile_id}/restrictions/{name}",
+      "tag": "Profiles",
+      "summary": "Profiles - Disable Restriction",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Restriction identifier (PK), not its display name. Obtain available identifiers from GET /profiles/restrictions.",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "array",
+            "items": {},
+            "maxItems": 0
+          },
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": ["body", "success", "message"]
+      }
+    },
+    {
+      "id": "restrictions.listAvailable",
+      "method": "GET",
+      "path": "/profiles/restrictions",
+      "tag": "Profiles",
+      "summary": "Profiles - List Available Restrictions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "restrictions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "string",
+                      "description": "Restriction identifier used in profile restriction requests."
+                    },
+                    "name": {
+                      "type": "string",
+                      "description": "Display name."
+                    },
+                    "description": {
+                      "type": "string",
+                      "nullable": true,
+                      "description": "Description of the restriction, or null when not set."
+                    }
+                  },
+                  "required": ["PK", "name", "description"]
+                }
+              }
+            },
+            "required": ["restrictions"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "restrictions.listEnabled",
+      "method": "GET",
+      "path": "/profiles/{profile_id}/restrictions",
+      "tag": "Profiles",
+      "summary": "Profiles - List Enabled Restrictions",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "restrictions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Restriction identifier (PK)."
+                }
+              }
+            },
+            "required": ["restrictions"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "restrictions.set",
+      "method": "PUT",
+      "path": "/profiles/{profile_id}/restrictions/{name}",
+      "tag": "Profiles",
+      "summary": "Profiles - Modify Restriction",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Restriction identifier (PK), not its display name. Obtain available identifiers from GET /profiles/restrictions.",
+            "x-corsair-in": "path"
+          },
+          "status": {
+            "type": "integer",
+            "enum": [0, 1],
+            "description": "1 enables the restriction; 0 disables it."
+          }
+        },
+        "required": ["profile_id", "name", "status"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "restrictions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Restriction identifier (PK)."
+                }
+              }
+            },
+            "required": ["restrictions"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "rules.createBlock",
+      "method": "POST",
+      "path": "/profiles/{profile_id}/rules",
+      "tag": "Profiles",
+      "summary": "Custom Rules - Create",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "hostnames": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "group": {
+            "description": "Optional ID of the folder to create this rule in, root folder if ommited",
+            "type": "integer"
+          },
+          "comment": {
+            "description": "Optional comment for the custom rule. Maximum 64 characters.",
+            "maxLength": 64,
+            "type": "string"
+          }
+        },
+        "required": ["profile_id", "hostnames"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "do": {
+                      "type": "integer"
+                    },
+                    "status": {
+                      "type": "integer"
+                    },
+                    "via": {
+                      "type": "string"
+                    },
+                    "group": {
+                      "type": "integer"
+                    },
+                    "order": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            },
+            "required": ["rules"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "rules.delete",
+      "method": "DELETE",
+      "path": "/profiles/{profile_id}/rules/{hostname}",
+      "tag": "Profiles",
+      "summary": "Custom Rules - Delete",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "hostname": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Hostname to delete",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id", "hostname"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "body": {},
+          "message": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "rules.list",
+      "method": "GET",
+      "path": "/profiles/{profile_id}/rules",
+      "tag": "Profiles",
+      "summary": "Custom Rules - List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          },
+          "folder_id": {
+            "oneOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "integer",
+                "minimum": 0
+              }
+            ],
+            "description": "Folder identifier. Omit it or use 0 for the root folder.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "rules": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "string"
+                    },
+                    "order": {
+                      "type": "integer"
+                    },
+                    "group": {
+                      "type": "integer"
+                    },
+                    "action": {
+                      "type": "object",
+                      "properties": {
+                        "do": {
+                          "type": "integer"
+                        },
+                        "via": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": ["do", "status"]
+                    }
+                  },
+                  "required": ["PK", "order", "group", "action"]
+                }
+              }
+            },
+            "required": ["rules"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "services.listCategories",
+      "method": "GET",
+      "path": "/services/categories",
+      "tag": "Services",
+      "summary": "List Service Categories",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "categories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "PK": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "description": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": ["PK", "name", "description", "count"]
+                }
+              }
+            },
+            "required": ["categories"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "services.listCategory",
+      "method": "GET",
+      "path": "/services/categories/{category}",
+      "tag": "Services",
+      "summary": "List All Services",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Category name",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["category"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "category": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unlock_location": {
+                      "type": "string"
+                    },
+                    "PK": {
+                      "type": "string"
+                    },
+                    "locations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "warning": {
+                      "type": "string"
+                    }
+                  },
+                  "required": ["name", "unlock_location", "category", "PK"]
+                }
+              }
+            },
+            "required": ["services"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    },
+    {
+      "id": "services.listProfile",
+      "method": "GET",
+      "path": "/profiles/{profile_id}/services",
+      "tag": "Profiles",
+      "summary": "Services - List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "profile_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Primary key (PK) of the profile",
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["profile_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "object",
+            "properties": {
+              "services": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "locations": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "unlock_location": {
+                      "type": "string"
+                    },
+                    "warning": {
+                      "type": "string"
+                    },
+                    "category": {
+                      "type": "string"
+                    },
+                    "PK": {
+                      "type": "string"
+                    },
+                    "action": {
+                      "type": "object",
+                      "properties": {
+                        "do": {
+                          "type": "integer"
+                        },
+                        "status": {
+                          "type": "integer"
+                        },
+                        "via": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["do", "status"]
+                    }
+                  },
+                  "required": [
+                    "category",
+                    "unlock_location",
+                    "name",
+                    "PK",
+                    "action",
+                    "locations"
+                  ]
+                }
+              }
+            },
+            "required": ["services"]
+          },
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": ["body", "success"]
+      }
+    }
+  ],
+  "definitions": {}
+}
