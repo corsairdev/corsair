@@ -8,12 +8,16 @@ export const CloroSnapshot = z.object({
 	id: z.string(),
 	engine: z.enum([
 		'chatgpt',
-		'perplexity',
 		'gemini',
-		'copilot',
 		'aimode',
 		'google',
 		'googleNews',
+		'bing',
+		'bingAimode',
+		'metaAi',
+		// cloro dropped these engines; kept so snapshots saved before still parse.
+		'perplexity',
+		'copilot',
 	]),
 	prompt: z.string(),
 	country: z.string().optional(),

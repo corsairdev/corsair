@@ -98,30 +98,6 @@ export const chatgpt: CloroEndpoints['monitorChatgpt'] = async (ctx, input) => {
 	return response;
 };
 
-export const perplexity: CloroEndpoints['monitorPerplexity'] = async (
-	ctx,
-	input,
-) => {
-	const parsed = CloroEndpointInputSchemas.monitorPerplexity.parse(input);
-	const response = CloroEndpointOutputSchemas.monitorPerplexity.parse(
-		await runMonitor('v1/monitor/perplexity', ctx.key, parsed),
-	);
-
-	const snapshot = {
-		text: response.result.text,
-		sourceUrls: urls(response.result.sources),
-	};
-	await saveSnapshot(
-		ctx,
-		'perplexity',
-		parsed.prompt,
-		{ country: parsed.country, area: parsed.state },
-		snapshot,
-	);
-	await logRun(ctx, 'perplexity', snapshot);
-	return response;
-};
-
 export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 	const parsed = CloroEndpointInputSchemas.monitorGemini.parse(input);
 	const response = CloroEndpointOutputSchemas.monitorGemini.parse(
@@ -140,27 +116,6 @@ export const gemini: CloroEndpoints['monitorGemini'] = async (ctx, input) => {
 		snapshot,
 	);
 	await logRun(ctx, 'gemini', snapshot);
-	return response;
-};
-
-export const copilot: CloroEndpoints['monitorCopilot'] = async (ctx, input) => {
-	const parsed = CloroEndpointInputSchemas.monitorCopilot.parse(input);
-	const response = CloroEndpointOutputSchemas.monitorCopilot.parse(
-		await runMonitor('v1/monitor/copilot', ctx.key, parsed),
-	);
-
-	const snapshot = {
-		text: response.result.text,
-		sourceUrls: urls(response.result.sources),
-	};
-	await saveSnapshot(
-		ctx,
-		'copilot',
-		parsed.prompt,
-		{ country: parsed.country, area: parsed.state },
-		snapshot,
-	);
-	await logRun(ctx, 'copilot', snapshot);
 	return response;
 };
 
@@ -236,5 +191,74 @@ export const googleNews: CloroEndpoints['monitorGoogleNews'] = async (
 		snapshot,
 	);
 	await logRun(ctx, 'googleNews', snapshot);
+	return response;
+};
+
+export const bingSearch: CloroEndpoints['monitorBingSearch'] = async (
+	ctx,
+	input,
+) => {
+	const parsed = CloroEndpointInputSchemas.monitorBingSearch.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorBingSearch.parse(
+		await runMonitor('v1/monitor/bing', ctx.key, parsed),
+	);
+
+	const snapshot = {
+		text: response.result.aioverview?.text,
+		sourceUrls: urls(response.result.organicResults),
+	};
+	await saveSnapshot(
+		ctx,
+		'bing',
+		parsed.query,
+		{ country: parsed.country },
+		snapshot,
+	);
+	await logRun(ctx, 'bing', snapshot);
+	return response;
+};
+
+export const bingAiMode: CloroEndpoints['monitorBingAiMode'] = async (
+	ctx,
+	input,
+) => {
+	const parsed = CloroEndpointInputSchemas.monitorBingAiMode.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorBingAiMode.parse(
+		await runMonitor('v1/monitor/bing/aimode', ctx.key, parsed),
+	);
+
+	const snapshot = {
+		text: response.result.text,
+		sourceUrls: urls(response.result.sources),
+	};
+	await saveSnapshot(
+		ctx,
+		'bingAimode',
+		parsed.prompt,
+		{ country: parsed.country, area: parsed.state },
+		snapshot,
+	);
+	await logRun(ctx, 'bingAimode', snapshot);
+	return response;
+};
+
+export const metaAi: CloroEndpoints['monitorMetaAi'] = async (ctx, input) => {
+	const parsed = CloroEndpointInputSchemas.monitorMetaAi.parse(input);
+	const response = CloroEndpointOutputSchemas.monitorMetaAi.parse(
+		await runMonitor('v1/monitor/meta-ai', ctx.key, parsed),
+	);
+
+	const snapshot = {
+		text: response.result.text,
+		sourceUrls: urls(response.result.sources),
+	};
+	await saveSnapshot(
+		ctx,
+		'metaAi',
+		parsed.prompt,
+		{ country: parsed.country, area: parsed.state },
+		snapshot,
+	);
+	await logRun(ctx, 'metaAi', snapshot);
 	return response;
 };

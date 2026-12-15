@@ -10,6 +10,436 @@ description: "API reference for the cloro plugin in Corsair: every `cloro.api.*`
 
 ## Monitor
 
+### bingAiMode
+
+`monitor.bingAiMode`
+
+Ask Bing AI Mode a prompt in a given country and get the structured answer, sources, places, and ads
+
+**Risk:** `write`
+
+```ts
+await corsair.cloro.api.monitor.bingAiMode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prompt` | `string` | Yes | Cannot contain "site:" or "url:", which Bing reads as search operators; a space before the colon avoids it |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `state` | `string` | No | US state for state-level targeting (+2 credits); see utility.states |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  markdown?: boolean,
+  ads?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  text: string,
+  sources: {
+    position: number,
+    label: string,
+    url: string
+  }[],
+  citationPills: {
+    position: number,
+    label: string,
+    url: string,
+    domain: string,
+    citationPillId: number
+  }[],
+  places?: {
+    index: number,
+    title: string,
+    placeId?: string,
+    link?: string,
+    phone?: string,
+    details: {
+      label: string,
+      value: string
+    }[]
+  }[],
+  ads?: {
+    position: number,
+    type: string,
+    title: string,
+    url: string,
+    store?: string,
+    category?: string,
+    displayedUrl?: string,
+    domain?: string,
+    description?: string,
+    imageUrl?: string,
+    price?: {
+      value?: number,
+      currency?: string,
+      raw?: string
+    },
+    oldPrice?: {
+      value?: number,
+      currency?: string,
+      raw?: string
+    },
+    promoLabel?: string,
+    rating?: number,
+    reviews?: string,
+    extensions?: string[],
+    sitelinks?: {
+      url: string,
+      title?: string
+    }[]
+  }[],
+  markdown?: string,
+  html?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### bingSearch
+
+`monitor.bingSearch`
+
+Run a Bing search (1-10 pages) and get organic results, ads, local results, and the AI Overview
+
+**Risk:** `write`
+
+```ts
+await corsair.cloro.api.monitor.bingSearch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Cannot start with the "ip:" operator |
+| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
+| `pages` | `number` | No | Results pages, 1-10 (+2 credits each after the first) |
+| `first` | `number` | No | The result to start at, as in Bing's own first parameter |
+| `include` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="include full type">
+
+```text
+{
+  html?: boolean,
+  aioverview?: boolean | {
+    markdown?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `object` | Yes | — |
+| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  organicResults: {
+    position: number,
+    title: string,
+    link: string,
+    displayedLink: string,
+    siteName?: string,
+    snippet: string,
+    date?: string,
+    page: number
+  }[],
+  ads?: {
+    position: number,
+    blockPosition: string,
+    type: string,
+    title: string,
+    url: string,
+    page: number,
+    displayedUrl?: string,
+    domain?: string,
+    description?: string,
+    rating?: number,
+    reviews?: string,
+    sitelinks?: {
+      url: string,
+      title?: string,
+      description?: string
+    }[],
+    price?: {
+      value?: number,
+      currency?: string,
+      raw?: string
+    },
+    oldPrice?: {
+      value?: number,
+      currency?: string,
+      raw?: string
+    },
+    store?: string,
+    imageUrl?: string,
+    category?: string
+  }[],
+  aioverview?: {
+    text: string,
+    sources: {
+      position: number,
+      label: string,
+      url: string,
+      description: string | null
+    }[],
+    citationPills?: {
+      label: string,
+      citationPillId: number,
+      url: string,
+      domain: string,
+      position: number
+    }[],
+    markdown?: string
+  },
+  relatedSearches?: {
+    query: string,
+    link: string
+  }[],
+  videos?: {
+    items: {
+      position: number,
+      title: string,
+      link: string,
+      platform?: string,
+      channel?: string,
+      date?: string,
+      duration?: string
+    }[]
+  },
+  topStories?: {
+    position: number,
+    title: string,
+    link: string,
+    source: string,
+    date: string,
+    thumbnail?: string
+  }[],
+  localResults?: {
+    position: number,
+    title: string,
+    placeId?: string,
+    link?: string,
+    rating?: number,
+    ratingScale?: number,
+    reviews?: string,
+    type?: string,
+    price?: string,
+    address?: string,
+    phone?: string,
+    hours?: string,
+    links?: {
+      website?: string
+    }
+  }[],
+  searchInformation?: {
+    totalResults?: number,
+    showingResultsFor?: string
+  },
+  financeQuote?: {
+    name?: string,
+    symbol?: string,
+    exchange?: string,
+    price: string,
+    currency?: string,
+    change?: string,
+    changePercent?: string,
+    timestamp?: string,
+    keyStats?: {
+      key: string,
+      value: string
+    }[]
+  },
+  currencyConverter?: {
+    from: {
+      amount: number,
+      currency: string,
+      code: string
+    },
+    to: {
+      amount: number,
+      currency: string,
+      code: string
+    }
+  },
+  peopleAlsoAsk?: {
+    question: string,
+    type: string,
+    link?: string
+  }[],
+  weather?: {
+    location?: string,
+    unit?: string,
+    current?: {
+      time?: string,
+      condition?: string,
+      temperature?: number,
+      high?: number,
+      low?: number,
+      humidity?: string,
+      wind?: string
+    },
+    daily?: {
+      time?: string,
+      condition?: string,
+      high?: number,
+      low?: number
+    }[]
+  },
+  sportsResults?: {
+    title?: string,
+    subtitle?: string,
+    standings?: {
+      columns: {
+        label: string
+      }[],
+      group?: string,
+      rows: {
+        rank?: number,
+        name: string,
+        team?: string,
+        values: (string | null)[],
+        form?: string[]
+      }[]
+    }[],
+    games?: {
+      teams: {
+        name: string,
+        score?: string,
+        sets?: {
+          games?: string,
+          tiebreak?: string
+        }[],
+        winner?: boolean
+      }[],
+      status?: string,
+      date?: string,
+      round?: string
+    }[]
+  },
+  entityList?: {
+    title: string,
+    description?: string,
+    items: {
+      position: number,
+      title: string,
+      link: string,
+      description?: string,
+      thumbnail?: string
+    }[]
+  },
+  knowledgeGraph?: {
+    title: string,
+    type?: string,
+    description?: string,
+    website?: string,
+    source?: {
+      name?: string,
+      link?: string
+    },
+    attributes?: {
+      key: string,
+      value: string
+    }[],
+    webRatings?: {
+      platform: string,
+      rating: string,
+      link: string
+    }[],
+    rating?: {
+      rating?: string,
+      count?: string
+    }
+  },
+  inlineImages?: {
+    images: {
+      position: number,
+      title: string,
+      link: string,
+      thumbnail?: string,
+      expanded: boolean
+    }[]
+  },
+  recipes?: {
+    position: number,
+    title: string,
+    link: string,
+    source?: string,
+    rating?: number,
+    totalTime?: string,
+    thumbnail?: string
+  }[],
+  events?: {
+    expanded: boolean,
+    items: {
+      position: number,
+      title: string,
+      dateTime?: string,
+      venue?: string,
+      thumbnail?: string
+    }[]
+  },
+  shortVideos?: {
+    expanded: boolean,
+    items: {
+      position: number,
+      title: string,
+      link: string,
+      platform?: string,
+      thumbnail?: string
+    }[]
+  },
+  html?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ### chatgpt
 
 `monitor.chatgpt`
@@ -666,156 +1096,6 @@ await corsair.cloro.api.monitor.chatgpt({});
     followUpPrompt?: string
   } | null
 }[]
-```
-</Accordion>
-</AccordionGroup>
-
-
-
----
-
-### copilot
-
-`monitor.copilot`
-
-Ask Microsoft Copilot a prompt in a given country and get the structured answer and sources
-
-**Risk:** `write`
-
-```ts
-await corsair.cloro.api.monitor.copilot({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `prompt` | `string` | Yes | — |
-| `country` | `string` | Yes | ISO 3166-1 alpha-2 country code; see utility.countries |
-| `state` | `string` | No | US state for state-level targeting (+2 credits); see utility.states |
-| `include` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="include full type">
-
-```text
-{
-  html?: boolean,
-  markdown?: boolean,
-  rawResponse?: boolean
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `success` | `true` | Yes | — |
-| `result` | `object` | Yes | — |
-| `creditsCharged` | `number` | No | Credits cloro charged for the call, from its X-Credits-Charged header |
-
-<AccordionGroup>
-<Accordion title="result full type">
-
-```text
-{
-  text?: string,
-  html?: string,
-  sources?: {
-    position?: number,
-    url?: string,
-    label?: string,
-    description?: string
-  }[],
-  citationPills?: {
-    label: string,
-    citationPillId: number,
-    url: string,
-    domain: string,
-    description?: string,
-    position: number
-  }[],
-  shoppingCards?: {
-    type?: string,
-    layout?: string,
-    products?: {
-      product?: {
-        id?: string,
-        groupId?: string,
-        brandGroupId?: string
-      },
-      position?: number,
-      offerId?: string,
-      url?: string,
-      name?: string,
-      description?: string,
-      images?: {
-        title?: string,
-        url?: string
-      }[],
-      specifications?: {
-        displayName?: string,
-        values?: string[]
-      }[],
-      tags?: string[],
-      price?: {
-        amount?: number,
-        currency?: string,
-        currencySymbol?: string
-      },
-      discountPrice?: {
-        amount?: number,
-        currency?: string,
-        currencySymbol?: string
-      } | null,
-      seller?: string,
-      sellerLogoUrl?: string,
-      brandName?: string,
-      rating?: {
-        value?: number,
-        count?: number,
-        maxRating?: number | null
-      },
-      canTrackPrice?: boolean
-    }[]
-  }[],
-  map?: {
-    name?: string,
-    position?: number,
-    placeId?: string,
-    location?: {
-      address?: string,
-      latitude?: number,
-      longitude?: number
-    },
-    phoneNumber?: string,
-    url?: string,
-    reviews?: {
-      count?: number,
-      rating?: number,
-      providerName?: string,
-      providerIconUrl?: string,
-      url?: string
-    }[],
-    photos?: {
-      url?: string,
-      altText?: string,
-      providerName?: string,
-      providerUrl?: string
-    }[],
-    openState?: string,
-    category?: string,
-    price?: any,
-    layerLabel?: string
-  }[],
-  searchQueries?: string[],
-  markdown?: string,
-  rawResponse?: any[]
-}
 ```
 </Accordion>
 </AccordionGroup>
@@ -1628,16 +1908,16 @@ await corsair.cloro.api.monitor.googleSearch({});
 
 ---
 
-### perplexity
+### metaAi
 
-`monitor.perplexity`
+`monitor.metaAi`
 
-Ask Perplexity a prompt in a given country and get the structured answer and sources
+Ask Meta AI a prompt in a given country and get the structured answer, sources, search queries, and places
 
 **Risk:** `write`
 
 ```ts
-await corsair.cloro.api.monitor.perplexity({});
+await corsair.cloro.api.monitor.metaAi({});
 ```
 
 **Input**
@@ -1656,7 +1936,8 @@ await corsair.cloro.api.monitor.perplexity({});
 {
   html?: boolean,
   markdown?: boolean,
-  rawResponse?: boolean
+  rawResponse?: boolean,
+  placeDetails?: boolean
 }
 ```
 </Accordion>
@@ -1677,102 +1958,131 @@ await corsair.cloro.api.monitor.perplexity({});
 
 ```text
 {
-  text?: string,
-  html?: string,
-  sources?: {
-    position?: number,
-    url?: string,
-    label?: string,
-    description?: string
-  }[],
-  citationPills?: {
+  text: string,
+  sources: {
+    position: number,
     label: string,
-    citationPillId: number,
+    url: string
+  }[],
+  citationPills: {
+    position?: number,
+    label: string,
     url: string,
     domain: string,
-    description?: string,
-    position: number
+    citationPillId: number
   }[],
   markdown?: string,
-  related_queries?: string[],
-  videos?: {
-    title?: string,
-    url?: string,
-    thumbnail?: string,
-    medium?: string,
-    source?: string,
-    image_width?: number,
-    image_height?: number,
-    thumbnail_width?: number,
-    thumbnail_height?: number
+  html?: string,
+  searchQueries?: string[],
+  mapSearchQueries?: string[],
+  searchSteps?: string[],
+  searchedPages?: {
+    position: number,
+    label: string,
+    url: string
   }[],
-  images?: {
-    title?: string,
-    url?: string,
-    thumbnail?: string,
-    medium?: string,
-    source?: string,
-    image_width?: number,
-    image_height?: number,
-    thumbnail_width?: number,
-    thumbnail_height?: number
-  }[],
-  hotels?: {
-    name?: string,
-    url?: string,
-    rating?: number,
-    num_reviews?: number,
-    address?: string[],
-    phone?: string,
+  map?: {
+    position: number,
+    placeId: string,
+    title: string,
+    itemType?: string,
     description?: string,
-    image_url?: string,
-    images?: string[],
-    lat?: number,
-    lng?: number,
-    price_level?: string,
-    categories?: string[]
+    rating?: number,
+    gpsCoordinates?: {
+      latitude?: number,
+      longitude?: number
+    },
+    address?: {
+      streetAddress?: string,
+      street?: string,
+      locality?: string,
+      region?: string,
+      postalCode?: string,
+      country?: string
+    }
   }[],
   places?: {
-    name?: string,
-    url?: string,
-    rating?: number,
-    address?: string[],
-    lat?: number,
-    lng?: number,
-    categories?: string[],
-    map_url?: string,
-    images?: string[]
+    position: number,
+    placeId: string,
+    title: string
   }[],
-  shopping_cards?: {
-    tags?: string[],
-    products?: {
-      title?: string,
-      id?: string,
+  socialEntities?: {
+    position: number,
+    entityType: string,
+    entityId: string,
+    entityName: string,
+    entityFullName?: string,
+    entityUrl?: string,
+    entityPictureUrl?: string,
+    isVerified: boolean
+  }[],
+  placeDetails?: {
+    position: number,
+    placeId: string,
+    title: string,
+    categories?: string[],
+    rating?: number,
+    reviews?: number,
+    priceLevel?: string,
+    openingStatus?: string,
+    permanentlyClosed: boolean,
+    temporarilyClosed: boolean,
+    openingHours?: {
+      day: string,
+      opens?: string,
+      closes?: string
+    }[],
+    timeZone?: string,
+    address?: {
+      streetAddress?: string,
+      locality?: string,
+      region?: string,
+      postalCode?: string
+    },
+    phone?: string,
+    website?: string,
+    links?: {
+      type: string,
+      url: string
+    }[],
+    photos?: string[],
+    summary?: string,
+    attributes?: string[],
+    knownFor?: {
+      name: string,
+      mentions?: number
+    }[],
+    posts?: {
+      url: string,
+      source?: string,
+      text?: string,
+      mediaType?: string,
+      mediaUrl?: string,
+      thumbnailUrl?: string,
+      author?: string,
+      authorPictureUrl?: string,
+      reactions?: number
+    }[],
+    quotes?: {
+      url: string,
+      source?: string,
+      text?: string,
+      mediaType?: string,
+      mediaUrl?: string,
+      thumbnailUrl?: string,
+      author?: string,
+      authorPictureUrl?: string,
+      reactions?: number
+    }[],
+    events?: {
+      title: string,
       url?: string,
-      price?: string,
-      merchant?: string,
-      available?: boolean,
-      imageUrls?: string[],
-      numReviews?: number,
-      offers?: {
-        url?: string,
-        price?: string,
-        merchant_name?: string,
-        product_name?: string,
-        available?: boolean,
-        price_details?: {
-          display_price?: string
-        },
-        original_price?: string | null
-      }[],
-      position?: number,
-      rating?: number,
-      original_price?: string | null,
-      description?: string,
-      variants?: Record<string, any>[]
+      locationName?: string,
+      startTime?: string,
+      endTime?: string,
+      coverPhotoUrl?: string
     }[]
   }[],
-  search_model_queries?: string[],
   rawResponse?: any[]
 }
 ```
@@ -1801,7 +2111,7 @@ await corsair.cloro.api.utility.countries({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `aimode \| aioverview \| chatgpt \| copilot \| gemini \| google \| perplexity` | No | — |
+| `model` | `aimode \| aioverview \| bing \| bing_aimode \| chatgpt \| gemini \| google \| meta_ai` | No | — |
 
 
 
