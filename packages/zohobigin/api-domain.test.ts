@@ -160,6 +160,26 @@ describe('zohobigin managed sign-in', () => {
 		expect(typeof context._refreshAuth).toBe('function');
 	});
 
+	it('ignores a key in the options when the account signed in through Hub', async () => {
+		const context: ManagedKeyContext = {
+			authType: 'managed',
+			options: {},
+			tenantId: 'tenant-1',
+			keys: {
+				get_access_token: async () => 'managed-token',
+				get_expires_at: async () => inAnHour(),
+				get_refresh_token: async () => 'managed-refresh',
+			},
+			hub,
+		};
+		await expect(
+			keyBuilderOf(zohobigin({ authType: 'managed', key: 'static-key' }))(
+				context,
+				'endpoint',
+			),
+		).resolves.toBe('managed-token');
+	});
+
 	it('names the missing Hub config', async () => {
 		await expect(
 			keyBuilderOf(zohobigin({ authType: 'managed' }))(

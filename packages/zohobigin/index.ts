@@ -728,7 +728,9 @@ export function zohobigin<const T extends ZohoBiginPluginOptions>(
 		},
 		keyBuilder: async (ctx: ZohoBiginKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key) return options.key;
+			// A key passed in the options is the app's own token; managed sign-in always uses the account's Hub token.
+			if (options.key && (ctx.authType ?? options.authType) !== 'managed')
+				return options.key;
 			if (ctx.authType === 'managed') {
 				if (!ctx.hub) {
 					throw new Error(
