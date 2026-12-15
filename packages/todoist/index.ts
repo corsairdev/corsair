@@ -515,11 +515,12 @@ export function todoist<const T extends TodoistPluginOptions>(
 				return res;
 			}
 
-			// A key in options is an API key: it must not stand in for an OAuth token.
+			// A key in options is a token the caller supplied. A Hub-managed connection
+			// must use Hub's token, never a leftover key.
 			if (
 				source === 'endpoint' &&
 				options.key &&
-				(ctx.authType ?? options.authType) === 'api_key'
+				(ctx.authType ?? options.authType) !== 'managed'
 			) {
 				return options.key;
 			}
@@ -534,8 +535,9 @@ export function todoist<const T extends TodoistPluginOptions>(
 				return res;
 			}
 
-			// Todoist access tokens don't expire and come without a refresh
-			// token: the stored token is used until the user revokes it.
+			// New Todoist apps get expiring access tokens with a refresh token, which
+			// getOAuthAccessToken renews. Older non-expiring tokens have no expiry and
+			// stay usable until the user revokes them.
 			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
 				return getOAuthAccessToken(ctx, {
 					plugin: 'todoist',

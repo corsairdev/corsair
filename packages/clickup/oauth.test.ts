@@ -20,6 +20,8 @@ const now = () => Math.floor(Date.now() / 1000);
 type Plugin = ReturnType<typeof clickup>;
 type Ctx = Parameters<NonNullable<Plugin['keyBuilder']>>[0];
 
+// unknown: each test builds only the context fields its auth type reads, so the
+// partial context is cast to the keyBuilder's parameter type below.
 function resolveKey(plugin: Plugin, ctx: Record<string, unknown>) {
 	if (!plugin.keyBuilder) throw new Error('clickup must define keyBuilder');
 	return plugin.keyBuilder(ctx as unknown as Ctx, 'endpoint');
@@ -122,21 +124,39 @@ describe('clickup keyBuilder', () => {
 		).resolves.toBe('api-key-1');
 	});
 
-	it('does not let a key in options stand in for the oauth_2 token', async () => {
-		const plugin = clickup({ authType: 'oauth_2', key: 'stale-api-key' });
+	it('does not let a key in options stand in for the managed token', async () => {
+		const plugin = clickup({ authType: 'managed', key: 'stale-api-key' });
 		const keys = tokenKeys({
 			accessToken: 'access-1',
 			expiresAt: null,
 			refreshToken: null,
 		});
+		const result = await Promise.resolve(
+			resolveKey(plugin, {
+				authType: 'managed',
+				options: plugin.options,
+				tenantId: 'default',
+				keys,
+			}),
+			// unknown: a rejected promise's reason has no static type.
+		).catch((e: unknown) => e);
+		expect(result).not.toBe('stale-api-key');
+	});
+
+	it('uses a key supplied in options as the oauth_2 token', async () => {
+		const plugin = clickup({ authType: 'oauth_2', key: 'supplied-token' });
 		await expect(
 			resolveKey(plugin, {
 				authType: 'oauth_2',
 				options: plugin.options,
 				tenantId: 'default',
-				keys,
+				keys: tokenKeys({
+					accessToken: null,
+					expiresAt: null,
+					refreshToken: null,
+				}),
 			}),
-		).resolves.toBe('access-1');
+		).resolves.toBe('supplied-token');
 	});
 
 	it('uses a stored oauth_2 access token without calling ClickUp', async () => {
@@ -264,11 +284,13 @@ describe('ClickUp Authorization header', () => {
 
 describe('clickup options.key without an auth type in the context', () => {
 	it('falls back to the configured auth type, so a stale key is not sent', async () => {
-		const plugin = clickup({ authType: 'oauth_2', key: 'stale-api-key' });
+		const plugin = clickup({ authType: 'managed', key: 'stale-api-key' });
 		// Core leaves authType off the context when no database is configured.
+		// never: a partial context cast to the keyBuilder's parameter type.
 		const ctx = { options: plugin.options, tenantId: 'default' } as never;
 		const result = await Promise.resolve(
 			plugin.keyBuilder?.(ctx, 'endpoint'),
+			// unknown: a rejected promise's reason has no static type.
 		).catch((e: unknown) => e);
 		expect(result).not.toBe('stale-api-key');
 	});

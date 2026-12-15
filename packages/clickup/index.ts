@@ -1505,11 +1505,12 @@ export function clickup<const T extends ClickupPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: ClickupKeyBuilderContext, source) => {
-			// A key in options is an API key: it must not stand in for an OAuth token.
+			// A key in options is a token the caller supplied. A Hub-managed connection
+			// must use Hub's token, never a leftover key.
 			if (
 				source === 'endpoint' &&
 				options.key !== undefined &&
-				(ctx.authType ?? options.authType) === 'api_key'
+				(ctx.authType ?? options.authType) !== 'managed'
 			) {
 				return options.key;
 			}

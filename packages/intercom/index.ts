@@ -788,11 +788,12 @@ export function intercom<const T extends IntercomPluginOptions>(
 				return res;
 			}
 
-			// A key in options is an API key: it must not stand in for an OAuth token.
+			// A key in options is a token the caller supplied. A Hub-managed connection
+			// must use Hub's token, never a leftover key.
 			if (
 				source === 'endpoint' &&
 				options.key &&
-				(ctx.authType ?? options.authType) === 'api_key'
+				(ctx.authType ?? options.authType) !== 'managed'
 			) {
 				return options.key;
 			}
