@@ -44,6 +44,11 @@ function fakeDom() {
 	return FakeNode;
 }
 
+// installTranslatorGuard takes a DOM prototype. FakeNode implements only the
+// child-list calls the guard wraps, and node:test has no DOM to build a real
+// Node from, so its prototype goes in through `unknown` here, in one place.
+const asNodeProto = (proto: object) => proto as unknown as Node;
+
 const names = (node: { childNodes: { name: string }[] }) =>
 	node.childNodes.map((c) => c.name);
 
@@ -54,7 +59,7 @@ function translatedButton() {
 	assert.equal(
 		installTranslatorGuard(
 			(method) => conflicts.push(method),
-			FakeNode.prototype as unknown as Node,
+			asNodeProto(FakeNode.prototype),
 		),
 		true,
 	);
@@ -122,7 +127,7 @@ describe('installTranslatorGuard', () => {
 	it('installs once', () => {
 		const { FakeNode } = translatedButton();
 		assert.equal(
-			installTranslatorGuard(undefined, FakeNode.prototype as unknown as Node),
+			installTranslatorGuard(undefined, asNodeProto(FakeNode.prototype)),
 			false,
 		);
 	});
