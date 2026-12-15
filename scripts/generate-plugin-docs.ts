@@ -519,6 +519,27 @@ function pageTitleFrontmatter(title: string, sidebarTitle: string): string {
 	return `title: ${yamlDoubleQuotedScalar(title)}\nsidebarTitle: ${yamlDoubleQuotedScalar(sidebarTitle)}`;
 }
 
+/**
+ * Reference pages Google lists as "crawled, currently not indexed": per-resource
+ * API pages, database pages and webhook pages. They get `noindex: true`, which
+ * also drops them from the sitemap (and from Mintlify search and the assistant).
+ * Pages that had Search Console clicks in the 90 days to 2026-12-12 stay indexed.
+ */
+export const INDEXED_REFERENCE_PAGES = new Set([
+	'xquik/webhooks',
+	'contextsevenmcp/database',
+	'github/database',
+	'imgbb/database',
+]);
+
+export function noindexFrontmatter(
+	pluginId: string,
+	kind: 'api-resource' | 'database' | 'webhooks' | 'webhooks-group',
+): string {
+	if (INDEXED_REFERENCE_PAGES.has(`${pluginId}/${kind}`)) return '';
+	return '\nnoindex: true';
+}
+
 function sortAuthTypesForTabs(
 	types: string[],
 	preferred: string | undefined,
@@ -1770,7 +1791,7 @@ ${sections.join('\n')}
 			slug: page.slug,
 			mdx: `---
 ${pageTitleFrontmatter(`${title} API: ${resource}${partNote}`, sidebar)}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'api-resource')}
 ---
 
 <Info>
@@ -1891,7 +1912,7 @@ function buildDbMdx(
 		);
 		return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 No local \`.search()\` operations are available for ${title}. To read its data, call the [API operations](/plugins/${pluginId}/api), which return what ${title} has at that moment.
@@ -1946,7 +1967,7 @@ No local \`.search()\` operations are available for ${title}. To read its data, 
 	);
 	return `---
 ${pageTitleFrontmatter(`${title} database`, 'Database')}
-description: ${yamlDoubleQuotedScalar(dbDescription)}
+description: ${yamlDoubleQuotedScalar(dbDescription)}${noindexFrontmatter(pluginId, 'database')}
 ---
 
 The ${title} plugin syncs data locally. Use \`corsair.${pluginId}.db.<entity>.search({ data, limit?, offset? })\` with the filters listed per entity.
@@ -2069,7 +2090,7 @@ export function buildWebhooksMdx(
 	);
 	const page = (map: string, events: string) => `---
 ${pageTitleFrontmatter(`${title} webhooks`, 'Webhooks')}
-description: ${yamlDoubleQuotedScalar(whDescription)}
+description: ${yamlDoubleQuotedScalar(whDescription)}${noindexFrontmatter(pluginId, 'webhooks')}
 ---
 
 The ${title} plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/${pluginId}/overview) for setup context and the exact URL shape).
@@ -2181,7 +2202,7 @@ ${events}
 			slug: p.slug,
 			mdx: `---
 ${pageTitleFrontmatter(`${title} webhooks: ${group}${partNote}`, sidebar)}
-description: ${yamlDoubleQuotedScalar(description)}
+description: ${yamlDoubleQuotedScalar(description)}${noindexFrontmatter(pluginId, 'webhooks-group')}
 ---
 
 <Info>

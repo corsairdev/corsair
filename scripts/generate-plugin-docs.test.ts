@@ -100,3 +100,30 @@ test('only Iterable maps a processing failure to a retryable 503', () => {
 		);
 	}
 });
+
+test('webhook pages are noindex unless the page had Search Console clicks', () => {
+	for (const [pluginId, noindex] of [
+		['demo', true],
+		['xquik', false],
+	] as const) {
+		const page = buildWebhooksMdx(pluginId, pluginId, {
+			...data,
+			pluginId,
+			webhooks: [
+				{
+					path: pluginId + '.webhooks.event.created',
+					payload: { kind: 'object', fields: [] },
+					usageExample: '',
+				},
+			],
+		}).index;
+		assert.equal(page.includes('\nnoindex: true\n---'), noindex);
+	}
+});
+
+test('the API index and overview stay indexed', () => {
+	const overview = buildMainMdx({ ...options, docsConfig: { apiExamples } });
+	const reference = buildApiMdx('demo', 'Demo', data, apiExamples).index;
+	assert.ok(!overview.includes('noindex'));
+	assert.ok(!reference.includes('noindex'));
+});
