@@ -130,6 +130,35 @@ describe('monday keyBuilder', () => {
 		).resolves.toBe('api-key-1');
 	});
 
+	it('does not let a key in options stand in for the oauth_2 token', async () => {
+		const plugin = monday({ authType: 'oauth_2', key: 'stale-api-key' });
+		const keys = tokenKeys({
+			accessToken: 'access-1',
+			expiresAt: now() + 3600,
+			refreshToken: 'refresh-1',
+		});
+		await expect(
+			resolveKey(plugin, {
+				authType: 'oauth_2',
+				options: plugin.options,
+				tenantId: 'default',
+				keys,
+			}),
+		).resolves.toBe('access-1');
+	});
+
+	it('still uses a key in options for api_key', async () => {
+		const plugin = monday({ key: 'inline-key' });
+		await expect(
+			resolveKey(plugin, {
+				authType: 'api_key',
+				options: plugin.options,
+				tenantId: 'default',
+				keys: { get_api_key: async () => 'stored-key' },
+			}),
+		).resolves.toBe('inline-key');
+	});
+
 	it('uses a stored oauth_2 access token without calling monday.com', async () => {
 		const plugin = monday({ authType: 'oauth_2' });
 		const keys = tokenKeys({

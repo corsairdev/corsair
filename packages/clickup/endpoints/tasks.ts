@@ -461,7 +461,15 @@ export async function attachmentsCreate(
 		},
 	);
 	if (!res.ok) {
-		throw new ClickupAPIError(`Attachment upload failed: ${res.status}`);
+		const retryAfterSeconds = Number(res.headers.get('retry-after'));
+		throw new ClickupAPIError(
+			`Attachment upload failed: ${res.status}`,
+			undefined,
+			res.status,
+			Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+				? retryAfterSeconds * 1000
+				: undefined,
+		);
 	}
 	// unknown: ClickUp attachment payloads vary by file kind; Zod validates below.
 	const data: unknown = await res.json();

@@ -5,6 +5,10 @@ export class ClickupAPIError extends Error {
 	constructor(
 		message: string,
 		public readonly code?: string,
+		// HTTP status and Retry-After (ms) of a failed direct-fetch call, so core
+		// can refresh after a 401 and the 429 handler can wait as asked.
+		public readonly status?: number,
+		public readonly retryAfter?: number,
 	) {
 		super(message);
 		this.name = 'ClickupAPIError';
