@@ -3,7 +3,7 @@ import type {
 	OpenAPIConfig,
 	RateLimitConfig,
 } from 'corsair/http';
-import { request } from 'corsair/http';
+import { ApiError, request } from 'corsair/http';
 
 export class BoxAPIError extends Error {
 	constructor(
@@ -74,6 +74,9 @@ export async function makeBoxRequest<T>(
 		});
 		return response;
 	} catch (error) {
+		// Keep ApiError as is: core reads its status to refresh a token after a
+		// 401 (managed connections) and to honour retryAfter.
+		if (error instanceof ApiError) throw error;
 		if (error instanceof Error) {
 			throw new BoxAPIError(error.message);
 		}
