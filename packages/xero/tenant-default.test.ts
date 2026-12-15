@@ -64,3 +64,78 @@ describe('Xero tenant default', () => {
 		);
 	});
 });
+
+function serveWith(
+	handler: (url: string) => { status: number; body: unknown },
+) {
+	calls = [];
+	// unknown: a fetch double that answers only what makeXeroRequest asks.
+	global.fetch = (async (input: unknown, init?: RequestInit) => {
+		const url = String(input);
+		const headers = Object.fromEntries(
+			new Headers(
+				init?.headers as ConstructorParameters<typeof Headers>[0],
+			).entries(),
+		);
+		calls.push({ url, headers });
+		const { status, body } = handler(url);
+		return new Response(JSON.stringify(body), {
+			status,
+			headers: { 'Content-Type': 'application/json' },
+		});
+	}) as unknown as typeof fetch;
+}
+
+describe('Xero tenant default, review cases', () => {
+	it('makes one lookup for concurrent first calls on the same token', async () => {
+		serve([{ tenantId: 'org-1' }]);
+		await Promise.all([
+			makeXeroRequest('/Contacts', 'token-e'),
+			makeXeroRequest('/Invoices', 'token-e'),
+		]);
+		expect(calls.filter((c) => c.url.endsWith('/connections'))).toHaveLength(1);
+	});
+
+	it('prefers an ORGANISATION over a Practice Manager connection', async () => {
+		serveWith((url) =>
+			url.endsWith('/connections')
+				? {
+						status: 200,
+						body: [
+							{ tenantId: 'pm-1', tenantType: 'PRACTICEMANAGER' },
+							{ tenantId: 'org-7', tenantType: 'ORGANISATION' },
+						],
+					}
+				: { status: 200, body: {} },
+		);
+		await makeXeroRequest('/Contacts', 'token-f');
+		expect(calls.at(-1)?.headers['xero-tenant-id']).toBe('org-7');
+	});
+
+	it('sends no tenant header when /connections refuses the token (client credentials)', async () => {
+		serveWith((url) =>
+			url.endsWith('/connections')
+				? { status: 400, body: { Title: 'Bad Request' } }
+				: { status: 200, body: { Contacts: [] } },
+		);
+		await makeXeroRequest('/Contacts', 'token-g');
+		const contacts = calls.find((c) => c.url.includes('/Contacts'));
+		expect(contacts?.headers['xero-tenant-id']).toBeUndefined();
+	});
+
+	it('forgets a defaulted organisation that Xero refuses, so the next call looks again', async () => {
+		let refuse = true;
+		serveWith((url) => {
+			if (url.endsWith('/connections'))
+				return { status: 200, body: [{ tenantId: 'org-gone' }] };
+			if (refuse) {
+				refuse = false;
+				return { status: 403, body: { Title: 'Forbidden' } };
+			}
+			return { status: 200, body: { Contacts: [] } };
+		});
+		await expect(makeXeroRequest('/Contacts', 'token-h')).rejects.toBeDefined();
+		await makeXeroRequest('/Contacts', 'token-h');
+		expect(calls.filter((c) => c.url.endsWith('/connections'))).toHaveLength(2);
+	});
+});
