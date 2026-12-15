@@ -248,6 +248,7 @@ describe('intercom options.key without an auth type in the context', () => {
 		const ctx = { options: plugin.options, tenantId: 'default' } as never;
 		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).rejects.toMatchObject({
 			name: 'AuthMissingError',
+			authType: 'managed',
 		});
 	});
 });

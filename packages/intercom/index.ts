@@ -819,7 +819,7 @@ export function intercom<const T extends IntercomPluginOptions>(
 				return resolveManagedAccessToken(ctx, 'intercom');
 			}
 
-			throw new AuthMissingError('intercom', ctx.authType ?? 'api_key');
+			throw new AuthMissingError('intercom', ctx.authType ?? options.authType);
 		},
 	} satisfies InternalIntercomPlugin;
 }

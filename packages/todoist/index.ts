@@ -549,7 +549,7 @@ export function todoist<const T extends TodoistPluginOptions>(
 				return resolveManagedAccessToken(ctx, 'todoist');
 			}
 
-			throw new AuthMissingError('todoist', ctx.authType ?? 'api_key');
+			throw new AuthMissingError('todoist', ctx.authType ?? options.authType);
 		},
 	} satisfies InternalTodoistPlugin;
 }

@@ -634,7 +634,7 @@ export function monday<const T extends MondayPluginOptions>(
 				return resolveManagedAccessToken(ctx, 'monday');
 			}
 
-			throw new AuthMissingError('monday', ctx.authType ?? 'api_key');
+			throw new AuthMissingError('monday', ctx.authType ?? options.authType);
 		},
 	} satisfies InternalMondayPlugin;
 }

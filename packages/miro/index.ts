@@ -639,7 +639,7 @@ export function miro<const T extends MiroPluginOptions>(
 				return resolveManagedAccessToken(ctx, 'miro');
 			}
 
-			throw new AuthMissingError('miro', ctx.authType ?? 'api_key');
+			throw new AuthMissingError('miro', ctx.authType ?? options.authType);
 		},
 	} satisfies InternalMiroPlugin;
 }
