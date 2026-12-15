@@ -271,6 +271,63 @@ export function encodeSlashPath(value: string): string {
 	return segments.map(encodeURIComponent).join('/');
 }
 
+/** `2026-12-15`, `2026-12-15T09:30`, `2026-12-15T09:30:00.123+05:30` and the like. */
+const ISO_8601 =
+	/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?(Z|[+-]\d{2}:?\d{2})?)?$/i;
+
+/**
+ * A time filter as the epoch milliseconds ZohoCliq reads: a whole number (or
+ * a string of digits) goes as it is, and an ISO 8601 date or date-time is
+ * converted. A date-time without an offset, and a bare date, are UTC. Returns
+ * null for anything else, including a date that doesn't exist (02-30).
+ */
+// `unknown` because the value is a validated number or string of either form.
+export function toEpochMillis(value: unknown): string | null {
+	if (typeof value === 'number') {
+		return Number.isSafeInteger(value) && value >= 0 ? String(value) : null;
+	}
+	if (typeof value !== 'string') return null;
+	const text = value.trim();
+	if (/^\d{1,16}$/.test(text)) return text;
+	const match = ISO_8601.exec(text);
+	if (!match) return null;
+	const [, year, month, day, hour, minute, second, fraction, offset] = match;
+	const date = new Date(Date.UTC(Number(year), Number(month) - 1, Number(day)));
+	if (
+		date.getUTCFullYear() !== Number(year) ||
+		date.getUTCMonth() !== Number(month) - 1 ||
+		date.getUTCDate() !== Number(day)
+	) {
+		return null;
+	}
+	// Check the clock as written, before the fraction is cut to milliseconds:
+	// Date.parse accepts 24:00:00.000 (next midnight), which would turn an
+	// invalid 24:00:00.0001 into a different day. Same for the offset.
+	if (
+		(hour !== undefined && Number(hour) > 23) ||
+		(minute !== undefined && Number(minute) > 59) ||
+		(second !== undefined && Number(second) > 59)
+	) {
+		return null;
+	}
+	if (offset && offset.toUpperCase() !== 'Z') {
+		const digits = offset.replace(':', '');
+		if (Number(digits.slice(1, 3)) > 23 || Number(digits.slice(3, 5)) > 59) {
+			return null;
+		}
+	}
+	const zone =
+		!offset || offset.toUpperCase() === 'Z'
+			? 'Z'
+			: offset.includes(':')
+				? offset
+				: `${offset.slice(0, 3)}:${offset.slice(3)}`;
+	const millis = Date.parse(
+		`${year}-${month}-${day}T${hour ?? '00'}:${minute ?? '00'}:${second ?? '00'}.${(fraction ?? '').padEnd(3, '0').slice(0, 3)}${zone}`,
+	);
+	return Number.isNaN(millis) ? null : String(millis);
+}
+
 /** The longest next-page token passed back; anything longer is not one. */
 const MAX_CURSOR_LENGTH = 8192;
 
@@ -343,10 +400,34 @@ export function createZohoCliqOperation<Id extends ZohoCliqOperationId>(
 				case 'header':
 					headers[field.header ?? field.wire] = String(value);
 					break;
-				case 'query':
+				case 'query': {
+					if (field.epochMs) {
+						const millis = toEpochMillis(value);
+						if (millis === null) {
+							throw new Error(
+								`Invalid input for zohocliq ${id}: ${field.name}: expected epoch milliseconds or an ISO 8601 date-time such as 2026-12-15T00:00:00Z`,
+							);
+						}
+						query[field.wire] = millis;
+						break;
+					}
 					query[field.wire] = queryValue(value, field.join);
 					break;
+				}
 			}
+		}
+		// ZohoCliq refuses (or answers nothing for) a range that ends before it starts.
+		const from = query.from_time;
+		const to = query.to_time;
+		if (
+			typeof from === 'string' &&
+			typeof to === 'string' &&
+			fields.some((field) => field.epochMs) &&
+			Number(from) >= Number(to)
+		) {
+			throw new Error(
+				`Invalid input for zohocliq ${id}: from_time must be earlier than to_time`,
+			);
 		}
 
 		// Slash-keeping values are encoded here, segment by segment, and sent
