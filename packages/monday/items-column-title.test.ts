@@ -15,13 +15,16 @@ const ctx = {
 	options: {},
 } as unknown as Parameters<typeof list>[0];
 
-const columnValue = {
-	id: 'status',
-	column: { title: 'Status' },
-	text: 'Done',
-	value: '{"index":1}',
-	type: 'status',
-};
+/** A fresh column value per call: the endpoints write `title` onto it. */
+function columnValue() {
+	return {
+		id: 'status',
+		column: { title: 'Status' },
+		text: 'Done',
+		value: '{"index":1}',
+		type: 'status',
+	};
+}
 
 function sentQuery(): string {
 	// unknown: request options carry the GraphQL body.
@@ -45,7 +48,9 @@ describe('monday column values', () => {
 					{
 						items_page: {
 							cursor: null,
-							items: [{ id: '1', name: 'Item', column_values: [columnValue] }],
+							items: [
+								{ id: '1', name: 'Item', column_values: [columnValue()] },
+							],
 						},
 					},
 				],
@@ -68,12 +73,15 @@ describe('monday column values', () => {
 	it('returns the column title as title (items.get)', async () => {
 		mockRequest.mockResolvedValue({
 			data: {
-				items: [{ id: '1', name: 'Item', column_values: [columnValue] }],
+				items: [{ id: '1', name: 'Item', column_values: [columnValue()] }],
 			},
 		} as never);
 
 		const result = await get(ctx, { item_id: '1' });
 
+		expect(sentQuery()).toContain(
+			'column_values { id column { title } text value type }',
+		);
 		expect(result.items[0]?.column_values?.[0]?.title).toBe('Status');
 	});
 });
