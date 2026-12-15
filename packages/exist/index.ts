@@ -94,9 +94,13 @@ export type ExistScope =
  * attribute groups.
  * @see https://developer.exist.io/guide/best_practices/
  */
+// Requesting every scope makes Exist's consent page add a "read/write all
+// groups" choice that its own form then rejects ("'read/write' is not a valid
+// scope"), so no one can approve. Leave out weather_write: Exist's own weather
+// service fills those attributes, so an agent rarely needs to write them.
 export const EXIST_DEFAULT_SCOPES: ExistScope[] = [
 	...EXIST_READ_SCOPES,
-	...EXIST_WRITE_SCOPES,
+	...EXIST_WRITE_SCOPES.filter((scope) => scope !== 'weather_write'),
 ];
 
 export const existAuthConfig = {

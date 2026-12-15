@@ -17,3 +17,16 @@ describe('attributes.acquire response', () => {
 		);
 	});
 });
+
+describe('default OAuth scopes', () => {
+	it("never asks for every scope, which breaks Exist's consent page", async () => {
+		const { EXIST_DEFAULT_SCOPES, EXIST_READ_SCOPES, EXIST_WRITE_SCOPES } =
+			await import('./index');
+		expect(EXIST_DEFAULT_SCOPES.length).toBeLessThan(
+			EXIST_READ_SCOPES.length + EXIST_WRITE_SCOPES.length,
+		);
+		expect(EXIST_DEFAULT_SCOPES).not.toContain('weather_write');
+		expect(EXIST_DEFAULT_SCOPES).toContain('manual_write');
+		expect(EXIST_DEFAULT_SCOPES).toContain('mood_write');
+	});
+});
