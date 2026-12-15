@@ -25,6 +25,7 @@ export const BaseProviders = [
 	'adobefirefly',
 	'adobepdfservices',
 	'adobesign',
+	'adrapid',
 	'adtraction',
 	'activetrail',
 	'acuityscheduling',
@@ -1574,6 +1575,7 @@ export const ProviderDisplayNames = {
 	adobefirefly: 'Adobe Firefly',
 	adobepdfservices: 'Adobe PDF Services',
 	adobesign: 'Adobe Acrobat Sign',
+	adrapid: 'Adrapid',
 	adtraction: 'Adtraction',
 	activetrail: 'Active Trail',
 	acuityscheduling: 'Acuity Scheduling',
@@ -3130,6 +3132,7 @@ export type AllProviders =
 	| 'adobefirefly'
 	| 'adobepdfservices'
 	| 'adobesign'
+	| 'adrapid'
 	| 'adtraction'
 	| 'activetrail'
 	| 'acuityscheduling'
