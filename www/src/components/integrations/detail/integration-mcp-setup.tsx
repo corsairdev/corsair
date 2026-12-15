@@ -44,8 +44,9 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 				<a href={CHATGPT_LISTING_URL} target="_blank" rel="noopener noreferrer">
 					Corsair from ChatGPT&apos;s plugin directory
 				</a>
-				, connect it and sign in. A custom MCP server with the address works
-				too, but personal plans get its read tools only.
+				, connect it and sign in. A custom MCP server with the address also
+				works on the web; OpenAI lists custom MCP servers for Business,
+				Enterprise and Edu plans.
 			</>
 		),
 	},
@@ -161,8 +162,7 @@ export function IntegrationMcpSetup({
 						</p>
 						<p className="mt-2 text-sm">
 							If your link lets the agent add apps, you can skip this: it gives
-							you a sign-in link the first time it needs {displayName}. On a
-							ChatGPT personal plan, connect {displayName} here first.
+							you a sign-in link the first time it needs {displayName}.
 						</p>
 					</Step>
 
