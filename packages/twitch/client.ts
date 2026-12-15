@@ -44,9 +44,128 @@ export async function tryGetStoredKey(
 export type TwitchCallContext = {
 	key: string;
 	tenantId?: string;
-	options: { baseUrl?: string; clientId?: string };
+	options: { authType?: string; baseUrl?: string; clientId?: string };
 	keys?: TwitchContext['keys'];
+	/** Set by the keyBuilder: renews the token (managed and oauth_2). */
+	_refreshAuth?: () => Promise<string>;
 };
+
+/** Twitch's token check: who issued a token, for whom, with which scopes. */
+export const TWITCH_VALIDATE_URL = 'https://id.twitch.tv/oauth2/validate';
+
+/** How long the token check may take. */
+const TWITCH_VALIDATE_TIMEOUT_MS = 15_000;
+
+/** Most tokens whose client ID is remembered; the oldest is dropped first. */
+const MAX_CACHED_CLIENT_IDS = 100;
+
+/**
+ * Access token -> the check of which client issued it, for managed connections.
+ * The pending check is stored, so calls made at the same time share one request.
+ */
+const managedClientIds = new Map<string, Promise<string>>();
+
+/** The Twitch validate endpoint turned the token away (HTTP 401). */
+export class TwitchTokenInvalidError extends Error {
+	readonly status = 401;
+	constructor() {
+		super(
+			'Twitch rejected the managed access token (validate returned 401). Reconnect the Twitch account.',
+		);
+		this.name = 'TwitchTokenInvalidError';
+	}
+}
+
+/** Retries of the validate call after a 429 or a 5xx, honouring Retry-After. */
+const TWITCH_VALIDATE_RETRIES = 2;
+
+/** The longest Retry-After wait the validate call honours, in milliseconds. */
+const TWITCH_VALIDATE_MAX_WAIT_MS = 10_000;
+
+/** Retry-After in seconds or as an HTTP date, else 1 s then 2 s; at most 10 s. */
+export function validateRetryWaitMs(
+	retryAfter: string | null,
+	attempt: number,
+	now: number = Date.now(),
+): number {
+	let wait = 1000 * 2 ** attempt;
+	if (retryAfter !== null && retryAfter.trim() !== '') {
+		const seconds = Number(retryAfter);
+		const date = Date.parse(retryAfter);
+		if (Number.isFinite(seconds)) wait = seconds * 1000;
+		else if (Number.isFinite(date)) wait = date - now;
+	}
+	return Math.min(Math.max(wait, 0), TWITCH_VALIDATE_MAX_WAIT_MS);
+}
+
+/** GETs Twitch's validate endpoint, trying again after a 429 or a 5xx. */
+async function validateWithRetry(token: string): Promise<Response> {
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(TWITCH_VALIDATE_URL, {
+			method: 'GET',
+			headers: { Authorization: `OAuth ${token}` },
+			signal: AbortSignal.timeout(TWITCH_VALIDATE_TIMEOUT_MS),
+		});
+		const retryable = response.status === 429 || response.status >= 500;
+		if (!retryable || attempt >= TWITCH_VALIDATE_RETRIES) return response;
+		await response.body?.cancel().catch(() => undefined);
+		const wait = validateRetryWaitMs(
+			response.headers.get('retry-after'),
+			attempt,
+		);
+		await new Promise((resolve) => setTimeout(resolve, wait));
+	}
+}
+
+async function fetchClientId(token: string): Promise<string> {
+	const response = await validateWithRetry(token);
+	if (response.status === 401) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new TwitchTokenInvalidError();
+	}
+	if (!response.ok) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new Error(
+			`Twitch token validation failed with HTTP ${response.status}`,
+		);
+	}
+	// `unknown` because the body is untrusted until its client_id is checked.
+	const body = (await response.json().catch(() => undefined)) as unknown;
+	const clientId =
+		typeof body === 'object' && body !== null && 'client_id' in body
+			? (body as { client_id?: unknown }).client_id
+			: undefined;
+	if (typeof clientId !== 'string' || clientId.length === 0) {
+		throw new Error('Twitch token validation answered without a client_id');
+	}
+	return clientId;
+}
+
+/**
+ * The client ID that issued a token, from Twitch's validate endpoint. A managed
+ * connection signs in through Corsair's Twitch app, whose client ID the tenant
+ * never holds, and Helix refuses a token whose Client-Id header doesn't match.
+ * Cached per token (a failed check is dropped, so the next call asks again).
+ */
+export function twitchClientIdForToken(token: string): Promise<string> {
+	const cached = managedClientIds.get(token);
+	if (cached) return cached;
+	if (managedClientIds.size >= MAX_CACHED_CLIENT_IDS) {
+		const oldest = managedClientIds.keys().next().value;
+		if (oldest !== undefined) managedClientIds.delete(oldest);
+	}
+	const pending = fetchClientId(token);
+	managedClientIds.set(token, pending);
+	pending.catch(() => {
+		if (managedClientIds.get(token) === pending) managedClientIds.delete(token);
+	});
+	return pending;
+}
+
+/** Empties the token -> client ID cache (tests). */
+export function clearTwitchClientIdCache(): void {
+	managedClientIds.clear();
+}
 
 /**
  * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
@@ -113,6 +232,33 @@ export function baseUrlOf(ctx: TwitchCallContext): string {
 		);
 	}
 	return configured.replace(/\/+$/, '');
+}
+
+/**
+ * The token to send and the client ID that goes with it. A managed token comes
+ * from Corsair's Twitch app, so Twitch is asked which client issued it. If
+ * Twitch rejects a token that still looked fresh, it is renewed once through the
+ * endpoint's `_refreshAuth` and checked again before any Helix request is sent,
+ * so writes (which core never replays) get the renewal too.
+ */
+async function getCredentials(
+	ctx: TwitchCallContext,
+): Promise<{ clientId: string; key: string }> {
+	if (ctx.options.authType !== 'managed') {
+		return { clientId: await getClientId(ctx), key: ctx.key };
+	}
+	try {
+		return { clientId: await twitchClientIdForToken(ctx.key), key: ctx.key };
+	} catch (error) {
+		if (
+			!(error instanceof TwitchTokenInvalidError) ||
+			typeof ctx._refreshAuth !== 'function'
+		) {
+			throw error;
+		}
+		const key = await ctx._refreshAuth();
+		return { clientId: await twitchClientIdForToken(key), key };
+	}
 }
 
 async function getClientId(ctx: TwitchCallContext): Promise<string> {
@@ -202,10 +348,11 @@ export async function makeTwitchRequest(
 		throw new AuthMissingError('twitch', 'api_key');
 	}
 	const base = baseUrlOf(ctx);
+	const { clientId, key } = await getCredentials(ctx);
 	const config = configFor(
-		await getClientId(ctx),
+		clientId,
 		base,
-		ctx.key,
+		key,
 		options.timeoutMs,
 		options.rawPathValues,
 	);
@@ -227,7 +374,7 @@ export async function makeTwitchRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			throw withoutRequestData(error, ctx.key, base, options.sensitive);
+			throw withoutRequestData(error, key, base, options.sensitive);
 		}
 		throw error;
 	}
@@ -578,10 +725,11 @@ export async function makeTwitchHeaderPagedRequest(
 		throw new Error('Twitch header paging is for GET routes only');
 	}
 	const base = baseUrlOf(ctx);
+	const { clientId, key } = await getCredentials(ctx);
 	const config = configFor(
-		await getClientId(ctx),
+		clientId,
 		base,
-		ctx.key,
+		key,
 		options.timeoutMs,
 		options.rawPathValues,
 	);
@@ -640,7 +788,7 @@ export async function makeTwitchHeaderPagedRequest(
 					response.statusText || `HTTP ${response.status}`,
 					retryAfter === undefined ? undefined : { retryAfter },
 				),
-				ctx.key,
+				key,
 				base,
 				options.sensitive,
 			);

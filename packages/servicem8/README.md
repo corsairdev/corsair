@@ -43,7 +43,7 @@ pnpm add @corsair-dev/servicem8
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
 
 Private apps use an API key. Public apps use an OAuth access token, with
 `authType: 'oauth_2'`; custom-field deletion requires OAuth. The default OAuth

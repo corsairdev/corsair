@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	KEAP_OAUTH_AUTH_URL,
 	KEAP_OAUTH_TOKEN_URL,
@@ -35,7 +36,7 @@ import {
 } from './webhooks';
 
 export type KeapPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/**
 	 * A Keap Personal Access Token, Service Account Key or OAuth access token for the default
 	 * tenant, sent as a Bearer token. Leave it out to use the connected account's key or token (an
@@ -70,6 +71,7 @@ export type KeapPluginOptions = {
 export const keapAuthConfig = {
 	api_key: {},
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type KeapContext = CorsairPluginContext<
@@ -180,8 +182,16 @@ export function keap<const T extends KeapPluginOptions>(
 			}
 			if (source !== 'endpoint') return '';
 			// The key option is the default tenant's; another tenant uses its own connection.
-			if (isDefaultTenant && options.key) return options.key;
+			// A Hub-managed connection uses Hub's token, never a leftover key.
+			if (
+				isDefaultTenant &&
+				options.key &&
+				(ctx.authType ?? options.authType) !== 'managed'
+			)
+				return options.key;
 			if (!ctx.keys) throw new AuthMissingError('keap', ctx.authType);
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'keap');
 			if (ctx.authType === 'oauth_2') {
 				// Access tokens last 24 hours and each refresh replaces the refresh token: core stores
 				// the new pair after each refresh and shares one refresh between concurrent calls.
