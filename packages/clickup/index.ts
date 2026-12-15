@@ -10,7 +10,7 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { getOAuthAccessToken } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	ChatEndpoints,
@@ -1531,6 +1531,12 @@ export function clickup<const T extends ClickupPluginOptions>(
 
 			if (source === 'endpoint' && ctx.authType === 'managed') {
 				return resolveManagedAccessToken(ctx, 'clickup');
+			}
+
+			// An endpoint call that reached here has no credential (for example a
+			// managed connection without storage): fail loudly, not with an empty token.
+			if (source === 'endpoint') {
+				throw new AuthMissingError('clickup', ctx.authType ?? options.authType);
 			}
 
 			return '';
