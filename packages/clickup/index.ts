@@ -10,6 +10,8 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	ChatEndpoints,
 	ChecklistsEndpoints,
@@ -40,7 +42,7 @@ import { errorHandlers } from './error-handlers';
 import { ClickupSchema } from './schema';
 
 export type ClickupPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalClickupPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -1443,7 +1445,16 @@ export const clickupAuthConfig = {
 	api_key: {
 		account: ['tenant_external_id'] as const,
 	},
+	oauth_2: {
+		account: ['tenant_external_id'] as const,
+	},
+	managed: {
+		account: ['tenant_external_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+export const CLICKUP_AUTH_URL = 'https://app.clickup.com/api';
+export const CLICKUP_TOKEN_URL = 'https://api.clickup.com/api/v2/oauth/token';
 
 export type BaseClickupPlugin<T extends ClickupPluginOptions> = CorsairPlugin<
 	'clickup',
@@ -1472,6 +1483,15 @@ export function clickup<const T extends ClickupPluginOptions>(
 	return {
 		id: 'clickup',
 		authConfig: clickupAuthConfig,
+		// ClickUp has no OAuth scopes: on the consent page the user picks the
+		// Workspaces the app may reach.
+		oauthConfig: {
+			providerName: 'ClickUp',
+			authUrl: CLICKUP_AUTH_URL,
+			tokenUrl: CLICKUP_TOKEN_URL,
+			scopes: [],
+			tokenAuthMethod: 'body',
+		},
 		schema: ClickupSchema,
 		options: options,
 		hooks: options.hooks,
@@ -1492,6 +1512,19 @@ export function clickup<const T extends ClickupPluginOptions>(
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				const res = await ctx.keys.get_api_key();
 				return res ?? '';
+			}
+
+			// ClickUp access tokens don't expire and come without a refresh
+			// token: the stored token is used until the user revokes the app.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'clickup',
+					tokenUrl: CLICKUP_TOKEN_URL,
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'clickup');
 			}
 
 			return '';

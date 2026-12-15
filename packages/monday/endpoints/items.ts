@@ -30,7 +30,7 @@ export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			limit: input.limit,
@@ -72,7 +72,7 @@ export const get: MondayEndpoints['itemsGet'] = async (ctx, input) => {
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ itemId: input.item_id },
 	);
 
@@ -88,7 +88,7 @@ export const create: MondayEndpoints['itemsCreate'] = async (ctx, input) => {
 				name
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			itemName: input.item_name,
@@ -113,7 +113,7 @@ export const update: MondayEndpoints['itemsUpdate'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			itemId: input.item_id,
@@ -138,7 +138,7 @@ export const move: MondayEndpoints['itemsMove'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			itemId: input.item_id,
 			groupId: input.group_id,
@@ -161,7 +161,7 @@ export const archive: MondayEndpoints['itemsArchive'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ itemId: input.item_id },
 	);
 
@@ -184,7 +184,7 @@ export const deleteitem: MondayEndpoints['itemsDelete'] = async (
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ itemId: input.item_id },
 	);
 

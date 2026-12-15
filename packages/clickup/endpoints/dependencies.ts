@@ -15,7 +15,7 @@ export async function add(
 	const { task_id, custom_task_ids, team_id, ...body } = input;
 	const response = await makeClickupRequest<DependenciesAddResponse>(
 		`task/${task_id}/dependency`,
-		ctx.key,
+		ctx,
 		{
 			method: 'POST',
 			body,
@@ -39,7 +39,7 @@ export async function deleteFn(
 	const { task_id, ...query } = input;
 	const response = await makeClickupRequest<DependenciesDeleteResponse>(
 		`task/${task_id}/dependency`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', query },
 	);
 

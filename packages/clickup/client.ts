@@ -22,9 +22,32 @@ export type ClickupQueryValue =
 	| boolean
 	| ReadonlyArray<string | number>;
 
+export type ClickupAuthType = 'api_key' | 'oauth_2' | 'managed';
+
+/**
+ * The token alone (sent as a personal API token), or an endpoint context,
+ * which carries the token and the plugin's auth type.
+ */
+export type ClickupCredentials =
+	| string
+	| {
+			readonly key: string;
+			readonly options?: { readonly authType?: ClickupAuthType };
+	  };
+
+/**
+ * ClickUp takes a personal API token (`pk_…`) raw in `Authorization`, and an
+ * OAuth access token (oauth_2, or managed through Corsair) as a bearer token.
+ */
+export function clickupAuthorization(credentials: ClickupCredentials): string {
+	if (typeof credentials === 'string') return credentials;
+	const authType = credentials.options?.authType ?? 'api_key';
+	return authType === 'api_key' ? credentials.key : `Bearer ${credentials.key}`;
+}
+
 export async function makeClickupRequest<T>(
 	endpoint: string,
-	token: string,
+	credentials: ClickupCredentials,
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		version?: ClickupApiVersion;
@@ -42,7 +65,7 @@ export async function makeClickupRequest<T>(
 		CREDENTIALS: 'omit',
 		HEADERS: {
 			'Content-Type': 'application/json',
-			Authorization: token,
+			Authorization: clickupAuthorization(credentials),
 		},
 	};
 

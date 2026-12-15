@@ -13,7 +13,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Comments,
 	Labels,
@@ -49,7 +50,7 @@ import type {
 } from './webhooks/types';
 
 export type TodoistPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	// Optional: Direct API key (overrides key manager)
 	key?: string;
 	// Optional: Webhook secret for signature verification
@@ -418,7 +419,25 @@ export const todoistAuthConfig = {
 	api_key: {
 		account: ['user_id'] as const,
 	},
+	oauth_2: {
+		account: ['user_id'] as const,
+	},
+	managed: {
+		account: ['user_id'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+export const TODOIST_AUTH_URL = 'https://app.todoist.com/oauth/authorize';
+export const TODOIST_TOKEN_URL = 'https://api.todoist.com/oauth/access_token';
+
+/**
+ * Todoist reads `scope` as one comma-separated list, so the scopes go in as a
+ * single entry: core joins `scopes` with spaces. `project:delete` is its own
+ * scope, separate from `data:delete`.
+ */
+export const todoistOAuthScopes = [
+	'data:read_write,data:delete,project:delete',
+] as const;
 
 export type BaseTodoistPlugin<T extends TodoistPluginOptions> = CorsairPlugin<
 	'todoist',
@@ -449,6 +468,13 @@ export function todoist<const T extends TodoistPluginOptions>(
 	return {
 		id: 'todoist',
 		authConfig: todoistAuthConfig,
+		oauthConfig: {
+			providerName: 'Todoist',
+			authUrl: TODOIST_AUTH_URL,
+			tokenUrl: TODOIST_TOKEN_URL,
+			scopes: [...todoistOAuthScopes],
+			tokenAuthMethod: 'body',
+		},
 		schema: TodoistSchema,
 		options: options,
 		hooks: options.hooks,
@@ -503,7 +529,20 @@ export function todoist<const T extends TodoistPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('todoist', 'api_key');
+			// Todoist access tokens don't expire and come without a refresh
+			// token: the stored token is used until the user revokes it.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'todoist',
+					tokenUrl: TODOIST_TOKEN_URL,
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'todoist');
+			}
+
+			throw new AuthMissingError('todoist', ctx.authType ?? 'api_key');
 		},
 	} satisfies InternalTodoistPlugin;
 }

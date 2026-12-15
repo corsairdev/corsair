@@ -6,11 +6,13 @@ import type {
 	CorsairPluginContext,
 	KeyBuilderContext,
 	PickAuth,
+	PluginAuthConfig,
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	boardsCopy,
 	boardsCreate,
@@ -65,7 +67,7 @@ import { errorHandlers, mergeErrorHandlers } from './error-handlers';
 import { MiroSchema } from './schema';
 
 export type MiroPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	hooks?: InternalMiroPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -553,6 +555,18 @@ const miroEndpointMeta = {
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof miroEndpointsNested>;
 
+export const miroAuthConfig = {
+	api_key: {},
+	oauth_2: {},
+	managed: {},
+} as const satisfies PluginAuthConfig;
+
+export const MIRO_AUTH_URL = 'https://miro.com/oauth/authorize';
+export const MIRO_TOKEN_URL = 'https://api.miro.com/v1/oauth/token';
+
+/** The REST API scopes the board and item endpoints need. */
+export const miroOAuthScopes = ['boards:read', 'boards:write'] as const;
+
 export type BaseMiroPlugin<T extends MiroPluginOptions> = CorsairPlugin<
 	'miro',
 	typeof MiroSchema,
@@ -575,6 +589,14 @@ export function miro<const T extends MiroPluginOptions>(
 	};
 	return {
 		id: 'miro',
+		authConfig: miroAuthConfig,
+		oauthConfig: {
+			providerName: 'Miro',
+			authUrl: MIRO_AUTH_URL,
+			tokenUrl: MIRO_TOKEN_URL,
+			scopes: [...miroOAuthScopes],
+			tokenAuthMethod: 'body',
+		},
 		schema: MiroSchema,
 		options: options,
 		hooks: options.hooks,
@@ -595,6 +617,20 @@ export function miro<const T extends MiroPluginOptions>(
 			if (source === 'endpoint' && ctx.authType === 'api_key') {
 				const res = await ctx.keys.get_api_key();
 				if (res) return res;
+			}
+
+			// An app with expiring tokens gets 1-hour access tokens and 60-day
+			// refresh tokens that rotate on every refresh; an app without them
+			// gets a token that never expires and no refresh token.
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'miro',
+					tokenUrl: MIRO_TOKEN_URL,
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'miro');
 			}
 
 			throw new AuthMissingError('miro', ctx.authType ?? 'api_key');

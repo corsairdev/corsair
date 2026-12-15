@@ -13,7 +13,8 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Boards,
 	Columns,
@@ -50,7 +51,7 @@ import type {
 } from './webhooks/types';
 
 export type MondayPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
 	webhookSecret?: string;
 	hooks?: InternalMondayPlugin['hooks'];
@@ -486,7 +487,37 @@ export const mondayAuthConfig = {
 	api_key: {
 		account: ['accountId'] as const,
 	},
+	oauth_2: {
+		account: ['accountId'] as const,
+	},
+	managed: {
+		account: ['accountId'] as const,
+	},
 } as const satisfies PluginAuthConfig;
+
+// monday.com OAuth 2.1 (every app created now uses it): PKCE with S256,
+// access tokens that expire and single-use refresh tokens that rotate.
+export const MONDAY_AUTH_URL = 'https://auth.monday.com/oauth2/authorize';
+export const MONDAY_TOKEN_URL = 'https://auth.monday.com/oauth_ms/oauth/token';
+
+/**
+ * What the endpoints need. monday.com refuses a scope the app doesn't have
+ * ticked, so Corsair's app must tick every one of these.
+ */
+export const mondayOAuthScopes = [
+	'me:read',
+	'account:read',
+	'boards:read',
+	'boards:write',
+	'items:read',
+	'items:write',
+	'updates:read',
+	'updates:write',
+	'users:read',
+	'workspaces:read',
+	'webhooks:read',
+	'webhooks:write',
+] as const;
 
 export type BaseMondayPlugin<T extends MondayPluginOptions> = CorsairPlugin<
 	'monday',
@@ -512,6 +543,16 @@ export function monday<const T extends MondayPluginOptions>(
 	return {
 		id: 'monday',
 		authConfig: mondayAuthConfig,
+		oauthConfig: {
+			providerName: 'monday.com',
+			authUrl: MONDAY_AUTH_URL,
+			tokenUrl: MONDAY_TOKEN_URL,
+			scopes: [...mondayOAuthScopes],
+			tokenAuthMethod: 'body',
+			pkce: true,
+			// A user whose account hasn't installed the app is sent to install it.
+			authParams: { force_install_if_needed: 'true' },
+		},
 		schema: MondaySchema,
 		options: options,
 		hooks: options.hooks,
@@ -576,7 +617,18 @@ export function monday<const T extends MondayPluginOptions>(
 				return res;
 			}
 
-			throw new AuthMissingError('monday', 'api_key');
+			if (source === 'endpoint' && ctx.authType === 'oauth_2') {
+				return getOAuthAccessToken(ctx, {
+					plugin: 'monday',
+					tokenUrl: MONDAY_TOKEN_URL,
+				});
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'monday');
+			}
+
+			throw new AuthMissingError('monday', ctx.authType ?? 'api_key');
 		},
 	} satisfies InternalMondayPlugin;
 }
