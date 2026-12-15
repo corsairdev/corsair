@@ -82,7 +82,8 @@ function StepHeader({ step, onBack }: { step: 1 | 2 | 3; onBack: () => void }) {
 				<span />
 			)}
 			<span className="flex items-center gap-2.5">
-				Step {step} of 3
+				{/* One string in its own element, so a translated page shows the new step. */}
+				<span>{`Step ${step} of 3`}</span>
 				<span aria-hidden className="flex gap-1">
 					{[1, 2, 3].map((n) => (
 						<span
@@ -189,9 +190,11 @@ function ChosenApps({
 			) : null}
 			<span className="flex items-center gap-2 font-[family-name:var(--font-code)] tabular-nums">
 				<span aria-hidden className="size-1.5 rounded-full bg-primary" />
-				{count
-					? `${count} ${count === 1 ? 'app' : 'apps'} · ${catalog.actionsOf(p.apps).toLocaleString('en-US')} actions`
-					: 'No apps yet'}
+				<span>
+					{count
+						? `${count} ${count === 1 ? 'app' : 'apps'} · ${catalog.actionsOf(p.apps).toLocaleString('en-US')} actions`
+						: 'No apps yet'}
+				</span>
 			</span>
 			{p.step === 'review' && first ? (
 				<span className="ml-auto flex items-center gap-1.5">
@@ -201,7 +204,7 @@ function ChosenApps({
 							<ClientIcon key={c.id} domain={c.domain} size={16} />
 						))}
 					</span>
-					<span className="text-foreground">
+					<span className="text-foreground" translate="no">
 						{agents.length === 1
 							? first.name
 							: `${first.name} +${agents.length - 1}`}

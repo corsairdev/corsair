@@ -50,8 +50,10 @@ export default function PrivacyPolicyPage() {
 					<strong className="font-medium text-foreground">our</strong>
 					&rdquo;) handles information in connection with our integration
 					infrastructure, hosted platform at hub.corsair.dev, open-source SDK (
-					<code className="text-sm">corsair</code> and plugin packages), and
-					hosted runtime offering (&ldquo;
+					<code translate="no" className="text-sm">
+						corsair
+					</code>{' '}
+					and plugin packages), and hosted runtime offering (&ldquo;
 					<strong className="font-medium text-foreground">Corsair Cloud</strong>
 					&rdquo;) (collectively, the &ldquo;
 					<strong className="font-medium text-foreground">Service</strong>
@@ -133,8 +135,11 @@ export default function PrivacyPolicyPage() {
 						</strong>{' '}
 						(not in Corsair&apos;s integration datastore). The SDK encrypts
 						stored credentials at rest using envelope encryption; the encryption
-						key (<code className="text-sm">CORSAIR_KEK</code>) is held and
-						managed in your application environment.
+						key (
+						<code translate="no" className="text-sm">
+							CORSAIR_KEK
+						</code>
+						) is held and managed in your application environment.
 					</p>
 					<p>
 						Calls from your application to third-party APIs are made from your
@@ -200,8 +205,10 @@ export default function PrivacyPolicyPage() {
 						. For Corsair Cloud, Corsair manages the encryption keys for data
 						held in the hosted runtime (including Corsair-managed databases);
 						for SDK with Hub, you manage{' '}
-						<code className="text-sm">CORSAIR_KEK</code> in your environment as
-						described above.
+						<code translate="no" className="text-sm">
+							CORSAIR_KEK
+						</code>{' '}
+						in your environment as described above.
 					</p>
 					<p>
 						A connection&apos;s credentials (such as an End User&apos;s OAuth

@@ -79,9 +79,11 @@ export default function TermsOfServicePage() {
 					<li>
 						<strong className="font-medium text-foreground">The SDK</strong>:
 						developer libraries (including{' '}
-						<code className="text-sm">corsair</code> and plugin packages) that
-						Customer integrates to store encrypted credentials and call
-						third-party APIs; and
+						<code translate="no" className="text-sm">
+							corsair
+						</code>{' '}
+						and plugin packages) that Customer integrates to store encrypted
+						credentials and call third-party APIs; and
 					</li>
 					<li>
 						<strong className="font-medium text-foreground">

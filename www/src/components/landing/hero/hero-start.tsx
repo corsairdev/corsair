@@ -34,7 +34,10 @@ function AgentPanel() {
 				Give this to your agent
 			</p>
 			<div className="mt-2 flex min-w-0 items-stretch overflow-hidden rounded-lg border border-foreground/15 bg-muted/50">
-				<code className="min-w-0 flex-1 break-words px-4 py-3.5 font-[family-name:var(--font-code)] text-[14px] leading-snug text-foreground sm:text-[15px]">
+				<code
+					translate="no"
+					className="min-w-0 flex-1 break-words px-4 py-3.5 font-[family-name:var(--font-code)] text-[14px] leading-snug text-foreground sm:text-[15px]"
+				>
 					{AGENT_SETUP_PROMPT}
 				</code>
 				<button

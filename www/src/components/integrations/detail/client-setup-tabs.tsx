@@ -33,6 +33,7 @@ export function ClientSetupTabs({
 						aria-selected={active === index}
 						aria-controls={`${baseId}-panel-${index}`}
 						onClick={() => setActive(index)}
+						translate="no"
 						className={cn(
 							'-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
 							active === index
