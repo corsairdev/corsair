@@ -117,7 +117,7 @@ test('webhook pages are noindex unless the page had Search Console clicks', () =
 				},
 			],
 		}).index;
-		assert.equal(page.includes('\nnoindex: true\n---'), noindex);
+		assert.equal(page.includes('\nrobots: "noindex"\n---'), noindex);
 	}
 });
 

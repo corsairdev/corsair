@@ -521,8 +521,9 @@ function pageTitleFrontmatter(title: string, sidebarTitle: string): string {
 
 /**
  * Reference pages Google lists as "crawled, currently not indexed": per-resource
- * API pages, database pages and webhook pages. They get `noindex: true`, which
- * also drops them from the sitemap (and from Mintlify search and the assistant).
+ * API pages, database pages and webhook pages. They get a robots noindex meta
+ * tag: search engines skip them, while docs search, the assistant and llms.txt
+ * keep them (Mintlify's `noindex: true` would drop them from all three).
  * Pages that had Search Console clicks in the 90 days to 2026-12-12 stay indexed.
  */
 export const INDEXED_REFERENCE_PAGES = new Set([
@@ -537,7 +538,7 @@ export function noindexFrontmatter(
 	kind: 'api-resource' | 'database' | 'webhooks' | 'webhooks-group',
 ): string {
 	if (INDEXED_REFERENCE_PAGES.has(`${pluginId}/${kind}`)) return '';
-	return '\nnoindex: true';
+	return '\nrobots: "noindex"';
 }
 
 function sortAuthTypesForTabs(
