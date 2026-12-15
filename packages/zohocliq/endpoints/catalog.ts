@@ -543,7 +543,8 @@ export const zohocliqEndpointSchemas = {
 export const zohocliqEndpointMeta = {
 	'attachments.downloadFile': {
 		riskLevel: 'read',
-		description: 'Download an attachment file.',
+		description:
+			'Download an attachment file. A file over the inline limit (about 700 KB, so most phone photos) comes back without its content: contentOmitted "over_limit", or a fileId where the host keeps large files. Zoho Cliq has no API for an attachment\'s thumbnail or a smaller copy, so a large photo cannot be previewed smaller here.',
 	},
 	'attachments.edit': {
 		riskLevel: 'write',
@@ -1107,7 +1108,8 @@ export const zohocliqEndpointMeta = {
 	},
 	'messages.list': {
 		riskLevel: 'read',
-		description: 'Search Messages in Zoho Cliq.',
+		description:
+			'Search messages in Zoho Cliq by text, chat, sender, file and time range. from_time and to_time take epoch milliseconds or an ISO 8601 date-time; pass next_token back as returned for the next page.',
 	},
 	'messages.report': {
 		riskLevel: 'destructive',
