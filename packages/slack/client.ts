@@ -354,12 +354,26 @@ export async function sendSlackUploadBytes(
 			{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
 		);
 	} catch (error) {
-		// Core's ApiError keeps the request, file bytes included; pass on only
-		// the status.
+		// Core's ApiError keeps the request, file bytes included. Rebuild it
+		// without the body, keeping the status and rate-limit fields that the
+		// plugin's error handlers read (a 429's Retry-After).
 		if (error instanceof ApiError) {
-			throw new SlackAPIError(
+			throw new ApiError(
+				{ method: 'POST', url: url.origin + url.pathname },
+				{
+					url: error.url,
+					ok: false,
+					status: error.status,
+					statusText: error.statusText,
+					body: error.body,
+				},
 				`Slack refused the file bytes (HTTP ${error.status} ${error.statusText}).`,
-				'upload_failed',
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
 			);
 		}
 		throw error;

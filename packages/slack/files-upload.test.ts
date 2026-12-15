@@ -126,7 +126,7 @@ describe('files.upload', () => {
 		expect(mockRequest).toHaveBeenCalledTimes(1);
 	});
 
-	it('drops the file bytes from a refused byte upload', async () => {
+	it('drops the file bytes from a refused byte upload but keeps Retry-After', async () => {
 		mockRequest.mockImplementation(async (_config, options) => {
 			if (options.url === 'files.getUploadURLExternal')
 				return { ok: true, upload_url: UPLOAD_URL, file_id: 'F123' };
@@ -135,17 +135,20 @@ describe('files.upload', () => {
 				{
 					url: UPLOAD_URL,
 					ok: false,
-					status: 500,
-					statusText: 'Server Error',
+					status: 429,
+					statusText: 'Too Many Requests',
 					body: '',
 				},
 				'failed',
+				{ retryAfter: 30_000 },
 			);
 		});
 		const error = await upload(ctx, { content: 'secret text' }).catch((e) => e);
-		expect(error.code).toBe('upload_failed');
-		expect(error.message).toContain('HTTP 500');
-		expect(error).not.toHaveProperty('request');
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(429);
+		expect(error.retryAfter).toBe(30_000);
+		expect(error.message).toContain('HTTP 429');
+		expect(error.request.body).toBeUndefined();
 	});
 
 	it("logs ids and sizes, not the person's text", async () => {
