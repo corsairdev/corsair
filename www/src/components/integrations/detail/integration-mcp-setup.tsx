@@ -61,10 +61,14 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 				>
 					Add to Cursor / Grok Build
 				</a>
-				Or add this to <code>~/.cursor/mcp.json</code>. It opens Corsair to sign
+				<span>Or add this to</span>{' '}
+				<code translate="no">~/.cursor/mcp.json</code>. It opens Corsair to sign
 				in the first time it connects.
-				<pre className="mt-2 overflow-x-auto rounded-sm border border-border bg-muted/50 px-3 py-2 font-[family-name:var(--font-code)] text-[12px] leading-relaxed text-foreground">
-					<code>{CURSOR_CONFIG}</code>
+				<pre
+					translate="no"
+					className="mt-2 overflow-x-auto rounded-sm border border-border bg-muted/50 px-3 py-2 font-[family-name:var(--font-code)] text-[12px] leading-relaxed text-foreground"
+				>
+					<code translate="no">{CURSOR_CONFIG}</code>
 				</pre>
 			</>
 		),
@@ -73,7 +77,8 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Claude Code',
 		body: (
 			<>
-				Run this, then run <code>/mcp</code> in Claude Code to sign in.
+				<span>Run this, then run</span> <code translate="no">/mcp</code>{' '}
+				<span>in Claude Code to sign in.</span>
 				<CopyableCodeSnippet
 					code={`claude mcp add --transport http corsair ${MCP_URL}`}
 					className="mt-2"
@@ -85,8 +90,9 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Codex',
 		body: (
 			<>
-				Run this, then <code>codex mcp login corsair</code> to sign in. The
-				Codex app and CLI share this setting.
+				<span>Run this, then</span>{' '}
+				<code translate="no">codex mcp login corsair</code>{' '}
+				<span>to sign in. The Codex app and CLI share this setting.</span>
 				<CopyableCodeSnippet
 					code={`codex mcp add corsair --url ${MCP_URL}`}
 					className="mt-2"
@@ -136,7 +142,8 @@ export function IntegrationMcpSetup({
 		<section id="connect" className="scroll-mt-24 pt-8 pb-4 md:pt-10 md:pb-5">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
 				<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
-					Connect {displayName} to Claude, ChatGPT, Cursor or Codex
+					<span>Connect</span> <span translate="no">{displayName}</span>{' '}
+					<span>to Claude, ChatGPT, Cursor or Codex</span>
 				</h2>
 
 				<ol className="mt-6 space-y-7">
@@ -149,7 +156,7 @@ export function IntegrationMcpSetup({
 								rel="noopener noreferrer"
 								className="font-medium text-primary no-underline hover:underline"
 							>
-								Connect {displayName}
+								<span>Connect</span> <span translate="no">{displayName}</span>
 							</a>
 						</p>
 						<p className="mt-2 text-sm">
@@ -165,7 +172,9 @@ export function IntegrationMcpSetup({
 						<ClientSetupTabs clients={CLIENTS} />
 						{guides.length ? (
 							<p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
-								<span>Full guide for {displayName} in</span>
+								<span>
+									Full guide for <span translate="no">{displayName}</span> in
+								</span>
 								{guides.map((g) => (
 									<Link
 										key={g.client}

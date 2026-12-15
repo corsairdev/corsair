@@ -291,7 +291,10 @@ pnpm test`;
 								</strong>{' '}
 								From the repo root, run the generator with PascalCase plugin
 								name{' '}
-								<code className="rounded-md bg-[#1c1c1c]/5 px-1.5 py-0.5 font-mono text-xs">
+								<code
+									translate="no"
+									className="rounded-md bg-[#1c1c1c]/5 px-1.5 py-0.5 font-mono text-xs"
+								>
 									{pluginName}
 								</code>
 								:
@@ -332,11 +335,17 @@ pnpm test`;
 									Test in demo/testing.
 								</strong>{' '}
 								Register the plugin in{' '}
-								<code className="rounded-md bg-[#1c1c1c]/5 px-1.5 py-0.5 font-mono text-xs">
+								<code
+									translate="no"
+									className="rounded-md bg-[#1c1c1c]/5 px-1.5 py-0.5 font-mono text-xs"
+								>
 									demo/testing/src/server/corsair.ts
 								</code>
 								, exercise it from{' '}
-								<code className="rounded-md bg-[#1c1c1c]/5 px-1.5 py-0.5 font-mono text-xs">
+								<code
+									translate="no"
+									className="rounded-md bg-[#1c1c1c]/5 px-1.5 py-0.5 font-mono text-xs"
+								>
 									demo/testing/src/scripts/test-script.ts
 								</code>
 								, then run:
