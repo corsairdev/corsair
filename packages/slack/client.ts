@@ -315,3 +315,37 @@ export async function downloadSlackFile(
 	}
 	return response;
 }
+
+/**
+ * Sends a file's bytes to the upload_url that files.getUploadURLExternal
+ * returned. The URL is pre-signed, so no token goes with it.
+ * https://docs.slack.dev/messaging/working-with-files#uploading_files
+ */
+export async function sendSlackUploadBytes(
+	uploadUrl: string,
+	bytes: Uint8Array,
+	contentType: string,
+): Promise<void> {
+	const url = new URL(uploadUrl);
+	if (url.protocol !== 'https:' || !/(^|\.)slack\.com$/.test(url.hostname)) {
+		throw new SlackAPIError(
+			`Slack returned an upload URL outside slack.com (${url.hostname}), so the file was not sent.`,
+			'unexpected_upload_url',
+		);
+	}
+	const config: OpenAPIConfig = {
+		BASE: url.origin,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+	};
+	await request<unknown>(
+		config,
+		{
+			method: 'POST',
+			url: url.pathname + url.search,
+			body: new Blob([bytes], { type: contentType }),
+		},
+		{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+	);
+}
