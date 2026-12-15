@@ -10,6 +10,7 @@ type Stored = {
 // `never`: the context is a test double cast to the keyBuilder's parameter,
 // whose type depends on the auth type the plugin was built with.
 function managedKeyContext(
+	// unknown: each test passes its plugin's own options object; the helper only forwards it.
 	options: unknown,
 	stored: Stored,
 	hub: boolean = true,

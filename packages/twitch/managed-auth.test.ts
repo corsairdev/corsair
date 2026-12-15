@@ -1,9 +1,11 @@
+import { AuthMissingError } from 'corsair/core';
 import {
 	clearTwitchClientIdCache,
 	makeTwitchRequest,
 	TWITCH_VALIDATE_URL,
 	TwitchTokenInvalidError,
 	twitchClientIdForToken,
+	validateRetryWaitMs,
 } from './client';
 import { twitch, twitchAuthConfig } from './index';
 
@@ -16,6 +18,7 @@ type Stored = {
 // `never`: the context is a test double cast to the keyBuilder's parameter,
 // whose type depends on the auth type the plugin was built with.
 function managedKeyContext(
+	// unknown: each test passes its plugin's own options object; the helper only forwards it.
 	options: unknown,
 	stored: Stored,
 	hub: boolean = true,
@@ -188,6 +191,7 @@ describe('Twitch managed OAuth', () => {
 	it('raises a 401 error when Twitch rejects the token, without the token in it', async () => {
 		mockTwitch(401);
 		const error = await twitchClientIdForToken('secret-token').catch(
+			// unknown: a rejection can be any value until the assertions check it.
 			(caught: unknown) => caught,
 		);
 		expect(error).toBeInstanceOf(TwitchTokenInvalidError);
@@ -223,16 +227,97 @@ describe('Twitch managed OAuth', () => {
 
 	it('runs the managed branch from the configured auth type when core leaves ctx.authType unset', async () => {
 		const plugin = twitch({ authType: 'managed', key: 'leftover-key' });
+		// unknown: the test double's fields are deleted one by one below, so it is read as a plain record.
 		const ctx = managedKeyContext(plugin.options, {
 			access: 'managed-access-token',
 			refresh: 'managed-refresh-token',
 			expiresAt: inAnHour(),
 		}) as Record<string, unknown>;
 		delete ctx.authType;
-		const result = await Promise.resolve(
-			plugin.keyBuilder?.(ctx as never, 'endpoint'),
-		).catch((caught: unknown) => caught);
-		expect(result).not.toBe('leftover-key');
+		await expect(
+			Promise.resolve(plugin.keyBuilder?.(ctx as never, 'endpoint')),
+		).resolves.toBe('managed-access-token');
+		// Without account storage too: a typed missing-auth error, never options.key.
+		delete ctx.keys;
+		await expect(
+			Promise.resolve(plugin.keyBuilder?.(ctx as never, 'endpoint')),
+		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	it('shares one token check between calls made at the same time', async () => {
+		const calls = mockTwitch();
+		await Promise.all([
+			twitchClientIdForToken('token-burst'),
+			twitchClientIdForToken('token-burst'),
+			twitchClientIdForToken('token-burst'),
+		]);
+		expect(
+			calls.filter((call) => call.url === TWITCH_VALIDATE_URL),
+		).toHaveLength(1);
+	});
+
+	it('forgets a failed check, so the next call asks Twitch again', async () => {
+		mockTwitch(401);
+		await expect(twitchClientIdForToken('token-flaky')).rejects.toBeInstanceOf(
+			TwitchTokenInvalidError,
+		);
+		jest.restoreAllMocks();
+		mockTwitch();
+		await expect(twitchClientIdForToken('token-flaky')).resolves.toBe(
+			'corsair-client-id',
+		);
+	});
+
+	it('reads Retry-After as seconds or an HTTP date, capped at 10 s', () => {
+		const now = Date.parse('2026-12-15T12:00:00Z');
+		expect(validateRetryWaitMs('3', 0, now)).toBe(3000);
+		expect(validateRetryWaitMs('Tue, 15 Dec 2026 12:00:05 GMT', 0, now)).toBe(
+			5000,
+		);
+		expect(validateRetryWaitMs('Tue, 15 Dec 2026 12:05:00 GMT', 0, now)).toBe(
+			10_000,
+		);
+		expect(validateRetryWaitMs('Tue, 15 Dec 2026 11:59:00 GMT', 0, now)).toBe(
+			0,
+		);
+		expect(validateRetryWaitMs(null, 1, now)).toBe(2000);
+	});
+
+	it('renews a rejected managed token before a write is sent', async () => {
+		const calls: { url: string; headers: Record<string, string> }[] = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+			const headers: Record<string, string> = {};
+			new Headers(init?.headers).forEach((value, key) => {
+				headers[key] = value;
+			});
+			const url = String(input);
+			calls.push({ url, headers });
+			if (url === TWITCH_VALIDATE_URL) {
+				const fresh = headers.authorization === 'OAuth fresh-token';
+				return new Response(
+					JSON.stringify(fresh ? { client_id: 'corsair-client-id' } : {}),
+					{
+						status: fresh ? 200 : 401,
+						headers: { 'content-type': 'application/json' },
+					},
+				);
+			}
+			return new Response(null, { status: 204 });
+		});
+		const refresh = jest.fn(async () => 'fresh-token');
+		await makeTwitchRequest(
+			{
+				key: 'stale-token',
+				options: { authType: 'managed' },
+				_refreshAuth: refresh,
+			},
+			{ method: 'PATCH', path: '/helix/channels', body: { title: 'x' } },
+		);
+		expect(refresh).toHaveBeenCalledTimes(1);
+		const helix = calls.filter((call) => call.url !== TWITCH_VALIDATE_URL);
+		expect(helix).toHaveLength(1);
+		expect(helix[0]?.headers.authorization).toBe('Bearer fresh-token');
+		expect(helix[0]?.headers['client-id']).toBe('corsair-client-id');
 	});
 
 	it('still uses the configured client ID for oauth_2', async () => {

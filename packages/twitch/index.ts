@@ -173,8 +173,12 @@ export function twitch<const T extends TwitchPluginOptions>(
 			}
 			// Core leaves ctx.authType unset without account storage: a managed
 			// configuration still never falls back to options.key.
-			if (ctx.authType === undefined && options.authType === 'managed')
+			if (ctx.authType === undefined && options.authType === 'managed') {
+				// No account storage either: say the connection is missing.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('twitch', 'managed');
 				return resolveManagedAccessToken(ctx, 'twitch');
+			}
 			if (ctx.authType === 'managed') {
 				// Corsair's Twitch app issued the token; the client reads its
 				// client ID from Twitch's validate endpoint. options.key never

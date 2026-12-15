@@ -11,6 +11,7 @@ type Stored = {
 // `never`: the context is a test double cast to the keyBuilder's parameter,
 // whose type depends on the auth type the plugin was built with.
 function managedKeyContext(
+	// unknown: each test passes its plugin's own options object; the helper only forwards it.
 	options: unknown,
 	stored: Stored,
 	hub: boolean = true,
@@ -139,9 +140,24 @@ describe('ServiceM8 managed OAuth', () => {
 		);
 	});
 
+	it('deletes a custom field with a managed token', async () => {
+		const calls = recordFetch({ errorCode: 0, message: 'OK' });
+		await endpoints.customFields.delete(
+			// unknown: a minimal endpoint context; only key and options are read.
+			{
+				key: 'managed-access-token',
+				options: { authType: 'managed' },
+			} as unknown as ServiceM8Context,
+			{ UUID: '550e8400-e29b-41d4-a716-446655440000' },
+		);
+		expect(calls).toHaveLength(1);
+		expect(calls[0]?.headers.authorization).toBe('Bearer managed-access-token');
+	});
+
 	it('sends a managed token as a bearer token', async () => {
 		const calls = recordFetch([]);
 		await endpoints.jobs.list(
+			// unknown: a minimal endpoint context; only key and options are read.
 			{
 				key: 'managed-access-token',
 				options: { authType: 'managed' },

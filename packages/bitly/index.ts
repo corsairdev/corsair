@@ -186,8 +186,12 @@ export function bitly<
 			if (source !== 'endpoint') return '';
 			// Core leaves ctx.authType unset without account storage: a managed
 			// configuration still never falls back to options.key.
-			if (ctx.authType === undefined && options.authType === 'managed')
+			if (ctx.authType === undefined && options.authType === 'managed') {
+				// No account storage either: say the connection is missing.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('bitly', 'managed');
 				return resolveManagedAccessToken(ctx, 'bitly');
+			}
 			if (ctx.authType === 'managed') {
 				// Corsair's Bitly app issued the token. Bitly tokens don't expire and
 				// come without a refresh token; options.key never stands in for one.

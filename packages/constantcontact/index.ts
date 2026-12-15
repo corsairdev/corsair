@@ -154,8 +154,12 @@ export function constantcontact<const T extends ConstantContactPluginOptions>(
 			if (source !== 'endpoint') return '';
 			// Core leaves ctx.authType unset without account storage: a managed
 			// configuration still never falls back to options.key.
-			if (ctx.authType === undefined && options.authType === 'managed')
+			if (ctx.authType === undefined && options.authType === 'managed') {
+				// No account storage either: say the connection is missing.
+				if (!(ctx as { keys?: unknown }).keys)
+					throw new AuthMissingError('constantcontact', 'managed');
 				return resolveManagedAccessToken(ctx, 'constantcontact');
+			}
 			if (ctx.authType === 'managed') {
 				// Corsair's Constant Contact app issued the token; options.key
 				// never stands in for it.
