@@ -12,7 +12,7 @@ export const list: MondayEndpoints['webhooksList'] = async (ctx, input) => {
 				event
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ boardId: input.board_id },
 	);
 
@@ -36,7 +36,7 @@ export const create: MondayEndpoints['webhooksCreate'] = async (ctx, input) => {
 				event
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			url: input.url,
@@ -67,7 +67,7 @@ export const deletewebhook: MondayEndpoints['webhooksDelete'] = async (
 				board_id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ webhookId: input.webhook_id },
 	);
 

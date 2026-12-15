@@ -45,7 +45,9 @@ pnpm add @corsair-dev/monday
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one.
+
+An API key is sent raw in `Authorization`; OAuth 2.0 and Managed OAuth access tokens are sent as `Bearer` tokens. Sign-in uses monday.com OAuth 2.1 (PKCE, expiring tokens with rotating refresh tokens), and asks the account to install the app if it hasn't yet.
 
 ## Webhooks
 
