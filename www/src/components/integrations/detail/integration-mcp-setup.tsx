@@ -59,8 +59,9 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 				>
 					Add to Cursor / Grok Build
 				</a>
-				Or add this to <code translate="no">~/.cursor/mcp.json</code>. It opens
-				Corsair to sign in the first time it connects.
+				<span>Or add this to</span>{' '}
+				<code translate="no">~/.cursor/mcp.json</code>. It opens Corsair to sign
+				in the first time it connects.
 				<pre
 					translate="no"
 					className="mt-2 overflow-x-auto rounded-sm border border-border bg-muted/50 px-3 py-2 font-[family-name:var(--font-code)] text-[12px] leading-relaxed text-foreground"
@@ -74,8 +75,8 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Claude Code',
 		body: (
 			<>
-				Run this, then run <code translate="no">/mcp</code> in Claude Code to
-				sign in.
+				<span>Run this, then run</span> <code translate="no">/mcp</code>{' '}
+				<span>in Claude Code to sign in.</span>
 				<CopyableCodeSnippet
 					code={`claude mcp add --transport http corsair ${MCP_URL}`}
 					className="mt-2"
@@ -124,7 +125,8 @@ export function IntegrationMcpSetup({
 		<section id="connect" className="scroll-mt-24 pt-8 pb-4 md:pt-10 md:pb-5">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
 				<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
-					Connect {displayName} to Claude, ChatGPT or Cursor
+					<span>Connect</span> <span translate="no">{displayName}</span>{' '}
+					<span>to Claude, ChatGPT or Cursor</span>
 				</h2>
 
 				<ol className="mt-6 space-y-7">
@@ -137,7 +139,7 @@ export function IntegrationMcpSetup({
 								rel="noopener noreferrer"
 								className="font-medium text-primary no-underline hover:underline"
 							>
-								Connect {displayName}
+								<span>Connect</span> <span translate="no">{displayName}</span>
 							</a>
 						</p>
 						<p className="mt-2 text-sm">
