@@ -616,7 +616,7 @@ export function pipedrive<const T extends PipedrivePluginOptions>(
 		keyBuilder: async (ctx: PipedriveKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
 			// A key in options is an API key: it must not stand in for an OAuth token.
-			if (options.key && (ctx.authType ?? 'api_key') === 'api_key')
+			if (options.key && (ctx.authType ?? options.authType) === 'api_key')
 				return options.key;
 			if (!ctx.keys) throw new AuthMissingError('pipedrive', ctx.authType);
 			if (ctx.authType === 'managed')

@@ -119,7 +119,7 @@ export function webflow<const T extends WebflowPluginOptions>(
 			if (
 				source === 'endpoint' &&
 				options.key &&
-				(ctx.authType ?? 'api_key') === 'api_key'
+				(ctx.authType ?? options.authType) === 'api_key'
 			) {
 				return options.key;
 			}
