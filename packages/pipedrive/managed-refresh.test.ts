@@ -60,6 +60,20 @@ describe('Pipedrive managed OAuth', () => {
 		expect(fetchSpy).not.toHaveBeenCalled();
 	});
 
+	it('does not let a key in options stand in for the managed token', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		const plugin = pipedrive({ authType: 'managed', key: 'stale-api-key' });
+		const ctx = managedKeyContext(plugin.options, {
+			access: 'managed-access-token',
+			refresh: 'managed-refresh-token',
+			expiresAt: inAnHour(),
+		});
+		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).resolves.toBe(
+			'managed-access-token',
+		);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
 	it('renews an expired token through Hub under the pipedrive plugin id', async () => {
 		const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
 			new Response(
