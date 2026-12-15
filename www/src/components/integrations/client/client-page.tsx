@@ -17,6 +17,7 @@ import {
 } from '@/lib/client-pages';
 import type { IntegrationRiskLevel } from '@/lib/integration-page.types';
 import { escapeJsonLd } from '@/lib/integration-seo';
+import { CHATGPT_LISTING_URL, hubMcpConnectUrl } from '@/lib/site-links';
 
 // The page text holds a little HTML (<b>, <code>, <a>) written and checked
 // with the data; it is ours, not user input.
@@ -24,7 +25,14 @@ import { escapeJsonLd } from '@/lib/integration-seo';
 const OPTIONS_CHECKED = '15 Dec 2026';
 
 const html = (text: string) => ({ __html: text });
-const plain = (text: string) => text.replace(/<[^>]+>/g, '');
+const plain = (text: string) =>
+	text.replaceAll('<code>', '').replaceAll('</code>', '');
+
+function setupHref(href: string, appId: string) {
+	if (href === 'connect-app') return hubMcpConnectUrl(appId);
+	if (href === 'chatgpt-listing') return CHATGPT_LISTING_URL;
+	return href;
+}
 
 const RICH =
 	'[&_a]:font-medium [&_a]:text-primary [&_a]:no-underline hover:[&_a]:underline [&_b]:font-medium [&_b]:text-foreground [&_code]:font-[family-name:var(--font-code)] [&_code]:text-[0.9em] [&_code]:text-foreground';
@@ -138,6 +146,56 @@ function jsonLd(
 	};
 }
 
+export function ClientSetupSteps({
+	app,
+	client,
+}: {
+	app: ClientPageApp;
+	client: ClientPageClient;
+}) {
+	const fill = (text: string) => fillApp(text, app.name, client.name);
+	return (
+		<ol className="mt-6 space-y-7">
+			{client.steps.map((step, i) => (
+				<li
+					key={step.h}
+					className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3"
+				>
+					<span className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-border bg-card font-[family-name:var(--font-code)] text-xs text-muted-foreground">
+						{i + 1}
+					</span>
+					<div className="min-w-0">
+						<h3 className="text-base font-medium text-foreground">
+							{fill(step.h)}
+						</h3>
+						<p
+							className={`mt-1.5 text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
+							dangerouslySetInnerHTML={html(fill(step.p))}
+						/>
+						{step.link ? (
+							<p className="mt-2 text-[15px]">
+								<a
+									href={setupHref(step.link.href, app.id)}
+									className={LINK}
+									target={
+										step.link.href === 'connect-app' ? '_blank' : undefined
+									}
+									rel="noopener noreferrer"
+								>
+									{fill(step.link.label)}
+								</a>
+							</p>
+						) : null}
+						{step.cmd ? (
+							<CopyableCodeSnippet code={fill(step.cmd)} className="mt-2" />
+						) : null}
+					</div>
+				</li>
+			))}
+		</ol>
+	);
+}
+
 export function ClientPage({
 	app,
 	client,
@@ -213,7 +271,7 @@ export function ClientPage({
 							</p>
 							<div className="mt-5 flex flex-wrap items-center gap-3">
 								<a
-									href="#setup"
+									href={client.cta.href}
 									className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background no-underline hover:bg-foreground/85"
 								>
 									{fill(client.cta.label)}
@@ -232,37 +290,7 @@ export function ClientPage({
 					className={`mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
 					dangerouslySetInnerHTML={html(fill(client.sub))}
 				/>
-				<ol className="mt-6 space-y-7">
-					{client.steps.map((step, i) => (
-						<li
-							key={step.h}
-							className="grid grid-cols-[1.75rem_minmax(0,1fr)] gap-3"
-						>
-							<span className="mt-0.5 flex size-7 items-center justify-center rounded-full border border-border bg-card font-[family-name:var(--font-code)] text-xs text-muted-foreground">
-								{i + 1}
-							</span>
-							<div className="min-w-0">
-								<h3 className="text-base font-medium text-foreground">
-									{fill(step.h)}
-								</h3>
-								<p
-									className={`mt-1.5 text-[15px] leading-relaxed text-muted-foreground ${RICH}`}
-									dangerouslySetInnerHTML={html(fill(step.p))}
-								/>
-								{step.link ? (
-									<p className="mt-2 text-[15px]">
-										<a href={step.link.href} className={LINK}>
-											{step.link.label}
-										</a>
-									</p>
-								) : null}
-								{step.cmd ? (
-									<CopyableCodeSnippet code={fill(step.cmd)} className="mt-2" />
-								) : null}
-							</div>
-						</li>
-					))}
-				</ol>
+				<ClientSetupSteps app={app} client={client} />
 				{client.note ? (
 					<p
 						className={`mt-6 text-sm leading-relaxed text-muted-foreground ${RICH}`}
