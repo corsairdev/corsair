@@ -12,6 +12,7 @@ import type {
 	RequiredPluginEndpointMeta,
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
+import { AuthMissingError } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	Accounts,
@@ -618,6 +619,12 @@ export function xero<const T extends XeroPluginOptions>(
 
 			if (source === 'endpoint' && ctx.authType === 'managed') {
 				return resolveManagedAccessToken(ctx, 'xero');
+			}
+
+			// An endpoint call that reached here has no credential (for example a
+			// managed connection without storage): fail loudly, not with an empty token.
+			if (source === 'endpoint') {
+				throw new AuthMissingError('xero', ctx.authType ?? options.authType);
 			}
 
 			return '';

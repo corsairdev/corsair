@@ -126,15 +126,13 @@ describe('Webflow managed OAuth', () => {
 });
 
 describe('webflow options.key without an auth type in the context', () => {
-	it('falls back to the configured auth type, so a stale key is not sent', async () => {
+	it('falls back to the configured auth type and reports the missing credential', async () => {
 		const plugin = webflow({ authType: 'managed', key: 'stale-api-key' });
 		// Core leaves authType off the context when no database is configured.
 		// never: a partial context cast to the keyBuilder's parameter type.
 		const ctx = { options: plugin.options, tenantId: 'default' } as never;
-		const result = await Promise.resolve(
-			plugin.keyBuilder?.(ctx, 'endpoint'),
-			// unknown: a rejected promise's reason has no static type.
-		).catch((e: unknown) => e);
-		expect(result).not.toBe('stale-api-key');
+		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).rejects.toMatchObject({
+			name: 'AuthMissingError',
+		});
 	});
 });
