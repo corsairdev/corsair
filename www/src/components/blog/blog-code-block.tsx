@@ -57,8 +57,11 @@ export function BlogCodeBlock({
 							: 'Copy'}
 				</button>
 			</div>
-			<pre className="overflow-x-auto px-4 py-3 font-[family-name:var(--font-code)] text-[13px] leading-relaxed text-foreground">
-				<code>{code}</code>
+			<pre
+				translate="no"
+				className="overflow-x-auto px-4 py-3 font-[family-name:var(--font-code)] text-[13px] leading-relaxed text-foreground"
+			>
+				<code translate="no">{code}</code>
 			</pre>
 		</figure>
 	);

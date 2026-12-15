@@ -57,7 +57,10 @@ export function IntegrationDetailHero({
 					/>
 					<div className="min-w-0 flex-1">
 						<h1 className="text-[clamp(2rem,4vw,2.75rem)] font-light leading-[1.08] tracking-[-0.03em] text-foreground">
-							<span className="font-[family-name:var(--font-sign)]">
+							<span
+								className="font-[family-name:var(--font-sign)]"
+								translate="no"
+							>
 								{integration.displayName}
 							</span>
 							{integration.displayName === withMcp(integration.displayName)

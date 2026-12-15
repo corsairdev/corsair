@@ -59,10 +59,13 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 				>
 					Add to Cursor / Grok Build
 				</a>
-				Or add this to <code>~/.cursor/mcp.json</code>. It opens Corsair to sign
-				in the first time it connects.
-				<pre className="mt-2 overflow-x-auto rounded-sm border border-border bg-muted/50 px-3 py-2 font-[family-name:var(--font-code)] text-[12px] leading-relaxed text-foreground">
-					<code>{CURSOR_CONFIG}</code>
+				Or add this to <code translate="no">~/.cursor/mcp.json</code>. It opens
+				Corsair to sign in the first time it connects.
+				<pre
+					translate="no"
+					className="mt-2 overflow-x-auto rounded-sm border border-border bg-muted/50 px-3 py-2 font-[family-name:var(--font-code)] text-[12px] leading-relaxed text-foreground"
+				>
+					<code translate="no">{CURSOR_CONFIG}</code>
 				</pre>
 			</>
 		),
@@ -71,7 +74,8 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Claude Code',
 		body: (
 			<>
-				Run this, then run <code>/mcp</code> in Claude Code to sign in.
+				Run this, then run <code translate="no">/mcp</code> in Claude Code to
+				sign in.
 				<CopyableCodeSnippet
 					code={`claude mcp add --transport http corsair ${MCP_URL}`}
 					className="mt-2"

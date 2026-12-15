@@ -237,7 +237,11 @@ export default function McpGatewayPage() {
 								<p className="mg-meta">Free to start, no card.</p>
 							</div>
 							<div className="mg-board">
-								<pre className="mg-config" aria-label="MCP server config">
+								<pre
+									translate="no"
+									className="mg-config"
+									aria-label="MCP server config"
+								>
 									{'{\n  "mcpServers": {\n    "corsair": {\n'}
 									<mark>{`      "url": "${URL_EXAMPLE}"\n`}</mark>
 									{'    }\n  }\n}'}
