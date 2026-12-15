@@ -27,7 +27,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 9, 2026';
+const LAST_UPDATED = 'December 15, 2026';
 const LOG_RETENTION_PERIOD = '90 days';
 
 export default function PrivacyPolicyPage() {
@@ -39,7 +39,8 @@ export default function PrivacyPolicyPage() {
 		>
 			<section className="space-y-4">
 				<p>
-					This Privacy Policy describes how Corsair (&ldquo;
+					This Privacy Policy describes how Demeter AI, Inc., doing business as
+					Corsair (&ldquo;
 					<strong className="font-medium text-foreground">Corsair</strong>
 					,&rdquo; &ldquo;
 					<strong className="font-medium text-foreground">we</strong>,&rdquo;
