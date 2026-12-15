@@ -307,13 +307,13 @@ export function GatewayComparisonPage({
 
 			<Section id="which" title="Which one to pick" width="wide">
 				<CardGrid>
-					<Card>
-						<H3>Pick {x.name} if</H3>
-						<PickList items={x.pickThem} />
-					</Card>
 					<Card highlight>
 						<H3>Pick Corsair if</H3>
 						<PickList items={x.pickCorsair} />
+					</Card>
+					<Card>
+						<H3>Pick {x.name} if</H3>
+						<PickList items={x.pickThem} />
 					</Card>
 				</CardGrid>
 			</Section>
