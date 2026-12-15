@@ -826,6 +826,7 @@ export const BaseProviders = [
 	'livesession',
 	'livestorm',
 	'llmwhisperer',
+	'lmnt',
 	'lob',
 	'lodgify',
 	'logbrew',
@@ -2373,6 +2374,7 @@ export const ProviderDisplayNames = {
 	livesession: 'LiveSession',
 	livestorm: 'Livestorm',
 	llmwhisperer: 'LLMWhisperer',
+	lmnt: 'LMNT',
 	lob: 'Lob',
 	lodgify: 'Lodgify',
 	logbrew: 'LogBrew',
@@ -3927,6 +3929,7 @@ export type AllProviders =
 	| 'livesession'
 	| 'livestorm'
 	| 'llmwhisperer'
+	| 'lmnt'
 	| 'lob'
 	| 'lodgify'
 	| 'logbrew'

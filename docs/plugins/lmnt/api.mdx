@@ -1,0 +1,289 @@
+---
+title: "LMNT API reference"
+sidebarTitle: "API"
+description: "API reference for the LMNT plugin in Corsair: every `lmnt.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the LMNT plan and character usage
+
+**Risk:** `read`
+
+```ts
+await corsair.lmnt.api.account.get({});
+```
+
+**Input:** _empty object_
+
+Read the plan name and character usage.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plan` | `string` | Yes | — |
+| `character_limit` | `number` | Yes | — |
+| `characters` | `number` | Yes | — |
+
+
+
+---
+
+## Speech
+
+### detailed
+
+`speech.detailed`
+
+Synthesize speech and return timing metadata
+
+**Risk:** `write`
+
+```ts
+await corsair.lmnt.api.speech.detailed({ voice_id: 'leah', text: 'hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+Synthesize speech and return the seed and duration count.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `seed` | `number` | Yes | — |
+| `durations` | `number` | Yes | — |
+
+
+
+---
+
+### synthesize
+
+`speech.synthesize`
+
+Synthesize speech and confirm audio was returned
+
+**Risk:** `write`
+
+```ts
+await corsair.lmnt.api.speech.synthesize({ voice_id: 'leah', text: 'hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+Synthesize speech and confirm audio was returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+## Voices
+
+### create
+
+`voices.create`
+
+Create an LMNT voice from a short audio sample
+
+**Risk:** `write`
+
+```ts
+await corsair.lmnt.api.voices.create({ name: 'new-voice', enhance: false, audio_base64: 'UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `enhance` | `boolean` | Yes | — |
+| `audio_base64` | `string` | Yes | — |
+
+Create a voice from a short audio sample.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+
+
+
+---
+
+### delete
+
+`voices.delete`
+
+Delete an LMNT voice
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lmnt.api.voices.delete({ voice_id: 'leah' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+
+Delete a voice.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`voices.get`
+
+Read one LMNT voice
+
+**Risk:** `read`
+
+```ts
+await corsair.lmnt.api.voices.get({ voice_id: 'leah' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+
+Read one voice.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`voices.list`
+
+List LMNT voices
+
+**Risk:** `read`
+
+```ts
+await corsair.lmnt.api.voices.list({});
+```
+
+**Input:** _empty object_
+
+List voices by id, name, and state.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  id: string,
+  name: string,
+  state: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`voices.update`
+
+Rename an LMNT voice
+
+**Risk:** `write`
+
+```ts
+await corsair.lmnt.api.voices.update({ voice_id: 'leah', name: 'Leah' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voice_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+Rename a voice.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `state` | `string` | Yes | — |
+
+
+
+---
+
