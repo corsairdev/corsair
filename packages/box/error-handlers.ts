@@ -27,9 +27,14 @@ export const errorHandlers = {
 				retryAfterMs = error.retryAfter;
 			}
 
-			// request() already retried the 429; don't stack another retry loop.
+			// An error with a status came through request(), which already retried
+			// the 429; don't stack another loop. Uploads use plain fetch and carry no
+			// status, so they still retry here.
+			const alreadyRetried =
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.status !== undefined;
 			return {
-				maxRetries: 0,
+				maxRetries: alreadyRetried ? 0 : 5,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},

@@ -129,10 +129,27 @@ describe('xero options.key without an auth type in the context', () => {
 	it('falls back to the configured auth type, so a stale key is not sent', async () => {
 		const plugin = xero({ authType: 'managed', key: 'stale-api-key' });
 		// Core leaves authType off the context when no database is configured.
+		// never: a partial context cast to the keyBuilder's parameter type.
 		const ctx = { options: plugin.options, tenantId: 'default' } as never;
 		const result = await Promise.resolve(
 			plugin.keyBuilder?.(ctx, 'endpoint'),
+			// unknown: a rejected promise's reason has no static type.
 		).catch((e: unknown) => e);
 		expect(result).not.toBe('stale-api-key');
+	});
+});
+
+describe('xero options.key under oauth_2', () => {
+	it('uses a key supplied in options as the token (oauth_2 is the default)', async () => {
+		const plugin = xero({ key: 'supplied-token' });
+		// never: the keyBuilder returns before reading anything else on the context.
+		const ctx = {
+			authType: 'oauth_2',
+			options: plugin.options,
+			tenantId: 't',
+		} as never;
+		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).resolves.toBe(
+			'supplied-token',
+		);
 	});
 });
