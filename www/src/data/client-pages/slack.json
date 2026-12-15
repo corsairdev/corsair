@@ -1,0 +1,419 @@
+{
+  "id": "slack",
+  "name": "Slack",
+  "signin": {
+    "label": "Slack sign-in",
+    "text": "Sign in with Slack and pick the workspace. Messages go out as the Corsair bot unless a call asks to post as you, which needs your own Slack sign-in. Some reads, such as message search and private channels, need that sign-in too. Your AI client never sees the token.",
+    "warn": "Messages reach real people. Posting is only a write in Corsair, so Cautious mode sends it without asking."
+  },
+  "compare": {
+    "h2": "Slack's own MCP server or Corsair",
+    "cols": [
+      "Slack's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Connect from a client that supports Slack's server. Workspace admins approve and manage MCP client integrations.",
+          "Sign in with Slack once in Corsair. Every client then uses the same link."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "Search, read channels and threads, send, schedule and draft messages, reactions, canvases, lists, to-dos and file upload.",
+          "142 operations: 58 read, 62 write and 22 destructive. They add pins, bookmarks, reminders, user groups and message edits and deletes."
+        ]
+      },
+      {
+        "k": "Approval",
+        "cells": [
+          "Admins approve each client. The page names no per-call approval.",
+          "One mode on every call. In Cautious mode, deleting or scheduling a message, and archiving a channel, ask first."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Slack only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Slack's MCP server docs",
+        "url": "https://docs.slack.dev/ai/slack-mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "messages.post",
+      "label": "Post a message"
+    },
+    "destructive": {
+      "op": "messages.delete",
+      "label": "Delete a message"
+    }
+  },
+  "stats": {
+    "total": 142,
+    "read": 58,
+    "write": 62,
+    "destructive": 22
+  },
+  "tools": {
+    "channels.getHistory": {
+      "label": "Read a channel",
+      "desc": "Top-level messages of one channel.",
+      "risk": "read"
+    },
+    "channels.getReplies": {
+      "label": "Read a thread",
+      "desc": "Every reply in one thread.",
+      "risk": "read"
+    },
+    "messages.search": {
+      "label": "Search messages",
+      "desc": "Find messages by words, channel, person or date.",
+      "risk": "read"
+    },
+    "messages.post": {
+      "label": "Post a message",
+      "desc": "Posts to a channel or a DM. Runs at once in Cautious mode.",
+      "risk": "write"
+    },
+    "messages.delete": {
+      "label": "Delete a message",
+      "desc": "Removes a message. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "channels.list": {
+      "label": "List channels",
+      "desc": "Channels the connection can see.",
+      "risk": "read"
+    },
+    "messages.schedule": {
+      "label": "Schedule a message",
+      "desc": "Sends later. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "channels.create": {
+      "label": "Create a channel",
+      "desc": "A new public or private channel.",
+      "risk": "write"
+    },
+    "users.getByEmail": {
+      "label": "Find a person by email",
+      "desc": "Look up a workspace member from an email address.",
+      "risk": "read"
+    },
+    "messages.update": {
+      "label": "Edit a message",
+      "desc": "Change the text of a message already posted.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Slack MCP in Claude: summarise channels and post updates",
+      "desc": "Connect Slack to the Claude app through Corsair: summarise a channel, search customer messages and post updates. Compared with Slack's own MCP server.",
+      "hero": "Add Corsair to the Claude app and sign in with Slack, and Claude can summarise channels, search what customers said and post an update for you.",
+      "approvalNote": "Posting a message is only a write, so Cautious mode sends it at once. Deleting a message asks first. To read each post before it goes out, set your link to Strict.",
+      "prompts": [
+        {
+          "q": "Summarise what the launch channel decided this week and list the open questions, with who was asked.",
+          "p": "Claude calls Read a channel and Read a thread for the long ones, then writes the summary. Slack stays as it is.",
+          "uses": [
+            "channels.getHistory",
+            "channels.getReplies"
+          ]
+        },
+        {
+          "q": "Find messages where customers mention the export bug and group them by account in a table.",
+          "p": "Claude calls Search messages and sorts the hits into a table. Slack stays as it is.",
+          "uses": [
+            "messages.search"
+          ]
+        },
+        {
+          "q": "Post a short note in the launch channel that the beta moves to Thursday. Use the wording from my draft above.",
+          "p": "Claude calls Post a message. In Cautious mode the note is sent at once, so check the draft first.",
+          "uses": [
+            "messages.post"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, if your workspace admin approves Claude as an MCP client.",
+          "Yes, as one custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Slack, and your admin already allows Slack's server?</b> Use Slack's own server. It is simpler and Slack maintains it."
+          },
+          {
+            "t": "<b>Slack plus mail, tickets and docs in one Claude chat, or deletes held for approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude post in Slack without asking me?",
+          "a": "Yes, in Cautious mode, the default. Posting is a write, and writes run. Set your link to Strict and Claude gives you an approval link before each post."
+        },
+        {
+          "q": "Does Claude post as me or as a bot?",
+          "a": "As the Corsair bot by default. A call can post under your name when you have signed in with your own Slack account."
+        },
+        {
+          "q": "Can Claude read private channels and DMs?",
+          "a": "Only with your own Slack sign-in. Some reads, such as message search, need it too."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Slack MCP in Claude Code: find the alert, fix it, post the changelog",
+      "desc": "Use Slack from Claude Code through one Corsair link: match an alert thread to your code, post a changelog and clean up test messages.",
+      "hero": "Connect Slack to Claude Code through Corsair and the agent can match an alert in your channel to the code that threw it, post a changelog from your commits and clean up its test messages.",
+      "approvalNote": "A changelog post is only a write, so Cautious mode sends it without asking. Deleting a message asks first, and that matters when a script posts in a loop.",
+      "prompts": [
+        {
+          "q": "Search Slack for the stack trace in the latest alerts message, then find the file in this repo that throws it.",
+          "p": "Claude Code calls Search messages, reads the trace, then searches your repo for the failing line. This call only reads Slack.",
+          "uses": [
+            "messages.search"
+          ]
+        },
+        {
+          "q": "Post the changelog for the commits since tag v2.3 in the releases channel.",
+          "p": "Claude Code reads <code>git log v2.3..HEAD</code> in your terminal, writes a short list, then calls Post a message.",
+          "uses": [
+            "messages.post"
+          ]
+        },
+        {
+          "q": "My test script posted to the sandbox channel. Delete the messages it left behind.",
+          "p": "Claude Code calls Read a channel to find them, then Delete a message for each. In Cautious mode it stops for your approval.",
+          "uses": [
+            "channels.getHistory",
+            "messages.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote MCP server if your workspace admin approves it.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Slack in Claude Code?</b> Slack's server is the first thing to try. Admins can manage it."
+          },
+          {
+            "t": "<b>Slack with your repo, tracker and mail, and deletes that need your approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can a Claude Code loop spam a channel?",
+          "a": "It can, in Cautious mode, because each post is a write that runs. Use Strict if you want an approval link for every post."
+        },
+        {
+          "q": "Can Claude Code edit a message it posted?",
+          "a": "Yes. Edit a message is a write. The bot can edit only its own messages unless the call posts as you."
+        },
+        {
+          "q": "Which Slack operations does it get?",
+          "a": "142: 58 read, 62 write and 22 destructive. Scheduling a message counts as destructive."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Slack MCP in ChatGPT: channel activity, scheduled thank-yous and new channels",
+      "desc": "Use Slack in ChatGPT through Corsair: chart channel activity, schedule messages and create channels, with approval where it matters.",
+      "hero": "Add Corsair to ChatGPT and sign in with Slack, and ChatGPT can chart which channels are busy, schedule a message for later and create a channel for a project.",
+      "approvalNote": "Scheduling a message is destructive in Corsair, so Cautious mode asks first. Creating a channel is only a write and happens at once.",
+      "prompts": [
+        {
+          "q": "Which of our channels were busiest this week? Chart the message counts for the top ten.",
+          "p": "ChatGPT calls List channels and Read a channel for each busy one, then draws a bar chart. No Slack data is changed.",
+          "uses": [
+            "channels.list",
+            "channels.getHistory"
+          ]
+        },
+        {
+          "q": "Draft a thank-you to the support team and schedule it for 9am Monday in the support channel.",
+          "p": "ChatGPT shows you the draft, then calls Schedule a message. In Cautious mode you get the approval link first.",
+          "uses": [
+            "messages.schedule"
+          ]
+        },
+        {
+          "q": "Create a channel called q1-offsite and tell me who to invite from the three people in this email.",
+          "p": "ChatGPT calls Create a channel, then Find a person by email for each address. The channel exists straight away in Cautious mode.",
+          "uses": [
+            "channels.create",
+            "users.getByEmail"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Possible on a plan that allows custom servers, if your admin approves it.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Slack, and a plan that lets you add custom servers?</b> Try Slack's server first."
+          },
+          {
+            "t": "<b>Slack with your other apps in one ChatGPT plugin?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Why does scheduling ask for approval but posting does not?",
+          "a": "Corsair's catalog marks scheduling a message as destructive and posting as a write. Cautious mode asks for destructive calls only."
+        },
+        {
+          "q": "Can ChatGPT read my direct messages?",
+          "a": "Only if you signed in to Slack with your own account. A bot connection sees the channels the bot is in."
+        },
+        {
+          "q": "How do I stop it posting at all?",
+          "a": "Switch your link to Read. Read refuses every write and destructive call, so ChatGPT can only look."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Slack MCP in Cursor / Grok Build: reproduce a reported bug and post the diff summary",
+      "desc": "Use Slack in Cursor / Grok Build through Corsair: read a bug thread, find the test in your repo and post a branch summary.",
+      "hero": "Connect Slack to Cursor / Grok Build through Corsair and the agent can read a bug thread, find the matching test in your repo and post a summary of your branch for review.",
+      "approvalNote": "Posting and editing messages are writes, so Cautious mode runs both unasked. Only deleting or scheduling a message asks first.",
+      "prompts": [
+        {
+          "q": "Read the thread where Dana reported the flaky checkout test and list the steps to reproduce. Then find that test in this repo.",
+          "p": "Cursor calls Search messages and Read a thread, then searches your files for the test name. Slack is not modified.",
+          "uses": [
+            "messages.search",
+            "channels.getReplies"
+          ]
+        },
+        {
+          "q": "Post a summary of the diff on this branch in the code-review channel.",
+          "p": "Cursor reads the diff, writes five lines and calls Post a message.",
+          "uses": [
+            "messages.post"
+          ]
+        },
+        {
+          "q": "Edit my last message in the deploys channel so it says rolled back and shows the commit hash.",
+          "p": "Cursor reads <code>git rev-parse HEAD</code> in the terminal, finds your message with Read a channel, then calls Edit a message.",
+          "uses": [
+            "channels.getHistory",
+            "messages.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server if your workspace admin approves it.",
+          "Yes, with the Add to Cursor link."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Slack in the editor?</b> Slack's server is a good first try."
+          },
+          {
+            "t": "<b>Slack next to your repo and tracker in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does editing a message need approval?",
+          "a": "Not in Cautious mode. Editing is a write, so it runs. Strict asks for each edit."
+        },
+        {
+          "q": "Can the agent post to any channel?",
+          "a": "To any channel the connection can reach. The bot must be in a private channel, or you must sign in with your own account."
+        },
+        {
+          "q": "Will the agent reply in the thread?",
+          "a": "Ask it to. Say which thread, and name the channel in your prompt."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Slack MCP in Codex: tests, CI chatter and timed release notes",
+      "desc": "Use Slack in Codex through Corsair: look up a failing test's earlier reports, post a test summary and schedule release notes.",
+      "hero": "Connect Slack to Codex through Corsair and Codex can look up earlier reports of a failing test, post the test summary and schedule your release notes for the morning.",
+      "approvalNote": "Posting is a write and runs in Cautious mode. Scheduling release notes is destructive, so it asks first.",
+      "prompts": [
+        {
+          "q": "Run the test suite. For any failure, search Slack for the same error and tell me who fixed it last time.",
+          "p": "Codex runs the tests in your terminal, then calls Search messages for each error text. Slack is left untouched.",
+          "uses": [
+            "messages.search"
+          ]
+        },
+        {
+          "q": "Post the test summary from this run in the ci channel.",
+          "p": "Codex writes the summary from the terminal output and calls Post a message.",
+          "uses": [
+            "messages.post"
+          ]
+        },
+        {
+          "q": "Schedule the notes in RELEASE.md for 9am tomorrow in the releases channel.",
+          "p": "Codex reads the file, then calls Schedule a message. In Cautious mode you approve it first.",
+          "uses": [
+            "messages.schedule"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server in Codex's config if your admin approves it.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Slack in Codex?</b> Start with Slack's server."
+          },
+          {
+            "t": "<b>Slack with Git, trackers and mail in one Codex session, and scheduled posts held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can I cancel a scheduled message?",
+          "a": "Yes. Delete a scheduled message is a destructive operation in Corsair. Pass the same sign-in that scheduled it."
+        },
+        {
+          "q": "Does Codex post as me?",
+          "a": "As the Corsair bot unless a call asks to post as you, which needs your own Slack sign-in."
+        },
+        {
+          "q": "How far ahead can I schedule?",
+          "a": "Slack allows at most 120 days ahead, and 30 scheduled messages per channel in 5 minutes."
+        }
+      ]
+    }
+  }
+}

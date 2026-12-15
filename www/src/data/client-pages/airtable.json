@@ -1,0 +1,404 @@
+{
+  "id": "airtable",
+  "name": "Airtable",
+  "signin": {
+    "label": "Airtable sign-in",
+    "text": "Sign in with Airtable and choose which bases Corsair may reach. Your AI client then works on live records. An update changes a real row, and a delete removes it. Your AI client never sees the token."
+  },
+  "compare": {
+    "h2": "Airtable's own MCP server or Corsair",
+    "cols": [
+      "Airtable's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "On all plans. Airtable has quickstart guides for Claude, ChatGPT, Claude Code and Cursor. An admin may need to allow-list the integration.",
+          "Add Corsair once, then sign in with Airtable."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "Ask questions, create and update records, create bases, build interfaces and forms, edit custom elements and work with automations.",
+          "List bases, read a base's schema, search, read, create, update and delete records, and upsert by a key."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Airtable only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Airtable's MCP help page",
+        "url": "https://support.airtable.com/docs/using-the-airtable-mcp-server"
+      },
+      {
+        "label": "Airtable's MCP developer docs",
+        "url": "https://airtable.com/developers/agents/mcp/getting-started"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "records.update",
+      "label": "Update a record"
+    },
+    "destructive": {
+      "op": "records.delete",
+      "label": "Delete a record"
+    }
+  },
+  "stats": {
+    "total": 9,
+    "read": 5,
+    "write": 3,
+    "destructive": 1
+  },
+  "tools": {
+    "bases.getMany": {
+      "label": "List bases",
+      "desc": "Every base you gave Corsair access to.",
+      "risk": "read"
+    },
+    "bases.getSchema": {
+      "label": "Get a base schema",
+      "desc": "Tables, fields and views of a base.",
+      "risk": "read"
+    },
+    "records.search": {
+      "label": "Search records",
+      "desc": "List records with optional filters.",
+      "risk": "read"
+    },
+    "records.create": {
+      "label": "Create a record",
+      "desc": "Add a row to a table.",
+      "risk": "write"
+    },
+    "records.createOrUpdate": {
+      "label": "Upsert a record",
+      "desc": "Create a record, or update it if the key matches.",
+      "risk": "write"
+    },
+    "records.update": {
+      "label": "Update a record",
+      "desc": "Change fields on a row. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "records.get": {
+      "label": "Get a record",
+      "desc": "One record by id.",
+      "risk": "read"
+    },
+    "records.delete": {
+      "label": "Delete a record",
+      "desc": "Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Airtable MCP in Claude: choose Airtable's server or Corsair",
+      "desc": "Use Airtable in Claude through Corsair: answer questions about a base, clean records, add rows. Compared with Airtable's own MCP server.",
+      "hero": "Add Corsair to Claude, sign in with Airtable, and Claude can answer questions about your bases, summarise records and add rows. If Airtable is all you use, Airtable's own server does more.",
+      "approvalNote": "Updating a record is only a write, so Claude changes the row at once in Cautious mode. A delete waits for you. Use Strict to approve each update.",
+      "prompts": [
+        {
+          "q": "Which projects in my Project Tracker base are marked 'Blocked', and what do their notes say?",
+          "p": "Claude calls List bases and Get a base schema to find the table, then Search records with a filter on the status field.",
+          "uses": [
+            "bases.getMany",
+            "bases.getSchema",
+            "records.search"
+          ]
+        },
+        {
+          "q": "Summarise this month's customer feedback records in three themes and say how many records fit each.",
+          "p": "Claude calls Search records for the month and groups the comments into themes in a short table.",
+          "uses": [
+            "records.search"
+          ]
+        },
+        {
+          "q": "Add these five new tasks to the Launch table with the owners I listed.",
+          "p": "Claude calls Create a record once per task. In Cautious mode the rows appear in Airtable at once.",
+          "uses": [
+            "records.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "A connector with a guide for Claude on Airtable's site.",
+          "Add Corsair as a custom connector, then sign in with Airtable."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Airtable, or you want interfaces, forms and automations built for you?</b> Take Airtable's server. It does more with Airtable than Corsair does."
+          },
+          {
+            "t": "<b>Airtable rows next to Gmail, Slack and Linear in one Claude chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude build an Airtable interface through Corsair?",
+          "a": "No. Corsair's Airtable tools cover bases, schemas and records. Interfaces, forms and automations are in Airtable's own server."
+        },
+        {
+          "q": "Can Claude edit many rows in one go?",
+          "a": "It makes one update call per row. In Cautious mode they all run, so use Strict if you want to check a batch first."
+        },
+        {
+          "q": "Which bases can Claude see?",
+          "a": "The ones you chose when you signed in with Airtable, and only with your own Airtable permissions."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Airtable MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Airtable to Claude Code through Corsair: generate types from a base schema, seed test data, sync records. Compared with Airtable's own MCP server.",
+      "hero": "Run two commands and sign in with Airtable once. Claude Code can then read a base's schema and write matching types in your repo.",
+      "approvalNote": "Upserting a record is a write and runs in Cautious mode. Use Strict when a script seeds a live base.",
+      "prompts": [
+        {
+          "q": "Read the schema of the Inventory base and generate TypeScript types for each table in src/types.",
+          "p": "Claude Code calls Get a base schema and writes the type file in your terminal session.",
+          "uses": [
+            "bases.getSchema"
+          ]
+        },
+        {
+          "q": "Pull ten records from the Orders table and make a test fixture for the order parser in this repo.",
+          "p": "Claude Code calls Search records and writes the fixture file, with names changed to made-up ones.",
+          "uses": [
+            "records.search"
+          ]
+        },
+        {
+          "q": "Upsert the rows in seed/products.json into the Products table, matching on the SKU field.",
+          "p": "Claude Code reads the file, then calls Upsert a record for each row. Existing SKUs are updated, new ones are created.",
+          "uses": [
+            "records.createOrUpdate"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Airtable has a quickstart for Claude Code.",
+          "Two commands, then sign in with Airtable."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Airtable, or you need interfaces and automations?</b> Choose Airtable's server."
+          },
+          {
+            "t": "<b>Airtable beside GitHub and Sentry in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code keep my types in step with the base?",
+          "a": "Yes. Ask it to read the schema again and update the type file. Check the diff before you commit."
+        },
+        {
+          "q": "Is a seed script safe on a live base?",
+          "a": "It writes real rows. Seed a copy of the base, or keep your link in Strict mode so each write waits for you."
+        },
+        {
+          "q": "Can it delete the rows it made?",
+          "a": "It can send the call. Delete a record is destructive and asks first in Cautious mode."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Airtable MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Airtable in ChatGPT through Corsair: ask about your data, chart records, add rows. Compared with Airtable's own MCP server.",
+      "hero": "Add Corsair to ChatGPT, sign in with Airtable, and ChatGPT can answer questions about your bases, chart your records and add new rows.",
+      "approvalNote": "Creating or updating rows are writes and run at once in Cautious mode. Strict puts an approval step first.",
+      "prompts": [
+        {
+          "q": "In my Sales base, show deals by stage as a chart and name the biggest one in each stage.",
+          "p": "ChatGPT calls Search records on the Deals table, then draws the chart from the rows.",
+          "uses": [
+            "records.search"
+          ]
+        },
+        {
+          "q": "What fields does my Content Calendar table have, and which ones are empty most often?",
+          "p": "ChatGPT calls Get a base schema, then Search records and counts the empty values per field.",
+          "uses": [
+            "bases.getSchema",
+            "records.search"
+          ]
+        },
+        {
+          "q": "Change the status of the 'Spring promo' record to 'Published'.",
+          "p": "ChatGPT finds the row with Search records, then calls Update a record. In Cautious mode the change is saved at once.",
+          "uses": [
+            "records.search",
+            "records.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "A connector with a ChatGPT guide on Airtable's site.",
+          "Add Corsair from ChatGPT's plugin directory, then sign in with Airtable."
+        ],
+        "picks": [
+          {
+            "t": "<b>Airtable only, in ChatGPT?</b> Pick Airtable's server. Airtable builds it and lists ChatGPT as supported."
+          },
+          {
+            "t": "<b>Airtable beside your mail and calendar in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT change my Airtable data?",
+          "a": "Yes, through create, update and upsert calls. They are writes, so Cautious mode runs them and Strict puts an approval step first."
+        },
+        {
+          "q": "Does ChatGPT see every field of a record?",
+          "a": "A record read returns the field values of that row. Ask for one record first if you want to check what comes back."
+        },
+        {
+          "q": "How do I make it read only?",
+          "a": "Put your link in Read mode. Every write and delete is then refused."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Airtable MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add Airtable to Cursor / Grok Build through Corsair: types from schemas, fixtures from records, rows from scripts. Compared with Airtable's own MCP server.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with Airtable. The agent can read your base schemas and records while it writes code against them.",
+      "approvalNote": "Creating a record is a write and runs in Cautious mode. Strict asks before each row.",
+      "prompts": [
+        {
+          "q": "List my bases and find the one our integration in this project reads from by its table names.",
+          "p": "The agent calls List bases and Get a base schema for each, and compares the tables with your integration code.",
+          "uses": [
+            "bases.getMany",
+            "bases.getSchema"
+          ]
+        },
+        {
+          "q": "Get one record from the Customers table and check our mapper in src/ handles every field it returns.",
+          "p": "The agent calls Get a record and reads your mapper file, then fixes the fields it misses.",
+          "uses": [
+            "records.get"
+          ]
+        },
+        {
+          "q": "Create a record in the QA Log table for each failing test in the last run of this project.",
+          "p": "The agent reads your test output, then calls Create a record per failure.",
+          "uses": [
+            "records.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Airtable has a quickstart for Cursor.",
+          "One link, then sign in with Airtable."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Airtable, and you want its full feature set?</b> Go with Airtable's server."
+          },
+          {
+            "t": "<b>Airtable, GitHub and Linear for the same agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent see my field types?",
+          "a": "Yes. The schema tool returns tables, fields and views, so it can match types in your code."
+        },
+        {
+          "q": "Will it page through large tables?",
+          "a": "Search returns pages of records. Ask the agent to filter first, so it reads only the rows it needs."
+        },
+        {
+          "q": "What does a delete do?",
+          "a": "Delete a record removes the row. Cautious mode asks first, Strict and Read refuse it."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Airtable MCP for Codex: add it in 2 commands",
+      "desc": "Add Airtable to Codex through Corsair: types from schemas, import scripts checked against live rows. Compared with Airtable's own MCP server.",
+      "hero": "Run one command, sign in with Airtable, and Codex can read your bases and records while it works on your data code from the terminal or the Codex app.",
+      "approvalNote": "Updating a record is a write and runs in Cautious mode. Use Strict when Codex tests an import against a live base.",
+      "prompts": [
+        {
+          "q": "Get the schema for the Events base and make our CSV import script in this repo reject columns that do not exist.",
+          "p": "Codex calls Get a base schema, then edits the import script and runs its tests in the terminal.",
+          "uses": [
+            "bases.getSchema"
+          ]
+        },
+        {
+          "q": "Search the Bugs table for records labelled 'flaky' and open a test file for each one in this repo.",
+          "p": "Codex calls Search records, then creates one test stub per record in the test folder.",
+          "uses": [
+            "records.search"
+          ]
+        },
+        {
+          "q": "Update the record for each bug I fixed in this branch to 'Fixed', using the ids in the commit messages.",
+          "p": "Codex reads <code>git log</code> for the ids, then calls Update a record for each.",
+          "uses": [
+            "records.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Airtable has MCP guides for coding clients.",
+          "One command, then sign in with Airtable."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Airtable?</b> Stay with Airtable's server."
+          },
+          {
+            "t": "<b>Airtable next to GitHub and your error tracker in Codex?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex write to two bases?",
+          "a": "Yes, if you gave Corsair access to both when you signed in. Name the base in your prompt."
+        },
+        {
+          "q": "How do I check what Codex will write first?",
+          "a": "Use Strict mode. Each write gives you an approval link that shows the exact call."
+        },
+        {
+          "q": "Does Codex need an Airtable token?",
+          "a": "No. Corsair holds the sign-in. An Airtable API key is the other way to connect."
+        }
+      ]
+    }
+  }
+}

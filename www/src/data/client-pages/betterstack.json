@@ -1,0 +1,446 @@
+{
+  "id": "betterstack",
+  "name": "Better Stack",
+  "signin": {
+    "label": "Better Stack token",
+    "text": "Better Stack uses an API token. In Better Stack, open Settings, API tokens, make a token and paste it into Corsair. One token covers uptime and telemetry. Your AI client never sees it.",
+    "warn": "Creating an incident alerts the on-call person, and Corsair counts that as a write. A deleted monitor stops being watched."
+  },
+  "compare": {
+    "h2": "Better Stack's own MCP server or Corsair",
+    "cols": [
+      "Better Stack's server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add mcp.betterstack.com and sign in with OAuth, or send an API token. Better Stack lists plugins for Claude, Codex or ChatGPT, and a one-click install for Cursor.",
+          "Add Corsair once, then paste a Better Stack API token."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Cloud, Incidents, Telemetry, Errors and RUM data, and custom queries.",
+          "Monitors, heartbeats, incidents, on-call schedules, policies and urgencies, and source groups: 117 operations. No log queries."
+        ]
+      },
+      {
+        "k": "Changes",
+        "cells": [
+          "The page we read does not say which tools change data.",
+          "Create, update and delete monitors, heartbeats and incidents. Deletes ask first in Cautious mode."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Better Stack only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Better Stack MCP docs",
+        "url": "https://betterstack.com/docs/mcp/"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "incidents.create",
+      "label": "Create an incident"
+    },
+    "destructive": {
+      "op": "monitors.remove",
+      "label": "Delete a monitor"
+    }
+  },
+  "stats": {
+    "total": 117,
+    "read": 59,
+    "write": 40,
+    "destructive": 18
+  },
+  "tools": {
+    "monitors.list": {
+      "label": "List monitors",
+      "desc": "Every uptime monitor with its URL and status.",
+      "risk": "read"
+    },
+    "monitors.availability": {
+      "label": "Get monitor availability",
+      "desc": "Availability summary for one monitor.",
+      "risk": "read"
+    },
+    "monitors.responseTimes": {
+      "label": "Get response times",
+      "desc": "Response time metrics for one monitor.",
+      "risk": "read"
+    },
+    "incidents.list": {
+      "label": "List incidents",
+      "desc": "Incidents, filtered by monitor, heartbeat or date range.",
+      "risk": "read"
+    },
+    "incidents.timeline": {
+      "label": "Get an incident timeline",
+      "desc": "Every event of one incident, in order.",
+      "risk": "read"
+    },
+    "incidents.acknowledge": {
+      "label": "Acknowledge an incident",
+      "desc": "Mark an ongoing incident as seen.",
+      "risk": "write"
+    },
+    "incidentComments.create": {
+      "label": "Comment on an incident",
+      "desc": "Add a note to an incident.",
+      "risk": "write"
+    },
+    "monitors.create": {
+      "label": "Create a monitor",
+      "desc": "Watch a URL or service.",
+      "risk": "write"
+    },
+    "heartbeats.create": {
+      "label": "Create a heartbeat",
+      "desc": "A monitor for a cron job or scheduled task.",
+      "risk": "write"
+    },
+    "onCalls.list": {
+      "label": "List on-call schedules",
+      "desc": "Every on-call schedule.",
+      "risk": "read"
+    },
+    "onCalls.events": {
+      "label": "List on-call events",
+      "desc": "Who is on call, and when, for one schedule.",
+      "risk": "read"
+    },
+    "incidents.escalate": {
+      "label": "Escalate an incident",
+      "desc": "Hand it to a user, team, schedule or policy.",
+      "risk": "write"
+    },
+    "incidents.resolve": {
+      "label": "Resolve an incident",
+      "desc": "Close an ongoing incident.",
+      "risk": "write"
+    },
+    "monitors.remove": {
+      "label": "Delete a monitor",
+      "desc": "Removes it for good. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "incidents.create": {
+      "label": "Create an incident",
+      "desc": "Opens an incident and alerts the on-call person.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Better Stack MCP in Claude: uptime reports and incident help",
+      "desc": "Connect Better Stack to Claude through Corsair: rank monitors by availability, draft a post-mortem from an incident timeline and acknowledge incidents. Compared with Better Stack's own server.",
+      "hero": "Connect Better Stack to Claude to rank monitors by availability, draft a post-mortem from an incident timeline and acknowledge an incident from chat.",
+      "approvalNote": "Creating, acknowledging and escalating incidents are writes, so they run at once in Cautious mode, and a new incident alerts the on-call person. Deleting a monitor asks first.",
+      "prompts": [
+        {
+          "q": "Which monitors had the lowest availability this week? Give me a table with their average response time.",
+          "p": "Claude calls List monitors, then Get monitor availability and Get response times for the weakest ones, and builds the table.",
+          "uses": [
+            "monitors.list",
+            "monitors.availability",
+            "monitors.responseTimes"
+          ]
+        },
+        {
+          "q": "Pull up last night's checkout incident and write a five-line post-mortem draft from its timeline.",
+          "p": "Claude calls List incidents to find it, then Get an incident timeline, and writes the draft. Better Stack stays as it is.",
+          "uses": [
+            "incidents.list",
+            "incidents.timeline"
+          ]
+        },
+        {
+          "q": "Acknowledge the open incident for the payments API and leave a note saying Mara is looking into it.",
+          "p": "Claude calls Acknowledge an incident, then Comment on an incident. Both go through at once under Cautious.",
+          "uses": [
+            "incidents.acknowledge",
+            "incidentComments.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Better Stack lists a Claude plugin and an OAuth server address.",
+          "Add Corsair as a custom connector, then connect with a Better Stack token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Better Stack, and you want logs, errors or RUM data?</b> Use Better Stack's own server. It covers those, and Corsair does not read logs."
+          },
+          {
+            "t": "<b>Uptime and incidents next to Linear, Slack and GitHub, with approval before deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude wake up my on-call person?",
+          "a": "Yes. Create an incident alerts the on-call person, and Cautious mode lets it run. Use Strict if Claude should ask first."
+        },
+        {
+          "q": "Can Claude read my logs through Corsair?",
+          "a": "No. Corsair's Better Stack tools cover monitors, heartbeats, incidents, on-call and source groups, not log queries."
+        },
+        {
+          "q": "Which token do I paste?",
+          "a": "A Better Stack API token from Settings, API tokens. Corsair keeps the token encrypted."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Better Stack MCP for Claude Code: monitors and heartbeats from your repo",
+      "desc": "Add Better Stack to Claude Code with Corsair: add an uptime monitor for a service in your repo, set up a heartbeat for a cron script and match incidents to commits.",
+      "hero": "Add Better Stack to Claude Code and set up monitoring beside the code: an uptime monitor for a new service, a heartbeat for a cron script, incidents matched to commits.",
+      "approvalNote": "Creating a monitor or a heartbeat is a write and runs at once in Cautious mode. A delete still waits for you.",
+      "prompts": [
+        {
+          "q": "Read the health check path in this repo's fly.toml and create an uptime monitor for it on our production host.",
+          "p": "Claude Code reads the config file, then calls Create a monitor. The monitor starts checking at once.",
+          "uses": [
+            "monitors.create"
+          ]
+        },
+        {
+          "q": "Create a heartbeat for the nightly job in scripts/backup.sh, then add the ping line to the end of that script.",
+          "p": "Claude Code calls Create a heartbeat, then edits the script in your repo with the ping URL it returns.",
+          "uses": [
+            "heartbeats.create"
+          ]
+        },
+        {
+          "q": "List last week's incidents and match each one to the commits in this repo from the same hours.",
+          "p": "Claude Code calls List incidents, then runs git log in the terminal for each window. Better Stack is not touched.",
+          "uses": [
+            "incidents.list"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Better Stack's page lists a CLI command that installs it in Claude Code.",
+          "Two commands, then connect with a Better Stack token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Better Stack, and logs or errors are what you need?</b> Pick Better Stack's own server. Its docs say the CLI can install it in Claude Code with one command."
+          },
+          {
+            "t": "<b>Monitors and incidents handled next to your tickets and repo?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code create a monitor for every service in the repo?",
+          "a": "It can read your config files and call Create a monitor for each one. Ask it to list the planned monitors before it creates them."
+        },
+        {
+          "q": "Will a new heartbeat page anyone?",
+          "a": "A heartbeat alerts when its job stops pinging. That alert is Better Stack's own rule, so check the heartbeat's policy."
+        },
+        {
+          "q": "Can Claude Code delete a monitor?",
+          "a": "Yes, through Delete a monitor. It asks first in Cautious mode and is refused in Strict and Read."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Better Stack MCP in ChatGPT: uptime summaries and on-call answers",
+      "desc": "Use Better Stack in ChatGPT through Corsair: chart response times, see who is on call and escalate an incident. Compared with Better Stack's own server.",
+      "hero": "Add Corsair to ChatGPT and connect Better Stack. ChatGPT charts response times, tells you who is on call and can hand an incident to another team.",
+      "approvalNote": "Escalating an incident is only a write, so it runs at once in Cautious mode and may alert people. Use Strict to approve each escalation.",
+      "prompts": [
+        {
+          "q": "Chart the response time of monitor 311 for the last week and say if anything looks odd.",
+          "p": "ChatGPT calls Get response times and draws the chart. Nothing changes.",
+          "uses": [
+            "monitors.responseTimes"
+          ]
+        },
+        {
+          "q": "Who is on call this weekend? Show the shifts in a short list.",
+          "p": "ChatGPT calls List on-call schedules, then List on-call events for the right one.",
+          "uses": [
+            "onCalls.list",
+            "onCalls.events"
+          ]
+        },
+        {
+          "q": "Escalate the open database incident to the platform team.",
+          "p": "ChatGPT calls List incidents to find it, then Escalate an incident. The team is alerted at once in Cautious mode.",
+          "uses": [
+            "incidents.list",
+            "incidents.escalate"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Better Stack lists a plugin for ChatGPT and Codex.",
+          "Add Corsair from ChatGPT's plugin directory, then connect with a Better Stack token."
+        ],
+        "picks": [
+          {
+            "t": "<b>You use only Better Stack and want logs, errors or RUM in ChatGPT?</b> Pick Better Stack's plugin. Corsair does not read those."
+          },
+          {
+            "t": "<b>On-call, incidents and the rest of your tools in one ChatGPT link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT close an incident?",
+          "a": "Yes, with Resolve an incident. It is a write, so it runs in Cautious mode and asks in Strict."
+        },
+        {
+          "q": "Does ChatGPT see my API token?",
+          "a": "No. Corsair keeps it and adds it when it calls Better Stack."
+        },
+        {
+          "q": "Can ChatGPT change who is on call?",
+          "a": "Not the shifts. Corsair can create an on-call schedule and rename it, and it can read who is on call."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Better Stack MCP in Cursor / Grok Build: monitors beside your routes",
+      "desc": "Add Better Stack to Cursor / Grok Build with Corsair: compare monitors with your routes, add a monitor for a new endpoint and resolve incidents. Compared with Better Stack's own server.",
+      "hero": "Add Better Stack to Cursor / Grok Build and keep monitors in step with your routes: find endpoints with no monitor, add one for a new route, resolve an incident.",
+      "approvalNote": "Creating a monitor and resolving an incident are writes, so both run at once in Cautious mode. Use Strict to review each.",
+      "prompts": [
+        {
+          "q": "List our monitors and compare them with the routes in src/routes. Which endpoints have none?",
+          "p": "Cursor calls List monitors and reads the route files in your project, then lists the gaps. The Better Stack account is left alone.",
+          "uses": [
+            "monitors.list"
+          ]
+        },
+        {
+          "q": "I added the /v2/status route in this branch. Create a monitor for it on the staging host.",
+          "p": "Cursor reads the route in your branch, then calls Create a monitor.",
+          "uses": [
+            "monitors.create"
+          ]
+        },
+        {
+          "q": "The deploy in this repo fixed incident 9123. Check its timeline, then resolve it.",
+          "p": "Cursor calls Get an incident timeline, then Resolve an incident. The incident closes at once in Cautious mode.",
+          "uses": [
+            "incidents.timeline",
+            "incidents.resolve"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Better Stack lists a one-click install for Cursor.",
+          "Add Corsair with Add to Cursor / Grok Build or mcp.json, then connect with a Better Stack token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Better Stack only, with logs and errors in the editor?</b> Go with Better Stack's server. It has a one-click Cursor install and covers those."
+          },
+          {
+            "t": "<b>Monitor changes next to your code, tickets and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Cursor tell which endpoints matter?",
+          "a": "Only from what you say and what is in the code. Ask it to list the gaps first and pick which to monitor."
+        },
+        {
+          "q": "Will resolving an incident stop its alerts?",
+          "a": "Resolve closes the incident in Better Stack. Alert rules stay as you set them there."
+        },
+        {
+          "q": "Can I keep the agent away from deleting monitors?",
+          "a": "Yes. Deleting asks first in Cautious mode and is refused in Strict and Read."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Better Stack MCP in Codex: scripted monitor changes",
+      "desc": "Add Better Stack to Codex with Corsair: delete a retired monitor, export response times to a CSV and open an incident for a failed job. Compared with Better Stack's own server.",
+      "hero": "Add Better Stack to Codex and script monitoring chores: delete a retired monitor, export response times to a CSV, open an incident for a failed job.",
+      "approvalNote": "Opening an incident is only a write and alerts the on-call person at once in Cautious mode. Deleting a monitor is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "The staging URL in config/old-hosts.txt is retired. Delete its monitor.",
+          "p": "Codex reads the file in your repo, calls List monitors to find it, then Delete a monitor. You approve that delete before it runs.",
+          "uses": [
+            "monitors.list",
+            "monitors.remove"
+          ]
+        },
+        {
+          "q": "Write the response times of monitor 311 to data/rt.csv and run scripts/plot.py on it.",
+          "p": "Codex calls Get response times, saves the file and runs the script in your terminal.",
+          "uses": [
+            "monitors.responseTimes"
+          ]
+        },
+        {
+          "q": "The migration job in this repo failed. Open an incident called Migration failed so the on-call person sees it.",
+          "p": "Codex calls Create an incident. It runs at once in Cautious mode and alerts the on-call person.",
+          "uses": [
+            "incidents.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Better Stack lists a plugin for Codex and a CLI install command.",
+          "One command, then connect with a Better Stack token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Codex with Better Stack alone, reading logs and errors?</b> Take Better Stack's server or plugin. Its docs list Codex."
+          },
+          {
+            "t": "<b>Scripted monitor and incident work with approval on deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex open an incident without paging someone?",
+          "a": "Create an incident alerts the on-call person. Set your link to Strict if you want to approve the call first."
+        },
+        {
+          "q": "What does Codex need from Better Stack?",
+          "a": "One API token, kept in Corsair. Codex signs in to your Corsair link only."
+        },
+        {
+          "q": "Can I run these chores on a timer?",
+          "a": "Codex runs when you start it. Corsair has its own routines, which are a separate feature."
+        }
+      ]
+    }
+  }
+}

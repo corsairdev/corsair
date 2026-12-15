@@ -1,0 +1,424 @@
+{
+  "id": "googlesheets",
+  "name": "Google Sheets",
+  "signin": {
+    "label": "Google Sheets sign-in",
+    "text": "Corsair's own Google sign-in is switched on per workspace. If yours does not have it, connect Google Sheets with your own Google OAuth app. Your AI client never sees the token.",
+    "warn": "Deleting a tab or a whole spreadsheet cannot be undone. Updating a row overwrites its cells."
+  },
+  "compare": {
+    "h2": "Google's Sheets MCP server or Corsair",
+    "cols": [
+      "Google's Sheets server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Make or pick a Google Cloud project, enable the APIs and the MCP service, set up the OAuth consent screen, then configure your client. Google has a quick setup for personal use.",
+          "Sign in with Google in Corsair, or use your own Google OAuth app. No Cloud project is needed with Corsair's sign-in."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "Read values and metadata. Update, append and clear values, set formulas, insert rows and columns, copy sheets, run batch updates.",
+          "12 operations: list spreadsheets and tabs, read, append, update and upsert rows, create, clear, and delete rows, tabs and spreadsheets. No sheet copy or batch updates."
+        ]
+      },
+      {
+        "k": "Approval",
+        "cells": [
+          "The page describes form elicitation for user approvals. Google marks some tools as still rolling out.",
+          "One mode on every call. In Cautious mode, clearing a sheet and deleting rows, tabs or spreadsheets ask first."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Sheets only. Google has separate servers for its other products.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Google's Sheets MCP guide",
+        "url": "https://developers.google.com/workspace/sheets/api/guides/configure-mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "sheets.updateRow",
+      "label": "Update a row"
+    },
+    "destructive": {
+      "op": "sheets.clearSheet",
+      "label": "Clear a sheet"
+    }
+  },
+  "stats": {
+    "total": 12,
+    "read": 3,
+    "write": 5,
+    "destructive": 4
+  },
+  "tools": {
+    "spreadsheets.list": {
+      "label": "List spreadsheets",
+      "desc": "Spreadsheets in your Google Drive.",
+      "risk": "read"
+    },
+    "sheets.getRows": {
+      "label": "Read rows",
+      "desc": "Rows from one tab.",
+      "risk": "read"
+    },
+    "sheets.appendRow": {
+      "label": "Append a row",
+      "desc": "Adds a row under the last one.",
+      "risk": "write"
+    },
+    "sheets.clearSheet": {
+      "label": "Clear a sheet",
+      "desc": "Empties every cell of a tab. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "sheets.deleteRowsOrColumns": {
+      "label": "Delete rows",
+      "desc": "Removes rows or columns. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "spreadsheets.create": {
+      "label": "Create a spreadsheet",
+      "desc": "A new, empty spreadsheet.",
+      "risk": "write"
+    },
+    "sheets.createSheet": {
+      "label": "Add a tab",
+      "desc": "A new tab in a spreadsheet.",
+      "risk": "write"
+    },
+    "sheets.updateRow": {
+      "label": "Update a row",
+      "desc": "Overwrites the cells of an existing row.",
+      "risk": "write"
+    },
+    "sheets.listSheetsInSpreadsheet": {
+      "label": "List the tabs",
+      "desc": "Every tab in one spreadsheet.",
+      "risk": "read"
+    },
+    "sheets.deleteSheet": {
+      "label": "Delete a tab",
+      "desc": "Removes a tab and its data. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "sheets.appendOrUpdateRow": {
+      "label": "Upsert a row",
+      "desc": "Updates a row that matches, or adds a new one.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Google Sheets MCP in Claude: analyse a sheet and add rows",
+      "desc": "Connect Google Sheets to the Claude app through Corsair: read a pipeline sheet, add expense rows and clear scratch tabs after approval.",
+      "hero": "Add Corsair to the Claude app, sign in with Google, and Claude can read your Google Sheets, work out numbers in a table and add rows, with clears held for your approval.",
+      "approvalNote": "Updating a row overwrites its cells, but it is only a write, so Cautious mode does it without asking. Clearing a whole tab asks first.",
+      "prompts": [
+        {
+          "q": "Read the Q4 pipeline sheet and show win rate by rep in a table. Mark any rep with fewer than five deals.",
+          "p": "Claude calls List spreadsheets to find it, then Read rows, and works out the win rates. The sheet stays as it is.",
+          "uses": [
+            "spreadsheets.list",
+            "sheets.getRows"
+          ]
+        },
+        {
+          "q": "Add a row to the expenses sheet: 3 December, Larkspur Dental invoice, 270 dollars, paid.",
+          "p": "Claude calls Append a row under the last entry. In Cautious mode it is added at once.",
+          "uses": [
+            "sheets.appendRow"
+          ]
+        },
+        {
+          "q": "Empty the scratch tab in my budget sheet. I copied what I need into the main tab.",
+          "p": "Claude calls Clear a sheet on that one tab. In Cautious mode you get an approval link first.",
+          "uses": [
+            "sheets.clearSheet"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Google's guide names Claude as an AI application you can connect.",
+          "Yes, as one custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Sheets, and you want formulas and batch updates?</b> Use Google's server, if you can set up a Cloud project."
+          },
+          {
+            "t": "<b>Sheets together with mail, calendar and tickets, and no Cloud project to manage?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude overwrite my data?",
+          "a": "Yes. Update a row changes the cells of a row and is a write, so Cautious mode runs it. Use Strict to approve every change."
+        },
+        {
+          "q": "Can Claude delete a whole spreadsheet?",
+          "a": "Corsair has an operation for it, and it is destructive. In Cautious mode Claude must wait for your approval. Read and Strict refuse the call."
+        },
+        {
+          "q": "Does Claude see every sheet in my Drive?",
+          "a": "It can list the spreadsheets your Google account can see. The sign-in decides that, not Claude."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Google Sheets MCP in Claude Code: sync a sheet with files in your repo",
+      "desc": "Use Google Sheets from Claude Code through one Corsair link: compare a flags sheet with your config, log benchmark runs and prune fixture rows.",
+      "hero": "Connect Google Sheets to Claude Code through Corsair and the agent can compare a sheet with the config in your repo, log benchmark results as new rows and prune rows after approval.",
+      "approvalNote": "Appending a row is a write and runs in Cautious mode, so a script loop can add many rows unasked. Deleting rows asks first.",
+      "prompts": [
+        {
+          "q": "Read the feature flags sheet and compare each row with config/flags.yaml. List every flag that differs.",
+          "p": "Claude Code reads the YAML file, calls Read rows and prints the differences. This call only reads The sheet.",
+          "uses": [
+            "sheets.getRows"
+          ]
+        },
+        {
+          "q": "Run the benchmark script and add the result as a new row in the perf sheet, with today's commit hash.",
+          "p": "Claude Code runs the script in your terminal, reads the hash from git, then calls Append a row.",
+          "uses": [
+            "sheets.appendRow"
+          ]
+        },
+        {
+          "q": "Delete the rows in the fixtures sheet whose names no longer exist in the test folder.",
+          "p": "Claude Code calls Read rows, checks the names against your files, then Delete rows. Cautious mode holds the delete until you approve.",
+          "uses": [
+            "sheets.getRows",
+            "sheets.deleteRowsOrColumns"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server you configure with your own OAuth client.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Sheets in Claude Code, and you can make a Cloud project?</b> Google's server gives you formulas and batch updates."
+          },
+          {
+            "t": "<b>Sheets next to your repo, tracker and mail, with row deletes held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code write the sheet from a script's output?",
+          "a": "Yes. It runs your script, then calls Append a row or Upsert a row with the result. Both are writes."
+        },
+        {
+          "q": "What does Upsert a row do?",
+          "a": "It updates a row that matches, or adds a new one. Use it when a script runs more than once."
+        },
+        {
+          "q": "Will deleted rows come back?",
+          "a": "Corsair does not restore them. Deleting rows is destructive, which is why Cautious mode asks first."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Google Sheets MCP in ChatGPT: charts from a sheet and a new budget file",
+      "desc": "Use Google Sheets in ChatGPT through Corsair: chart revenue, build a new budget spreadsheet and update a vendor row.",
+      "hero": "Add Corsair to ChatGPT and sign in with Google, and ChatGPT can chart a Google Sheets revenue tab, build a new budget spreadsheet with a tab per quarter and update a vendor row.",
+      "approvalNote": "Creating a spreadsheet and updating a row are both writes, so Cautious mode runs them at once. Only clearing, or deleting rows, tabs or files, asks first.",
+      "prompts": [
+        {
+          "q": "Chart monthly revenue from my Revenue sheet and tell me which month dipped most.",
+          "p": "ChatGPT calls Read rows and draws a line chart. No The sheet data is changed.",
+          "uses": [
+            "sheets.getRows"
+          ]
+        },
+        {
+          "q": "Create a spreadsheet called Budget 2027 with one tab for each quarter.",
+          "p": "ChatGPT calls Create a spreadsheet, then Add a tab three more times. Cautious mode runs all of it at once.",
+          "uses": [
+            "spreadsheets.create",
+            "sheets.createSheet"
+          ]
+        },
+        {
+          "q": "In the vendor sheet, mark the Northwind Studio row as paid and put today's date next to it.",
+          "p": "ChatGPT calls Read rows to find the row, then Update a row. The old cells are overwritten.",
+          "uses": [
+            "sheets.getRows",
+            "sheets.updateRow"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Possible on a plan that allows custom servers, after a Cloud project setup.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Sheets, and you can set up a Google Cloud project?</b> Google's server is worth a look."
+          },
+          {
+            "t": "<b>Sheets beside your other apps in one ChatGPT plugin, with no Cloud project?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does ChatGPT keep the chart?",
+          "a": "The chart lives in your ChatGPT chat. The data stays in your sheet. Ask ChatGPT to write numbers back if you want them there."
+        },
+        {
+          "q": "Can ChatGPT reorganise my tabs?",
+          "a": "It can add tabs and delete them. Adding is a write. Deleting a tab is destructive and asks first in Cautious mode."
+        },
+        {
+          "q": "How do I make ChatGPT read-only?",
+          "a": "Choose Read mode instead. ChatGPT can then list and read sheets, and Corsair refuses every write."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Google Sheets MCP in Cursor / Grok Build: translation keys, changelogs and old tabs",
+      "desc": "Use Google Sheets in Cursor / Grok Build through Corsair: check translation keys against locale files, log commits and delete stale tabs after approval.",
+      "hero": "Connect Google Sheets to Cursor / Grok Build through Corsair and the agent can check a translations sheet against your locale files, log commits as rows and delete stale tabs after approval.",
+      "approvalNote": "Appending rows is a write that runs in Cautious mode. Deleting a tab removes its data and asks first.",
+      "prompts": [
+        {
+          "q": "Which tabs does the translations spreadsheet have? Check whether the keys in the en tab match locales/en.json.",
+          "p": "Cursor calls List the tabs and Read rows, then compares the keys with the file and lists what is missing.",
+          "uses": [
+            "sheets.listSheetsInSpreadsheet",
+            "sheets.getRows"
+          ]
+        },
+        {
+          "q": "Add one row to the changelog sheet for each commit on this branch, with the author and subject.",
+          "p": "Cursor reads the log in the terminal and calls Append a row once per commit.",
+          "uses": [
+            "sheets.appendRow"
+          ]
+        },
+        {
+          "q": "Delete the old-staging tab from the environments spreadsheet. Nothing in the repo uses it.",
+          "p": "Cursor searches your files for the tab name first, then calls Delete a tab. The delete waits for you in Cautious mode.",
+          "uses": [
+            "sheets.deleteSheet"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server with your own OAuth client.",
+          "Yes, with the Add to Cursor link."
+        ],
+        "picks": [
+          {
+            "t": "<b>Sheets only, with formulas and batch updates?</b> Go with Google's server and accept the Cloud project setup."
+          },
+          {
+            "t": "<b>Sheets next to your repo and tracker in the same agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent rename a column?",
+          "a": "Not directly. Corsair's Sheets operations work on rows, tabs and spreadsheets. The agent can read rows and write them back."
+        },
+        {
+          "q": "Does it need my whole Drive?",
+          "a": "It acts as your Google account. It can list spreadsheets you can see, and it works on the ones you name."
+        },
+        {
+          "q": "What if two sheets share a name?",
+          "a": "Name the one you mean in your prompt, or let the agent list spreadsheets first and pick."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Google Sheets MCP in Codex: export rows to CSV and log run metrics",
+      "desc": "Use Google Sheets in Codex through Corsair: export rows to a CSV in your repo, upsert daily metrics and clear a scratch sheet between runs.",
+      "hero": "Connect Google Sheets to Codex through Corsair and Codex can export a sheet to a CSV in your repo, upsert a metrics row after each run and clear a scratch tab with your approval.",
+      "approvalNote": "Upserting a row is only a write, so Cautious mode runs it every time the script does. Clearing a tab asks first.",
+      "prompts": [
+        {
+          "q": "Export all rows of the orders sheet to data/orders.csv and tell me how many there are.",
+          "p": "Codex calls Read rows, writes the file in your repo and counts the lines. The sheet is left untouched.",
+          "uses": [
+            "sheets.getRows"
+          ]
+        },
+        {
+          "q": "After the nightly script finishes, upsert today's row in the metrics sheet with its totals.",
+          "p": "Codex runs the script in your terminal, then calls Upsert a row keyed on the date.",
+          "uses": [
+            "sheets.appendOrUpdateRow"
+          ]
+        },
+        {
+          "q": "Clear the tmp sheet, then run the import script once and show me the first five rows it wrote.",
+          "p": "Codex calls Clear a sheet, runs the script in the terminal, then Read rows. You approve the clear first in Cautious mode.",
+          "uses": [
+            "sheets.clearSheet",
+            "sheets.getRows"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server with your own OAuth client.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Sheets only, and you want formulas and batch updates?</b> Google's server is the fit for that."
+          },
+          {
+            "t": "<b>Scripts that touch Sheets, Git and chat in one Codex session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex write to the sheet on every run?",
+          "a": "Yes. Cautious mode runs each write unasked, so a loop can write many rows. Strict lets you approve every write."
+        },
+        {
+          "q": "How does Upsert a row know which row to change?",
+          "a": "It matches on the value you give it, such as the date, then updates that row or adds a new one."
+        },
+        {
+          "q": "Does the CSV include formulas?",
+          "a": "Read rows returns the values of the cells. Check formula cells before you rely on the file."
+        }
+      ]
+    }
+  }
+}

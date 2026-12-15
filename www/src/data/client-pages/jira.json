@@ -1,0 +1,431 @@
+{
+  "id": "jira",
+  "name": "Jira",
+  "signin": {
+    "label": "Jira sign-in",
+    "text": "Sign in with Atlassian, or paste an API token together with your Jira site address. Everything Corsair writes shows up on your real Jira site for the whole team. Deleting an issue removes it from the project."
+  },
+  "compare": {
+    "h2": "Atlassian's Rovo MCP server or Corsair",
+    "cols": [
+      "Atlassian Rovo MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Point your client at https://mcp.atlassian.com/v2/mcp and sign in with OAuth 2.1, or use an API token for headless use.",
+          "Add Corsair to your client, then sign in with Atlassian or paste an API token."
+        ]
+      },
+      {
+        "k": "What it covers",
+        "cells": [
+          "Jira, Confluence, Jira Service Management, Bitbucket and Loom. It searches, summarizes, creates and updates.",
+          "32 Jira tools: issues, comments, projects, sprints and users. No Confluence."
+        ]
+      },
+      {
+        "k": "Deleting",
+        "cells": [
+          "The overview names read, create and update only.",
+          "Delete issue and delete comment exist and are destructive, so Cautious mode asks first."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Atlassian apps only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Atlassian Rovo MCP overview",
+        "url": "https://developer.atlassian.com/cloud/rovo-mcp/"
+      },
+      {
+        "label": "Atlassian Rovo MCP launch post",
+        "url": "https://www.atlassian.com/blog/rovo/atlassian-rovo-mcp-ga"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "issues.create",
+      "label": "Create an issue"
+    },
+    "destructive": {
+      "op": "issues.delete",
+      "label": "Delete an issue"
+    }
+  },
+  "stats": {
+    "total": 32,
+    "read": 15,
+    "write": 15,
+    "destructive": 2
+  },
+  "tools": {
+    "issues.search": {
+      "label": "Search issues",
+      "desc": "JQL search with a bounded query, such as one project.",
+      "risk": "read"
+    },
+    "issues.create": {
+      "label": "Create an issue",
+      "desc": "Open a new issue. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "comments.add": {
+      "label": "Add a comment",
+      "desc": "Comment on an issue.",
+      "risk": "write"
+    },
+    "issues.get": {
+      "label": "Read an issue",
+      "desc": "One issue with its fields.",
+      "risk": "read"
+    },
+    "issues.getTransitions": {
+      "label": "Get available transitions",
+      "desc": "The statuses an issue can move to.",
+      "risk": "read"
+    },
+    "issues.transition": {
+      "label": "Move an issue to a new status",
+      "desc": "Change the status of one issue.",
+      "risk": "write"
+    },
+    "issues.bulkCreate": {
+      "label": "Create issues in bulk",
+      "desc": "Open several issues in one call.",
+      "risk": "write"
+    },
+    "sprints.listBoards": {
+      "label": "List boards",
+      "desc": "Your Jira boards.",
+      "risk": "read"
+    },
+    "sprints.list": {
+      "label": "List sprints",
+      "desc": "The sprints of one board.",
+      "risk": "read"
+    },
+    "issues.assign": {
+      "label": "Assign an issue",
+      "desc": "Set the assignee of an issue.",
+      "risk": "write"
+    },
+    "issues.delete": {
+      "label": "Delete an issue",
+      "desc": "Removes the issue. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "sprints.moveIssues": {
+      "label": "Move issues to a sprint",
+      "desc": "Put issues into a given sprint.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Jira MCP in Claude: triage and write up issues",
+      "desc": "Use Jira from Claude through Corsair: find unassigned bugs, write up issues and comment on tickets. Atlassian has its own Rovo MCP server, and this page says when to use it.",
+      "hero": "Add Corsair to Claude and sign in with Atlassian. Claude can then search your Jira issues, write up new ones and comment on tickets. Atlassian also runs its own server that covers Confluence too.",
+      "approvalNote": "Creating an issue is a write and runs at once in Cautious mode, so the whole team sees it. Deleting an issue waits for your approval.",
+      "prompts": [
+        {
+          "q": "Which issues in project PAY are open and assigned to nobody? Group them by priority in a table.",
+          "p": "Claude calls Search issues with a query for that project, then groups the results. Jira stays as it is.",
+          "uses": [
+            "issues.search"
+          ]
+        },
+        {
+          "q": "Write up the login bug I described as a Jira issue in project WEB, with steps to reproduce and the result I expected.",
+          "p": "Claude calls Create an issue with the text. Jira gets the new issue right away in Cautious mode.",
+          "uses": [
+            "issues.create"
+          ]
+        },
+        {
+          "q": "Add a comment to ABC-142 that sums up what we decided in the meeting notes I pasted.",
+          "p": "Claude writes the summary, then calls Add a comment.",
+          "uses": [
+            "comments.add"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Atlassian's launch post names Claude as a client that can connect.",
+          "Yes. Add Corsair to Claude, then connect Jira."
+        ],
+        "picks": [
+          {
+            "t": "<b>Jira and Confluence, Bitbucket or Jira Service Management in one server?</b> Pick Atlassian's Rovo MCP server."
+          },
+          {
+            "t": "<b>Jira next to Slack, GitHub and your calendar, with approval before deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude write to Confluence through Corsair?",
+          "a": "No. Corsair's Jira tools cover Jira only. Atlassian's server lists Confluence."
+        },
+        {
+          "q": "Can Claude see issues I cannot open?",
+          "a": "No. Corsair calls Jira as you, with your own permissions."
+        },
+        {
+          "q": "Can Claude look at my boards and sprints?",
+          "a": "Yes. List boards and List sprints are read tools, so they run in every mode."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Jira MCP in Claude Code: tickets from your terminal",
+      "desc": "Add Jira to Claude Code through Corsair: read a ticket, work in your repo, then move it and open follow-up issues. Atlassian has its own Rovo MCP server too.",
+      "hero": "Claude Code can read a Jira ticket, do the work in your repo and move the ticket to review, using Jira through Corsair. Add it with two commands and sign in with Atlassian once.",
+      "approvalNote": "Moving a ticket's status is a write, so Cautious mode runs it at once and your team sees the change. Strict asks before each move.",
+      "prompts": [
+        {
+          "q": "Search Jira for open bugs that mention the checkout module and find the code each one describes in this repo.",
+          "p": "Claude Code calls Search issues and Read an issue, then searches your files for the code each ticket points to.",
+          "uses": [
+            "issues.search",
+            "issues.get"
+          ]
+        },
+        {
+          "q": "The PR is open, so move ABC-231 to In Review.",
+          "p": "Claude Code calls Get available transitions to find the right step, then Move an issue to a new status.",
+          "uses": [
+            "issues.getTransitions",
+            "issues.transition"
+          ]
+        },
+        {
+          "q": "Create a Jira issue in project API for each failing test in the last run.",
+          "p": "Claude Code reads the test output in your terminal, then calls Create issues in bulk.",
+          "uses": [
+            "issues.bulkCreate"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Atlassian's overview has a clients section, and we did not open its list.",
+          "Yes. Connect Jira in Corsair after adding it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Jira plus Confluence pages and Bitbucket pull requests?</b> Choose Atlassian's server."
+          },
+          {
+            "t": "<b>Jira tickets next to GitHub and Slack, and approval on deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code read the ticket for the branch I am on?",
+          "a": "Yes, if the branch name holds the key. Ask it to read your branch name, then call Read an issue."
+        },
+        {
+          "q": "Does it need a Jira API token?",
+          "a": "No. You can sign in with Atlassian. An API token with your site address is the other way."
+        },
+        {
+          "q": "What if a status step is missing?",
+          "a": "Claude Code asks Jira for the steps available. If the one you want is absent, your Jira workflow does not allow it."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Jira MCP in ChatGPT: sprint reviews and ticket clean-up",
+      "desc": "Use Jira from ChatGPT through Corsair: review a sprint, reassign tickets and delete duplicates after approval. Atlassian also has its own Rovo MCP server.",
+      "hero": "Add Corsair to ChatGPT and sign in with Atlassian. ChatGPT can then review a Jira sprint, reassign tickets and delete duplicate issues after your approval. Atlassian's own server also reaches Confluence.",
+      "approvalNote": "Reassigning a ticket is a write that runs at once in Cautious mode. Deleting a duplicate waits for you.",
+      "prompts": [
+        {
+          "q": "List the sprints on the Mobile board and tell me which issues in the active sprint are not done.",
+          "p": "ChatGPT calls List boards, List sprints and Search issues, then shows the open issues in a table.",
+          "uses": [
+            "sprints.listBoards",
+            "sprints.list",
+            "issues.search"
+          ]
+        },
+        {
+          "q": "Assign PAY-77 to Ines Duarte.",
+          "p": "ChatGPT calls Assign an issue. Cautious mode lets the assignment through.",
+          "uses": [
+            "issues.assign"
+          ]
+        },
+        {
+          "q": "Delete the duplicate issue WEB-310.",
+          "p": "ChatGPT calls Delete an issue. Cautious mode gives you an approval link first, before Jira is touched.",
+          "uses": [
+            "issues.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Atlassian's launch post names ChatGPT as a client that can connect.",
+          "Yes. Add Corsair to ChatGPT, then connect Jira."
+        ],
+        "picks": [
+          {
+            "t": "<b>Jira with Confluence docs in one chat?</b> Go with Atlassian's Rovo MCP server."
+          },
+          {
+            "t": "<b>Sprint reviews that also pull from Slack or a spreadsheet?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT chart a sprint burndown?",
+          "a": "It can chart the issues it reads. Corsair gives it the sprint and issue data, and ChatGPT draws the chart."
+        },
+        {
+          "q": "Can ChatGPT close a sprint?",
+          "a": "Corsair can create sprints and move issues in. It has no tool to close a sprint."
+        },
+        {
+          "q": "Will ChatGPT see archived projects?",
+          "a": "It sees the projects Jira lets your account browse."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Jira MCP in Cursor / Grok Build: build from the ticket",
+      "desc": "Add Jira to Cursor / Grok Build through Corsair: read a ticket, build in your project, then comment and move issues into a sprint. Atlassian has its own server too.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with Atlassian. The agent can read a Jira ticket, build what it asks for in your project and report back with a comment.",
+      "approvalNote": "A comment and a sprint move are both writes, so Cautious mode runs them at once. Strict asks you for each.",
+      "prompts": [
+        {
+          "q": "Read ABC-88 and implement what its description asks for in this project.",
+          "p": "The agent calls Read an issue, then edits files in your project to match.",
+          "uses": [
+            "issues.get"
+          ]
+        },
+        {
+          "q": "Comment on ABC-88 with my branch name and a one-line summary of what changed in the diff.",
+          "p": "The agent reads your git diff and calls Add a comment.",
+          "uses": [
+            "comments.add"
+          ]
+        },
+        {
+          "q": "Move ABC-88 and ABC-91, the two issues my branch finishes, into the sprint named Sprint 24.",
+          "p": "The agent calls List sprints to find Sprint 24, then Move issues to a sprint.",
+          "uses": [
+            "sprints.list",
+            "sprints.moveIssues"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "The supported clients section of Atlassian's overview was not read by us.",
+          "Yes. Connect Jira in Corsair after adding the server."
+        ],
+        "picks": [
+          {
+            "t": "<b>Jira and Confluence specs in one server?</b> Atlassian's Rovo MCP server fits that."
+          },
+          {
+            "t": "<b>Tickets next to your repo host, chat and mail through one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent read the ticket's comments?",
+          "a": "Corsair lists the comments on one issue, 100 per page. Ask for them after you read the issue."
+        },
+        {
+          "q": "Can it attach a file from my project?",
+          "a": "Corsair has an Add attachment tool for Jira issues. Tell it which file to attach."
+        },
+        {
+          "q": "Does it change my Jira workflow?",
+          "a": "No. It can only use the steps and fields your Jira site already allows."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Jira MCP in Codex: tickets from crashes and test runs",
+      "desc": "Add Jira to Codex through Corsair: find flaky-test tickets, open an issue from a crash log and clean up test issues. Atlassian has its own Rovo MCP server too.",
+      "hero": "Add Corsair to Codex with one command and sign in with Atlassian. Codex can then search Jira, open an issue from a crash log in your repo and delete the test tickets a run leaves behind.",
+      "approvalNote": "Creating an issue runs at once in Cautious mode. Deleting one asks first, which stops a loop from wiping tickets.",
+      "prompts": [
+        {
+          "q": "Search for issues labelled flaky-test and write a script in scripts/ that prints their keys.",
+          "p": "Codex calls Search issues, then writes the script and runs it in your terminal.",
+          "uses": [
+            "issues.search"
+          ]
+        },
+        {
+          "q": "Create a Jira issue in project OPS from the stack trace in logs/crash.txt.",
+          "p": "Codex reads the file in your repo, then calls Create an issue with the trace.",
+          "uses": [
+            "issues.create"
+          ]
+        },
+        {
+          "q": "When the integration test ends, delete the issue TST-14 that it created.",
+          "p": "Codex runs the test in the terminal, then calls Delete an issue. Cautious mode asks you before it deletes.",
+          "uses": [
+            "issues.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "We did not check which clients Atlassian's overview supports.",
+          "Yes. Add the server, then connect Jira."
+        ],
+        "picks": [
+          {
+            "t": "<b>Jira and Confluence in one server?</b> Atlassian's Rovo MCP server is the one for that."
+          },
+          {
+            "t": "<b>Codex turning crashes into tickets, with deletes held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex create issues from CI?",
+          "a": "Codex only calls Jira while it runs. A CI job would need its own Corsair API key and a mode that allows writes."
+        },
+        {
+          "q": "How many issues can one call fetch?",
+          "a": "Read many issues by key at once: the bulk fetch takes up to 100 per call."
+        },
+        {
+          "q": "Can I make it ask before creating issues?",
+          "a": "Yes. Set your link to Strict and each create waits for your approval."
+        }
+      ]
+    }
+  }
+}

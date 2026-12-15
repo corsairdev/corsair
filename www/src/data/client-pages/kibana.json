@@ -1,0 +1,426 @@
+{
+  "id": "kibana",
+  "name": "Kibana",
+  "signin": {
+    "label": "Kibana key",
+    "text": "Kibana uses an API key and the address of your Kibana. Paste both in Corsair. The key's own privileges limit what Corsair can do with it. Your AI client never sees the key.",
+    "warn": "Rules and dashboards change your live Kibana. Deleting an alert rule stops its alerts."
+  },
+  "compare": {
+    "h2": "Elastic's Agent Builder server or Corsair",
+    "cols": [
+      "Elastic's Agent Builder server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Built into Kibana on Stack 9.2 and later. Point a client at your Kibana's /api/agent_builder/mcp address. It needs the agentBuilder:read privilege.",
+          "Paste your Kibana address and an API key in Corsair once. Every client then uses the same link."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "The tools Agent Builder serves, which a client can filter by namespace. The API page does not list them.",
+          "55 Kibana operations: rules, cases, dashboards, data views, saved objects, connectors, detections and Fleet. 39 read, 8 write, 8 destructive."
+        ]
+      },
+      {
+        "k": "Approval",
+        "cells": [
+          "The page names no approval step.",
+          "One mode on every call. In Cautious mode, deleting a rule or a dashboard asks first."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Kibana only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Kibana API docs: MCP server",
+        "url": "https://www.elastic.co/docs/api/kibana/operation/operation-post-agent-builder-mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "alerting.createRule",
+      "label": "Create an alert rule"
+    },
+    "destructive": {
+      "op": "alerting.deleteRule",
+      "label": "Delete an alert rule"
+    }
+  },
+  "stats": {
+    "total": 55,
+    "read": 39,
+    "write": 8,
+    "destructive": 8
+  },
+  "tools": {
+    "alerting.listRules": {
+      "label": "List alert rules",
+      "desc": "Alerting rules with filters and paging.",
+      "risk": "read"
+    },
+    "detection.findAlerts": {
+      "label": "Find detection alerts",
+      "desc": "Detection alerts, with aggregation.",
+      "risk": "read"
+    },
+    "cases.create": {
+      "label": "Open a case",
+      "desc": "A new case in Kibana.",
+      "risk": "write"
+    },
+    "dashboards.search": {
+      "label": "Search dashboards",
+      "desc": "Find dashboards by title or text.",
+      "risk": "read"
+    },
+    "dashboards.get": {
+      "label": "Get a dashboard",
+      "desc": "One dashboard by ID.",
+      "risk": "read"
+    },
+    "alerting.deleteRule": {
+      "label": "Delete an alert rule",
+      "desc": "Removes a rule by ID. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "cases.list": {
+      "label": "List cases",
+      "desc": "Cases with filters.",
+      "risk": "read"
+    },
+    "savedObjects.find": {
+      "label": "Find saved objects",
+      "desc": "Saved objects by type or search text.",
+      "risk": "read"
+    },
+    "dataViews.list": {
+      "label": "List data views",
+      "desc": "Every data view and its index pattern.",
+      "risk": "read"
+    },
+    "alerting.createRule": {
+      "label": "Create an alert rule",
+      "desc": "A new alerting rule. It starts running once created.",
+      "risk": "write"
+    },
+    "dashboards.upsert": {
+      "label": "Update a dashboard",
+      "desc": "Create or replace a dashboard by ID.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Kibana MCP in Claude: review alert rules and open cases",
+      "desc": "Connect Kibana to the Claude app through Corsair: review alert rules, summarise detection alerts and open cases. Compared with Elastic's Agent Builder server.",
+      "hero": "Add Corsair to the Claude app and connect Kibana with an API key, and Claude can review your alert rules, summarise detection alerts and open cases while you read.",
+      "approvalNote": "A new alert rule starts running as soon as it exists, and it is only a write. Cautious mode makes it without asking. A delete of a rule needs your approval.",
+      "prompts": [
+        {
+          "q": "List my alert rules and sort them by how often they fire. Which three look too noisy?",
+          "p": "Claude calls List alert rules and ranks them in a table with the rule type beside each one. Kibana stays as it is.",
+          "uses": [
+            "alerting.listRules"
+          ]
+        },
+        {
+          "q": "Summarise this week's detection alerts by rule and tell me what a night-shift analyst should read first.",
+          "p": "Claude calls Find detection alerts, groups the results by rule and writes a short reading order.",
+          "uses": [
+            "detection.findAlerts"
+          ]
+        },
+        {
+          "q": "Open a case titled 'Odd logins on the billing host' and put the three top alerts in its description.",
+          "p": "Claude calls Find detection alerts to pick the top three, then Open a case with them in the text. The case is a write, so Cautious mode creates it at once.",
+          "uses": [
+            "detection.findAlerts",
+            "cases.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, in a client that can reach your Kibana address with the right credentials.",
+          "Yes, as one custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>On Stack 9.2 or later and you want Elastic's own Agent Builder tools?</b> Try Elastic's server first. It lives inside your Kibana."
+          },
+          {
+            "t": "<b>Kibana next to your chat, tickets and mail, with rule deletes held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude delete my alert rules?",
+          "a": "Only if you let it. Deleting a rule is destructive. In Cautious mode, the default, Claude gives you an approval link first. Read and Strict refuse it."
+        },
+        {
+          "q": "Which Kibana versions work?",
+          "a": "Corsair calls Kibana's REST API with your key. The key must be allowed to do what you ask. Elastic's Agent Builder server needs Stack 9.2 or later."
+        },
+        {
+          "q": "Does Claude see my API key?",
+          "a": "No. Corsair stores the key and adds it when it calls your Kibana. Claude gets only the results."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Kibana MCP in Claude Code: check rules against your repo and open cases",
+      "desc": "Use Kibana from Claude Code through one Corsair link: compare alert rules with the rules in your repo, find saved objects and open cases from the terminal.",
+      "hero": "Connect Kibana to Claude Code through Corsair and the agent can compare live alert rules with the ones in your repo, read dashboards and open a case from your terminal.",
+      "approvalNote": "Updating a dashboard is a write, so Cautious mode lets Claude Code replace one without asking. Set your link to Strict to see each change first.",
+      "prompts": [
+        {
+          "q": "List the alert rules in Kibana and compare them with the rule files in the alerts folder of this repo. Which ones exist only on one side?",
+          "p": "Claude Code reads the files, calls List alert rules and prints the differences. This call only reads Kibana.",
+          "uses": [
+            "alerting.listRules"
+          ]
+        },
+        {
+          "q": "Get the dashboard named in docs/oncall.md and tell me which panels point at indices our code no longer writes to.",
+          "p": "Claude Code reads the doc, calls Search dashboards and Get a dashboard, then checks the index names against your code.",
+          "uses": [
+            "dashboards.search",
+            "dashboards.get"
+          ]
+        },
+        {
+          "q": "Delete the alert rule that the old payments-v1 test suite created, after checking that no file in this repo still refers to it.",
+          "p": "Claude Code searches your repo, calls List alert rules, then Delete an alert rule. Cautious mode pauses each delete for your approval.",
+          "uses": [
+            "alerting.listRules",
+            "alerting.deleteRule"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote MCP server pointed at your Kibana address.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Is Kibana your only app, on Stack 9.2 or later?</b> Elastic's Agent Builder server is the first thing to try. It runs inside Kibana."
+          },
+          {
+            "t": "<b>Kibana plus your repo, tracker and chat, with deletes held for approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code push my rule files to Kibana?",
+          "a": "It can call Create an alert rule with values it reads from your files. Creating a rule is a write, so Cautious mode runs it unasked."
+        },
+        {
+          "q": "What if my Kibana is behind a VPN?",
+          "a": "Corsair must be able to reach the address you paste. A Kibana that only your network can reach will fail to connect."
+        },
+        {
+          "q": "How many Kibana operations does Claude Code get?",
+          "a": "55: 39 read, 8 write and 8 destructive. The prompts above use only a few."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Kibana MCP in ChatGPT: summarise alerts and cases in a table",
+      "desc": "Use Kibana in ChatGPT through Corsair: list cases, rank noisy alert rules and read saved objects, with deletes held for approval.",
+      "hero": "Add Corsair to ChatGPT, paste your Kibana address and API key, and ChatGPT can list cases, rank noisy rules and chart what your saved objects hold.",
+      "approvalNote": "Opening a case is a write, so Cautious mode creates it without asking. Deleting a rule asks first.",
+      "prompts": [
+        {
+          "q": "List open cases and show them in a table by owner and age. Which one has waited longest?",
+          "p": "ChatGPT calls List cases and builds the table, with the oldest case on top. No Kibana data is changed.",
+          "uses": [
+            "cases.list"
+          ]
+        },
+        {
+          "q": "How many saved objects of each type do we have? Chart the counts.",
+          "p": "ChatGPT calls Find saved objects for each type and draws a bar chart from the counts.",
+          "uses": [
+            "savedObjects.find"
+          ]
+        },
+        {
+          "q": "Open a case called 'Review noisy rules' and list the five noisiest rules in its text.",
+          "p": "ChatGPT calls List alert rules, then Open a case with the five names. Cautious mode creates the case at once.",
+          "uses": [
+            "alerting.listRules",
+            "cases.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Possible on a plan that allows custom servers, if ChatGPT can reach your Kibana.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Stack 9.2 or later, a plan with custom servers, and you want Elastic's tools?</b> Try Elastic's server."
+          },
+          {
+            "t": "<b>Kibana beside your other apps in one ChatGPT plugin?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT change my dashboards?",
+          "a": "Yes. Updating a dashboard is a write, so Cautious mode runs it at once. Set your link to Strict to approve each change."
+        },
+        {
+          "q": "Does ChatGPT see my Kibana data?",
+          "a": "It sees what the calls return, such as case titles and rule names. It never sees the API key."
+        },
+        {
+          "q": "Why list saved objects by type?",
+          "a": "Kibana keeps dashboards, data views and rules as saved objects. Counting by type shows where a space has grown."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Kibana MCP in Cursor / Grok Build: dashboards and rules beside your code",
+      "desc": "Use Kibana in Cursor / Grok Build through Corsair: check dashboards and alert rules against the service you are editing.",
+      "hero": "Connect Kibana to Cursor / Grok Build through Corsair and the agent can read the dashboard for the service you are editing and check its alert rules without leaving the editor.",
+      "approvalNote": "Creating a rule is a write and starts at once in Cautious mode. Deleting one asks first.",
+      "prompts": [
+        {
+          "q": "Search Kibana dashboards for the service in this folder's README and list the fields its panels use.",
+          "p": "Cursor reads the README file, calls Search dashboards and Get a dashboard, then lists the field names.",
+          "uses": [
+            "dashboards.search",
+            "dashboards.get"
+          ]
+        },
+        {
+          "q": "I renamed a log field in this branch. Which data views and saved objects mention the old name?",
+          "p": "Cursor reads the diff, calls List data views and Find saved objects, then lists every match by title.",
+          "uses": [
+            "dataViews.list",
+            "savedObjects.find"
+          ]
+        },
+        {
+          "q": "Create an alert rule for the new error code I added in the last commit, using the same settings as the checkout rule.",
+          "p": "Cursor reads the commit, calls List alert rules to copy the checkout settings, then Create an alert rule.",
+          "uses": [
+            "alerting.listRules",
+            "alerting.createRule"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server, if Cursor can reach your Kibana.",
+          "Yes, with the Add to Cursor link."
+        ],
+        "picks": [
+          {
+            "t": "<b>Stack 9.2 or later and only Kibana?</b> Elastic's server is worth a try first."
+          },
+          {
+            "t": "<b>Kibana next to your repo and other tools in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent create a rule that wakes people up?",
+          "a": "A new rule runs once it exists, and it is a write. Cautious mode lets it through. Use Strict to read each rule first."
+        },
+        {
+          "q": "Does the agent need Elasticsearch access too?",
+          "a": "No. Corsair's Kibana operations call Kibana's API only. Its Kibana key limits what they can do."
+        },
+        {
+          "q": "Can it check my Kibana version?",
+          "a": "Yes. Check Kibana status returns the health and version of the instance."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Kibana MCP in Codex: sync rules and dashboards with files in your repo",
+      "desc": "Use Kibana in Codex through Corsair: export dashboards to files, compare alert rules with your repo and clean up test rules.",
+      "hero": "Connect Kibana to Codex through Corsair and Codex can write your dashboards to files in the repo, compare live alert rules with your rule files and remove test rules after approval.",
+      "approvalNote": "Replacing a dashboard is a write, so Cautious mode runs it unasked. Deleting a rule waits for you.",
+      "prompts": [
+        {
+          "q": "Get the three dashboards listed in dashboards.txt and save each as a JSON file in exports/.",
+          "p": "Codex calls Get a dashboard for each ID and writes the files in your repo. Kibana is left untouched.",
+          "uses": [
+            "dashboards.get"
+          ]
+        },
+        {
+          "q": "Update the dashboard in exports/api-latency.json back into Kibana after I edit its title.",
+          "p": "Codex reads the file, then calls Update a dashboard with the new content. In Cautious mode it runs at once.",
+          "uses": [
+            "dashboards.upsert"
+          ]
+        },
+        {
+          "q": "Delete every alert rule whose name starts with tmp-ci- and print what was removed.",
+          "p": "Codex calls List alert rules, filters the names in the terminal, then Delete an alert rule for each match. Each delete needs your approval in Cautious mode.",
+          "uses": [
+            "alerting.listRules",
+            "alerting.deleteRule"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server in Codex's config, if it can reach your Kibana.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Kibana, on Stack 9.2 or later?</b> Try Elastic's Agent Builder server first."
+          },
+          {
+            "t": "<b>Scripts that mix Kibana with Git, chat and tickets, and deletes that need your approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Codex ask before it deletes rules in a loop?",
+          "a": "In Cautious mode, yes, once per rule. A list of ten rules means ten approval links."
+        },
+        {
+          "q": "Can Codex round-trip a dashboard?",
+          "a": "Yes. Get a dashboard reads it and Update a dashboard writes it back by ID."
+        },
+        {
+          "q": "What about a Kibana space?",
+          "a": "Corsair calls the Kibana address you paste. Check that the key can see the space you mean."
+        }
+      ]
+    }
+  }
+}

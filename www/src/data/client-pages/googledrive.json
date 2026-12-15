@@ -1,0 +1,434 @@
+{
+  "id": "googledrive",
+  "name": "Google Drive",
+  "signin": {
+    "label": "Google Drive sign-in",
+    "text": "Corsair's own Google sign-in is switched on per workspace. If yours does not have it, connect Drive with your own Google OAuth app. Deleting a file or a folder here is permanent: it skips the Trash. Your AI client never sees the token.",
+    "warn": "Deleting a file, a folder or a shared drive through Corsair is permanent. It does not go to Trash."
+  },
+  "compare": {
+    "h2": "Google's Drive server or Corsair",
+    "cols": [
+      "Google's Drive server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Pick or make a Google Cloud project, enable the Drive API and the MCP service, set up the OAuth consent screen, then add the server to your AI app. A quick setup for personal use is on the same page.",
+          "Add Corsair once. Sign in with Google if your workspace has Corsair's sign-in, or use your own OAuth app."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "Search, list shared drives and revisions, read metadata, permissions and content. Create, copy, update, share and trash files, upload revisions, answer comment threads, request access.",
+          "Search, read, export, upload, copy, move, share and update files, folders and shared drives. Permanent delete is there too. No comment threads, revisions or Trash."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Drive only. Other Google apps have their own servers.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Google's Drive MCP guide",
+        "url": "https://developers.google.com/workspace/drive/api/guides/configure-mcp-server"
+      },
+      {
+        "label": "Google Workspace MCP servers",
+        "url": "https://developers.google.com/workspace/guides/configure-mcp-servers"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "files.share",
+      "label": "Share a file"
+    },
+    "destructive": {
+      "op": "files.delete",
+      "label": "Delete a file permanently"
+    }
+  },
+  "stats": {
+    "total": 24,
+    "read": 11,
+    "write": 10,
+    "destructive": 3
+  },
+  "tools": {
+    "search.filesAndFolders": {
+      "label": "Search files and folders",
+      "desc": "Find files and folders with a Drive query.",
+      "risk": "read"
+    },
+    "files.get": {
+      "label": "Get file details",
+      "desc": "Name, owners, edit time and link of one file.",
+      "risk": "read"
+    },
+    "files.exportText": {
+      "label": "Read a Google Doc as text",
+      "desc": "The plain text of a Google Doc, every tab.",
+      "risk": "read"
+    },
+    "files.createFromText": {
+      "label": "Create a file from text",
+      "desc": "Make a new Drive file from text you give it.",
+      "risk": "write"
+    },
+    "files.export": {
+      "label": "Export a Google file",
+      "desc": "Turn a Doc, Sheet or Slides file into Markdown, CSV or another format.",
+      "risk": "read"
+    },
+    "files.upload": {
+      "label": "Upload a file",
+      "desc": "Put a file into Drive.",
+      "risk": "write"
+    },
+    "files.list": {
+      "label": "List files",
+      "desc": "List files, newest or by a query.",
+      "risk": "read"
+    },
+    "storage.getQuota": {
+      "label": "Check storage quota",
+      "desc": "Space used and space left.",
+      "risk": "read"
+    },
+    "files.share": {
+      "label": "Share a file",
+      "desc": "Give people access. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "folders.create": {
+      "label": "Create a folder",
+      "desc": "Make a new folder.",
+      "risk": "write"
+    },
+    "files.move": {
+      "label": "Move a file",
+      "desc": "Move a file to another folder.",
+      "risk": "write"
+    },
+    "files.download": {
+      "label": "Download a file",
+      "desc": "Fetch a file with its name, type and size.",
+      "risk": "read"
+    },
+    "files.delete": {
+      "label": "Delete a file permanently",
+      "desc": "No Trash and no undo. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Google Drive MCP in Claude: connect it with one link",
+      "desc": "Use Google Drive in Claude through Corsair: find files, read Docs, save new notes. Compared with Google's own Drive MCP server.",
+      "hero": "Add Corsair to Claude once, connect Google Drive, and Claude can find your files, read your Docs and save new files for you. Permanent deletes wait for your approval.",
+      "approvalNote": "Sharing a file is only a write, so Claude shares it at once in Cautious mode. To check each share first, set your link to Strict.",
+      "prompts": [
+        {
+          "q": "Make a table of the files in my 'Q4 Board' folder with the owner, the last edit and a link for each.",
+          "p": "Claude calls Search files and folders to find the folder, then Get file details for each file, and builds the table. Drive stays as it is.",
+          "uses": [
+            "search.filesAndFolders",
+            "files.get"
+          ]
+        },
+        {
+          "q": "Read the Halloran Freight contract in my Drive and list the renewal date, the notice period and who must sign.",
+          "p": "Claude finds the file with Search files and folders, reads it with Read a Google Doc as text, and answers from the text.",
+          "uses": [
+            "search.filesAndFolders",
+            "files.exportText"
+          ]
+        },
+        {
+          "q": "Write a one-page summary of last week's launch notes and save it in my Drive as 'Launch summary'.",
+          "p": "Claude drafts the page in the chat, then calls Create a file from text to save it. The new file is yours to open and edit.",
+          "uses": [
+            "files.createFromText"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Needs your own Google Cloud project, then a custom connector in Claude that points at Google's server.",
+          "Add Corsair to Claude, then connect Drive."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Drive, and you can set up a Google Cloud project?</b> Pick Google's server. It can trash files and answer comment threads, and Corsair cannot."
+          },
+          {
+            "t": "<b>Drive next to Gmail, Calendar and Notion in one Claude chat, or approval before a delete?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude delete my Drive files through Corsair?",
+          "a": "Yes, for a permanent delete. It is destructive, so in Cautious mode Claude must give you an approval link first. Read and Strict turn the call down. Open lets it through."
+        },
+        {
+          "q": "Why does Claude ask me to connect Drive?",
+          "a": "Corsair holds your Google sign-in, not Claude. If Drive is not connected yet, Corsair gives Claude a connect link to show you."
+        },
+        {
+          "q": "Can Claude read a PDF in my Drive?",
+          "a": "It can download a file, and it can read Google Docs as text. Whether it can read a PDF's words depends on what the download returns, so try a small file first."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Google Drive MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Google Drive to Claude Code through Corsair: pull specs into your repo, save notes back. Compared with Google's own Drive server.",
+      "hero": "Add two commands, sign in once. Claude Code can then read Google Drive files while it works in your repo, and save its notes back to Drive.",
+      "approvalNote": "Sharing and uploading are writes, so they run in Cautious mode. Set your link to Strict if Claude Code should ask before it shares a file.",
+      "prompts": [
+        {
+          "q": "Read the 'Billing API spec' Google Doc and check that every endpoint in this repo's routes folder matches it.",
+          "p": "Claude Code uses Search files and folders, then Read a Google Doc as text, and compares the spec with your route files. Drive stays as it was.",
+          "uses": [
+            "search.filesAndFolders",
+            "files.exportText"
+          ]
+        },
+        {
+          "q": "Export the 'Release checklist' doc as Markdown and save it as docs/release.md in this repo.",
+          "p": "Claude Code calls Export a Google file, then writes docs/release.md in your terminal session. You review the diff before any commit.",
+          "uses": [
+            "files.export"
+          ]
+        },
+        {
+          "q": "Save the test report from this run in my 'CI reports' Drive folder as a new file.",
+          "p": "Claude Code reads the report file, then calls Upload a file with the folder as the target.",
+          "uses": [
+            "files.upload"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it as a remote server in Claude Code, after the Google Cloud setup.",
+          "Two commands, then connect Drive."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Drive, and a Google Cloud project is no trouble?</b> Choose Google's server."
+          },
+          {
+            "t": "<b>Drive, GitHub, Linear and Sentry behind one link in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code write into my repo from a Drive file?",
+          "a": "Yes. Corsair returns the file text. Claude Code writes the file in your repo, so Drive is only read in that case."
+        },
+        {
+          "q": "Does Claude Code see my Google token?",
+          "a": "No. Corsair keeps the sign-in and adds it when it calls Google. Claude Code gets only the results."
+        },
+        {
+          "q": "Can I let Claude Code upload but not delete?",
+          "a": "Cautious mode does this: uploads run, and a permanent delete asks first. Strict also asks before uploads."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Google Drive MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Google Drive in ChatGPT through Corsair: search, read and summarise files, save new ones. Compared with Google's own Drive server.",
+      "hero": "Add Corsair to ChatGPT, connect Google Drive, and ChatGPT can search your files, read your Docs and save new files. A permanent delete asks first.",
+      "approvalNote": "Sharing a file is a write, so ChatGPT shares at once in Cautious mode. Use Strict to approve each share.",
+      "prompts": [
+        {
+          "q": "Which files in my Drive mention 'Northwind renewal', and who owns each one?",
+          "p": "ChatGPT calls Search files and folders, then Get file details for the best matches, and lists the owners in a table.",
+          "uses": [
+            "search.filesAndFolders",
+            "files.get"
+          ]
+        },
+        {
+          "q": "Check how much Drive storage I have left and list my ten biggest files.",
+          "p": "ChatGPT calls Check storage quota and List files, then sorts the answer by size.",
+          "uses": [
+            "files.list",
+            "storage.getQuota"
+          ]
+        },
+        {
+          "q": "Share the 'Pitch deck v3' file with maya.ortiz@example.com.",
+          "p": "ChatGPT finds the file with Search files and folders, then calls Share a file. In Cautious mode this runs at once.",
+          "uses": [
+            "search.filesAndFolders",
+            "files.share"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Needs your own Google Cloud project and a custom MCP server in ChatGPT.",
+          "Add Corsair from ChatGPT's plugin directory, then connect Drive."
+        ],
+        "picks": [
+          {
+            "t": "<b>Drive alone, and a Google Cloud project is fine for you?</b> Google's server is the better pick there."
+          },
+          {
+            "t": "<b>Drive next to your mail, calendar and notes in ChatGPT, with approval for risky steps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will ChatGPT share a file without asking?",
+          "a": "With the default mode it does. Sharing is a write and writes run. Switch to Strict to be asked before each share."
+        },
+        {
+          "q": "Can ChatGPT open a Google Sheet?",
+          "a": "It can export a Sheet to a plain format and read the result. It does not edit cells in the sheet through Drive."
+        },
+        {
+          "q": "How do I stop ChatGPT from reaching Drive?",
+          "a": "Remove Drive from your Corsair link, or disconnect it in Corsair. ChatGPT then has no Drive tools."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Google Drive MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add Google Drive to Cursor / Grok Build through Corsair: read specs, export docs into your project, save files. Compared with Google's Drive server.",
+      "hero": "Add Corsair to Cursor / Grok Build, connect Google Drive, and the agent can read your spec docs and export them into your project files.",
+      "approvalNote": "Creating and moving files are writes and run in Cautious mode. Strict puts an approval step before each of them.",
+      "prompts": [
+        {
+          "q": "Find the 'Onboarding flow' doc in Drive and tell me which screens in src/ are missing from it.",
+          "p": "The agent calls Search files and folders and Read a Google Doc as text, then scans your src folder.",
+          "uses": [
+            "search.filesAndFolders",
+            "files.exportText"
+          ]
+        },
+        {
+          "q": "Make a 'Sprint 42' folder in Drive and move the two design files I name into it.",
+          "p": "The agent calls Create a folder, then Move a file for each design file you named.",
+          "uses": [
+            "folders.create",
+            "files.move"
+          ]
+        },
+        {
+          "q": "Export the pricing sheet as CSV and use it to update the plan constants in this project's config file.",
+          "p": "The agent calls Export a Google file, reads the CSV, and edits the config file. You see the diff.",
+          "uses": [
+            "files.export"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it as a remote server after the Google Cloud setup.",
+          "One link to add, then connect Drive."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Drive, with a Google Cloud project at hand?</b> Google's own server fits that."
+          },
+          {
+            "t": "<b>Drive, Linear and GitHub for the same agent, with one approval setting?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent in Cursor read a Doc with many tabs?",
+          "a": "Yes. The text tool returns every tab of a Google Doc, cut at 500,000 characters."
+        },
+        {
+          "q": "What happens if I ask for a delete?",
+          "a": "A permanent delete is destructive. Cautious mode gives you an approval link first, and Strict refuses it."
+        },
+        {
+          "q": "Does it work on a shared drive?",
+          "a": "Corsair lists and reads shared drives you can access. What you may do there follows your own Google permissions."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Google Drive MCP for Codex: add it in 2 commands",
+      "desc": "Add Google Drive to Codex through Corsair: read docs next to your code, save reports. Compared with Google's own Drive server.",
+      "hero": "Run one command, sign in, and Codex can read Google Drive files and save new ones while it works on your code from the terminal or the Codex app.",
+      "approvalNote": "Upload and share are writes, so Codex does them at once in Cautious mode. Pick Strict to approve each one.",
+      "prompts": [
+        {
+          "q": "Read the 'Data retention policy' doc and list every table in this repo that stores personal data.",
+          "p": "Codex uses Search files and folders and Read a Google Doc as text, then greps your schema files.",
+          "uses": [
+            "search.filesAndFolders",
+            "files.exportText"
+          ]
+        },
+        {
+          "q": "Download the 'Fixtures' file from Drive into the test folder and fix the failing import test.",
+          "p": "Codex calls Download a file, saves it under the test folder, and runs the tests in your terminal.",
+          "uses": [
+            "files.download"
+          ]
+        },
+        {
+          "q": "Upload the coverage summary from this run to the 'Weekly QA' Drive folder.",
+          "p": "Codex calls Upload a file with the folder as the target and reports the new file's link.",
+          "uses": [
+            "files.upload"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it as a remote server in Codex's config, after the Google Cloud setup.",
+          "One command, then connect Drive."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Drive, and you will set up a Google Cloud project anyway?</b> Stay with Google's server then."
+          },
+          {
+            "t": "<b>Drive beside GitHub and your error tracker for Codex?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "How large a file can Codex download from Drive?",
+          "a": "Small files come back whole. For a big file the tool returns the name, type and size, so ask for an export if you need the text."
+        },
+        {
+          "q": "Can Codex find files by name?",
+          "a": "Yes. Search files and folders takes a Drive query, for example a name or a parent folder."
+        },
+        {
+          "q": "Is a Drive delete ever silent?",
+          "a": "Only in Open mode. In Cautious it asks, in Strict and Read it is refused."
+        }
+      ]
+    }
+  }
+}

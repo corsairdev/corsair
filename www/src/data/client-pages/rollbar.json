@@ -1,0 +1,416 @@
+{
+  "id": "rollbar",
+  "name": "Rollbar",
+  "signin": {
+    "label": "Rollbar token",
+    "text": "Rollbar uses an access token. A project token works for one project. To list your projects and comment on items, use an account or personal access token, with write scope for comments. Recording a deploy needs a project token with the post_server_item scope. Your AI client never sees the token.",
+    "warn": "Updating an item changes its status, owner or snooze for your whole team. Recording a deploy marks a real release in Rollbar."
+  },
+  "compare": {
+    "h2": "Rollbar's own MCP server or Corsair",
+    "cols": [
+      "Rollbar's server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Your AI tool runs it on your machine, as a stdio server, with a Rollbar token in an environment variable or a config file. The page gives no web address.",
+          "Add Corsair once, then paste a Rollbar access token. No local process."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Rollbar's product page lists errors, stack traces, deploys and session replays.",
+          "11 operations: error items, occurrences, comments, history, deploys and projects. No session replays."
+        ]
+      },
+      {
+        "k": "Changes",
+        "cells": [
+          "The setup page names an update-item tool and asks for a read and write token for it.",
+          "Update items, comment and record deploys. Corsair has no delete operation for Rollbar."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Rollbar only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Rollbar MCP server setup",
+        "url": "https://docs.rollbar.com/docs/mcp-server-setup"
+      },
+      {
+        "label": "Rollbar MCP product page",
+        "url": "https://rollbar.com/mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "items.update",
+      "label": "Update an error item"
+    }
+  },
+  "stats": {
+    "total": 11,
+    "read": 8,
+    "write": 3,
+    "destructive": 0
+  },
+  "tools": {
+    "items.list": {
+      "label": "List error items",
+      "desc": "Items filtered by status, level, environment or assignee.",
+      "risk": "read"
+    },
+    "itemEvents.list": {
+      "label": "List item history",
+      "desc": "Status changes, assignments and comments on an item.",
+      "risk": "read"
+    },
+    "items.update": {
+      "label": "Update an error item",
+      "desc": "Change status, level, title, assignee, resolved-in version or snooze.",
+      "risk": "write"
+    },
+    "items.get": {
+      "label": "Get an error item",
+      "desc": "One item with its counts, timestamps and resolution state.",
+      "risk": "read"
+    },
+    "occurrences.list": {
+      "label": "List occurrences",
+      "desc": "Occurrences in a project, walked forward from a known id.",
+      "risk": "read"
+    },
+    "deploys.create": {
+      "label": "Record a deploy",
+      "desc": "Log a deploy with its environment and revision.",
+      "risk": "write"
+    },
+    "deploys.list": {
+      "label": "List deploys",
+      "desc": "Deploys in a project, newest first.",
+      "risk": "read"
+    },
+    "itemComments.create": {
+      "label": "Comment on an item",
+      "desc": "Post a note as the token owner.",
+      "risk": "write"
+    },
+    "projects.list": {
+      "label": "List projects",
+      "desc": "The projects the token can see.",
+      "risk": "read"
+    },
+    "occurrences.get": {
+      "label": "Get an occurrence",
+      "desc": "One occurrence with the payload the notifier sent.",
+      "risk": "read"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Rollbar MCP in Claude: triage errors and hand them out",
+      "desc": "Connect Rollbar to Claude through Corsair: rank errors, read an item's history and assign and snooze it. Compared with Rollbar's own server.",
+      "hero": "Connect Rollbar to Claude to rank production errors, catch up on an item's history and assign or snooze it, all from chat.",
+      "approvalNote": "Rollbar has no destructive operation here, so nothing asks first in Cautious mode. Assigning or snoozing an item is a write and changes it for the whole team, so use Strict if you want to confirm each one.",
+      "prompts": [
+        {
+          "q": "Which errors are most frequent in production right now? Table with first seen and count.",
+          "p": "Claude calls List error items for the production environment, and builds the table. Rollbar stays as it is.",
+          "uses": [
+            "items.list"
+          ]
+        },
+        {
+          "q": "Catch me up on item 412: who touched it, what changed and where the team left off.",
+          "p": "Claude calls List item history and writes a short summary of the status changes and comments.",
+          "uses": [
+            "itemEvents.list"
+          ]
+        },
+        {
+          "q": "Assign item 412 to Priya and snooze it for a week.",
+          "p": "Claude calls Update an error item. The change is saved at once in Cautious mode.",
+          "uses": [
+            "items.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "The setup page describes a local stdio server and no web address.",
+          "Add Corsair as a custom connector, then connect with a Rollbar token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Rollbar, and you want session replays?</b> Use Rollbar's server in a tool that can run local servers. Corsair has no replays."
+          },
+          {
+            "t": "<b>Rollbar in chat next to your tickets and messages?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude delete an item in Rollbar?",
+          "a": "Corsair has no such tool. Its Rollbar tools read items, update them, comment and record deploys."
+        },
+        {
+          "q": "Which Rollbar token should I paste?",
+          "a": "An account or personal access token lists all your projects. A project token covers one project. Give write scope only if you want Claude to change items."
+        },
+        {
+          "q": "Why is a status change not asked about first?",
+          "a": "Corsair rates it a write, so Cautious lets it run. Choose Strict to approve each."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Rollbar MCP for Claude Code: from an error item to the failing line",
+      "desc": "Add Rollbar to Claude Code with Corsair: read an occurrence, find the line in your repo and record a deploy from git. Compared with Rollbar's own server.",
+      "hero": "Add Rollbar to Claude Code, read an error's real occurrence and trace it to the failing line in your repo, then record the deploy that fixes it.",
+      "approvalNote": "Recording a deploy is only a write, so it runs at once in Cautious mode, and a wrong revision lands in Rollbar's history. Use Strict to check it first.",
+      "prompts": [
+        {
+          "q": "Get item 412, read its latest occurrence and find the line in this repo that throws.",
+          "p": "Claude Code calls Get an error item and List occurrences, then searches the code for the frames in the trace. Rollbar is not touched.",
+          "uses": [
+            "items.get",
+            "occurrences.list"
+          ]
+        },
+        {
+          "q": "Record a production deploy in Rollbar for the commit at HEAD of this repo.",
+          "p": "Claude Code reads the revision with git in your terminal, then calls Record a deploy.",
+          "uses": [
+            "deploys.create"
+          ]
+        },
+        {
+          "q": "The fix for item 412 is in the commit I just made. Mark the item resolved in the version from package.json.",
+          "p": "Claude Code reads package.json in your repo, then calls Update an error item with that version.",
+          "uses": [
+            "items.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it to Claude Code as a local stdio server with a Rollbar token.",
+          "Two commands, then connect with a Rollbar token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Rollbar, and you are happy to run a local server?</b> Take Rollbar's own server. It lists session replays, and it is open source."
+          },
+          {
+            "t": "<b>No local process, and Rollbar next to GitHub and your tickets?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code resolve every item the commit fixes?",
+          "a": "It can update each one by number. List error items first and approve the list."
+        },
+        {
+          "q": "Which token records a deploy?",
+          "a": "A project token with the post_server_item scope, as Corsair's tool description says."
+        },
+        {
+          "q": "Does the stack trace show private data?",
+          "a": "An occurrence holds what your notifier sent, such as a request or a person. Claude Code sees it, so check your scrubbing."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Rollbar MCP in ChatGPT: deploy and error summaries for the team",
+      "desc": "Use Rollbar in ChatGPT through Corsair: line up deploys with new errors, comment on an item and count errors per project. Compared with Rollbar's own server.",
+      "hero": "Add Corsair to ChatGPT and connect Rollbar. ChatGPT lines up your deploys with new errors, adds a comment to an item and counts errors across projects.",
+      "approvalNote": "A comment is only a write and runs at once in Cautious mode. It posts under the name of the token's owner, so use Strict if ChatGPT should not post without a check.",
+      "prompts": [
+        {
+          "q": "Put last week's deploys next to the new error items in a timeline. Did any deploy cause a spike?",
+          "p": "ChatGPT calls List deploys and List error items, then builds the timeline and reads it. Nothing changes.",
+          "uses": [
+            "deploys.list",
+            "items.list"
+          ]
+        },
+        {
+          "q": "Add a comment to item 412 saying the fix ships on Tuesday.",
+          "p": "ChatGPT calls Comment on an item. The comment posts at once in Cautious mode, as the token's owner.",
+          "uses": [
+            "itemComments.create"
+          ]
+        },
+        {
+          "q": "List the Rollbar projects I can see and how many active items each has. Order them in a table.",
+          "p": "ChatGPT calls List projects, then List error items for each one, and ranks them.",
+          "uses": [
+            "projects.list",
+            "items.list"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Rollbar's page describes a local stdio server and gives no web address.",
+          "Add Corsair from ChatGPT's plugin directory, then connect with a Rollbar token."
+        ],
+        "picks": [
+          {
+            "t": "<b>You need Rollbar's session replays?</b> Pick Rollbar's own server in a tool that starts local servers."
+          },
+          {
+            "t": "<b>Rollbar in ChatGPT, added from the plugin directory?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Why does a comment need a personal token?",
+          "a": "Rollbar posts a comment as the token owner and asks for a personal access token with write scope."
+        },
+        {
+          "q": "Can ChatGPT read session replays?",
+          "a": "No. Corsair's Rollbar tools cover items, occurrences, history, deploys and projects."
+        },
+        {
+          "q": "Is any Rollbar action refused in Cautious mode?",
+          "a": "No. All of Rollbar's tools here are reads or writes. Read mode refuses the writes."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Rollbar MCP in Cursor / Grok Build: errors that point into your project",
+      "desc": "Add Rollbar to Cursor / Grok Build with Corsair: find active items that touch your files, turn an occurrence into a test and change an item's level. Compared with Rollbar's server.",
+      "hero": "Add Rollbar to Cursor / Grok Build to find the active errors that touch the files you have open, and to turn a real occurrence into a test.",
+      "approvalNote": "Changing an item's level is a write and runs at once in Cautious mode. Everything else in these prompts only reads.",
+      "prompts": [
+        {
+          "q": "List the active production items and show which ones mention files under src/checkout in this project.",
+          "p": "Cursor calls List error items, then matches the trace paths with your project files.",
+          "uses": [
+            "items.list"
+          ]
+        },
+        {
+          "q": "Read occurrence 9821 and write a failing test in tests/ that sends the same request data.",
+          "p": "Cursor calls Get an occurrence, then writes the test in your repo and runs it in the terminal.",
+          "uses": [
+            "occurrences.get"
+          ]
+        },
+        {
+          "q": "Item 412 is noise from a test environment. Lower its level to warning.",
+          "p": "Cursor calls Update an error item. The new level is saved at once in Cautious mode.",
+          "uses": [
+            "items.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it to Cursor's MCP settings as a local server with a Rollbar token.",
+          "Add Corsair with Add to Cursor / Grok Build or mcp.json, then connect with a Rollbar token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Rollbar, run locally?</b> Go with Rollbar's own server. The page names Cursor as a tool that can run it."
+          },
+          {
+            "t": "<b>No local server, and Rollbar beside your other tools?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Cursor find the right file for a trace?",
+          "a": "It reads the paths in the occurrence and searches your project. Build paths can differ from source paths, so check the match."
+        },
+        {
+          "q": "Will a lowered level hide the error?",
+          "a": "The item stays in Rollbar with the new level."
+        },
+        {
+          "q": "Can I let Cursor read but not change items?",
+          "a": "Yes. Use Read mode on your link. Updates and comments are refused."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Rollbar MCP in Codex: error data in files and release logs",
+      "desc": "Add Rollbar to Codex with Corsair: export critical items to a CSV, write a deploy history file and log a deploy after tests pass. Compared with Rollbar's server.",
+      "hero": "Add Rollbar to Codex and move error data into files: a CSV of critical items, a deploy history for your release notes, a deploy logged when tests pass.",
+      "approvalNote": "Logging a deploy is only a write and runs at once in Cautious mode. Choose Strict if Codex should wait for you before it marks a release.",
+      "prompts": [
+        {
+          "q": "Export every critical item in production to reports/critical.csv in this repo.",
+          "p": "Codex calls List error items with a level filter and writes the CSV. Nothing is written to Rollbar.",
+          "uses": [
+            "items.list"
+          ]
+        },
+        {
+          "q": "List last month's deploys and add them as a table to docs/releases.md.",
+          "p": "Codex calls List deploys and edits the file in your repo.",
+          "uses": [
+            "deploys.list"
+          ]
+        },
+        {
+          "q": "Run the test suite in this repo. If it passes, record a staging deploy for HEAD in Rollbar.",
+          "p": "Codex runs the tests in your terminal, then calls Record a deploy only if they pass.",
+          "uses": [
+            "deploys.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it to Codex as a local stdio server with a Rollbar token.",
+          "One command, then connect with a Rollbar token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Codex with Rollbar alone, run locally?</b> Take Rollbar's server. Its setup page says your AI tool runs it directly."
+          },
+          {
+            "t": "<b>One link for Rollbar, GitHub and the rest, with no local process?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex record a deploy without my approval?",
+          "a": "Yes in Cautious mode, because a deploy is a write. Strict makes Codex wait."
+        },
+        {
+          "q": "Does Codex need a project token for deploys?",
+          "a": "Yes. Recording a deploy needs a project token with the post_server_item scope."
+        },
+        {
+          "q": "What does Codex see in an item?",
+          "a": "Counts, timestamps and resolution state from Get an error item, plus any occurrence data it asks for."
+        }
+      ]
+    }
+  }
+}

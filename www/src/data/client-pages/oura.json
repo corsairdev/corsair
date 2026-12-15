@@ -1,0 +1,313 @@
+{
+  "id": "oura",
+  "name": "Oura",
+  "signin": {
+    "label": "Oura key",
+    "text": "Oura connects with an API key. Paste it when Corsair asks. Oura's API docs at cloud.ouraring.com/v2/docs explain how to get one. Corsair only reads your sleep, readiness and activity, and your AI client never sees the key."
+  },
+  "compare": null,
+  "noneChecked": null,
+  "approval": {},
+  "stats": {
+    "total": 4,
+    "read": 4,
+    "write": 0,
+    "destructive": 0
+  },
+  "tools": {
+    "summary.getSleep": {
+      "label": "Get daily sleep",
+      "desc": "Daily sleep summaries for a date range.",
+      "risk": "read"
+    },
+    "summary.getReadiness": {
+      "label": "Get daily readiness",
+      "desc": "Daily readiness summaries for a date range.",
+      "risk": "read"
+    },
+    "summary.getActivity": {
+      "label": "Get daily activity",
+      "desc": "Daily activity summaries for a date range.",
+      "risk": "read"
+    },
+    "profile.get": {
+      "label": "Get your profile",
+      "desc": "Your Oura profile and personal info.",
+      "risk": "read"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Oura MCP in Claude: ask about your sleep and readiness",
+      "desc": "Use Oura in Claude through Corsair: daily sleep, readiness and activity from your ring, read only. One link, sign in once.",
+      "hero": "Add Corsair to Claude, paste an Oura key once, and Claude can read your daily sleep, readiness and activity scores and talk them through with you.",
+      "approvalNote": "Oura has four tools here, and all of them only read. They run in every mode, even Read. Nothing in your Oura account can change through Corsair.",
+      "prompts": [
+        {
+          "q": "Compare my sleep scores for the last 14 days with my readiness scores. Which nights hurt the next day?",
+          "p": "Claude calls Get daily sleep and Get daily readiness for the same dates. It lines the scores up in a table and points at the nights that were followed by a low readiness day.",
+          "uses": [
+            "summary.getSleep",
+            "summary.getReadiness"
+          ]
+        },
+        {
+          "q": "Make a chart of my daily activity for the last month and mark the days that fall well below my average.",
+          "p": "Claude calls Get daily activity, works out your average and draws the chart.",
+          "uses": [
+            "summary.getActivity"
+          ]
+        },
+        {
+          "q": "Draft a short note for my coach that sums up my week: sleep, readiness and activity.",
+          "p": "Claude calls Get daily sleep, Get daily readiness and Get daily activity for the week, then writes the note for you to edit. Nothing is sent anywhere.",
+          "uses": [
+            "summary.getSleep",
+            "summary.getReadiness",
+            "summary.getActivity"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "Oura's API and MCP agreement, effective 8 Jun 2026, says Oura makes an MCP server available. We found no setup page or tool list for it by 15 Dec 2026, so this page does not compare it with Corsair.",
+        "picks": [
+          {
+            "t": "<b>Oura next to your calendar, notes or mail?</b> Use Corsair, so Claude can set your sleep beside the days you had.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude change anything in my Oura account?",
+          "a": "No. Corsair's four Oura tools only read: your profile and your daily sleep, readiness and activity summaries."
+        },
+        {
+          "q": "Does Claude see my Oura key?",
+          "a": "No. Corsair keeps the key encrypted and adds it when it calls Oura. Claude only gets what each call returns."
+        },
+        {
+          "q": "Can Claude read my heart rate through the night?",
+          "a": "Corsair has no tool for that. The Oura tools return daily summaries, not raw series."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Oura MCP in Claude Code: pull ring data into your scripts",
+      "desc": "Add Oura to Claude Code with one hosted MCP URL. Read daily sleep, readiness and activity while you build a dashboard or script in your repo.",
+      "hero": "Run two commands and paste an Oura key once. Claude Code can then read your sleep, readiness and activity scores while it builds a health dashboard in your repo.",
+      "approvalNote": "Oura's four tools only read, so they run in all modes, Read included. Mode only matters for the other apps on your link.",
+      "prompts": [
+        {
+          "q": "Pull my last 30 days of sleep scores and write a script in this repo that saves them to a CSV file.",
+          "p": "Claude Code calls Get daily sleep, then writes the script and the CSV file in your project. This call only reads Oura.",
+          "uses": [
+            "summary.getSleep"
+          ]
+        },
+        {
+          "q": "Use my readiness and activity data to seed the test fixtures in <code>tests/fixtures</code>, then run the tests.",
+          "p": "Claude Code calls Get daily readiness and Get daily activity, writes the fixture files, and runs the test command in your terminal.",
+          "uses": [
+            "summary.getReadiness",
+            "summary.getActivity"
+          ]
+        },
+        {
+          "q": "Check my Oura profile for my age and sex, then fix the unit conversion bug in <code>wellness.py</code> that uses them.",
+          "p": "Claude Code calls Get your profile, reads <code>wellness.py</code> and edits it in your working tree. Review the diff, then commit.",
+          "uses": [
+            "profile.get"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "Oura's API and MCP agreement says Oura offers an MCP server. We found no setup page or tool list for it as of 15 Dec 2026, so we cannot say how it differs from Corsair in Claude Code.",
+        "picks": [
+          {
+            "t": "<b>Building on your own ring data, next to GitHub and your other tools?</b> Use Corsair. One link serves them all.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code write to my Oura account?",
+          "a": "No. The four Oura tools only read."
+        },
+        {
+          "q": "Will my Oura data end up in my repo?",
+          "a": "Only if you ask for it. Claude Code gets the data in the chat and writes files when you tell it to. Keep real health data out of a public repo, and use made-up rows for fixtures."
+        },
+        {
+          "q": "Which Oura endpoints can a script use?",
+          "a": "The four tools: profile, daily sleep, daily readiness and daily activity."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Oura MCP in ChatGPT: ask about your sleep, readiness and activity",
+      "desc": "Use Oura in ChatGPT through Corsair: read daily sleep, readiness and activity from your ring and chart them. Read only.",
+      "hero": "Add Corsair to ChatGPT, paste an Oura key once, and ChatGPT can read your ring's daily scores and turn them into charts and plain answers.",
+      "approvalNote": "Every Oura tool here only reads, so all of them run in every mode. You never need to approve an Oura call.",
+      "prompts": [
+        {
+          "q": "Chart my sleep score and my readiness score on the same axes for the last 21 days.",
+          "p": "ChatGPT calls Get daily sleep and Get daily readiness, then draws one chart with both lines.",
+          "uses": [
+            "summary.getSleep",
+            "summary.getReadiness"
+          ]
+        },
+        {
+          "q": "Which weekday do I move the least? Use the last 8 weeks of my activity.",
+          "p": "ChatGPT calls Get daily activity, groups the days by weekday and shows the result in a table.",
+          "uses": [
+            "summary.getActivity"
+          ]
+        },
+        {
+          "q": "Write me a plain-language summary of how my last month looked, with one thing to try next week.",
+          "p": "ChatGPT calls Get daily sleep, Get daily readiness and Get daily activity, then writes the summary. It is advice from a chat model, not medical advice.",
+          "uses": [
+            "summary.getSleep",
+            "summary.getReadiness",
+            "summary.getActivity"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "Oura's API and MCP agreement, effective 8 Jun 2026, names an Oura MCP server. We did not find its setup page or tool list by 15 Dec 2026, so we leave it out of a side-by-side.",
+        "picks": [
+          {
+            "t": "<b>Only your ring data?</b> Check what Oura's own server offers first, since we could not read its page."
+          },
+          {
+            "t": "<b>Ring data next to your calendar and mail in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does ChatGPT keep my Oura data?",
+          "a": "ChatGPT receives the results of each call inside the chat. Corsair keeps your Oura key encrypted and adds it when it calls Oura."
+        },
+        {
+          "q": "Can ChatGPT give medical advice from this?",
+          "a": "It can describe trends in the numbers. It is a chat model, so take health decisions to a doctor."
+        },
+        {
+          "q": "Can I add the Oura tools on a personal ChatGPT plan?",
+          "a": "Add Corsair from ChatGPT's plugin directory, as the setup steps show. OpenAI's help page lists adding a server by URL for Business, Enterprise and Edu workspaces."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Oura MCP in Cursor / Grok Build: ring data inside your editor",
+      "desc": "Add Oura to Cursor / Grok Build with one hosted MCP URL and read daily sleep, readiness and activity while you code a health app.",
+      "hero": "Add Corsair to Cursor / Grok Build, paste an Oura key once, and the agent can read your daily sleep, readiness and activity scores while you build.",
+      "approvalNote": "All four Oura tools only read, so they run in every mode, Read included. Nothing in Oura can change.",
+      "prompts": [
+        {
+          "q": "Get my daily sleep for the past week and use it as sample data for the chart component in this project.",
+          "p": "Cursor calls Get daily sleep, then edits the component and its sample data file. Look over the diff before you save.",
+          "uses": [
+            "summary.getSleep"
+          ]
+        },
+        {
+          "q": "Look at my readiness and activity for the last 14 days and add a function to <code>stats.ts</code> that returns the correlation.",
+          "p": "Cursor calls Get daily readiness and Get daily activity, then writes the function and a test in your project.",
+          "uses": [
+            "summary.getReadiness",
+            "summary.getActivity"
+          ]
+        },
+        {
+          "q": "Fetch my Oura profile and make the settings form in this repo prefill from it.",
+          "p": "Cursor calls Get your profile, then changes the form code. Nothing is written back to Oura.",
+          "uses": [
+            "profile.get"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "Oura's API and MCP agreement names an Oura MCP server. We found no setup page or tool list for it as of 15 Dec 2026, so Cursor users have nothing here to compare it against.",
+        "picks": [
+          {
+            "t": "<b>Ring data in the same agent that holds your GitHub, Linear and Slack?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the Oura key go into my project files?",
+          "a": "No. You paste it into Corsair. It does not appear in <code>mcp.json</code> or in your repo."
+        },
+        {
+          "q": "Can the agent edit my Oura settings?",
+          "a": "No. Corsair has no write tool for Oura."
+        },
+        {
+          "q": "Should I commit the sample data the agent writes?",
+          "a": "Not if it is real. Your sleep scores are health data, so swap in made-up numbers before you commit."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Oura MCP in Codex: read ring data from the terminal",
+      "desc": "Add Oura to Codex with one command. Read daily sleep, readiness and activity from your ring while Codex works in your repo.",
+      "hero": "Run one command, sign in to Corsair and paste an Oura key. Codex can then read your daily sleep, readiness and activity scores while it works on your code.",
+      "approvalNote": "Each of the four Oura tools reads and nothing more, so no mode blocks them. There is nothing to approve.",
+      "prompts": [
+        {
+          "q": "Fetch my sleep scores for the last 10 days and add them to <code>examples/sleep.json</code> in this repo.",
+          "p": "Codex calls Get daily sleep and writes the file. Oura itself stays as it is.",
+          "uses": [
+            "summary.getSleep"
+          ]
+        },
+        {
+          "q": "Pull readiness and activity for this month and write a shell script that prints a one-line summary of each week.",
+          "p": "Codex calls Get daily readiness and Get daily activity, then writes the script in your terminal session and runs it.",
+          "uses": [
+            "summary.getReadiness",
+            "summary.getActivity"
+          ]
+        },
+        {
+          "q": "Read my Oura profile and update the README so the example uses my time zone and units.",
+          "p": "Codex calls Get your profile, then edits the README. Read the diff before you commit.",
+          "uses": [
+            "profile.get"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "Oura's API and MCP agreement says an Oura MCP server exists. We found no setup page or tool list for it by 15 Dec 2026, so this page makes no claim about it.",
+        "picks": [
+          {
+            "t": "<b>Ring data plus the rest of your stack in one Codex session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Do I need an Oura developer app?",
+          "a": "Not for Corsair. You paste an API key, as the sign-in box says."
+        },
+        {
+          "q": "Can Codex see my other Oura data, such as workouts?",
+          "a": "Corsair's Oura tools do not cover workouts today. They read the profile and daily sleep, readiness and activity only."
+        },
+        {
+          "q": "Where does Codex keep the server config?",
+          "a": "In <code>~/.codex/config.toml</code>, which the Codex app and CLI share."
+        }
+      ]
+    }
+  }
+}

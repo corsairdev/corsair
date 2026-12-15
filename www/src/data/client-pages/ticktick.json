@@ -1,0 +1,408 @@
+{
+  "id": "ticktick",
+  "name": "TickTick",
+  "signin": {
+    "label": "TickTick sign-in",
+    "text": "Sign in with TickTick and allow Corsair to read and write your tasks. The task and project lists leave out your Inbox, because TickTick's API does. Deleting a task or a project is permanent, and deleting a project deletes its tasks."
+  },
+  "compare": {
+    "h2": "TickTick's own MCP server or Corsair",
+    "cols": [
+      "TickTick's own server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Connect from the directory page of your client, or paste https://mcp.ticktick.com. Sign in with OAuth, or use a bearer token from your TickTick settings.",
+          "Add Corsair to your client, then sign in with TickTick."
+        ]
+      },
+      {
+        "k": "What it covers",
+        "cells": [
+          "Tasks, lists, tags, habits, focus records, subscribed calendars and countdowns.",
+          "Tasks and lists: read, create, update, complete and delete. No habits, tags, focus records or countdowns."
+        ]
+      },
+      {
+        "k": "Approval",
+        "cells": [
+          "Left to your AI client.",
+          "A mode on your Corsair link: Read, Cautious, Strict or Open. Corsair enforces it, not the client."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "TickTick only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "TickTick MCP help page",
+        "url": "https://help.ticktick.com/articles/7438129581631995904"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "tasks.create",
+      "label": "Create a task"
+    },
+    "destructive": {
+      "op": "tasks.delete",
+      "label": "Delete a task"
+    }
+  },
+  "stats": {
+    "total": 13,
+    "read": 6,
+    "write": 5,
+    "destructive": 2
+  },
+  "tools": {
+    "tasks.listAll": {
+      "label": "List open tasks",
+      "desc": "Open tasks across your lists, without the Inbox.",
+      "risk": "read"
+    },
+    "tasks.create": {
+      "label": "Create a task",
+      "desc": "Add a task to a list. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "tasks.complete": {
+      "label": "Complete a task",
+      "desc": "Mark a task as done.",
+      "risk": "write"
+    },
+    "tasks.delete": {
+      "label": "Delete a task",
+      "desc": "Permanent. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "projects.getData": {
+      "label": "Read a project with its tasks",
+      "desc": "One list and every task in it.",
+      "risk": "read"
+    },
+    "tasks.update": {
+      "label": "Update a task",
+      "desc": "Change a task's title, dates or notes.",
+      "risk": "write"
+    },
+    "projects.delete": {
+      "label": "Delete a project",
+      "desc": "Permanent, with its tasks. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "projects.getMany": {
+      "label": "List projects",
+      "desc": "Your TickTick lists, without the Inbox.",
+      "risk": "read"
+    },
+    "projects.create": {
+      "label": "Create a project",
+      "desc": "Make a new list.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "TickTick MCP in Claude: plan your tasks in chat",
+      "desc": "Use TickTick from Claude through Corsair: review open tasks, plan a day and tick things off. TickTick has its own MCP server that covers more, and this page says when to use it.",
+      "hero": "Add Corsair to Claude and sign in with TickTick. Claude can then read your open tasks, add new ones and mark them done. TickTick's own server also covers habits and focus records.",
+      "approvalNote": "Adding a task is a write and runs at once in Cautious mode. Deleting one is permanent, so it asks you first.",
+      "prompts": [
+        {
+          "q": "Which open tasks across my lists have no due date? Show them in a table with the list name next to each.",
+          "p": "Claude calls List open tasks and builds the table. TickTick stays as it is.",
+          "uses": [
+            "tasks.listAll"
+          ]
+        },
+        {
+          "q": "Plan my Saturday: add five tasks to my Home list in the order I should do them.",
+          "p": "Claude calls Create a task five times, one for each step.",
+          "uses": [
+            "tasks.create"
+          ]
+        },
+        {
+          "q": "Mark the Renew passport task as done.",
+          "p": "Claude finds the task, then calls Complete a task.",
+          "uses": [
+            "tasks.complete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. TickTick documents setup for Claude, with a connector page in Claude's directory.",
+          "Yes. Add Corsair to Claude, then connect TickTick."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only TickTick, and you want habits, focus records, tags or countdowns?</b> TickTick's own server covers far more, so pick it."
+          },
+          {
+            "t": "<b>Tasks next to your mail, calendar and tickets, with approval on deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude check off a habit?",
+          "a": "Corsair does not do habits. It covers tasks and lists. TickTick's own server lists habit tools."
+        },
+        {
+          "q": "Why is my Inbox missing?",
+          "a": "TickTick's API leaves the Inbox out of the project and task lists Corsair uses."
+        },
+        {
+          "q": "Can Claude delete a whole list?",
+          "a": "Yes. It is destructive and permanent, with the tasks in it. Cautious mode holds it for your approval."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "TickTick MCP in Claude Code: tasks from your TODO comments",
+      "desc": "Add TickTick to Claude Code through Corsair: turn TODO comments in your repo into tasks and clear them when the work ships. TickTick's own server covers more; see when to use it.",
+      "hero": "Claude Code can turn the TODO comments in your repo into TickTick tasks and delete them when the work ships. Add Corsair with two commands and sign in with TickTick once.",
+      "approvalNote": "Creating tasks is a write, so a TODO sweep over a big repo adds them all in Cautious mode without a question. Deleting a task asks first.",
+      "prompts": [
+        {
+          "q": "List my open TickTick tasks that mention this repo and tell me which ones match a TODO comment in src/.",
+          "p": "Claude Code calls List open tasks, searches your code with grep and matches each task to a file.",
+          "uses": [
+            "tasks.listAll"
+          ]
+        },
+        {
+          "q": "Make a task in my Work list for each TODO in src/ that has no ticket number.",
+          "p": "Claude Code scans the files, then calls Create a task once per comment. Each one runs at once in Cautious mode.",
+          "uses": [
+            "tasks.create"
+          ]
+        },
+        {
+          "q": "The suite passes now, so delete the Fix flaky checkout test task.",
+          "p": "Claude Code runs the tests in your terminal, then calls Delete a task. Cautious mode holds the delete for your say-so.",
+          "uses": [
+            "tasks.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. TickTick's help page has a Claude Code section.",
+          "Yes. Connect TickTick in Corsair once Claude Code has it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only TickTick, and you want habits, tags or focus records?</b> TickTick's own server is the better fit then."
+          },
+          {
+            "t": "<b>TickTick tasks driven from your repo, beside GitHub and Linear?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code read task notes?",
+          "a": "It reads a task as TickTick returns it. Ask for the task by project and name, then ask for the notes."
+        },
+        {
+          "q": "Will a TODO sweep make duplicates?",
+          "a": "It can, if you run it twice. Ask Claude Code to list open tasks first and skip comments that already have one."
+        },
+        {
+          "q": "Can it complete a task instead of deleting it?",
+          "a": "Yes. Completing is a write and keeps the task in TickTick's history. Deleting is permanent."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "TickTick MCP in ChatGPT: study plans and weekly resets",
+      "desc": "Use TickTick from ChatGPT through Corsair: turn a list into a schedule, move tasks and delete finished lists. TickTick's own plugin covers more; this page says when to pick it.",
+      "hero": "Add Corsair to ChatGPT and sign in with TickTick. ChatGPT can then read a list as a study schedule, move tasks between days and delete a finished list. TickTick also has its own ChatGPT plugin.",
+      "approvalNote": "Moving tasks is a write that runs at once in Cautious mode. Deleting a list is destructive, permanent and takes its tasks along, so it waits for your approval.",
+      "prompts": [
+        {
+          "q": "Show my Exam prep list with all its tasks as a week schedule in a table.",
+          "p": "ChatGPT calls Read a project with its tasks and arranges the tasks by day.",
+          "uses": [
+            "projects.getData"
+          ]
+        },
+        {
+          "q": "Move my three Thursday tasks to Friday and keep their notes.",
+          "p": "ChatGPT calls Update a task for each one. Cautious mode does not ask about them.",
+          "uses": [
+            "tasks.update"
+          ]
+        },
+        {
+          "q": "Delete the finished Garden 2025 list.",
+          "p": "ChatGPT calls Delete a project. It is permanent, so you get an approval link first in Cautious mode.",
+          "uses": [
+            "projects.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. TickTick links its own plugin page for ChatGPT.",
+          "Yes. Add Corsair to ChatGPT, then connect TickTick."
+        ],
+        "picks": [
+          {
+            "t": "<b>TickTick alone, with habits or focus records?</b> Pick TickTick's plugin in ChatGPT."
+          },
+          {
+            "t": "<b>ChatGPT planning across TickTick and your other apps, with deletes held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT build a Pomodoro log?",
+          "a": "TickTick's own server has focus record tools. Corsair does not."
+        },
+        {
+          "q": "Does it keep recurring tasks?",
+          "a": "We did not test recurring tasks. Corsair passes your changes to TickTick's task API and does not add its own rules."
+        },
+        {
+          "q": "How do I undo a deleted list?",
+          "a": "You cannot through Corsair. Delete is permanent, which is why Cautious mode holds it for you."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "TickTick MCP in Cursor / Grok Build: a task list for each repo",
+      "desc": "Add TickTick to Cursor / Grok Build through Corsair: make a list per repo from your roadmap file and complete tasks when pull requests merge. TickTick's own server covers more.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with TickTick. The agent can then match your lists to the folders in your workspace, build a list from a roadmap file and complete tasks when work merges.",
+      "approvalNote": "Creating a list and tasks are writes, so the agent can fill a whole list at once in Cautious mode. Strict makes it ask for each.",
+      "prompts": [
+        {
+          "q": "List my TickTick projects and tell me which ones match a folder in this workspace.",
+          "p": "The agent calls List projects, then compares the names with your folders.",
+          "uses": [
+            "projects.getMany"
+          ]
+        },
+        {
+          "q": "Create a list named after this repo and add a task for each open milestone in ROADMAP.md.",
+          "p": "The agent calls Create a project, then Create a task for each milestone it finds in the file.",
+          "uses": [
+            "projects.create",
+            "tasks.create"
+          ]
+        },
+        {
+          "q": "My PR merged, so mark Ship auth refactor as complete.",
+          "p": "The agent finds the task, then calls Complete a task.",
+          "uses": [
+            "tasks.complete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. TickTick's help page has a Cursor section.",
+          "Yes. Connect TickTick in Corsair after adding the server."
+        ],
+        "picks": [
+          {
+            "t": "<b>TickTick alone, with habits, tags or focus records?</b> TickTick's own server in Cursor is the one to pick."
+          },
+          {
+            "t": "<b>Roadmap tasks driven from your workspace and other apps at once?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the agent see my Inbox tasks?",
+          "a": "No. The lists Corsair reads leave out the Inbox."
+        },
+        {
+          "q": "Can it set due dates?",
+          "a": "Create a task and Update a task take task fields. Name the date in your prompt, and check the result in TickTick."
+        },
+        {
+          "q": "Can I stop it from deleting anything?",
+          "a": "Use Strict or Read mode. Both refuse destructive calls."
+        }
+      ]
+    },
+    "codex": {
+      "title": "TickTick MCP in Codex: release checklists from a task list",
+      "desc": "Add TickTick to Codex through Corsair: write a release checklist file from a list, make tasks for failing tests and sync due dates from a file. TickTick's own server covers more.",
+      "hero": "Add Corsair to Codex with one command and sign in with TickTick. Codex can then write a release checklist from your list, make tasks for failing tests and set due dates from a file in your repo.",
+      "approvalNote": "Task writes run at once in Cautious mode, so Codex can create many tasks from one test run. Only a delete asks first.",
+      "prompts": [
+        {
+          "q": "Read my Release 4.2 list with its tasks and write RELEASE_CHECKLIST.md in the repo.",
+          "p": "Codex calls Read a project with its tasks, then writes the markdown file in your repo.",
+          "uses": [
+            "projects.getData"
+          ]
+        },
+        {
+          "q": "Run the test suite and create a task in my Bugs list for each failing test.",
+          "p": "Codex runs the tests in the terminal, then calls Create a task for each failure.",
+          "uses": [
+            "tasks.create"
+          ]
+        },
+        {
+          "q": "Update the due dates of the tasks in Release 4.2 to match the dates in release.yaml.",
+          "p": "Codex reads the file and calls Update a task for each task whose date differs.",
+          "uses": [
+            "tasks.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. TickTick's help page has a Codex CLI section.",
+          "Yes. Connect TickTick in Corsair, then ask."
+        ],
+        "picks": [
+          {
+            "t": "<b>TickTick alone, and you need habits or focus records?</b> Pick TickTick's own server instead."
+          },
+          {
+            "t": "<b>Codex turning test results and release files into TickTick tasks, next to other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex tick tasks off when tests pass?",
+          "a": "Yes. Complete a task is a write and runs at once in Cautious mode."
+        },
+        {
+          "q": "Does Codex need my TickTick token?",
+          "a": "No. You sign in to TickTick through Corsair. Codex only gets the results."
+        },
+        {
+          "q": "Is the Codex desktop app covered?",
+          "a": "The Codex app and the CLI read the same config file, so the setup above covers both."
+        }
+      ]
+    }
+  }
+}

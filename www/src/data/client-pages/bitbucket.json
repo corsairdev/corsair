@@ -1,0 +1,439 @@
+{
+  "id": "bitbucket",
+  "name": "Bitbucket",
+  "signin": {
+    "label": "Bitbucket sign-in",
+    "text": "Sign in with Bitbucket when Corsair asks. Your AI client never sees the token. Deleting a repository through Corsair is permanent."
+  },
+  "compare": {
+    "h2": "Atlassian's Bitbucket MCP or Corsair",
+    "cols": [
+      "Atlassian's Rovo MCP"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Use Atlassian's Rovo MCP server with an API token that has Bitbucket scopes.",
+          "Add Corsair once, then sign in with Bitbucket."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "Pull requests (create, list, details, comments, tasks) and failed pipeline analysis, per the page.",
+          "104 tools: repositories, branches, commits, diffs, pull requests, issues and pipelines."
+        ]
+      },
+      {
+        "k": "Limits",
+        "cells": [
+          "You pick read and write scopes for repositories, pull requests and pipelines when you make the token.",
+          "Your link's mode gates writes and deletes. Read refuses all writes."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Other Atlassian products, per the page.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Atlassian's Bitbucket MCP page",
+        "url": "https://support.atlassian.com/bitbucket-cloud/docs/interacting-with-bitbucket-via-mcp/"
+      },
+      {
+        "label": "Atlassian's Rovo MCP blog post",
+        "url": "https://www.atlassian.com/blog/bitbucket/the-atlassian-rovo-mcp-server-now-supports-bitbucket-cloud"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "pullRequests.approvePullRequest",
+      "label": "Approve a pull request"
+    },
+    "destructive": {
+      "op": "repositories.deleteRepository",
+      "label": "Delete a repository"
+    }
+  },
+  "stats": {
+    "total": 104,
+    "read": 79,
+    "write": 20,
+    "destructive": 5
+  },
+  "tools": {
+    "pullRequests.listPullRequests": {
+      "label": "List pull requests",
+      "desc": "Pull requests in a repository, by state.",
+      "risk": "read"
+    },
+    "pullRequests.getPullRequest": {
+      "label": "Get a pull request",
+      "desc": "One pull request with full details.",
+      "risk": "read"
+    },
+    "pullRequests.getPullRequestDiff": {
+      "label": "Get the pull request diff",
+      "desc": "The unified diff of a pull request.",
+      "risk": "read"
+    },
+    "pullRequests.createPullRequestComment": {
+      "label": "Comment on a pull request",
+      "desc": "Adds a comment, on the whole pull request or one line.",
+      "risk": "write"
+    },
+    "pipelinesAndDeployments.listPipelines": {
+      "label": "List pipelines",
+      "desc": "Recent pipeline runs in a repository.",
+      "risk": "read"
+    },
+    "pipelinesAndDeployments.getRepositoriesPipelinesSteps": {
+      "label": "List pipeline steps",
+      "desc": "The steps of one pipeline run.",
+      "risk": "read"
+    },
+    "sourceAndRefs.createBranch": {
+      "label": "Create a branch",
+      "desc": "Makes a branch from a commit.",
+      "risk": "write"
+    },
+    "pullRequests.createPullRequest": {
+      "label": "Open a pull request",
+      "desc": "Opens a pull request from one branch into another.",
+      "risk": "write"
+    },
+    "issues.listIssues": {
+      "label": "List issues",
+      "desc": "Issues in a repository, filtered by state or priority.",
+      "risk": "read"
+    },
+    "pullRequests.approvePullRequest": {
+      "label": "Approve a pull request",
+      "desc": "Approves as you. Runs at once in Cautious mode.",
+      "risk": "write"
+    },
+    "commitsAndInsights.listCommits": {
+      "label": "List commits",
+      "desc": "A page of commits from a repository.",
+      "risk": "read"
+    },
+    "sourceAndRefs.listBranches": {
+      "label": "List branches",
+      "desc": "Branches in a repository.",
+      "risk": "read"
+    },
+    "repositories.deleteRepository": {
+      "label": "Delete a repository",
+      "desc": "Permanent. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Bitbucket MCP in Claude: review pull requests and failed pipelines",
+      "desc": "Use Bitbucket in Claude through Corsair: read pull requests and diffs, explain failed pipelines and comment. Deleting a repo waits for approval.",
+      "hero": "Add Corsair to Claude, sign in to Bitbucket once, and Claude can read your pull requests and diffs, explain failed pipelines and draft review comments.",
+      "approvalNote": "Approving a pull request is only a write, so Cautious mode runs it at once and the approval counts as yours. Removing a repository is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "List the open pull requests in the checkout-service repo and tell me which has waited longest for a review.",
+          "p": "Claude calls List pull requests and sorts by age. Bitbucket stays as it is.",
+          "uses": [
+            "pullRequests.listPullRequests"
+          ]
+        },
+        {
+          "q": "Read the diff of pull request 214 and tell me what could break, in plain words for a product manager.",
+          "p": "Claude calls Get a pull request and Get the pull request diff, then writes a short risk note.",
+          "uses": [
+            "pullRequests.getPullRequest",
+            "pullRequests.getPullRequestDiff"
+          ]
+        },
+        {
+          "q": "Leave a comment on pull request 214 that asks the author to add a test for the empty-cart case.",
+          "p": "Claude calls Comment on a pull request. It is a write and runs at once in Cautious mode, and the author is notified.",
+          "uses": [
+            "pullRequests.createPullRequestComment"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Atlassian's blog lists Claude among the clients that can use its Rovo server.",
+          "Yes. You add Corsair to Claude as a custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>You live in Atlassian and want Bitbucket and Jira in one official server?</b> Use Atlassian's. It also covers other Atlassian products."
+          },
+          {
+            "t": "<b>Bitbucket next to GitHub, Slack and your docs, with a mode that gates approvals and deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude approve a pull request?",
+          "a": "Yes. Approving is a write, so Cautious mode runs it at once. Set Strict if you want a link first."
+        },
+        {
+          "q": "Can Claude merge?",
+          "a": "Not through Corsair's Bitbucket tools as listed in the catalog."
+        },
+        {
+          "q": "Which workspaces can Claude see?",
+          "a": "Whatever your Bitbucket account can see."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Bitbucket MCP in Claude Code: pull request feedback inside your repo",
+      "desc": "Add Bitbucket to Claude Code with two commands. Read review comments, fix the code and open the next pull request from the terminal.",
+      "hero": "Run two commands and sign in to Bitbucket once. Claude Code can then read a pull request's comments and diff and fix the code in your repo.",
+      "approvalNote": "Opening a pull request, creating a branch and approving are writes, so Cautious mode lets Claude Code do them without asking. A repository delete waits for your yes.",
+      "prompts": [
+        {
+          "q": "Read the comments on pull request 187 and apply the changes the reviewer asked for in this repo.",
+          "p": "Claude Code calls Get a pull request and Get the pull request diff, then edits your working tree. You review it before you commit.",
+          "uses": [
+            "pullRequests.getPullRequest",
+            "pullRequests.getPullRequestDiff"
+          ]
+        },
+        {
+          "q": "The latest pipeline on <code>main</code> failed. Find the failing step and fix it.",
+          "p": "Claude Code calls List pipelines and List pipeline steps, then reads the code and changes the file at fault. It runs the tests in your terminal.",
+          "uses": [
+            "pipelinesAndDeployments.listPipelines",
+            "pipelinesAndDeployments.getRepositoriesPipelinesSteps"
+          ]
+        },
+        {
+          "q": "Make the branch <code>fix/cart-total</code> from the head of main, then open a pull request for my local commits.",
+          "p": "Claude Code calls Create a branch, then Open a pull request. Neither asks in Cautious mode.",
+          "uses": [
+            "sourceAndRefs.createBranch",
+            "pullRequests.createPullRequest"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Atlassian's own server lists pull request and pipeline tools, with scopes you pick on the token.",
+          "Two commands add it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Bitbucket and Jira are all you use?</b> Atlassian's official server covers both. Use it."
+          },
+          {
+            "t": "<b>Bitbucket with GitHub, Linear and Slack on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude Code push my commits?",
+          "a": "Corsair has no push tool. You push with git in your terminal, then Claude Code opens the pull request."
+        },
+        {
+          "q": "Can it analyse why a pipeline failed?",
+          "a": "Yes. It reads the pipeline steps, then the code."
+        },
+        {
+          "q": "Do I need an Atlassian API token?",
+          "a": "No. You sign in with Bitbucket through Corsair."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Bitbucket MCP in ChatGPT: pull request summaries and review notes",
+      "desc": "Use Bitbucket in ChatGPT through Corsair: summarise pull requests, chart issue backlogs and draft review comments for you to approve.",
+      "hero": "Add Corsair to ChatGPT, sign in to Bitbucket once, and ChatGPT can summarise pull requests, tally open issues and draft review comments.",
+      "approvalNote": "Comments and approvals run at once in Cautious mode because they are writes. Only a repository delete stops for your approval.",
+      "prompts": [
+        {
+          "q": "Summarise pull request 301 for a release note, in three bullets.",
+          "p": "ChatGPT calls Get a pull request and Get the pull request diff, then writes the bullets.",
+          "uses": [
+            "pullRequests.getPullRequest",
+            "pullRequests.getPullRequestDiff"
+          ]
+        },
+        {
+          "q": "Chart my open issues in the billing-api repo by priority.",
+          "p": "ChatGPT calls List issues and draws a bar chart of the counts.",
+          "uses": [
+            "issues.listIssues"
+          ]
+        },
+        {
+          "q": "Approve pull request 301 and leave a comment that says it looks good to ship.",
+          "p": "ChatGPT calls Approve a pull request, then Comment on a pull request. Cautious mode lets both through.",
+          "uses": [
+            "pullRequests.approvePullRequest",
+            "pullRequests.createPullRequestComment"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Atlassian's blog says ChatGPT can use its Rovo server, which now supports Bitbucket Cloud.",
+          "Corsair installs from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Atlassian-only teams?</b> Atlassian's Rovo MCP server is official and covers Bitbucket. Choose that one."
+          },
+          {
+            "t": "<b>Bitbucket beside your other apps, and a say over approvals?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT approve code by itself?",
+          "a": "In Cautious mode, yes, because approving is a write. Set Strict to see a link first."
+        },
+        {
+          "q": "Does ChatGPT read my private repos?",
+          "a": "Only the ones your Bitbucket account can read."
+        },
+        {
+          "q": "Can ChatGPT merge a pull request?",
+          "a": "Not with Corsair's Bitbucket tools as listed in the catalog."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Bitbucket MCP in Cursor / Grok Build: review and fix with the repo open",
+      "desc": "Add Bitbucket to Cursor / Grok Build with one hosted MCP URL. Pull review comments and diffs into the editor and open pull requests.",
+      "hero": "Add Corsair to Cursor / Grok Build, sign in to Bitbucket once, and the agent can read pull request comments and diffs and fix the code you have open.",
+      "approvalNote": "In Cautious mode the agent may approve, branch and open pull requests without asking, since those are writes. A repository delete shows you a link first.",
+      "prompts": [
+        {
+          "q": "Get the diff of pull request 92 and tell me which files have no test.",
+          "p": "Cursor calls Get the pull request diff, then compares it with the test folder in your project.",
+          "uses": [
+            "pullRequests.getPullRequestDiff"
+          ]
+        },
+        {
+          "q": "List recent commits on this repo's main branch and write a changelog entry in <code>CHANGELOG.md</code>.",
+          "p": "Cursor calls List commits and edits the changelog file. Check the diff after.",
+          "uses": [
+            "commitsAndInsights.listCommits"
+          ]
+        },
+        {
+          "q": "Add a <code>chore/deps</code> branch in Bitbucket from main so I can push my changes to it.",
+          "p": "Cursor calls Create a branch. It is a write and runs at once in Cautious mode.",
+          "uses": [
+            "sourceAndRefs.createBranch"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Atlassian's blog lists Cursor among the clients that can use its Rovo server.",
+          "Yes. It goes in as a remote server."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Atlassian tools, in Cursor?</b> Atlassian's own Rovo server is the official one, so start there."
+          },
+          {
+            "t": "<b>Bitbucket plus GitHub and Linear in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will the agent see workspaces I am not in?",
+          "a": "No. It sees only the workspaces your Bitbucket account can see."
+        },
+        {
+          "q": "Can the agent push code?",
+          "a": "No. Corsair has no push tool, so you push with git."
+        },
+        {
+          "q": "Can it list files changed between two commits?",
+          "a": "Yes. It gets the diff between two revisions."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Bitbucket MCP in Codex: pull requests and pipelines from the terminal",
+      "desc": "Add Bitbucket to Codex with one command. Read pull requests, explain failed pipelines and open the next pull request from the terminal.",
+      "hero": "Run one command, sign in to Corsair and connect Bitbucket. Codex can then read pull requests and pipeline results and fix code in your repo.",
+      "approvalNote": "Opening pull requests, branching, comments and approvals count as writes, so Codex runs them at once in Cautious mode. A repository delete needs your approval link.",
+      "prompts": [
+        {
+          "q": "List open pull requests in this repo's Bitbucket project and write them to <code>review-queue.md</code>.",
+          "p": "Codex calls List pull requests and writes the file.",
+          "uses": [
+            "pullRequests.listPullRequests"
+          ]
+        },
+        {
+          "q": "The last pipeline failed. Show me the steps, find the error and patch the code.",
+          "p": "Codex calls List pipelines and List pipeline steps, then edits your working tree and runs the test command.",
+          "uses": [
+            "pipelinesAndDeployments.listPipelines",
+            "pipelinesAndDeployments.getRepositoriesPipelinesSteps"
+          ]
+        },
+        {
+          "q": "List the branches that have not been touched in a month, then open a pull request for the one I name.",
+          "p": "Codex calls List branches, then Open a pull request. The pull request is a write and runs at once in Cautious mode.",
+          "uses": [
+            "sourceAndRefs.listBranches",
+            "pullRequests.createPullRequest"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Atlassian's page we read does not name Codex. We have not tried its server there.",
+          "Yes. One command adds Corsair to Codex."
+        ],
+        "picks": [
+          {
+            "t": "<b>Bitbucket and Jira only?</b> Atlassian's own server is official. Use it."
+          },
+          {
+            "t": "<b>Bitbucket with your other apps in one Codex session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex delete a branch or repo?",
+          "a": "Corsair's catalog has a repository delete, which is destructive and asks first in Cautious mode."
+        },
+        {
+          "q": "Where do Codex and Corsair store the server?",
+          "a": "In <code>~/.codex/config.toml</code>."
+        },
+        {
+          "q": "Can I limit Codex to reading?",
+          "a": "Yes. Set your link to Read and every write is refused."
+        }
+      ]
+    }
+  }
+}

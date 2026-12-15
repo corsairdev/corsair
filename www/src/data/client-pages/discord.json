@@ -1,0 +1,361 @@
+{
+  "id": "discord",
+  "name": "Discord",
+  "signin": {
+    "label": "Discord bot",
+    "text": "Discord works through a bot. Paste your own bot token, or add Corsair's shared bot to your server from the connect page. The bot only sees the channels its permissions allow."
+  },
+  "compare": null,
+  "noneChecked": "Checked 15 Dec 2026. A web search found only community servers, and two third-party guides say Discord has no official MCP server.",
+  "approval": {
+    "write": {
+      "op": "members.addRole",
+      "label": "Give a member a role"
+    },
+    "destructive": {
+      "op": "messages.send",
+      "label": "Send a message"
+    }
+  },
+  "stats": {
+    "total": 62,
+    "read": 24,
+    "write": 22,
+    "destructive": 16
+  },
+  "tools": {
+    "channels.list": {
+      "label": "List channels",
+      "desc": "The channels of one server that the bot can see.",
+      "risk": "read"
+    },
+    "messages.list": {
+      "label": "List channel messages",
+      "desc": "Newest messages of a channel, up to 100 a call.",
+      "risk": "read"
+    },
+    "messages.search": {
+      "label": "Search messages",
+      "desc": "Find messages in a server by text, author or channel.",
+      "risk": "read"
+    },
+    "messages.send": {
+      "label": "Send a message",
+      "desc": "Posts in a channel as the bot. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "auditLog.list": {
+      "label": "Read the audit log",
+      "desc": "Moderator actions on a server, by user or type.",
+      "risk": "read"
+    },
+    "scheduledEvents.list": {
+      "label": "List scheduled events",
+      "desc": "Events planned on a server.",
+      "risk": "read"
+    },
+    "polls.send": {
+      "label": "Post a poll",
+      "desc": "A question with up to 10 answers. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "messages.listPins": {
+      "label": "List pinned messages",
+      "desc": "The pins of a channel, newest first.",
+      "risk": "read"
+    },
+    "roles.list": {
+      "label": "List roles",
+      "desc": "Every role on a server.",
+      "risk": "read"
+    },
+    "reactions.add": {
+      "label": "Add a reaction",
+      "desc": "Put an emoji on a message.",
+      "risk": "write"
+    },
+    "threads.listActive": {
+      "label": "List active threads",
+      "desc": "Open threads the bot can see.",
+      "risk": "read"
+    },
+    "invites.create": {
+      "label": "Create an invite",
+      "desc": "A link to a channel. It expires in 24 hours unless you set otherwise.",
+      "risk": "write"
+    },
+    "members.kick": {
+      "label": "Kick a member",
+      "desc": "Removes the member. They can rejoin with an invite.",
+      "risk": "destructive"
+    },
+    "members.addRole": {
+      "label": "Give a member a role",
+      "desc": "Needs the Manage Roles permission. Runs in Cautious mode.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Discord MCP in Claude: read and post in your servers",
+      "desc": "Use Discord from Claude through Corsair: summarise channels, search a server and post as your bot, with posts that wait for your approval. No official Discord MCP server found.",
+      "hero": "Add Corsair to Claude and connect a Discord bot. Claude can then read channels, search your server and post as the bot, with every post waiting for your approval in the default mode.",
+      "approvalNote": "Corsair rates sending a message as destructive, so Cautious mode asks first. Giving a role is only a write and runs at once, so use Strict if roles matter on your server.",
+      "prompts": [
+        {
+          "q": "Summarise what people asked in the support channel over the last day and group the questions by topic.",
+          "p": "Claude calls List channels and List channel messages, then writes a short grouped summary. The channels stay untouched.",
+          "uses": [
+            "channels.list",
+            "messages.list"
+          ]
+        },
+        {
+          "q": "Search the Fernbank server for the billing outage and tell me who reported it first.",
+          "p": "Claude calls Search messages and orders the hits by time.",
+          "uses": [
+            "messages.search"
+          ]
+        },
+        {
+          "q": "Post this week's maintenance notice in the announcements channel.",
+          "p": "Claude calls Send a message. In Cautious mode Claude gives you an approval link, and the post waits until you approve.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "No official Discord MCP server was found on 15 Dec 2026, so Claude users choose between Corsair and community servers.",
+        "picks": [
+          {
+            "t": "<b>Claude reading and posting in Discord next to your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude read a private channel?",
+          "a": "Only if the bot has access to it. Channels the bot cannot see are left out of the channel list."
+        },
+        {
+          "q": "Can Claude unsend a message?",
+          "a": "Corsair has tools to delete messages, and they are destructive, so Cautious mode asks first. A person in the channel may still read a post before it is deleted."
+        },
+        {
+          "q": "Does Claude post as me?",
+          "a": "No. Posts come from the bot, under the bot's name."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Discord MCP in Claude Code: read bug reports, post releases",
+      "desc": "Add Discord to Claude Code through Corsair: read bug reports into your repo and post release notes from your terminal flow. Posts wait for approval in Cautious mode.",
+      "hero": "Claude Code can read your Discord bug channel and post a release notice, using a Discord bot you connect once. It works from your repo and terminal, and every post waits for your approval by default.",
+      "approvalNote": "A script that posts after each deploy would ask you each time in Cautious mode. Only Open mode lets it post without asking.",
+      "prompts": [
+        {
+          "q": "Read the last 50 messages in the bug-reports channel and write a failing test in this repo for the first crash someone describes.",
+          "p": "Claude Code calls List channel messages, picks the first crash report and writes the test in your project. Discord receives nothing.",
+          "uses": [
+            "messages.list"
+          ]
+        },
+        {
+          "q": "Search the server for v2.3 install error and compare the stack traces people pasted with the files in ./logs.",
+          "p": "Claude Code calls Search messages, then reads your log files and lists which traces match.",
+          "uses": [
+            "messages.search"
+          ]
+        },
+        {
+          "q": "When the deploy script ends, post the version and commit hash in the releases channel.",
+          "p": "Claude Code runs the script in your terminal, reads the hash, then calls Send a message. Cautious mode holds the post until you say yes.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "As of 15 Dec 2026 no official Discord server exists to compare, so Claude Code users decide between Corsair and a community server run from a package.",
+        "picks": [
+          {
+            "t": "<b>Claude Code reading Discord threads while it works in your repo?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code post to Discord from a CI job?",
+          "a": "Claude Code only makes the call while it runs. A CI job would need its own Corsair API key and a mode that allows posting."
+        },
+        {
+          "q": "How many messages can it read at once?",
+          "a": "One call to List channel messages returns up to 100. Ask for several pages if you need older ones."
+        },
+        {
+          "q": "Which Discord permissions does the bot need?",
+          "a": "Reading needs View Channel and Read Message History. Posting needs Send Messages. Each tool lists the permission it needs, and Discord refuses the call when the bot lacks it."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Discord MCP in ChatGPT: moderation reports and polls",
+      "desc": "Use Discord from ChatGPT through Corsair: read the audit log, plan events and post polls that wait for your approval. No official Discord MCP server found.",
+      "hero": "Add Corsair to ChatGPT and connect a Discord bot. ChatGPT can then read your audit log and events and draft polls, and a poll goes out only after you approve it in the default mode.",
+      "approvalNote": "Posting a poll is destructive in Corsair, so Cautious mode asks first. Reaction and role changes are writes and run at once.",
+      "prompts": [
+        {
+          "q": "Read the audit log and make a table of the last day's bans, kicks and role changes by moderator.",
+          "p": "ChatGPT calls Read the audit log and lays the entries out as a table. Nothing is changed on the server.",
+          "uses": [
+            "auditLog.list"
+          ]
+        },
+        {
+          "q": "List the scheduled events and show them as a month calendar table.",
+          "p": "ChatGPT calls List scheduled events, then arranges the dates in a table.",
+          "uses": [
+            "scheduledEvents.list"
+          ]
+        },
+        {
+          "q": "Write a poll for the next game night with four time options and post it in the events channel.",
+          "p": "ChatGPT calls Post a poll. You get an approval link first in Cautious mode, and the poll goes out only after you approve.",
+          "uses": [
+            "polls.send"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "No official Discord server was found on 15 Dec 2026, so ChatGPT users pick between Corsair and community servers.",
+        "picks": [
+          {
+            "t": "<b>ChatGPT planning community events and posting after your OK?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the audit log show who did what?",
+          "a": "Yes, it lists actions by user and type. The bot needs the permission to view the audit log first."
+        },
+        {
+          "q": "Can ChatGPT end a poll?",
+          "a": "Yes, but only polls the bot posted. Ending is destructive and a poll cannot be reopened."
+        },
+        {
+          "q": "Can ChatGPT see every server I am in?",
+          "a": "No. It sees the servers the bot is in. With Corsair's shared bot, only your own servers show."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Discord MCP in Cursor / Grok Build: pull server docs into your project",
+      "desc": "Connect Discord to Cursor / Grok Build through Corsair: read pins and roles into your project files, react to messages and post after approval.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect a Discord bot. The agent can then read pinned messages and roles from your server and use them while it edits your project files.",
+      "approvalNote": "Adding a reaction is a write and runs at once in Cautious mode. Posting a message is destructive and waits for you.",
+      "prompts": [
+        {
+          "q": "Read the pinned messages in the dev-notes channel and turn the setup steps into a contributing section in the project README.",
+          "p": "The agent calls List pinned messages, then edits README.md in your project. The server sees no new message.",
+          "uses": [
+            "messages.listPins"
+          ]
+        },
+        {
+          "q": "List the roles on the server and check that the names in config/roles.json match.",
+          "p": "The agent calls List roles and compares them with your config file, then lists the differences.",
+          "uses": [
+            "roles.list"
+          ]
+        },
+        {
+          "q": "React with a check mark to the first message of the release thread so the team knows the changelog file is done.",
+          "p": "The agent finds the thread messages, then calls Add a reaction. Cautious mode lets the reaction through.",
+          "uses": [
+            "reactions.add"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "No official Discord MCP server turned up on 15 Dec 2026, so Cursor users decide between Corsair and a community server.",
+        "picks": [
+          {
+            "t": "<b>The agent in Cursor using your Discord docs and replies alongside other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent read a whole thread?",
+          "a": "It can list active threads and the messages of a channel. Ask for one channel at a time."
+        },
+        {
+          "q": "Whose account does the agent read with?",
+          "a": "The bot's. It reads the channels the bot can see in your server, not your personal account."
+        },
+        {
+          "q": "Can I let it read but never post?",
+          "a": "Yes. Set your Corsair link to Read mode and every post is refused."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Discord MCP in Codex: export threads and make invites",
+      "desc": "Add Discord to Codex through Corsair: export active threads to files, create invite links for beta groups and kick test accounts after approval.",
+      "hero": "Add Corsair to Codex and connect a Discord bot. Codex can then list your active threads, make invites and clean up test accounts while it works in your repo and terminal.",
+      "approvalNote": "Creating an invite is a write and runs at once in Cautious mode, and anyone with the link can join. Kicking a member is destructive and waits for your approval.",
+      "prompts": [
+        {
+          "q": "List the active threads on the server and write a script in tools/ that exports each thread title to a CSV file.",
+          "p": "Codex calls List active threads, then writes and runs the script in your repo.",
+          "uses": [
+            "threads.listActive"
+          ]
+        },
+        {
+          "q": "Create an invite for the beta-testers channel and put the link into docs/beta.md.",
+          "p": "Codex calls Create an invite and writes the link into the file. No approval is asked for it in Cautious mode.",
+          "uses": [
+            "invites.create"
+          ]
+        },
+        {
+          "q": "Kick the qa-bot-7 test account from the staging server once the end-to-end run is done.",
+          "p": "Codex waits for the test command to exit, then calls Kick a member. Cautious mode makes Codex wait for your approval.",
+          "uses": [
+            "members.kick"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "On 15 Dec 2026 no official Discord MCP server was found, so Codex users choose between Corsair and community servers.",
+        "picks": [
+          {
+            "t": "<b>Codex managing a Discord server from your repo and terminal?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does an invite expire?",
+          "a": "By default it expires in 24 hours and has unlimited uses, as Discord sets it. You can ask for other limits."
+        },
+        {
+          "q": "Can a kicked member come back?",
+          "a": "Yes, with a new invite. A ban is a separate tool and is also destructive."
+        },
+        {
+          "q": "Can Codex run this unattended?",
+          "a": "Only in Open mode, which runs destructive calls without asking. Cautious mode stops and waits for you."
+        }
+      ]
+    }
+  }
+}

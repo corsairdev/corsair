@@ -1,0 +1,408 @@
+{
+  "id": "firecrawl",
+  "name": "Firecrawl",
+  "signin": {
+    "label": "Firecrawl key",
+    "text": "Firecrawl uses an API key, not a sign-in. Paste your Firecrawl API key in Corsair. Your AI client never sees it.",
+    "warn": "Firecrawl bills your own account for what it fetches. A crawl follows links from a base URL, so a large site can mean a large job."
+  },
+  "compare": {
+    "h2": "Firecrawl's own MCP server or Corsair",
+    "cols": [
+      "Firecrawl's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Point your client at <code>https://mcp.firecrawl.dev/v2/mcp-oauth</code> and sign in, or use an API key. Native connectors exist for ChatGPT, Codex, Claude and Grok.",
+          "Add Corsair once, then paste your Firecrawl API key."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Search, scrape and parse with no key. With a sign-in or key, also its Alexandria data tools. The repository also lists crawl, map, Agent and Monitor.",
+          "9 tools: search, scrape, map, crawl and agent jobs. No parse and no monitor."
+        ]
+      },
+      {
+        "k": "Billing",
+        "cells": [
+          "A keyless session, or your Firecrawl plan after sign-in.",
+          "Your own Firecrawl key, billed by Firecrawl."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Firecrawl only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Firecrawl MCP docs",
+        "url": "https://docs.firecrawl.dev/mcp-server"
+      },
+      {
+        "label": "Firecrawl MCP repository",
+        "url": "https://github.com/firecrawl/firecrawl-mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "crawl.start",
+      "label": "Start a crawl"
+    }
+  },
+  "stats": {
+    "total": 9,
+    "read": 5,
+    "write": 4,
+    "destructive": 0
+  },
+  "tools": {
+    "scrape.run": {
+      "label": "Scrape a page",
+      "desc": "One URL as markdown or structured data.",
+      "risk": "read"
+    },
+    "map.run": {
+      "label": "Map a site",
+      "desc": "Every URL found on a site.",
+      "risk": "read"
+    },
+    "crawl.start": {
+      "label": "Start a crawl",
+      "desc": "Follows links from a base URL. A write, so Cautious mode starts it at once.",
+      "risk": "write"
+    },
+    "crawl.get": {
+      "label": "Get crawl results",
+      "desc": "Status and pages of a crawl job.",
+      "risk": "read"
+    },
+    "search.run": {
+      "label": "Search the web",
+      "desc": "Search and get each result's page content.",
+      "risk": "read"
+    },
+    "agent.start": {
+      "label": "Start an agent job",
+      "desc": "An agentic extraction run. A write, so Cautious mode starts it at once.",
+      "risk": "write"
+    },
+    "agent.get": {
+      "label": "Get an agent job",
+      "desc": "Status and result of an agent job.",
+      "risk": "read"
+    },
+    "crawl.cancel": {
+      "label": "Cancel a crawl",
+      "desc": "Stops a crawl that is still running.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Firecrawl MCP in Claude: scrape, map and crawl sites",
+      "desc": "Use Firecrawl in Claude through Corsair: scrape pages, map sites and start crawls. Compared with Firecrawl's own connector, which is better for most people.",
+      "hero": "Add Corsair to Claude and connect Firecrawl with an API key. Claude can then scrape a page, map a site and start a crawl, and put what it finds in a table.",
+      "approvalNote": "Firecrawl has no destructive tool here. Starting a crawl or an agent job is only a write, so Cautious mode runs it at once and Firecrawl bills your key for what it fetches. Use Strict to approve each job.",
+      "prompts": [
+        {
+          "q": "Scrape the Larkspur Analytics pricing page and turn the plans into a comparison table.",
+          "p": "Claude calls Scrape a page and builds the table from the markdown. Nothing is changed on the site.",
+          "uses": [
+            "scrape.run"
+          ]
+        },
+        {
+          "q": "Map the Halden Dental help center and tell me which sections have the most pages.",
+          "p": "Claude calls Map a site, groups the URLs by folder and shows the counts in a table.",
+          "uses": [
+            "map.run"
+          ]
+        },
+        {
+          "q": "Crawl the Marlow Freight docs and give me a one-page summary of what each section covers.",
+          "p": "Claude calls Start a crawl, then Get crawl results, and writes the summary. Cautious mode starts the crawl without asking.",
+          "uses": [
+            "crawl.start",
+            "crawl.get"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Firecrawl lists a native Claude connector, and a Claude Desktop guide.",
+          "Yes. Add Corsair as a custom connector, then connect Firecrawl."
+        ],
+        "picks": [
+          {
+            "t": "<b>Firecrawl is the only tool you want in Claude?</b> Use Firecrawl's own connector. Search, scrape and parse work without a key."
+          },
+          {
+            "t": "<b>Scraping next to your sheets, your CRM and your other apps, in one connector?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude crawl a whole site by mistake?",
+          "a": "Start a crawl is a write, so Cautious mode runs it without asking. Use Strict to read each crawl before it starts."
+        },
+        {
+          "q": "Does Firecrawl let me scrape any site?",
+          "a": "Firecrawl fetches pages on your behalf. Respect each site's terms and your own rules about what you scrape."
+        },
+        {
+          "q": "Why is there no delete tool?",
+          "a": "The Firecrawl tools here only read pages and run jobs. Nothing in your Firecrawl account is deleted by them."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Firecrawl MCP in Claude Code: docs and sites into your repo",
+      "desc": "Add Firecrawl to Claude Code through Corsair: scrape docs into files, map sites and run crawls. Compared with Firecrawl's own server.",
+      "hero": "Add Corsair to Claude Code and connect Firecrawl. Claude Code can then scrape a docs page into a file in your repo, map a site and run a crawl when you need the whole thing.",
+      "approvalNote": "No tool here is destructive. A crawl start is a write, so Cautious mode begins it with no prompt. Use Strict to approve each crawl.",
+      "prompts": [
+        {
+          "q": "Scrape the migration guide for the framework in <code>package.json</code> and save it to <code>docs/migration.md</code>.",
+          "p": "Claude Code calls Scrape a page and writes the markdown to that file in your repo.",
+          "uses": [
+            "scrape.run"
+          ]
+        },
+        {
+          "q": "Map the docs site for our payment provider and list the URLs I should link from <code>README.md</code>.",
+          "p": "Claude Code calls Map a site, picks the pages that match your README sections and lists the links.",
+          "uses": [
+            "map.run"
+          ]
+        },
+        {
+          "q": "Crawl the API reference and generate a typed client in <code>src/client/</code> from the pages.",
+          "p": "Claude Code calls Start a crawl and Get crawl results, then writes the client files in your repo. The crawl starts without asking in Cautious mode.",
+          "uses": [
+            "crawl.start",
+            "crawl.get"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Firecrawl shows <code>claude mcp add --web firecrawl</code> for a paid claude.ai login.",
+          "Yes. Two commands add Corsair to Claude Code, and Firecrawl comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Firecrawl, and you have a claude.ai paid login?</b> Choose Firecrawl's own command. It starts with search, scrape and parse and needs no key."
+          },
+          {
+            "t": "<b>Scraping in the same session as GitHub, Sentry and the rest, with Strict when you want it?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can I scrape pages that need a login?",
+          "a": "This page makes no such claim. Scrape a page fetches the URL you give it."
+        },
+        {
+          "q": "How do I stop a crawl that runs too long?",
+          "a": "Ask Claude Code to use Cancel a crawl. Cautious mode runs it without a prompt, as it is a write."
+        },
+        {
+          "q": "Will the scraped text go into my repo by itself?",
+          "a": "No. Corsair returns the text. Claude Code writes a file only when you name one."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Firecrawl MCP in ChatGPT: read websites and build tables",
+      "desc": "Use Firecrawl in ChatGPT through Corsair: scrape pages, map sites and crawl for a report. Compared with Firecrawl's own ChatGPT connector.",
+      "hero": "Add Corsair to ChatGPT and connect Firecrawl with an API key. ChatGPT can then read a website page by page and turn it into a table, a chart or a short report.",
+      "approvalNote": "Nothing in this app counts as destructive. Crawls and agent jobs are writes and begin at once in Cautious mode. Pick Strict to make ChatGPT ask first.",
+      "prompts": [
+        {
+          "q": "Scrape the three competitor pricing pages I paste and chart the monthly price of each tier.",
+          "p": "ChatGPT calls Scrape a page three times and draws a chart from the prices it finds.",
+          "uses": [
+            "scrape.run"
+          ]
+        },
+        {
+          "q": "Search the web for reviews of Brightwell Logistics and summarize the common complaints.",
+          "p": "ChatGPT calls Search the web, reads the page content that comes back and writes a short summary with links.",
+          "uses": [
+            "search.run"
+          ]
+        },
+        {
+          "q": "Start an agent job that extracts every plan name and price from the Larkspur site and give me the result as a table.",
+          "p": "ChatGPT calls Start an agent job, then Get an agent job until it finishes. Cautious mode starts the job at once.",
+          "uses": [
+            "agent.start",
+            "agent.get"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Firecrawl lists a native ChatGPT connector.",
+          "Yes. Install Corsair from ChatGPT's plugin directory, then connect Firecrawl."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Firecrawl, in ChatGPT?</b> Pick Firecrawl's native connector. It comes from the vendor."
+          },
+          {
+            "t": "<b>Web data next to your other apps, in one ChatGPT link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Is the chart based on live pages?",
+          "a": "It uses the text Firecrawl returned when you asked. Prices can change after that."
+        },
+        {
+          "q": "What is an agent job?",
+          "a": "An agentic extraction run. It reads pages and returns structured data you asked for."
+        },
+        {
+          "q": "Can ChatGPT read a PDF with this?",
+          "a": "No such claim is made here. The tools here scrape URLs, search, map and crawl."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Firecrawl MCP in Cursor / Grok Build: live docs for your agent",
+      "desc": "Use Firecrawl in Cursor / Grok Build through Corsair: scrape docs into your project and map sites. Compared with Firecrawl's own server.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect Firecrawl. The agent can then scrape a docs page into your project, map a site and crawl one when it needs the full picture.",
+      "approvalNote": "All the Firecrawl tools are reads or writes, never destructive. A crawl is a write, so Cautious mode runs it at once. Choose Strict to read each job first.",
+      "prompts": [
+        {
+          "q": "Scrape the changelog of the library I use in <code>src/db.ts</code> and tell me what could break.",
+          "p": "The agent reads the file in your project, calls Scrape a page on the changelog and lists the risky changes.",
+          "uses": [
+            "scrape.run"
+          ]
+        },
+        {
+          "q": "Search for examples of the same pattern and add a short note to <code>docs/patterns.md</code>.",
+          "p": "The agent calls Search the web, reads the results and writes the note into that file in your project.",
+          "uses": [
+            "search.run"
+          ]
+        },
+        {
+          "q": "Map the docs site, then crawl only the section about webhooks and summarize it for this project.",
+          "p": "The agent calls Map a site, then Start a crawl on that section and Get crawl results. The crawl starts at once in Cautious mode.",
+          "uses": [
+            "map.run",
+            "crawl.start",
+            "crawl.get"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Firecrawl has a client setup page, and the same server works in any MCP client.",
+          "Yes. A link or an mcp.json entry adds Corsair, and Firecrawl follows."
+        ],
+        "picks": [
+          {
+            "t": "<b>Firecrawl alone, in your editor?</b> Go with Firecrawl's server. Keyless sessions give you search, scrape and parse."
+          },
+          {
+            "t": "<b>Web data, your tracker and your alerts reached by one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent crawl my own staging site?",
+          "a": "Only if Firecrawl can reach it from the internet. A site on localhost is not reachable."
+        },
+        {
+          "q": "Can I use this from the Grok Build terminal?",
+          "a": "The same URL works there, and the Grok Build command is in the setup steps."
+        },
+        {
+          "q": "Which tools only read?",
+          "a": "Scrape, search, map, and the status calls for crawls and agent jobs."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Firecrawl MCP in Codex: pull docs into your repo",
+      "desc": "Add Firecrawl to Codex through Corsair: scrape docs, map sites and crawl them for your repo. Compared with Firecrawl's own server.",
+      "hero": "Add Corsair to Codex and connect Firecrawl. Codex can then scrape docs into files in your repo, map a site and run a crawl without leaving the session.",
+      "approvalNote": "Firecrawl has no destructive tools in Corsair. Codex can start a crawl in Cautious mode without a prompt, so set the link to Strict to approve each crawl.",
+      "prompts": [
+        {
+          "q": "Scrape the API reference page for the endpoint in <code>handlers/orders.ts</code> and update the types to match.",
+          "p": "Codex calls Scrape a page, reads the handler in your repo and edits the types.",
+          "uses": [
+            "scrape.run"
+          ]
+        },
+        {
+          "q": "Map the vendor's help center and write the URLs for the topics we use into <code>docs/links.md</code>.",
+          "p": "Codex calls Map a site and writes the chosen links into that file in your repo.",
+          "uses": [
+            "map.run"
+          ]
+        },
+        {
+          "q": "Cancel the crawl I started for the old blog; it is not needed after the redesign. Remove its job id from <code>crawl/jobs.txt</code>.",
+          "p": "Codex calls Cancel a crawl, then edits that file in your repo. It is a write, so Cautious mode runs it without asking.",
+          "uses": [
+            "crawl.cancel"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Firecrawl lists a native Codex connector.",
+          "Yes. Codex takes the add command above, and Firecrawl comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Firecrawl only, in Codex?</b> Install Firecrawl's native connector for Codex. It is the vendor's own."
+          },
+          {
+            "t": "<b>Firecrawl with your repo host and tracker in one Codex session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex cancel a crawl?",
+          "a": "Yes, with Cancel a crawl. It stops a crawl that is still running."
+        },
+        {
+          "q": "Do I need to keep Codex open while a crawl runs?",
+          "a": "The crawl runs at Firecrawl. Ask Codex to Get crawl results when you come back."
+        },
+        {
+          "q": "Will this write into my repo by itself?",
+          "a": "No. Codex writes a file only when your prompt names one."
+        }
+      ]
+    }
+  }
+}

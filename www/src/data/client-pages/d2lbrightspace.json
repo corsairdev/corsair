@@ -1,0 +1,369 @@
+{
+  "id": "d2lbrightspace",
+  "name": "D2L Brightspace",
+  "signin": {
+    "label": "Brightspace sign-in",
+    "text": "Corsair has no shared sign-in for Brightspace. Connect with your own OAuth app, set up with your Brightspace administrator, and use your school's Brightspace address. Changes land on live courses, grades and students.",
+    "warn": "Creating a user can email the new person their account details, and deleting a user or a course cannot be undone from Corsair."
+  },
+  "compare": null,
+  "noneChecked": "Checked 15 Dec 2026. A web search found only community and third-party servers. A reply in the D2L community says Brightspace does not natively support MCP, and we did not see a date on it.",
+  "approval": {
+    "write": {
+      "op": "grades.update",
+      "label": "Update a grade item"
+    },
+    "destructive": {
+      "op": "users.delete",
+      "label": "Delete a user"
+    }
+  },
+  "stats": {
+    "total": 45,
+    "read": 24,
+    "write": 13,
+    "destructive": 8
+  },
+  "tools": {
+    "grades.list": {
+      "label": "List grade items",
+      "desc": "The grade items of a course.",
+      "risk": "read"
+    },
+    "grades.statistics": {
+      "label": "Get grade statistics",
+      "desc": "Summary figures for one grade item.",
+      "risk": "read"
+    },
+    "quizzes.list": {
+      "label": "List quizzes",
+      "desc": "The quizzes of a course.",
+      "risk": "read"
+    },
+    "quizzes.listAttempts": {
+      "label": "List quiz attempts",
+      "desc": "The attempts made on one quiz.",
+      "risk": "read"
+    },
+    "quizzes.create": {
+      "label": "Create a quiz",
+      "desc": "Add a quiz to a course.",
+      "risk": "write"
+    },
+    "quizzes.listQuestions": {
+      "label": "List quiz questions",
+      "desc": "Every question in one quiz.",
+      "risk": "read"
+    },
+    "users.list": {
+      "label": "Find users",
+      "desc": "List or search user accounts.",
+      "risk": "read"
+    },
+    "users.create": {
+      "label": "Create a user",
+      "desc": "Can email the new user their account details. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "courses.get": {
+      "label": "Get a course",
+      "desc": "One course offering and its settings.",
+      "risk": "read"
+    },
+    "roles.getEnrolled": {
+      "label": "List enrolled roles",
+      "desc": "The roles in use in an org unit.",
+      "risk": "read"
+    },
+    "grades.update": {
+      "label": "Update a grade item",
+      "desc": "Change a grade item's settings. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "courses.delete": {
+      "label": "Archive a course",
+      "desc": "Archives a course offering. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "quizzes.update": {
+      "label": "Update a quiz",
+      "desc": "Change a quiz's name or settings.",
+      "risk": "write"
+    },
+    "courses.create": {
+      "label": "Create a course offering",
+      "desc": "Open a new course offering.",
+      "risk": "write"
+    },
+    "users.delete": {
+      "label": "Delete a user",
+      "desc": "Removes the account. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "D2L Brightspace MCP in Claude: grades, quizzes and enrolment",
+      "desc": "Use D2L Brightspace from Claude through Corsair: review grade statistics, check quiz attempts and set up quizzes. No official Brightspace MCP server was found.",
+      "hero": "Add Corsair to Claude and connect D2L Brightspace with your own OAuth app. Claude can then review grade statistics, check quiz attempts and set up a quiz in a course.",
+      "approvalNote": "Changing a grade item is only a write, so Cautious mode runs it without a question on a live course. Strict holds it for you.",
+      "prompts": [
+        {
+          "q": "Which grade items in Intro Biology have the lowest average? Rank them in a table.",
+          "p": "Claude calls List grade items and Get grade statistics for each, then ranks them in a table.",
+          "uses": [
+            "grades.list",
+            "grades.statistics"
+          ]
+        },
+        {
+          "q": "For the Week 3 quiz, show me how many attempts there were and how many students tried more than once.",
+          "p": "Claude calls List quizzes and List quiz attempts, then counts the attempts per student.",
+          "uses": [
+            "quizzes.list",
+            "quizzes.listAttempts"
+          ]
+        },
+        {
+          "q": "Create a quiz called Week 4 Check-in in the Intro Biology course.",
+          "p": "Claude calls Create a quiz. It runs at once in Cautious mode, and students may see it depending on your course settings.",
+          "uses": [
+            "quizzes.create"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "No official Brightspace MCP server was found on 15 Dec 2026, so Claude users choose between Corsair and community servers.",
+        "picks": [
+          {
+            "t": "<b>Claude working on your school's Brightspace, with the rest of your apps on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude see student names?",
+          "a": "It sees what your Brightspace account allows. Corsair calls Brightspace with your sign-in and nothing more."
+        },
+        {
+          "q": "Why can I not sign in with one click?",
+          "a": "Corsair has no shared Brightspace app. You connect with your own OAuth app, which usually means your Brightspace administrator sets it up."
+        },
+        {
+          "q": "Does Claude change grades on its own?",
+          "a": "In Cautious mode it can update a grade item without asking. Pick Strict, or Read mode to forbid changes."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "D2L Brightspace MCP in Claude Code: rosters and quiz files",
+      "desc": "Add D2L Brightspace to Claude Code through Corsair: export quiz questions to files, check rosters against a CSV and create accounts. No official Brightspace MCP server was found.",
+      "hero": "Claude Code can export D2L Brightspace quiz questions to files in your repo, compare a roster file with your users and create the missing accounts, after you connect Brightspace with your own OAuth app.",
+      "approvalNote": "Creating a user is destructive in Corsair, so Cautious mode asks first. That helps, since it can email each new person.",
+      "prompts": [
+        {
+          "q": "Export the questions of the Week 3 quiz to quizzes/week3.md in this repo so I can review them in a diff.",
+          "p": "Claude Code calls List quiz questions and writes the markdown file in your repo.",
+          "uses": [
+            "quizzes.listQuestions"
+          ]
+        },
+        {
+          "q": "Compare the people in roster.csv with the users in Brightspace and list who is missing.",
+          "p": "Claude Code calls Find users for each name in the file, then lists the people who have no account.",
+          "uses": [
+            "users.list"
+          ]
+        },
+        {
+          "q": "Create accounts for the 12 students in new-roster.csv.",
+          "p": "Claude Code reads the file and calls Create a user for each row. Cautious mode makes you approve every one.",
+          "uses": [
+            "users.create"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "As of 15 Dec 2026 no official Brightspace server was found, so Claude Code users decide between Corsair and a community server run from a package.",
+        "picks": [
+          {
+            "t": "<b>Brightspace data flowing into files in your repo?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code create 12 users with one approval?",
+          "a": "No. An approval covers one action once, so each Create a user call needs its own."
+        },
+        {
+          "q": "Can it keep quiz questions in git?",
+          "a": "Yes. It writes them to a file in your repo, and you commit it."
+        },
+        {
+          "q": "Does it email the new students?",
+          "a": "The tool can send account details by email. Check your settings before you approve a batch."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "D2L Brightspace MCP in ChatGPT: course reports and clean-up",
+      "desc": "Use D2L Brightspace from ChatGPT through Corsair: report on enrolment by role, adjust grade weights and archive old courses after approval. No official Brightspace MCP server was found.",
+      "hero": "Add Corsair to ChatGPT and connect D2L Brightspace with your own OAuth app. ChatGPT can then report on a course, adjust grade items and archive an old offering after your approval.",
+      "approvalNote": "Changing a grade item runs at once in Cautious mode. Archiving a course is destructive, so it waits for your approval.",
+      "prompts": [
+        {
+          "q": "Show the Intro Biology offering and tell me which roles are in use in it, as a short table.",
+          "p": "ChatGPT calls Get a course and List enrolled roles, then builds the table.",
+          "uses": [
+            "courses.get",
+            "roles.getEnrolled"
+          ]
+        },
+        {
+          "q": "Change the Midterm grade item so it counts for 30 percent.",
+          "p": "ChatGPT calls Update a grade item. It runs at once in Cautious mode, on a live course.",
+          "uses": [
+            "grades.update"
+          ]
+        },
+        {
+          "q": "Archive the old Intro Biology 2023 offering.",
+          "p": "ChatGPT calls Archive a course for the offering. You get an approval link first in Cautious mode.",
+          "uses": [
+            "courses.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "On 15 Dec 2026 no official Brightspace MCP server was found, so ChatGPT users choose between Corsair and community servers.",
+        "picks": [
+          {
+            "t": "<b>ChatGPT helping with course admin and your other tools on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does archiving erase the course?",
+          "a": "The tool is described as archiving a course offering. It sits under destructive, so Cautious mode still asks first."
+        },
+        {
+          "q": "Can ChatGPT see all courses?",
+          "a": "It sees the courses your Brightspace account can reach."
+        },
+        {
+          "q": "Can ChatGPT email students?",
+          "a": "Not directly. Corsair's Brightspace tools do not send messages."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "D2L Brightspace MCP in Cursor / Grok Build: typed course data",
+      "desc": "Add D2L Brightspace to Cursor / Grok Build through Corsair: generate types from grade items, check course settings against config and sync quiz names. No official Brightspace server found.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect D2L Brightspace with your own OAuth app. The agent can then read grade items and course settings and use them in the code of your project.",
+      "approvalNote": "Renaming a quiz is a write and runs at once in Cautious mode. Deleting a user waits for your approval.",
+      "prompts": [
+        {
+          "q": "Read the grade items of Intro Biology and generate TypeScript types for them in src/types/grades.ts.",
+          "p": "The agent calls List grade items and writes the type file in your project.",
+          "uses": [
+            "grades.list"
+          ]
+        },
+        {
+          "q": "Check the Intro Biology course settings against config/course.json and list every difference.",
+          "p": "The agent calls Get a course, then compares the fields with your config file.",
+          "uses": [
+            "courses.get"
+          ]
+        },
+        {
+          "q": "Rename the Week 4 quiz in Brightspace so it matches the title in content/week4.md.",
+          "p": "The agent reads the file in your project, then calls Update a quiz. Cautious mode runs it without a prompt.",
+          "uses": [
+            "quizzes.update"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "No official Brightspace MCP server turned up on 15 Dec 2026, so Cursor users decide between Corsair and a community server.",
+        "picks": [
+          {
+            "t": "<b>An agent in Cursor reading Brightspace data while it edits your code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does it work with any school's Brightspace?",
+          "a": "It uses the Brightspace address you give, so it fits the school you connect."
+        },
+        {
+          "q": "Can the agent build an LTI tool?",
+          "a": "Corsair gives it course and grade data. Building an LTI tool is separate work in your project."
+        },
+        {
+          "q": "Can I let it read but never write?",
+          "a": "Yes. Set your Corsair link to Read mode and every write is refused."
+        }
+      ]
+    },
+    "codex": {
+      "title": "D2L Brightspace MCP in Codex: course setup from files",
+      "desc": "Add D2L Brightspace to Codex through Corsair: create course offerings from a config file, list quizzes in scripts and remove test accounts after approval. No official Brightspace server found.",
+      "hero": "Add Corsair to Codex with one command and connect D2L Brightspace with your own OAuth app. Codex can then create course offerings from a file in your repo and clean up test accounts.",
+      "approvalNote": "Creating a course offering is a write, so Codex can create all three at once in Cautious mode. Deleting a user waits for you.",
+      "prompts": [
+        {
+          "q": "Write a script in tools/ that lists the quizzes of each course in courses.json and prints their names.",
+          "p": "Codex calls List quizzes for each course, then writes and runs the script in your terminal.",
+          "uses": [
+            "quizzes.list"
+          ]
+        },
+        {
+          "q": "Create course offerings for the three sections listed in sections.yaml.",
+          "p": "Codex reads the file in your repo, then calls Create a course offering for each section. Cautious mode lets all three through.",
+          "uses": [
+            "courses.create"
+          ]
+        },
+        {
+          "q": "Delete the test users listed in qa-users.txt after the end-to-end run finishes.",
+          "p": "Codex waits for the test run to exit, then calls Delete a user for each name. Each deletion needs your approval in Cautious mode.",
+          "uses": [
+            "users.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "On 15 Dec 2026 no official Brightspace server was found, so Codex users choose between Corsair and community servers.",
+        "picks": [
+          {
+            "t": "<b>Codex setting up Brightspace courses from files in your repo?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex test against a sandbox school?",
+          "a": "Connect Corsair to the sandbox Brightspace address you own, and Codex will work there. We did not try a sandbox."
+        },
+        {
+          "q": "How many course offerings can it create?",
+          "a": "As many as the file lists. Each is its own call."
+        },
+        {
+          "q": "Does it need a template?",
+          "a": "Corsair also has course template tools. Ask Codex to create a template first if your sections should share one."
+        }
+      ]
+    }
+  }
+}

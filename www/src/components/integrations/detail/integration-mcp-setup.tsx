@@ -1,7 +1,9 @@
+import Link from 'next/link';
 import type { ReactNode } from 'react';
 
 import { ClientSetupTabs } from '@/components/integrations/detail/client-setup-tabs';
 import { CopyableCodeSnippet } from '@/components/landing/copyable-code-snippet';
+import { clientPagesFor } from '@/lib/client-pages';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import {
 	countToolsByRisk,
@@ -79,6 +81,19 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 			</>
 		),
 	},
+	{
+		name: 'Codex',
+		body: (
+			<>
+				Run this, then <code>codex mcp login corsair</code> to sign in. The
+				Codex app and CLI share this setting.
+				<CopyableCodeSnippet
+					code={`codex mcp add corsair --url ${MCP_URL}`}
+					className="mt-2"
+				/>
+			</>
+		),
+	},
 ];
 
 function Step({
@@ -115,12 +130,13 @@ export function IntegrationMcpSetup({
 }) {
 	const { id, displayName } = integration;
 	const risk = countToolsByRisk(integration.operations);
+	const guides = clientPagesFor(id);
 
 	return (
 		<section id="connect" className="scroll-mt-24 pt-8 pb-4 md:pt-10 md:pb-5">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
 				<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
-					Connect {displayName} to Claude, ChatGPT or Cursor
+					Connect {displayName} to Claude, ChatGPT, Cursor or Codex
 				</h2>
 
 				<ol className="mt-6 space-y-7">
@@ -147,11 +163,25 @@ export function IntegrationMcpSetup({
 						<p>Every client uses the same address:</p>
 						<CopyableCodeSnippet code={MCP_URL} className="mt-2 max-w-md" />
 						<ClientSetupTabs clients={CLIENTS} />
+						{guides.length ? (
+							<p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+								<span>Full guide for {displayName} in</span>
+								{guides.map((g) => (
+									<Link
+										key={g.client}
+										href={g.href}
+										className="font-medium text-primary no-underline hover:underline"
+									>
+										{g.name}
+									</Link>
+								))}
+							</p>
+						) : null}
 						<p className="mt-3 text-sm">
-							Codex, Antigravity, Gemini CLI, VS Code, Zed and other clients
-							with OAuth sign-in work the same way. Clients without it, such as
-							GitHub Copilot&apos;s coding agent, use a link&apos;s own address
-							and an API key.{' '}
+							Antigravity, Gemini CLI, VS Code, Zed and other clients with OAuth
+							sign-in work the same way. Clients without it, such as GitHub
+							Copilot&apos;s coding agent, use a link&apos;s own address and an
+							API key.{' '}
 							<a
 								href={MCP_DOCS_URL}
 								className="font-medium text-primary no-underline hover:underline"

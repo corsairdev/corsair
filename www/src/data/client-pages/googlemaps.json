@@ -1,0 +1,415 @@
+{
+  "id": "googlemaps",
+  "name": "Google Maps",
+  "signin": {
+    "label": "Google Maps key",
+    "text": "Paste a Google Maps Platform API key. Calls run on your key, so Google's usage limits and any charges fall on your own Google Cloud account. Starting an aerial video render takes up to a few hours to finish."
+  },
+  "compare": {
+    "h2": "Google's Maps agent tools or Corsair",
+    "cols": [
+      "Google's Maps agent tools"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "A hosted MCP service from Google Maps Platform, served at mapstools.googleapis.com. Google's page starts with creating a Maps Platform account.",
+          "Add Corsair to your client, then paste a Google Maps API key."
+        ]
+      },
+      {
+        "k": "What it covers",
+        "cells": [
+          "Places, routes, weather, air quality and pollen, with insights from reviews and photos, and map UI components.",
+          "22 tools: geocoding, place search and details, routes and distance matrices, map tiles and embeds, aerial video. No weather, air quality or pollen."
+        ]
+      },
+      {
+        "k": "Risk",
+        "cells": [
+          "Not described on the page we read.",
+          "21 of the 22 tools only read. The one write starts an aerial video render, so approval modes rarely matter here."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Google Maps only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Google Maps agent tools page",
+        "url": "https://mapsplatform.google.com/maps-products/agent-tools/"
+      },
+      {
+        "label": "Google's MCP reference",
+        "url": "https://developers.google.com/maps/ai/maps-experience-agent-tools/reference/mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "aerial.renderAerialVideo",
+      "label": "Start an aerial video render"
+    }
+  },
+  "stats": {
+    "total": 22,
+    "read": 21,
+    "write": 1,
+    "destructive": 0
+  },
+  "tools": {
+    "places.textSearch": {
+      "label": "Search places",
+      "desc": "Find places from a text query such as restaurants in London.",
+      "risk": "read"
+    },
+    "places.getPlaceDetails": {
+      "label": "Get place details",
+      "desc": "Hours, rating and address for one place.",
+      "risk": "read"
+    },
+    "routes.computeRouteMatrix": {
+      "label": "Compute a route matrix",
+      "desc": "Distance and time between many origins and destinations, up to 625 pairs.",
+      "risk": "read"
+    },
+    "aerial.renderAerialVideo": {
+      "label": "Start an aerial video render",
+      "desc": "Starts a render for a US address. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "geocoding.geocodingApi": {
+      "label": "Geocode an address",
+      "desc": "Turn an address into latitude and longitude.",
+      "risk": "read"
+    },
+    "routes.getRoute": {
+      "label": "Get a route",
+      "desc": "One or more routes between two places, by travel mode.",
+      "risk": "read"
+    },
+    "places.nearbySearch": {
+      "label": "Search nearby",
+      "desc": "Places of one type inside a circle.",
+      "risk": "read"
+    },
+    "tiles.embedMap": {
+      "label": "Make an embeddable map",
+      "desc": "An embed URL and iframe code.",
+      "risk": "read"
+    },
+    "places.autocomplete": {
+      "label": "Autocomplete a place",
+      "desc": "Place and query predictions for typed text.",
+      "risk": "read"
+    },
+    "geocoding.reverseGeocodeLocation": {
+      "label": "Reverse geocode a location",
+      "desc": "Turn coordinates into an address.",
+      "risk": "read"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Google Maps MCP in Claude: places, routes and travel times",
+      "desc": "Use Google Maps from Claude through Corsair: find places, plan stops and compare travel times. Google also offers its own hosted Maps MCP service, and this page says when to use it.",
+      "hero": "Add Corsair to Claude and paste a Google Maps key. Claude can then find places, check opening details and work out the best order for your stops. Google's own server also covers weather and air quality.",
+      "approvalNote": "Almost everything here only reads, so it runs in every mode. The one write starts an aerial video render and runs at once in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Find three quiet coffee shops near Pelham Station with good ratings and tell me which one opens on Sunday morning.",
+          "p": "Claude calls Search places and Get place details for each one, then compares the opening hours.",
+          "uses": [
+            "places.textSearch",
+            "places.getPlaceDetails"
+          ]
+        },
+        {
+          "q": "Put these five client addresses in the shortest driving order, starting at my office on Mill Road.",
+          "p": "Claude calls Compute a route matrix and works out the order from the drive times.",
+          "uses": [
+            "routes.computeRouteMatrix"
+          ]
+        },
+        {
+          "q": "Start an aerial video of 100 Example Street, Madison, WI for the property listing.",
+          "p": "Claude calls Start an aerial video render and gives you the video ID. The render takes up to a few hours.",
+          "uses": [
+            "aerial.renderAerialVideo"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Google's page says any MCP-compatible client can connect. We did not test Claude.",
+          "Yes. Add Corsair to Claude and give it your Maps key."
+        ],
+        "picks": [
+          {
+            "t": "<b>Weather, air quality or review insights for a place?</b> Use Google's own Maps agent tools. Corsair has none of those."
+          },
+          {
+            "t": "<b>Maps in the same chat as your mail, calendar and sheets, on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude need my Google account?",
+          "a": "No. It needs a Google Maps Platform API key. Corsair stores the key and Claude never sees it."
+        },
+        {
+          "q": "Can Claude show a map?",
+          "a": "It can get an embeddable map link and iframe code. How it shows that depends on Claude."
+        },
+        {
+          "q": "How long does an aerial video take?",
+          "a": "The tool says rendering takes up to a few hours. The call returns a video ID, and you look it up later."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Google Maps MCP in Claude Code: geocode data files and test routes",
+      "desc": "Add Google Maps to Claude Code through Corsair: geocode a CSV in your repo, check depot drive times in a test and save place fixtures. Google also has its own hosted Maps MCP service.",
+      "hero": "Claude Code can geocode the addresses in a file in your repo, check drive times in a test and save place details as fixtures, using your Google Maps key through Corsair.",
+      "approvalNote": "Geocoding and routing only read, so they run in every mode. A loop over thousands of rows still bills your Google key.",
+      "prompts": [
+        {
+          "q": "Geocode the addresses in data/stores.csv and write the latitude and longitude into two new columns.",
+          "p": "Claude Code calls Geocode an address for each row, then rewrites the CSV file.",
+          "uses": [
+            "geocoding.geocodingApi"
+          ]
+        },
+        {
+          "q": "Compute drive times between the depots in config/depots.json and make the test fail if any pair takes over 90 minutes.",
+          "p": "Claude Code calls Compute a route matrix, then writes the check into your test suite and runs it in the terminal.",
+          "uses": [
+            "routes.computeRouteMatrix"
+          ]
+        },
+        {
+          "q": "Find Harbor Lane Bakery and save its place details to fixtures/place.json for my tests.",
+          "p": "Claude Code calls Search places and Get place details, then writes the file in your repo.",
+          "uses": [
+            "places.textSearch",
+            "places.getPlaceDetails"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Google says any MCP-compatible agent can connect. We did not test Claude Code.",
+          "Yes. Run the two commands, then store your Maps key in Corsair."
+        ],
+        "picks": [
+          {
+            "t": "<b>Weather or air quality data in your code?</b> Choose Google's own Maps agent tools."
+          },
+          {
+            "t": "<b>Geocoding and routes in a repo that also talks to GitHub and Slack?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will a big CSV cost money?",
+          "a": "Each row is a call on your Google key. Google's pricing and limits apply to your account, so test on a few rows first."
+        },
+        {
+          "q": "Can a route matrix hold a whole fleet?",
+          "a": "One call is capped at 625 pairs, for example 25 by 25. Ask Claude Code to split larger sets."
+        },
+        {
+          "q": "Why did geocoding return nothing?",
+          "a": "The address may not resolve on Google Maps. Add the city and country, then try again."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Google Maps MCP in ChatGPT: compare routes, find places",
+      "desc": "Use Google Maps from ChatGPT through Corsair: compare driving routes, list nearby places and get a map for an event page. Google also offers a hosted Maps MCP service.",
+      "hero": "Add Corsair to ChatGPT and paste a Google Maps key. ChatGPT can then compare routes in a table, list nearby places and hand you a map link for an event page.",
+      "approvalNote": "These tools read, so every mode runs them. Only the aerial video render is a write, and it runs at once in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Compare driving routes from the Linden depot to Gatewood Hall and show distance and time in a table.",
+          "p": "ChatGPT calls Get a route and puts the figures in a table.",
+          "uses": [
+            "routes.getRoute"
+          ]
+        },
+        {
+          "q": "Find playgrounds within 1 km of Alder Court Hotel and rank them by rating.",
+          "p": "ChatGPT calls Search nearby, then ranks the results.",
+          "uses": [
+            "places.nearbySearch"
+          ]
+        },
+        {
+          "q": "Make an embeddable map for the Gatewood Hall venue that I can paste into the event page.",
+          "p": "ChatGPT calls Make an embeddable map and returns the iframe code.",
+          "uses": [
+            "tiles.embedMap"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Google describes its server as open to any MCP-compatible LLM. We did not test ChatGPT.",
+          "Yes. Find Corsair in ChatGPT's plugin directory and give it your Maps key."
+        ],
+        "picks": [
+          {
+            "t": "<b>Pollen, weather or review insights?</b> Pick Google's own Maps agent tools."
+          },
+          {
+            "t": "<b>ChatGPT planning trips across Maps, your calendar and your mail?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does ChatGPT give live traffic?",
+          "a": "Corsair passes the route options to Google's routes API. Whether traffic is used depends on the options in the call."
+        },
+        {
+          "q": "Can ChatGPT book a restaurant?",
+          "a": "No. Corsair's Maps tools find and describe places. They do not book anything."
+        },
+        {
+          "q": "Who pays for the calls?",
+          "a": "Your Google Cloud account, through the key you paste."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Google Maps MCP in Cursor / Grok Build: build location features",
+      "desc": "Add Google Maps to Cursor / Grok Build through Corsair: test an address search box, generate map embeds and fix fixtures. Google also has its own hosted Maps MCP service.",
+      "hero": "Add Corsair to Cursor / Grok Build and paste a Google Maps key. The agent can then check place predictions, generate map embeds and fill address fixtures while it builds your location features.",
+      "approvalNote": "Everything the agent does here reads, so approval modes do not change much. Read mode still allows it all.",
+      "prompts": [
+        {
+          "q": "Show what place predictions come back for Gran Via so I can write the test for the search box in this project.",
+          "p": "The agent calls Autocomplete a place and writes the test file from the real predictions.",
+          "uses": [
+            "places.autocomplete"
+          ]
+        },
+        {
+          "q": "Generate the iframe code for our office and put it into components/Contact.tsx.",
+          "p": "The agent calls Make an embeddable map, then edits the component in your project.",
+          "uses": [
+            "tiles.embedMap"
+          ]
+        },
+        {
+          "q": "Reverse geocode the coordinates in the sample GPS file and add street names to the fixtures.",
+          "p": "The agent calls Reverse geocode a location for each point, then updates the fixture files.",
+          "uses": [
+            "geocoding.reverseGeocodeLocation"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Per Google, any MCP-compatible framework can connect. We did not test Cursor.",
+          "Yes. Paste your Maps key in Corsair, then ask."
+        ],
+        "picks": [
+          {
+            "t": "<b>Environmental data such as air quality in your app?</b> Go with Google's own Maps agent tools."
+          },
+          {
+            "t": "<b>Location features built from the same link as your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the agent see my billing details?",
+          "a": "No. It sees the results of each call, not your Google account."
+        },
+        {
+          "q": "Can it use the new Places or the legacy geocoding?",
+          "a": "Corsair marks the old geocoding and distance matrix tools as deprecated. Ask for the current routes and places tools."
+        },
+        {
+          "q": "Can it make a map tile layer?",
+          "a": "Corsair can create a tiles session and get 2D tiles. A whole custom layer still needs your own code."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Google Maps MCP in Codex: geocode in scripts, render property videos",
+      "desc": "Add Google Maps to Codex through Corsair: geocode lists in scripts, save place details and start an aerial video for an address in your repo.",
+      "hero": "Add Corsair to Codex and paste a Google Maps key. Codex can then geocode lists in your scripts, save place details to files and start an aerial video for an address stored in your repo.",
+      "approvalNote": "The aerial video render is a write and runs at once in Cautious mode. Use Strict if you do not want a render started without a question.",
+      "prompts": [
+        {
+          "q": "Write a script in tools/ that geocodes the addresses in venues.txt, then run it on the first ten lines.",
+          "p": "Codex calls Geocode an address for each line, writes the script and runs it in your terminal.",
+          "uses": [
+            "geocoding.geocodingApi"
+          ]
+        },
+        {
+          "q": "Find the Kestrel Freight depot on the map and write its opening hours into docs/depot.md.",
+          "p": "Codex calls Search places and Get place details, then writes the markdown file.",
+          "uses": [
+            "places.textSearch",
+            "places.getPlaceDetails"
+          ]
+        },
+        {
+          "q": "Start an aerial video render for the address in docs/venue.txt and save the video ID in the same file.",
+          "p": "Codex calls Start an aerial video render, which runs at once in Cautious mode, then appends the returned ID to the file.",
+          "uses": [
+            "aerial.renderAerialVideo"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Google's service takes any MCP-compatible model or agent. We did not test Codex.",
+          "Yes. Add the server, then store your Maps key."
+        ],
+        "picks": [
+          {
+            "t": "<b>Weather or pollen for your script?</b> Take Google's own Maps agent tools."
+          },
+          {
+            "t": "<b>Codex using Maps with your repo host and chat on one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the aerial video work outside the US?",
+          "a": "The tool is described for US postal addresses."
+        },
+        {
+          "q": "How do I fetch the finished video?",
+          "a": "Ask Codex to call Look up an aerial video with the saved ID once the render has finished."
+        },
+        {
+          "q": "Does Codex keep my API key in the repo?",
+          "a": "No. The key lives in Corsair. Codex only holds the link you added."
+        }
+      ]
+    }
+  }
+}

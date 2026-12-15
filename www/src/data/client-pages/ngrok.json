@@ -1,0 +1,417 @@
+{
+  "id": "ngrok",
+  "name": "ngrok",
+  "signin": {
+    "label": "ngrok key",
+    "text": "ngrok uses an API key, not a sign-in. Make one at dashboard.ngrok.com/api-keys and paste it in Corsair. Your AI client never sees it.",
+    "warn": "These tools act on your real ngrok account. A deleted endpoint stops resolving and ngrok cannot restore it. A released domain can be claimed by another account."
+  },
+  "compare": {
+    "h2": "ngrok's own MCP server or Corsair",
+    "cols": [
+      "ngrok's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add <code>https://mcp.ngrok.com/mcp</code> to your client, then sign in to ngrok in your browser.",
+          "Add Corsair once, then paste an ngrok API key from dashboard.ngrok.com/api-keys."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Endpoints, traffic, usage and team. It can create, change and delete resources such as Cloud Endpoints, domains, IP policies and secrets.",
+          "Cloud endpoints, reserved domains, open tunnels, API keys and event subscriptions. 18 tools. No IP policies or secrets."
+        ]
+      },
+      {
+        "k": "Sign-in",
+        "cells": [
+          "OAuth in the browser. No token goes into your client.",
+          "An API key that Corsair stores encrypted."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "ngrok only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "ngrok MCP server docs",
+        "url": "https://ngrok.com/docs/mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "endpoints.update",
+      "label": "Change an endpoint's traffic policy"
+    },
+    "destructive": {
+      "op": "endpoints.delete",
+      "label": "Delete a cloud endpoint"
+    }
+  },
+  "stats": {
+    "total": 18,
+    "read": 8,
+    "write": 6,
+    "destructive": 4
+  },
+  "tools": {
+    "endpoints.list": {
+      "label": "List cloud endpoints",
+      "desc": "Each endpoint with its public URL, upstream and traffic policy.",
+      "risk": "read"
+    },
+    "endpoints.get": {
+      "label": "Get a cloud endpoint",
+      "desc": "One endpoint by id.",
+      "risk": "read"
+    },
+    "domains.list": {
+      "label": "List reserved domains",
+      "desc": "Domains with their CNAME target and certificate state.",
+      "risk": "read"
+    },
+    "endpoints.delete": {
+      "label": "Delete a cloud endpoint",
+      "desc": "Its public URL stops resolving and ngrok cannot restore it. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "domains.create": {
+      "label": "Reserve a domain",
+      "desc": "Returns the CNAME target to point DNS at.",
+      "risk": "write"
+    },
+    "apiKeys.list": {
+      "label": "List API keys",
+      "desc": "Keys without their tokens, with owner and creation time.",
+      "risk": "read"
+    },
+    "tunnels.list": {
+      "label": "List open tunnels",
+      "desc": "Open agent sessions and their public URLs.",
+      "risk": "read"
+    },
+    "apiKeys.create": {
+      "label": "Create an API key",
+      "desc": "The token shows once in the reply.",
+      "risk": "write"
+    },
+    "endpoints.create": {
+      "label": "Create a cloud endpoint",
+      "desc": "Serves at once at a URL you own.",
+      "risk": "write"
+    },
+    "endpoints.update": {
+      "label": "Change an endpoint",
+      "desc": "Edit its traffic policy, description or bindings. Live traffic follows the change.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "ngrok MCP in Claude: endpoints, domains and tunnels",
+      "desc": "Use ngrok in Claude through Corsair: review endpoints and domains, and change traffic policies after you look at the call. Compared with ngrok's own MCP server.",
+      "hero": "Add Corsair to Claude and connect ngrok with an API key. Claude can then list your endpoints, domains and open tunnels, and ask before it deletes anything.",
+      "approvalNote": "Changing an endpoint is only a write, so Cautious mode runs it at once, and the new traffic policy serves live traffic. Deleting an endpoint is destructive and asks first. Choose Strict to review every change.",
+      "prompts": [
+        {
+          "q": "Which of my cloud endpoints point at a dev domain, and what traffic policy does each one use? Put it in a table.",
+          "p": "Claude calls List cloud endpoints, then Get a cloud endpoint for the ones on a dev domain, and builds the table.",
+          "uses": [
+            "endpoints.list",
+            "endpoints.get"
+          ]
+        },
+        {
+          "q": "I reserved a domain for the Larkspur demo last week. Is its certificate ready, and what CNAME do I give our DNS person?",
+          "p": "Claude calls List reserved domains and reads the certificate state and the CNAME target. It then drafts a two-line note for your DNS person.",
+          "uses": [
+            "domains.list"
+          ]
+        },
+        {
+          "q": "Delete the old endpoint for the Larkspur demo.",
+          "p": "Claude calls Delete a cloud endpoint. In Cautious mode you get the approval link first, and the public URL keeps working until you approve.",
+          "uses": [
+            "endpoints.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Not named on ngrok's client list, which has an Other clients tab. Try the URL as a custom connector.",
+          "Yes. Add Corsair as a custom connector, then connect ngrok."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only ngrok, and you can sign in to ngrok from your client?</b> Pick ngrok's own server. It covers more of the account, including IP policies and secrets."
+          },
+          {
+            "t": "<b>ngrok next to your repo host, your alerts and the rest, with approval before deletes?</b> Use Corsair as one link in Claude.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude delete my endpoint without asking?",
+          "a": "Not by default. A delete is destructive, so Corsair gives you an approval link first. Open mode skips the question."
+        },
+        {
+          "q": "Can Claude change what an endpoint does?",
+          "a": "Yes. Change an endpoint edits the traffic policy, and it is a write. Cautious mode runs it at once, so use Strict if you want to read each change first."
+        },
+        {
+          "q": "Does Claude see my ngrok key?",
+          "a": "No. Corsair stores the key encrypted and adds it when it calls ngrok."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "ngrok MCP in Claude Code: endpoints and domains from your terminal",
+      "desc": "Add ngrok to Claude Code through Corsair: check endpoints against your repo, reserve domains and clean up after a demo. Compared with ngrok's own server.",
+      "hero": "Add Corsair to Claude Code and connect ngrok. Claude Code can then check which endpoints your repo still needs, and delete the rest after you approve.",
+      "approvalNote": "Creating or changing an endpoint is only a write, so Cautious mode runs it at once and it serves traffic right away. A delete pauses for you.",
+      "prompts": [
+        {
+          "q": "Compare the endpoints in my ngrok account with the hostnames in <code>docker-compose.yml</code> and list the ones the repo no longer uses.",
+          "p": "Claude Code calls List cloud endpoints, reads the compose file in your terminal and lists the leftovers. ngrok stays as it is.",
+          "uses": [
+            "endpoints.list"
+          ]
+        },
+        {
+          "q": "Reserve <code>larkspur-staging.ngrok.dev</code> and put the CNAME target in my <code>infra/dns.md</code>.",
+          "p": "Claude Code calls Reserve a domain, then writes the CNAME target into that file. Reserving is a write and runs in Cautious mode.",
+          "uses": [
+            "domains.create"
+          ]
+        },
+        {
+          "q": "The branch <code>demo/larkspur</code> is merged. Delete the demo endpoint.",
+          "p": "Claude Code checks the branch with <code>git</code>, then calls Delete a cloud endpoint. Cautious mode stops for your approval first.",
+          "uses": [
+            "endpoints.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. ngrok lists a <code>claude mcp add</code> command and a <code>claude mcp login</code> step for it.",
+          "Yes. Two commands add Corsair to Claude Code, and ngrok comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only ngrok, and you sign in to it from the terminal?</b> Take ngrok's own server. It is the wider tool, and one command sets it up."
+          },
+          {
+            "t": "<b>ngrok in the same session as GitHub, Sentry and your other apps, with a prompt before deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude Code need the ngrok agent running?",
+          "a": "No. These tools call ngrok's API, not the agent on your machine. List open tunnels shows what the agent has open."
+        },
+        {
+          "q": "Can Claude Code mint an API key?",
+          "a": "Yes, with Create an API key. Cautious mode runs it, since it is a write. The token shows once in the reply, so ask Claude Code where to store it."
+        },
+        {
+          "q": "Can I keep ngrok in only some repos?",
+          "a": "The link covers every project. Make a second Corsair link with only ngrok on it if you want a narrower one."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "ngrok MCP in ChatGPT: review endpoints, domains and keys",
+      "desc": "Use ngrok in ChatGPT through Corsair: audit endpoints, domains and API keys and tidy up with approval. Compared with ngrok's own server.",
+      "hero": "Add Corsair to ChatGPT and connect ngrok with an API key. ChatGPT can then audit your endpoints, domains and API keys, and ask before it deletes an endpoint.",
+      "approvalNote": "Minting an API key is only a write, so Cautious mode runs it at once and shows the token once. A delete of an endpoint pauses for your approval.",
+      "prompts": [
+        {
+          "q": "Audit my ngrok account: how many endpoints, reserved domains and API keys do I have, and which keys look unused?",
+          "p": "ChatGPT calls List cloud endpoints, List reserved domains and List API keys, then writes a short audit with a table of keys by creation time.",
+          "uses": [
+            "endpoints.list",
+            "domains.list",
+            "apiKeys.list"
+          ]
+        },
+        {
+          "q": "Show my open tunnels and tell me which public URLs belong to the Larkspur project.",
+          "p": "ChatGPT calls List open tunnels and groups the public URLs by name.",
+          "uses": [
+            "tunnels.list"
+          ]
+        },
+        {
+          "q": "Make me a new API key for the Larkspur CI job.",
+          "p": "ChatGPT calls Create an API key. The token appears once in the reply, and Cautious mode runs the call without asking.",
+          "uses": [
+            "apiKeys.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "ChatGPT is not on ngrok's named list. The page has an Other clients tab, and a custom server needs a plan that allows one.",
+          "Yes. Install Corsair from ChatGPT's plugin directory, then connect ngrok."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only ngrok, and your ChatGPT plan allows a custom connector?</b> Try ngrok's own server first. It covers more of the account."
+          },
+          {
+            "t": "<b>ngrok next to your other apps, in a ChatGPT you already use?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Is a new API key safe to create from ChatGPT?",
+          "a": "The call is a write, so Cautious mode runs it without asking. The token shows once in the reply. Use Strict if you want to approve it first."
+        },
+        {
+          "q": "Can ChatGPT see the tokens of my existing keys?",
+          "a": "No. List API keys returns the keys without their tokens."
+        },
+        {
+          "q": "What happens if I delete the wrong endpoint?",
+          "a": "Its public URL stops resolving and ngrok has no restore call. That is why Cautious mode asks before it runs."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "ngrok MCP in Cursor / Grok Build: endpoints beside your code",
+      "desc": "Use ngrok in Cursor / Grok Build through Corsair: wire endpoints to the project you have open and clean up after tests. Compared with ngrok's own server.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect ngrok. The agent can then read your endpoints next to the project you have open and delete test endpoints after you approve.",
+      "approvalNote": "Creating an endpoint is only a write, so Cautious mode runs it and it serves at once. Deleting it is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Read my <code>.env.local</code> for the webhook URL and tell me whether it matches a live ngrok endpoint.",
+          "p": "The agent reads the file in your project, then calls List cloud endpoints and compares URLs. No ngrok setting changes.",
+          "uses": [
+            "endpoints.list"
+          ]
+        },
+        {
+          "q": "Create a cloud endpoint for the Stripe webhook test in this project and point it at port 3000.",
+          "p": "The agent calls Create a cloud endpoint with a traffic policy for that port. It is a write, so Cautious mode runs it and it serves at once.",
+          "uses": [
+            "endpoints.create"
+          ]
+        },
+        {
+          "q": "The webhook test is done. Delete the test endpoint.",
+          "p": "The agent calls Delete a cloud endpoint. Cautious mode asks you first, because ngrok cannot restore a deleted endpoint.",
+          "uses": [
+            "endpoints.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. ngrok shows a <code>~/.cursor/mcp.json</code> entry for it.",
+          "Yes, with a link or the same file."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only ngrok, and you use Cursor all day?</b> Run ngrok's own server instead. It is built for the job and the entry is short."
+          },
+          {
+            "t": "<b>ngrok together with your issue tracker, your alerts and the rest, and a check before deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will the agent expose my local server to the internet?",
+          "a": "A cloud endpoint serves at once at the URL you give it, with the traffic policy you set. Read the policy in the approval link, or use Strict, before you let the agent create one."
+        },
+        {
+          "q": "Can the agent list my open tunnels?",
+          "a": "Yes, with List open tunnels. It shows the sessions your ngrok agents have open and their public URLs."
+        },
+        {
+          "q": "Does this work in the Grok Build terminal too?",
+          "a": "The Corsair link works there. Setup is the same URL, as the steps above show."
+        }
+      ]
+    },
+    "codex": {
+      "title": "ngrok MCP in Codex: endpoints and domains for your repo",
+      "desc": "Add ngrok to Codex through Corsair: reserve domains, create endpoints for tests and clean up, with approval before deletes. Compared with ngrok's own server.",
+      "hero": "Add Corsair to Codex and connect ngrok. Codex can then reserve a domain, create a test endpoint for the repo you are in and delete it again after you approve.",
+      "approvalNote": "Reserving a domain and creating an endpoint are writes, so Cautious mode runs them at once. Deleting an endpoint or releasing a domain asks first.",
+      "prompts": [
+        {
+          "q": "List my reserved domains and mark which ones <code>deploy/hosts.txt</code> still mentions.",
+          "p": "Codex calls List reserved domains, reads the file in your repo and marks the matches. Your ngrok account is untouched.",
+          "uses": [
+            "domains.list"
+          ]
+        },
+        {
+          "q": "Reserve <code>larkspur-preview.ngrok.dev</code>, then create an endpoint on it for the preview build.",
+          "p": "Codex calls Reserve a domain and then Create a cloud endpoint on it. Both calls are writes, and Cautious mode lets them through.",
+          "uses": [
+            "domains.create",
+            "endpoints.create"
+          ]
+        },
+        {
+          "q": "The PR for the preview is merged. Remove the preview endpoint.",
+          "p": "Codex calls Delete a cloud endpoint. Cautious mode asks first, and the URL stops resolving once you approve.",
+          "uses": [
+            "endpoints.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. ngrok lists <code>codex mcp add ngrok --url</code> and a login step. It needs Codex 0.157.0 or later.",
+          "Yes. Codex takes the add command above, and ngrok comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only ngrok, with Codex 0.157.0 or later?</b> Go with ngrok's server. It sets up with two commands and covers more."
+          },
+          {
+            "t": "<b>ngrok in one Codex session with the rest of your apps, and approval before deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex release a domain I still need?",
+          "a": "Releasing a domain is destructive, so Cautious mode asks first. Once released, another account can claim it."
+        },
+        {
+          "q": "Does Codex need my ngrok authtoken?",
+          "a": "No. Corsair uses an ngrok API key, not the authtoken your agent uses on your machine."
+        },
+        {
+          "q": "Can I run this in a CI container?",
+          "a": "This page does not cover CI. Codex reads the link you set up, so use a link that suits the container and keep its mode on Strict or Read."
+        }
+      ]
+    }
+  }
+}

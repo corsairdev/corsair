@@ -1,0 +1,434 @@
+{
+  "id": "bugsnag",
+  "name": "Bugsnag",
+  "signin": {
+    "label": "Bugsnag token",
+    "text": "Bugsnag uses a personal auth token. Make one in your Bugsnag settings and paste it into Corsair. The token alone identifies you and the organizations you can reach. Your AI client never sees it.",
+    "warn": "Deleting or discarding errors cannot be undone, and an invite gives a person access to your organization."
+  },
+  "compare": {
+    "h2": "SmartBear's Bugsnag server or Corsair",
+    "cols": [
+      "SmartBear's server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add SmartBear's MCP server with a Bugsnag auth token. Bugsnag's docs also describe it for on-premise installs.",
+          "Add Corsair once, then paste a Bugsnag personal auth token."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "The Bugsnag tools on its page, such as List Projects and List Project Errors, with filters and sorting.",
+          "61 operations: projects, errors, events, releases, pivots, teams, collaborators and saved searches."
+        ]
+      },
+      {
+        "k": "Changes",
+        "cells": [
+          "We read only the start of its tool list, so what it can change is not confirmed.",
+          "Update or delete errors in bulk, invite people and create projects. Bulk updates and deletes ask first in Cautious mode."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Bugsnag and other SmartBear tools.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "SmartBear MCP: BugSnag tools",
+        "url": "https://developer.smartbear.com/smartbear-mcp/docs/bugsnag-integration"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "collaborators.invite",
+      "label": "Invite a collaborator"
+    },
+    "destructive": {
+      "op": "errors.bulkUpdate",
+      "label": "Update or delete errors in bulk"
+    }
+  },
+  "stats": {
+    "total": 61,
+    "read": 37,
+    "write": 11,
+    "destructive": 13
+  },
+  "tools": {
+    "projects.list": {
+      "label": "List projects",
+      "desc": "The projects in an organization.",
+      "risk": "read"
+    },
+    "errors.list": {
+      "label": "List errors",
+      "desc": "Error groups on a project, with filters and sorting.",
+      "risk": "read"
+    },
+    "releases.list": {
+      "label": "List releases",
+      "desc": "Releases of a project, by release stage.",
+      "risk": "read"
+    },
+    "trends.projectBuckets": {
+      "label": "Get event counts over time",
+      "desc": "A project's events split into time buckets.",
+      "risk": "read"
+    },
+    "collaborators.invite": {
+      "label": "Invite a collaborator",
+      "desc": "Invites a person by email. They gain access.",
+      "risk": "write"
+    },
+    "events.listForError": {
+      "label": "List events for an error",
+      "desc": "The individual events behind one error.",
+      "risk": "read"
+    },
+    "errors.bulkUpdate": {
+      "label": "Update or delete errors in bulk",
+      "desc": "One operation on many errors, including delete and discard. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "pivots.list": {
+      "label": "List pivots",
+      "desc": "The fields a project can pivot on.",
+      "risk": "read"
+    },
+    "pivots.values": {
+      "label": "Get pivot values",
+      "desc": "One pivot's values with their share of events.",
+      "risk": "read"
+    },
+    "savedSearches.create": {
+      "label": "Create a saved search",
+      "desc": "Save a filter for the errors you check often.",
+      "risk": "write"
+    },
+    "errors.deleteAll": {
+      "label": "Delete every error in a project",
+      "desc": "Permanently removes all errors and events of a project.",
+      "risk": "destructive"
+    },
+    "featureFlags.list": {
+      "label": "List feature flags",
+      "desc": "Flags seen on a project in a release stage.",
+      "risk": "read"
+    },
+    "dataRequests.createForProject": {
+      "label": "Request a project data export",
+      "desc": "Ask for an export of event data for a subject access request.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Bugsnag MCP in Claude: error reports and release checks",
+      "desc": "Connect Bugsnag to Claude through Corsair: rank errors by events, review a release and invite a teammate. Compared with SmartBear's own server.",
+      "hero": "Connect Bugsnag to Claude to rank your errors, compare releases and write up what broke, with deletes held for your approval.",
+      "approvalNote": "Inviting a person is only a write, so it runs at once in Cautious mode and gives them access. Bulk updates and deletes of errors ask first.",
+      "prompts": [
+        {
+          "q": "Which errors in the Storefront project have the most events this week? Show a table with first seen and last seen.",
+          "p": "Claude calls List projects to find Storefront, then List errors sorted by events, and builds the table. Bugsnag stays as it is.",
+          "uses": [
+            "projects.list",
+            "errors.list"
+          ]
+        },
+        {
+          "q": "Show the releases of Storefront and chart the event count over the last 14 days. Did the newest release make things worse?",
+          "p": "Claude calls List releases and Get event counts over time, then draws the chart and answers.",
+          "uses": [
+            "releases.list",
+            "trends.projectBuckets"
+          ]
+        },
+        {
+          "q": "Invite dana@example.test to the Acme Apps organization.",
+          "p": "Claude calls Invite a collaborator. Dana gets access at once in Cautious mode.",
+          "uses": [
+            "collaborators.invite"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it as a connector, with a Bugsnag auth token.",
+          "Add Corsair as a custom connector, then connect with a Bugsnag token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Bugsnag, and you want the maker's own server?</b> Use SmartBear's server. It is built by the company that owns Bugsnag."
+          },
+          {
+            "t": "<b>Bugsnag next to Jira, Slack and GitHub, with approval before deletes?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude mark an error as fixed?",
+          "a": "Through Update or delete errors in bulk, which Corsair treats as destructive. Under Cautious, Claude waits for your yes."
+        },
+        {
+          "q": "Is it the same as Bugsnag's own AI fix suggestions?",
+          "a": "No. Bugsnag's page says SmartBear's server brings error data into your IDE with fix suggestions. Corsair gives Claude the data and your approval rules."
+        },
+        {
+          "q": "Where do I make the Bugsnag token?",
+          "a": "In your Bugsnag settings, as a personal auth token. Corsair holds the token in encrypted form."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Bugsnag MCP for Claude Code: find the cause of an error in your repo",
+      "desc": "Add Bugsnag to Claude Code with Corsair: read the events of a top error, find the line in your repo and check the newest release. Compared with SmartBear's server.",
+      "hero": "Add Bugsnag to Claude Code and let it read the events behind your top error, then find the matching code in your repo.",
+      "approvalNote": "Reading never changes anything. Bulk updates and deletes are destructive and ask first in Cautious mode, so a wrong cleanup cannot run unseen.",
+      "prompts": [
+        {
+          "q": "Find the error in the mobile project that affects the most users. Read its latest event and find the cause in this repo.",
+          "p": "Claude Code calls List errors, then List events for an error, reads the stack trace and searches your code for the frames.",
+          "uses": [
+            "errors.list",
+            "events.listForError"
+          ]
+        },
+        {
+          "q": "List the open errors first seen in the newest release and show which files in this repo they point to.",
+          "p": "Claude Code calls List releases, then List errors, then opens the files named in the stack traces.",
+          "uses": [
+            "releases.list",
+            "errors.list"
+          ]
+        },
+        {
+          "q": "Ignore every error from the old v1 SDK, then delete the v1 handler in src/legacy so the repo matches.",
+          "p": "Claude Code calls Update or delete errors in bulk, then edits your code. In Cautious mode you approve the bulk call first.",
+          "uses": [
+            "errors.bulkUpdate"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it as an MCP server with a Bugsnag auth token.",
+          "Two commands, then connect with a Bugsnag token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Bugsnag only, in your editor with fix suggestions?</b> Choose SmartBear's server, which its own page describes for the IDE."
+          },
+          {
+            "t": "<b>Errors, tickets and pull requests in one link, with approval on risky cleanups?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code open a ticket for an error?",
+          "a": "Bugsnag's integration tools can configure a ticket integration. Opening the ticket itself is easier with Jira or Linear connected to the same link."
+        },
+        {
+          "q": "Will it read private user data in events?",
+          "a": "Events carry whatever your app sends to Bugsnag. Claude Code sees what the event call returns, so scrub fields at the source."
+        },
+        {
+          "q": "What if it picks the wrong project?",
+          "a": "Name the project in your prompt. List projects shows the choices."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Bugsnag MCP in ChatGPT: charts of what breaks and where",
+      "desc": "Use Bugsnag in ChatGPT through Corsair: chart crashes by app version and OS, save a search and clear a sandbox project after approval.",
+      "hero": "Add Corsair to ChatGPT and connect Bugsnag. ChatGPT charts crashes by app version and OS, saves searches and clears a sandbox project only after you approve.",
+      "approvalNote": "Saving a search is only a write and runs at once in Cautious mode. Deleting every error in a project is destructive and waits for you.",
+      "prompts": [
+        {
+          "q": "Which app versions and operating systems produce most of our crashes? Chart the top five of each.",
+          "p": "ChatGPT calls List pivots, then Get pivot values for version and OS, and draws the charts. Nothing changes.",
+          "uses": [
+            "pivots.list",
+            "pivots.values"
+          ]
+        },
+        {
+          "q": "Save a search for unresolved production errors and call it Prod open.",
+          "p": "ChatGPT calls Create a saved search. The search exists as soon as Cautious mode lets the call run.",
+          "uses": [
+            "savedSearches.create"
+          ]
+        },
+        {
+          "q": "Wipe the Sandbox project. It only holds test noise.",
+          "p": "ChatGPT calls Delete every error in a project on Sandbox. In Cautious mode you get an approval link first, and nothing is deleted until you approve.",
+          "uses": [
+            "errors.deleteAll"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it as a custom server if your ChatGPT plan lets you.",
+          "Add Corsair from ChatGPT's plugin directory, then connect with a Bugsnag token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Bugsnag?</b> Pick SmartBear's server if your ChatGPT plan lets you add a custom server."
+          },
+          {
+            "t": "<b>Bugsnag with your other apps, added from the plugin directory?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT delete errors for good?",
+          "a": "Yes, through the delete calls. Corsair marks them destructive, so Cautious asks first and Strict refuses them."
+        },
+        {
+          "q": "Does ChatGPT see my Bugsnag token?",
+          "a": "No. Corsair stores it encrypted and adds it when it calls Bugsnag."
+        },
+        {
+          "q": "Can ChatGPT export user data for a privacy request?",
+          "a": "It can request an export with Request a project data export, and check its status later. Bugsnag handles the rest."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Bugsnag MCP in Cursor / Grok Build: link errors to the code you are editing",
+      "desc": "Add Bugsnag to Cursor / Grok Build with Corsair: find errors behind a feature flag and write a regression test from a real event.",
+      "hero": "Add Bugsnag to Cursor / Grok Build and let the agent pull real error events into the file you are editing, then draft a regression test from them.",
+      "approvalNote": "Every prompt here only reads, so it runs in every mode. The same link can also invite people, which is a write and runs at once in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Which errors appear only with the new-checkout feature flag on? Open the checkout files in this project that they point to.",
+          "p": "Cursor calls List feature flags and List errors, then opens the matching files in your project.",
+          "uses": [
+            "featureFlags.list",
+            "errors.list"
+          ]
+        },
+        {
+          "q": "Take error 6f2a in Storefront, read its last three events and write a failing test for it in tests/checkout.",
+          "p": "Cursor calls List events for an error, then writes the test file in your repo and runs it in the terminal.",
+          "uses": [
+            "events.listForError"
+          ]
+        },
+        {
+          "q": "Show the release history of Storefront next to this branch's commits, so I can tell which release shipped the bug.",
+          "p": "Cursor calls List releases, then runs git log in the terminal and lines the two up.",
+          "uses": [
+            "releases.list"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it to Cursor's MCP settings with a Bugsnag auth token.",
+          "Add Corsair with Add to Cursor / Grok Build or mcp.json, then connect with a Bugsnag token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Bugsnag only, with the maker's fix suggestions in the IDE?</b> Pick SmartBear's server."
+          },
+          {
+            "t": "<b>Bugsnag beside the rest of your stack in one Cursor setup?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Cursor close an error after the fix?",
+          "a": "Through Update or delete errors in bulk, which asks first in Cautious mode."
+        },
+        {
+          "q": "How does Cursor pick the right project?",
+          "a": "It lists your projects and matches names. Say the project in your prompt to be sure."
+        },
+        {
+          "q": "Does this work with Bugsnag on-premise?",
+          "a": "We did not test it. Bugsnag's docs describe SmartBear's server for on-premise installs, and Corsair's setup here is for the hosted service."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Bugsnag MCP in Codex: error data for scripts and tests",
+      "desc": "Add Bugsnag to Codex with Corsair: export top errors to a CSV in your repo, reproduce an error in a test and request a subject-access export.",
+      "hero": "Add Bugsnag to Codex and turn error data into files and tests: a CSV of top errors, a failing test per real event, a privacy export on request.",
+      "approvalNote": "Requesting a data export is a write and runs at once in Cautious mode. Deleting the data afterwards is a separate destructive call that asks first.",
+      "prompts": [
+        {
+          "q": "Export the 20 most frequent open errors of Storefront to reports/top-errors.csv in this repo.",
+          "p": "Codex calls List errors sorted by events and writes the CSV. Nothing is written to Bugsnag.",
+          "uses": [
+            "errors.list"
+          ]
+        },
+        {
+          "q": "Read the newest event of error 6f2a and turn its request data into a failing test in tests/api.",
+          "p": "Codex calls List events for an error, writes the test in your repo and runs it in your terminal.",
+          "uses": [
+            "events.listForError"
+          ]
+        },
+        {
+          "q": "Request an export of Storefront's event data for the subject access request in docs/dsar-0412.md.",
+          "p": "Codex reads the request file in your repo and calls Request a project data export. The request goes to Bugsnag at once in Cautious mode.",
+          "uses": [
+            "dataRequests.createForProject"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it to Codex with a Bugsnag auth token.",
+          "One command, then connect with a Bugsnag token."
+        ],
+        "picks": [
+          {
+            "t": "<b>Codex with Bugsnag alone?</b> Take SmartBear's server, the maker's own."
+          },
+          {
+            "t": "<b>Error data next to GitHub, Slack and the rest in one Codex link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex delete event data after an export?",
+          "a": "Yes, with the data deletion calls. They are destructive, so Cautious mode asks first."
+        },
+        {
+          "q": "Is the export ready right away?",
+          "a": "Check its status with the export status call before you rely on it."
+        },
+        {
+          "q": "Does Codex keep the events it reads?",
+          "a": "Only what it writes into your repo. Keep exported files out of version control."
+        }
+      ]
+    }
+  }
+}

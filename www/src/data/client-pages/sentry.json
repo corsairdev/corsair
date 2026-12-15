@@ -1,0 +1,429 @@
+{
+  "id": "sentry",
+  "name": "Sentry",
+  "signin": {
+    "label": "Sentry sign-in",
+    "text": "Sign in with Sentry, or paste an auth token. Your AI client then works on your live organisation. It can resolve and assign issues, create releases and deploys, and change alerts. Deleting an issue is permanent. Your AI client never sees the token."
+  },
+  "compare": {
+    "h2": "Sentry's own MCP server or Corsair",
+    "cols": [
+      "Sentry's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add <code>https://mcp.sentry.dev/mcp</code> to your client. Sentry's page shows it with coding agents such as Claude Code and Codex.",
+          "Add Corsair once, then sign in with Sentry or paste an auth token."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "Ask about your Sentry data in plain language. Its page shows an issue fetched by URL, then Seer analysing the stack trace to find the root cause.",
+          "Read issues, events, traces and releases. Update, resolve and delete issues. Start a Seer fix. Create releases and deploys. Manage alerts, monitors, projects and teams."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Sentry only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Sentry MCP docs",
+        "url": "https://docs.sentry.io/product/sentry-mcp/"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "issues.update",
+      "label": "Update an issue"
+    },
+    "destructive": {
+      "op": "issues.delete",
+      "label": "Delete an issue permanently"
+    }
+  },
+  "stats": {
+    "total": 295,
+    "read": 161,
+    "write": 96,
+    "destructive": 38
+  },
+  "tools": {
+    "issues.listForOrganization": {
+      "label": "List issues",
+      "desc": "Issues across an organisation, with filters.",
+      "risk": "read"
+    },
+    "issues.getEvent": {
+      "label": "Get an issue event",
+      "desc": "One event with its stack trace.",
+      "risk": "read"
+    },
+    "stats.query": {
+      "label": "Query event counts",
+      "desc": "Event counts for an organisation over time.",
+      "risk": "read"
+    },
+    "issues.update": {
+      "label": "Update an issue",
+      "desc": "Resolve, ignore or assign an issue. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "releases.create": {
+      "label": "Create a release",
+      "desc": "Register a new release.",
+      "risk": "write"
+    },
+    "deploys.create": {
+      "label": "Create a deploy",
+      "desc": "Mark a release as deployed to an environment.",
+      "risk": "write"
+    },
+    "releases.list": {
+      "label": "List releases",
+      "desc": "Releases of an organisation.",
+      "risk": "read"
+    },
+    "traces.get": {
+      "label": "Get a trace",
+      "desc": "Spans and errors of one trace.",
+      "risk": "read"
+    },
+    "codeMappings.getStacktraceLink": {
+      "label": "Get a source link for a stack frame",
+      "desc": "Link a frame to the file in your repository.",
+      "risk": "read"
+    },
+    "issues.startAutofix": {
+      "label": "Start a Seer fix",
+      "desc": "Asks Seer to work on a fix for an issue.",
+      "risk": "write"
+    },
+    "issues.getAutofix": {
+      "label": "Get the Seer fix state",
+      "desc": "What Seer found and proposed.",
+      "risk": "read"
+    },
+    "issues.bulkUpdate": {
+      "label": "Update issues in bulk",
+      "desc": "Change many issues at once. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "issues.delete": {
+      "label": "Delete an issue permanently",
+      "desc": "No undo. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Sentry MCP in Claude: errors, releases and triage",
+      "desc": "Use Sentry in Claude through Corsair: triage new issues, summarise a release, check error trends. Compared with Sentry's own MCP server.",
+      "hero": "Add Corsair to Claude, sign in with Sentry, and Claude can triage your newest errors, explain what changed in a release and show how error counts moved.",
+      "approvalNote": "Resolving or assigning an issue is only a write, so Claude does it at once in Cautious mode. A permanent issue delete asks first. Use Strict to approve every triage change.",
+      "prompts": [
+        {
+          "q": "List the unresolved issues from the last 24 hours in the checkout project, worst first, with a one line cause guess each.",
+          "p": "Claude calls List issues, then Get an issue event for the top few, and writes the ranked list. Sentry stays as it is.",
+          "uses": [
+            "issues.listForOrganization",
+            "issues.getEvent"
+          ]
+        },
+        {
+          "q": "Did error volume go up after yesterday's release? Show the last 7 days as a chart.",
+          "p": "Claude calls Query event counts, then draws the chart and marks the release time.",
+          "uses": [
+            "stats.query"
+          ]
+        },
+        {
+          "q": "Assign the three newest payment errors to Noor Haddad and mark the duplicate one resolved.",
+          "p": "Claude calls Update an issue for each one. Cautious mode applies the changes with no pause.",
+          "uses": [
+            "issues.update"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Sentry's page shows how to add its server to a client. Check it for Claude.",
+          "Add Corsair as a custom connector, then sign in with Sentry."
+        ],
+        "picks": [
+          {
+            "t": "<b>Sentry is the only app you need in Claude?</b> Take Sentry's own server."
+          },
+          {
+            "t": "<b>Sentry next to Slack, Linear and GitHub in one Claude chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude close Sentry issues?",
+          "a": "Yes. Update an issue is a write. Cautious mode runs it, Strict mode asks first, and Read refuses it."
+        },
+        {
+          "q": "Can Claude delete an issue?",
+          "a": "It can try, and the call will wait for you. Deleting an issue is permanent and destructive, so Cautious mode waits for your approval."
+        },
+        {
+          "q": "Does Claude see every project?",
+          "a": "It sees what your Sentry sign-in can see. Name the project in your prompt to keep answers short."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Sentry MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Sentry to Claude Code through Corsair: find the bug from a stack trace, fix it in your repo, mark the issue resolved. Compared with Sentry's own MCP server.",
+      "hero": "Run two commands and sign in with Sentry once. Claude Code can then read an error's stack trace, find the code in your repo, fix it and mark the issue resolved.",
+      "approvalNote": "Marking an issue resolved is only a write, so it runs at once in Cautious mode, even before your fix is deployed. Use Strict to keep that step for yourself.",
+      "prompts": [
+        {
+          "q": "Read the newest unresolved issue in the api project and find the line it points to in this repo.",
+          "p": "Claude Code calls List issues and Get an issue event, then opens the file named in the stack trace.",
+          "uses": [
+            "issues.listForOrganization",
+            "issues.getEvent"
+          ]
+        },
+        {
+          "q": "Fix the TypeError behind that issue, run the tests, and then resolve the issue.",
+          "p": "Claude Code edits the code and runs your test command. After the tests pass it calls Update an issue to resolve it.",
+          "uses": [
+            "issues.update"
+          ]
+        },
+        {
+          "q": "Register release 3.8.1 with the commits since the last tag, then mark it deployed to production.",
+          "p": "Claude Code reads <code>git log</code>, then calls Create a release and Create a deploy.",
+          "uses": [
+            "releases.create",
+            "deploys.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Sentry's page shows its server with Claude Code. Add the URL as a remote server.",
+          "Two commands, then sign in with Sentry."
+        ],
+        "picks": [
+          {
+            "t": "<b>Sentry is the only app your agent needs?</b> Go with Sentry's own server. Its page is written for coding agents like Claude Code."
+          },
+          {
+            "t": "<b>Sentry with GitHub, Linear and Slack in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code ask Seer for a fix?",
+          "a": "Yes. Start a Seer fix asks Seer to work on an issue, and Get the Seer fix state shows what it found. Starting a fix is a write."
+        },
+        {
+          "q": "Will it resolve an issue before my fix ships?",
+          "a": "Only if you tell it to. Resolving is a write and runs in Cautious mode, so say when it should happen."
+        },
+        {
+          "q": "Does Claude Code need a Sentry token?",
+          "a": "No. Sign in when your browser opens. A pasted auth token is the other way to connect."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Sentry MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Sentry in ChatGPT through Corsair: weekly error reviews, release comparisons, trace lookups. Compared with Sentry's own MCP server.",
+      "hero": "Add Corsair to ChatGPT, sign in with Sentry, and ChatGPT can write your weekly error review, compare releases and explain a slow trace.",
+      "approvalNote": "Updating issues in bulk is a write and runs at once in Cautious mode. Strict puts an approval step in front.",
+      "prompts": [
+        {
+          "q": "Write my weekly error review: top five issues by event count, what is new, and what got worse.",
+          "p": "ChatGPT calls List issues and Query event counts, then writes the review with a table of the five.",
+          "uses": [
+            "issues.listForOrganization",
+            "stats.query"
+          ]
+        },
+        {
+          "q": "Which release introduced the most new issues this month? Give me a table by release.",
+          "p": "ChatGPT calls List releases and List issues, and counts the new issues per release.",
+          "uses": [
+            "releases.list",
+            "issues.listForOrganization"
+          ]
+        },
+        {
+          "q": "Explain this trace in simple words and tell me which step is the slow one: abc123def456.",
+          "p": "ChatGPT calls Get a trace and points to the span with the longest time.",
+          "uses": [
+            "traces.get"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Sentry's page covers coding agents. Check there for ChatGPT.",
+          "Add Corsair from ChatGPT's plugin directory, then sign in with Sentry."
+        ],
+        "picks": [
+          {
+            "t": "<b>Sentry only, in a coding agent?</b> Sentry's own server is written for that."
+          },
+          {
+            "t": "<b>Sentry with your mail, calendar and chat in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT chart my errors?",
+          "a": "Yes. Corsair returns the counts and ChatGPT draws the chart from them."
+        },
+        {
+          "q": "Will ChatGPT change my issues on its own?",
+          "a": "Only after you ask for it. A change is a write, so Cautious mode runs it and Strict puts an approval step in front."
+        },
+        {
+          "q": "Can it read a stack trace?",
+          "a": "Yes. Get an issue event returns the event with its stack trace, and ChatGPT explains it."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Sentry MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add Sentry to Cursor / Grok Build through Corsair: open the failing file from a stack trace, check release health, link frames to code. Compared with Sentry's own MCP server.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with Sentry. The agent can read a stack trace and open the matching file in your project.",
+      "approvalNote": "Creating a release is a write and runs in Cautious mode. Strict makes the agent wait for you.",
+      "prompts": [
+        {
+          "q": "Take the newest unresolved issue, read its stack trace and open the file it names in this project.",
+          "p": "The agent calls List issues and Get an issue event, then reads the file from your project.",
+          "uses": [
+            "issues.listForOrganization",
+            "issues.getEvent"
+          ]
+        },
+        {
+          "q": "Show where the top frame of that error lives in our repository and suggest a fix.",
+          "p": "The agent calls Get a source link for a stack frame, then reads the file and proposes the edit.",
+          "uses": [
+            "codeMappings.getStacktraceLink"
+          ]
+        },
+        {
+          "q": "Check how many events each of the last three releases produced and whether our latest commit made it worse.",
+          "p": "The agent calls List releases and Query event counts, then compares them with <code>git log</code>.",
+          "uses": [
+            "releases.list",
+            "stats.query"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add Sentry's server URL to the client.",
+          "One link, then sign in with Sentry."
+        ],
+        "picks": [
+          {
+            "t": "<b>Sentry only?</b> Pick Sentry's own server. Its page shows coding agents using it."
+          },
+          {
+            "t": "<b>Sentry, GitHub and Linear for one agent, with one approval setting?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the agent need my repo linked in Sentry?",
+          "a": "Source links come from the code mappings in Sentry. Without one, the agent can still read the stack trace and search your files."
+        },
+        {
+          "q": "Can it close issues?",
+          "a": "Yes, through Update an issue. Cautious mode runs it and Strict adds an approval step."
+        },
+        {
+          "q": "Can I keep it read only?",
+          "a": "Use Read as the mode of your link. All writes and deletes are turned down."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Sentry MCP for Codex: add it in 2 commands",
+      "desc": "Add Sentry to Codex through Corsair: turn an error into a fix, check a release, keep issues in step with your commits. Compared with Sentry's own MCP server.",
+      "hero": "Run one command, sign in with Sentry, and Codex can turn a Sentry error into a code fix from the terminal or the Codex app.",
+      "approvalNote": "Bulk issue updates are only a write, so Codex can change many issues at once in Cautious mode. Keep Strict on for any run you do not watch.",
+      "prompts": [
+        {
+          "q": "Pull the issue with the most events this week, reproduce it with a failing test in this repo, then fix it.",
+          "p": "Codex calls List issues and Get an issue event, writes the test, edits the code and runs the tests in your terminal.",
+          "uses": [
+            "issues.listForOrganization",
+            "issues.getEvent"
+          ]
+        },
+        {
+          "q": "Start a Seer fix for the newest crash and compare its proposal with what you would change in our code.",
+          "p": "Codex calls Start a Seer fix, then Get the Seer fix state, and reads the files the proposal names.",
+          "uses": [
+            "issues.startAutofix",
+            "issues.getAutofix"
+          ]
+        },
+        {
+          "q": "Resolve every issue whose fix is in a commit on this branch, using the issue ids in the messages.",
+          "p": "Codex reads <code>git log</code> for the ids, then calls Update issues in bulk.",
+          "uses": [
+            "issues.bulkUpdate"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Sentry's page shows its server with Codex. Add the URL to Codex's config.",
+          "One command, then sign in with Sentry."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Sentry?</b> Choose Sentry's own server. Its page names Codex as an example client."
+          },
+          {
+            "t": "<b>Sentry with GitHub and Linear in Codex?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex delete issues in bulk?",
+          "a": "It can issue the call. Bulk delete is destructive, so Cautious mode waits for your approval and Strict refuses it."
+        },
+        {
+          "q": "Which organisation does Codex use?",
+          "a": "The one tied to your sign-in. Name it and the project in your prompt if you have several."
+        },
+        {
+          "q": "Does Codex see what Seer proposes?",
+          "a": "Yes. Get the Seer fix state returns what Seer found and proposed. Codex then reads your files and makes its own edits."
+        }
+      ]
+    }
+  }
+}

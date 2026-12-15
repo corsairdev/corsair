@@ -1,0 +1,413 @@
+{
+  "id": "exa",
+  "name": "Exa",
+  "signin": {
+    "label": "Exa key",
+    "text": "Exa uses an API key, not a sign-in. Paste your Exa API key in Corsair. Your AI client never sees it.",
+    "warn": "Exa bills your own account per call. Searches and page reads are reads, so they run in every mode and still cost money."
+  },
+  "compare": {
+    "h2": "Exa's own MCP server or Corsair",
+    "cols": [
+      "Exa's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Use <code>https://mcp.exa.ai/mcp</code>, an Exa plugin or connector. Search and fetch work without a key at a free rate limit.",
+          "Add Corsair once, then paste your Exa API key."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Web search, code search, page fetching, Exa Agent and Exa Connect. Its page does not mention websets.",
+          "14 tools: search, find similar, page contents, cited answers and websets with imports, monitors and events."
+        ]
+      },
+      {
+        "k": "Billing",
+        "cells": [
+          "Free tier with a rate limit. Sign in or add a key for more and for Exa Agent.",
+          "Your own Exa key, billed per call by Exa."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Exa only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Exa MCP docs",
+        "url": "https://exa.ai/docs/get-started/exa-mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "websets.create",
+      "label": "Create a webset"
+    },
+    "destructive": {
+      "op": "websets.delete",
+      "label": "Delete a webset"
+    }
+  },
+  "stats": {
+    "total": 14,
+    "read": 9,
+    "write": 3,
+    "destructive": 2
+  },
+  "tools": {
+    "search.findSimilar": {
+      "label": "Find similar pages",
+      "desc": "Pages like a URL you give.",
+      "risk": "read"
+    },
+    "contents.get": {
+      "label": "Get page contents",
+      "desc": "Full text, highlights or summaries for URLs.",
+      "risk": "read"
+    },
+    "answer.get": {
+      "label": "Get a cited answer",
+      "desc": "A direct answer with citations.",
+      "risk": "read"
+    },
+    "websets.create": {
+      "label": "Create a webset",
+      "desc": "A set of web results built from a search and enrichments.",
+      "risk": "write"
+    },
+    "websets.get": {
+      "label": "Get a webset",
+      "desc": "Details and status of one webset.",
+      "risk": "read"
+    },
+    "search.search": {
+      "label": "Search the web",
+      "desc": "Neural or keyword search.",
+      "risk": "read"
+    },
+    "websets.delete": {
+      "label": "Delete a webset",
+      "desc": "Removes the webset. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "monitors.create": {
+      "label": "Create a monitor",
+      "desc": "Watch a webset for changes.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Exa MCP in Claude: web search, similar pages and websets",
+      "desc": "Use Exa in Claude through Corsair: search, cited answers and websets. Compared with Exa's own connector, which is better for plain search.",
+      "hero": "Add Corsair to Claude and connect Exa with an API key. Claude can then search the web, find similar pages and build websets, and ask before it deletes one.",
+      "approvalNote": "Reads such as search run in every mode. A webset or a monitor is only a write, so Cautious mode creates it at once. A webset delete is destructive and waits for you.",
+      "prompts": [
+        {
+          "q": "Find five pages like the Brightwell Logistics case study page and list what they have in common.",
+          "p": "Claude calls Find similar pages with that URL, then Get page contents for the best matches, and writes the common points.",
+          "uses": [
+            "search.findSimilar",
+            "contents.get"
+          ]
+        },
+        {
+          "q": "Answer in one paragraph: which European cities now charge a congestion fee? Cite each source.",
+          "p": "Claude calls Get a cited answer and keeps the citations next to each claim.",
+          "uses": [
+            "answer.get"
+          ]
+        },
+        {
+          "q": "Build a webset of Irish seed-stage logistics startups, then check back on it tomorrow.",
+          "p": "Claude calls Create a webset and later Get a webset. Creating is a write, so Cautious mode runs it without asking.",
+          "uses": [
+            "websets.create",
+            "websets.get"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Exa lists an official connector for Claude Desktop and Web, with Connect to Claude.",
+          "Yes. Add Corsair as a custom connector, then connect Exa."
+        ],
+        "picks": [
+          {
+            "t": "<b>You want web search in Claude and nothing else?</b> Use Exa's own connector. It is official, and search needs no key to try."
+          },
+          {
+            "t": "<b>Websets, or Exa beside your CRM and your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does a search cost money?",
+          "a": "Exa bills your own key per call. Search is a read, so it runs in every mode, even Read."
+        },
+        {
+          "q": "Can Claude delete my websets?",
+          "a": "Yes, with Delete a webset. Cautious mode asks first, as the delete is destructive."
+        },
+        {
+          "q": "Why not just use Exa's connector?",
+          "a": "If search is all you need, do. Use Corsair when you want websets or Exa next to other apps."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Exa MCP in Claude Code: search and docs lookup in your terminal",
+      "desc": "Add Exa to Claude Code through Corsair: look things up, pull page contents into your repo and manage websets. Compared with Exa's own plugin.",
+      "hero": "Add Corsair to Claude Code and connect Exa. Claude Code can then search the web and read pages while it works in your repo, with websets there when you need them.",
+      "approvalNote": "Lookups never wait for you. Creating a webset is a write that goes through in Cautious mode, but removing one stops for your approval.",
+      "prompts": [
+        {
+          "q": "Search for how other projects handle retry backoff in queue workers and compare them with <code>worker/retry.ts</code> as a baseline.",
+          "p": "Claude Code calls Search the web, then Get page contents for the top results, and compares them with your file.",
+          "uses": [
+            "search.search",
+            "contents.get"
+          ]
+        },
+        {
+          "q": "Find pages similar to the docs for our <code>sdk/</code> folder's main dependency and list the ones with a migration guide.",
+          "p": "Claude Code calls Find similar pages, then Get page contents, and lists the matches in your terminal.",
+          "uses": [
+            "search.findSimilar",
+            "contents.get"
+          ]
+        },
+        {
+          "q": "Delete the webset I made for the old docs crawl.",
+          "p": "Claude Code calls Delete a webset. Cautious mode shows you the approval link before it runs.",
+          "uses": [
+            "websets.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Exa shows <code>claude plugin install exa@claude-plugins-official</code>.",
+          "Yes. Two commands add Corsair to Claude Code, and Exa comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only web search in Claude Code?</b> Choose Exa's plugin. One command installs it, and search needs no key."
+          },
+          {
+            "t": "<b>Websets, or Exa in the same session as GitHub and your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude Code spend my Exa credit on every question?",
+          "a": "Only when it calls a tool, and each call bills your key. Reads run in every mode."
+        },
+        {
+          "q": "Can it save results into my repo?",
+          "a": "Corsair returns the results. Claude Code writes the file, so name the path in your prompt."
+        },
+        {
+          "q": "Which Exa tools exist besides search?",
+          "a": "Find similar pages, page contents, cited answers and websets with imports, monitors and events."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Exa MCP in ChatGPT: search, cited answers and websets",
+      "desc": "Use Exa in ChatGPT through Corsair: cited answers, lookalike pages and websets. Compared with Exa's own ChatGPT plugin.",
+      "hero": "Add Corsair to ChatGPT and connect Exa with an API key. ChatGPT can then run Exa searches, find lookalike pages and build websets you can review in a table.",
+      "approvalNote": "Cautious mode answers searches at once and builds websets at once. Only the delete of a webset pauses for you.",
+      "prompts": [
+        {
+          "q": "List ten companies like Larkspur Analytics, with a one-line description of each and a link, in a table.",
+          "p": "ChatGPT calls Find similar pages from the Larkspur URL, then Get page contents, and builds the table.",
+          "uses": [
+            "search.findSimilar",
+            "contents.get"
+          ]
+        },
+        {
+          "q": "Give me a cited answer: how did European e-bike sales change last year? Show a small chart if the numbers allow.",
+          "p": "ChatGPT calls Get a cited answer and draws a chart from the figures it returns, with the citations under it.",
+          "uses": [
+            "answer.get"
+          ]
+        },
+        {
+          "q": "Create a webset of public sector tenders for electric buses, and watch it for new ones.",
+          "p": "ChatGPT calls Create a webset, then Create a monitor on it. Each is a write, so Cautious mode lets both through.",
+          "uses": [
+            "websets.create",
+            "monitors.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Exa is an official plugin in OpenAI's plugin directory.",
+          "Yes. Corsair is in the same directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Search in ChatGPT, nothing more?</b> Pick Exa's plugin from the plugin directory. It is official and search needs no key to try."
+          },
+          {
+            "t": "<b>Websets, monitors, or Exa beside your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Do I need a paid ChatGPT plan?",
+          "a": "Exa's own plugin installs from the directory. Corsair does too. This page does not state plan limits."
+        },
+        {
+          "q": "Can ChatGPT watch a topic for me?",
+          "a": "A monitor watches a webset for changes. ChatGPT creates it, but it does not message you by itself."
+        },
+        {
+          "q": "Is the chart real data?",
+          "a": "It uses the figures in the cited answer. Check the citations before you share it."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Exa MCP in Cursor / Grok Build: search and docs inside your editor",
+      "desc": "Use Exa in Cursor / Grok Build through Corsair: search, page contents and lookalike pages next to your project. Compared with Exa's own server.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect Exa. The agent can then search the web and read pages next to your project, and use websets when a task needs a longer list.",
+      "approvalNote": "Searching and reading pages never asks. A new webset is created without a prompt in Cautious mode, and a delete pauses for your OK.",
+      "prompts": [
+        {
+          "q": "Find the docs page for the library I import in <code>src/queue.ts</code> and tell me whether my usage is deprecated.",
+          "p": "The agent reads the file in your project, calls Search the web, then Get page contents on the docs page.",
+          "uses": [
+            "search.search",
+            "contents.get"
+          ]
+        },
+        {
+          "q": "Find open-source repos similar to this project and list how each one handles config.",
+          "p": "The agent calls Find similar pages with this project's repo URL, then Get page contents for each, and compares them with your config files.",
+          "uses": [
+            "search.findSimilar",
+            "contents.get"
+          ]
+        },
+        {
+          "q": "Make a webset of conference talks about queue workers so I can skim it later, and note its id in the project notes file.",
+          "p": "The agent calls Create a webset, then writes the id into your notes file. Creating is a write, so Cautious mode runs it at once.",
+          "uses": [
+            "websets.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Exa lists Cursor and Grok Build as clients.",
+          "Yes. A link or an mcp.json entry adds Corsair, and Exa follows."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only search in your editor?</b> Go with Exa's server at <code>mcp.exa.ai/mcp</code>. It is Exa's own and works without a key at a free rate limit."
+          },
+          {
+            "t": "<b>Websets, or the same agent reaching Exa and your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent search without a key?",
+          "a": "Through Exa's own server, yes, at a free rate limit. Through Corsair you paste your Exa key."
+        },
+        {
+          "q": "Does the agent keep the pages it reads?",
+          "a": "Only in the chat unless it writes a file. Ask for the path if you want one."
+        },
+        {
+          "q": "How do I cut off the agent?",
+          "a": "Set your link to Read mode for reads only, or remove Exa from the link."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Exa MCP in Codex: search and pages while Codex edits your repo",
+      "desc": "Add Exa to Codex through Corsair: search, page contents and websets in one session. Compared with Exa's own Codex plugin.",
+      "hero": "Add Corsair to Codex and connect Exa. Codex can then search the web and read pages while it edits your repo, and it asks before it deletes a webset.",
+      "approvalNote": "Codex can search and read pages in any mode. Webset creation counts as a write and goes through, while a delete waits for you.",
+      "prompts": [
+        {
+          "q": "Search for a fix for the build error in <code>build.log</code> and apply it if the fix is clear.",
+          "p": "Codex reads the log in your terminal, calls Search the web, then Get page contents on the best result, and edits your repo.",
+          "uses": [
+            "search.search",
+            "contents.get"
+          ]
+        },
+        {
+          "q": "Ask for a cited answer: what is the current Node LTS version, and does <code>.nvmrc</code> match it?",
+          "p": "Codex calls Get a cited answer, then compares the answer with the version in <code>.nvmrc</code>.",
+          "uses": [
+            "answer.get"
+          ]
+        },
+        {
+          "q": "I made a webset for the redesign research. Check what it holds, delete it, and remove its id from the config file in this repo.",
+          "p": "Codex calls Get a webset, then Delete a webset, then edits the file in your repo. Cautious mode asks before the delete.",
+          "uses": [
+            "websets.get",
+            "websets.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Exa's page says its plugin is in the same directory for ChatGPT and for Codex.",
+          "Yes. Codex takes the add command above, and Exa comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Search in Codex and nothing more?</b> Take the Exa plugin from the plugin directory. It also brings Exa's skills."
+          },
+          {
+            "t": "<b>Websets, or Exa with the other apps Codex needs?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Codex need a new session after I connect Exa?",
+          "a": "Start a new session if the tools do not show. The steps above cover reconnecting."
+        },
+        {
+          "q": "Can Codex run these in a script?",
+          "a": "Codex calls the tools in a session. For a script, use Exa's API directly or the Corsair SDK."
+        },
+        {
+          "q": "What is a webset?",
+          "a": "A set of web results that Exa builds from a search, with enrichments you can watch for changes."
+        }
+      ]
+    }
+  }
+}

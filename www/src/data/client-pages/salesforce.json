@@ -1,0 +1,446 @@
+{
+  "id": "salesforce",
+  "name": "Salesforce",
+  "signin": {
+    "label": "Salesforce sign-in",
+    "text": "Sign in with Salesforce. Your AI client then works on your live org. Updates change real accounts, leads and opportunities, deletes remove records, and Corsair can send email from Salesforce, including mass email. Salesforce's own object permissions still apply. Your AI client never sees the token.",
+    "warn": "Sending an email or a mass email from Salesforce is a write call, and it reaches real people."
+  },
+  "compare": {
+    "h2": "Salesforce's hosted servers or Corsair",
+    "cols": [
+      "Salesforce hosted MCP servers"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "An administrator turns on the standard servers you want. They are off by default and the tool sets cannot be changed.",
+          "Add Corsair once, then sign in with Salesforce."
+        ]
+      },
+      {
+        "k": "Access split",
+        "cells": [
+          "Separate servers for read only, create and update, delete only, or all of them. Per-user sign-in with field-level security, object permissions and sharing rules.",
+          "One mode per link: Read, Cautious, Strict or Open. Salesforce's own permissions still apply to the signed-in user."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Salesforce products only, plus its own list of servers for Content, Data 360 and analytics.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Salesforce hosted MCP servers reference",
+        "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/servers-reference.html"
+      },
+      {
+        "label": "Salesforce hosted MCP servers overview",
+        "url": "https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/hosted-mcp-servers-overview.html"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "tasks.sendEmail",
+      "label": "Send an email"
+    },
+    "destructive": {
+      "op": "accounts.deleteAccount",
+      "label": "Delete an account"
+    }
+  },
+  "stats": {
+    "total": 225,
+    "read": 145,
+    "write": 62,
+    "destructive": 18
+  },
+  "tools": {
+    "opportunities.searchOpportunities": {
+      "label": "Search opportunities",
+      "desc": "Find opportunities by stage, amount or owner.",
+      "risk": "read"
+    },
+    "soqlSosl.runSoqlQuery": {
+      "label": "Run a SOQL query",
+      "desc": "Read records with a SOQL statement.",
+      "risk": "read"
+    },
+    "accounts.searchAccounts": {
+      "label": "Search accounts",
+      "desc": "Find accounts by name or other fields.",
+      "risk": "read"
+    },
+    "contacts.searchContacts": {
+      "label": "Search contacts",
+      "desc": "Find contacts.",
+      "risk": "read"
+    },
+    "tasks.createTask": {
+      "label": "Create a task",
+      "desc": "Add a follow-up task.",
+      "risk": "write"
+    },
+    "metadata.getAllFieldsForObject": {
+      "label": "List fields of an object",
+      "desc": "Every field on an object, with types.",
+      "risk": "read"
+    },
+    "metadata.createCustomField": {
+      "label": "Create a custom field",
+      "desc": "Adds a field to an object. Changes your org's schema.",
+      "risk": "write"
+    },
+    "analyticsReports.listReports": {
+      "label": "List reports",
+      "desc": "All reports you can see.",
+      "risk": "read"
+    },
+    "analyticsReports.runReport": {
+      "label": "Run a report",
+      "desc": "Run a report and return its rows.",
+      "risk": "read"
+    },
+    "leads.searchLeads": {
+      "label": "Search leads",
+      "desc": "Find leads.",
+      "risk": "read"
+    },
+    "leads.createLead": {
+      "label": "Create a lead",
+      "desc": "Add a new lead.",
+      "risk": "write"
+    },
+    "notes.createNote": {
+      "label": "Create a note",
+      "desc": "Add a note to a record.",
+      "risk": "write"
+    },
+    "accounts.getAccount": {
+      "label": "Get an account",
+      "desc": "One account by id.",
+      "risk": "read"
+    },
+    "opportunities.updateOpportunity": {
+      "label": "Update an opportunity",
+      "desc": "Change a stage, an amount or a close date. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "tasks.sendEmail": {
+      "label": "Send an email",
+      "desc": "Sends at once in Cautious mode.",
+      "risk": "write"
+    },
+    "accounts.deleteAccount": {
+      "label": "Delete an account",
+      "desc": "Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Salesforce MCP in Claude: pipeline answers and drafts",
+      "desc": "Use Salesforce in Claude through Corsair: pipeline reviews, account briefs, follow-up tasks. Compared with Salesforce's own hosted MCP servers.",
+      "hero": "Add Corsair to Claude, sign in with Salesforce, and Claude can review your pipeline, brief you on an account and add follow-up tasks. A permanent delete waits for you.",
+      "approvalNote": "Sending an email from Salesforce is only a write, so Claude sends at once in Cautious mode. Mass email is a write too. Set your link to Strict to approve each send.",
+      "prompts": [
+        {
+          "q": "Which opportunities over 40,000 are set to close this quarter and have no activity for 10 days? Put them in a table with the owner.",
+          "p": "Claude calls Search opportunities and Run a SOQL query for the last activity date, then writes the table. Salesforce stays as it is.",
+          "uses": [
+            "opportunities.searchOpportunities",
+            "soqlSosl.runSoqlQuery"
+          ]
+        },
+        {
+          "q": "Give me a brief on the Brightwater Freight account: contacts, open opportunities and the last few notes.",
+          "p": "Claude calls Search accounts and Search contacts, then Search opportunities, and writes a one page brief.",
+          "uses": [
+            "accounts.searchAccounts",
+            "contacts.searchContacts",
+            "opportunities.searchOpportunities"
+          ]
+        },
+        {
+          "q": "Create a follow-up task for each stalled opportunity from the table and set it due on Friday.",
+          "p": "Claude calls Create a task once per opportunity. In Cautious mode the tasks appear in Salesforce at once.",
+          "uses": [
+            "tasks.createTask"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Set up by an admin, then connect Claude to the server it gives you.",
+          "Add Corsair to Claude, then sign in with Salesforce."
+        ],
+        "picks": [
+          {
+            "t": "<b>Salesforce is your only app and an admin can enable the standard servers?</b> Start with Salesforce's hosted servers. They split read, update and delete into separate servers."
+          },
+          {
+            "t": "<b>Salesforce next to Gmail, Slack and Notion in one Claude chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude change Salesforce records?",
+          "a": "Yes. Create and update calls are writes. In Cautious mode they run. In Strict mode each one asks you first, and in Read mode they are refused."
+        },
+        {
+          "q": "Will Claude send email from Salesforce on its own?",
+          "a": "In Cautious mode it can, because sending is a write. Choose Strict if every send needs your approval."
+        },
+        {
+          "q": "Does Claude see records I cannot see?",
+          "a": "No. Salesforce applies your own permissions to every call that Corsair makes for you."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Salesforce MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Salesforce to Claude Code through Corsair: inspect objects and fields, query data, add a custom field while you work in your repo. Compared with Salesforce's hosted MCP servers.",
+      "hero": "Run two commands and sign in with Salesforce once. Claude Code can then inspect your org's objects and fields while it writes integration code in your repo.",
+      "approvalNote": "Creating a custom field is only a write, so it runs in Cautious mode, and it changes your org's schema. Use Strict when Claude Code experiments.",
+      "prompts": [
+        {
+          "q": "List every field on the Opportunity object and check that our TypeScript model in this repo has all the required ones.",
+          "p": "Claude Code calls List fields of an object, then compares the answer with your model file and adds the missing fields.",
+          "uses": [
+            "metadata.getAllFieldsForObject"
+          ]
+        },
+        {
+          "q": "Run a SOQL query for the ten newest leads and use the result to write a fixture for the lead import test.",
+          "p": "Claude Code calls Run a SOQL query and writes the fixture file in your terminal session. Names in it are fictional.",
+          "uses": [
+            "soqlSosl.runSoqlQuery"
+          ]
+        },
+        {
+          "q": "Create a custom field Renewal_Risk__c on Account, and then update the schema file in this repo to match.",
+          "p": "Claude Code calls Create a custom field, then edits the schema file. The field is live in your org once the call succeeds.",
+          "uses": [
+            "metadata.createCustomField"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "An admin enables a server, then you add it to Claude Code. Salesforce also has a separate DX server for developers.",
+          "Two commands, then sign in with Salesforce."
+        ],
+        "picks": [
+          {
+            "t": "<b>Building and deploying on Salesforce itself?</b> Look at Salesforce's own servers first. The DX server is made for developers."
+          },
+          {
+            "t": "<b>Salesforce data next to GitHub, Sentry and Linear in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code change my org's schema?",
+          "a": "It can create a custom field or object. Those are writes, so they run in Cautious mode. Use Strict to ask first."
+        },
+        {
+          "q": "Should I let Claude Code try schema changes on my live org?",
+          "a": "Not without care. Keep your link in Strict mode while you test, so each write waits for your approval."
+        },
+        {
+          "q": "How does Claude Code query large data?",
+          "a": "Through SOQL. Ask for the fields and the row limit you need, so the answer stays small."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Salesforce MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Salesforce in ChatGPT through Corsair: run reports, search leads, brief a call. Compared with Salesforce's own hosted MCP servers.",
+      "hero": "Add Corsair to ChatGPT, sign in with Salesforce, and ChatGPT can run your reports, search leads and prepare you for a customer call.",
+      "approvalNote": "Creating a lead is a write and runs at once in Cautious mode. With Strict, the lead waits for your approval.",
+      "prompts": [
+        {
+          "q": "List my reports and run the one called 'Pipeline by stage', then chart the totals.",
+          "p": "ChatGPT calls List reports, then Run a report, and draws the chart from the rows it gets back.",
+          "uses": [
+            "analyticsReports.listReports",
+            "analyticsReports.runReport"
+          ]
+        },
+        {
+          "q": "Find the leads from the Kestrel Foods webinar and tell me which ones have no phone number.",
+          "p": "ChatGPT calls Search leads and checks each row for a phone number, then lists the gaps.",
+          "uses": [
+            "leads.searchLeads"
+          ]
+        },
+        {
+          "q": "Add Ravi Kapoor from Northwind as a new lead with the note that he met us at the March expo.",
+          "p": "ChatGPT calls Create a lead, then Create a note on the new record. Cautious mode runs both with no pause.",
+          "uses": [
+            "leads.createLead",
+            "notes.createNote"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "An admin enables the servers first. Then you connect ChatGPT to them.",
+          "Add Corsair from ChatGPT's plugin directory, then sign in with Salesforce."
+        ],
+        "picks": [
+          {
+            "t": "<b>Salesforce only, and an admin ready to enable the standard servers?</b> Pick Salesforce's own."
+          },
+          {
+            "t": "<b>Salesforce with your mail, calendar and docs in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT run any Salesforce report?",
+          "a": "It can list the reports you can see and run them. The rows come back to ChatGPT, which can then table or chart them."
+        },
+        {
+          "q": "Does ChatGPT edit leads in place?",
+          "a": "Yes, through Update a lead. It is a write, so Cautious mode runs it at once and Strict asks first."
+        },
+        {
+          "q": "What if I ask ChatGPT to delete a lead?",
+          "a": "A delete is destructive. Cautious mode gives you an approval link first, and Strict refuses."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Salesforce MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add Salesforce to Cursor / Grok Build through Corsair: read object fields, test queries, update records from the editor. Compared with Salesforce's hosted MCP servers.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with Salesforce. The agent can read your object fields and run queries while it writes code for your Salesforce integration.",
+      "approvalNote": "Updating an opportunity is a write and runs in Cautious mode. Use Strict while the agent tests against live data.",
+      "prompts": [
+        {
+          "q": "Describe the Account object's fields and generate matching types in src/models for this project.",
+          "p": "The agent calls List fields of an object and writes the type file in your project.",
+          "uses": [
+            "metadata.getAllFieldsForObject"
+          ]
+        },
+        {
+          "q": "Search accounts named 'Ashgrove' and check how our sync code in this repo maps them.",
+          "p": "The agent calls Search accounts and Get an account, then reads your sync module.",
+          "uses": [
+            "accounts.searchAccounts",
+            "accounts.getAccount"
+          ]
+        },
+        {
+          "q": "Update the opportunity 'Kestrel renewal' to Closed Won and confirm our webhook test passes.",
+          "p": "The agent calls Update an opportunity, then runs the webhook test in your terminal.",
+          "uses": [
+            "opportunities.updateOpportunity"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "An admin enables a server, then you add its address to the client.",
+          "One link, then sign in with Salesforce."
+        ],
+        "picks": [
+          {
+            "t": "<b>Salesforce only, with an admin to help?</b> Try Salesforce's hosted servers."
+          },
+          {
+            "t": "<b>Salesforce, GitHub and Linear for one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent create Apex or flows?",
+          "a": "Not through these tools. Corsair's Salesforce tools cover records, reports, queries, files and some metadata such as custom fields and objects."
+        },
+        {
+          "q": "Is there a deprecated tool the agent might pick?",
+          "a": "Some Corsair tools are marked deprecated. The agent works better when your prompt names the task, such as Run a SOQL query."
+        },
+        {
+          "q": "How do I make the agent read only?",
+          "a": "Set the mode of the link to Read. All writes and deletes are refused."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Salesforce MCP for Codex: add it in 2 commands",
+      "desc": "Add Salesforce to Codex through Corsair: query records, check fields, create tasks while Codex works on your integration. Compared with Salesforce's hosted MCP servers.",
+      "hero": "Run one command, sign in with Salesforce, and Codex can query your org and read its fields while it works on your integration code from the terminal or the Codex app.",
+      "approvalNote": "Sending a mass email is only a write, so Codex could send it at once in Cautious mode. Keep your link on Strict for any run that can email people.",
+      "prompts": [
+        {
+          "q": "Query the last 20 opportunities and verify that our revenue rollup function in this repo gets the same total.",
+          "p": "Codex calls Run a SOQL query, sums the amounts, and runs your rollup function's test in the terminal.",
+          "uses": [
+            "soqlSosl.runSoqlQuery"
+          ]
+        },
+        {
+          "q": "Check which fields on Contact are required and make our CSV import validator in this repo enforce them.",
+          "p": "Codex calls List fields of an object and edits the validator file.",
+          "uses": [
+            "metadata.getAllFieldsForObject"
+          ]
+        },
+        {
+          "q": "Add a failure hook to the nightly sync job in this repo that creates a task for the account owner when Salesforce returns errors.",
+          "p": "Codex adds a failure hook to your job, which calls Create a task with the error summary.",
+          "uses": [
+            "tasks.createTask"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "An admin enables a server, then you add it to Codex's config.",
+          "One command, then sign in with Salesforce."
+        ],
+        "picks": [
+          {
+            "t": "<b>Developing on Salesforce, with admin help?</b> Try Salesforce's own servers, including its DX server for developers."
+          },
+          {
+            "t": "<b>Salesforce with GitHub and your error tracker in Codex?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex send email through Salesforce?",
+          "a": "Yes. Send an email and Send a mass email are writes. They run in Cautious mode, so use Strict when email must wait for you."
+        },
+        {
+          "q": "Does Codex need a Salesforce API key?",
+          "a": "No. Sign in with Salesforce when your browser opens. An API key is the other route."
+        },
+        {
+          "q": "Can Codex delete accounts?",
+          "a": "It can send that call. Delete an account is destructive, so Cautious mode waits for approval and Strict refuses it."
+        }
+      ]
+    }
+  }
+}

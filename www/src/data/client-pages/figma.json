@@ -1,0 +1,441 @@
+{
+  "id": "figma",
+  "name": "Figma",
+  "signin": {
+    "label": "Figma sign-in",
+    "text": "Sign in with Figma, or paste a Figma personal access token. Corsair can then read the files you can open. Your AI client never sees the token.",
+    "warn": "Changing variables and deleting comments or webhooks changes shared design files and workflows for your team."
+  },
+  "compare": {
+    "h2": "Figma's own MCP server or Corsair",
+    "cols": [
+      "Figma's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Install the remote Figma MCP server in your client. Writing to the canvas needs the remote server and a Full seat outside your drafts.",
+          "Connect Figma once in Corsair. Every client then uses the same link."
+        ]
+      },
+      {
+        "k": "Design work",
+        "cells": [
+          "Writes frames, components, variables and auto layout to the canvas. Generates code from selected frames and live web UI. Supports Code Connect.",
+          "Reads files, nodes, styles, components and tokens, renders images, and converts tokens to Tailwind. It cannot write frames or components."
+        ]
+      },
+      {
+        "k": "Team work",
+        "cells": [
+          "Reads and summarises comments on Design, FigJam, Slides and Make files.",
+          "Reads, adds and deletes comments, manages dev resources and webhooks, and changes variables. 50 operations: 39 read, 8 write, 3 destructive."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Figma only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Figma MCP server docs",
+        "url": "https://developers.figma.com/docs/figma-mcp-server/"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "comments.add",
+      "label": "Add a comment"
+    },
+    "destructive": {
+      "op": "comments.delete",
+      "label": "Delete a comment"
+    }
+  },
+  "stats": {
+    "total": 50,
+    "read": 39,
+    "write": 8,
+    "destructive": 3
+  },
+  "tools": {
+    "comments.list": {
+      "label": "List comments",
+      "desc": "Comments on a Figma file, with who wrote them.",
+      "risk": "read"
+    },
+    "components.getForFile": {
+      "label": "List components",
+      "desc": "Every component in a file.",
+      "risk": "read"
+    },
+    "comments.add": {
+      "label": "Add a comment",
+      "desc": "Posts a comment on a file. Your team sees it at once.",
+      "risk": "write"
+    },
+    "designTools.extractDesignTokens": {
+      "label": "Extract design tokens",
+      "desc": "Variables and styles from a file.",
+      "risk": "read"
+    },
+    "designTools.designTokensToTailwind": {
+      "label": "Convert tokens to Tailwind",
+      "desc": "A Tailwind config built from a file's tokens.",
+      "risk": "read"
+    },
+    "variables.getLocal": {
+      "label": "Read variables",
+      "desc": "Local variables of a file.",
+      "risk": "read"
+    },
+    "variables.createModifyDelete": {
+      "label": "Change variables",
+      "desc": "Creates, changes or deletes variables. Only a write, even when it deletes.",
+      "risk": "write"
+    },
+    "files.getVersions": {
+      "label": "List versions",
+      "desc": "Version history of a file.",
+      "risk": "read"
+    },
+    "comments.delete": {
+      "label": "Delete a comment",
+      "desc": "Removes a comment. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "files.getNodes": {
+      "label": "Get nodes",
+      "desc": "Chosen nodes of a file, with layout and styles.",
+      "risk": "read"
+    },
+    "files.renderImages": {
+      "label": "Render nodes as images",
+      "desc": "PNG or SVG renders of nodes.",
+      "risk": "read"
+    },
+    "devResources.create": {
+      "label": "Add a dev resource",
+      "desc": "Attaches a link to a node, such as a pull request.",
+      "risk": "write"
+    },
+    "webhooks.create": {
+      "label": "Create a webhook",
+      "desc": "Figma will send events to your URL.",
+      "risk": "write"
+    },
+    "webhooks.list": {
+      "label": "List webhooks",
+      "desc": "Webhooks on a team or file.",
+      "risk": "read"
+    },
+    "webhooks.delete": {
+      "label": "Delete a webhook",
+      "desc": "Stops its deliveries. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Figma MCP in Claude: summarise comments and audit components",
+      "desc": "Connect Figma to the Claude app through Corsair: group review comments, audit a component library and leave a comment. Compared with Figma's own MCP server.",
+      "hero": "Add Corsair to the Claude app and connect Figma, and Claude can group the review comments on a file by theme, audit a component library in a table and leave a comment for your team.",
+      "approvalNote": "A comment is only a write, so Cautious mode posts it at once and your team sees it. Deleting a comment asks first.",
+      "prompts": [
+        {
+          "q": "Read the comments on the checkout file and group them by theme. Who is blocked on whom?",
+          "p": "Claude calls List comments, sorts them into themes in a table and names who each one waits for. Figma stays as it is.",
+          "uses": [
+            "comments.list"
+          ]
+        },
+        {
+          "q": "List the components in the design system file and show which ones have no description.",
+          "p": "Claude calls List components and builds a table of the names with empty descriptions.",
+          "uses": [
+            "components.getForFile"
+          ]
+        },
+        {
+          "q": "Leave a comment on the pricing file that the grey button fails contrast, and say which size I checked.",
+          "p": "Claude calls Add a comment. In Cautious mode the comment is posted at once.",
+          "uses": [
+            "comments.add"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server for design-to-code and canvas writes.",
+          "Yes, as one custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>Turning frames into code, or writing designs to the canvas?</b> Use Figma's own server. Corsair cannot write frames or components."
+          },
+          {
+            "t": "<b>Reading Figma comments and files next to your tickets, mail and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude edit my frames?",
+          "a": "Corsair cannot edit frames. Its Figma operations read files, change variables and manage comments. Figma's own server can write to the canvas."
+        },
+        {
+          "q": "Can Claude delete comments?",
+          "a": "Yes. Delete a comment is destructive. With the default mode, Claude hands you an approval link before the delete."
+        },
+        {
+          "q": "Which files can Claude see?",
+          "a": "The files your Figma account can open. The sign-in or token decides, not Claude."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Figma MCP in Claude Code: tokens, Tailwind config and variables from your repo",
+      "desc": "Use Figma from Claude Code through one Corsair link: compare design tokens with your CSS, build a Tailwind config and sync a variable.",
+      "hero": "Connect Figma to Claude Code through Corsair and the agent can compare Figma's design tokens with your CSS, write a Tailwind config from them and set a variable to match your code.",
+      "approvalNote": "Change variables is only a write, even though it can also delete a variable. Cautious mode runs it unasked. Use Strict if Claude Code touches a shared tokens file.",
+      "prompts": [
+        {
+          "q": "Extract the design tokens from the brand file and list every colour in src/styles that Figma does not have.",
+          "p": "Claude Code calls Extract design tokens, then searches your CSS files and prints the colours that are missing in Figma.",
+          "uses": [
+            "designTools.extractDesignTokens"
+          ]
+        },
+        {
+          "q": "Build a Tailwind config from the brand file's tokens and write it to tailwind.config.ts.",
+          "p": "Claude Code calls Convert tokens to Tailwind and writes the result to the file in your repo.",
+          "uses": [
+            "designTools.designTokensToTailwind"
+          ]
+        },
+        {
+          "q": "Set the space-4 variable in the tokens file to the value in tokens.css.",
+          "p": "Claude Code calls Read variables to find it, then Change variables with the CSS value. Cautious mode runs it at once.",
+          "uses": [
+            "variables.getLocal",
+            "variables.createModifyDelete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Generating components from frames, or Code Connect?</b> Choose Figma's server. It is built for that."
+          },
+          {
+            "t": "<b>Token and variable syncing beside your tracker and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude Code read my design files into the repo?",
+          "a": "It reads what the calls return and writes only the files you ask for. Nothing is copied to your repo on its own."
+        },
+        {
+          "q": "Why is Change variables only a write?",
+          "a": "Corsair's catalog marks it a write, although it can delete. That is why Strict, which asks for every write, suits a shared file."
+        },
+        {
+          "q": "Can it export images?",
+          "a": "Yes. Render nodes as images returns renders of the nodes you name."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Figma MCP in ChatGPT: version history, comment clean-up and review summaries",
+      "desc": "Use Figma in ChatGPT through Corsair: read a file's version history, clean up test comments after approval and summarise review feedback.",
+      "hero": "Add Corsair to ChatGPT and connect Figma, and ChatGPT can read a file's version history, summarise who changed what and remove a stray comment after your approval.",
+      "approvalNote": "Deleting a comment asks first in Cautious mode. Reading versions and comments never changes the file.",
+      "prompts": [
+        {
+          "q": "Show the version history of the Onboarding file and summarise who changed what this month.",
+          "p": "ChatGPT calls List versions and writes a short table of changes by person and date. No Figma data is changed.",
+          "uses": [
+            "files.getVersions"
+          ]
+        },
+        {
+          "q": "Which comments on the Onboarding file are still open? Put them in a table with the author and the page.",
+          "p": "ChatGPT calls List comments and filters the unresolved ones.",
+          "uses": [
+            "comments.list"
+          ]
+        },
+        {
+          "q": "Delete the test comment I left on the Onboarding file yesterday.",
+          "p": "ChatGPT calls List comments to find it, then Delete a comment. You approve it first in Cautious mode.",
+          "uses": [
+            "comments.list",
+            "comments.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Possible on a plan that allows custom servers.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Writing to the canvas or generating code from frames?</b> Pick Figma's server."
+          },
+          {
+            "t": "<b>Figma history and comments next to your other apps in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT restore an old version?",
+          "a": "No. Corsair lists versions but has no restore operation."
+        },
+        {
+          "q": "Does it see private files?",
+          "a": "Only files your Figma account can open."
+        },
+        {
+          "q": "How do I stop ChatGPT leaving comments?",
+          "a": "Set your link to Read. Read refuses every write, so ChatGPT can only look."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Figma MCP in Cursor / Grok Build: render frames and link dev resources",
+      "desc": "Use Figma in Cursor / Grok Build through Corsair: pull a node's spacing into your component, compare a render with your UI and link your pull request.",
+      "hero": "Connect Figma to Cursor / Grok Build through Corsair and the agent can read a node's spacing into your component file, render a frame to compare with your UI and link your pull request on the node.",
+      "approvalNote": "Adding a dev resource is a write, so Cautious mode links it at once. Corsair's Figma has no write for frames.",
+      "prompts": [
+        {
+          "q": "Get the card node from the design file and update the padding and radius in src/components/Card.tsx to match.",
+          "p": "Cursor calls Get nodes, reads the component file and edits the values. Figma is not modified.",
+          "uses": [
+            "files.getNodes"
+          ]
+        },
+        {
+          "q": "Render the login frame as an image and tell me what differs from the screenshot in docs/login.png.",
+          "p": "Cursor calls Render nodes as images and compares the result with the file in your repo.",
+          "uses": [
+            "files.renderImages"
+          ]
+        },
+        {
+          "q": "Add this branch's pull request as a dev resource on the checkout frame.",
+          "p": "Cursor reads the branch URL with git, then calls Add a dev resource on that node.",
+          "uses": [
+            "devResources.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server.",
+          "Yes, with the Add to Cursor link."
+        ],
+        "picks": [
+          {
+            "t": "<b>Generating code from a selected frame?</b> Go with Figma's server. Its docs describe exactly that."
+          },
+          {
+            "t": "<b>Figma reads beside your repo and tracker in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent select a frame like Figma's server does?",
+          "a": "No. It needs a node ID or a file key from you, or it can look through the file with Get nodes."
+        },
+        {
+          "q": "Is a dev resource shown to designers?",
+          "a": "It attaches a link to a node in Figma. Your team can see it there."
+        },
+        {
+          "q": "Does Cursor write back to the canvas?",
+          "a": "Corsair cannot do that here. Figma's server can."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Figma MCP in Codex: tokens to JSON and webhook clean-up",
+      "desc": "Use Figma in Codex through Corsair: write design tokens to a JSON file, create a webhook for staging and delete an old one with approval.",
+      "hero": "Connect Figma to Codex through Corsair and Codex can write design tokens to a JSON file in your repo, create a webhook that points at staging and delete an old webhook after approval.",
+      "approvalNote": "Creating a webhook is a write, so Cautious mode runs it at once. Deleting one stops its deliveries and asks first.",
+      "prompts": [
+        {
+          "q": "Extract the design tokens from the brand file and save them as tokens.json in this repo.",
+          "p": "Codex calls Extract design tokens and writes the file. Figma is left untouched.",
+          "uses": [
+            "designTools.extractDesignTokens"
+          ]
+        },
+        {
+          "q": "Create a webhook on the brand file that posts to our staging URL in config/staging.env.",
+          "p": "Codex reads the URL from the file, then calls Create a webhook.",
+          "uses": [
+            "webhooks.create"
+          ]
+        },
+        {
+          "q": "List the webhooks on our team and delete the one that still points at the old build server.",
+          "p": "Codex calls List webhooks, matches the URL, then Delete a webhook. You approve it in Cautious mode.",
+          "uses": [
+            "webhooks.list",
+            "webhooks.delete"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server in Codex's config.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Generating code from frames in Codex?</b> Take Figma's own server."
+          },
+          {
+            "t": "<b>Token syncing and webhooks next to other tools in one session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "What does the webhook do?",
+          "a": "Figma sends events, such as file updates, to the URL you give. Your own service must receive them."
+        },
+        {
+          "q": "Can Codex see my token file's history?",
+          "a": "Yes. List versions returns the version history of a file."
+        },
+        {
+          "q": "Is the token file safe to commit?",
+          "a": "It holds design values such as colours and spacing. Check it before you commit it, as you would any export."
+        }
+      ]
+    }
+  }
+}

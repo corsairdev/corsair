@@ -1,0 +1,314 @@
+{
+  "id": "smsalert",
+  "name": "SMS Alert",
+  "signin": {
+    "label": "SMS Alert key",
+    "text": "SMS Alert uses an API key, not a sign-in. Paste your SMS Alert API key in Corsair when it asks. Your AI client never sees it.",
+    "warn": "Corsair sends real texts from your account. Each one uses SMS credits and reaches a real phone. You can cancel a scheduled campaign before it goes, but not a text that was already sent."
+  },
+  "compare": null,
+  "noneChecked": " ",
+  "approval": {
+    "write": {
+      "op": "templates.create",
+      "label": "Save an SMS template"
+    },
+    "destructive": {
+      "op": "messages.send",
+      "label": "Send or schedule a text"
+    }
+  },
+  "stats": {
+    "total": 29,
+    "read": 8,
+    "write": 11,
+    "destructive": 10
+  },
+  "tools": {
+    "account.balance": {
+      "label": "Get SMS credits",
+      "desc": "Credits left on the account.",
+      "risk": "read"
+    },
+    "reports.sent": {
+      "label": "List sent campaigns",
+      "desc": "Texts and campaigns already sent.",
+      "risk": "read"
+    },
+    "reports.delivery": {
+      "label": "Get delivery reports",
+      "desc": "Delivered and failed counts for one batch.",
+      "risk": "read"
+    },
+    "messages.send": {
+      "label": "Send an SMS",
+      "desc": "Sends a real text and uses credits. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "templates.list": {
+      "label": "List SMS templates",
+      "desc": "Every saved template and its wording.",
+      "risk": "read"
+    },
+    "templates.create": {
+      "label": "Create an SMS template",
+      "desc": "Save a message wording for later sends.",
+      "risk": "write"
+    },
+    "groups.list": {
+      "label": "List contact groups",
+      "desc": "The contact groups on the account.",
+      "risk": "read"
+    },
+    "groups.send": {
+      "label": "Send SMS to a group",
+      "desc": "Sends one text to every contact in a group. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "schedules.cancel": {
+      "label": "Cancel a scheduled campaign",
+      "desc": "Stops a campaign that has not gone out yet.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "SMS Alert MCP in Claude: check credits and send texts",
+      "desc": "Use SMS Alert in Claude through Corsair: check credits and delivery reports, and send texts that wait for your approval.",
+      "hero": "Add Corsair to Claude and connect SMS Alert with an API key. Claude can then read your credits and delivery reports, and send texts that wait for your approval.",
+      "approvalNote": "Sending a text counts as destructive in Corsair, so Cautious mode asks first. A saved template is only a write and goes through. Keep the link on Cautious if you want every send to wait for you, because Strict refuses sends.",
+      "prompts": [
+        {
+          "q": "How many SMS credits are left, and which campaigns went out in the last week?",
+          "p": "Claude calls Get SMS credits and List sent campaigns, then gives you the balance and a short list. No text goes out.",
+          "uses": [
+            "account.balance",
+            "reports.sent"
+          ]
+        },
+        {
+          "q": "Take the reminder batch we sent for Brightwell Pharmacy and show me, in a table, how many texts were delivered and how many failed.",
+          "p": "Claude calls List sent campaigns to find the batch, then Get delivery reports for it, and lays the counts out in a table.",
+          "uses": [
+            "reports.sent",
+            "reports.delivery"
+          ]
+        },
+        {
+          "q": "Text 'Your table at Marlow Bistro is ready' to 07700 900123.",
+          "p": "Claude calls Send an SMS. In Cautious mode you get the approval link first, and no text leaves until you approve.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "We found no official SMS Alert MCP server as of 15 Dec 2026, so Corsair is the one link that puts SMS Alert inside Claude next to your other apps."
+      },
+      "faq": [
+        {
+          "q": "Can Claude text my customers without asking?",
+          "a": "No, not in the default Cautious mode. Sending is destructive, so Corsair asks you first and Claude gives you an approval link. In Open mode it sends at once, so keep that mode for tests."
+        },
+        {
+          "q": "Does a check on my credits cost anything?",
+          "a": "Reading your balance and reports does not send a text. Only sends use credits."
+        },
+        {
+          "q": "What do I paste to connect SMS Alert?",
+          "a": "Your SMS Alert API key. Corsair stores it encrypted and adds it when it calls SMS Alert, so Claude never sees it."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "SMS Alert MCP in Claude Code: templates, credits and test texts",
+      "desc": "Add SMS Alert to Claude Code through Corsair: match templates to your code, check credits before a test run, and send test texts after approval.",
+      "hero": "Add Corsair to Claude Code and connect SMS Alert. Claude Code can then compare your SMS templates with the notification code in your repo and check your credits before a test run.",
+      "approvalNote": "A real text is destructive here, so Cautious mode asks first and a test send through Claude Code waits for you. Template saves are writes and go through without a prompt.",
+      "prompts": [
+        {
+          "q": "List my SMS Alert templates and tell me which ones nothing in <code>src/notify/</code> still uses.",
+          "p": "Claude Code calls List SMS templates, then searches the repo for each template name. This call only reads SMS Alert.",
+          "uses": [
+            "templates.list"
+          ]
+        },
+        {
+          "q": "Read <code>messages/shipped.txt</code> and save its wording as a new template so the repo and the account match.",
+          "p": "Claude Code reads the file in your terminal, then calls Create an SMS template with that text. Cautious mode runs it, as it is only a write.",
+          "uses": [
+            "templates.create"
+          ]
+        },
+        {
+          "q": "Check my credits, run the staging smoke test, then get the delivery reports for the batch it sent.",
+          "p": "Claude Code calls Get SMS credits, runs the test in your terminal, then calls Get delivery reports and compares the counts with the test's log.",
+          "uses": [
+            "account.balance",
+            "reports.delivery"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "No official SMS Alert MCP server turned up in a search on 15 Dec 2026. In Claude Code, Corsair is how SMS Alert reaches the same session as your repo."
+      },
+      "faq": [
+        {
+          "q": "Will a test script in my repo send real texts?",
+          "a": "The script runs on your machine and calls SMS Alert only if you wrote it that way. Through Corsair, any send Claude Code makes is a real text that uses credits, and Cautious mode asks you first."
+        },
+        {
+          "q": "Can Claude Code cancel a scheduled campaign?",
+          "a": "Yes, with Cancel a scheduled campaign. Cautious mode asks first, because the cancel is destructive. A text that has already gone out cannot be cancelled."
+        },
+        {
+          "q": "Is there a way to test without spending credits?",
+          "a": "Reads such as balance, templates and reports do not send anything. This page does not cover a test mode for sends, so check SMS Alert's own terms before you rely on one."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "SMS Alert MCP in ChatGPT: reports, templates and approved sends",
+      "desc": "Use SMS Alert in ChatGPT through Corsair: summarize delivery reports, draft templates and send texts after your approval.",
+      "hero": "Add Corsair to ChatGPT and connect SMS Alert with an API key. ChatGPT can then summarize your delivery reports, draft templates and send texts after you approve them.",
+      "approvalNote": "Cautious mode asks before any send because sending is destructive. Saving a template is only a write and runs at once, so check the wording before you ask ChatGPT to save it.",
+      "prompts": [
+        {
+          "q": "Compare my last three campaigns by delivery rate and put them in a chart.",
+          "p": "ChatGPT calls List sent campaigns, then Get delivery reports for each of the three, and draws the delivery rates side by side.",
+          "uses": [
+            "reports.sent",
+            "reports.delivery"
+          ]
+        },
+        {
+          "q": "Write three short wording options for a Brightwell Pharmacy refill reminder and save the best one as a template.",
+          "p": "ChatGPT drafts the options in the chat, you pick one, then it calls Create an SMS template. Saving is a write and runs in Cautious mode.",
+          "uses": [
+            "templates.create"
+          ]
+        },
+        {
+          "q": "Send my 'refill ready' template to everyone in the Tuesday group.",
+          "p": "ChatGPT calls List contact groups and List SMS templates, then Send SMS to a group with that template. The send waits for your approval in Cautious mode.",
+          "uses": [
+            "groups.list",
+            "templates.list",
+            "groups.send"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "As of 15 Dec 2026 we found no official SMS Alert MCP server, so for ChatGPT the choice is Corsair or building your own connection."
+      },
+      "faq": [
+        {
+          "q": "Will ChatGPT text a whole group by mistake?",
+          "a": "Sending to a group is destructive, so Cautious mode shows you an approval link with the exact call first. You see the group and the wording before anything goes out."
+        },
+        {
+          "q": "Can ChatGPT read the replies customers send back?",
+          "a": "No tool here reads replies. The tools cover sending, templates, contacts, groups and reports."
+        },
+        {
+          "q": "Where does my API key live?",
+          "a": "Corsair stores it encrypted and adds it when it calls SMS Alert. ChatGPT sees results only."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "SMS Alert MCP in Cursor / Grok Build: templates next to your code",
+      "desc": "Add SMS Alert to Cursor / Grok Build through Corsair: keep templates in step with your code and check delivery after a test.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect SMS Alert. The agent can then line up your SMS templates with the strings in your project and read delivery reports after a test.",
+      "approvalNote": "Texts are real, so a send is destructive and Cautious mode asks first. Saving a template is only a write and runs without asking.",
+      "prompts": [
+        {
+          "q": "Find every SMS string in <code>locales/en.json</code> and check which ones exist as templates in SMS Alert.",
+          "p": "The agent reads the file in your project, then calls List SMS templates and reports which strings have no template. Nothing changes in SMS Alert.",
+          "uses": [
+            "templates.list"
+          ]
+        },
+        {
+          "q": "Add a template for the OTP wording I just changed in <code>auth/otp.ts</code>.",
+          "p": "The agent reads the diff in your editor, then calls Create an SMS template with the new wording. It is a write and runs in Cautious mode.",
+          "uses": [
+            "templates.create"
+          ]
+        },
+        {
+          "q": "Send a test text to 07700 900123 using the 'order shipped' template, then check the delivery report.",
+          "p": "The agent calls Send an SMS, which waits for your approval in Cautious mode, then Get delivery reports for that batch.",
+          "uses": [
+            "messages.send",
+            "reports.delivery"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "We looked for an official SMS Alert MCP server on 15 Dec 2026 and found none, so Corsair is the way to use SMS Alert from Cursor / Grok Build."
+      },
+      "faq": [
+        {
+          "q": "Can the agent edit a template in place?",
+          "a": "This page uses Create an SMS template for new wording. The catalog also has a template update tool, which is a write and runs in Cautious mode."
+        },
+        {
+          "q": "Does the agent need my phone number list?",
+          "a": "No. It can read contacts and groups from SMS Alert when you ask, so you do not paste numbers into the chat."
+        },
+        {
+          "q": "How do I stop sends but keep reads?",
+          "a": "Switch the link to Read mode to keep reads and refuse sends."
+        }
+      ]
+    },
+    "codex": {
+      "title": "SMS Alert MCP in Codex: credits, templates and delivery checks",
+      "desc": "Add SMS Alert to Codex through Corsair: read credits, list templates and check delivery after a test run.",
+      "hero": "Add Corsair to Codex and connect SMS Alert. Codex can read your credits and templates while it edits the notification code in your repo, and it asks before any real text goes out.",
+      "approvalNote": "A send is destructive, so Cautious mode asks first. Cancelling a scheduled campaign is destructive too. A template save is a write and goes through.",
+      "prompts": [
+        {
+          "q": "Read <code>notify/rates.py</code>, then check my credits and tell me how many texts the test suite can send.",
+          "p": "Codex reads the file in your terminal, then calls Get SMS credits and works out the number from the file's counts.",
+          "uses": [
+            "account.balance"
+          ]
+        },
+        {
+          "q": "Get my SMS templates and fix the placeholders in <code>templates.json</code> so they match.",
+          "p": "Codex calls List SMS templates, then edits the file in your repo to match the placeholders it found. SMS Alert is not changed.",
+          "uses": [
+            "templates.list"
+          ]
+        },
+        {
+          "q": "I scheduled a campaign by mistake from the script. Cancel it and show the sent campaigns after.",
+          "p": "Codex calls Cancel a scheduled campaign, which waits for your approval in Cautious mode, then List sent campaigns.",
+          "uses": [
+            "schedules.cancel",
+            "reports.sent"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "As of 15 Dec 2026 no official SMS Alert MCP server turned up, so in Codex the way in is Corsair."
+      },
+      "faq": [
+        {
+          "q": "Can Codex cancel a campaign that already went out?",
+          "a": "No. Cancel a scheduled campaign stops a campaign that has not gone out yet. A sent text stays sent."
+        },
+        {
+          "q": "Will Codex see my API key in the repo?",
+          "a": "No. The key is stored in Corsair, not in your repo or in the Codex config file."
+        },
+        {
+          "q": "Can I use SMS Alert from two Corsair accounts?",
+          "a": "Yes. Corsair connects up to five accounts for each app, so a test account and a live account can sit side by side."
+        }
+      ]
+    }
+  }
+}

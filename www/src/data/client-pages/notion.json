@@ -1,0 +1,415 @@
+{
+  "id": "notion",
+  "name": "Notion",
+  "signin": {
+    "label": "Notion sign-in",
+    "text": "Connect Notion with OAuth, or paste a Notion integration key. Notion asks which pages to share, and Corsair can reach only those. Your AI client never sees the token."
+  },
+  "compare": {
+    "h2": "Notion's own MCP server or Corsair",
+    "cols": [
+      "Notion's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add <code>https://mcp.notion.com/mcp</code> as a custom MCP server and sign in with OAuth.",
+          "Add Corsair once, then connect Notion with OAuth or an integration key."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Search your workspace, create and edit pages, manage databases and save personal memories.",
+          "74 tools: pages, databases, views, comments and file uploads. A few need a personal access token or a Business plan."
+        ]
+      },
+      {
+        "k": "Access",
+        "cells": [
+          "Your Notion account, through the OAuth consent.",
+          "Only the pages you share with the connection."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Notion only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Notion MCP overview",
+        "url": "https://developers.notion.com/guides/mcp/overview"
+      },
+      {
+        "label": "Connect to Notion MCP",
+        "url": "https://developers.notion.com/guides/mcp/get-started-with-mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "pages.createPage",
+      "label": "Create a page"
+    },
+    "destructive": {
+      "op": "pages.updateMarkdown",
+      "label": "Edit a page's content"
+    }
+  },
+  "stats": {
+    "total": 74,
+    "read": 39,
+    "write": 21,
+    "destructive": 14
+  },
+  "tools": {
+    "pages.searchPage": {
+      "label": "Search page titles",
+      "desc": "Matches titles only, among pages shared with Corsair.",
+      "risk": "read"
+    },
+    "pages.getMarkdown": {
+      "label": "Read a page as Markdown",
+      "desc": "A page's content as Notion-flavored Markdown.",
+      "risk": "read"
+    },
+    "dataSources.query": {
+      "label": "Query a database",
+      "desc": "Rows with filters and sorting.",
+      "risk": "read"
+    },
+    "dataSources.createPage": {
+      "label": "Add a row to a database",
+      "desc": "A new row with properties for that database.",
+      "risk": "write"
+    },
+    "pages.createPage": {
+      "label": "Create a page",
+      "desc": "A new page under a page or in a database.",
+      "risk": "write"
+    },
+    "pages.updateMarkdown": {
+      "label": "Edit a page's content",
+      "desc": "Insert, replace or rewrite page text. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "databases.getDatabase": {
+      "label": "Get a database",
+      "desc": "Info about one database.",
+      "risk": "read"
+    },
+    "comments.create": {
+      "label": "Comment on a page",
+      "desc": "Starts a discussion on a page. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "pages.archivePage": {
+      "label": "Archive a page",
+      "desc": "Sends a page to the trash. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Notion MCP in Claude: search, summarize and update your workspace",
+      "desc": "Use Notion in Claude through Corsair: summarize pages, query databases and add rows. Compared with Notion's own MCP server, which is better for most people.",
+      "hero": "Add Corsair to Claude and connect Notion. Claude can then read your pages, query your databases and add rows, and ask before it edits the text of a page.",
+      "approvalNote": "Adding a row or creating a page is only a write, so Cautious mode runs it at once. Editing a page's content, archiving a page and commenting are destructive, so they ask first.",
+      "prompts": [
+        {
+          "q": "Find the Q1 planning page and summarize the decisions and the open questions.",
+          "p": "Claude calls Search page titles, then Read a page as Markdown, and writes the two lists. Notion stays as it is.",
+          "uses": [
+            "pages.searchPage",
+            "pages.getMarkdown"
+          ]
+        },
+        {
+          "q": "Which tasks in my Tasks database are due this week and not done? Group them by owner in a table.",
+          "p": "Claude calls Query a database with a filter on due date and status, then builds the table.",
+          "uses": [
+            "dataSources.query"
+          ]
+        },
+        {
+          "q": "Add the three action items we just agreed to my Tasks database, owner Priya, due Friday.",
+          "p": "Claude calls Add a row to a database three times. Each is a write, so Cautious mode runs them without asking.",
+          "uses": [
+            "dataSources.createPage"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Notion's page names Claude as a client you can connect.",
+          "Yes. Add Corsair as a custom connector, then connect Notion."
+        ],
+        "picks": [
+          {
+            "t": "<b>Notion is the only tool, and you want everything Notion offers?</b> Pick Notion's own server. It is official and it saves personal memories."
+          },
+          {
+            "t": "<b>Notion with your mail, your tracker and the rest, one connector in Claude?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude rewrite a page I care about?",
+          "a": "Edit a page's content is destructive, so Cautious mode asks first and you see the exact change in the approval link."
+        },
+        {
+          "q": "Which pages can Claude see?",
+          "a": "Only pages you share with the Corsair connection. Search page titles also matches titles only, not page text."
+        },
+        {
+          "q": "Can Claude add a row without asking?",
+          "a": "It can, if the link is on Cautious. Adding a row is a write, and writes run. Switch to Strict to approve each one."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Notion MCP in Claude Code: specs and release notes next to your repo",
+      "desc": "Add Notion to Claude Code through Corsair: check your repo against a Notion spec, create release pages and update docs. Compared with Notion's own server.",
+      "hero": "Add Corsair to Claude Code and connect Notion. Claude Code can then read a spec page, compare it with your repo and write release notes into Notion, asking before it edits an existing page.",
+      "approvalNote": "Creating a page is only a write and runs at once. Editing the text of a page is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Read the 'Release checklist' page in Notion and tell me which steps <code>.github/workflows/release.yml</code> does not cover.",
+          "p": "Claude Code calls Search page titles and Read a page as Markdown, then reads the workflow in your terminal and lists the gaps.",
+          "uses": [
+            "pages.searchPage",
+            "pages.getMarkdown"
+          ]
+        },
+        {
+          "q": "Create a Notion page 'Release 4.2 notes' from the top section of <code>CHANGELOG.md</code>.",
+          "p": "Claude Code reads the file in your repo, then calls Create a page. Creating is a write, so Cautious mode runs it.",
+          "uses": [
+            "pages.createPage"
+          ]
+        },
+        {
+          "q": "Update the 'API conventions' page with the error format in <code>docs/errors.md</code>.",
+          "p": "Claude Code calls Edit a page's content with the new section. Cautious mode asks first and shows the exact change.",
+          "uses": [
+            "pages.updateMarkdown"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a custom MCP server. Notion's docs say to configure the client directly.",
+          "Yes. Two commands add Corsair to Claude Code, and Notion comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Notion, from a terminal?</b> Choose Notion's server with its URL. Notion built it."
+          },
+          {
+            "t": "<b>Notion in the same session as GitHub, Linear and Sentry, with approval before page edits?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code read my whole workspace?",
+          "a": "Only the pages you shared with the connection. A page that is not shared will not show in a search."
+        },
+        {
+          "q": "Will it overwrite my page?",
+          "a": "An edit is destructive, so Cautious mode asks first. The approval link shows the change before it runs."
+        },
+        {
+          "q": "Can it link a page to a commit?",
+          "a": "Claude Code can read <code>git log</code> and put the hash in the page text it writes."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Notion MCP in ChatGPT: weekly updates and tables from your workspace",
+      "desc": "Use Notion in ChatGPT through Corsair: turn a database into a chart, draft pages and comment with approval. Compared with Notion's own server.",
+      "hero": "Add Corsair to ChatGPT and connect Notion. ChatGPT can then turn a database into a table or a chart, draft a page for you and ask first before it comments or edits.",
+      "approvalNote": "Creating a page or a row is only a write and runs at once. Editing, archiving and commenting are destructive and ask first.",
+      "prompts": [
+        {
+          "q": "Take my Projects database, chart how many projects sit in each status and write a four-line weekly update.",
+          "p": "ChatGPT calls Get a database, then Query a database, and draws the chart from the counts before it writes the update.",
+          "uses": [
+            "databases.getDatabase",
+            "dataSources.query"
+          ]
+        },
+        {
+          "q": "Draft meeting notes for the Larkspur kickoff as a new page under Meetings.",
+          "p": "ChatGPT writes the notes in the chat, then calls Create a page. Cautious mode lets it through at once.",
+          "uses": [
+            "pages.createPage"
+          ]
+        },
+        {
+          "q": "Comment on the roadmap page that Q2 needs a decision by Friday.",
+          "p": "ChatGPT calls Comment on a page. Cautious mode gives you the approval link first, because a comment reaches other people.",
+          "uses": [
+            "comments.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Notion's page names ChatGPT as a client you can connect.",
+          "Yes. Install Corsair from ChatGPT's plugin directory, then connect Notion."
+        ],
+        "picks": [
+          {
+            "t": "<b>Notion only, in ChatGPT?</b> Pick Notion's own server if your plan lets you add one. It is official."
+          },
+          {
+            "t": "<b>Notion beside your mail and tracker, in one ChatGPT link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Why does a comment ask for approval?",
+          "a": "In Corsair, starting a discussion counts as destructive because other people see it. Expect an approval link first."
+        },
+        {
+          "q": "Can ChatGPT read page text across the workspace?",
+          "a": "It reads a page you point to. Search page titles matches titles only."
+        },
+        {
+          "q": "Is the chart live?",
+          "a": "It reflects the rows at the moment ChatGPT queried. Ask again for fresh numbers."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Notion MCP in Cursor / Grok Build: specs and decisions beside your code",
+      "desc": "Use Notion in Cursor / Grok Build through Corsair: read specs, log decisions as pages and update docs after approval. Compared with Notion's own server.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect Notion. The agent can then read a spec page while it edits your project and write a decision record back to Notion.",
+      "approvalNote": "A new page is a write and goes through. Editing a page's text is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Read the 'Checkout redesign' spec in Notion and list what <code>app/checkout/</code> does not implement yet.",
+          "p": "The agent calls Search page titles and Read a page as Markdown, then reads the folder in your project and lists the gaps.",
+          "uses": [
+            "pages.searchPage",
+            "pages.getMarkdown"
+          ]
+        },
+        {
+          "q": "Write a decision record about switching our queue library and save it as a Notion page.",
+          "p": "The agent reads your recent diff, then calls Create a page with the record. Cautious mode lets that call through.",
+          "uses": [
+            "pages.createPage"
+          ]
+        },
+        {
+          "q": "Replace the 'Setup' section of the onboarding page with the steps in <code>README.md</code>.",
+          "p": "The agent calls Edit a page's content. Cautious mode asks first and shows the new text.",
+          "uses": [
+            "pages.updateMarkdown"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a custom MCP server in the client's settings.",
+          "Yes. A link or an mcp.json entry adds Corsair, and Notion follows."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Notion, in your editor?</b> Choose Notion's own server."
+          },
+          {
+            "t": "<b>Notion with your repo host and tracker behind one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent see private pages?",
+          "a": "Only ones you shared with the connection."
+        },
+        {
+          "q": "Does the agent need a Notion page ID?",
+          "a": "Not always. It can search titles first, then read the page it finds."
+        },
+        {
+          "q": "Can I use it in the Grok Build terminal?",
+          "a": "Yes. Use the Grok Build command in the setup steps, with the same URL."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Notion MCP in Codex: bug lists and docs next to your repo",
+      "desc": "Add Notion to Codex through Corsair: pull a bug database into your session, log fixes and archive stale pages. Compared with Notion's own server.",
+      "hero": "Add Corsair to Codex and connect Notion. Codex can then read a bug database while it fixes your repo, log each fix as a row and archive stale pages after you approve.",
+      "approvalNote": "Adding a row is only a write and runs at once. Archiving a page is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Query the Bugs database for open items labeled 'checkout' and suggest which ones the code in <code>src/checkout/</code> might cause.",
+          "p": "Codex calls Query a database, reads the folder in your repo and links each bug to a file.",
+          "uses": [
+            "dataSources.query"
+          ]
+        },
+        {
+          "q": "I fixed the bug in the last commit. Add a row to the Fixes database with the commit message.",
+          "p": "Codex reads <code>git log</code> in your terminal, then calls Add a row to a database. Cautious mode runs it.",
+          "uses": [
+            "dataSources.createPage"
+          ]
+        },
+        {
+          "q": "Archive the page 'Old deploy runbook'. It is replaced by <code>docs/deploy.md</code>.",
+          "p": "Codex calls Archive a page. Cautious mode asks first, because it sends the page to the trash.",
+          "uses": [
+            "pages.archivePage"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a custom MCP server with its URL.",
+          "Yes. Codex takes the add command above, and Notion comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Notion, from Codex?</b> Take Notion's own server."
+          },
+          {
+            "t": "<b>Notion plus the other tools Codex needs for the repo, in one session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex restore an archived page?",
+          "a": "This page lists no restore tool. Archiving sends the page to the trash."
+        },
+        {
+          "q": "Can Codex change database properties?",
+          "a": "Updating a database page's properties is a write, and changing a data source schema is destructive."
+        },
+        {
+          "q": "Where does the sign-in token live?",
+          "a": "In Corsair. Codex gets results only."
+        }
+      ]
+    }
+  }
+}

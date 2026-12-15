@@ -1,0 +1,405 @@
+{
+  "id": "whatsapp",
+  "name": "WhatsApp",
+  "signin": {
+    "label": "WhatsApp token",
+    "text": "WhatsApp Business uses a Meta access token, not a sign-in. Corsair asks for the token, your phone number ID, your business account ID and a webhook verify token. Your AI client never sees them.",
+    "warn": "Messages go from your business number to real customers. Corsair treats a send as a write, so the default mode sends at once."
+  },
+  "compare": {
+    "h2": "Meta's WhatsApp Business Tools server or Corsair",
+    "cols": [
+      "Meta's WhatsApp Business Tools MCP"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add <code>https://mcp.facebook.com/whatsapp_business_tools</code> and sign in with your Meta developer account. It is in beta and rolls out slowly, so it may not be on your account yet.",
+          "Add Corsair once, then paste a Meta access token with your phone number ID and business account ID."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Finds your businesses and WhatsApp accounts, onboards and registers phone numbers, manages templates, configures webhooks and sends messages.",
+          "11 tools: templates, phone numbers, the business profile, media and messages. No number onboarding and no webhook setup."
+        ]
+      },
+      {
+        "k": "Needs",
+        "cells": [
+          "Admin access to a business, a WhatsApp-enabled app you administer and accepted Cloud API terms.",
+          "A token that can use your phone number and business account."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "WhatsApp only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Meta's WhatsApp Business Tools MCP page, updated 11 Dec 2026",
+        "url": "https://developers.facebook.com/documentation/mcp/whatsapp-business-tools-mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "messages.send",
+      "label": "Send a WhatsApp message"
+    }
+  },
+  "stats": {
+    "total": 11,
+    "read": 6,
+    "write": 5,
+    "destructive": 0
+  },
+  "tools": {
+    "messageTemplates.list": {
+      "label": "List message templates",
+      "desc": "Every template on the account.",
+      "risk": "read"
+    },
+    "messageTemplates.getStatus": {
+      "label": "Get template status",
+      "desc": "Whether Meta approved one template.",
+      "risk": "read"
+    },
+    "phoneNumbers.list": {
+      "label": "List phone numbers",
+      "desc": "The numbers on the WhatsApp Business Account.",
+      "risk": "read"
+    },
+    "phoneNumbers.get": {
+      "label": "Check phone number health",
+      "desc": "Validates credentials and reports one number's health.",
+      "risk": "read"
+    },
+    "messages.send": {
+      "label": "Send a WhatsApp message",
+      "desc": "Sends a text, media, template or interactive message to a real customer. Runs at once in Cautious mode.",
+      "risk": "write"
+    },
+    "messageTemplates.create": {
+      "label": "Create a message template",
+      "desc": "Submit a new template wording.",
+      "risk": "write"
+    },
+    "businessProfiles.get": {
+      "label": "Get the business profile",
+      "desc": "The public profile customers see.",
+      "risk": "read"
+    },
+    "messageTemplates.delete": {
+      "label": "Delete a message template",
+      "desc": "Removes a template by name. A write, so Cautious mode runs it.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "WhatsApp MCP in Claude: templates, numbers and customer messages",
+      "desc": "Use WhatsApp Business in Claude through Corsair: review templates, check number health and send messages. Compared with Meta's own server.",
+      "hero": "Add Corsair to Claude and connect WhatsApp Business with a Meta access token. Claude can then review your templates, check a number's health and send a customer message.",
+      "approvalNote": "Sending a WhatsApp message is only a write in Corsair, so Cautious mode sends it at once to a real customer. Choose Strict to approve each message first. Deleting a template is also only a write.",
+      "prompts": [
+        {
+          "q": "Which of my WhatsApp templates are still waiting for Meta to approve, and which got rejected?",
+          "p": "Claude calls List message templates, then Get template status for the unclear ones, and sorts them into a short table.",
+          "uses": [
+            "messageTemplates.list",
+            "messageTemplates.getStatus"
+          ]
+        },
+        {
+          "q": "Is the number we use for Halden Dental reminders healthy? Explain it so a front-desk manager can read it.",
+          "p": "Claude calls List phone numbers and Check phone number health, then explains the result in plain words.",
+          "uses": [
+            "phoneNumbers.list",
+            "phoneNumbers.get"
+          ]
+        },
+        {
+          "q": "Send the 'appointment_reminder' template to +44 7700 900123 for Priya, Tuesday at 10:30.",
+          "p": "Claude calls Send a WhatsApp message with the template and the two values. Cautious mode sends it straight away, and Strict makes it ask first.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a connector. Claude Desktop is on Meta's supported list. Claude on the web is not on Meta's list.",
+          "Yes. Add Corsair as a custom connector, then connect WhatsApp."
+        ],
+        "picks": [
+          {
+            "t": "<b>You manage the WhatsApp setup itself, such as onboarding numbers or webhooks?</b> Use Meta's server once it is on your account. It does more, but it is still in beta."
+          },
+          {
+            "t": "<b>You send and review messages next to your CRM and your other apps?</b> Use Corsair as the single link in Claude.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude message a customer without asking?",
+          "a": "In Cautious mode, the default, yes. Sends count as writes in Corsair, and writes go through in Cautious mode. Set the link to Strict and every message waits for your approval."
+        },
+        {
+          "q": "What do I need before I connect WhatsApp?",
+          "a": "A Meta system-user access token, your phone number ID and your business account ID. A webhook verify token is a fourth field."
+        },
+        {
+          "q": "Can Claude read the replies customers send?",
+          "a": "No tool here fetches customer replies, though Corsair can mark an incoming message as read."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "WhatsApp MCP in Claude Code: test your messaging code",
+      "desc": "Add WhatsApp Business to Claude Code through Corsair: check templates against your repo and send a test message. Compared with Meta's own server.",
+      "hero": "Add Corsair to Claude Code and connect WhatsApp Business. Claude Code can then match your templates to the code that sends them and send a test message to a number you name.",
+      "approvalNote": "A send is only a write, so Cautious mode runs it at once from your terminal session. Set your link to Strict to approve each test message.",
+      "prompts": [
+        {
+          "q": "List my WhatsApp templates and flag every template name in <code>src/notifications/</code> that does not exist in the account.",
+          "p": "Claude Code calls List message templates, searches the repo for template names and lists the mismatches. No message goes out.",
+          "uses": [
+            "messageTemplates.list"
+          ]
+        },
+        {
+          "q": "Create a template from the wording in <code>templates/order_ready.json</code>, then check its status.",
+          "p": "Claude Code reads the file in your terminal, calls Create a message template, then Get template status. Both calls run in Cautious mode.",
+          "uses": [
+            "messageTemplates.create",
+            "messageTemplates.getStatus"
+          ]
+        },
+        {
+          "q": "Send the 'order_ready' template to my own number +44 7700 900123 so I can test the handler in this repo.",
+          "p": "Claude Code calls Send a WhatsApp message. Cautious mode runs it at once, so use your own number for tests.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Claude Code is on Meta's supported list.",
+          "Yes. Two commands add Corsair to Claude Code, and WhatsApp comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>You build on the WhatsApp Cloud API and want number onboarding and webhook setup in the agent?</b> Go with Meta's server, which lists Claude Code."
+          },
+          {
+            "t": "<b>Message tests next to GitHub, Sentry and your other apps in one session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can a test message reach a real customer by mistake?",
+          "a": "Yes, if you give it a real number. The call goes to the number in the prompt. Use your own number for tests and keep the link on Strict."
+        },
+        {
+          "q": "Does Claude Code set up my webhook?",
+          "a": "No. The tools here cover templates, numbers, the profile, media and messages. Meta's server lists webhook configuration."
+        },
+        {
+          "q": "Where does the Meta token sit?",
+          "a": "It sits in Corsair, stored encrypted. It is not in your repo or in Claude Code's settings."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "WhatsApp MCP in ChatGPT: review templates and send messages",
+      "desc": "Use WhatsApp Business in ChatGPT through Corsair: tabulate templates, draft new wording and send a message. Compared with Meta's own server.",
+      "hero": "Add Corsair to ChatGPT and connect WhatsApp Business with a Meta access token. ChatGPT can then tabulate your templates, draft new ones and send a message to a customer.",
+      "approvalNote": "There is no destructive tool here. Sending a message and deleting a template are both writes, so Cautious mode runs them without asking. Choose Strict when ChatGPT should ask before sending.",
+      "prompts": [
+        {
+          "q": "Give me a table of every template with its status, and call out the ones I have not used lately.",
+          "p": "ChatGPT calls List message templates and Get template status for each, then builds the table. Usage is not in the data, so it says which ones it cannot judge.",
+          "uses": [
+            "messageTemplates.list",
+            "messageTemplates.getStatus"
+          ]
+        },
+        {
+          "q": "Draft a friendly reschedule notice for Halden Dental in two languages and submit it as a template.",
+          "p": "ChatGPT writes both versions in the chat, then calls Create a message template for each. Meta decides whether to approve them.",
+          "uses": [
+            "messageTemplates.create"
+          ]
+        },
+        {
+          "q": "Tell Ravi at +44 7700 900456 that his invoice is ready, using the 'invoice_ready' template.",
+          "p": "ChatGPT calls Send a WhatsApp message. Cautious mode sends it at once, so read the draft first.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. ChatGPT is on Meta's supported list.",
+          "Yes. Install Corsair from ChatGPT's plugin directory, then connect WhatsApp."
+        ],
+        "picks": [
+          {
+            "t": "<b>WhatsApp is the only app and you can get Meta's server on your account?</b> Pick Meta's. It is the vendor's own and it does more of the setup work."
+          },
+          {
+            "t": "<b>Messages and templates next to the rest of your tools in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Who approves a new template?",
+          "a": "Meta does. Corsair submits the template and Get template status shows the result."
+        },
+        {
+          "q": "Can ChatGPT send media?",
+          "a": "The send tool accepts text, media, template and interactive messages, and a separate tool uploads media."
+        },
+        {
+          "q": "Is my customer list sent to ChatGPT?",
+          "a": "Only the numbers and text you put in the chat or that a tool returns. Corsair does not hand ChatGPT your token."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "WhatsApp MCP in Cursor / Grok Build: messaging code and live templates",
+      "desc": "Use WhatsApp Business in Cursor / Grok Build through Corsair: check templates against your project and send a test message.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect WhatsApp Business. The agent can then check your project's template names against the live account and send a test message.",
+      "approvalNote": "A send is only a write, so Cautious mode runs it at once. Meta's own server does not list Cursor as a supported client, which is one reason to use Corsair here.",
+      "prompts": [
+        {
+          "q": "My route <code>app/api/wa/route.ts</code> sends the 'welcome' template. Does that template exist and is it approved?",
+          "p": "The agent reads the route in your project, then calls Get template status for it and reports the result.",
+          "uses": [
+            "messageTemplates.getStatus"
+          ]
+        },
+        {
+          "q": "Show my business profile and the phone numbers on the account so I can fill in <code>config/whatsapp.ts</code>.",
+          "p": "The agent calls Get the business profile and List phone numbers, then edits the config file in your project with the values.",
+          "uses": [
+            "businessProfiles.get",
+            "phoneNumbers.list"
+          ]
+        },
+        {
+          "q": "Send the 'welcome' template to +44 7700 900123 and add the response to the test log in this project.",
+          "p": "The agent calls Send a WhatsApp message. Cautious mode runs it at once and the agent shows you the reply.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Not on Meta's supported list, which names Claude Code, Claude Desktop, ChatGPT, Codex CLI and the Codex app.",
+          "Yes. A link or an mcp.json entry adds Corsair, and WhatsApp follows."
+        ],
+        "picks": [
+          {
+            "t": "<b>Cursor is your editor and you want Meta's server?</b> Check Meta's list first. Cursor is not named there."
+          },
+          {
+            "t": "<b>WhatsApp tools in Cursor / Grok Build today, next to your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent edit my template wording after it is approved?",
+          "a": "This page lists create, list, status and delete tools for templates. Meta decides what an approved template may change."
+        },
+        {
+          "q": "Does the agent need the webhook verify token?",
+          "a": "Only when you connect WhatsApp in Corsair, as a field. The agent never reads it."
+        },
+        {
+          "q": "Can I stop sends and keep reads?",
+          "a": "Yes. Set the link to Read mode. Reads run, and the send is refused."
+        }
+      ]
+    },
+    "codex": {
+      "title": "WhatsApp MCP in Codex: messaging tests from your repo",
+      "desc": "Add WhatsApp Business to Codex through Corsair: check numbers and templates, and send a test message. Compared with Meta's own server.",
+      "hero": "Add Corsair to Codex and connect WhatsApp Business. Codex can then check your numbers and templates while it edits your messaging code, and send a test message you name.",
+      "approvalNote": "A send and a template delete are both writes, so Cautious mode lets them through. Choose Strict if you want an approval on both.",
+      "prompts": [
+        {
+          "q": "Check that the number in <code>.env.example</code> is on my account and healthy before I run the integration tests.",
+          "p": "Codex reads the file in your terminal, then calls List phone numbers and Check phone number health for that number.",
+          "uses": [
+            "phoneNumbers.list",
+            "phoneNumbers.get"
+          ]
+        },
+        {
+          "q": "Delete the template 'promo_summer_old' and remove its name from <code>templates.ts</code>.",
+          "p": "Codex calls Delete a message template, then edits the file in your repo. Deleting is a write, so Cautious mode runs it without asking.",
+          "uses": [
+            "messageTemplates.delete"
+          ]
+        },
+        {
+          "q": "Send the 'order_ready' template to +44 7700 900123 and paste the result into <code>docs/test-log.md</code>.",
+          "p": "Codex calls Send a WhatsApp message and writes the result into that file. Cautious mode runs the send at once.",
+          "uses": [
+            "messages.send"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Codex CLI and the Codex app are on Meta's supported list.",
+          "Yes. Codex takes the add command above, and WhatsApp comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>You manage numbers and webhooks as well as messages?</b> Pick Meta's server, which lists Codex."
+          },
+          {
+            "t": "<b>Message tests and other apps in one Codex session, with Strict available?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex delete a template by accident?",
+          "a": "Yes, because deleting a template is a write in Corsair and Cautious mode runs it. Use Strict to approve each delete."
+        },
+        {
+          "q": "Does Codex see my Meta token?",
+          "a": "No. The token stays in Corsair, not in your repo or in the Codex config."
+        },
+        {
+          "q": "Is the WhatsApp page for a personal number?",
+          "a": "No. These tools use the WhatsApp Business Platform with a phone number ID and a business account ID."
+        }
+      ]
+    }
+  }
+}

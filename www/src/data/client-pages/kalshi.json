@@ -1,0 +1,445 @@
+{
+  "id": "kalshi",
+  "name": "Kalshi",
+  "signin": {
+    "label": "Kalshi key",
+    "text": "Kalshi uses an API key, not a sign-in. On your Kalshi profile, under API Keys, choose Create New API Key. In Corsair, paste the Key ID, then open the .key file Kalshi downloads and paste all of it, BEGIN and END lines included. Kalshi shows the private key once.",
+    "warn": "Corsair calls Kalshi's live exchange, not the demo. An order spends real money."
+  },
+  "compare": {
+    "h2": "Kalshi's own server or Corsair",
+    "cols": [
+      "Kalshi's server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Kalshi hosts it at api.elections.kalshi.com/mcp, and it is also a ChatGPT plugin. Market data works without an account; sign in with Kalshi for your portfolio.",
+          "Add Corsair to your client, then paste a Kalshi API key ID and private key."
+        ]
+      },
+      {
+        "k": "Markets",
+        "cells": [
+          "Search markets, read odds, rules and order books (10 levels a side).",
+          "Markets, events, series, order books, trades, price history, live and historical data."
+        ]
+      },
+      {
+        "k": "Your account",
+        "cells": [
+          "Balance, positions, orders, fills and settlements.",
+          "The same, plus subaccounts, transfers, deposits and withdrawals."
+        ]
+      },
+      {
+        "k": "Orders",
+        "cells": [
+          "Does not place or cancel orders. It gives you a link to finish the order on Kalshi.",
+          "Place, change and cancel orders, batches and order groups, each after your approval in Cautious mode."
+        ]
+      },
+      {
+        "k": "Perps, alerts",
+        "cells": [
+          "Perps and price alerts.",
+          "Neither."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Kalshi only.",
+          "1,000+ apps behind the same link."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Kalshi's MCP docs",
+        "url": "https://docs.kalshi.com/getting_started/mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "portfolio.subaccounts.transfer",
+      "label": "Move cash between your subaccounts"
+    },
+    "destructive": {
+      "op": "orders.create",
+      "label": "Place, change or cancel an order"
+    }
+  },
+  "stats": {
+    "total": 125,
+    "read": 86,
+    "write": 14,
+    "destructive": 25
+  },
+  "tools": {
+    "portfolio.positions": {
+      "label": "List positions",
+      "desc": "Market and event positions, with closed markets that wait to settle.",
+      "risk": "read"
+    },
+    "markets.get": {
+      "label": "Get a market",
+      "desc": "One market by ticker, with its price ranges.",
+      "risk": "read"
+    },
+    "markets.candlesticks": {
+      "label": "Get price history",
+      "desc": "Candles by the minute, hour or day.",
+      "risk": "read"
+    },
+    "orders.list": {
+      "label": "List orders",
+      "desc": "Orders by status or market.",
+      "risk": "read"
+    },
+    "orders.cancel": {
+      "label": "Cancel an order",
+      "desc": "Cancel what is left of a resting order.",
+      "risk": "destructive"
+    },
+    "orders.create": {
+      "label": "Place an order",
+      "desc": "Spends real money. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "portfolio.balance": {
+      "label": "Get balance",
+      "desc": "Cash balance and portfolio value.",
+      "risk": "read"
+    },
+    "markets.orderbook": {
+      "label": "Get the order book",
+      "desc": "Bids for one market.",
+      "risk": "read"
+    },
+    "portfolio.fills": {
+      "label": "List fills",
+      "desc": "Order fills for the account.",
+      "risk": "read"
+    },
+    "portfolio.subaccounts.transfer": {
+      "label": "Move cash between subaccounts",
+      "desc": "A write. Runs at once in Cautious mode.",
+      "risk": "write"
+    },
+    "portfolio.subaccounts.balances": {
+      "label": "Get subaccount balances",
+      "desc": "Balance of every subaccount.",
+      "risk": "read"
+    },
+    "portfolio.restingOrderValue": {
+      "label": "Get resting order value",
+      "desc": "Cash held by resting orders.",
+      "risk": "read"
+    },
+    "markets.trades": {
+      "label": "List recent trades",
+      "desc": "The latest trades, for one market or all.",
+      "risk": "read"
+    },
+    "orders.cancelAll": {
+      "label": "Cancel all resting orders",
+      "desc": "Every resting order on the account.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Kalshi MCP in Claude: read your positions, approve every order",
+      "desc": "Connect Kalshi to Claude through Corsair: read order books and your portfolio, and cancel or place orders only after you approve. Compared with Kalshi's own server.",
+      "hero": "Connect Kalshi to Claude through Corsair and Claude can read order books and your portfolio. In the default mode, orders wait for your approval.",
+      "approvalNote": "Cancelling and placing orders are destructive, so Cautious mode asks first. Moving cash between subaccounts is only a write, so Claude can do it without asking. Choose Strict if cash moves should wait for you too.",
+      "prompts": [
+        {
+          "q": "Which of my open positions closes first, and what do I make or lose on it?",
+          "p": "Claude calls List positions, then Get a market for each one to read its close time, and sets the answer out in a table.",
+          "uses": [
+            "portfolio.positions",
+            "markets.get"
+          ]
+        },
+        {
+          "q": "Put the last 30 days of price history for my two largest positions side by side in one table.",
+          "p": "Claude calls Get price history for each market and lines up the daily closes.",
+          "uses": [
+            "markets.candlesticks"
+          ]
+        },
+        {
+          "q": "Cancel my resting order on the Fed rate market.",
+          "p": "Claude calls List orders to find it, then Cancel an order. In Cautious mode you approve the cancel from a link first.",
+          "uses": [
+            "orders.list",
+            "orders.cancel"
+          ]
+        }
+      ],
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Looking up markets, checking your portfolio, perps or price alerts?</b> Use Kalshi's own server. Market data works there without an account."
+          },
+          {
+            "t": "<b>Claude placing or cancelling orders once you approve, or Kalshi in the same chat as your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude place a Kalshi order?",
+          "a": "Yes, through Corsair. Placing an order is destructive, so Cautious mode asks you first. Kalshi's own server cannot place orders."
+        },
+        {
+          "q": "Does Corsair trade on Kalshi's demo exchange?",
+          "a": "No. Hosted Corsair calls the live exchange, so an order spends real money. Test your prompts with read tools first."
+        },
+        {
+          "q": "Does Claude get my Kalshi private key?",
+          "a": "No. Corsair stores it encrypted and adds it to each call. Claude gets only what Kalshi returns."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Kalshi MCP in Claude Code: markets and positions in your trading scripts",
+      "desc": "Add Kalshi to Claude Code through Corsair: pull candles and orders into your repo, and place orders only after you approve. Compared with Kalshi's own server.",
+      "hero": "Add Corsair to Claude Code, connect Kalshi, and Claude Code can pull candles and your orders into the scripts and tests of your repo.",
+      "approvalNote": "A script that places orders can lose real money. Keep your link in Cautious, which asks before each order, or in Strict. Moving cash between subaccounts is only a write, so Cautious runs it without asking.",
+      "prompts": [
+        {
+          "q": "Fetch the last 14 days of candles for the market in this repo's config file and save them as a CSV in data/.",
+          "p": "Claude Code reads the ticker from your config, calls Get price history and writes the CSV to your repo. This call only reads Kalshi.",
+          "uses": [
+            "markets.candlesticks"
+          ]
+        },
+        {
+          "q": "My bot logs every order it wants to place. Compare tonight's log to my real resting orders and list the mismatches.",
+          "p": "Claude Code reads the log file in your terminal, calls List orders and prints the differences.",
+          "uses": [
+            "orders.list"
+          ]
+        },
+        {
+          "q": "Run my strategy script in dry-run mode, then place its 5-contract order if the output looks right.",
+          "p": "Claude Code runs the script in your terminal, then calls Place an order. In Cautious mode you approve the order from a link first.",
+          "uses": [
+            "orders.create"
+          ]
+        }
+      ],
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Reading markets and your portfolio into scripts, with no orders?</b> Choose Kalshi's own server. It is hosted by Kalshi and cannot place orders by design."
+          },
+          {
+            "t": "<b>Claude Code that also places or cancels orders after you approve?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code place orders from my scripts?",
+          "a": "It can call Place an order when you ask. Your own script does not call Corsair. The order is destructive, so Cautious mode shows you an approval link first."
+        },
+        {
+          "q": "Where do the Kalshi keys live?",
+          "a": "In Corsair, encrypted. Do not paste them into your repo or your prompts. Claude Code never needs them."
+        },
+        {
+          "q": "Is there a demo exchange for testing?",
+          "a": "Hosted Corsair calls the live exchange only. The open-source Corsair SDK can use the demo exchange if you run it in your own code."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Kalshi MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Kalshi in ChatGPT through Corsair: read markets and positions, and place orders that wait for your approval. Compared with Kalshi's own plugin.",
+      "hero": "Add Corsair to ChatGPT and connect Kalshi with an API key. ChatGPT can then read markets and your positions, and place orders that wait for your approval.",
+      "approvalNote": "Placing an order is destructive, so Cautious mode asks first. Moving cash between subaccounts is only a write and runs at once. One approval covers one order.",
+      "prompts": [
+        {
+          "q": "What are my open positions, and what do I lose if each one settles against me?",
+          "p": "ChatGPT calls List positions and Get balance, then works out the risk for each position.",
+          "uses": [
+            "portfolio.positions",
+            "portfolio.balance"
+          ]
+        },
+        {
+          "q": "Show the order book for my biggest position and chart its price over the last week.",
+          "p": "ChatGPT calls Get the order book and Get price history, then draws the chart from the daily candles.",
+          "uses": [
+            "markets.orderbook",
+            "markets.candlesticks"
+          ]
+        },
+        {
+          "q": "Buy 10 YES contracts in that market at 42 cents or less.",
+          "p": "ChatGPT calls Place an order. In Cautious mode you get the approval link first, and nothing is bought until you approve.",
+          "uses": [
+            "orders.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Install it in ChatGPT.",
+          "Add Corsair to ChatGPT, then paste a Kalshi API key ID and private key."
+        ],
+        "picks": [
+          {
+            "t": "<b>Want to look up markets, check your portfolio, or use perps and price alerts?</b> Pick Kalshi's plugin. It needs no API key."
+          },
+          {
+            "t": "<b>ChatGPT placing or cancelling orders after your approval, or Kalshi next to your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT place Kalshi orders through Corsair?",
+          "a": "Yes. Placing, changing and cancelling orders are destructive in Corsair. In Cautious mode, the default, each one waits for your approval. Strict and Read refuse them, and Open runs them without asking."
+        },
+        {
+          "q": "Is there an official Kalshi MCP server?",
+          "a": "Yes. Kalshi hosts one at <code>https://api.elections.kalshi.com/mcp</code>, and it is also a ChatGPT plugin. It reads markets, your portfolio and price alerts. It does not place or cancel orders."
+        },
+        {
+          "q": "Can I try orders on Kalshi's demo exchange?",
+          "a": "Not through hosted Corsair, which calls the live exchange. The open-source Corsair SDK can: set <code>environment: 'demo'</code> in the Kalshi plugin's options."
+        },
+        {
+          "q": "Does ChatGPT see my private key?",
+          "a": "No. Corsair stores the key encrypted and adds it when it calls Kalshi. ChatGPT gets only the results."
+        },
+        {
+          "q": "How do I cut off access?",
+          "a": "Delete the API key on your Kalshi profile, under API Keys. Corsair can then no longer call Kalshi for you."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Kalshi MCP in Cursor / Grok Build: live markets next to your trading code",
+      "desc": "Connect Kalshi to Cursor / Grok Build through Corsair: live order books and fills while you work on a trading script. Compared with Kalshi's own server.",
+      "hero": "Connect Kalshi to Cursor / Grok Build through Corsair, and the agent can read live markets and your fills while it works on a trading script in your project.",
+      "approvalNote": "The cash move in the third prompt is only a write, so it runs at once in Cautious mode. Choose Strict if cash moves should wait for you.",
+      "prompts": [
+        {
+          "q": "Open the order book for the market in tests/fixtures and update the fixture to match the live book.",
+          "p": "The agent calls Get the order book and rewrites the fixture file. Kalshi is not modified.",
+          "uses": [
+            "markets.orderbook"
+          ]
+        },
+        {
+          "q": "List my fills from this week and add a test for the fee rounding that they show.",
+          "p": "Cursor calls List fills, picks the fills where the fee looks off, and writes a failing test in your project.",
+          "uses": [
+            "portfolio.fills"
+          ]
+        },
+        {
+          "q": "Move 50 dollars from my main subaccount to the bots subaccount, then write both balances into the bot's config file.",
+          "p": "The agent calls Move cash between subaccounts, then Get subaccount balances, and updates the config file. In Cautious mode the transfer runs at once.",
+          "uses": [
+            "portfolio.subaccounts.transfer",
+            "portfolio.subaccounts.balances"
+          ]
+        }
+      ],
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Only market data and your portfolio in Cursor, no orders?</b> Go with Kalshi's own server. You can read markets there with no account."
+          },
+          {
+            "t": "<b>The agent that also places or cancels orders after your approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent place an order from my editor?",
+          "a": "Yes, when you ask. Placing an order is destructive, so Cautious mode shows you an approval link first. Read and Strict modes refuse it."
+        },
+        {
+          "q": "Does the agent trade on the demo exchange?",
+          "a": "No. Hosted Corsair calls the live exchange, so every order is real. Use the read tools while you test."
+        },
+        {
+          "q": "Can I keep my API key out of the project?",
+          "a": "Yes. You paste the key into Corsair, not into a project file. Corsair adds it when it calls Kalshi."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Kalshi MCP in Codex: check the book and your balance before code runs",
+      "desc": "Add Kalshi to Codex through Corsair: check balances and trades in the terminal, and cancel orders only after you approve. Compared with Kalshi's own server.",
+      "hero": "Add Corsair to Codex, connect Kalshi, and Codex can check a market and your balance from the terminal before it runs your trading code.",
+      "approvalNote": "Cancelling every resting order is destructive, so Cautious mode asks first and Strict and Read refuse it. Moving cash between subaccounts is only a write and runs in Cautious.",
+      "prompts": [
+        {
+          "q": "Check my balance and my resting order value, and write the free cash to status.txt. Stop if it is under 100 dollars.",
+          "p": "Codex calls Get balance and Get resting order value, then writes status.txt in your repo. Kalshi is left untouched.",
+          "uses": [
+            "portfolio.balance",
+            "portfolio.restingOrderValue"
+          ]
+        },
+        {
+          "q": "Read the ticker in my .env file, fetch its latest 20 trades and fit a simple moving average in a script.",
+          "p": "Codex reads the file, calls List recent trades, then writes and runs the script in your terminal.",
+          "uses": [
+            "markets.trades"
+          ]
+        },
+        {
+          "q": "Cancel every resting order, then rerun the integration tests.",
+          "p": "Codex calls Cancel all resting orders. Cautious mode asks you first with an approval link, then Codex runs the tests.",
+          "uses": [
+            "orders.cancelAll"
+          ]
+        }
+      ],
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Reading only, with no orders from the terminal?</b> Take Kalshi's own server. It has no tool to place or cancel orders."
+          },
+          {
+            "t": "<b>Codex that cancels or places orders once you approve?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex cancel all my orders?",
+          "a": "Yes, with Cancel all resting orders. It is destructive, so Cautious mode asks you first. Open mode runs it at once."
+        },
+        {
+          "q": "Does it work in the Codex app too?",
+          "a": "Yes. The Codex app and the CLI share one config file, so the server you added is in both."
+        },
+        {
+          "q": "Is the private key visible to Codex?",
+          "a": "No. Corsair holds the key encrypted and adds it to each Kalshi call."
+        }
+      ]
+    }
+  }
+}

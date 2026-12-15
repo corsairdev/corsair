@@ -1,0 +1,448 @@
+{
+  "id": "stripe",
+  "name": "Stripe",
+  "signin": {
+    "label": "Stripe key",
+    "text": "Connect Stripe with a secret API key from your Stripe dashboard, or sign in with Stripe if your workspace offers it. Your AI client never sees the key.",
+    "warn": "A live Stripe key moves real money. Refunds, payouts and sent invoices reach your customers and your bank. Use a test-mode key to practise."
+  },
+  "compare": {
+    "h2": "Stripe's own MCP server or Corsair",
+    "cols": [
+      "Stripe's MCP server"
+    ],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Point a client at mcp.stripe.com and sign in with Stripe, or use an agent API key. Stripe also ships agent plugins that set it up.",
+          "Connect Stripe once in Corsair. Every client then uses the same link."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "A few generic tools that reach any Stripe API method, plus docs search, analytics and Treasury (both public preview).",
+          "557 named operations, each marked read, write or destructive: 252, 209 and 96."
+        ]
+      },
+      {
+        "k": "Approval",
+        "cells": [
+          "Your client's tool-approval setting. Stripe tells you to turn it on. Some Treasury tools ask for human confirmation.",
+          "Corsair applies one mode to every call. In Cautious mode, refunds and payouts ask first."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Stripe only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Stripe's MCP docs",
+        "url": "https://docs.stripe.com/mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "paymentLinks.create",
+      "label": "Create a payment link"
+    },
+    "destructive": {
+      "op": "refunds.create",
+      "label": "Refund a payment"
+    }
+  },
+  "stats": {
+    "total": 557,
+    "read": 252,
+    "write": 209,
+    "destructive": 96
+  },
+  "tools": {
+    "charges.list": {
+      "label": "List charges",
+      "desc": "Charges with amount, status and failure reason.",
+      "risk": "read"
+    },
+    "balance.get": {
+      "label": "Get the balance",
+      "desc": "Available and pending balance.",
+      "risk": "read"
+    },
+    "prices.list": {
+      "label": "List prices",
+      "desc": "Every price, with its ID, amount and interval.",
+      "risk": "read"
+    },
+    "paymentLinks.create": {
+      "label": "Create a payment link",
+      "desc": "A shareable checkout link. Nothing is charged until someone pays.",
+      "risk": "write"
+    },
+    "refunds.create": {
+      "label": "Refund a payment",
+      "desc": "Returns money to the customer. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "products.create": {
+      "label": "Create a product",
+      "desc": "Add a product to the catalog.",
+      "risk": "write"
+    },
+    "prices.create": {
+      "label": "Create a price",
+      "desc": "Add a one-time or recurring price to a product.",
+      "risk": "write"
+    },
+    "subscriptions.list": {
+      "label": "List subscriptions",
+      "desc": "Subscriptions with status and plan.",
+      "risk": "read"
+    },
+    "disputes.list": {
+      "label": "List disputes",
+      "desc": "Open and closed disputes with amounts.",
+      "risk": "read"
+    },
+    "customers.search": {
+      "label": "Search customers",
+      "desc": "Find customers by email, name or metadata.",
+      "risk": "read"
+    },
+    "invoices.create": {
+      "label": "Create an invoice",
+      "desc": "Start a draft invoice for a customer.",
+      "risk": "write"
+    },
+    "invoices.sendInvoice": {
+      "label": "Send an invoice",
+      "desc": "Emails the invoice to the customer. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "subscriptions.cancel": {
+      "label": "Cancel a subscription",
+      "desc": "Ends a subscription. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "payouts.list": {
+      "label": "List payouts",
+      "desc": "Payouts to your bank with arrival dates.",
+      "risk": "read"
+    },
+    "customers.create": {
+      "label": "Create a customer",
+      "desc": "Add a customer record.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Stripe MCP in Claude: read payments and refund with approval",
+      "desc": "Connect Stripe to the Claude app through Corsair: analyse charges, make payment links and refund after your approval. Compared with Stripe's own MCP server.",
+      "hero": "Add Corsair to the Claude app, connect Stripe with a key, and Claude can read your charges and balance, make payment links and refund payments after you approve.",
+      "approvalNote": "A payment link is only a write, so Cautious mode makes it without asking. Refunds ask first. To see every payment link before it exists, set your link to Strict.",
+      "prompts": [
+        {
+          "q": "Pull last month's charges and today's balance. Show failed payments by day in a table and tell me which day looks odd.",
+          "p": "Claude calls List charges and Get the balance, then groups the failures by day in a table. Stripe stays as it is.",
+          "uses": [
+            "charges.list",
+            "balance.get"
+          ]
+        },
+        {
+          "q": "Make a payment link for the Studio annual price and give me the URL to share with Northwind Studio.",
+          "p": "Claude calls List prices to find the right one, then Create a payment link and hands you the URL. Nobody is charged until they pay.",
+          "uses": [
+            "prices.list",
+            "paymentLinks.create"
+          ]
+        },
+        {
+          "q": "Refund the duplicate 49 dollar charge from Maple Row Cafe and write the short note I will send them.",
+          "p": "Claude finds the charge with List charges, then calls Refund a payment. In Cautious mode you get the approval link first, and nothing is returned until you approve.",
+          "uses": [
+            "charges.list",
+            "refunds.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote MCP server. Sign in with Stripe.",
+          "Yes, add Corsair as a custom connector once."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Stripe, and you want the whole API plus docs search?</b> Use Stripe's server. Stripe maintains it and it can write."
+          },
+          {
+            "t": "<b>Claude working across Stripe and your other apps, with refunds held for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude refund a customer through Corsair?",
+          "a": "Yes. A refund is destructive in Corsair. In Cautious mode, the default, Claude gives you an approval link and waits. Read and Strict refuse it, and Open runs it at once."
+        },
+        {
+          "q": "Can I try this without touching real money?",
+          "a": "Yes. Paste a Stripe test-mode key. Corsair then calls Stripe in test mode, so no real card is charged."
+        },
+        {
+          "q": "Is there an official Stripe MCP server?",
+          "a": "Yes. Stripe hosts one at mcp.stripe.com and documents it at docs.stripe.com/mcp. It reaches any Stripe API method and can write."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Stripe MCP in Claude Code: price IDs, products and refunds from your terminal",
+      "desc": "Use Stripe from Claude Code through one Corsair link: check price IDs against your code, create products and refund after approval.",
+      "hero": "Connect Stripe to Claude Code through Corsair and the agent can check your code's price IDs against the real ones, create products and prices, and refund after your approval.",
+      "approvalNote": "Creating a product or a price is a write, so Cautious mode lets Claude Code do it unasked. Set your link to Strict if you want to see each catalog change first.",
+      "prompts": [
+        {
+          "q": "Read the checkout code in this repo, then list my Stripe prices and tell me which price IDs the code uses that no longer exist.",
+          "p": "Claude Code reads your checkout files, calls List prices and compares the IDs. This call only reads Stripe.",
+          "uses": [
+            "prices.list"
+          ]
+        },
+        {
+          "q": "Create a product and a monthly price for the Team plan from the table in README.md, then put the new price ID in .env.example.",
+          "p": "Claude Code reads the README table, calls Create a product and Create a price, then edits <code>.env.example</code> in your repo.",
+          "uses": [
+            "products.create",
+            "prices.create"
+          ]
+        },
+        {
+          "q": "My integration test left a 5 dollar charge on the test account. Find it from the test log and refund it.",
+          "p": "Claude Code calls List charges, matches the amount and time against your test log, then calls Refund a payment. It waits for your approval in Cautious mode.",
+          "uses": [
+            "charges.list",
+            "refunds.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Add mcp.stripe.com as a remote server, or install Stripe's plugin for Claude Code.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Building a Stripe integration and nothing else?</b> Choose Stripe's server or its Claude Code plugin. They add Stripe's skills and docs search."
+          },
+          {
+            "t": "<b>Stripe next to your issue tracker and chat, or refunds that must wait for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude Code charge a real card while I build?",
+          "a": "Only if your key is a live key. Paste a test-mode key while you build. Then every charge, refund and payout stays in Stripe's test mode."
+        },
+        {
+          "q": "Can Claude Code refund from a script I wrote?",
+          "a": "It can call Refund a payment from the chat. The call goes through Corsair, so the mode applies, and in Cautious mode you approve each refund."
+        },
+        {
+          "q": "Does Stripe have its own Claude Code plugin?",
+          "a": "Yes. Stripe lists a Claude Code plugin that bundles its MCP server with skills. It covers Stripe only."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Stripe MCP in ChatGPT: drafts, disputes and invoices with approval",
+      "desc": "Use Stripe in ChatGPT through Corsair: find open disputes, draft invoices and send them only after you approve.",
+      "hero": "Add Corsair to ChatGPT, paste a Stripe key, and ChatGPT can find disputes, draft invoices and send them to customers only after you approve.",
+      "approvalNote": "A draft invoice is a write, so Cautious mode creates it without asking. Sending the invoice emails your customer and is destructive, so it asks first.",
+      "prompts": [
+        {
+          "q": "Which customers have an active subscription and an open dispute? Put them in a table with the plan and the amount.",
+          "p": "ChatGPT calls List subscriptions and List disputes, then joins them by customer in a table. No Stripe data is changed.",
+          "uses": [
+            "subscriptions.list",
+            "disputes.list"
+          ]
+        },
+        {
+          "q": "Draft an invoice for Larkspur Dental: 3 hours of onboarding at 90 dollars. Show it to me before anything goes out.",
+          "p": "ChatGPT calls Search customers, then Create an invoice. The invoice stays a draft and the customer sees nothing.",
+          "uses": [
+            "customers.search",
+            "invoices.create"
+          ]
+        },
+        {
+          "q": "Send that invoice to Larkspur Dental now.",
+          "p": "ChatGPT calls Send an invoice. In Cautious mode you get the approval link first, because the customer gets an email.",
+          "uses": [
+            "invoices.sendInvoice"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, on a plan that allows custom MCP servers: add mcp.stripe.com.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Stripe only, and a plan that lets you add a custom server?</b> Pick Stripe's server. It reaches the whole API."
+          },
+          {
+            "t": "<b>Add from the plugin directory, with Stripe beside your other apps and emails held for approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does ChatGPT email my customers without asking?",
+          "a": "Not in Cautious mode, the default. Sending an invoice is destructive, so ChatGPT shows you an approval link first. Open mode sends it at once."
+        },
+        {
+          "q": "Can ChatGPT see card numbers?",
+          "a": "ChatGPT gets only what Stripe's API returns for the calls it makes. Corsair holds the key, so ChatGPT never sees it."
+        },
+        {
+          "q": "What is the difference from Stripe's own server?",
+          "a": "Stripe's server is Stripe only and relies on your client's approval setting. Corsair adds one mode that covers every app you connect."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Stripe MCP in Cursor / Grok Build: look up customers and make payment links",
+      "desc": "Use Stripe in Cursor / Grok Build through Corsair: look up the customer behind a failing test, make payment links and cancel test subscriptions with approval.",
+      "hero": "Connect Stripe to Cursor / Grok Build through Corsair and the agent can look up the customer behind a failing test, make a payment link for your UI and cancel test subscriptions after approval.",
+      "approvalNote": "A payment link is a write and runs in Cautious mode. Cancelling a subscription is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Search Stripe for the customer whose email is in the failing webhook fixture and show me their subscription.",
+          "p": "Cursor reads the fixture file, calls Search customers and List subscriptions, then compares the status with what the test expects. Stripe is not modified.",
+          "uses": [
+            "customers.search",
+            "subscriptions.list"
+          ]
+        },
+        {
+          "q": "Make a payment link for the price used in the pricing card component and write the URL into its props file.",
+          "p": "Cursor reads the component, calls List prices, then Create a payment link and edits the file with the URL.",
+          "uses": [
+            "prices.list",
+            "paymentLinks.create"
+          ]
+        },
+        {
+          "q": "Cancel the subscription of the test customer my seed script made, then run the script again.",
+          "p": "Cursor calls Search customers, then Cancel a subscription. It waits for your approval in Cautious mode, then reruns the script in the terminal.",
+          "uses": [
+            "customers.search",
+            "subscriptions.cancel"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Stripe's docs give an Install in Cursor link and a mcp.json entry.",
+          "Yes, with the Add to Cursor link or the mcp.json entry above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Stripe, and you want the install link from Stripe's docs?</b> Go with Stripe's server."
+          },
+          {
+            "t": "<b>Stripe together with your other tools in the same agent, and cancellations held for approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent cancel a live subscription by mistake?",
+          "a": "Only if your key is live. In Cautious mode every cancellation asks first. Use a test-mode key while you develop."
+        },
+        {
+          "q": "Does Stripe have an install link for Cursor?",
+          "a": "Yes. Stripe's MCP docs show an Install in Cursor link for mcp.stripe.com."
+        },
+        {
+          "q": "Which Stripe operations can the agent call?",
+          "a": "Corsair lists 557 Stripe operations. 252 read, 209 write and 96 are destructive, and the mode treats each level differently."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Stripe MCP in Codex: reconcile payouts and seed customers from the terminal",
+      "desc": "Use Stripe in Codex through Corsair: reconcile payouts against a script, seed customers from a CSV and refund from a file after approval.",
+      "hero": "Connect Stripe to Codex through Corsair and Codex can reconcile payouts against your script's totals, seed customers from a CSV and refund charges from a file after you approve.",
+      "approvalNote": "Seeding customers is a write, so Cautious mode runs the whole batch unasked. Each refund is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Run my reconciliation script, then compare its totals with Stripe payouts for the same dates.",
+          "p": "Codex runs the script in your terminal, calls List payouts and diffs the two sets of numbers. Stripe is left untouched.",
+          "uses": [
+            "payouts.list"
+          ]
+        },
+        {
+          "q": "Create a Stripe customer for each row of seed/customers.csv and write the new IDs to seed/ids.txt.",
+          "p": "Codex reads the CSV, calls Create a customer for each row and writes the IDs to a new file in the repo.",
+          "uses": [
+            "customers.create"
+          ]
+        },
+        {
+          "q": "Refund the three charges listed in refunds-needed.txt and write the refund IDs back into the file.",
+          "p": "Codex reads the file, then calls Refund a payment once per charge. You approve each refund in Cautious mode before Codex writes its ID back.",
+          "uses": [
+            "refunds.create"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Add mcp.stripe.com as a remote server in Codex's config.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Stripe in Codex?</b> Take Stripe's server. Stripe's docs list its sign-in and agent-key options."
+          },
+          {
+            "t": "<b>Scripts that touch Stripe and other apps, with refunds held for your approval?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Codex need approval for each refund?",
+          "a": "In Cautious mode, yes. One approval covers one refund, so a list of three means three approval links."
+        },
+        {
+          "q": "Can Codex create customers in bulk?",
+          "a": "Yes, one call per customer. Creating a customer is a write, so Cautious mode runs them without asking and Strict asks for each."
+        },
+        {
+          "q": "How do I keep the seed run in test mode?",
+          "a": "Connect Stripe with a test-mode key. The key sets the mode, and a live key would create real customers."
+        }
+      ]
+    }
+  }
+}
