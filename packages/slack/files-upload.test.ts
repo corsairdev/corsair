@@ -11,6 +11,8 @@ jest.mock('corsair/core', () => ({ logEventFromContext: jest.fn() }));
 const mockRequest = request as jest.Mock;
 const filesGet = jest.fn();
 
+// A stub with only the fields upload reads; a full SlackContext needs the
+// plugin runtime, so the cast goes through unknown.
 const ctx = {
 	key: 'xoxb-bot',
 	db: {},

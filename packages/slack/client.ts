@@ -339,7 +339,8 @@ export async function sendSlackUploadBytes(
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
 	};
-	await request<unknown>(
+	// Slack answers the byte upload with plain text ("OK - <length>").
+	await request<string>(
 		config,
 		{
 			method: 'POST',
