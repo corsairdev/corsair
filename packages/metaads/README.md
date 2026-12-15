@@ -10,6 +10,8 @@ pnpm add @corsair-dev/metaads
 
 Store a Meta user or system-user access token as the tenant OAuth access token. Meta requires `access_token` on every Marketing API call; this adapter sends it as a query/form parameter per Meta's examples. Use `ads_read` for reads and `ads_management` for management. The token must have access to the target ad account; Meta app review/access tiers may also be required. Do not pass an app secret as the access token.
 
+With `authType: 'managed'`, the tenant signs in through Corsair's Meta app on Corsair Hub instead. Hub swaps the sign-in token for a 60-day token. Meta issues no refresh token, so the account signs in again when that token runs out.
+
 The API version is fixed to `v27.0`. Meta versions Marketing API endpoints and deprecates old versions on a rolling schedule; upgrade the plugin as Meta releases new API versions.
 
 ## Verified endpoint inventory

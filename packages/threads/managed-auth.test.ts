@@ -1,0 +1,247 @@
+import { createCorsair } from 'corsair/core';
+import { threads, threadsAuthConfig } from './index';
+
+type Stored = {
+	access: string | null;
+	refresh: string | null;
+	expiresAt: string | null;
+};
+
+const hub = {
+	apiUrl: 'https://hub.test',
+	projectApiKey: 'ck_test',
+	signingSecret: 'mock-signing-secret',
+};
+
+function managedKeys(stored: Stored) {
+	return {
+		get_access_token: async () => stored.access,
+		set_access_token: async (value: string) => {
+			stored.access = value;
+		},
+		get_expires_at: async () => stored.expiresAt,
+		set_expires_at: async (value: string) => {
+			stored.expiresAt = value;
+		},
+		get_refresh_token: async () => stored.refresh,
+		set_refresh_token: async (value: string) => {
+			stored.refresh = value;
+		},
+		set_scope: async () => undefined,
+		get_webhook_signature: async () => null,
+	};
+}
+
+// `never`: the context is a test double cast to the keyBuilder's parameter,
+// whose type depends on the auth type the plugin was built with.
+function managedKeyContext(
+	options: unknown,
+	stored: Stored,
+	withHub = true,
+): never {
+	return {
+		authType: 'managed',
+		tenantId: 'tenant-1',
+		options,
+		...(withHub && { hub }),
+		keys: managedKeys(stored),
+	} as never;
+}
+
+const inSeconds = (seconds: number) =>
+	String(Math.floor(Date.now() / 1000) + seconds);
+
+function json(body: unknown, status = 200): Response {
+	return new Response(JSON.stringify(body), {
+		status,
+		headers: { 'content-type': 'application/json' },
+	});
+}
+
+const isThreadsHost = (input: unknown) =>
+	new URL(String(input)).host === 'graph.threads.com';
+
+describe('Threads managed OAuth', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	it('declares managed with no extra account fields and keeps oauth_2 the default', () => {
+		expect(threadsAuthConfig.managed).toEqual({});
+		expect(threads().options?.authType).toBe('oauth_2');
+		expect(threads({ authType: 'managed' }).options?.authType).toBe('managed');
+	});
+
+	it('uses the stored token while it is valid, without calling Threads or Hub', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		const plugin = threads({ authType: 'managed' });
+		const ctx = managedKeyContext(plugin.options, {
+			access: 'THQVJlonglived',
+			refresh: 'THQVJlonglived',
+			expiresAt: inSeconds(2 * 24 * 3600),
+		});
+		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).resolves.toBe(
+			'THQVJlonglived',
+		);
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('renews a due token through Hub, never with its own exchange or refresh', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			json({
+				access_token: 'THQVJrenewed',
+				refresh_token: 'THQVJrenewed',
+				expires_in: 2 * 24 * 3600,
+			}),
+		);
+		const plugin = threads({ authType: 'managed' });
+		const stored: Stored = {
+			access: 'THQVJlonglived',
+			refresh: 'THQVJlonglived',
+			expiresAt: inSeconds(60),
+		};
+		await expect(
+			plugin.keyBuilder?.(
+				managedKeyContext(plugin.options, stored),
+				'endpoint',
+			),
+		).resolves.toBe('THQVJrenewed');
+
+		expect(fetchSpy).toHaveBeenCalledTimes(1);
+		const [url, init] = fetchSpy.mock.calls[0] ?? [];
+		expect(url).toBe('https://hub.test/oauth/refresh');
+		expect(JSON.parse(String(init?.body))).toEqual({
+			plugin: 'threads',
+			tenantId: 'tenant-1',
+			refresh_token: 'THQVJlonglived',
+		});
+		expect(stored.access).toBe('THQVJrenewed');
+		expect(stored.refresh).toBe('THQVJrenewed');
+		expect(fetchSpy.mock.calls.some(([input]) => isThreadsHost(input))).toBe(
+			false,
+		);
+	});
+
+	it('asks for a reconnect when the token ran out and Hub handed no refresh token', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		const plugin = threads({ authType: 'managed' });
+		await expect(
+			plugin.keyBuilder?.(
+				managedKeyContext(plugin.options, {
+					access: 'THQVJexpired',
+					refresh: null,
+					expiresAt: inSeconds(-60),
+				}),
+				'endpoint',
+			),
+		).rejects.toMatchObject({ name: 'AuthMissingError', authType: 'managed' });
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('does not let a key in options stand in for the managed token', async () => {
+		const plugin = threads({ authType: 'managed', key: 'stale-key' });
+		await expect(
+			plugin.keyBuilder?.(
+				managedKeyContext(plugin.options, {
+					access: 'THQVJlonglived',
+					refresh: 'THQVJlonglived',
+					expiresAt: inSeconds(2 * 24 * 3600),
+				}),
+				'endpoint',
+			),
+		).resolves.toBe('THQVJlonglived');
+
+		// Core leaves authType off the context when no database is configured.
+		const ctx = { options: plugin.options, tenantId: 'default' } as never;
+		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).rejects.toMatchObject({
+			name: 'AuthMissingError',
+			authType: 'managed',
+		});
+	});
+
+	it('asks for Hub config when a managed connection has none', async () => {
+		const plugin = threads({ authType: 'managed' });
+		const ctx = managedKeyContext(
+			plugin.options,
+			{
+				access: 'THQVJlonglived',
+				refresh: 'THQVJlonglived',
+				expiresAt: inSeconds(3600),
+			},
+			false,
+		);
+		await expect(plugin.keyBuilder?.(ctx, 'endpoint')).rejects.toThrow(
+			'[auth-missing:threads:managed]',
+		);
+	});
+
+	it('renews through Hub and reads again when Threads rejects the token', async () => {
+		const stored: Stored = {
+			access: 'THQVJlonglived',
+			refresh: 'THQVJlonglived',
+			expiresAt: inSeconds(2 * 24 * 3600),
+		};
+		const plugin = threads({ authType: 'managed' });
+		const api = createCorsair({
+			plugins: [
+				{
+					...plugin,
+					// The real managed key path, on an in-memory account.
+					keyBuilder: async (ctx: Record<string, unknown>, source) => {
+						Object.assign(ctx, {
+							authType: 'managed',
+							tenantId: 'tenant-1',
+							hub,
+							keys: managedKeys(stored),
+						});
+						return plugin.keyBuilder?.(ctx as never, source) ?? '';
+					},
+				} as typeof plugin,
+			],
+		}).threads.api;
+
+		const sent: string[] = [];
+		const hubBodies: unknown[] = [];
+		jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (input: unknown, init?: RequestInit) => {
+				const url = new URL(String(input));
+				if (url.host === 'hub.test') {
+					hubBodies.push(JSON.parse(String(init?.body)));
+					return json({
+						access_token: 'THQVJrenewed',
+						refresh_token: 'THQVJrenewed',
+						expires_in: 2 * 24 * 3600,
+					});
+				}
+				if (url.pathname.endsWith('access_token')) {
+					throw new Error(`the plugin called ${url.pathname} itself`);
+				}
+				sent.push(new Headers(init?.headers).get('authorization') ?? '');
+				if (sent.length === 1) {
+					return json(
+						{
+							error: {
+								message: 'Error validating access token: Session has expired.',
+								type: 'OAuthException',
+								code: 190,
+							},
+						},
+						400,
+					);
+				}
+				return json({ data: [], paging: { cursors: {} } });
+			});
+
+		await expect(
+			api.users.listThreads({ threads_user_id: 'me', limit: 1 }),
+		).resolves.toMatchObject({ data: [] });
+		expect(sent).toEqual(['Bearer THQVJlonglived', 'Bearer THQVJrenewed']);
+		expect(hubBodies).toEqual([
+			{
+				plugin: 'threads',
+				tenantId: 'tenant-1',
+				refresh_token: 'THQVJlonglived',
+			},
+		]);
+		expect(stored.access).toBe('THQVJrenewed');
+	});
+});

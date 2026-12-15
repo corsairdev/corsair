@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	getThreadsAccessToken,
 	renewTokenOnReads,
@@ -38,7 +39,7 @@ import {
 } from './webhooks';
 
 export type ThreadsPluginOptions = {
-	authType?: PickAuth<'api_key' | 'oauth_2'>;
+	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	/** Override the requested Threads OAuth scopes. */
 	scopes?: string[];
 	/** A long-lived Threads user access token for manual authentication. */
@@ -60,10 +61,16 @@ export type ThreadsPluginOptions = {
 	permissions?: PluginPermissionsConfig<typeof threadsEndpointsNested>;
 };
 
-/** OAuth authorization code with your own Threads app (`oauth_2`), or a manually issued access token (`api_key`). */
+/**
+ * OAuth authorization code with your own Threads app (`oauth_2`), sign-in
+ * through Corsair's Threads app (`managed`), or a manually issued access token
+ * (`api_key`). A managed account needs no extra fields: Hub swaps the sign-in
+ * token for a 60-day one and extends it, so the plugin only reads the token.
+ */
 export const threadsAuthConfig = {
 	api_key: {},
 	oauth_2: { account: THREADS_OAUTH_ACCOUNT_FIELDS },
+	managed: {},
 } as const satisfies PluginAuthConfig;
 
 export type ThreadsContext = CorsairPluginContext<
@@ -238,6 +245,18 @@ export function threads<
 			}
 			if (ctx.authType === 'oauth_2') {
 				return getThreadsAccessToken(ctx);
+			}
+			// Managed tokens live with the SDK and are renewed through Hub, which
+			// holds Corsair's app secret: the plugin never swaps or extends them
+			// itself. Hub's refresh is also what renewTokenOnReads calls (through
+			// `_refreshAuth`) when Threads rejects a token.
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'threads');
+			}
+			// Core leaves authType off the context when no database is configured.
+			// A managed plugin never falls back to a key passed in options.
+			if (options.authType === 'managed') {
+				throw new AuthMissingError('threads', 'managed');
 			}
 			if (isDefaultTenant && options.key) return options.key;
 
