@@ -184,6 +184,10 @@ const FAQ: FaqItem[] = [
 		a: 'Use one path for each. A Corsair URL such as /work and one such as /personal each have their own apps and their own mode, and an agent connected to one cannot reach the apps of the other. You can also connect up to five accounts for each app, for example a work Gmail and a personal one.',
 	},
 	{
+		q: 'How do I share one MCP setup with my whole team?',
+		a: 'Share your apps from the Hub, and each teammate uses them through their own Corsair URL. Nobody shares a URL. Open Team > Share apps, tick the apps, choose one person by email or a team, set Read only or Read and act, and choose how long: until stopped, or 1, 7 or 30 days. The teammate chooses which of their own links can use them. Their agents never see your passwords or tokens, and you can stop each share at any time. Team sharing is on the Pro plan.',
+	},
+	{
 		q: 'What is the best app to manage all my MCP servers in one place?',
 		a: 'If you use several apps or several clients, a gateway manages them in one place: Corsair keeps your connected apps, sign-ins and modes in one account, and each client only needs the URL. If you use one app in one client, you can skip a gateway and add that app’s own MCP server directly.',
 	},
