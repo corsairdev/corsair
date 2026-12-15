@@ -6,6 +6,7 @@ import {
 	clientPageParams,
 	clientPageTitle,
 	getClientPage,
+	isIndexableClientPage,
 } from '@/lib/client-pages';
 
 type PageProps = {
@@ -34,6 +35,9 @@ export async function generateMetadata({
 		title,
 		description,
 		alternates: { canonical },
+		...(isIndexableClientPage(slug, client)
+			? {}
+			: { robots: { index: false, follow: true } }),
 		openGraph: {
 			title: `${title} | Corsair`,
 			description,

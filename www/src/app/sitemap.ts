@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 
 import { getAllPosts } from '@/lib/blog';
 import { postLastModified } from '@/lib/blog-seo';
-import { clientPageParams } from '@/lib/client-pages';
+import { indexableClientPageParams } from '@/lib/client-pages';
 import { getComboCanonicalUrls } from '@/lib/combined-integrations';
 import { COMPARE_SLUGS } from '@/lib/compare-pages';
 import { getGatewayContent } from '@/lib/gateway-content';
@@ -100,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 			changeFrequency: 'weekly' as const,
 			priority: 0.8,
 		})),
-		...clientPageParams().map(({ slug, client }) => ({
+		...indexableClientPageParams().map(({ slug, client }) => ({
 			url: `https://corsair.dev/integrations/${slug}/${client}`,
 			changeFrequency: 'monthly' as const,
 			priority: 0.7,

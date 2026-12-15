@@ -81,6 +81,43 @@ export function clientPageParams() {
 	);
 }
 
+/**
+ * The pairs Google may index (app/client). Every other page loads for
+ * visitors but is noindex and left out of the sitemap. These are the pairs
+ * with Search Console demand; add pairs here to open the next group.
+ */
+export const INDEXABLE_CLIENT_PAGES: ReadonlySet<string> = new Set([
+	'googledrive/claude-code',
+	'googledrive/claude',
+	'xero/claude',
+	'ticktick/claude',
+	'bitbucket/claude',
+	'onedrive/claude',
+	'discord/claude',
+	'googlesheets/claude',
+	'oura/claude',
+	'stripe/claude',
+	'kalshi/claude',
+	'sevdesk/claude',
+	'figma/claude',
+	'apollo/claude',
+	'tailscale/chatgpt',
+	'tailscale/claude',
+	'gmail/claude',
+	'dataforseo/claude',
+	'kibana/claude',
+	'linear/claude',
+	'linear/cursor',
+]);
+
+export const isIndexableClientPage = (slug: string, client: string) =>
+	INDEXABLE_CLIENT_PAGES.has(`${slug}/${client}`);
+
+export const indexableClientPageParams = () =>
+	clientPageParams().filter(({ slug, client }) =>
+		isIndexableClientPage(slug, client),
+	);
+
 /** The clients that have a page for this app, in CLIENT_IDS order. */
 export function clientPagesFor(appId: string) {
 	const app = CLIENT_PAGE_APPS.find((x) => x.id === appId);
