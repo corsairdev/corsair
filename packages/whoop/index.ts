@@ -17,6 +17,7 @@ import {
 	getOAuthAccessToken,
 	toExternalId,
 } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { tryGetStoredKey } from './client';
 import {
 	whoopEndpointMeta as generatedEndpointMeta,
@@ -55,7 +56,7 @@ export const WHOOP_SCOPES = [
 ] as const;
 
 export type WhoopPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/**
 	 * A WHOOP access token for the default tenant, used as is (WHOOP gives
 	 * `expires_in`, about an hour). Left out, the plugin uses the tenant's
@@ -90,6 +91,9 @@ export type WhoopPluginOptions = {
  */
 export const whoopAuthConfig = {
 	oauth_2: {
+		account: ['whoop_user_id'] as const,
+	},
+	managed: {
 		account: ['whoop_user_id'] as const,
 	},
 } as const satisfies PluginAuthConfig;
@@ -257,8 +261,18 @@ export function whoop<const T extends WhoopPluginOptions>(
 				return '';
 			}
 			if (source !== 'endpoint') return '';
-			if (isDefaultTenant && options.key) return options.key;
-			if (!ctx.keys) throw new AuthMissingError('whoop', 'oauth_2');
+			const authType = ctx.authType ?? options.authType;
+			// A key in options is a token the caller supplied; a Hub-managed
+			// connection always uses Hub's token.
+			if (isDefaultTenant && options.key && authType !== 'managed') {
+				return options.key;
+			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'whoop');
+			}
+			if (authType === 'managed' || !ctx.keys) {
+				throw new AuthMissingError('whoop', authType);
+			}
 			// Access tokens last `expires_in` (about an hour) and each refresh
 			// token works once; WHOOP's refresh request also names the `offline`
 			// scope (developer.whoop.com/docs/developing/oauth, Y41).
