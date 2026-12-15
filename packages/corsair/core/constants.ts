@@ -439,6 +439,7 @@ export const BaseProviders = [
 	'dropboxsign',
 	'dropcontact',
 	'dropleads',
+	'dromo',
 	'dub',
 	'dungeonfighteronline',
 	'dynamicmockups',
@@ -1988,6 +1989,7 @@ export const ProviderDisplayNames = {
 	dropboxsign: 'Dropbox Sign',
 	dropcontact: 'Dropcontact',
 	dropleads: 'DropLeads',
+	dromo: 'Dromo',
 	dub: 'Dub',
 	dungeonfighteronline: 'Dungeon Fighter Online',
 	dynamicmockups: 'Dynamic Mockups',
@@ -3544,6 +3546,7 @@ export type AllProviders =
 	| 'dropboxsign'
 	| 'dropcontact'
 	| 'dropleads'
+	| 'dromo'
 	| 'dub'
 	| 'dungeonfighteronline'
 	| 'dynamicmockups'

@@ -1,0 +1,374 @@
+---
+title: "Dromo API reference"
+sidebarTitle: "API"
+description: "API reference for the Dromo plugin in Corsair: every `dromo.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Imports
+
+### create
+
+`imports.create`
+
+Start a Dromo headless import
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.imports.create({ schema_id: '0631f213-ca91-41e0-9a88-7430c7d0ca28', filename: 'contacts.csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+
+Start a headless import for a saved schema.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `string` | Yes | — |
+| `filename` | `string` | Yes | — |
+
+
+
+---
+
+### upload
+
+`imports.upload`
+
+Upload a file to a Dromo headless import
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.imports.upload({ import_id: '94187d21-9820-420f-b08c-a80cbbf52604', file_base64: 'aGVsbG8=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `string` | Yes | — |
+| `file_base64` | `string` | Yes | — |
+
+Send file bytes to the upload URL Dromo returns for that import.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+## Schemas
+
+### create
+
+`schemas.create`
+
+Create a Dromo import schema
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.schemas.create({
+	name: 'Contacts',
+	fields: [{ key: 'email', type: 'email', label: 'Email' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+Create a schema from field keys, types, and labels.
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`schemas.delete`
+
+Delete a Dromo import schema
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dromo.api.schemas.delete({ schema_id: '0631f213-ca91-41e0-9a88-7430c7d0ca28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | — |
+
+Delete a saved import schema.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`schemas.get`
+
+Read a Dromo import schema
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.schemas.get({ schema_id: '0631f213-ca91-41e0-9a88-7430c7d0ca28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | — |
+
+Read one schema id, name, and field labels.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`schemas.list`
+
+List Dromo import schemas
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.schemas.list({});
+```
+
+**Input:** _empty object_
+
+List import schema ids, names, and field counts.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="schemas full type">
+
+```text
+{
+  id: string,
+  name: string,
+  fields: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`schemas.update`
+
+Replace a Dromo import schema
+
+**Risk:** `write`
+
+```ts
+await corsair.dromo.api.schemas.update({
+	schema_id: '0631f213-ca91-41e0-9a88-7430c7d0ca28',
+	name: 'Contacts',
+	fields: [{ key: 'email', type: 'email', label: 'Email' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schema_id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+Replace a schema name and fields.
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  key: string,
+  type: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Uploads
+
+### list
+
+`uploads.list`
+
+List Dromo uploads
+
+**Risk:** `read`
+
+```ts
+await corsair.dromo.api.uploads.list({});
+```
+
+**Input:** _empty object_
+
+List upload ids, filenames, status, and row counts.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploads` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="uploads full type">
+
+```text
+{
+  id: string,
+  filename: string,
+  status: string,
+  rows: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
