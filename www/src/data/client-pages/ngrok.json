@@ -8,9 +8,7 @@
   },
   "compare": {
     "h2": "ngrok's own MCP server or Corsair",
-    "cols": [
-      "ngrok's MCP server"
-    ],
+    "cols": ["ngrok's MCP server"],
     "checked": "15 Dec 2026",
     "rows": [
       {
@@ -128,24 +126,17 @@
         {
           "q": "Which of my cloud endpoints point at a dev domain, and what traffic policy does each one use? Put it in a table.",
           "p": "Claude calls List cloud endpoints, then Get a cloud endpoint for the ones on a dev domain, and builds the table.",
-          "uses": [
-            "endpoints.list",
-            "endpoints.get"
-          ]
+          "uses": ["endpoints.list", "endpoints.get"]
         },
         {
           "q": "I reserved a domain for the Larkspur demo last week. Is its certificate ready, and what CNAME do I give our DNS person?",
           "p": "Claude calls List reserved domains and reads the certificate state and the CNAME target. It then drafts a two-line note for your DNS person.",
-          "uses": [
-            "domains.list"
-          ]
+          "uses": ["domains.list"]
         },
         {
           "q": "Delete the old endpoint for the Larkspur demo.",
           "p": "Claude calls Delete a cloud endpoint. In Cautious mode you get the approval link first, and the public URL keeps working until you approve.",
-          "uses": [
-            "endpoints.delete"
-          ]
+          "uses": ["endpoints.delete"]
         }
       ],
       "choose": {
@@ -187,23 +178,17 @@
         {
           "q": "Compare the endpoints in my ngrok account with the hostnames in <code>docker-compose.yml</code> and list the ones the repo no longer uses.",
           "p": "Claude Code calls List cloud endpoints, reads the compose file in your terminal and lists the leftovers. ngrok stays as it is.",
-          "uses": [
-            "endpoints.list"
-          ]
+          "uses": ["endpoints.list"]
         },
         {
           "q": "Reserve <code>larkspur-staging.ngrok.dev</code> and put the CNAME target in my <code>infra/dns.md</code>.",
           "p": "Claude Code calls Reserve a domain, then writes the CNAME target into that file. Reserving is a write and runs in Cautious mode.",
-          "uses": [
-            "domains.create"
-          ]
+          "uses": ["domains.create"]
         },
         {
           "q": "The branch <code>demo/larkspur</code> is merged. Delete the demo endpoint.",
           "p": "Claude Code checks the branch with <code>git</code>, then calls Delete a cloud endpoint. Cautious mode stops for your approval first.",
-          "uses": [
-            "endpoints.delete"
-          ]
+          "uses": ["endpoints.delete"]
         }
       ],
       "choose": {
@@ -245,25 +230,17 @@
         {
           "q": "Audit my ngrok account: how many endpoints, reserved domains and API keys do I have, and which keys look unused?",
           "p": "ChatGPT calls List cloud endpoints, List reserved domains and List API keys, then writes a short audit with a table of keys by creation time.",
-          "uses": [
-            "endpoints.list",
-            "domains.list",
-            "apiKeys.list"
-          ]
+          "uses": ["endpoints.list", "domains.list", "apiKeys.list"]
         },
         {
           "q": "Show my open tunnels and tell me which public URLs belong to the Larkspur project.",
           "p": "ChatGPT calls List open tunnels and groups the public URLs by name.",
-          "uses": [
-            "tunnels.list"
-          ]
+          "uses": ["tunnels.list"]
         },
         {
           "q": "Make me a new API key for the Larkspur CI job.",
           "p": "ChatGPT calls Create an API key. The token appears once in the reply, and Cautious mode runs the call without asking.",
-          "uses": [
-            "apiKeys.create"
-          ]
+          "uses": ["apiKeys.create"]
         }
       ],
       "choose": {
@@ -305,23 +282,17 @@
         {
           "q": "Read my <code>.env.local</code> for the webhook URL and tell me whether it matches a live ngrok endpoint.",
           "p": "The agent reads the file in your project, then calls List cloud endpoints and compares URLs. No ngrok setting changes.",
-          "uses": [
-            "endpoints.list"
-          ]
+          "uses": ["endpoints.list"]
         },
         {
           "q": "Create a cloud endpoint for the Stripe webhook test in this project and point it at port 3000.",
           "p": "The agent calls Create a cloud endpoint with a traffic policy for that port. It is a write, so Cautious mode runs it and it serves at once.",
-          "uses": [
-            "endpoints.create"
-          ]
+          "uses": ["endpoints.create"]
         },
         {
           "q": "The webhook test is done. Delete the test endpoint.",
           "p": "The agent calls Delete a cloud endpoint. Cautious mode asks you first, because ngrok cannot restore a deleted endpoint.",
-          "uses": [
-            "endpoints.delete"
-          ]
+          "uses": ["endpoints.delete"]
         }
       ],
       "choose": {
@@ -363,24 +334,17 @@
         {
           "q": "List my reserved domains and mark which ones <code>deploy/hosts.txt</code> still mentions.",
           "p": "Codex calls List reserved domains, reads the file in your repo and marks the matches. Your ngrok account is untouched.",
-          "uses": [
-            "domains.list"
-          ]
+          "uses": ["domains.list"]
         },
         {
           "q": "Reserve <code>larkspur-preview.ngrok.dev</code>, then create an endpoint on it for the preview build.",
           "p": "Codex calls Reserve a domain and then Create a cloud endpoint on it. Both calls are writes, and Cautious mode lets them through.",
-          "uses": [
-            "domains.create",
-            "endpoints.create"
-          ]
+          "uses": ["domains.create", "endpoints.create"]
         },
         {
           "q": "The PR for the preview is merged. Remove the preview endpoint.",
           "p": "Codex calls Delete a cloud endpoint. Cautious mode asks first, and the URL stops resolving once you approve.",
-          "uses": [
-            "endpoints.delete"
-          ]
+          "uses": ["endpoints.delete"]
         }
       ],
       "choose": {
