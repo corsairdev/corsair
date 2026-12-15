@@ -29,6 +29,8 @@ export type GatewayComparison = {
 	vsName?: string;
 	url: string;
 	group: CompareGroup;
+	/** Set when this page's facts were checked after CHECKED. */
+	checked?: { date: string; label: string };
 	/** The card line on /compare. */
 	card: string;
 	metaTitle: string;
@@ -72,7 +74,8 @@ export const COMPARISONS: GatewayComparison[] = [
 		vsName: 'Composio',
 		url: 'https://composio.dev/for-you',
 		group: 'one-url',
-		card: 'More apps and a free team plan. No built-in file store and no routines; replaced Rube in May 2026.',
+		checked: { date: '2026-12-15', label: '15 December 2026' },
+		card: 'More apps and a free team plan. No built-in file store and no routines listed; replaced Rube in May 2026.',
 		metaTitle: 'Open-source alternative to Composio: Corsair vs Composio',
 		metaDescription:
 			'Corsair is an open-source alternative to Composio: an Apache 2.0 TypeScript SDK and MCP package for 1,000+ apps. Compared on license, hosting and MCP.',
@@ -94,12 +97,12 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Your apps',
 				corsair: CORSAIR.apps,
-				them: '1,700+ apps on its marketing pages (its docs say 1,500+). Up to 10 accounts per app.',
+				them: '2,000+ apps on its For You and pricing pages (its Connect docs say 1,500+). Up to 10 accounts per app.',
 			},
 			{
 				label: 'Paid tools per call',
 				corsair: CORSAIR.paid,
-				them: "Instant tools: 89 apps and 2,900 tools on Composio's accounts, priced per tool, for example Exa search at $0.007.",
+				them: "Instant tools: 93 apps and 3,057 tools on Composio's accounts, priced per tool and paid from credits.",
 			},
 			{
 				label: 'Free plan',
@@ -109,7 +112,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Paid plans',
 				corsair: CORSAIR.paidPlans,
-				them: 'Standard $18 per seat a month, marked coming soon. Enterprise custom. Extra tool calls $0.005 each.',
+				them: 'Standard $18 per seat a month with $18 of credits per seat, marked coming soon. Enterprise custom. Extra tool calls $0.005 each.',
 			},
 			{
 				label: 'Built-in apps',
@@ -119,7 +122,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Skills and routines',
 				corsair: CORSAIR.skills,
-				them: 'Team skills (25 shared on Free). No scheduled routines or triggers: its docs send those to the developer platform.',
+				them: "Team skills (25 shared on Free). Its For You plans list no scheduled routines. Composio's Triggers send app events to a webhook URL you run.",
 			},
 			{
 				label: 'Approvals and controls',
@@ -133,14 +136,14 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 		],
 		pickThem: [
-			`You need an app Corsair doesn't have: Composio lists 1,700+ against Corsair's ${APP_COUNT}.`,
+			`You need an app Corsair doesn't have: Composio lists 2,000+ against Corsair's ${APP_COUNT}.`,
 			'A team of up to 3 wants to start free with its own MCP servers next to the catalog.',
 			"You want SOC 2 Type II and ISO 27001 on paper today. Corsair's pages describe its encryption but state no certification.",
 			"You need Enterprise options Corsair doesn't publish: your own cloud, SCIM, streaming logs to a SIEM.",
 		],
 		pickCorsair: [
 			'You want files, memories and Postgres in the same place as your apps, without another subscription.',
-			'Something should run on its own every morning, or when an email arrives. For You has no routines.',
+			"Something should run on its own every morning, or when an email arrives. For You's plans list no routines.",
 			"Deletes should wait for your yes on every plan. Composio's Firewall needs Standard or Enterprise.",
 			"Work and personal should stay apart: each path on your URL has its own apps, so one agent can't reach the other's accounts.",
 			'One search should cover all your apps: Corsair syncs them into knowledge bases.',
@@ -176,7 +179,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Which has more apps?',
-				a: `Composio lists 1,700+ apps; Corsair connects ${APP_COUNT}. Both cover Gmail, Slack, GitHub, Google Calendar, Linear and Notion.`,
+				a: `Composio lists 2,000+ apps; Corsair connects ${APP_COUNT}. Both cover Gmail, Slack, GitHub, Google Calendar, Linear and Notion.`,
 			},
 		],
 		sources: [
@@ -193,6 +196,7 @@ export const COMPARISONS: GatewayComparison[] = [
 				label: 'Composio Connect docs',
 				url: 'https://docs.composio.dev/docs/composio-connect',
 			},
+			{ label: 'Composio Triggers', url: 'https://composio.dev/triggers' },
 			{
 				label: 'Composio approvals (developer platform)',
 				url: 'https://docs.composio.dev/docs/governance/approvals',
