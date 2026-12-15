@@ -456,10 +456,6 @@ export const COMPARISONS: GatewayComparison[] = [
 				label: 'Smithery on what changed',
 				url: 'https://www.smithery.ai/future',
 			},
-			{
-				label: 'Smithery: what happens next',
-				url: 'https://www.smithery.ai/future',
-			},
 			{ label: 'Arcade pricing', url: 'https://www.arcade.dev/pricing' },
 		],
 	},
