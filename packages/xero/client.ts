@@ -45,10 +45,13 @@ async function lookUpDefaultTenant(
 			apiKey,
 			{ isRawUrl: true },
 		);
-	} catch {
+	} catch (error) {
 		// A client-credentials token (Custom Connection) gets a 400 from
 		// /connections but needs no tenant header on business calls: send none.
-		return undefined;
+		// Anything else (429, 5xx, network) propagates, and a rejected lookup is
+		// dropped from the cache so a later call retries it.
+		if (error instanceof XeroAPIError && error.status === 400) return undefined;
+		throw error;
 	}
 	// Prefer an accounting organisation over a Practice Manager connection.
 	const tenantId = (

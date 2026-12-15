@@ -139,3 +139,22 @@ describe('Xero tenant default, review cases', () => {
 		expect(calls.filter((c) => c.url.endsWith('/connections'))).toHaveLength(2);
 	});
 });
+
+describe('Xero tenant lookup failures', () => {
+	it('surfaces a 5xx from /connections and retries the lookup on the next call', async () => {
+		let failLookup = true;
+		serveWith((url) => {
+			if (url.endsWith('/connections')) {
+				if (failLookup) {
+					failLookup = false;
+					return { status: 503, body: { Title: 'Service Unavailable' } };
+				}
+				return { status: 200, body: [{ tenantId: 'org-1' }] };
+			}
+			return { status: 200, body: { Contacts: [] } };
+		});
+		await expect(makeXeroRequest('/Contacts', 'token-i')).rejects.toBeDefined();
+		await makeXeroRequest('/Contacts', 'token-i');
+		expect(calls.at(-1)?.headers['xero-tenant-id']).toBe('org-1');
+	});
+});
