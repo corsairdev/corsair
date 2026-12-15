@@ -275,6 +275,10 @@ export default function McpGatewayPage() {
 						<ClientTabs clients={CLIENTS} />
 						<p className="mg-p">
 							<Link href="/connect">Setup for every client →</Link> ·{' '}
+							<Link href="/blog/best-mcp-gateways">
+								Best MCP gateways compared →
+							</Link>{' '}
+							·{' '}
 							<a href={GLAMA_URL} target="_blank" rel="noopener noreferrer">
 								Corsair on Glama →
 							</a>
