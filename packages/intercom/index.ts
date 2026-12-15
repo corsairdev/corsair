@@ -788,7 +788,12 @@ export function intercom<const T extends IntercomPluginOptions>(
 				return res;
 			}
 
-			if (source === 'endpoint' && options.key) {
+			// A key in options is an API key: it must not stand in for an OAuth token.
+			if (
+				source === 'endpoint' &&
+				options.key &&
+				(ctx.authType ?? 'api_key') === 'api_key'
+			) {
 				return options.key;
 			}
 

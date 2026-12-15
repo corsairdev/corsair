@@ -123,6 +123,23 @@ describe('todoist keyBuilder', () => {
 		).resolves.toBe('api-key-1');
 	});
 
+	it('does not let a key in options stand in for the oauth_2 token', async () => {
+		const plugin = todoist({ authType: 'oauth_2', key: 'stale-api-key' });
+		const keys = tokenKeys({
+			accessToken: 'access-1',
+			expiresAt: null,
+			refreshToken: null,
+		});
+		await expect(
+			resolveKey(plugin, {
+				authType: 'oauth_2',
+				options: plugin.options,
+				tenantId: 'default',
+				keys,
+			}),
+		).resolves.toBe('access-1');
+	});
+
 	it('uses a stored oauth_2 access token without calling Todoist', async () => {
 		const plugin = todoist({ authType: 'oauth_2' });
 		const keys = tokenKeys({

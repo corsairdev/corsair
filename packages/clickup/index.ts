@@ -1505,7 +1505,12 @@ export function clickup<const T extends ClickupPluginOptions>(
 			...options.errorHandlers,
 		},
 		keyBuilder: async (ctx: ClickupKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key !== undefined) {
+			// A key in options is an API key: it must not stand in for an OAuth token.
+			if (
+				source === 'endpoint' &&
+				options.key !== undefined &&
+				(ctx.authType ?? 'api_key') === 'api_key'
+			) {
 				return options.key;
 			}
 
