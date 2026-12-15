@@ -105,10 +105,7 @@ function MachineView({
 					</button>
 				</div>
 			</div>
-			<pre
-				translate="no"
-				className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-foreground/10 bg-card p-5 font-[family-name:var(--font-code)] text-[13px] leading-relaxed text-foreground sm:p-6"
-			>
+			<pre className="mt-4 overflow-x-auto whitespace-pre-wrap break-words rounded-xl border border-foreground/10 bg-card p-5 font-[family-name:var(--font-code)] text-[13px] leading-relaxed text-foreground sm:p-6">
 				{markdown}
 			</pre>
 		</main>
