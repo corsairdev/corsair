@@ -44,9 +44,79 @@ export async function tryGetStoredKey(
 export type TwitchCallContext = {
 	key: string;
 	tenantId?: string;
-	options: { baseUrl?: string; clientId?: string };
+	options: { authType?: string; baseUrl?: string; clientId?: string };
 	keys?: TwitchContext['keys'];
 };
+
+/** Twitch's token check: who issued a token, for whom, with which scopes. */
+export const TWITCH_VALIDATE_URL = 'https://id.twitch.tv/oauth2/validate';
+
+/** How long the token check may take. */
+const TWITCH_VALIDATE_TIMEOUT_MS = 15_000;
+
+/** Most tokens whose client ID is remembered; the oldest is dropped first. */
+const MAX_CACHED_CLIENT_IDS = 100;
+
+/** Access token -> the client ID that issued it, for managed connections. */
+const managedClientIds = new Map<string, string>();
+
+/** The Twitch validate endpoint turned the token away (HTTP 401). */
+export class TwitchTokenInvalidError extends Error {
+	readonly status = 401;
+	constructor() {
+		super(
+			'Twitch rejected the managed access token (validate returned 401). Reconnect the Twitch account.',
+		);
+		this.name = 'TwitchTokenInvalidError';
+	}
+}
+
+/**
+ * The client ID that issued a token, from Twitch's validate endpoint. A managed
+ * connection signs in through Corsair's Twitch app, whose client ID the tenant
+ * never holds, and Helix refuses a token whose Client-Id header doesn't match.
+ * Cached per token, so a call pays for one validate per fresh token.
+ */
+export async function twitchClientIdForToken(token: string): Promise<string> {
+	const cached = managedClientIds.get(token);
+	if (cached) return cached;
+	const response = await fetch(TWITCH_VALIDATE_URL, {
+		method: 'GET',
+		headers: { Authorization: `OAuth ${token}` },
+		signal: AbortSignal.timeout(TWITCH_VALIDATE_TIMEOUT_MS),
+	});
+	if (response.status === 401) {
+		await response.body?.cancel().catch(() => undefined);
+		// status 401 lets core renew a managed token and try once more.
+		throw new TwitchTokenInvalidError();
+	}
+	if (!response.ok) {
+		await response.body?.cancel().catch(() => undefined);
+		throw new Error(
+			`Twitch token validation failed with HTTP ${response.status}`,
+		);
+	}
+	// `unknown` because the body is untrusted until its client_id is checked.
+	const body = (await response.json().catch(() => undefined)) as unknown;
+	const clientId =
+		typeof body === 'object' && body !== null && 'client_id' in body
+			? (body as { client_id?: unknown }).client_id
+			: undefined;
+	if (typeof clientId !== 'string' || clientId.length === 0) {
+		throw new Error('Twitch token validation answered without a client_id');
+	}
+	if (managedClientIds.size >= MAX_CACHED_CLIENT_IDS) {
+		const oldest = managedClientIds.keys().next().value;
+		if (oldest !== undefined) managedClientIds.delete(oldest);
+	}
+	managedClientIds.set(token, clientId);
+	return clientId;
+}
+
+/** Empties the token -> client ID cache (tests). */
+export function clearTwitchClientIdCache(): void {
+	managedClientIds.clear();
+}
 
 /**
  * Path values are ids and names. Core's default encodeURI keeps `/` and `..`,
@@ -116,6 +186,10 @@ export function baseUrlOf(ctx: TwitchCallContext): string {
 }
 
 async function getClientId(ctx: TwitchCallContext): Promise<string> {
+	// A managed token comes from Corsair's Twitch app: ask Twitch which client
+	// issued it rather than trusting a configured client ID.
+	if (ctx.options.authType === 'managed')
+		return twitchClientIdForToken(ctx.key);
 	const keys = ctx.keys;
 	let clientId: string | null | undefined;
 	if (keys && 'get_integration_credentials' in keys) {
