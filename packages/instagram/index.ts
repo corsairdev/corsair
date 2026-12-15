@@ -659,10 +659,20 @@ export function instagram<const T extends InstagramPluginOptions>(
 				throw new AuthMissingError('instagram', 'oauth_2');
 			}
 
+			// An own Meta app connected through Corsair Hub keeps its secret in
+			// Hub, which swaps the sign-in token for a 60-day one there. Meta has
+			// no refresh token, so the token is used as issued, and an expired one
+			// asks for a new sign-in. Only self-hosted setups, which hold both
+			// credentials, exchange the token here.
 			if (!clientId || !clientSecret) {
-				throw new Error(
-					'[auth-missing:instagram:client_credentials]: Instagram client credentials are missing',
-				);
+				const expiry = expiresAt ? Number(expiresAt) : Number.NaN;
+				if (
+					Number.isFinite(expiry) &&
+					expiry <= Math.floor(Date.now() / 1000)
+				) {
+					throw new AuthMissingError('instagram', 'oauth_2');
+				}
+				return accessToken;
 			}
 
 			let result: Awaited<ReturnType<typeof getValidFacebookAccessToken>>;

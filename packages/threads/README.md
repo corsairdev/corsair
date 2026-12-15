@@ -43,7 +43,7 @@ pnpm add @corsair-dev/threads
 
 Auth: API key, OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
 
-With managed OAuth, Corsair Hub swaps the one-hour sign-in token for a 60-day token and extends it through Hub, so the plugin needs no app secret. A token that goes 60 days without a call can't be extended, and the account has to sign in again.
+With managed OAuth, Corsair Hub swaps the one-hour sign-in token for a 60-day token and extends it through Hub, so the plugin needs no app secret. Your own Threads app connected through Hub works the same way, since Hub keeps its secret. A token that goes 60 days without a call can't be extended, and the account has to sign in again. Self-hosted with the app secret in the runtime, the plugin swaps and extends the token itself.
 
 ## Webhooks
 

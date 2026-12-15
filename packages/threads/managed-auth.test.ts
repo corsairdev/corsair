@@ -245,3 +245,97 @@ describe('Threads managed OAuth', () => {
 		expect(stored.access).toBe('THQVJrenewed');
 	});
 });
+
+describe('Threads with your own app connected through Hub', () => {
+	afterEach(() => jest.restoreAllMocks());
+
+	// Hub keeps the app secret: the runtime's integration credentials have none.
+	function ownAppContext(stored: Stored, clientSecret: string | null): never {
+		return {
+			authType: 'oauth_2',
+			tenantId: 'tenant-1',
+			hub,
+			keys: {
+				...managedKeys(stored),
+				get_token_fingerprint: async () => null,
+				set_token_fingerprint: async () => undefined,
+				get_integration_credentials: async () => ({
+					client_id: '1179520327795934',
+					client_secret: clientSecret,
+					redirect_url: null,
+				}),
+			},
+		} as never;
+	}
+
+	it('uses the stored token while it is valid', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch');
+		const plugin = threads();
+		await expect(
+			plugin.keyBuilder?.(
+				ownAppContext(
+					{
+						access: 'THQVJlong',
+						refresh: 'THQVJlong',
+						expiresAt: inSeconds(2 * 24 * 3600),
+					},
+					null,
+				),
+				'endpoint',
+			),
+		).resolves.toBe('THQVJlong');
+		expect(fetchSpy).not.toHaveBeenCalled();
+	});
+
+	it('extends a due token through Hub, not with its own th_refresh_token', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			json({
+				access_token: 'THQVJrenewed',
+				refresh_token: 'THQVJrenewed',
+				expires_in: 2 * 24 * 3600,
+			}),
+		);
+		const plugin = threads();
+		const stored: Stored = {
+			access: 'THQVJlong',
+			refresh: 'THQVJlong',
+			expiresAt: inSeconds(60),
+		};
+		await expect(
+			plugin.keyBuilder?.(ownAppContext(stored, null), 'endpoint'),
+		).resolves.toBe('THQVJrenewed');
+
+		expect(fetchSpy).toHaveBeenCalledTimes(1);
+		const [url, init] = fetchSpy.mock.calls[0] ?? [];
+		expect(url).toBe('https://hub.test/oauth/refresh');
+		expect(JSON.parse(String(init?.body))).toMatchObject({
+			plugin: 'threads',
+			tenantId: 'tenant-1',
+			refresh_token: 'THQVJlong',
+		});
+		expect(stored.access).toBe('THQVJrenewed');
+		expect(stored.refresh).toBe('THQVJrenewed');
+	});
+
+	it('still swaps the token itself when it holds the app secret', async () => {
+		const fetchSpy = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValue(
+				json({ access_token: 'THQVJlong', expires_in: 5183944 }),
+			);
+		const plugin = threads();
+		await expect(
+			plugin.keyBuilder?.(
+				ownAppContext(
+					{ access: 'THQVJshort', refresh: null, expiresAt: null },
+					'threads-secret',
+				),
+				'endpoint',
+			),
+		).resolves.toBe('THQVJlong');
+		const [url] = fetchSpy.mock.calls[0] ?? [];
+		const sent = new URL(String(url));
+		expect(sent.host).toBe('graph.threads.com');
+		expect(sent.searchParams.get('grant_type')).toBe('th_exchange_token');
+	});
+});

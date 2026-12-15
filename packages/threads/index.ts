@@ -10,7 +10,7 @@ import type {
 	PluginPermissionsConfig,
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
-import { AuthMissingError } from 'corsair/core';
+import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	getThreadsAccessToken,
@@ -244,6 +244,16 @@ export function threads<
 				return '';
 			}
 			if (ctx.authType === 'oauth_2') {
+				// Your own Threads app connected through Corsair Hub: Hub keeps its
+				// secret, swaps the sign-in token for a 60-day one and extends it on
+				// /oauth/refresh, as it does for managed sign-in. With the secret
+				// here (self-hosted), the plugin swaps and extends the token itself.
+				if (ctx.hub) {
+					const credentials = await ctx.keys.get_integration_credentials();
+					if (!credentials.client_secret) {
+						return getOAuthAccessToken(ctx, { plugin: 'threads', tokenUrl });
+					}
+				}
 				return getThreadsAccessToken(ctx);
 			}
 			// Managed tokens live with the SDK and are renewed through Hub, which
