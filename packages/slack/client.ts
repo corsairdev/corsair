@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import {
+	ApiError,
 	BaseWebhookHandler,
 	request,
 	verifySlackSignature,
@@ -314,4 +315,67 @@ export async function downloadSlackFile(
 		);
 	}
 	return response;
+}
+
+/**
+ * Sends a file's bytes to the upload_url that files.getUploadURLExternal
+ * returned. The URL is pre-signed, so no token goes with it.
+ * https://docs.slack.dev/messaging/working-with-files#uploading_files
+ */
+export async function sendSlackUploadBytes(
+	uploadUrl: string,
+	bytes: Uint8Array,
+	contentType: string,
+): Promise<void> {
+	const url = new URL(uploadUrl);
+	if (url.protocol !== 'https:' || !/(^|\.)slack\.com$/.test(url.hostname)) {
+		throw new SlackAPIError(
+			`Slack returned an upload URL outside slack.com (${url.hostname}), so the file was not sent.`,
+			'unexpected_upload_url',
+		);
+	}
+	const config: OpenAPIConfig = {
+		BASE: url.origin,
+		VERSION: '1.0.0',
+		WITH_CREDENTIALS: false,
+		CREDENTIALS: 'omit',
+		// Core's 20 s default is too short for a 25 MB file on a slow link.
+		TIMEOUT: 120_000,
+	};
+	try {
+		// Slack answers the byte upload with plain text ("OK - <length>").
+		await request<string>(
+			config,
+			{
+				method: 'POST',
+				url: url.pathname + url.search,
+				body: new Blob([bytes], { type: contentType }),
+			},
+			{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+		);
+	} catch (error) {
+		// Core's ApiError keeps the request, file bytes included. Rebuild it
+		// without the body, keeping the status and rate-limit fields that the
+		// plugin's error handlers read (a 429's Retry-After).
+		if (error instanceof ApiError) {
+			throw new ApiError(
+				{ method: 'POST', url: url.origin + url.pathname },
+				{
+					url: error.url,
+					ok: false,
+					status: error.status,
+					statusText: error.statusText,
+					body: error.body,
+				},
+				`Slack refused the file bytes (HTTP ${error.status} ${error.statusText}).`,
+				{
+					retryAfter: error.retryAfter,
+					rateLimitReset: error.rateLimitReset,
+					rateLimitRemaining: error.rateLimitRemaining,
+					rateLimitLimit: error.rateLimitLimit,
+				},
+			);
+		}
+		throw error;
+	}
 }
