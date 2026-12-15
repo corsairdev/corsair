@@ -5,6 +5,7 @@ import type {
 	RateLimitConfig,
 } from 'corsair/http';
 import {
+	ApiError,
 	BaseWebhookHandler,
 	request,
 	verifySlackSignature,
@@ -338,15 +339,29 @@ export async function sendSlackUploadBytes(
 		VERSION: '1.0.0',
 		WITH_CREDENTIALS: false,
 		CREDENTIALS: 'omit',
+		// Core's 20 s default is too short for a 25 MB file on a slow link.
+		TIMEOUT: 120_000,
 	};
-	// Slack answers the byte upload with plain text ("OK - <length>").
-	await request<string>(
-		config,
-		{
-			method: 'POST',
-			url: url.pathname + url.search,
-			body: new Blob([bytes], { type: contentType }),
-		},
-		{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
-	);
+	try {
+		// Slack answers the byte upload with plain text ("OK - <length>").
+		await request<string>(
+			config,
+			{
+				method: 'POST',
+				url: url.pathname + url.search,
+				body: new Blob([bytes], { type: contentType }),
+			},
+			{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
+		);
+	} catch (error) {
+		// Core's ApiError keeps the request, file bytes included; pass on only
+		// the status.
+		if (error instanceof ApiError) {
+			throw new SlackAPIError(
+				`Slack refused the file bytes (HTTP ${error.status} ${error.statusText}).`,
+				'upload_failed',
+			);
+		}
+		throw error;
+	}
 }

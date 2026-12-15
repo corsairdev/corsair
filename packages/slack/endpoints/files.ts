@@ -1,5 +1,6 @@
 import { logEventFromContext } from 'corsair/core';
 import { resolveFileInput, toFileOutput } from 'corsair/http';
+import { z } from 'zod';
 
 // Matches core's DOWNLOAD_MAX_BYTES (async-core/public-download.ts), which corsair/http does not export.
 const DOWNLOAD_MAX_BYTES = 25 * 1024 * 1024;
@@ -13,6 +14,7 @@ import {
 } from '../client';
 import type { SlackBoundEndpoints, SlackEndpoints } from '../index';
 import type { SlackEndpointOutputs } from './types';
+import { SlackEndpointOutputSchemas } from './types';
 import { userKey } from './user-key';
 
 export const get: SlackEndpoints['filesGet'] = async (ctx, input) => {
@@ -67,6 +69,34 @@ export const list: SlackEndpoints['filesList'] = async (ctx, input) => {
 	return result;
 };
 
+// makeSlackFormRequest only checks ok; these check the fields the upload
+// goes on to use.
+const UploadTargetSchema = z
+	.object({ upload_url: z.string().min(1), file_id: z.string().min(1) })
+	.loose();
+const CompletedUploadSchema = SlackEndpointOutputSchemas.filesUpload.extend({
+	files: z
+		.array(
+			z.object({ id: z.string().min(1), title: z.string().optional() }).loose(),
+		)
+		.min(1),
+});
+
+function parseSlackReply<T extends z.ZodType>(
+	schema: T,
+	reply: unknown,
+	method: string,
+): z.infer<T> {
+	const parsed = schema.safeParse(reply);
+	if (!parsed.success) {
+		throw new SlackAPIError(
+			`Slack's ${method} answered in an unexpected shape, so the upload stopped.`,
+			'unexpected_response',
+		);
+	}
+	return parsed.data;
+}
+
 // Slack retired files.upload (it answers method_deprecated), so an upload is
 // three calls: ask for an upload URL, send the bytes there, then complete it,
 // which shares the file where asked.
@@ -99,16 +129,16 @@ export const upload: SlackEndpoints['filesUpload'] = async (ctx, input) => {
 		);
 	}
 
-	const target = await makeSlackFormRequest<{
-		ok: boolean;
-		upload_url: string;
-		file_id: string;
-	}>('files.getUploadURLExternal', ctx.key, {
-		filename,
-		length: resolved.bytes.byteLength,
-		alt_txt: input.alt_txt,
-		snippet_type: input.filetype,
-	});
+	const target = parseSlackReply(
+		UploadTargetSchema,
+		await makeSlackFormRequest<unknown>('files.getUploadURLExternal', ctx.key, {
+			filename,
+			length: resolved.bytes.byteLength,
+			alt_txt: input.alt_txt,
+			snippet_type: input.filetype,
+		}),
+		'files.getUploadURLExternal',
+	);
 
 	await sendSlackUploadBytes(
 		target.upload_url,
@@ -121,20 +151,26 @@ export const upload: SlackEndpoints['filesUpload'] = async (ctx, input) => {
 		.split(',')
 		.map((id) => id.trim())
 		.filter(Boolean);
-	const result = await makeSlackFormRequest<
-		SlackEndpointOutputs['filesUpload']
-	>('files.completeUploadExternal', ctx.key, {
-		files: [{ id: target.file_id, title: input.title ?? filename }],
-		channel_id: ids.length === 1 ? ids[0] : undefined,
-		channels: ids.length > 1 ? ids.join(',') : undefined,
-		initial_comment,
-		thread_ts,
-	});
+	const result = parseSlackReply(
+		CompletedUploadSchema,
+		await makeSlackFormRequest<unknown>(
+			'files.completeUploadExternal',
+			ctx.key,
+			{
+				files: [{ id: target.file_id, title: input.title ?? filename }],
+				channel_id: ids.length === 1 ? ids[0] : undefined,
+				channels: ids.length > 1 ? ids.join(',') : undefined,
+				initial_comment,
+				thread_ts,
+			},
+		),
+		'files.completeUploadExternal',
+	);
 
 	// completeUploadExternal returns only ids and titles; files.info fills in
 	// the rest and saves it. The upload already succeeded, so a failed read
 	// (a token without files:read) leaves the short record.
-	const fileId = result.files?.[0]?.id ?? target.file_id;
+	const fileId = result.files[0]?.id ?? target.file_id;
 	let full = result.file;
 	try {
 		const endpoints = ctx.endpoints as SlackBoundEndpoints;
@@ -143,11 +179,17 @@ export const upload: SlackEndpoints['filesUpload'] = async (ctx, input) => {
 		console.warn('Uploaded Slack file, but could not read it back:', error);
 	}
 
-	const { file: _file, content: _content, ...logged } = input;
+	// Ids and sizes only: the comment, title, alt text and file name are the
+	// person's own text and stay out of the event log.
 	await logEventFromContext(
 		ctx,
 		'slack.files.upload',
-		{ ...logged, file_id: fileId },
+		{
+			file_id: fileId,
+			channels: ids.join(','),
+			thread_ts,
+			bytes: resolved.bytes.byteLength,
+		},
 		'completed',
 	);
 	return {

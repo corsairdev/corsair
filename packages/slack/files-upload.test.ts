@@ -1,4 +1,5 @@
-import { request } from 'corsair/http';
+import { logEventFromContext } from 'corsair/core';
+import { ApiError, request } from 'corsair/http';
 import { upload } from './endpoints/files';
 import type { SlackContext } from './index';
 
@@ -115,5 +116,52 @@ describe('files.upload', () => {
 			/outside slack.com/,
 		);
 		expect(mockRequest).toHaveBeenCalledTimes(1);
+	});
+
+	it('stops on a reply missing the fields the upload needs', async () => {
+		mockRequest.mockImplementationOnce(async () => ({ ok: true }));
+		await expect(upload(ctx, { content: 'hello' })).rejects.toThrow(
+			/unexpected shape/,
+		);
+		expect(mockRequest).toHaveBeenCalledTimes(1);
+	});
+
+	it('drops the file bytes from a refused byte upload', async () => {
+		mockRequest.mockImplementation(async (_config, options) => {
+			if (options.url === 'files.getUploadURLExternal')
+				return { ok: true, upload_url: UPLOAD_URL, file_id: 'F123' };
+			throw new ApiError(
+				options,
+				{
+					url: UPLOAD_URL,
+					ok: false,
+					status: 500,
+					statusText: 'Server Error',
+					body: '',
+				},
+				'failed',
+			);
+		});
+		const error = await upload(ctx, { content: 'secret text' }).catch((e) => e);
+		expect(error.code).toBe('upload_failed');
+		expect(error.message).toContain('HTTP 500');
+		expect(error).not.toHaveProperty('request');
+	});
+
+	it("logs ids and sizes, not the person's text", async () => {
+		await upload(ctx, {
+			content: 'hello',
+			channels: 'D1',
+			initial_comment: 'call me at jane@example.com',
+			title: 'Private notes',
+			alt_txt: 'a photo',
+		});
+		const payload = JSON.stringify(
+			(logEventFromContext as jest.Mock).mock.calls[0][2],
+		);
+		expect(payload).toContain('F123');
+		expect(payload).not.toMatch(
+			/jane@example\.com|Private notes|a photo|hello/,
+		);
 	});
 });
