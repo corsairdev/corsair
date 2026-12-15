@@ -63,9 +63,10 @@ export function IntegrationDetailHero({
 							>
 								{integration.displayName}
 							</span>
+							{/* A space of its own: Chrome Translate drops one at the edge of the text it translates. */}{' '}
 							{integration.displayName === withMcp(integration.displayName)
-								? ' server'
-								: ' MCP server'}
+								? 'server'
+								: 'MCP server'}
 						</h1>
 						<div className="mt-2">
 							<IntegrationStats counts={integration.counts} />

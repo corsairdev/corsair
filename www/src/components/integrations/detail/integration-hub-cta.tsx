@@ -28,7 +28,7 @@ export function IntegrationHubCta({
 						</p>
 					</div>
 					<span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-colors group-hover:bg-primary/85 sm:px-7 sm:py-4 sm:text-base">
-						Connect {displayName}
+						Connect <span translate="no">{displayName}</span>
 						<ArrowRight size={18} weight="bold" aria-hidden />
 					</span>
 				</a>
