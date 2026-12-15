@@ -45,12 +45,14 @@ export type DarkEyePluginOptions = {
 	/**
 	 * HaveIBeenRansom API token, sent as `Authorization: Bearer …` to
 	 * `haveibeenransom.com`. Used only when no stored `api_key` exists for
-	 * the tenant (see the keyBuilder below).
+	 * the tenant (see the keyBuilder below), and only for the default
+	 * tenant — a named tenant must store its own key.
 	 */
 	key?: string;
 	/**
 	 * Breach House API token, sent as `Authorization: Bearer …` to
-	 * `breach.house`. Independent of the HaveIBeenRansom token above.
+	 * `breach.house`. Independent of the HaveIBeenRansom token above, and
+	 * likewise default-tenant only: stored credentials take precedence.
 	 */
 	breachhouseKey?: string;
 	hooks?: InternalDarkEyePlugin['hooks'];

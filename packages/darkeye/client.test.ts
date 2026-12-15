@@ -6,11 +6,7 @@ import {
 	segment,
 	tryGetStoredKey,
 } from './client';
-import {
-	breachhouseInvalidToken,
-	breachhouseMissingQuery,
-	hibrMetadataPage,
-} from './test-fixtures';
+import { breachhouseMissingQuery, hibrMetadataPage } from './test-fixtures';
 import {
 	BREACHHOUSE_KEY,
 	expectSentBearer,
@@ -92,6 +88,23 @@ describe('makeDarkEyeRequest', () => {
 
 		expect(error.status).toBe(429);
 		expect(error.retryAfter).toBe(120_000);
+
+		// The rebuilt Breach House error keeps Retry-After too, while the
+		// search text is stripped.
+		respond(fetchMock, { error: 'rate_limited' }, 429, {
+			'Retry-After': '120',
+		});
+		const searchError = (await makeDarkEyeRequest(BREACHHOUSE_KEY, {
+			base: BREACHHOUSE_API_BASE,
+			method: 'GET',
+			path: '/search',
+			query: { q: 'person@example.com' },
+		}).catch((thrown: unknown) => thrown)) as ApiError;
+
+		expect(searchError.status).toBe(429);
+		expect(searchError.retryAfter).toBe(120_000);
+		expect(searchError.request.query?.q).toBe('[REDACTED]');
+		expect(searchError.url).not.toContain('person@example.com');
 	});
 
 	it('does not retry a 429 itself: both tokens are daily-quota metered', async () => {
@@ -107,17 +120,35 @@ describe('makeDarkEyeRequest', () => {
 		expect(fetchMock).toHaveBeenCalledTimes(1);
 	});
 
-	it('surfaces a 401 without exposing the key in the message', async () => {
-		respond(fetchMock, breachhouseInvalidToken, 401);
+	it('surfaces a 401 without exposing the key or the search text', async () => {
+		// Even when the provider echoes the search term back in its message.
+		respond(
+			fetchMock,
+			{
+				error: 'invalid_token',
+				message: 'Token unknown for person@example.com',
+			},
+			401,
+		);
 
 		const error = (await makeDarkEyeRequest(BREACHHOUSE_KEY, {
 			base: BREACHHOUSE_API_BASE,
 			method: 'GET',
 			path: '/search',
-			query: { q: 'example.com' },
-		}).catch((thrown: unknown) => thrown)) as Error;
+			query: { q: 'person@example.com' },
+		}).catch((thrown: unknown) => thrown)) as ApiError;
 
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error.status).toBe(401);
 		expect(error.message).not.toContain(BREACHHOUSE_KEY);
+		expect(error.message).not.toContain('person@example.com');
+		expect(error.request.query?.q).toBe('[REDACTED]');
+		expect(error.url).not.toContain('person@example.com');
+		expect(error.url).not.toContain(encodeURIComponent('person@example.com'));
+		expect(error.body).toEqual({
+			error: 'invalid_token',
+			message: 'Token unknown for [REDACTED]',
+		});
 	});
 
 	it('wraps a transport failure without the URL or key', async () => {
