@@ -79,18 +79,18 @@ describe('Bitly managed OAuth', () => {
 
 	it('never sends options.key when core leaves ctx.authType unset', async () => {
 		const plugin = bitly({ authType: 'managed', key: 'leftover-key' });
-		// unknown: the test double's fields are deleted one by one below, so it is read as a plain record.
+		// unknown: the test double's fields are cleared one by one below, so it is read as a plain record.
 		const ctx = managedKeyContext(plugin.options, {
 			access: 'managed-access-token',
 			refresh: null,
 			expiresAt: null,
 		}) as unknown as Record<string, unknown>;
-		delete ctx.authType;
+		ctx.authType = undefined;
 		await expect(
 			Promise.resolve(plugin.keyBuilder?.(ctx as never, 'endpoint')),
 		).resolves.toBe('managed-access-token');
 		// Without account storage too: a typed missing-auth error, never options.key.
-		delete ctx.keys;
+		ctx.keys = undefined;
 		await expect(
 			Promise.resolve(plugin.keyBuilder?.(ctx as never, 'endpoint')),
 		).rejects.toBeInstanceOf(AuthMissingError);
