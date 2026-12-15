@@ -10,6 +10,8 @@ type Stored = {
 // whose type depends on the auth type the plugin was built with.
 function keyContext(
 	authType: 'oauth_2' | 'managed',
+	// `unknown`: the plugin's options type depends on the auth type it was built
+	// with, and this helper only passes the value through.
 	options: unknown,
 	stored: Stored,
 	withHub = true,

@@ -35,6 +35,8 @@ function managedKeys(stored: Stored) {
 // `never`: the context is a test double cast to the keyBuilder's parameter,
 // whose type depends on the auth type the plugin was built with.
 function managedKeyContext(
+	// `unknown`: the plugin's options type depends on the auth type it was built
+	// with, and this helper only passes the value through.
 	options: unknown,
 	stored: Stored,
 	withHub = true,
@@ -51,6 +53,7 @@ function managedKeyContext(
 const inSeconds = (seconds: number) =>
 	String(Math.floor(Date.now() / 1000) + seconds);
 
+// `unknown`: any JSON-serialisable reply body.
 function json(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
 		status,
@@ -58,7 +61,7 @@ function json(body: unknown, status = 200): Response {
 	});
 }
 
-const isThreadsHost = (input: unknown) =>
+const isThreadsHost = (input: Parameters<typeof fetch>[0]) =>
 	new URL(String(input)).host === 'graph.threads.com';
 
 describe('Threads managed OAuth', () => {
@@ -118,6 +121,37 @@ describe('Threads managed OAuth', () => {
 		expect(fetchSpy.mock.calls.some(([input]) => isThreadsHost(input))).toBe(
 			false,
 		);
+	});
+
+	// Hub reports a two-day lifetime (oauth.json renewAfterSeconds) for a token
+	// Threads keeps for 60 days. A caller that reads once a day finds the stored
+	// expiry already past and renews through Hub, which extends the still-valid
+	// 60-day token with th_refresh_token.
+	it('renews through Hub when a read comes long after the reported lifetime', async () => {
+		const fetchSpy = jest.spyOn(globalThis, 'fetch').mockResolvedValue(
+			json({
+				access_token: 'THQVJextended',
+				refresh_token: 'THQVJextended',
+				expires_in: 2 * 24 * 3600,
+			}),
+		);
+		const plugin = threads({ authType: 'managed' });
+		const stored: Stored = {
+			access: 'THQVJlonglived',
+			refresh: 'THQVJlonglived',
+			expiresAt: inSeconds(-23 * 3600),
+		};
+		await expect(
+			plugin.keyBuilder?.(
+				managedKeyContext(plugin.options, stored),
+				'endpoint',
+			),
+		).resolves.toBe('THQVJextended');
+		expect(fetchSpy).toHaveBeenCalledTimes(1);
+		expect(String(fetchSpy.mock.calls[0]?.[0])).toBe(
+			'https://hub.test/oauth/refresh',
+		);
+		expect(stored.access).toBe('THQVJextended');
 	});
 
 	it('asks for a reconnect when the token ran out and Hub handed no refresh token', async () => {
@@ -185,6 +219,8 @@ describe('Threads managed OAuth', () => {
 				{
 					...plugin,
 					// The real managed key path, on an in-memory account.
+					// `unknown` values: core builds this context; the wrapper only adds
+					// the managed fields and hands it on.
 					keyBuilder: async (ctx: Record<string, unknown>, source) => {
 						Object.assign(ctx, {
 							authType: 'managed',
@@ -199,37 +235,41 @@ describe('Threads managed OAuth', () => {
 		}).threads.api;
 
 		const sent: string[] = [];
+		// `unknown`: parsed JSON request bodies, compared with toEqual.
 		const hubBodies: unknown[] = [];
 		jest
 			.spyOn(globalThis, 'fetch')
-			.mockImplementation(async (input: unknown, init?: RequestInit) => {
-				const url = new URL(String(input));
-				if (url.host === 'hub.test') {
-					hubBodies.push(JSON.parse(String(init?.body)));
-					return json({
-						access_token: 'THQVJrenewed',
-						refresh_token: 'THQVJrenewed',
-						expires_in: 2 * 24 * 3600,
-					});
-				}
-				if (url.pathname.endsWith('access_token')) {
-					throw new Error(`the plugin called ${url.pathname} itself`);
-				}
-				sent.push(new Headers(init?.headers).get('authorization') ?? '');
-				if (sent.length === 1) {
-					return json(
-						{
-							error: {
-								message: 'Error validating access token: Session has expired.',
-								type: 'OAuthException',
-								code: 190,
+			.mockImplementation(
+				async (input: Parameters<typeof fetch>[0], init?: RequestInit) => {
+					const url = new URL(String(input));
+					if (url.host === 'hub.test') {
+						hubBodies.push(JSON.parse(String(init?.body)));
+						return json({
+							access_token: 'THQVJrenewed',
+							refresh_token: 'THQVJrenewed',
+							expires_in: 2 * 24 * 3600,
+						});
+					}
+					if (url.pathname.endsWith('access_token')) {
+						throw new Error(`the plugin called ${url.pathname} itself`);
+					}
+					sent.push(new Headers(init?.headers).get('authorization') ?? '');
+					if (sent.length === 1) {
+						return json(
+							{
+								error: {
+									message:
+										'Error validating access token: Session has expired.',
+									type: 'OAuthException',
+									code: 190,
+								},
 							},
-						},
-						400,
-					);
-				}
-				return json({ data: [], paging: { cursors: {} } });
-			});
+							400,
+						);
+					}
+					return json({ data: [], paging: { cursors: {} } });
+				},
+			);
 
 		await expect(
 			api.users.listThreads({ threads_user_id: 'me', limit: 1 }),

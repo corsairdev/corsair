@@ -108,6 +108,8 @@ describe('instagram webhooks without a local app secret', () => {
 	// The webhook handlers read the secret only for deliveries that did not come
 	// through Hub; Hub checks the signature of the ones it forwards.
 	it('refuses an unverified delivery when the runtime has no app secret', async () => {
+		// `as unknown as`: test doubles that fill in only the fields the handler
+		// reads, cast to the handler's full context and request types.
 		const ctx = {
 			options: { authType: 'oauth_2' },
 			keys: { get_integration_credentials: async () => NO_CREDS },
