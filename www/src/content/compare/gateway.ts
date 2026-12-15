@@ -122,7 +122,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Skills and routines',
 				corsair: CORSAIR.skills,
-				them: "Team skills (25 shared on Free). Its For You plans list no scheduled routines. Composio's Triggers send app events to a webhook URL you run.",
+				them: "Team skills (25 shared on Free). Its For You plans list no scheduled routines. Composio's developer-platform Triggers send app events to a webhook URL you run.",
 			},
 			{
 				label: 'Approvals and controls',
