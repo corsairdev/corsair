@@ -71,6 +71,37 @@ export class TwitchTokenInvalidError extends Error {
 	}
 }
 
+/** Retries of the validate call after a 429 or a 5xx, honouring Retry-After. */
+const TWITCH_VALIDATE_RETRIES = 2;
+
+/** The longest Retry-After wait the validate call honours, in milliseconds. */
+const TWITCH_VALIDATE_MAX_WAIT_MS = 10_000;
+
+function validateRetryWaitMs(response: Response, attempt: number): number {
+	const header = response.headers.get('retry-after');
+	const seconds = header === null ? Number.NaN : Number(header);
+	const fromHeader = Number.isFinite(seconds) ? seconds * 1000 : Number.NaN;
+	const wait = Number.isFinite(fromHeader) ? fromHeader : 1000 * 2 ** attempt;
+	return Math.min(Math.max(wait, 0), TWITCH_VALIDATE_MAX_WAIT_MS);
+}
+
+/** GETs Twitch's validate endpoint, trying again after a 429 or a 5xx. */
+async function validateWithRetry(token: string): Promise<Response> {
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(TWITCH_VALIDATE_URL, {
+			method: 'GET',
+			headers: { Authorization: `OAuth ${token}` },
+			signal: AbortSignal.timeout(TWITCH_VALIDATE_TIMEOUT_MS),
+		});
+		const retryable = response.status === 429 || response.status >= 500;
+		if (!retryable || attempt >= TWITCH_VALIDATE_RETRIES) return response;
+		await response.body?.cancel().catch(() => undefined);
+		await new Promise((resolve) =>
+			setTimeout(resolve, validateRetryWaitMs(response, attempt)),
+		);
+	}
+}
+
 /**
  * The client ID that issued a token, from Twitch's validate endpoint. A managed
  * connection signs in through Corsair's Twitch app, whose client ID the tenant
@@ -80,11 +111,7 @@ export class TwitchTokenInvalidError extends Error {
 export async function twitchClientIdForToken(token: string): Promise<string> {
 	const cached = managedClientIds.get(token);
 	if (cached) return cached;
-	const response = await fetch(TWITCH_VALIDATE_URL, {
-		method: 'GET',
-		headers: { Authorization: `OAuth ${token}` },
-		signal: AbortSignal.timeout(TWITCH_VALIDATE_TIMEOUT_MS),
-	});
+	const response = await validateWithRetry(token);
 	if (response.status === 401) {
 		await response.body?.cancel().catch(() => undefined);
 		// status 401 lets core renew a managed token and try once more.

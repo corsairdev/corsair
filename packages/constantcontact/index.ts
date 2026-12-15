@@ -152,6 +152,10 @@ export function constantcontact<const T extends ConstantContactPluginOptions>(
 		keyBuilder: async (ctx: ConstantContactKeyBuilderContext, source) => {
 			const isDefaultTenant = (ctx.tenantId ?? 'default') === 'default';
 			if (source !== 'endpoint') return '';
+			// Core leaves ctx.authType unset without account storage: a managed
+			// configuration still never falls back to options.key.
+			if (ctx.authType === undefined && options.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'constantcontact');
 			if (ctx.authType === 'managed') {
 				// Corsair's Constant Contact app issued the token; options.key
 				// never stands in for it.

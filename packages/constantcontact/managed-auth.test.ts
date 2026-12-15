@@ -77,6 +77,23 @@ describe('Constant Contact managed OAuth', () => {
 		expect(constantcontact().options?.authType).toBe('oauth_2');
 	});
 
+	it('never sends options.key when core leaves ctx.authType unset', async () => {
+		const plugin = constantcontact({
+			authType: 'managed',
+			key: 'leftover-key',
+		});
+		const ctx = managedKeyContext(plugin.options, {
+			access: 'managed-access-token',
+			refresh: null,
+			expiresAt: null,
+		}) as unknown as Record<string, unknown>;
+		delete ctx.authType;
+		const result = await Promise.resolve(
+			plugin.keyBuilder?.(ctx as never, 'endpoint'),
+		).catch((caught: unknown) => caught);
+		expect(result).not.toBe('leftover-key');
+	});
+
 	it('uses the stored managed token, never options.key', async () => {
 		const fetchSpy = jest.spyOn(globalThis, 'fetch');
 		const plugin = constantcontact({

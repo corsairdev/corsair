@@ -75,6 +75,20 @@ describe('Bitly managed OAuth', () => {
 		expect(bitly().options?.authType).toBe('api_key');
 	});
 
+	it('never sends options.key when core leaves ctx.authType unset', async () => {
+		const plugin = bitly({ authType: 'managed', key: 'leftover-key' });
+		const ctx = managedKeyContext(plugin.options, {
+			access: 'managed-access-token',
+			refresh: null,
+			expiresAt: null,
+		}) as unknown as Record<string, unknown>;
+		delete ctx.authType;
+		const result = await Promise.resolve(
+			plugin.keyBuilder?.(ctx as never, 'endpoint'),
+		).catch((caught: unknown) => caught);
+		expect(result).not.toBe('leftover-key');
+	});
+
 	it('uses the stored managed token, never options.key', async () => {
 		const fetchSpy = jest.spyOn(globalThis, 'fetch');
 		const plugin = bitly({ authType: 'managed', key: 'leftover-key' });

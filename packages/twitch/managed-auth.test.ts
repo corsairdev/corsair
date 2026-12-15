@@ -196,6 +196,45 @@ describe('Twitch managed OAuth', () => {
 		expect((error as Error).message).not.toContain('secret-token');
 	});
 
+	it('tries validate again after a 503 or a 429 with Retry-After', async () => {
+		const statuses = [503, 429, 200];
+		const seen: number[] = [];
+		jest.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+			const status = statuses.shift() ?? 200;
+			seen.push(status);
+			return new Response(
+				status === 200
+					? JSON.stringify({ client_id: 'corsair-client-id' })
+					: '{}',
+				{
+					status,
+					headers: {
+						'content-type': 'application/json',
+						...(status === 429 ? { 'retry-after': '0' } : {}),
+					},
+				},
+			);
+		});
+		await expect(twitchClientIdForToken('token-retry')).resolves.toBe(
+			'corsair-client-id',
+		);
+		expect(seen).toEqual([503, 429, 200]);
+	});
+
+	it('runs the managed branch from the configured auth type when core leaves ctx.authType unset', async () => {
+		const plugin = twitch({ authType: 'managed', key: 'leftover-key' });
+		const ctx = managedKeyContext(plugin.options, {
+			access: 'managed-access-token',
+			refresh: 'managed-refresh-token',
+			expiresAt: inAnHour(),
+		}) as Record<string, unknown>;
+		delete ctx.authType;
+		const result = await Promise.resolve(
+			plugin.keyBuilder?.(ctx as never, 'endpoint'),
+		).catch((caught: unknown) => caught);
+		expect(result).not.toBe('leftover-key');
+	});
+
 	it('still uses the configured client ID for oauth_2', async () => {
 		const calls = mockTwitch();
 		await makeTwitchRequest(
