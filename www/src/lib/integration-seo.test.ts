@@ -170,10 +170,15 @@ describe('integrationMcpFaqs', () => {
 		const faqs = integrationMcpFaqs('Gmail', countToolsByRisk(gmailOps));
 		assert.deepEqual(
 			faqs.map((faq) => faq.id),
-			['mcp-clients', 'mcp-approval'],
+			['mcp-clients', 'mcp-approval', 'mcp-duet', 'mcp-accounts'],
 		);
 		assert.match(faqs[0].answer, /mcp\.corsair\.dev\/mcp/);
 		assert.match(faqs[1].answer, /1 destructive Gmail operation\./);
+		assert.equal(faqs[2].question, 'Can I use Gmail in Claude Duet?');
+		assert.match(faqs[2].answer, /mcp\.corsair\.dev\/mcp/);
+		assert.match(faqs[2].answer, /Plugins or Customize > Connectors/);
+		assert.match(faqs[2].answer, /connect Gmail/);
+		assert.match(faqs[3].answer, /up to five Gmail accounts/);
 	});
 });
 

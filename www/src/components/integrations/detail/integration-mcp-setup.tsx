@@ -27,7 +27,8 @@ const CLIENTS: { name: string; body: ReactNode }[] = [
 		name: 'Claude',
 		body: (
 			<>
-				Open <strong>Plugins → Add → Add custom connector</strong>, name it
+				Open <strong>Plugins</strong> or <strong>Customize → Connectors</strong>
+				, then select <strong>Add → Add custom connector</strong>. Name it
 				Corsair, paste the address, select <strong>Continue</strong>, then{' '}
 				<strong>Add</strong>.
 			</>

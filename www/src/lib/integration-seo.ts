@@ -123,6 +123,16 @@ export function integrationMcpFaqs(
 			question: `Can I make the agent ask before it changes anything in ${displayName}?`,
 			answer: `Yes. Put ${displayName} on a link in Strict mode and every write waits for your approval, while destructive actions are refused. ${destructive} You can change a link's mode at hub.corsair.dev/me.`,
 		},
+		{
+			id: 'mcp-duet',
+			question: `Can I use ${displayName} in Claude Duet?`,
+			answer: `Yes. Claude Duet uses the connectors on your Claude account. Add \`${MCP_URL}\` once as a custom connector under Plugins or Customize > Connectors in Claude, sign in to Corsair and connect ${displayName}. It is then there when you ask Duet in a chat. On Team plans, an owner adds the connector first.`,
+		},
+		{
+			id: 'mcp-accounts',
+			question: `Can I connect more than one ${displayName} account?`,
+			answer: `Yes. You can connect up to five ${displayName} accounts, for example a work one and a personal one.`,
+		},
 	];
 }
 
