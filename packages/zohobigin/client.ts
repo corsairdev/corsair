@@ -94,12 +94,15 @@ const NO_DEK_ERROR_PATTERN = /no dek found/i;
  * key passed in options).
  */
 export async function resolveZohoBiginRegion(ctx: {
-	options?: { region?: string; key?: string };
+	authType?: string;
+	options?: { region?: string; key?: string; authType?: string };
 	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
 }): Promise<string | undefined> {
 	// A `key` option is not the account's token, so the data center stored
-	// with the account doesn't apply to it: `region` stays in charge.
-	if (ctx.options?.key) return ctx.options.region;
+	// with the account doesn't apply to it: `region` stays in charge. A managed
+	// account ignores that key and calls with its own token and data center.
+	if (ctx.options?.key && (ctx.authType ?? ctx.options.authType) !== 'managed')
+		return ctx.options.region;
 	const read = ctx.keys?.get_api_domain;
 	let stored: string | null | undefined;
 	if (read) {
@@ -151,7 +154,8 @@ export function zohobiginOAuthTokenUrl(region?: string): string {
 /** What a call needs from the endpoint context. */
 export type ZohoBiginCallContext = {
 	key: string;
-	options?: { region?: string; key?: string };
+	authType?: string;
+	options?: { region?: string; key?: string; authType?: string };
 	keys?: { get_api_domain?: () => Promise<string | null | undefined> };
 };
 

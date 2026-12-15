@@ -253,6 +253,16 @@ describe('zohobigin data center from the stored api_domain', () => {
 		).resolves.toBe('https://www.zohoapis.in/bigin/v1/org');
 	});
 
+	it('uses the stored data center for a managed account even with a key option', async () => {
+		await expect(
+			urlFor(
+				'users.getOrganization',
+				{ authType: 'managed', key: 'static-key' },
+				'https://www.zohoapis.in',
+			),
+		).resolves.toBe('https://www.zohoapis.in/bigin/v1/org');
+	});
+
 	it('uses the region option when none is stored or the value is not a Zoho host', async () => {
 		await expect(
 			urlFor('users.getOrganization', { region: 'au' }, null),
