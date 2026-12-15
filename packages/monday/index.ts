@@ -609,7 +609,7 @@ export function monday<const T extends MondayPluginOptions>(
 			if (
 				source === 'endpoint' &&
 				options.key &&
-				(ctx.authType ?? 'api_key') === 'api_key'
+				(ctx.authType ?? options.authType) === 'api_key'
 			) {
 				return options.key;
 			}

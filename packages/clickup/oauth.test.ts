@@ -261,3 +261,15 @@ describe('ClickUp Authorization header', () => {
 		);
 	});
 });
+
+describe('clickup options.key without an auth type in the context', () => {
+	it('falls back to the configured auth type, so a stale key is not sent', async () => {
+		const plugin = clickup({ authType: 'oauth_2', key: 'stale-api-key' });
+		// Core leaves authType off the context when no database is configured.
+		const ctx = { options: plugin.options, tenantId: 'default' } as never;
+		const result = await Promise.resolve(
+			plugin.keyBuilder?.(ctx, 'endpoint'),
+		).catch((e: unknown) => e);
+		expect(result).not.toBe('stale-api-key');
+	});
+});

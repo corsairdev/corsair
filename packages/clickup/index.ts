@@ -1509,7 +1509,7 @@ export function clickup<const T extends ClickupPluginOptions>(
 			if (
 				source === 'endpoint' &&
 				options.key !== undefined &&
-				(ctx.authType ?? 'api_key') === 'api_key'
+				(ctx.authType ?? options.authType) === 'api_key'
 			) {
 				return options.key;
 			}
