@@ -11,6 +11,7 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import type { ZodType } from 'zod';
 import type { QuickBooksEnvironment } from './client';
 import {
@@ -96,7 +97,7 @@ export type QuickBooksBoundEndpoints = BindEndpoints<
 >;
 
 export type QuickBooksPluginOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	environment?: QuickBooksEnvironment;
 	hooks?: InternalQuickBooksPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -155,7 +156,10 @@ export function quickbooks(
 	};
 	return {
 		id: 'quickbooks',
-		authConfig: { oauth_2: { account: [] as const } },
+		authConfig: {
+			oauth_2: { account: [] as const },
+			managed: { account: [] as const },
+		},
 		oauthConfig: {
 			providerName: 'QuickBooks Online',
 			authUrl: 'https://appcenter.intuit.com/connect/oauth2',
@@ -183,6 +187,9 @@ export function quickbooks(
 					tokenUrl: 'https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer',
 					tokenAuthMethod: 'basic',
 				});
+			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'quickbooks');
 			}
 			throw new AuthMissingError('quickbooks', 'oauth_2');
 		},
