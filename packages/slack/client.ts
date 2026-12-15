@@ -349,7 +349,9 @@ export async function sendSlackUploadBytes(
 			{
 				method: 'POST',
 				url: url.pathname + url.search,
-				body: new Blob([bytes], { type: contentType }),
+				// A copy on a plain ArrayBuffer: Blob's types refuse a Uint8Array
+				// that may sit on a SharedArrayBuffer.
+				body: new Blob([new Uint8Array(bytes)], { type: contentType }),
 			},
 			{ rateLimitConfig: SLACK_RATE_LIMIT_CONFIG },
 		);
