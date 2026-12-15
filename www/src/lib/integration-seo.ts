@@ -126,7 +126,7 @@ export function integrationMcpFaqs(
 		{
 			id: 'mcp-duet',
 			question: `Can I use ${displayName} in Claude Duet?`,
-			answer: `Yes. Claude Duet uses the connectors on your Claude account. Add \`${MCP_URL}\` once as a custom connector under Customize > Connectors in Claude, sign in to Corsair and connect ${displayName}. It is then there when you ask Duet in a chat. On Team plans, an owner adds the connector first.`,
+			answer: `Yes. Claude Duet uses the connectors on your Claude account. Add \`${MCP_URL}\` once as a custom connector under Plugins or Customize > Connectors in Claude, sign in to Corsair and connect ${displayName}. It is then there when you ask Duet in a chat. On Team plans, an owner adds the connector first.`,
 		},
 		{
 			id: 'mcp-accounts',
