@@ -1,10 +1,14 @@
 import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { BoxAPIError } from './client';
 
 export const errorHandlers = {
 	RATE_LIMIT_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 429) {
+			if (
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.status === 429
+			) {
 				return true;
 			}
 			const errorMessage = error.message.toLowerCase();
@@ -16,19 +20,26 @@ export const errorHandlers = {
 		},
 		handler: async (error, context) => {
 			let retryAfterMs: number | undefined;
-			if (error instanceof ApiError && error.retryAfter !== undefined) {
+			if (
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.retryAfter !== undefined
+			) {
 				retryAfterMs = error.retryAfter;
 			}
 
+			// request() already retried the 429; don't stack another retry loop.
 			return {
-				maxRetries: 5,
+				maxRetries: 0,
 				headersRetryAfterMs: retryAfterMs,
 			};
 		},
 	},
 	AUTH_ERROR: {
 		match: (error, context) => {
-			if (error instanceof ApiError && error.status === 401) {
+			if (
+				(error instanceof ApiError || error instanceof BoxAPIError) &&
+				error.status === 401
+			) {
 				return true;
 			}
 			const errorMessage = error.message.toLowerCase();

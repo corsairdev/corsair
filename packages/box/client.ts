@@ -9,6 +9,10 @@ export class BoxAPIError extends Error {
 	constructor(
 		message: string,
 		public readonly code?: string,
+		// HTTP status and Retry-After of the failed call. Core reads `status` to
+		// refresh a managed token after a 401.
+		public readonly status?: number,
+		public readonly retryAfter?: number,
 	) {
 		super(message);
 		this.name = 'BoxAPIError';
@@ -74,9 +78,16 @@ export async function makeBoxRequest<T>(
 		});
 		return response;
 	} catch (error) {
-		// Keep ApiError as is: core reads its status to refresh a token after a
-		// 401 (managed connections) and to honour retryAfter.
-		if (error instanceof ApiError) throw error;
+		// Keep the status and Retry-After but not the request: ApiError holds the
+		// request body, and files/folders.share bodies can carry a link password.
+		if (error instanceof ApiError) {
+			throw new BoxAPIError(
+				error.message,
+				undefined,
+				error.status,
+				error.retryAfter,
+			);
+		}
 		if (error instanceof Error) {
 			throw new BoxAPIError(error.message);
 		}
