@@ -300,6 +300,22 @@ export function toEpochMillis(value: unknown): string | null {
 	) {
 		return null;
 	}
+	// Check the clock as written, before the fraction is cut to milliseconds:
+	// Date.parse accepts 24:00:00.000 (next midnight), which would turn an
+	// invalid 24:00:00.0001 into a different day. Same for the offset.
+	if (
+		(hour !== undefined && Number(hour) > 23) ||
+		(minute !== undefined && Number(minute) > 59) ||
+		(second !== undefined && Number(second) > 59)
+	) {
+		return null;
+	}
+	if (offset && offset.toUpperCase() !== 'Z') {
+		const digits = offset.replace(':', '');
+		if (Number(digits.slice(1, 3)) > 23 || Number(digits.slice(3, 5)) > 59) {
+			return null;
+		}
+	}
 	const zone =
 		!offset || offset.toUpperCase() === 'Z'
 			? 'Z'

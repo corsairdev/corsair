@@ -135,6 +135,8 @@ describe('other time filters read as epoch milliseconds', () => {
 		const fetch = jest
 			.spyOn(globalThis, 'fetch')
 			.mockResolvedValue(Response.json(body));
+		// unknown: the four endpoints return different shapes; only the request
+		// they send is checked here, so the result type doesn't matter.
 		await (
 			endpoint() as (
 				c: ZohoCliqContext,
@@ -171,6 +173,11 @@ describe('toEpochMillis', () => {
 		'2026-13-01',
 		'2026-02-29',
 		'2026-12-15T25:00:00Z',
+		'2026-12-15T24:00:00.0001Z',
+		'2026-12-15T24:00:00Z',
+		'2026-12-15T10:60:00Z',
+		'2026-12-15T10:00:60Z',
+		'2026-12-15T10:00:00+24:00',
 		'15/12/2026',
 		-1,
 		1.5,
