@@ -127,7 +127,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			{
 				label: 'Approvals and controls',
 				corsair: CORSAIR.approvals,
-				them: 'Firewall: plain-English policies that block calls and scrub secrets, on Standard and Enterprise only.',
+				them: 'Firewall: plain-English policies that block calls and scrub secrets and personal data, on Standard and Enterprise only.',
 			},
 			{
 				label: 'Open source',
@@ -152,7 +152,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			heading: 'What happened to Rube',
 			body: [
 				"Rube was Composio's MCP app for everyday users. New signups stopped on 9 April 2026, Rube Chat closed on 20 April, and Rube shut down on 16 May 2026 with payments refunded.",
-				"Accounts were not moved to For You. Rube's notice says recipes and chat history were deleted, and users were asked to reconnect their apps and start fresh.",
+				'Accounts were not moved to For You automatically, so users reconnect their apps and start fresh. When we read the notice on 20 November 2026, it also said recipes and chat history were deleted.',
 				"If you're starting fresh anyway, Corsair is the other one-URL option to try: claim a free URL, connect the same apps, and paste one address into your agent.",
 			],
 		},
@@ -163,7 +163,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Is Composio open source?',
-				a: 'Its SDK is. The ComposioHQ/composio repository is MIT licensed (checked 12 December 2026). Its quickstart needs a Composio API key, and its pricing page lists self-hosting only on the Enterprise plan.',
+				a: 'Its SDK is. The ComposioHQ/composio repository is MIT licensed (checked 15 December 2026). Its quickstart needs a Composio API key, and its pricing page lists self-hosting only on the Enterprise plan.',
 			},
 			{
 				q: 'Is Corsair a TypeScript SDK for integrations and MCP tools?',
@@ -175,7 +175,7 @@ export const COMPARISONS: GatewayComparison[] = [
 			},
 			{
 				q: 'Did Rube accounts move to Composio For You?',
-				a: "No. Rube's shutdown notice says accounts were not migrated and recipes and chat history were deleted. Users reconnect their apps from scratch, on For You or anywhere else.",
+				a: "No. Rube's shutdown notice says accounts are not migrated automatically, so users reconnect their apps from scratch, on For You or anywhere else.",
 			},
 			{
 				q: 'Which has more apps?',
