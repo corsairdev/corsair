@@ -144,17 +144,20 @@ export function ClientSetupSteps({
 							dangerouslySetInnerHTML={html(fill(step.p))}
 						/>
 						{step.link ? (
-							<p className="reading-copy mt-2">
+							<div className="mt-4">
 								<a
 									href={setupHref(step.link.href, app.id)}
 									target={
 										step.link.href === 'connect-app' ? '_blank' : undefined
 									}
 									rel="noopener noreferrer"
+									className="reading-button"
+									data-variant="ink"
 								>
 									{fill(step.link.label)}
+									<ArrowRight size={16} weight="bold" aria-hidden />
 								</a>
-							</p>
+							</div>
 						) : null}
 						{step.cmd ? <CodeLine code={fill(step.cmd)} /> : null}
 					</div>
@@ -585,11 +588,6 @@ export function ClientPage({
 							</dd>
 						</div>
 					</dl>
-					<p className="reading-note mt-8">
-						{client.footerChecked} ·{' '}
-						{compare ? 'Comparison' : 'Official options'} checked{' '}
-						{compare ? compare.checked : OPTIONS_CHECKED}
-					</p>
 				</ReadingSection>
 			</ReadingFrame>
 		</main>

@@ -20,7 +20,7 @@ import {
 	escapeJsonLd,
 	integrationMcpFaqs,
 } from '@/lib/integration-seo';
-import { featuredOperationIds } from '@/lib/use-cases';
+import { featuredOperationIds, useCasesForApp } from '@/lib/use-cases';
 
 // Covers all but the ~3% of apps with the largest APIs; those link to their docs
 // for the rest, so no page grows with its operation count.
@@ -55,11 +55,12 @@ export async function IntegrationDetailPage({
 	);
 
 	const worksWith = await getWorksWith(integration.id);
+	const hasUseCases = useCasesForApp(integration.id).length > 0;
 	const toolTotal = countActions(allOperations);
 	const triggerTotal = countActions(triggers);
 	const toc: ReadingTocItem[] = [
 		{ id: 'connect', label: 'Setup' },
-		{ id: 'use-cases', label: 'Prompts' },
+		...(hasUseCases ? [{ id: 'use-cases', label: 'Prompts' }] : []),
 		...(toolTotal + triggerTotal > 0
 			? [{ id: 'tools', label: 'Tools', count: toolTotal }]
 			: []),

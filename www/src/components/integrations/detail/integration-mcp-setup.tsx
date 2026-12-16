@@ -1,3 +1,4 @@
+import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 
@@ -131,16 +132,21 @@ export function IntegrationMcpSetup({
 		>
 			<ol className="reading-steps">
 				<Step title={`Connect ${displayName} in Corsair`}>
-					<p>
-						{integrationAuthSummary(displayName, integration.authTypes)}{' '}
+					<p>{integrationAuthSummary(displayName, integration.authTypes)}</p>
+					<div className="mt-4">
 						<a
 							href={hubMcpConnectUrl(id)}
 							target="_blank"
 							rel="noopener noreferrer"
+							className="reading-button"
+							data-variant="ink"
 						>
-							<span>Connect</span> <span translate="no">{displayName}</span>
+							<span>
+								<span>Connect</span> <span translate="no">{displayName}</span>
+							</span>
+							<ArrowRight size={16} weight="bold" aria-hidden />
 						</a>
-					</p>
+					</div>
 					<p className="reading-note mt-2">
 						If your link lets the agent add apps, you can skip this: it gives
 						you a sign-in link the first time it needs {displayName}.
