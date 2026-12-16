@@ -49,12 +49,12 @@ function ToolRow({ card, hidden }: { card: CapabilityCard; hidden: boolean }) {
 				</p>
 				<p
 					translate="no"
-					className="mt-0.5 font-[family-name:var(--font-code)] text-[12.5px] text-[var(--read-muted)]"
+					className="mt-0.5 font-[family-name:var(--font-code)] text-[13px] text-[var(--read-muted)]"
 				>
 					{breakAtDots(card.id)}
 				</p>
 			</div>
-			<p className="line-clamp-2 self-start text-[14.5px] leading-relaxed text-[var(--read-text)]">
+			<p className="line-clamp-2 self-start text-pretty text-[15px] leading-relaxed text-[var(--read-text)]">
 				{card.description}
 			</p>
 			<div className="sm:pt-0.5 sm:text-right">
@@ -140,7 +140,7 @@ export function IntegrationToolsSection({
 							className="disabled:cursor-not-allowed disabled:opacity-40"
 						>
 							{label}{' '}
-							<span className="font-[family-name:var(--font-code)] text-[12.5px] font-normal text-[var(--read-muted)]">
+							<span className="font-[family-name:var(--font-code)] text-[13px] font-normal text-[var(--read-muted)]">
 								{count}
 							</span>
 						</button>
@@ -218,11 +218,14 @@ export function IntegrationToolsSection({
 									collapsed && firstIndex >= COLLAPSED_COUNT && 'hidden',
 								)}
 							>
-								<h3 className="mb-3 flex items-baseline justify-between gap-4">
+								<h3
+									className="mb-3 flex items-baseline justify-between gap-4"
+									aria-label={`${group.resourceLabel}, ${groupCards.length}`}
+								>
 									<span className="font-[family-name:var(--font-sign)] text-[11px] font-normal uppercase tracking-[0.18em] text-[var(--read-ink)]">
 										{group.resourceLabel}
 									</span>
-									<span className="font-[family-name:var(--font-code)] text-[12.5px] text-[var(--read-muted)]">
+									<span className="font-[family-name:var(--font-code)] text-[13px] text-[var(--read-muted)]">
 										{groupCards.length}
 									</span>
 								</h3>

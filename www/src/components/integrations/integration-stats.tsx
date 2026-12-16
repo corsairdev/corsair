@@ -6,7 +6,7 @@ export function IntegrationStats({
 	counts: IntegrationCatalogEntry['counts'];
 }) {
 	return (
-		<p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-[family-name:var(--font-code)] text-[12.5px] tabular-nums text-muted-foreground">
+		<p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-[family-name:var(--font-code)] text-[13px] tabular-nums text-muted-foreground">
 			<span className="inline-flex items-center gap-1">
 				<span className="icon-plugs" aria-hidden />
 				{counts.api} {counts.api === 1 ? 'operation' : 'operations'}

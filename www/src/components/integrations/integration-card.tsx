@@ -34,7 +34,7 @@ export function IntegrationCard({
 				</div>
 			</div>
 
-			<p className="mt-3 line-clamp-2 text-[14.5px] leading-[1.55] text-foreground/80">
+			<p className="mt-3 line-clamp-2 text-pretty text-[15px] leading-[1.55] text-foreground/80">
 				{integration.description}
 			</p>
 		</Link>

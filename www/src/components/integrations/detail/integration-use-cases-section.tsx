@@ -45,7 +45,7 @@ function PromptRow({
 			</div>
 			<CopyPromptButton
 				prompt={prompt}
-				className="h-9 self-start border border-[var(--read-line)] bg-transparent text-foreground hover:border-foreground/45 hover:bg-transparent"
+				className="h-10 self-start border border-[var(--read-line)] bg-transparent text-foreground hover:border-foreground/45 hover:bg-transparent"
 			/>
 		</li>
 	);

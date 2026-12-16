@@ -346,7 +346,7 @@ export function ClientPage({
 													<span className="mt-1 flex items-center gap-3 font-normal">
 														<code
 															translate="no"
-															className="font-[family-name:var(--font-code)] text-[12.5px]"
+															className="font-[family-name:var(--font-code)] text-[13px]"
 														>
 															{action.op}
 														</code>
@@ -393,7 +393,7 @@ export function ClientPage({
 							const risk = promptRisk(app, prompt.uses);
 							return (
 								<li key={prompt.q} className="py-6">
-									<p className="text-[17px] font-semibold leading-snug text-pretty text-[var(--read-ink)]">
+									<p className="max-w-[36rem] text-[17px] font-semibold leading-snug text-pretty text-[var(--read-ink)]">
 										&ldquo;{plain(prompt.q)}&rdquo;
 									</p>
 									<p
@@ -516,12 +516,12 @@ export function ClientPage({
 										</p>
 										<p
 											translate="no"
-											className="mt-0.5 font-[family-name:var(--font-code)] text-[12.5px] text-[var(--read-muted)]"
+											className="mt-0.5 font-[family-name:var(--font-code)] text-[13px] text-[var(--read-muted)]"
 										>
 											{op}
 										</p>
 									</div>
-									<p className="self-start text-[14.5px] leading-relaxed text-[var(--read-text)]">
+									<p className="self-start text-pretty text-[15px] leading-relaxed text-[var(--read-text)]">
 										{tool.desc}
 									</p>
 									<div className="sm:pt-0.5 sm:text-right">
@@ -556,7 +556,7 @@ export function ClientPage({
 				) : null}
 
 				<ReadingSection id="related" title="Related guides">
-					<dl className="grid gap-y-5 text-[15px]">
+					<dl className="reading-related grid gap-y-5 text-[15px]">
 						{otherClients.length ? (
 							<div className="grid gap-x-6 gap-y-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
 								<dt className="text-[var(--read-muted)]">{N} in</dt>

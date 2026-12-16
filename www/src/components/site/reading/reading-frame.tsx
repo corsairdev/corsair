@@ -100,7 +100,9 @@ export function FaqList({
 				{items.map((item) => (
 					<li key={item.id}>
 						<details>
-							<summary>{item.question}</summary>
+							<summary>
+								<span>{item.question}</span>
+							</summary>
 							<div className="reading-copy">{item.answer}</div>
 						</details>
 					</li>

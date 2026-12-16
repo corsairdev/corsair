@@ -58,9 +58,9 @@ export default async function BlogPage() {
 										{formatPostDate(post.publishedAt)}
 									</time>
 									<span className="min-w-0">
-										<span className="block text-[18px] font-semibold leading-snug tracking-[-0.01em] text-[var(--read-ink)] group-hover:underline">
+										<h2 className="font-[family-name:var(--font-body)] text-[18px] font-semibold normal-case leading-snug tracking-[-0.01em] text-[var(--read-ink)] group-hover:underline">
 											{post.title}
-										</span>
+										</h2>
 										<span className="mt-1.5 line-clamp-2 max-w-[62ch] text-[15px] leading-relaxed text-[var(--read-muted)]">
 											{post.description}
 										</span>

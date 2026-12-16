@@ -48,7 +48,7 @@ function CategoryList({
 				aria-label="Categories"
 				className="sticky top-24 hidden max-h-[calc(100vh-7rem)] overflow-y-auto lg:block"
 			>
-				<h2 className="mb-3 px-2.5 font-[family-name:var(--font-sign)] text-[10.5px] font-normal uppercase tracking-[0.18em] text-muted-foreground">
+				<h2 className="mb-3 px-2.5 font-[family-name:var(--font-sign)] text-[11px] font-normal uppercase tracking-[0.18em] text-muted-foreground">
 					Categories
 				</h2>
 				<ul className="space-y-0.5">
@@ -63,7 +63,9 @@ function CategoryList({
 									className={`${CATEGORY_ITEM} ${on ? 'bg-foreground/[0.06] font-medium text-foreground' : 'text-foreground/80 hover:bg-foreground/[0.03] hover:text-foreground'}`}
 								>
 									<span className="truncate">{item.label}</span>
-									<span className="shrink-0 font-[family-name:var(--font-code)] text-xs tabular-nums text-muted-foreground">
+									<span
+										className={`shrink-0 font-[family-name:var(--font-code)] text-xs tabular-nums ${on ? 'text-foreground/80' : 'text-muted-foreground'}`}
+									>
 										{item.id === ALL ? total : (counts.get(item.id) ?? 0)}
 									</span>
 								</button>
@@ -92,7 +94,7 @@ function CategoryList({
 									: undefined
 							}
 							onClick={() => onSelect(item.id)}
-							className={`shrink-0 rounded-full border px-3 py-1.5 text-sm whitespace-nowrap transition-colors ${on ? 'border-foreground bg-foreground text-background' : 'border-foreground/15 text-foreground/80 hover:text-foreground'}`}
+							className={`shrink-0 rounded-full border px-3.5 py-2 text-sm whitespace-nowrap transition-colors ${on ? 'border-foreground bg-foreground text-background' : 'border-foreground/15 text-foreground/80 hover:text-foreground'}`}
 						>
 							{item.id === ALL ? 'All' : item.label}
 						</button>
@@ -264,7 +266,7 @@ export function IntegrationsGrid({
 								section.items.length > 0 ? (
 									<div key={section.key}>
 										{section.title && !(isSearching && category === ALL) ? (
-											<h2 className="mb-4 font-[family-name:var(--font-sign)] text-[10.5px] font-normal uppercase tracking-[0.18em] text-muted-foreground">
+											<h2 className="mb-4 font-[family-name:var(--font-sign)] text-[11px] font-normal uppercase tracking-[0.18em] text-muted-foreground">
 												{section.title}
 											</h2>
 										) : null}
