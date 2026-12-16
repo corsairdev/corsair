@@ -3,13 +3,18 @@ import { makeTypeformRequest } from '../client';
 import type { TypeformEndpoints } from '../index';
 import type { TypeformEndpointOutputs } from './types';
 
+const webhooksPath = (formId: string, tag?: string) => {
+	const base = `/forms/${encodeURIComponent(formId)}/webhooks`;
+	return tag === undefined ? base : `${base}/${encodeURIComponent(tag)}`;
+};
+
 export const list: TypeformEndpoints['webhooksConfigList'] = async (
 	ctx,
 	input,
 ) => {
 	const response = await makeTypeformRequest<
 		TypeformEndpointOutputs['webhooksConfigList']
-	>(`/forms/${input.form_id}/webhooks`, ctx.key);
+	>(webhooksPath(input.form_id), ctx.key);
 
 	if (response.webhooks && ctx.db.webhookConfigs) {
 		for (const webhook of response.webhooks) {
@@ -41,7 +46,7 @@ export const get: TypeformEndpoints['webhooksConfigGet'] = async (
 ) => {
 	const response = await makeTypeformRequest<
 		TypeformEndpointOutputs['webhooksConfigGet']
-	>(`/forms/${input.form_id}/webhooks/${input.tag}`, ctx.key);
+	>(webhooksPath(input.form_id, input.tag), ctx.key);
 
 	const id = response.id;
 	if (id && ctx.db.webhookConfigs) {
@@ -68,7 +73,7 @@ export const createOrUpdate: TypeformEndpoints['webhooksConfigCreateOrUpdate'] =
 		const { form_id, tag, ...body } = input;
 		const response = await makeTypeformRequest<
 			TypeformEndpointOutputs['webhooksConfigCreateOrUpdate']
-		>(`/forms/${form_id}/webhooks/${tag}`, ctx.key, {
+		>(webhooksPath(form_id, tag), ctx.key, {
 			method: 'PUT',
 			body: body,
 		});
@@ -95,18 +100,16 @@ export const createOrUpdate: TypeformEndpoints['webhooksConfigCreateOrUpdate'] =
 
 export const deleteWebhookConfig: TypeformEndpoints['webhooksConfigDelete'] =
 	async (ctx, input) => {
-		// Look up DB entity ID before deletion so we can remove it from the local store
-		let webhookEntityId: string | undefined;
+		// Look up DB entity IDs before deletion so we can remove every matching local row.
+		let webhookEntityIds: string[] = [];
 		if (ctx.db.webhookConfigs) {
 			try {
 				const existing = await ctx.db.webhookConfigs.search({
 					data: { tag: input.tag, form_id: input.form_id },
 				});
-				// `search` returns `CorsairEntity` rows, where `id` is the internal
-				// row UUID and `entity_id` is the key the upserts stored. The
-				// delete below matches on `entity_id`, so reading `id` here made
-				// the delete a silent no-op against a value it can never match.
-				webhookEntityId = existing[0]?.entity_id;
+				webhookEntityIds = existing
+					.map((row) => row.entity_id)
+					.filter((entityId): entityId is string => Boolean(entityId));
 			} catch {
 				// ignore — best-effort pre-fetch
 			}
@@ -114,15 +117,26 @@ export const deleteWebhookConfig: TypeformEndpoints['webhooksConfigDelete'] =
 
 		const response = await makeTypeformRequest<
 			TypeformEndpointOutputs['webhooksConfigDelete']
-		>(`/forms/${input.form_id}/webhooks/${input.tag}`, ctx.key, {
+		>(webhooksPath(input.form_id, input.tag), ctx.key, {
 			method: 'DELETE',
 		});
 
-		if (webhookEntityId && ctx.db.webhookConfigs) {
-			try {
-				await ctx.db.webhookConfigs.deleteByEntityId(webhookEntityId);
-			} catch (error) {
-				console.warn('Failed to delete webhook config from database:', error);
+		if (ctx.db.webhookConfigs) {
+			for (const entityId of webhookEntityIds) {
+				try {
+					const deleted =
+						await ctx.db.webhookConfigs.deleteByEntityId(entityId);
+					if (!deleted) {
+						console.warn(
+							`Webhook config entity ${entityId} was not deleted from the database`,
+						);
+					}
+				} catch (error) {
+					console.warn(
+						'Failed to delete webhook config from database:',
+						error,
+					);
+				}
 			}
 		}
 
