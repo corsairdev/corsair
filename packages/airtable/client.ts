@@ -20,7 +20,15 @@ export async function makeAirtableRequest<T>(
 	options: {
 		method?: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
 		body?: Record<string, unknown>;
-		query?: Record<string, unknown>;
+		query?: Record<
+			string,
+			| string
+			| number
+			| boolean
+			| string[]
+			| Record<number, { field: string; direction?: 'asc' | 'desc' }>
+			| undefined
+		>;
 	} = {},
 ): Promise<T> {
 	const { method = 'GET', body, query } = options;
