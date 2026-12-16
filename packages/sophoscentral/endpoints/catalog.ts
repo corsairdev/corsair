@@ -309,7 +309,7 @@ export const sophoscentralEndpointMeta = {
 		description: 'List applications blocked on every endpoint by SHA-256.',
 	},
 	'endpointGroups.addEndpoints': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add endpoints to a group by ID. Reports IDs it could not find or of the wrong type.',
 	},
@@ -343,12 +343,12 @@ export const sophoscentralEndpointMeta = {
 			'List endpoints in the selected group. Send the returned next key to read another page.',
 	},
 	'endpointGroups.removeEndpoint': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Remove one endpoint from a group. The endpoint stays in Sophos Central.',
 	},
 	'endpointGroups.removeEndpoints': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Remove up to 50 endpoints from a group by ID. The endpoints stay in Sophos Central.',
 	},

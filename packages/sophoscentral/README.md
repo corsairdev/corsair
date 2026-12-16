@@ -24,15 +24,15 @@ pnpm add @corsair-dev/sophoscentral
 | `blockedItems.delete` | `sophoscentral.api.blockedItems.delete` | `destructive` | Unblock an application. |
 | `blockedItems.get` | `sophoscentral.api.blockedItems.get` | `read` | Get one blocked application by ID. |
 | `blockedItems.list` | `sophoscentral.api.blockedItems.list` | `read` | List applications blocked on every endpoint by SHA-256. |
-| `endpointGroups.addEndpoints` | `sophoscentral.api.endpointGroups.addEndpoints` | `write` | Add endpoints to a group by ID. Reports IDs it could not find or of the wrong type. |
+| `endpointGroups.addEndpoints` | `sophoscentral.api.endpointGroups.addEndpoints` | `destructive` | Add endpoints to a group by ID. Reports IDs it could not find or of the wrong type. |
 | `endpointGroups.create` | `sophoscentral.api.endpointGroups.create` | `write` | Create an empty computer or server group. Endpoints keep their current group assignments. |
 | `endpointGroups.delete` | `sophoscentral.api.endpointGroups.delete` | `destructive` | Delete an endpoint group. Its endpoints stay in Sophos Central, outside the group. |
 | `endpointGroups.get` | `sophoscentral.api.endpointGroups.get` | `read` | Get the metadata and current endpoint count for a group. |
 | `endpointGroups.list` | `sophoscentral.api.endpointGroups.list` | `read` | List endpoint groups with numbered pagination and optional group-type filtering. |
 | `endpointGroups.listByType` | `sophoscentral.api.endpointGroups.listByType` | `read` | List numbered pages of endpoint groups of the requested computer or server type. |
 | `endpointGroups.listEndpoints` | `sophoscentral.api.endpointGroups.listEndpoints` | `read` | List endpoints in the selected group. Send the returned next key to read another page. |
-| `endpointGroups.removeEndpoint` | `sophoscentral.api.endpointGroups.removeEndpoint` | `write` | Remove one endpoint from a group. The endpoint stays in Sophos Central. |
-| `endpointGroups.removeEndpoints` | `sophoscentral.api.endpointGroups.removeEndpoints` | `write` | Remove up to 50 endpoints from a group by ID. The endpoints stay in Sophos Central. |
+| `endpointGroups.removeEndpoint` | `sophoscentral.api.endpointGroups.removeEndpoint` | `destructive` | Remove one endpoint from a group. The endpoint stays in Sophos Central. |
+| `endpointGroups.removeEndpoints` | `sophoscentral.api.endpointGroups.removeEndpoints` | `destructive` | Remove up to 50 endpoints from a group by ID. The endpoints stay in Sophos Central. |
 | `endpointGroups.update` | `sophoscentral.api.endpointGroups.update` | `write` | Change the display name, description or both for an existing endpoint group. |
 | `endpoints.get` | `sophoscentral.api.endpoints.get` | `read` | Get operating system, group membership and health metadata for one managed endpoint. |
 | `endpoints.getAdaptiveProtection` | `sophoscentral.api.endpoints.getAdaptiveProtection` | `read` | Read the actual and desired states of Adaptive Attack Protection for one endpoint. |
