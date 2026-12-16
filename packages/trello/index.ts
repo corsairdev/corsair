@@ -59,6 +59,8 @@ import {
 	TrelloMemberAddedToCardPayloadSchema,
 } from './webhooks/types';
 
+export { TrelloWebhookRegistrationError } from './endpoints/webhooks';
+
 export type TrelloPluginOptions = {
 	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
 	key?: string;
@@ -486,12 +488,14 @@ export function trello<const T extends TrelloPluginOptions>(
 				return secret;
 			}
 
+			// Core omits authType without a key manager. Legacy direct credentials
+			// apply across tenants, but never to a selected account or OAuth grant.
 			if (
 				options.authType === 'api_key' &&
+				(ctx.authType === undefined || ctx.authType === 'api_key') &&
+				!ctx.hasExplicitAccount &&
 				options.key &&
-				options.trelloApiKey &&
-				ctx.tenantId === 'default' &&
-				!ctx.hasExplicitAccount
+				options.trelloApiKey
 			) {
 				return trelloKey(options.trelloApiKey, options.key);
 			}

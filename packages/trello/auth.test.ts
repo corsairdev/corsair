@@ -2,13 +2,14 @@ import { createHmac } from 'node:crypto';
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { makeTrelloRequest } from './client';
+import { Cards, Checklists, Labels, Lists } from './endpoints';
 import { create } from './endpoints/webhooks';
 import type {
 	TrelloContext,
 	TrelloKeyBuilderContext,
 	TrelloPluginOptions,
 } from './index';
-import { trello } from './index';
+import { TrelloWebhookRegistrationError, trello } from './index';
 import { verifyTrelloWebhookSignature } from './webhooks/types';
 
 const callbackURL = 'https://example.com/events';
@@ -34,6 +35,8 @@ function context(
 		set_expires_at: jest.fn(),
 		...overrides,
 	};
+	// The mock only implements the key methods under test. The full context
+	// requires a different database-backed key manager for each auth type.
 	const ctx = {
 		authType,
 		keys,
@@ -98,13 +101,72 @@ test.each(['oauth_2', 'managed'] as const)(
 		);
 		expect(sent().headers.get('Authorization')).toBe('Bearer access');
 		fetchMock.mockClear();
-		await create({ key } as TrelloContext, subscription);
+		await create(endpointContext(key), subscription);
 		expect(sent().url.href).toBe('https://api.trello.com/1/webhooks');
 		expect(sent().init?.method).toBe('POST');
 		expect(JSON.parse(String(sent().init?.body))).toEqual(subscription);
 		expect(sent().headers.get('Authorization')).toBe('Bearer access');
 	},
 );
+
+test.each(['lost', 'malformed'])(
+	'a %s webhook response leaves registration uncertain without replaying the POST',
+	async (response) => {
+		if (response === 'lost') {
+			fetchMock.mockRejectedValueOnce(new TypeError('connection reset'));
+		} else {
+			fetchMock.mockResolvedValueOnce(Response.json({}));
+		}
+		await expect(
+			create(endpointContext(), subscription),
+		).rejects.toBeInstanceOf(TrelloWebhookRegistrationError);
+		expect(fetchMock).toHaveBeenCalledTimes(1);
+	},
+);
+
+function endpointContext(key = 'resolved') {
+	return {
+		key,
+		db: {},
+		$getAccountId: async () => 'account',
+	} as TrelloContext;
+}
+
+function expectUpdate(path: string, body: object) {
+	const { url, headers, init } = sent();
+	expect(url.href).toBe(`https://api.trello.com/1/${path}`);
+	expect(headers.get('Authorization')).toBe('Bearer resolved');
+	expect(init?.method).toBe('PUT');
+	expect(JSON.parse(String(init?.body))).toEqual(body);
+}
+
+test('cards.move sends the destination list with the resolved credential', async () => {
+	await Cards.move(endpointContext(), { cardId: 'card', idList: 'next' });
+	expectUpdate('cards/card', { idList: 'next' });
+});
+
+test('labels.update sends the new color with the resolved credential', async () => {
+	await Labels.update(endpointContext(), { labelId: 'label', color: 'blue' });
+	expectUpdate('labels/label', { color: 'blue' });
+});
+
+test('lists.update sends the new name with the resolved credential', async () => {
+	await Lists.update(endpointContext(), { listId: 'list', name: 'Done' });
+	expectUpdate('lists/list', { name: 'Done' });
+});
+
+test('checklists.delete uses the resolved credential and propagates refusal', async () => {
+	fetchMock.mockResolvedValueOnce(Response.json({}, { status: 403 }));
+	await expect(
+		Checklists.del(endpointContext(), { checklistId: 'checklist' }),
+	).rejects.toMatchObject({
+		name: 'ApiError',
+		status: 403,
+	});
+	expect(sent().url.href).toBe('https://api.trello.com/1/checklists/checklist');
+	expect(sent().init?.method).toBe('DELETE');
+	expect(sent().headers.get('Authorization')).toBe('Bearer resolved');
+});
 
 test('expired OAuth tokens refresh once with JSON and cache the new refresh token', async () => {
 	const { ctx, keys } = context('oauth_2', { get_expires_at: async () => '1' });
@@ -142,7 +204,7 @@ test('API key accounts send both stored credentials and use the nested webhook r
 	expect(sent().url.searchParams.get('token')).toBe('member-token');
 	expect(sent().headers.has('Authorization')).toBe(false);
 	fetchMock.mockClear();
-	await create({ key } as TrelloContext, subscription);
+	await create(endpointContext(key), subscription);
 	expect(sent().url.pathname).toBe('/1/tokens/member-token/webhooks');
 	expect(sent().url.searchParams.get('key')).toBe('app-key');
 });
@@ -166,18 +228,52 @@ test('legacy options still pair the app key with a direct or stored member token
 	}
 });
 
-test('direct options work without a database and never replace an explicitly scoped account', async () => {
-	const plugin = trello<TrelloPluginOptions>({
-		key: 'direct',
-		trelloApiKey: 'legacy',
-	});
-	const direct = { tenantId: 'default' } as TrelloKeyBuilderContext;
-	const scoped = { ...context('api_key').ctx, hasExplicitAccount: true };
-	expect(await plugin.keyBuilder!(direct, 'endpoint')).toBe('legacy|direct');
-	expect(await plugin.keyBuilder!(scoped, 'endpoint')).toBe(
-		'app-key|member-token',
-	);
+const legacyPlugin = trello<TrelloPluginOptions>({
+	key: 'direct',
+	trelloApiKey: 'legacy',
 });
+
+test.each(['default', 'acme'])(
+	'direct credentials work for %s with or without a database unless an account is selected',
+	async (tenantId) => {
+		// Core omits authType and keys when no database is configured.
+		const direct = {
+			tenantId,
+			hasExplicitAccount: false,
+		} as TrelloKeyBuilderContext;
+		const stored = {
+			...context('api_key').ctx,
+			tenantId,
+			hasExplicitAccount: false,
+		};
+		expect(await legacyPlugin.keyBuilder!(direct, 'endpoint')).toBe(
+			'legacy|direct',
+		);
+		expect(await legacyPlugin.keyBuilder!(stored, 'endpoint')).toBe(
+			'legacy|direct',
+		);
+		expect(
+			await legacyPlugin.keyBuilder!(
+				{ ...stored, hasExplicitAccount: true },
+				'endpoint',
+			),
+		).toBe('app-key|member-token');
+	},
+);
+
+test.each(['oauth_2', 'managed'] as const)(
+	'direct credentials never override a tenant’s %s account',
+	async (authType) => {
+		for (const tenantId of ['default', 'acme']) {
+			const ctx = {
+				...context(authType).ctx,
+				tenantId,
+				hasExplicitAccount: false,
+			};
+			expect(await legacyPlugin.keyBuilder!(ctx, 'endpoint')).toBe('access');
+		}
+	},
+);
 
 test('fails before sending an incomplete API key pair', async () => {
 	await expect(
@@ -216,7 +312,8 @@ test('keeps core HTTP errors for OAuth and removes the member token from legacy 
 		url: 'https://api.trello.com/1/boards',
 	});
 	const key = await trello().keyBuilder!(context('api_key').ctx, 'endpoint');
-	const failure = await create({ key } as TrelloContext, subscription).catch(
+	const failure = await create(endpointContext(key), subscription).catch(
+		// Promise rejections can be arbitrary values. Check the type below.
 		(error: unknown) => error,
 	);
 	expect(failure).toBeInstanceOf(ApiError);
