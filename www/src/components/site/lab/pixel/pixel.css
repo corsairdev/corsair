@@ -1,0 +1,228 @@
+/* Pixel: the Block mark's square is the pixel of a small world. Scoped under .px. */
+.px {
+	--px-ink: var(--foreground);
+	--px-paper: var(--background);
+	--px-g1: #c6c1b5; /* joint */
+	--px-g2: #6f675a; /* fieldstone */
+	--px-rust: var(--primary);
+	--cell: 10px;
+	background: var(--background);
+	color: var(--foreground);
+}
+.dark .px {
+	--px-g1: #3b3833;
+	--px-g2: #77715f;
+}
+
+.px-hero {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	min-height: calc(100svh - 59px);
+	overflow: hidden;
+}
+
+.px-copy {
+	width: 100%;
+	min-width: 0;
+	box-sizing: border-box;
+	padding-top: clamp(40px, 8vh, 80px);
+	padding-bottom: 40px;
+}
+.px h1 {
+	font-family: var(--font-body);
+	font-weight: 600;
+	font-size: clamp(38px, 4.6vw, 66px);
+	line-height: 1.02;
+	letter-spacing: -0.03em;
+	text-transform: none;
+	max-width: 19ch;
+	text-wrap: balance;
+}
+.px-lede {
+	margin: 24px 0 0;
+	max-width: 50ch;
+	font-size: 18px;
+	line-height: 1.55;
+	color: var(--muted-foreground);
+	text-wrap: pretty;
+}
+.px-lede code {
+	font-size: 0.86em;
+	color: var(--foreground);
+}
+
+.px-actions {
+	margin-top: 32px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+.px-prompt {
+	display: flex;
+	min-width: 0;
+	max-width: 100%;
+	align-items: center;
+	height: 48px;
+	box-sizing: border-box;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	background: var(--background);
+	overflow: hidden;
+}
+.px-prompt p {
+	margin: 0;
+	padding: 0 16px;
+	font-size: 14.5px;
+	white-space: nowrap;
+	color: var(--muted-foreground);
+}
+.px-prompt code {
+	font-size: 13.5px;
+	color: var(--foreground);
+}
+.px-prompt button {
+	align-self: stretch;
+	min-width: 76px;
+	padding: 0 16px;
+	border: 0;
+	border-left: 1px solid var(--border);
+	background: transparent;
+	color: var(--foreground);
+	font: 600 14px var(--font-body);
+	cursor: pointer;
+	transition: background 120ms var(--ease-jetway);
+}
+.px-prompt button:hover {
+	background: var(--secondary);
+}
+.px-prompt button:focus-visible {
+	outline-offset: -3px;
+}
+
+/* the world: every cell is an exact number of device pixels */
+.px-stage {
+	position: relative;
+	margin-top: auto;
+	height: calc(31 * var(--cell));
+}
+.px-scene {
+	position: absolute;
+	top: 0;
+	left: calc(50% - var(--cols) * var(--cell) / 2);
+	width: calc(var(--cols) * var(--cell));
+	height: calc(var(--rows) * var(--cell));
+}
+.px-scene svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.px-narrow {
+	display: none;
+}
+.px-g1 {
+	fill: var(--px-g1);
+}
+.px-g2 {
+	fill: var(--px-g2);
+}
+.px-ink {
+	fill: var(--px-ink);
+}
+.px-paper {
+	fill: var(--px-paper);
+}
+.px-rust {
+	fill: var(--px-rust);
+}
+
+/* the caption over the app a call reached */
+.px-tag {
+	position: absolute;
+	left: calc(var(--c) * var(--cell));
+	top: calc(var(--r) * var(--cell) - 14px);
+	transform: translate(-50%, -100%);
+	margin: 0;
+	display: grid;
+	justify-items: center;
+	gap: 2px;
+	white-space: nowrap;
+	pointer-events: none;
+}
+.px-tag-end {
+	transform: translate(-100%, -100%);
+	justify-items: end;
+}
+.px-tag code {
+	font-size: 12.5px;
+	color: var(--foreground);
+}
+.px-tag code span {
+	color: var(--muted-foreground);
+}
+.px-tag em {
+	font-style: normal;
+	font-size: 12.5px;
+	font-weight: 600;
+	color: var(--primary);
+}
+
+/* keep the outer apps (and their captions) on screen as the window narrows */
+@media (max-width: 1400px) {
+	.px {
+		--cell: 9px;
+	}
+}
+@media (max-width: 1180px) {
+	.px {
+		--cell: 7px;
+	}
+}
+@media (max-width: 720px) {
+	.px {
+		--cell: 7px;
+	}
+	.px-stage {
+		height: calc(33 * var(--cell));
+	}
+	.px-wide {
+		display: none;
+	}
+	.px-narrow {
+		display: block;
+	}
+	.px-copy {
+		padding-top: 36px;
+		padding-bottom: 28px;
+	}
+	.px-lede {
+		margin-top: 16px;
+		font-size: 16px;
+	}
+	.px-actions {
+		margin-top: 24px;
+		flex-direction: column;
+		align-items: stretch;
+	}
+	.px-prompt {
+		height: auto;
+		min-height: 48px;
+	}
+	.px-prompt p {
+		flex: 1;
+		min-width: 0;
+		padding: 10px 12px;
+		font-size: 13.5px;
+		line-height: 1.45;
+		white-space: normal;
+	}
+	.px-prompt code {
+		font-size: 12.5px;
+	}
+	.px-tag code,
+	.px-tag em {
+		font-size: 11.5px;
+	}
+}
