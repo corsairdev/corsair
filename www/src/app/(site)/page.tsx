@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
+import '@/components/site/reading/reading.css';
 import './home-hero.css';
+import './home.css';
 
 import { Mark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
@@ -10,6 +12,7 @@ import { HeroBoard } from '@/components/site/hero-board';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
+import { HomeProof } from '@/components/site/home-proof';
 import { HomeQol } from '@/components/site/home-qol';
 import { StatusScreen } from '@/components/site/hub-visuals';
 import { Pricing } from '@/components/site/pricing';
@@ -112,7 +115,7 @@ export default async function Home() {
 		<>
 			<SiteHeader />
 
-			<main>
+			<main className="home reading">
 				<section className="hero home-hero">
 					<div className="wrap">
 						<h1 className="hero-title">One MCP URL for every app and agent</h1>
@@ -127,6 +130,12 @@ export default async function Home() {
 							</div>
 							<HeroBoard />
 						</div>
+					</div>
+				</section>
+
+				<section className="block proof" aria-label="Where it works">
+					<div className="wrap">
+						<HomeProof />
 					</div>
 				</section>
 
