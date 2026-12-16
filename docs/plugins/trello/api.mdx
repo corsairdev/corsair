@@ -577,7 +577,7 @@ await corsair.trello.api.cards.get({});
 
 `cards.list`
 
-List cards in a list
+List the cards in one list by list id. For every card on a board, use cards.listOnBoard.
 
 **Risk:** `read`
 
@@ -590,6 +590,92 @@ await corsair.trello.api.cards.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `listId` | `string` | Yes | — |
+| `filter` | `all \| closed \| none \| open \| visible` | No | — |
+| `fields` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `before` | `string` | No | — |
+| `since` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  badges?: {
+    votes?: number,
+    viewingMemberVoted?: boolean,
+    subscribed?: boolean,
+    fogbugz?: string,
+    checkItems?: number,
+    checkItemsChecked?: number,
+    comments?: number,
+    attachments?: number,
+    description?: boolean,
+    due?: string | null,
+    dueComplete?: boolean
+  },
+  checkItemStates?: any[] | null,
+  closed?: boolean,
+  dateLastActivity?: string,
+  desc?: string,
+  descData?: any | null,
+  due?: string | null,
+  dueComplete?: boolean,
+  dueReminder?: number | null,
+  email?: string | null,
+  idBoard?: string,
+  idChecklists?: string[],
+  idLabels?: string[],
+  idList?: string,
+  idMembers?: string[],
+  idMembersVoted?: string[],
+  idShort?: number,
+  idAttachmentCover?: string | null,
+  labels?: {
+    id: string,
+    idBoard?: string,
+    name?: string,
+    color?: string | null
+  }[],
+  manualCoverAttachment?: boolean,
+  name?: string,
+  pos?: number,
+  shortLink?: string,
+  shortUrl?: string,
+  start?: string | null,
+  subscribed?: boolean,
+  url?: string,
+  cover?: any | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listOnBoard
+
+`cards.listOnBoard`
+
+List the cards on a whole board by board id, across all its lists (each card's idList says which list). Defaults to visible cards; up to 1000 per call, page with before/since.
+
+**Risk:** `read`
+
+```ts
+await corsair.trello.api.cards.listOnBoard({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `boardId` | `string` | Yes | — |
 | `filter` | `all \| closed \| none \| open \| visible` | No | — |
 | `fields` | `string` | No | — |
 | `limit` | `number` | No | — |
@@ -1264,7 +1350,7 @@ await corsair.trello.api.lists.get({});
 
 `lists.list`
 
-List all lists on a board
+List a board's lists (its columns) by board id. Use it to find a list id before creating or moving a card. Set cards to also return each list's cards in the same call.
 
 **Risk:** `read`
 
@@ -1278,6 +1364,9 @@ await corsair.trello.api.lists.list({});
 |------|------|----------|-------------|
 | `boardId` | `string` | Yes | — |
 | `filter` | `all \| closed \| none \| open` | No | — |
+| `fields` | `string` | No | — |
+| `cards` | `all \| closed \| none \| open` | No | — |
+| `cardFields` | `string` | No | — |
 
 
 
@@ -1294,7 +1383,55 @@ await corsair.trello.api.lists.list({});
   idBoard?: string,
   pos?: number,
   subscribed?: boolean,
-  softLimit?: any | null
+  softLimit?: any | null,
+  cards?: {
+    id: string,
+    badges?: {
+      votes?: number,
+      viewingMemberVoted?: boolean,
+      subscribed?: boolean,
+      fogbugz?: string,
+      checkItems?: number,
+      checkItemsChecked?: number,
+      comments?: number,
+      attachments?: number,
+      description?: boolean,
+      due?: string | null,
+      dueComplete?: boolean
+    },
+    checkItemStates?: any[] | null,
+    closed?: boolean,
+    dateLastActivity?: string,
+    desc?: string,
+    descData?: any | null,
+    due?: string | null,
+    dueComplete?: boolean,
+    dueReminder?: number | null,
+    email?: string | null,
+    idBoard?: string,
+    idChecklists?: string[],
+    idLabels?: string[],
+    idList?: string,
+    idMembers?: string[],
+    idMembersVoted?: string[],
+    idShort?: number,
+    idAttachmentCover?: string | null,
+    labels?: {
+      id: string,
+      idBoard?: string,
+      name?: string,
+      color?: string | null
+    }[],
+    manualCoverAttachment?: boolean,
+    name?: string,
+    pos?: number,
+    shortLink?: string,
+    shortUrl?: string,
+    start?: string | null,
+    subscribed?: boolean,
+    url?: string,
+    cover?: any | null
+  }[]
 }[]
 ```
 </Accordion>

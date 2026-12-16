@@ -33,13 +33,18 @@ export const list: TrelloEndpoints['listsList'] = async (ctx, input) => {
 		ctx.key,
 		{
 			method: 'GET',
-			query: { filter: input.filter },
+			query: {
+				filter: input.filter,
+				fields: input.fields,
+				cards: input.cards,
+				card_fields: input.cardFields,
+			},
 		},
 	);
 
 	if (result && ctx.db.lists) {
 		try {
-			for (const trelloList of result) {
+			for (const { cards: _cards, ...trelloList } of result) {
 				if (trelloList.id) {
 					await ctx.db.lists.upsertByEntityId(trelloList.id, {
 						...trelloList,
@@ -48,6 +53,22 @@ export const list: TrelloEndpoints['listsList'] = async (ctx, input) => {
 			}
 		} catch (error) {
 			console.warn('Failed to save lists to database:', error);
+		}
+	}
+
+	if (result && ctx.db.cards) {
+		try {
+			for (const trelloList of result) {
+				for (const card of trelloList.cards ?? []) {
+					if (card.id) {
+						await ctx.db.cards.upsertByEntityId(card.id, {
+							...card,
+						});
+					}
+				}
+			}
+		} catch (error) {
+			console.warn('Failed to save cards to database:', error);
 		}
 	}
 

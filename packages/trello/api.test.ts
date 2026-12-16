@@ -7,6 +7,7 @@ import type {
 	BoardsUpdateResponse,
 	CardsCreateResponse,
 	CardsGetResponse,
+	CardsListOnBoardResponse,
 	CardsListResponse,
 	CardsUpdateResponse,
 	ChecklistsCreateResponse,
@@ -205,6 +206,17 @@ describeLive('Trello API Type Tests', () => {
 			TrelloEndpointOutputSchemas.listsList.parse(response);
 		});
 
+		it('listsList with nested cards returns correct type', async () => {
+			const response = await makeTrelloRequest<ListsListResponse>(
+				`boards/${boardId}/lists`,
+				credentials,
+				{ method: 'GET', query: { filter: 'open', cards: 'open' } },
+			);
+
+			const parsed = TrelloEndpointOutputSchemas.listsList.parse(response);
+			expect(parsed.every((l) => Array.isArray(l.cards))).toBe(true);
+		});
+
 		it('listsGet returns correct type', async () => {
 			const response = await makeTrelloRequest<ListsGetResponse>(
 				`lists/${listId}`,
@@ -259,6 +271,18 @@ describeLive('Trello API Type Tests', () => {
 			);
 
 			TrelloEndpointOutputSchemas.cardsList.parse(response);
+		});
+
+		it('cardsListOnBoard returns correct type', async () => {
+			const response = await makeTrelloRequest<CardsListOnBoardResponse>(
+				`boards/${boardId}/cards`,
+				credentials,
+				{ method: 'GET', query: { filter: 'open', limit: 50 } },
+			);
+
+			const parsed =
+				TrelloEndpointOutputSchemas.cardsListOnBoard.parse(response);
+			expect(parsed.every((c) => c.idBoard === boardId)).toBe(true);
 		});
 
 		it('cardsGet returns correct type', async () => {

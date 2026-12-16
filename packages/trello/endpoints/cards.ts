@@ -66,6 +66,46 @@ export const list: TrelloEndpoints['cardsList'] = async (ctx, input) => {
 	return result;
 };
 
+export const listOnBoard: TrelloEndpoints['cardsListOnBoard'] = async (
+	ctx,
+	input,
+) => {
+	const result = await makeTrelloRequest<
+		TrelloEndpointOutputs['cardsListOnBoard']
+	>(`boards/${input.boardId}/cards`, ctx.key, {
+		method: 'GET',
+		query: {
+			filter: input.filter,
+			fields: input.fields,
+			limit: input.limit,
+			before: input.before,
+			since: input.since,
+		},
+	});
+
+	if (result && ctx.db.cards) {
+		try {
+			for (const card of result) {
+				if (card.id) {
+					await ctx.db.cards.upsertByEntityId(card.id, {
+						...card,
+					});
+				}
+			}
+		} catch (error) {
+			console.warn('Failed to save cards to database:', error);
+		}
+	}
+
+	await logEventFromContext(
+		ctx,
+		'trello.cards.listOnBoard',
+		{ ...input },
+		'completed',
+	);
+	return result;
+};
+
 export const create: TrelloEndpoints['cardsCreate'] = async (ctx, input) => {
 	const result = await makeTrelloRequest<TrelloEndpointOutputs['cardsCreate']>(
 		'cards',
