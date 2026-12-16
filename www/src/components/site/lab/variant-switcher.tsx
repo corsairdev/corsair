@@ -8,19 +8,12 @@ import './variant-switcher.css';
 
 const VARIANTS = [
 	{ slug: 'blueprint', name: 'Blueprint', note: 'The drawing set, full page' },
-	{ slug: 'refs', name: 'References', note: 'Sites to pick from' },
 	{
-		slug: 'drawing',
-		name: 'Drawing',
-		note: 'Modern page, one archival drawing',
+		slug: 'blueprint-own',
+		name: 'Our building',
+		note: 'Same page, our own building',
 	},
-	{ slug: 'concourse', name: 'Concourse', note: 'The product is the picture' },
-	{ slug: 'block', name: 'Block', note: 'The mark is the world' },
-	{ slug: 'stack', name: 'Stack', note: 'Agents, Corsair, apps' },
-	{ slug: 'pixel', name: 'Pixel', note: 'Blocks as pixels' },
-	{ slug: 'rust', name: 'Rust', note: 'Rust as the material' },
-	{ slug: 'words', name: 'Words', note: 'Type only' },
-	{ slug: 'terminal', name: 'Airport', note: 'The airport for agents' },
+	{ slug: 'drawing', name: 'Drawing', note: 'The first drawing hero' },
 ] as const;
 
 /**
@@ -38,7 +31,7 @@ export function VariantSwitcher() {
 			if (target?.closest('input, textarea, [contenteditable]')) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			let next = -1;
-			if (/^[1-9]$/.test(event.key)) next = Number(event.key) - 1;
+			if (/^[1-3]$/.test(event.key)) next = Number(event.key) - 1;
 			if (event.key === 'ArrowRight') next = (at + 1) % VARIANTS.length;
 			if (event.key === 'ArrowLeft')
 				next = (at - 1 + VARIANTS.length) % VARIANTS.length;

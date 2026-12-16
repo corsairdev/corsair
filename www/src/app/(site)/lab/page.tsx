@@ -15,52 +15,17 @@ const VARIANTS = [
 	{
 		slug: 'blueprint',
 		name: 'Blueprint',
-		note: 'The chosen direction: the homepage as an architect’s drawing set, full page.',
+		note: 'The homepage as an architect’s drawing set, full page.',
 	},
 	{
-		slug: 'refs',
-		name: 'References',
-		note: 'About 25 sites with a look of their own. Pick the 2 or 3 closest to what corsair.dev should feel like.',
+		slug: 'blueprint-own',
+		name: 'Our building',
+		note: 'The same page with our own drawn building in place of the TWA drawing.',
 	},
 	{
 		slug: 'drawing',
 		name: 'Drawing',
-		note: 'Modern page, one archival material: the 1962 TWA elevation, with the product over it.',
-	},
-	{
-		slug: 'concourse',
-		name: 'Concourse',
-		note: 'Linear-level restraint; the product is the picture.',
-	},
-	{
-		slug: 'block',
-		name: 'Block',
-		note: 'The mark is the world: the face is the one URL, the depth is every app behind it.',
-	},
-	{
-		slug: 'stack',
-		name: 'Stack',
-		note: 'An isometric stack: your agents on top, Corsair in the middle, apps underneath.',
-	},
-	{
-		slug: 'pixel',
-		name: 'Pixel',
-		note: 'The mark’s square as a pixel: a small block world with rust as the only color.',
-	},
-	{
-		slug: 'rust',
-		name: 'Rust',
-		note: 'Rust as the material, the way boat.dev floods its blue.',
-	},
-	{
-		slug: 'words',
-		name: 'Words',
-		note: 'Type only: the explanation is the design.',
-	},
-	{
-		slug: 'terminal',
-		name: 'Airport',
-		note: 'The earlier airport version: agents at app gates, departures, clearance.',
+		note: 'The first drawing hero the blueprint grew from.',
 	},
 ];
 
@@ -73,7 +38,7 @@ export default function LabIndex() {
 	return (
 		<main className="vs-index">
 			<p className="vs-sign">Homepage variants</p>
-			<h1>Directions for corsair.dev</h1>
+			<h1>The blueprint homepage</h1>
 			<ol>
 				{VARIANTS.map((v, i) => (
 					<li key={v.slug}>
