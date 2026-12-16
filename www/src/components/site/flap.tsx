@@ -1,5 +1,6 @@
 'use client';
 
+import type React from 'react';
 import { useEffect, useRef, useState } from 'react';
 
 /** Shared board moves (DESIGN.md "Flap"): the hero board and the home page's small UI panels use them. */
@@ -126,4 +127,20 @@ export function usePlayOnView<T extends Element>(threshold = 0.4) {
 		return () => io.disconnect();
 	}, [threshold]);
 	return [ref, state] as const;
+}
+
+/** A list that marks itself data-play="play" the first time it is on screen, for CSS-only moves. */
+export function PlayOnView({
+	className,
+	children,
+}: {
+	className?: string;
+	children: React.ReactNode;
+}) {
+	const [ref, state] = usePlayOnView<HTMLUListElement>(0.3);
+	return (
+		<ul ref={ref} className={className} data-play={state}>
+			{children}
+		</ul>
+	);
 }

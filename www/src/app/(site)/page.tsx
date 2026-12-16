@@ -8,6 +8,7 @@ import './home.css';
 import { Mark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
+import { PlayOnView } from '@/components/site/flap';
 import { HeroBoard } from '@/components/site/hero-board';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
@@ -219,14 +220,14 @@ export default async function Home() {
 								after that.
 							</p>
 						</div>
-						<ul className="igrid home-skills">
+						<PlayOnView className="igrid home-skills">
 							{FEATURED_SKILLS.map((slug) => {
 								const skill = skillBySlug(skills, slug);
 								return skill ? (
 									<SkillCard key={slug} skill={skill} nameOf={nameOf} />
 								) : null;
 							})}
-						</ul>
+						</PlayOnView>
 						<div className="center-cta">
 							<Link href="/skills" className="btn outline">
 								{skills.length
