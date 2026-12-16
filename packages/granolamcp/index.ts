@@ -97,12 +97,12 @@ export const granolaMcpEndpointMeta = {
 	'meetings.list': {
 		riskLevel: 'read',
 		description:
-			"List the user's Granola meetings in a time range (last 7 days by default), with titles and metadata. Deprecated by Granola in favour of meetings.search, but still served.",
+			"Deprecated by Granola: use meetings.search instead, which also lists meetings by date range (from_date/to_date, no query needed). Still works: lists the user's Granola meetings in a time range (last 7 days by default), with titles and metadata.",
 	},
 	'meetings.search': {
 		riskLevel: 'read',
 		description:
-			'Search or browse Granola meetings by keywords, participant, folder and date range, with note headers for each match.',
+			'Search or browse Granola meetings by keywords, participant, folder and date range, with note headers for each match. Use this to list meetings too: omit query and keywords to browse by date. Replaces the deprecated meetings.list.',
 	},
 	'meetings.get': {
 		riskLevel: 'read',
@@ -112,7 +112,7 @@ export const granolaMcpEndpointMeta = {
 	'meetings.query': {
 		riskLevel: 'read',
 		description:
-			"Ask Granola Chat a natural-language question about the user's meetings; the answer cites the source notes. Deprecated by Granola in favour of meetings.search and meetings.get, but still served.",
+			"Deprecated by Granola: use meetings.search to find meetings and meetings.get to read them. Still works: asks Granola Chat a natural-language question about the user's meetings; the answer cites the source notes.",
 	},
 	'meetings.getTranscript': {
 		riskLevel: 'read',
