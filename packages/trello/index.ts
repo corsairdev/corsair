@@ -587,6 +587,8 @@ export type {
 	CardsGetInput,
 	CardsGetResponse,
 	CardsListInput,
+	CardsListOnBoardInput,
+	CardsListOnBoardResponse,
 	CardsListResponse,
 	CardsMoveInput,
 	CardsMoveResponse,
