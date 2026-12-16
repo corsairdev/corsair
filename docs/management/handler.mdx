@@ -109,16 +109,16 @@ A tenant can connect more than one account for a plugin, such as a work and a pe
 
 ### Disconnect
 
-`disconnect` takes `plugin`, `tenantId`, and an optional `account` (row id, provider id, or label). Without `account`, it removes every account the tenant has for the plugin, with their stored entities and events. It returns `{ ok: true, disconnected }`, where `disconnected` is `false` when there was nothing to remove.
+`disconnect` takes `plugin`, `tenantId`, and an optional `account` (row id, provider id, label, name, or short name). Without `account`, it removes every account the tenant has for the plugin, with their stored entities and events. It returns `{ ok: true, disconnected }`, where `disconnected` is `false` when there was nothing to remove, including when `account` matches no account. A label or short name that fits more than one account is refused with `400`.
 
 Pass `revoke: true` to also end the grant at the provider. After the delete commits, Corsair POSTs each removed account's refresh token (or its access token when there is no refresh token) to the plugin's `oauthConfig.revokeUrl`, as RFC 7009 describes. Corsair knows Google's endpoint, so Google plugins need no setting. Plugins without a revocation endpoint only disconnect.
 
-Corsair skips the revoke while another account in the tenant is, or could be, signed in as the same login, since some providers end the grant for the whole login. Revoking is best effort and never throws. The result gains a `revoke` object counting each removed account:
+Corsair skips the revoke while another account in the tenant is, or could be, signed in as the same login, since some providers end the grant for the whole login. Revoking is best effort, never throws, and needs a `kek` to read the stored tokens: without one, the call only disconnects. When accounts were removed and a `kek` is set, the result gains a `revoke` object counting each removed account:
 
 | Field      | Meaning                                                    |
 | ---------- | ---------------------------------------------------------- |
 | `revoked`  | The provider ended the grant                               |
-| `shared`   | Not sent: another account is still signed in as that login |
+| `shared`   | Not sent: another account is, or could be, signed in as that login (an account whose login is unknown counts here) |
 | `failed`   | Sent and refused, or no answer: the grant may still stand  |
 | `noToken`  | No stored token to send                                    |
 
@@ -130,7 +130,7 @@ Corsair skips the revoke while another account in the tenant is, or could be, si
 | --------- | ----------------- | -------------------------------------------------------------------------------------------- |
 | `name`    | `string \| null`  | A name `{ as }` picks the account by, up to 60 characters on one line. `null` or `""` clears it. |
 | `note`    | `string \| null`  | What agents should know when choosing the account, up to 280 characters. Line breaks are kept. `null` or `""` clears it. |
-| `default` | `boolean`         | `true` makes it the default and clears the default on the tenant's other accounts of the plugin. |
+| `default` | `boolean`         | `true` makes it the default and clears the default on the tenant's other accounts of the plugin. `false` removes it. |
 
 A call that changes something and names no account goes to the default. A read that names no account among several is still refused, default or not. A name that another account of the plugin already answers to is refused with `409 name_taken`. Names, notes, and the default are sealed with the account's credentials, so setting them needs a `kek`. A reconnect of the same login keeps them.
 
@@ -139,7 +139,7 @@ It returns the account as it now reads:
 ```json
 {
   "ok": true,
-  "account": { "id": "…", "ref": "pranay@corsair.dev", "label": "Account 1", "name": "work", "isDefault": true }
+  "account": { "id": "…", "ref": "you@example.com", "label": "Account 1", "name": "work", "isDefault": true }
 }
 ```
 
@@ -158,8 +158,8 @@ In-process `corsair.manage.*` calls throw errors with `status`, `code`, `message
 
 | Status | `error`                 | When                                              |
 | ------ | ----------------------- | ------------------------------------------------- |
-| 400    | `bad_request`           | Missing or invalid request body / params          |
-| 404    | `not_found`             | Tenant / plugin / permission / account lookup misses |
+| 400    | `bad_request`           | Missing or invalid request body / params, or an account label or short name that fits more than one account |
+| 404    | `not_found`             | Tenant / plugin / permission lookup misses, or `accounts.update` names no known account |
 | 409    | `name_taken`            | `accounts.update` name already picks another account |
 
 Connect-route codes are documented on the [Connect page](/management/connect#errors).
