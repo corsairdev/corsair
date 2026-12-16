@@ -1077,6 +1077,7 @@ export const BaseProviders = [
 	'planningcenteronline',
 	'platerecognizer',
 	'plausible',
+	'planyo',
 	'pleo',
 	'ploid',
 	'podio',
@@ -2627,6 +2628,7 @@ export const ProviderDisplayNames = {
 	planningcenteronline: 'Planning Center Online',
 	platerecognizer: 'Plate Recognizer',
 	plausible: 'Plausible',
+	planyo: 'Planyo',
 	pleo: 'Pleo',
 	ploid: 'Ploid',
 	podio: 'Podio',
@@ -4184,6 +4186,7 @@ export type AllProviders =
 	| 'planningcenteronline'
 	| 'platerecognizer'
 	| 'plausible'
+	| 'planyo'
 	| 'pleo'
 	| 'ploid'
 	| 'podio'
