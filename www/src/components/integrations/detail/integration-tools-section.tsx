@@ -105,7 +105,11 @@ export function IntegrationToolsSection({
 	const visible = cards.filter(
 		(card) =>
 			(resource === 'all' || card.resource === resource) &&
-			matchesCapabilityQuery(card, query),
+			matchesCapabilityQuery(
+				card,
+				query,
+				kind === 'tools' ? toolDisplayLabel(card.label, displayName) : '',
+			),
 	);
 	const filtering = resource !== 'all' || query.trim() !== '';
 	const collapsed = !expanded && !filtering && visible.length > COLLAPSED_COUNT;

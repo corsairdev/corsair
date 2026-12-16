@@ -141,11 +141,13 @@ export function flattenCapabilityGroups(
 export function matchesCapabilityQuery(
 	card: CapabilityCard,
 	query: string,
+	/** The name the row shows, when it differs from the catalog label. */
+	shownLabel = '',
 ): boolean {
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 	if (words.length === 0) return true;
 	const haystack =
-		`${card.label} ${card.description ?? ''} ${card.id} ${card.resourceLabel}`.toLowerCase();
+		`${card.label} ${shownLabel} ${card.description ?? ''} ${card.id} ${card.resourceLabel}`.toLowerCase();
 	return words.every((word) => haystack.includes(word));
 }
 

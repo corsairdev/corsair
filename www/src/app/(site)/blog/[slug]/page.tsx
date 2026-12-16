@@ -12,9 +12,9 @@ import {
 import type { BlogPost } from '@/lib/blog';
 import {
 	formatPostDate,
-	getAllPosts,
 	getAllSlugs,
 	getPostBySlug,
+	getRelatedPosts,
 } from '@/lib/blog';
 import { blogMarkdownPath } from '@/lib/blog-markdown';
 import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
@@ -25,7 +25,7 @@ import {
 } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
 import { urlForImage } from '@/lib/sanity/client';
-import { CLAIM_HREF, MCP_URL } from '@/lib/site-links';
+import { CHATGPT_LISTING_URL, CLAIM_HREF, MCP_URL } from '@/lib/site-links';
 
 type PageProps = {
 	params: Promise<{ slug: string }>;
@@ -129,9 +129,7 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		formatPostDate(post.updatedAt) !== formatPostDate(post.publishedAt)
 			? post.updatedAt
 			: undefined;
-	const more = (await getAllPosts())
-		.filter((other) => other.slug !== post.slug)
-		.slice(0, 3);
+	const more = await getRelatedPosts(post.slug);
 
 	return (
 		<main>
@@ -175,8 +173,16 @@ export default async function BlogArticlePage({ params }: PageProps) {
 						Try it with your own agent
 					</p>
 					<p className="reading-copy mt-1.5">
-						Add this address to Claude, ChatGPT, Cursor or Codex, then connect
-						the apps you use.
+						Add this address to Claude, Cursor or Codex, then connect the apps
+						you use. In ChatGPT, install{' '}
+						<a
+							href={CHATGPT_LISTING_URL}
+							target="_blank"
+							rel="noopener noreferrer"
+						>
+							Corsair from its plugin directory
+						</a>{' '}
+						instead.
 					</p>
 					<CodeLine code={MCP_URL} />
 					<div className="mt-5">

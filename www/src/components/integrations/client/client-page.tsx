@@ -214,7 +214,7 @@ export function ClientPage({
 
 	const toc: ReadingTocItem[] = [
 		{ id: 'setup', label: 'Setup' },
-		...(kinds.length ? [{ id: 'approval', label: 'Approval' }] : []),
+		{ id: 'approval', label: 'Approval' },
 		{ id: 'prompts', label: 'Prompts' },
 		{ id: 'compare', label: compare ? 'Compare' : 'Other ways' },
 		{ id: 'tools', label: 'Tools', count: tools.length },
@@ -329,18 +329,19 @@ export function ClientPage({
 					</p>
 				</ReadingSection>
 
-				{kinds.length ? (
-					<ReadingSection
-						id="approval"
-						title={`What ${C} may do on its own`}
-						intro={
-							<span
-								className="reading-rich"
-								dangerouslySetInnerHTML={html(fill(client.approvalSub))}
-							/>
-						}
-					>
-						<div className="reading-table-scroll">
+				{/* The notes stand on their own; the table needs a write example. */}
+				<ReadingSection
+					id="approval"
+					title={`What ${C} may do on its own`}
+					intro={
+						<span
+							className="reading-rich"
+							dangerouslySetInnerHTML={html(fill(client.approvalSub))}
+						/>
+					}
+				>
+					{kinds.length ? (
+						<div className="reading-table-scroll mb-6">
 							<table className="reading-table sm:min-w-[520px]">
 								<thead>
 									<tr>
@@ -386,14 +387,14 @@ export function ClientPage({
 								</tbody>
 							</table>
 						</div>
-						<p
-							className="reading-copy reading-rich mt-6"
-							dangerouslySetInnerHTML={html(
-								`${pair.approvalNote} ${fill(client.approvalHow)}`,
-							)}
-						/>
-					</ReadingSection>
-				) : null}
+					) : null}
+					<p
+						className="reading-copy reading-rich"
+						dangerouslySetInnerHTML={html(
+							`${pair.approvalNote} ${fill(client.approvalHow)}`,
+						)}
+					/>
+				</ReadingSection>
 
 				<ReadingSection id="prompts" title={`Three things to ask ${C}`}>
 					<ol className="reading-rows">

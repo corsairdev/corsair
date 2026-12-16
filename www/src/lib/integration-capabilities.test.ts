@@ -210,6 +210,24 @@ describe('toolDisplayLabel', () => {
 		);
 	});
 
+	it('lets search find a tool by the name the row shows', () => {
+		const card = {
+			id: 'entries.delete',
+			label: 'Entries.Delete',
+			resource: 'entries',
+			resourceLabel: 'Entries',
+		};
+		assert.equal(matchesCapabilityQuery(card, 'delete entry'), false);
+		assert.equal(
+			matchesCapabilityQuery(
+				card,
+				'delete entry',
+				toolDisplayLabel(card.label, 'Contentful'),
+			),
+			true,
+		);
+	});
+
 	it('leaves irregular plurals and dotted names alone', () => {
 		assert.equal(toolDisplayLabel('Movies.Get', 'TMDB'), 'Get movie');
 		assert.equal(toolDisplayLabel('Series.Get', 'TMDB'), 'Get series');
