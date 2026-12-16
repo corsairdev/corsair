@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { PageIntro } from '@/components/site/page-intro';
 import { INTRO_SEEN_SCRIPT } from '@/components/site/page-intro-seen';
+import { ReadVariant } from '@/components/site/read-variant';
 
 import {
 	SITE_METADATA,
@@ -32,6 +33,7 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
 				{/* Saves ?utm_* tags before any step rewrites the query; sign-up links read them back. */}
 				<script dangerouslySetInnerHTML={{ __html: CAMPAIGN_INIT }} />
 				<script dangerouslySetInnerHTML={{ __html: INTRO_SEEN_SCRIPT }} />
+				<ReadVariant />
 			</head>
 			<body>
 				<PageIntro />
