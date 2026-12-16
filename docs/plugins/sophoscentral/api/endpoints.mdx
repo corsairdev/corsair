@@ -121,7 +121,7 @@ await corsair.sophoscentral.api.endpoints.getAdaptiveProtection({ endpointId: 'e
 
 `endpoints.getIsolation`
 
-Read whether an endpoint is isolated, and when isolation last started or ended.
+Read whether isolation is requested for an endpoint (enabled is the desired state, not proof the endpoint is cut off) and when it was last turned on or off.
 
 **Risk:** `read`
 
@@ -335,9 +335,9 @@ await corsair.sophoscentral.api.endpoints.scan({ endpointId: 'e6a03d34-a943-45b7
 
 `endpoints.updateIsolation`
 
-Isolate one endpoint from the network, or end its isolation.
+Request isolation of one endpoint from the network, or its end. The reply is the requested state; the endpoint applies it when it next checks in.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.endpoints.updateIsolation({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4', enabled: false, comment: 'Cleaned' });
@@ -391,9 +391,9 @@ await corsair.sophoscentral.api.endpoints.updateIsolation({ endpointId: 'e6a03d3
 
 `endpoints.updateIsolationMany`
 
-Isolate up to 500 endpoints from the network, or end isolation, in one request. Isolation exclusions still pass.
+Request isolation of up to 500 endpoints from the network, or its end, in one call. Isolation exclusions still pass. Check per-endpoint errors in the reply.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.endpoints.updateIsolationMany({

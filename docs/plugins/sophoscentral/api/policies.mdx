@@ -13,9 +13,9 @@ Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which li
 
 `policies.clone`
 
-Copy a policy with its settings. The copy is turned off and applies to nothing until updated.
+Copy a policy and its settings under a new name. Check enabled and appliesTo in the reply: the copy can be live for the same endpoints.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.clone({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b', name: 'SQL servers copy' });
@@ -91,9 +91,9 @@ await corsair.sophoscentral.api.policies.clone({ policyId: '7f8c6b2a-1d34-4e5f-9
 
 `policies.cloneBase`
 
-Copy the base policy of a policy type into a new policy, turned off until updated.
+Copy the base policy of a policy type into a new named policy. Check enabled and appliesTo in the reply before relying on it.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.cloneBase({ policyType: 'server-threat-protection', name: 'Server baseline copy' });
@@ -171,7 +171,7 @@ await corsair.sophoscentral.api.policies.cloneBase({ policyType: 'server-threat-
 
 Create a policy, such as a server-threat-protection policy, with assignments and settings such as scanning exclusions in endpoint.threat-protection.exclusions.scanning.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.create({
@@ -218,9 +218,11 @@ await corsair.sophoscentral.api.policies.create({
 
 ```text
 Record<string, {
-  value: any,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
   comment?: string,
-  sophosManaged?: boolean
+  sophosManaged?: boolean,
+  unit?: string,
+  format?: string
 }>
 ```
 </Accordion>
@@ -1015,7 +1017,7 @@ await corsair.sophoscentral.api.policies.resetSettings({ policyId: '7f8c6b2a-1d3
 
 Rename, reprioritize, turn on or off, reassign, or change settings of a policy. addAppliesTo and removeAppliesTo change assignments without replacing them.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.update({
@@ -1082,9 +1084,11 @@ await corsair.sophoscentral.api.policies.update({
 
 ```text
 Record<string, {
-  value: any,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
   comment?: string,
-  sophosManaged?: boolean
+  sophosManaged?: boolean,
+  unit?: string,
+  format?: string
 }>
 ```
 </Accordion>
@@ -1155,7 +1159,7 @@ Record<string, {
 
 Change settings of the base policy of a policy type. It applies to every endpoint with no other policy.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.updateBase({
@@ -1180,9 +1184,11 @@ await corsair.sophoscentral.api.policies.updateBase({
 
 ```text
 Record<string, {
-  value: any,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
   comment?: string,
-  sophosManaged?: boolean
+  sophosManaged?: boolean,
+  unit?: string,
+  format?: string
 }>
 ```
 </Accordion>
@@ -1253,7 +1259,7 @@ Record<string, {
 
 Change one setting of the base policy of a policy type.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.updateBaseSetting({
@@ -1269,9 +1275,11 @@ await corsair.sophoscentral.api.policies.updateBaseSetting({
 |------|------|----------|-------------|
 | `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
 | `settingKey` | `string` | Yes | Setting key. |
-| `value` | `any` | Yes | Setting value: a boolean, number, string, object, or an array of one of those, as the setting key requires. |
+| `value` | `string \| number \| boolean \| null \| JsonValue[] \| Record<string, JsonValue>` | Yes | Setting value: a boolean, number, string, object, or an array of one of those, as the setting key requires. |
 | `comment` | `string` | No | Why this value was chosen. |
 | `sophosManaged` | `boolean` | No | Whether Sophos manages the setting. When true, the value follows the Sophos default. |
+| `unit` | `string` | No | Unit of a numeric value, such as days. |
+| `format` | `string` | No | Format of a string value. |
 
 
 
@@ -1305,7 +1313,7 @@ await corsair.sophoscentral.api.policies.updateBaseSetting({
 
 Change some settings of the base policy of a policy type. Settings left out keep their values.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.updateBaseSettings({
@@ -1330,9 +1338,11 @@ await corsair.sophoscentral.api.policies.updateBaseSettings({
 
 ```text
 Record<string, {
-  value: any,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
   comment?: string,
-  sophosManaged?: boolean
+  sophosManaged?: boolean,
+  unit?: string,
+  format?: string
 }>
 ```
 </Accordion>
@@ -1370,7 +1380,7 @@ Record<string, {
 
 Change some settings of a policy. Settings left out keep their values. An array value, such as a scanning exclusion list, replaces the whole list.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.sophoscentral.api.policies.updateSettings({
@@ -1395,9 +1405,11 @@ await corsair.sophoscentral.api.policies.updateSettings({
 
 ```text
 Record<string, {
-  value: any,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>,
   comment?: string,
-  sophosManaged?: boolean
+  sophosManaged?: boolean,
+  unit?: string,
+  format?: string
 }>
 ```
 </Accordion>

@@ -100,7 +100,15 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 				bounded = bounded.min(node.minItems);
 			if (input && typeof node.maxItems === 'number')
 				bounded = bounded.max(node.maxItems);
-			schema = bounded;
+			schema =
+				input && node.uniqueItems === true
+					? bounded.refine(
+							(list) =>
+								new Set(list.map((item) => JSON.stringify(item))).size ===
+								list.length,
+							'Items must be unique',
+						)
+					: bounded;
 			break;
 		}
 		case 'string': {
@@ -148,7 +156,9 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 			schema = z.boolean();
 			break;
 		default:
-			schema = z.unknown();
+			// An untyped input (a policy setting value) must survive JSON encoding unchanged:
+			// z.json() rejects NaN, Infinity, undefined and other values JSON would alter or drop.
+			schema = input ? z.json() : z.unknown();
 	}
 	if (node.nullable === true) schema = schema.nullable();
 	return typeof node.description === 'string'

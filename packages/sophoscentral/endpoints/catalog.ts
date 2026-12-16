@@ -271,7 +271,7 @@ export const sophoscentralEndpointMeta = {
 			'List alert metadata for a tenant. Use the next key to read a later page of the filtered results.',
 	},
 	'allowedItems.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Allow an application on every endpoint by path, SHA-256 or certificate signer, so detections stop blocking it.',
 	},
@@ -370,7 +370,7 @@ export const sophoscentralEndpointMeta = {
 	'endpoints.getIsolation': {
 		riskLevel: 'read',
 		description:
-			'Read whether an endpoint is isolated, and when isolation last started or ended.',
+			'Read whether isolation is requested for an endpoint (enabled is the desired state, not proof the endpoint is cut off) and when it was last turned on or off.',
 	},
 	'endpoints.list': {
 		riskLevel: 'read',
@@ -388,16 +388,17 @@ export const sophoscentralEndpointMeta = {
 			'Request an endpoint protection scan and return the request status.',
 	},
 	'endpoints.updateIsolation': {
-		riskLevel: 'write',
-		description: 'Isolate one endpoint from the network, or end its isolation.',
+		riskLevel: 'destructive',
+		description:
+			'Request isolation of one endpoint from the network, or its end. The reply is the requested state; the endpoint applies it when it next checks in.',
 	},
 	'endpoints.updateIsolationMany': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Isolate up to 500 endpoints from the network, or end isolation, in one request. Isolation exclusions still pass.',
+			'Request isolation of up to 500 endpoints from the network, or its end, in one call. Isolation exclusions still pass. Check per-endpoint errors in the reply.',
 	},
 	'intrusionPreventionExclusions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Exclude traffic from intrusion prevention checks by local or remote ports, remote addresses and direction.',
 	},
@@ -415,12 +416,12 @@ export const sophoscentralEndpointMeta = {
 			'List global intrusion prevention exclusions by ports, addresses and direction.',
 	},
 	'intrusionPreventionExclusions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change the ports, addresses, direction or comment of an intrusion prevention exclusion.',
 	},
 	'isolationExclusions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Let isolated endpoints keep some traffic, by ports, remote addresses and direction.',
 	},
@@ -439,7 +440,7 @@ export const sophoscentralEndpointMeta = {
 			'List the traffic isolated endpoints may still send or receive.',
 	},
 	'isolationExclusions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change the ports, addresses, direction or comment of an isolation exclusion.',
 	},
@@ -454,17 +455,17 @@ export const sophoscentralEndpointMeta = {
 			'List detected peripherals by numbered page. Returns model, type and observation timestamps.',
 	},
 	'policies.clone': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Copy a policy with its settings. The copy is turned off and applies to nothing until updated.',
+			'Copy a policy and its settings under a new name. Check enabled and appliesTo in the reply: the copy can be live for the same endpoints.',
 	},
 	'policies.cloneBase': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Copy the base policy of a policy type into a new policy, turned off until updated.',
+			'Copy the base policy of a policy type into a new named policy. Check enabled and appliesTo in the reply before relying on it.',
 	},
 	'policies.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Create a policy, such as a server-threat-protection policy, with assignments and settings such as scanning exclusions in endpoint.threat-protection.exclusions.scanning.',
 	},
@@ -529,26 +530,26 @@ export const sophoscentralEndpointMeta = {
 			'Reset every setting of a policy to the Sophos defaults. Custom values, exclusions included, are lost.',
 	},
 	'policies.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Rename, reprioritize, turn on or off, reassign, or change settings of a policy. addAppliesTo and removeAppliesTo change assignments without replacing them.',
 	},
 	'policies.updateBase': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change settings of the base policy of a policy type. It applies to every endpoint with no other policy.',
 	},
 	'policies.updateBaseSetting': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Change one setting of the base policy of a policy type.',
 	},
 	'policies.updateBaseSettings': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change some settings of the base policy of a policy type. Settings left out keep their values.',
 	},
 	'policies.updateSettings': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change some settings of a policy. Settings left out keep their values. An array value, such as a scanning exclusion list, replaces the whole list.',
 	},
@@ -562,7 +563,7 @@ export const sophoscentralEndpointMeta = {
 		description: 'List Sophos Central roles and their permission-set names.',
 	},
 	'scanningExclusions.create': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add a global scanning exclusion for every endpoint: a path (end a folder with \\), a process, a website or a PUA name. Use a policy setting to exclude for some servers only.',
 	},
@@ -581,7 +582,7 @@ export const sophoscentralEndpointMeta = {
 			'List global scanning exclusions (files, folders, processes, websites, PUAs) that apply to every endpoint.',
 	},
 	'scanningExclusions.update': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Change the value, scan mode or comment of a global scanning exclusion.',
 	},

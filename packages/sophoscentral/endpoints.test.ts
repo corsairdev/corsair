@@ -497,3 +497,41 @@ it('keeps the extra details Sophos gives for each setting property', async () =>
 		}),
 	).toEqual(metadata);
 });
+
+it('rejects setting values JSON would change and endpoint ID lists Sophos would misread', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const key =
+		'endpoint.threat-protection.malware-protection.scheduled-scan.interval';
+	await expect(
+		createSophosCentralOperation('policies.updateSettings')(ctx, {
+			policyId: tenantId,
+			settings: { [key]: { value: Number.NaN } },
+		}),
+	).rejects.toThrow('Invalid input');
+	const id = '4f725e46-a174-45a7-a352-49ed15840ab1';
+	for (const ids of [[id, id], [`${id},${id}`], ['not-an-id']])
+		await expect(
+			createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+				groupId: tenantId,
+				ids,
+			}),
+		).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.addEndpoints')(ctx, {
+			groupId: tenantId,
+			ids: [],
+		}),
+	).rejects.toThrow('Invalid input');
+	expect(fetcher).not.toHaveBeenCalled();
+	fetcher.mockResolvedValueOnce(Response.json({ value: 24, unit: 'hours' }));
+	await createSophosCentralOperation('policies.updateBaseSetting')(ctx, {
+		policyType: 'server-threat-protection',
+		settingKey: key,
+		value: 24,
+		unit: 'hours',
+	});
+	expect(JSON.parse(String(fetcher.mock.calls[0]?.[1]?.body))).toEqual({
+		value: 24,
+		unit: 'hours',
+	});
+});

@@ -313,6 +313,10 @@ export type SophosCentralOperationInputs = {
 				comment?: string;
 				/** Whether Sophos manages the setting. When true, the value follows the Sophos default. */
 				sophosManaged?: boolean;
+				/** Unit of a numeric value, such as days. */
+				unit?: string;
+				/** Format of a string value. */
+				format?: string;
 			}
 		>;
 	};
@@ -385,6 +389,10 @@ export type SophosCentralOperationInputs = {
 				comment?: string;
 				/** Whether Sophos manages the setting. When true, the value follows the Sophos default. */
 				sophosManaged?: boolean;
+				/** Unit of a numeric value, such as days. */
+				unit?: string;
+				/** Format of a string value. */
+				format?: string;
 			}
 		>;
 	};
@@ -409,6 +417,10 @@ export type SophosCentralOperationInputs = {
 				comment?: string;
 				/** Whether Sophos manages the setting. When true, the value follows the Sophos default. */
 				sophosManaged?: boolean;
+				/** Unit of a numeric value, such as days. */
+				unit?: string;
+				/** Format of a string value. */
+				format?: string;
 			}
 		>;
 	};
@@ -489,6 +501,10 @@ export type SophosCentralOperationInputs = {
 				comment?: string;
 				/** Whether Sophos manages the setting. When true, the value follows the Sophos default. */
 				sophosManaged?: boolean;
+				/** Unit of a numeric value, such as days. */
+				unit?: string;
+				/** Format of a string value. */
+				format?: string;
 			}
 		>;
 	};
@@ -547,6 +563,10 @@ export type SophosCentralOperationInputs = {
 				comment?: string;
 				/** Whether Sophos manages the setting. When true, the value follows the Sophos default. */
 				sophosManaged?: boolean;
+				/** Unit of a numeric value, such as days. */
+				unit?: string;
+				/** Format of a string value. */
+				format?: string;
 			}
 		>;
 	};
@@ -628,6 +648,10 @@ export type SophosCentralOperationInputs = {
 		comment?: string;
 		/** Whether Sophos manages the setting. When true, the value follows the Sophos default. */
 		sophosManaged?: boolean;
+		/** Unit of a numeric value, such as days. */
+		unit?: string;
+		/** Format of a string value. */
+		format?: string;
 	};
 	'policies.resetBaseSetting': {
 		/** Policy type. */
