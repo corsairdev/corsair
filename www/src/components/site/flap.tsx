@@ -72,15 +72,32 @@ export function FlapText({
 	still,
 	className,
 	stagger = 35,
+	delay = 0,
 }: {
 	text: string;
 	on: boolean;
 	still: boolean;
 	className?: string;
 	stagger?: number;
+	/** ms to wait after `on` turns true before flapping in */
+	delay?: number;
 }) {
+	const [late, setLate] = useState(on && !delay);
+	useEffect(() => {
+		if (!on || still || !delay) {
+			setLate(on);
+			return;
+		}
+		const t = setTimeout(() => setLate(true), delay);
+		return () => clearTimeout(t);
+	}, [on, still, delay]);
 	// Names are long, so characters start 35ms apart and settle quickly.
-	const shown = useFlap(on ? text : '', text.length, still, stagger);
+	const shown = useFlap(
+		late || (on && still) ? text : '',
+		text.length,
+		still,
+		stagger,
+	);
 	return <span className={className}>{shown}</span>;
 }
 
