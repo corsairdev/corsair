@@ -17,6 +17,10 @@ import {
 	respond,
 } from './test-support';
 
+// A promise can reject with any value, so the catch handler takes unknown;
+// each test checks the value with toBeInstanceOf before reading its fields.
+const rejection = (thrown: unknown) => thrown;
+
 jest.mock('corsair/core', () => ({
 	...jest.requireActual('corsair/core'),
 	logEventFromContext: jest.fn().mockResolvedValue(null),
@@ -135,7 +139,7 @@ describe('haveibeenransom.domainLookup', () => {
 			HaveIBeenRansom.domainLookup,
 			HAVEIBEENRANSOM_KEY,
 			{ domain: 'example.com' },
-		).catch((thrown: unknown) => thrown)) as ApiError;
+		).catch(rejection)) as ApiError;
 
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error.status).toBe(400);
@@ -223,7 +227,7 @@ describe('breachhouse.search', () => {
 
 		const error = (await invoke(Breachhouse.search, BREACHHOUSE_KEY, {
 			query: 'example.com',
-		}).catch((thrown: unknown) => thrown)) as ApiError;
+		}).catch(rejection)) as ApiError;
 
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error.status).toBe(401);

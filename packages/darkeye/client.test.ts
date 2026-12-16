@@ -16,6 +16,10 @@ import {
 	respond,
 } from './test-support';
 
+// A promise can reject with any value, so the catch handler takes unknown;
+// each test checks the value with toBeInstanceOf before reading its fields.
+const rejection = (thrown: unknown) => thrown;
+
 describe('makeDarkEyeRequest', () => {
 	const fetchMock = installFetchMock();
 
@@ -68,7 +72,7 @@ describe('makeDarkEyeRequest', () => {
 			base: BREACHHOUSE_API_BASE,
 			method: 'GET',
 			path: '/search',
-		}).catch((thrown: unknown) => thrown)) as ApiError;
+		}).catch(rejection)) as ApiError;
 
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error.status).toBe(400);
@@ -84,7 +88,7 @@ describe('makeDarkEyeRequest', () => {
 			base: HAVEIBEENRANSOM_API_BASE,
 			method: 'GET',
 			path: '/api/metadata/domain/example.com/1',
-		}).catch((thrown: unknown) => thrown)) as ApiError;
+		}).catch(rejection)) as ApiError;
 
 		expect(error.status).toBe(429);
 		expect(error.retryAfter).toBe(120_000);
@@ -99,7 +103,7 @@ describe('makeDarkEyeRequest', () => {
 			method: 'GET',
 			path: '/search',
 			query: { q: 'person@example.com' },
-		}).catch((thrown: unknown) => thrown)) as ApiError;
+		}).catch(rejection)) as ApiError;
 
 		expect(searchError.status).toBe(429);
 		expect(searchError.retryAfter).toBe(120_000);
@@ -136,7 +140,7 @@ describe('makeDarkEyeRequest', () => {
 			method: 'GET',
 			path: '/search',
 			query: { q: 'person@example.com' },
-		}).catch((thrown: unknown) => thrown)) as ApiError;
+		}).catch(rejection)) as ApiError;
 
 		expect(error).toBeInstanceOf(ApiError);
 		expect(error.status).toBe(401);
@@ -164,7 +168,7 @@ describe('makeDarkEyeRequest', () => {
 				method: 'GET',
 				path: '/search',
 				query: { q, limit: 5 },
-			}).catch((thrown: unknown) => thrown);
+			}).catch(rejection);
 			if (!(error instanceof ApiError)) throw new Error('Expected ApiError');
 			expect(error.message).toBe('DarkEye search failed (HTTP 400)');
 			expect(error.body).toBeUndefined();
@@ -181,7 +185,7 @@ describe('makeDarkEyeRequest', () => {
 			method: 'GET',
 			path: '/search',
 			query: { q: 'example.com' },
-		}).catch((thrown: unknown) => thrown)) as Error;
+		}).catch(rejection)) as Error;
 
 		expect(error).toBeInstanceOf(Error);
 		expect(error.message).toBe('DarkEye request failed');
