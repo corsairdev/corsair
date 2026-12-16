@@ -1,0 +1,380 @@
+displayName: Productlane
+recommendedAuth: api_key
+description: "Connect agents to Productlane API v2 for support threads, contacts, companies, changelogs, docs, projects, issues, tags, portals, workspace operations, reports, integrations, coding-agent runs, billing, and agent recommendations."
+overviewNote: "Every API operation requires a Productlane v2 API key with the corresponding resource scope. Send it as Authorization: Bearer <token>; v1 keys were removed on November 20, 2026. List endpoints use cursor pagination. This plugin exposes the documented REST API only; inbound webhook event delivery is not registered."
+examples:
+  read:
+    path: threads.listThreads
+    title: List Productlane threads
+    args: {"limit":20}
+  write:
+    path: threads.createThread
+    title: Create a thread in Productlane
+    args: {"pain_level":"UNKNOWN","text":"Imported support request","contact_email":"agent@acme.invalid"}
+apiNotes:
+  changelogs.createAChangelogTag: "Provide at least one of color or icon. Color accepts #RGB or #RRGGBB hex notation."
+  changelogs.sendAChangelogBroadcast: "Select at least one delivery channel: email or slack."
+  projects.createProject: "description is limited to 255 characters. Color, when supplied, is #RGB or #RRGGBB."
+  projects.updateProject: "description is limited to 255 characters. Color, when supplied, is #RGB or #RRGGBB."
+  portal.createAPortalInstance: "slug uses lowercase letters, digits, or hyphens, is at most 40 characters, and cannot be changelog, roadmap, docs, requests, api, or main. landing_section is roadmap, docs, changelog, support, or tab:<id>."
+  portal.updateAPortalInstance: "slug uses lowercase letters, digits, or hyphens, is at most 40 characters, and cannot be changelog, roadmap, docs, requests, api, or main. landing_section is roadmap, docs, changelog, support, or tab:<id>."
+  tags.createTag: "color accepts #RGB or #RRGGBB hex notation."
+  tags.createTagGroup: "color accepts #RGB or #RRGGBB hex notation."
+  tags.updateTagGroup: "color accepts #RGB or #RRGGBB hex notation."
+  tags.updateTag: "color accepts #RGB or #RRGGBB hex notation."
+  threads.deleteThreadsInBulk: "ids contains at most 100 thread ids."
+  threads.updateThreadsInBulk: "ids contains at most 100 thread ids. A snoozed status requires snoozed_until."
+  threads.updateThread: "A snoozed status requires snoozed_until."
+  contacts.addAContactToACompany: "Provide at most one of company_id, company_name, or company_external_id; an ambiguous company_name fails."
+  contacts.createContact: "company_id, company_name, and company_external_id are mutually exclusive."
+  contacts.updateContact: "company_id, company_name, and company_external_id are mutually exclusive."
+  docs.createDocsArticle: "Provide group_id unless parent_article_id is set; a child article inherits its parent group."
+  files.importAFile: "Provide exactly one of url or content_base64. content_type is required with content_base64. Inline base64 is limited to 1 MiB decoded; URL imports are limited to 10 MiB."
+  threads.createThread: "Provide text unless messages is sent; provide exactly one of contact_email or contact_external_id. custom_channel is required when origin is custom."
+  threads.linkThreadToIssuesOrProjects: "Provide at least one id in issue_ids or project_ids."
+  threads.getThread: "expand is a comma-separated string containing messages, comments, or both."
+apiExamples:
+  agent.acceptAnAgentRecommendation:
+    args: {"id":"sample-id"}
+  agent.declineAnAgentRecommendation:
+    args: {"id":"sample-id"}
+  agent.getAnAgentRecommendation:
+    args: {"id":"sample-id"}
+  agent.listAgentRecommendations:
+    args: {}
+  billing.cancelTheSubscription:
+    args: {}
+  billing.getSubscription:
+    args: {}
+  billing.listInvoices:
+    args: {}
+  billing.resumeACancellingSubscription:
+    args: {}
+  changelogs.createAChangelogTag:
+    args: {"name":"sample-id","color":"#667788"}
+  changelogs.createChangelog:
+    args: {"title":"content","content":"content"}
+  changelogs.deleteAChangelogTag:
+    args: {"id":"sample-id"}
+  changelogs.deleteChangelog:
+    args: {"id":"sample-id"}
+  changelogs.getChangelog:
+    args: {"id":"sample-id"}
+  changelogs.listChangelogTags:
+    args: {}
+  changelogs.listChangelogs:
+    args: {}
+  changelogs.sendAChangelogBroadcast:
+    args: {"id":"sample-id","email":true}
+  changelogs.translateAChangelog:
+    args: {"id":"sample-id"}
+  changelogs.updateAChangelogTag:
+    args: {"id":"sample-id"}
+  changelogs.updateChangelog:
+    args: {"id":"sample-id"}
+  codingAgent.getCodingAgentRun:
+    args: {"id":"sample-id"}
+  codingAgent.listCodingAgentRuns:
+    args: {}
+  codingAgent.sendAFollowUpToACodingAgentRun:
+    args: {"id":"sample-id","prompt":"sample-id"}
+  codingAgent.startACodingAgentRun:
+    args: {"issue_id":"sample-id"}
+  codingAgent.stopACodingAgentRun:
+    args: {"id":"sample-id"}
+  companies.createCompany:
+    args: {"name":"sample-id"}
+  companies.deleteCompany:
+    args: {"id":"sample-id"}
+  companies.getCompany:
+    args: {"id":"sample-id"}
+  companies.getLinearCustomerOptions:
+    args: {}
+  companies.listCompanies:
+    args: {}
+  companies.mergeACompanyIntoAnother:
+    args: {"id":"sample-id","source_id":"sample-id"}
+  companies.updateCompany:
+    args: {"id":"sample-id"}
+  contacts.addAContactToACompany:
+    args: {"id":"sample-id"}
+  contacts.blockASender:
+    args: {"type":"EMAIL","value":"sample-id"}
+  contacts.createContact:
+    args: {"email":"agent@acme.invalid"}
+  contacts.deleteContact:
+    args: {"id":"sample-id"}
+  contacts.getContact:
+    args: {"id":"sample-id"}
+  contacts.listBlockedSenders:
+    args: {}
+  contacts.listContactCompanies:
+    args: {"id":"sample-id"}
+  contacts.listContactIssues:
+    args: {"id":"sample-id"}
+  contacts.listContactProjects:
+    args: {"id":"sample-id"}
+  contacts.listContacts:
+    args: {}
+  contacts.removeAContactFromACompany:
+    args: {"id":"sample-id","company_id":"sample-id"}
+  contacts.unblockASender:
+    args: {"id":"sample-id"}
+  contacts.updateContact:
+    args: {"id":"sample-id"}
+  docs.acceptDocsDraft:
+    args: {"id":"sample-id"}
+  docs.createDocsArticle:
+    args: {"title":"content","content":"content","group_id":"group_sample"}
+  docs.createDocsDraft:
+    args: {"kind":"edit"}
+  docs.createDocsGroup:
+    args: {"name":"sample-id"}
+  docs.createDocsTab:
+    args: {"name":"sample-id"}
+  docs.declineDocsDraft:
+    args: {"id":"sample-id"}
+  docs.deleteDocsArticle:
+    args: {"id":"sample-id"}
+  docs.deleteDocsGroup:
+    args: {"id":"sample-id"}
+  docs.deleteDocsTab:
+    args: {"id":"sample-id"}
+  docs.getDocsArticle:
+    args: {"id":"sample-id"}
+  docs.getDocsDraft:
+    args: {"id":"sample-id"}
+  docs.getDocsGroup:
+    args: {"id":"sample-id"}
+  docs.getDocsTab:
+    args: {"id":"sample-id"}
+  docs.listDocsArticles:
+    args: {}
+  docs.listDocsDrafts:
+    args: {}
+  docs.listDocsGroups:
+    args: {}
+  docs.listDocsTabs:
+    args: {}
+  docs.moveArticlesToAGroup:
+    args: {"article_ids":["sample-id"],"group_id":"sample-id"}
+  docs.searchDocsArticles:
+    args: {"query":"sample-id"}
+  docs.syncApiReference:
+    args: {"id":"sample-id"}
+  docs.translateAHelpCenterArticle:
+    args: {"id":"sample-id"}
+  docs.updateDocsArticle:
+    args: {"id":"sample-id"}
+  docs.updateDocsGroup:
+    args: {"id":"sample-id"}
+  docs.updateDocsTab:
+    args: {"id":"sample-id"}
+  files.importAFile:
+    args: {"url":"https://productlane.com"}
+  integrations.disconnectAnIntegration:
+    args: {"name":"linear"}
+  integrations.getCursorCloudSettings:
+    args: {}
+  integrations.getGithubConnection:
+    args: {}
+  integrations.getLinearConnection:
+    args: {}
+  integrations.listLinearTeamMembers:
+    args: {"team_id":"sample-id"}
+  integrations.listLinearTeams:
+    args: {}
+  integrations.updateCursorCloudSettings:
+    args: {}
+  issues.createIssue:
+    args: {"title":"content","team_id":"sample-id","state_id":"sample-id","priority":0}
+  issues.deleteIssue:
+    args: {"id":"sample-id"}
+  issues.getIssue:
+    args: {"id":"sample-id"}
+  issues.listIssues:
+    args: {}
+  issues.listWorkflows:
+    args: {"team_id":"sample-id"}
+  issues.updateIssue:
+    args: {"id":"sample-id"}
+  members.cancelAPendingInvite:
+    args: {"id":"sample-id"}
+  members.changeAMemberSRole:
+    args: {"user_id":"sample-id","role":"ADMIN"}
+  members.inviteAMember:
+    args: {"email":"agent@acme.invalid","name":"sample-id","role":"ADMIN"}
+  members.listMembers:
+    args: {}
+  members.listPendingInvites:
+    args: {}
+  members.removeAMember:
+    args: {"user_id":"sample-id"}
+  meta.getAuthenticatedIdentity:
+    args: {}
+  portal.createAPortalInstance:
+    args: {"slug":"sample-id","name":"sample-id"}
+  portal.deleteAPortalInstance:
+    args: {"id":"sample-id"}
+  portal.getAPortalInstance:
+    args: {"id":"sample-id"}
+  portal.getTheCustomerPortalViewForAContact:
+    args: {"email":"agent@acme.invalid"}
+  portal.getThePublicRoadmap:
+    args: {}
+  portal.listPortalInstances:
+    args: {}
+  portal.moveRoadmapItemsToAnotherPortal:
+    args: {"id":"sample-id","to_portal_instance_id":"sample-id"}
+  portal.updateAPortalInstance:
+    args: {"id":"sample-id"}
+  projects.createProject:
+    args: {"name":"sample-id","team_id":"sample-id"}
+  projects.deleteProject:
+    args: {"id":"sample-id"}
+  projects.getProject:
+    args: {"id":"sample-id"}
+  projects.listProjects:
+    args: {}
+  projects.listStatuses:
+    args: {}
+  projects.updateProject:
+    args: {"id":"sample-id"}
+  reporting.getAiParticipationAndResolutionRate:
+    args: {}
+  reporting.getAiSpendAndLimits:
+    args: {}
+  reporting.getConversationCountsByTag:
+    args: {}
+  reporting.getConversationVolume:
+    args: {}
+  reporting.getPerMemberConversationCounts:
+    args: {}
+  reporting.getResponseAndResolutionTimes:
+    args: {}
+  settings.createApiKey:
+    args: {"label":"sample-id","scopes":["sample-id"]}
+  settings.createCustomConnector:
+    args: {"title":"content","url":"sample-id"}
+  settings.deleteAllowedEmailDomain:
+    args: {"id":"sample-id"}
+  settings.deleteCustomConnector:
+    args: {"id":"sample-id"}
+  settings.deleteWebhook:
+    args: {"id":"sample-id"}
+  settings.getAiAgentSettings:
+    args: {}
+  settings.getCustomConnector:
+    args: {"id":"sample-id"}
+  settings.getSsoSettings:
+    args: {}
+  settings.getWidgetSettings:
+    args: {}
+  settings.getWorkspaceSettings:
+    args: {}
+  settings.listAllowedEmailDomains:
+    args: {}
+  settings.listApiKeys:
+    args: {}
+  settings.listCustomConnectorTools:
+    args: {"id":"sample-id"}
+  settings.listCustomConnectors:
+    args: {}
+  settings.listEmailAddresses:
+    args: {}
+  settings.listIntegrationConnections:
+    args: {}
+  settings.listWebhooks:
+    args: {}
+  settings.removeTheCustomDomain:
+    args: {}
+  settings.revokeApiKey:
+    args: {"id":"sample-id"}
+  settings.rotateTheSsoSecret:
+    args: {}
+  settings.rotateWebhookSigningSecret:
+    args: {"id":"sample-id"}
+  settings.setCustomConnectorToolPolicy:
+    args: {"id":"sample-id","tool":"sample-id"}
+  settings.setTheCustomDomain:
+    args: {"domain":"sample-id"}
+  settings.updateAiAgentSettings:
+    args: {}
+  settings.updateCustomConnector:
+    args: {"id":"sample-id"}
+  settings.updateEmailAddressSettings:
+    args: {"id":"sample-id"}
+  settings.updateSsoSettings:
+    args: {}
+  settings.updateWebhook:
+    args: {"id":"sample-id"}
+  settings.updateWidgetSettings:
+    args: {}
+  settings.updateWorkspaceSettings:
+    args: {}
+  snippets.createSnippet:
+    args: {"title":"content","html":"sample-id"}
+  snippets.deleteSnippet:
+    args: {"id":"sample-id"}
+  snippets.getSnippet:
+    args: {"id":"sample-id"}
+  snippets.listSnippetFolders:
+    args: {}
+  snippets.listSnippets:
+    args: {}
+  snippets.updateSnippet:
+    args: {"id":"sample-id"}
+  tags.createTagGroup:
+    args: {"name":"sample-id","color":"#667788"}
+  tags.createTag:
+    args: {"name":"sample-id","color":"#667788","icon":"sample-id","tag_group_id":"sample-id"}
+  tags.deleteTagGroup:
+    args: {"id":"sample-id"}
+  tags.deleteTag:
+    args: {"id":"sample-id"}
+  tags.getTagGroup:
+    args: {"id":"sample-id"}
+  tags.getTag:
+    args: {"id":"sample-id"}
+  tags.listTagGroups:
+    args: {}
+  tags.listTags:
+    args: {}
+  tags.updateTagGroup:
+    args: {"id":"sample-id"}
+  tags.updateTag:
+    args: {"id":"sample-id"}
+  threads.createATimelineEvent:
+    args: {"thread_id":"sample-id","event_type":"routine_run"}
+  threads.createThread:
+    args: {"pain_level":"UNKNOWN","text":"Imported support request","contact_email":"agent@acme.invalid"}
+  threads.deleteAnInternalComment:
+    args: {"thread_id":"sample-id","comment_id":"sample-id"}
+  threads.deleteThread:
+    args: {"id":"sample-id"}
+  threads.deleteThreadsInBulk:
+    args: {"ids":["sample-id"]}
+  threads.getThreadContext:
+    args: {"thread_id":"sample-id"}
+  threads.getThread:
+    args: {"id":"sample-id"}
+  threads.linkThreadToIssuesOrProjects:
+    args: {"thread_id":"sample-id","issue_ids":["issue_sample"]}
+  threads.listInternalComments:
+    args: {"thread_id":"sample-id"}
+  threads.listThreadMessages:
+    args: {"thread_id":"sample-id"}
+  threads.listThreads:
+    args: {}
+  threads.listTimelineEvents:
+    args: {"thread_id":"sample-id"}
+  threads.postAnInternalComment:
+    args: {"thread_id":"sample-id","content":"content"}
+  threads.sendAMessage:
+    args: {"thread_id":"sample-id","content":"content"}
+  threads.updateAnInternalComment:
+    args: {"thread_id":"sample-id","comment_id":"sample-id"}
+  threads.updateThread:
+    args: {"id":"sample-id","status":"open"}
+  threads.updateThreadsInBulk:
+    args: {"status":"open","ids":["sample-id"]}

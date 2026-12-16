@@ -1,0 +1,3302 @@
+{
+  "id": "favro",
+  "displayName": "Favro",
+  "description": "Manage collections, boards, cards, task lists, and project activity in Favro.",
+  "npmPackageName": "@corsair-dev/favro",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 63,
+    "webhooks": 9,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "api_email",
+        "organization_id",
+        "callback_url",
+        "hook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "favro.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "This endpoint retrieves a paginated list of all activities of card to the user making the request. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ type?: string | null, source?: string | null, cardId?: string | null, cardCommonKey?: string | null, cardName?: string | null, organizationId?: string | null, time?: string | null, byUserId?: string | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.cards.create",
+      "shortPath": "cards.create",
+      "description": "This endpoint creates a new card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "laneId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "columnId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentCardId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "detailedDescription",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dependencies",
+            "optional": true,
+            "type": "{ cardId: string, isBefore?: boolean }[]"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "listPosition",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sheetPosition",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "assignmentIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "tagIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | string | null"
+          },
+          {
+            "key": "tasklists",
+            "optional": true,
+            "type": "{ name: string, position?: number, tasks?: { name: string, completed?: boolean, position?: number }[] }[]"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "{ customFieldId: string, value?: string | number | boolean | string[] | null, total?: number, color?: string, members?: Record<string, JsonValue>, tags?: Record<string, JsonValue>, timeline?: Record<string, JsonValue>, link?: Record<string, JsonValue>, addUserReports?: Record<string, JsonValue>, updateUserReports?: Record<string, JsonValue>, removeUserReports?: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "descriptionFormat",
+            "optional": true,
+            "type": "markdown | plaintext"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ cardId?: string | null, organizationId?: string | null, widgetCommonId?: string | null, columnId?: string | null, name?: string | null, createdByUserId?: string | null, createdAt?: string | null, numComments?: number | null, numCommentsTotal?: number | null, customFields?: {}[] | null, archived?: boolean | null, timeOnBoard?: { time?: number | null, isStopped?: boolean | null } | null, timeOnColumns?: { b4d8c6283d9d58f9a39108e7?: number | null, as4d566783d9d58onuf8538f?: number | null } | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.cards.delete",
+      "shortPath": "cards.delete",
+      "description": "This endpoint deletes a specific card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "everywhere",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string[] | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.cards.get",
+      "shortPath": "cards.get",
+      "description": "This endpoint retrieves a specific card.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "descriptionFormat",
+            "optional": true,
+            "type": "markdown | plaintext"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "columnId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdByUserId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "numComments",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "numCommentsTotal",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "timeOnBoard",
+            "optional": true,
+            "type": "{ time?: number | null, isStopped?: boolean | null } | null"
+          },
+          {
+            "key": "timeOnColumns",
+            "optional": true,
+            "type": "{ b4d8c6283d9d58f9a39108e7?: number | null, as4d566783d9d58onuf8538f?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.cards.list",
+      "shortPath": "cards.list",
+      "description": "This endpoint retrieves a paginated list of all cards shared to the user making the request. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "todoList",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "todoListCompleted",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "cardSequentialId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "columnId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "unique",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "descriptionFormat",
+            "optional": true,
+            "type": "markdown | plaintext"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "withSequentialIdText",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ cardId?: string | null, organizationId?: string | null, widgetCommonId?: string | null, columnId?: string | null, name?: string | null, createdByUserId?: string | null, createdAt?: string | null, numComments?: number | null, numCommentsTotal?: number | null, customFields?: {}[] | null, archived?: boolean | null, timeOnBoard?: { time?: number | null, isStopped?: boolean | null } | null, timeOnColumns?: { b4d8c6283d9d58f9a39108e7?: number | null, as4d566783d9d58onuf8538f?: number | null } | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.cards.update",
+      "shortPath": "cards.update",
+      "description": "This endpoint updates an existing card. It can also be used to commit a card to another widget by\nspecifying widgetCommonId. See the request parameters for more information.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "detailedDescription",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "laneId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "columnId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "parentCardId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dragMode",
+            "optional": true,
+            "type": "commit | move"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "listPosition",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sheetPosition",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "addAssignmentIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "removeAssignmentIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "completeAssignments",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "addTags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "addTagIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "addDependencies",
+            "optional": true,
+            "type": "{ cardId: string, isBefore?: boolean }[]"
+          },
+          {
+            "key": "removeDependencies",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "removeTags",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "removeTagIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "startDate",
+            "optional": true,
+            "type": "string | string | null"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | string | null"
+          },
+          {
+            "key": "addTasklists",
+            "optional": true,
+            "type": "{ name: string, position?: number, tasks?: { name: string, completed?: boolean, position?: number }[] }[]"
+          },
+          {
+            "key": "removeAttachments",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "{ customFieldId: string, value?: string | number | boolean | string[] | null, total?: number, color?: string, members?: Record<string, JsonValue>, tags?: Record<string, JsonValue>, timeline?: Record<string, JsonValue>, link?: Record<string, JsonValue>, addUserReports?: Record<string, JsonValue>, updateUserReports?: Record<string, JsonValue>, removeUserReports?: Record<string, JsonValue> }[]"
+          },
+          {
+            "key": "addFavroAttachments",
+            "optional": true,
+            "type": "{ itemCommonId: string, type: card | backlog | board }[]"
+          },
+          {
+            "key": "removeFavroAttachmentIds",
+            "optional": true,
+            "type": "{ itemCommonId: string, type: card | backlog | board }[]"
+          },
+          {
+            "key": "archive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "descriptionFormat",
+            "optional": true,
+            "type": "markdown | plaintext"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ cardId?: string | null, organizationId?: string | null, widgetCommonId?: string | null, columnId?: string | null, name?: string | null, createdByUserId?: string | null, createdAt?: string | null, numComments?: number | null, numCommentsTotal?: number | null, customFields?: {}[] | null, archived?: boolean | null, timeOnBoard?: { time?: number | null, isStopped?: boolean | null } | null, timeOnColumns?: { b4d8c6283d9d58f9a39108e7?: number | null, as4d566783d9d58onuf8538f?: number | null } | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "This endpoint creates a new collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "starPage",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "publicSharing",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "shareToUsers",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "fullMembersCanAddWidgets",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ collectionId?: string | null, organizationId?: string | null, name?: string | null, sharedToUsers?: {}[] | null, publicSharing?: string | null, background?: string | null, archived?: boolean | null, widgetCommonId?: string | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.collections.delete",
+      "shortPath": "collections.delete",
+      "description": "This endpoint deletes a specific collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "This endpoint retrieves a specific collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sharedToUsers",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "publicSharing",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "This endpoint retrieves a paginated list of all collections shared to the user making the request. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ collectionId?: string | null, organizationId?: string | null, name?: string | null, sharedToUsers?: {}[] | null, publicSharing?: string | null, background?: string | null, archived?: boolean | null, widgetCommonId?: string | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.collections.update",
+      "shortPath": "collections.update",
+      "description": "This endpoint updates an existing collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "starPage",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "publicSharing",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "background",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          },
+          {
+            "key": "shareToUsers",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          },
+          {
+            "key": "fullMembersCanAddWidgets",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "archive",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ collectionId?: string | null, organizationId?: string | null, name?: string | null, sharedToUsers?: {}[] | null, publicSharing?: string | null, background?: string | null, archived?: boolean | null, widgetCommonId?: string | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.columns.create",
+      "shortPath": "columns.create",
+      "description": "This endpoint creates a new column. Columns can only be created on board widgets.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ columnId?: string | null, organizationId?: string | null, widgetCommonId?: string | null, name?: string | null, position?: number | null, cardCount?: number | null, timeSum?: number | null, estimationSum?: number | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.columns.delete",
+      "shortPath": "columns.delete",
+      "description": "This endpoint deletes a specific column. Deleting a column will also delete any cards that exist\nwithin that column.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columnId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.columns.get",
+      "shortPath": "columns.get",
+      "description": "This endpoint retrieves a specific column.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columnId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columnId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "cardCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "timeSum",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "estimationSum",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.columns.list",
+      "shortPath": "columns.list",
+      "description": "This endpoint retrieves a paginated list of all columns that exist on the specified widget. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ columnId?: string | null, organizationId?: string | null, widgetCommonId?: string | null, name?: string | null, position?: number | null, cardCount?: number | null, timeSum?: number | null, estimationSum?: number | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.columns.update",
+      "shortPath": "columns.update",
+      "description": "This endpoint updates an existing column.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "columnId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ columnId?: string | null, organizationId?: string | null, widgetCommonId?: string | null, name?: string | null, position?: number | null, cardCount?: number | null, timeSum?: number | null, estimationSum?: number | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "This endpoint creates a new comment on a card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardCommonId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "threadId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ commentId?: string | null, cardCommonId?: string | null, organizationId?: string | null, threadId?: string | null, threadResolved?: boolean | null, userId?: string | null, comment?: string | null, created?: string | null, lastUpdated?: string | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.comments.delete",
+      "shortPath": "comments.delete",
+      "description": "This endpoint deletes a specific comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.comments.get",
+      "shortPath": "comments.get",
+      "description": "This endpoint retrieves a specific comment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commentId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "threadId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "threadResolved",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastUpdated",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "This endpoint retrieves a paginated list of all comments that match the specified parameters. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "threadId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ commentId?: string | null, cardCommonId?: string | null, organizationId?: string | null, threadId?: string | null, threadResolved?: boolean | null, userId?: string | null, comment?: string | null, created?: string | null, lastUpdated?: string | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.comments.update",
+      "shortPath": "comments.update",
+      "description": "This endpoint updates an existing comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "commentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "removeAttachments",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ commentId?: string | null, cardCommonId?: string | null, organizationId?: string | null, threadId?: string | null, threadResolved?: boolean | null, userId?: string | null, comment?: string | null, created?: string | null, lastUpdated?: string | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.customFields.get",
+      "shortPath": "customFields.get",
+      "description": "This endpoint retrieves a specific custom field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customfieldId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customFieldId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.customFields.list",
+      "shortPath": "customFields.list",
+      "description": "This endpoint retrieves a paginated list of all custom fields that match the specified parameters. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ customFieldId?: string | null, type?: string | null, organizationId?: string | null, name?: string | null, enabled?: boolean | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.dependencies.add",
+      "shortPath": "dependencies.add",
+      "description": "This endpoint adds new dependencies to a card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dependencies",
+            "optional": false,
+            "type": "{ cardId: string, isBefore?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ cardId?: string | null, cardCommonId?: string | null, organizationId?: string | null, dependencies?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.dependencies.clear",
+      "shortPath": "dependencies.clear",
+      "description": "This endpoint deletes all the dependencies of a card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.dependencies.list",
+      "shortPath": "dependencies.list",
+      "description": "This endpoint retrieves all the dependencies of a card.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dependencies",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.dependencies.remove",
+      "shortPath": "dependencies.remove",
+      "description": "This endpoint deletes a concrete card dependency.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dependencyCardId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.dependencies.replace",
+      "shortPath": "dependencies.replace",
+      "description": "This endpoint removes all previous dependencies and sets the new dependencies to a card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dependencies",
+            "optional": false,
+            "type": "{ cardId: string, isBefore?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ cardId?: string | null, cardCommonId?: string | null, organizationId?: string | null, dependencies?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.dependencies.update",
+      "shortPath": "dependencies.update",
+      "description": "This endpoint updates a specific dependency of a card",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dependencyCardId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isBefore",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ cardId?: string | null, cardCommonId?: string | null, organizationId?: string | null, dependencies?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "This endpoint creates a new group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ groupId?: string | null, organizationId?: string | null, name?: string | null, creatorUserId?: string | null, memberCount?: number | null, members?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "This endpoint deletes a specific group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "This endpoint retrieves a specific group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creatorUserId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "memberCount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "This endpoint retrieves a paginated list of all groups that exist on organization. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ groupId?: string | null, organizationId?: string | null, name?: string | null, creatorUserId?: string | null, memberCount?: number | null, members?: {}[] | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "This endpoint updates an existing group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ groupId?: string | null, organizationId?: string | null, name?: string | null, creatorUserId?: string | null, memberCount?: number | null, members?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.organizations.create",
+      "shortPath": "organizations.create",
+      "description": "This endpoint creates a new organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareToUsers",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ organizationId?: string | null, name?: string | null, thumbnail?: string | null, sharedToUsers?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "This endpoint retrieves a specific organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thumbnail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sharedToUsers",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.organizations.list",
+      "shortPath": "organizations.list",
+      "description": "This endpoint retrieves a paginated list of all organizations shared to the user making the request. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "members",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ organizationId?: string | null, name?: string | null, thumbnail?: string | null, sharedToUsers?: {}[] | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.organizations.update",
+      "shortPath": "organizations.update",
+      "description": "This endpoint updates an existing organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "members",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          },
+          {
+            "key": "shareToUsers",
+            "optional": true,
+            "type": "{ userId?: string, email?: string, role?: string, delete?: boolean }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ organizationId?: string | null, name?: string | null, thumbnail?: string | null, sharedToUsers?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create an organization tag that can be assigned to cards.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tagId?: string | null, organizationId?: string | null, name?: string | null, color?: string | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "This endpoint deletes a specific tag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "This endpoint retrieves a specific tag.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "This endpoint retrieves a paginated list of all tags that match the specified parameters. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ tagId?: string | null, organizationId?: string | null, name?: string | null, color?: string | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "This endpoint updates an existing tag.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ tagId?: string | null, organizationId?: string | null, name?: string | null, color?: string | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.taskLists.create",
+      "shortPath": "taskLists.create",
+      "description": "This endpoint creates a new task list on a card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardCommonId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ name: string, completed?: boolean, position?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ taskListId?: string | null, organizationId?: string | null, cardCommonId?: string | null, description?: string | null, position?: number | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.taskLists.delete",
+      "shortPath": "taskLists.delete",
+      "description": "This endpoint deletes a specific task list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskListId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.taskLists.get",
+      "shortPath": "taskLists.get",
+      "description": "This endpoint retrieves a specific task list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskListId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskListId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.taskLists.list",
+      "shortPath": "taskLists.list",
+      "description": "This endpoint retrieves a paginated list of all card task lists that match the specified parameters. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ taskListId?: string | null, organizationId?: string | null, cardCommonId?: string | null, description?: string | null, position?: number | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.taskLists.update",
+      "shortPath": "taskLists.update",
+      "description": "This endpoint updates an existing task list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskListId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ taskListId?: string | null, organizationId?: string | null, cardCommonId?: string | null, description?: string | null, position?: number | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "This endpoint creates a new task on a card.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskListId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ taskId?: string | null, taskListId?: string | null, organizationId?: string | null, cardCommonId?: string | null, name?: string | null, completed?: boolean | null, position?: number | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "This endpoint deletes a specific task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "This endpoint retrieves a specific task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "taskListId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "This endpoint retrieves a paginated list of all card tasks that match the specified parameters. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cardCommonId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "taskListId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ taskId?: string | null, taskListId?: string | null, organizationId?: string | null, cardCommonId?: string | null, name?: string | null, completed?: boolean | null, position?: number | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "This endpoint updates an existing task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "completed",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ taskId?: string | null, taskListId?: string | null, organizationId?: string | null, cardCommonId?: string | null, name?: string | null, completed?: boolean | null, position?: number | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.users.get",
+      "shortPath": "users.get",
+      "description": "This endpoint retrieves a specific user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationRole",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.users.list",
+      "shortPath": "users.list",
+      "description": "This endpoint retrieves a paginated list of all users in the organization. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ userId?: string | null, name?: string | null, email?: string | null, organizationRole?: string | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "This endpoint creates a new webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "postToUrl",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "secret",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ columnIds?: string[], notifications?: (Card created | Card committed | Card moved | Card updated | Card removed | Comment added | Comment changed | Comment removed)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhookId?: string | null, widgetCommonId?: string | null, name?: string | null, postToUrl?: string | null, options?: { columnId?: string | null, notifications?: JsonValue[] | null } | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "This endpoint deletes a specific webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "This endpoint retrieves a list of all configured webhooks (of a specific widget if widgetCommonId parameter is provided).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ webhookId?: string | null, widgetCommonId?: string | null, name?: string | null, postToUrl?: string | null, options?: { columnId?: string | null, notifications?: JsonValue[] | null } | null }[]"
+      }
+    },
+    {
+      "path": "favro.api.widgets.create",
+      "shortPath": "widgets.create",
+      "description": "This endpoint creates a new widget.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "board | backlog"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ownerRole",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "editRole",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ widgetCommonId?: string | null, organizationId?: string | null, collectionIds?: string[] | null, name?: string | null, type?: string | null, color?: string | null, ownerRole?: string | null, editRole?: string | null, archived?: boolean | null, lanes?: {}[] | null, columns?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.widgets.delete",
+      "shortPath": "widgets.delete",
+      "description": "This endpoint deletes a specific widget. Deleting a widget will also delete any columns, card or\ncomments that exist on the widget.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: 204, responseVerified: true } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    },
+    {
+      "path": "favro.api.widgets.get",
+      "shortPath": "widgets.get",
+      "description": "This endpoint retrieves a specific widget.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "collectionIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "ownerRole",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "editRole",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lanes",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "columns",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.widgets.list",
+      "shortPath": "widgets.list",
+      "description": "This endpoint retrieves a paginated list of all widgets shared to the user making the request. Use the returned requestId and backendIdentifier with page to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "requestId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requestId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entities",
+            "optional": false,
+            "type": "{ widgetCommonId?: string | null, organizationId?: string | null, collectionIds?: string[] | null, name?: string | null, type?: string | null, color?: string | null, ownerRole?: string | null, editRole?: string | null, archived?: boolean | null, lanes?: {}[] | null, columns?: {}[] | null }[]"
+          },
+          {
+            "key": "page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "pages",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "backendIdentifier",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "favro.api.widgets.update",
+      "shortPath": "widgets.update",
+      "description": "This endpoint updates an existing widget.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "widgetCommonId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ownerRole",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "editRole",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ widgetCommonId?: string | null, organizationId?: string | null, collectionIds?: string[] | null, name?: string | null, type?: string | null, color?: string | null, ownerRole?: string | null, editRole?: string | null, archived?: boolean | null, lanes?: {}[] | null, columns?: {}[] | null } | { ok: true, status: number, responseVerified: false, response?: any }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "favro.webhooks.cards.committed",
+      "shortPath": "cards.committed",
+      "description": "Identifiers for a card committed to a board.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "committed"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        cards: {\n            committed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.cards.created",
+      "shortPath": "cards.created",
+      "description": "Identifiers for a newly created card.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "created"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        cards: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.cards.deleted",
+      "shortPath": "cards.deleted",
+      "description": "Identifiers for a deleted card.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "deleted"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        cards: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.cards.moved",
+      "shortPath": "cards.moved",
+      "description": "Identifiers for a card moved within the workspace.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "moved"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        cards: {\n            moved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.cards.updated",
+      "shortPath": "cards.updated",
+      "description": "Identifiers for a card changed in the workspace.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "updated"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "never"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        cards: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.comments.created",
+      "shortPath": "comments.created",
+      "description": "Identifiers for a new card comment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "created"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "{ commentId: string, organizationId: string }"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        comments: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.comments.deleted",
+      "shortPath": "comments.deleted",
+      "description": "Identifiers for a deleted card comment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "deleted"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "{ commentId: string, organizationId: string }"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        comments: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.comments.updated",
+      "shortPath": "comments.updated",
+      "description": "Identifiers for a revised card comment.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "updated"
+          },
+          {
+            "key": "card",
+            "optional": false,
+            "type": "{ cardId: string, organizationId: string, widgetCommonId?: string, columnId?: string }"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "{ commentId: string, organizationId: string }"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        comments: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "favro.webhooks.subscriptions.ping",
+      "shortPath": "subscriptions.ping",
+      "description": "A callback verification ping sent when registering a webhook.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "payloadId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "ping"
+          },
+          {
+            "key": "hookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hook",
+            "optional": false,
+            "type": "{ url: string }"
+          }
+        ]
+      },
+      "usageExample": "favro({\n    webhookHooks: {\n        subscriptions: {\n            ping: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

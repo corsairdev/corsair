@@ -1,0 +1,1531 @@
+{
+  "id": "dart",
+  "displayName": "Dart",
+  "description": "Manage Dart tasks, docs, comments, workspace agents and skills, and webhooks.",
+  "npmPackageName": "@corsair-dev/dart",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 39,
+    "webhooks": 9,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "dart.api.account.getCurrent",
+      "shortPath": "account.getCurrent",
+      "description": "Check the current public API authentication token and return the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { isLoggedIn?: boolean | null, user?: { id?: string | null, name?: string | null, email?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.agents.create",
+      "shortPath": "agents.create",
+      "description": "Create a new agent in the workspace with a name and optional description or instructions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ name: string, executionMode?: Instructions | Forwarding | Local | None, instructions?: { markdown?: string, model?: auto | gpt-6.2-astra | gpt-6.2-sol | gpt-6-luna | claude-fable-5-2 | claude-opus-5-5 | claude-sonnet-5-5 | gemini-4-carbon | gemini-4-hydrogen | gemini-4-neon | grok-4.7 | grok-4.20 | muse-wonder-1.0 | muse-spark-1.3 | global.amazon.nova-2-lite-v1:0 | us.amazon.nova-pro-v1:0 | command-a-plus-05-2026 | command-a-03-2025, thinkingLevel?: none | low | medium | high | xhigh, webEnabled?: boolean }, forwarding?: { url?: string | string, headers?: Record<string, string>, body?: string, responseKey?: string }, local?: { agent?: agy | claude | codex | copilot | cursor | devin | gemini | grok | muse | opencode | prime-agent | vibe } }",
+            "description": "The new agent's name and optional instructions and execution settings."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, name?: string | null, enabled?: boolean | null, executionMode?: string | null, instructions?: { markdown?: string | null, model?: string | null, thinkingLevel?: string | null, webEnabled?: boolean | null } | null, forwarding?: { url?: string | string | null, headers?: Record<string, string> | null, body?: string | null, responseKey?: string | null } | null, local?: { agent?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.agents.delete",
+      "shortPath": "agents.delete",
+      "description": "Delete an agent by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, name?: string | null, enabled?: boolean | null, executionMode?: string | null, instructions?: { markdown?: string | null, model?: string | null, thinkingLevel?: string | null, webEnabled?: boolean | null } | null, forwarding?: { url?: string | string | null, headers?: Record<string, string> | null, body?: string | null, responseKey?: string | null } | null, local?: { agent?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.agents.get",
+      "shortPath": "agents.get",
+      "description": "Retrieve an existing agent by its ID, including its name and current description or instructions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, name?: string | null, enabled?: boolean | null, executionMode?: string | null, instructions?: { markdown?: string | null, model?: string | null, thinkingLevel?: string | null, webEnabled?: boolean | null } | null, forwarding?: { url?: string | string | null, headers?: Record<string, string> | null, body?: string | null, responseKey?: string | null } | null, local?: { agent?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.agents.list",
+      "shortPath": "agents.list",
+      "description": "List all agents in the workspace. Agents are AI assistants that can be assigned tasks and have customizable instructions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "The initial index from which to return the results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { id?: string | null, name?: string | null, enabled?: boolean | null, executionMode?: string | null, instructions?: { markdown?: string | null, model?: string | null, thinkingLevel?: string | null, webEnabled?: boolean | null } | null, forwarding?: { url?: string | string | null, headers?: Record<string, string> | null, body?: string | null, responseKey?: string | null } | null, local?: { agent?: string | null } | null }[] | null, meta?: { defaultsApplied?: boolean | null, appliedDefaultFilters?: Record<string, string> | null, appliedDefaultSorts?: string[] | null, instructions?: string | null } | null | null }"
+      }
+    },
+    {
+      "path": "dart.api.agents.update",
+      "shortPath": "agents.update",
+      "description": "Update an existing agent.  Use the same ID as the path id; omitted top-level fields keep their current values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The agent's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL. Use an internal agent ID returned by the agent listing."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ name?: string, executionMode?: Instructions | Forwarding | Local | None, instructions?: { markdown?: string, model?: auto | gpt-6.2-astra | gpt-6.2-sol | gpt-6-luna | claude-fable-5-2 | claude-opus-5-5 | claude-sonnet-5-5 | gemini-4-carbon | gemini-4-hydrogen | gemini-4-neon | grok-4.7 | grok-4.20 | muse-wonder-1.0 | muse-spark-1.3 | global.amazon.nova-2-lite-v1:0 | us.amazon.nova-pro-v1:0 | command-a-plus-05-2026 | command-a-03-2025, thinkingLevel?: none | low | medium | high | xhigh, webEnabled?: boolean }, forwarding?: { url?: string | string, headers?: Record<string, string>, body?: string, responseKey?: string }, local?: { agent?: agy | claude | codex | copilot | cursor | devin | gemini | grok | muse | opencode | prime-agent | vibe } }",
+            "description": "The agent ID and fields to change. Use the same ID as the path id; omitted top-level fields keep their current values."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, name?: string | null, enabled?: boolean | null, executionMode?: string | null, instructions?: { markdown?: string | null, model?: string | null, thinkingLevel?: string | null, webEnabled?: boolean | null } | null, forwarding?: { url?: string | string | null, headers?: Record<string, string> | null, body?: string | null, responseKey?: string | null } | null, local?: { agent?: string | null } | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Post a comment or reply on a shared Dart task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ parentId?: string, taskId: string, text: string }",
+            "description": "The target task ID and comment text, with an optional parent comment ID for a reply."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, parentId?: string | null, htmlUrl?: string | null, author?: string | null, taskId?: string | null, text?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "List comments for a task with filtering options. Filter by author, text content, or date range. Sort by date or hierarchical thread order. Task ID required. Supports pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the comment author's name or email."
+          },
+          {
+            "key": "author_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart user ID of the comment author; accepts an ID, not a name or email."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page."
+          },
+          {
+            "key": "o",
+            "optional": true,
+            "type": "(-published_at | hierarchical | published_at)[]",
+            "description": "Ordering * `published_at` - Published At * `-published_at` - Published At (descending) * `hierarchical` - Hierarchical"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "The initial index from which to return the results."
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of the parent comment whose replies to return. An empty string matches top-level comments."
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string",
+            "description": "Exact comment publication time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "published_at_after",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive lower bound on comment publication time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "published_at_before",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive upper bound on comment publication time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "task",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the commented task's title."
+          },
+          {
+            "key": "task_id",
+            "optional": false,
+            "type": "string",
+            "description": "The Dart ID of the task whose comments to list; required even when task is provided."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the stored rich-text content, including formatting metadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { id?: string | null, parentId?: string | null, htmlUrl?: string | null, author?: string | null, taskId?: string | null, text?: string | null }[] | null, meta?: { defaultsApplied?: boolean | null, appliedDefaultFilters?: Record<string, string> | null, appliedDefaultSorts?: string[] | null, instructions?: string | null } | null | null }"
+      }
+    },
+    {
+      "path": "dart.api.dartboards.get",
+      "shortPath": "dartboards.get",
+      "description": "Retrieve an existing dartboard. This will return the dartboard's information, including the title and description.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The dartboard's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, description?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.docs.create",
+      "shortPath": "docs.create",
+      "description": "Record a new doc that the user intends to write down. This will save the doc in Dart for later access, search, etc. By default the created doc will be in the Docs folder. More information can be included in the text.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ title: string, folder?: string, text?: string }",
+            "description": "The new doc's title and optional folder and Markdown text."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, folder?: string | null, text?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.docs.delete",
+      "shortPath": "docs.delete",
+      "description": "Move an existing doc to the trash, where it can be recovered if needed. Nothing else about the doc will be changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, folder?: string | null, text?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.docs.get",
+      "shortPath": "docs.get",
+      "description": "Retrieve an existing doc. This will return the doc's information, including the title, folder, text and others.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, folder?: string | null, text?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.docs.list",
+      "shortPath": "docs.list",
+      "description": "List docs with filtering and search capabilities. Filter by folder, title, text content, or use full-text search. Sort by creation/update date or title. Supports pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "editor",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the editor's name or email. An empty string matches items with no editor."
+          },
+          {
+            "key": "folder",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the folder title, optionally prefixed with Space/ to also match the space title."
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of the folder to filter by; accepts an ID, not a title."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string."
+          },
+          {
+            "key": "in_trash",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return trashed items instead of non-trashed items. Defaults to false, even with no_defaults=true."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page."
+          },
+          {
+            "key": "no_defaults",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to skip workspace-specific default filters. Defaults to true. Default ordering and the exclusion of trashed items still apply; use o and in_trash to override them."
+          },
+          {
+            "key": "o",
+            "optional": true,
+            "type": "(-created_at | -folder__order | -order | -title | -updated_at | created_at | folder__order | order | title | updated_at)[]",
+            "description": "Ordering * `folder__order` - Folder order * `-folder__order` - Folder order (desc) * `order` - Order * `-order` - Order (desc) * `created_at` - Created * `-created_at` - Created (desc) * `updated_at` - Updated * `-updated_at` - Updated (desc) * `title` - Title * `-title` - Title (desc)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "The initial index from which to return the results."
+          },
+          {
+            "key": "s",
+            "optional": true,
+            "type": "string",
+            "description": "Search by title, text, or folder title"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the stored rich-text content, including formatting metadata."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the title."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { id?: string | null, htmlUrl?: string | null, title?: string | null, folder?: string | null }[] | null, meta?: { defaultsApplied?: boolean | null, appliedDefaultFilters?: Record<string, string> | null, appliedDefaultSorts?: string[] | null, instructions?: string | null } | null | null }"
+      }
+    },
+    {
+      "path": "dart.api.docs.update",
+      "shortPath": "docs.update",
+      "description": "Update certain properties of an existing doc. This will save the doc in Dart for later access, search, etc. Any properties that are not specified will not be changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ title?: string, folder?: string, text?: string }",
+            "description": "The doc ID and fields to change. Use the same ID as the path id; omitted fields keep their current values."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, folder?: string | null, text?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.docs.updateText",
+      "shortPath": "docs.updateText",
+      "description": "Apply targeted text updates to a doc's content; use instead of updateDoc when only the text body changes. Each update is one of: \"replace\" (swap oldText for newText), \"insert_before\" / \"insert_after\" (insert newText relative to anchorText), or \"delete\" (remove oldText), applied in order and atomically. When occurrence is omitted, the target text must be unique; otherwise specify occurrence (1-indexed). Preferred over a full update for long content: fewer tokens, and no risk of rewriting unrelated text.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The doc's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          },
+          {
+            "key": "updates",
+            "optional": false,
+            "type": "({ type: replace, oldText: string, anchorText?: string, newText: string, occurrence?: number } | { type: insert_before | insert_after, oldText?: string, anchorText: string, newText: string, occurrence?: number } | { type: delete, oldText: string, anchorText?: string, newText?: string, occurrence?: number })[]",
+            "description": "An ordered list of text updates to apply. Each one operates on the result of the previous one. Applied atomically — if any update fails, none are persisted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, folder?: string | null, text?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Retrieve an existing folder. This will return the folder's information, including the title, description, all docs within it, and others.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The folder's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, description?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.helpCenter.search",
+      "shortPath": "helpCenter.search",
+      "description": "Search for up to two help center articles by their semantic similarity to a short (1-5 word) query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "The search query (1-5 words) to find relevant help articles"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { items?: { url?: string | null, title?: string | null, description?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "dart.api.skills.create",
+      "shortPath": "skills.create",
+      "description": "Create a new custom skill with a title and instructions in markdown. The skill will be available to all workspace members.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ title: string, promptMarkdown: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, title?: string | null, promptMarkdown?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.skills.delete",
+      "shortPath": "skills.delete",
+      "description": "Delete a skill by its ID. The skill will be permanently removed from the workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, title?: string | null, promptMarkdown?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.skills.get",
+      "shortPath": "skills.get",
+      "description": "Retrieve an existing skill by its ID. Returns the skill's title and instructions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, title?: string | null, promptMarkdown?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.skills.getByTitle",
+      "shortPath": "skills.getByTitle",
+      "description": "Retrieve a skill by its title. Skills are user-defined instructions or templates for performing specific task types in the workspace. Returns the skill's title and instructions if found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "The title of the skill to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, title?: string | null, promptMarkdown?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.skills.list",
+      "shortPath": "skills.list",
+      "description": "List all skills in the workspace. Skills are user-defined instructions or templates for performing specific task types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "The initial index from which to return the results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { id?: string | null, title?: string | null, promptMarkdown?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null }[] | null, meta?: { defaultsApplied?: boolean | null, appliedDefaultFilters?: Record<string, string> | null, appliedDefaultSorts?: string[] | null, instructions?: string | null } | null | null }"
+      }
+    },
+    {
+      "path": "dart.api.skills.update",
+      "shortPath": "skills.update",
+      "description": "Update an existing skill's title and/or instructions. Only the fields provided will be updated. The skill is identified by its ID in the URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ title?: string, promptMarkdown?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, title?: string | null, promptMarkdown?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.addAttachmentFromUrl",
+      "shortPath": "tasks.addAttachmentFromUrl",
+      "description": "Attach a file from a provided URL to a task. The file will be downloaded and attached asynchronously. This operation may take a few moments to complete.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the file to upload."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL of the file to upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { name?: string | null, url?: string | null, kind?: string | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.addTimeTracking",
+      "shortPath": "tasks.addTimeTracking",
+      "description": "Record an additional time tracking entry on a task and return the updated task with refreshed time tracking.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name or email of the user to attribute the tracked time to or null to use the current user."
+          },
+          {
+            "key": "startedAt",
+            "optional": false,
+            "type": "string",
+            "description": "The start timestamp for the tracked time entry. Use an ISO 8601 date and time with Z or a UTC offset, e.g. 2026-09-09T10:00:00Z or 2026-09-09T12:00:00+02:00. A date alone or a timestamp without a timezone is invalid."
+          },
+          {
+            "key": "finishedAt",
+            "optional": false,
+            "type": "string",
+            "description": "The end timestamp for the tracked time entry. Must be after the start time. Use an ISO 8601 date and time with Z or a UTC offset, e.g. 2026-09-09T10:00:00Z or 2026-09-09T12:00:00+02:00. A date alone or a timestamp without a timezone is invalid."
+          },
+          {
+            "key": "customPropertyName",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time tracking custom property name listed in config customProperties. Must be a time tracking type. If omitted, defaults to the main time tracking property."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, description?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, taskRelationships?: { subtaskIds?: string[] | null, blockerIds?: string[] | null, blockingIds?: string[] | null, duplicateIds?: string[] | null, relatedIds?: string[] | null } | null | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Record a new task that the user intends to do. By default the task will be assigned to the current user, have an unstarted status, have no parent, and be in the default dartboard. More information can be included in the description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ title: string, parentId?: string | null, dartboard?: string, type?: string, status?: string, description?: string, assignees?: string[] | null, assignee?: string | null, reviewers?: string[] | null, reviewer?: string | null, tags?: string[], priority?: Critical | High | Medium | Low | null, startAt?: string | null, dueAt?: string | null, size?: string | number | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string[] | string | null> | null, taskRelationships?: { subtaskIds?: string[], blockerIds?: string[], blockingIds?: string[], duplicateIds?: string[], relatedIds?: string[] } | null | null }",
+            "description": "The new task's title and optional properties. Use workspace config for workspace-specific property values."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, description?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, taskRelationships?: { subtaskIds?: string[] | null, blockerIds?: string[] | null, blockingIds?: string[] | null, duplicateIds?: string[] | null, relatedIds?: string[] | null } | null | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "Move an existing task to the trash, where it can be recovered if needed. Nothing else about the task will be changed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, description?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, taskRelationships?: { subtaskIds?: string[] | null, blockerIds?: string[] | null, blockingIds?: string[] | null, duplicateIds?: string[] | null, relatedIds?: string[] | null } | null | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Retrieve an existing task. This will return the task's information, including the title, dartboard, status, description and others.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, description?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, taskRelationships?: { subtaskIds?: string[] | null, blockerIds?: string[] | null, blockingIds?: string[] | null, duplicateIds?: string[] | null, relatedIds?: string[] | null } | null | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.list",
+      "shortPath": "tasks.list",
+      "description": "List tasks with powerful filtering options. Filter by dartboard, status, assignee, tags, priority, dates, completion state, view, and more. Supports pagination with limit/offset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "assignee",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the assignee's name or email. An empty string matches items with no assignee."
+          },
+          {
+            "key": "assignee_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart user ID of the assignee; accepts an ID, not a name or email. An empty string matches items with no assignee."
+          },
+          {
+            "key": "completed_at",
+            "optional": true,
+            "type": "string",
+            "description": "Exact completion time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "completed_at_after",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive lower bound on completion time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "completed_at_before",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive upper bound on completion time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string",
+            "description": "Exact creation time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "created_at_after",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive lower bound on creation time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "created_at_before",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive upper bound on creation time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the creator's name or email."
+          },
+          {
+            "key": "created_by_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart user ID of the creator; accepts an ID, not a name or email. An empty string matches items with no creator."
+          },
+          {
+            "key": "dartboard",
+            "optional": true,
+            "type": "string",
+            "description": "Dartboard title or full Space/Dartboard title, matched exactly ignoring case. Use the configuration response for available values."
+          },
+          {
+            "key": "dartboard_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of the dartboard to filter by; accepts an ID, not a title."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the stored task description, including rich-text formatting metadata."
+          },
+          {
+            "key": "due_at",
+            "optional": true,
+            "type": "string",
+            "description": "Exact due calendar date to match. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ."
+          },
+          {
+            "key": "due_at_after",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive lower bound on due calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ."
+          },
+          {
+            "key": "due_at_before",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive upper bound on due calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated Dart IDs to include. Each ID is a 12-character alphanumeric string."
+          },
+          {
+            "key": "in_trash",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return trashed items instead of non-trashed items. Defaults to false, even with no_defaults=true."
+          },
+          {
+            "key": "is_completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to return tasks with a completed status; false returns tasks without one."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page."
+          },
+          {
+            "key": "no_defaults",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to skip workspace-specific default filters. Defaults to true. Default ordering and the exclusion of trashed items still apply; use o and in_trash to override them."
+          },
+          {
+            "key": "o",
+            "optional": true,
+            "type": "(-completed_at | -created_at | -dartboard__order | -order | -title | -updated_at | completed_at | created_at | dartboard__order | order | title | updated_at)[]",
+            "description": "Ordering * `dartboard__order` - Dartboard order * `-dartboard__order` - Dartboard order (desc) * `order` - Order * `-order` - Order (desc) * `created_at` - Created * `-created_at` - Created (desc) * `updated_at` - Updated * `-updated_at` - Updated (desc) * `completed_at` - Completed * `-completed_at` - Completed (desc) * `title` - Title * `-title` - Title (desc)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "The initial index from which to return the results."
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of the parent task whose direct subtasks to return. An empty string matches tasks with no parent."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of a priority (Critical, High, Medium, or Low). An empty string matches tasks with no priority."
+          },
+          {
+            "key": "reviewer",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the reviewer's name or email. An empty string matches items with no reviewer."
+          },
+          {
+            "key": "reviewer_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart user ID of the reviewer; accepts an ID, not a name or email. An empty string matches items with no reviewer."
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number",
+            "description": "Exact numeric task size, including the stored numeric value for T-shirt sizes."
+          },
+          {
+            "key": "start_at",
+            "optional": true,
+            "type": "string",
+            "description": "Exact start calendar date to match. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ."
+          },
+          {
+            "key": "start_at_after",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive lower bound on start calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ."
+          },
+          {
+            "key": "start_at_before",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive upper bound on start calendar date. Use YYYY-MM-DD, e.g. 2026-09-09. If a timestamp includes Z or an offset, its date is taken in America/Los_Angeles and may differ."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the task status title. Use the configuration response for available statuses."
+          },
+          {
+            "key": "status_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of the task status to filter by; accepts an ID, not a title."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of a tag title. An empty string matches tasks with no tags."
+          },
+          {
+            "key": "tag_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of a tag. An empty string matches tasks with no tags."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the title."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the task type title. Use the configuration response for available types."
+          },
+          {
+            "key": "type_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of the task type to filter by; accepts an ID, not a title."
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string",
+            "description": "Exact last update time to match. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "updated_at_after",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive lower bound on last update time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "updated_at_before",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive upper bound on last update time. Use an ISO 8601 timestamp, preferably with Z or a UTC offset, e.g. 2026-09-09T12:00:00Z."
+          },
+          {
+            "key": "updated_by",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of the last updater's name or email."
+          },
+          {
+            "key": "updated_by_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart user ID of the last updater; accepts an ID, not a name or email. An empty string matches items with no last updater."
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring of a view title. Uses the first matching view; use the view ID filter for an unambiguous selection."
+          },
+          {
+            "key": "view_id",
+            "optional": true,
+            "type": "string",
+            "description": "The Dart ID of the view whose tasks to return; accepts an ID, not a title."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null }[] | null, meta?: { defaultsApplied?: boolean | null, appliedDefaultFilters?: Record<string, string> | null, appliedDefaultSorts?: string[] | null, instructions?: string | null } | null | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.move",
+      "shortPath": "tasks.move",
+      "description": "Move a task to a specific position within results sorted by the order field. Use afterTaskId to place the task after a specific task, or beforeTaskId to place it before one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          },
+          {
+            "key": "beforeTaskId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Move the task immediately before this task. For example: if tasks are [A, B, C], then beforeTaskId=B produces [A, moved_task, B, C]. Use null to move to the beginning (first position)."
+          },
+          {
+            "key": "afterTaskId",
+            "optional": true,
+            "type": "string | null",
+            "description": "Move the task immediately after this task. For example: if tasks are [A, B, C], then afterTaskId=B produces [A, B, moved_task, C]. Use null to move to the end (last position)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, description?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, taskRelationships?: { subtaskIds?: string[] | null, blockerIds?: string[] | null, blockingIds?: string[] | null, duplicateIds?: string[] | null, relatedIds?: string[] | null } | null | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Update properties of an existing task. For customProperties, use property NAME (not ID) as key. Get property names from workspace config. Example: {\"customTextProperty\": \"Some text\"}. Fields not provided are unchanged.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ title?: string, parentId?: string | null, dartboard?: string, type?: string, status?: string, description?: string, assignees?: string[] | null, assignee?: string | null, reviewers?: string[] | null, reviewer?: string | null, tags?: string[], priority?: Critical | High | Medium | Low | null, startAt?: string | null, dueAt?: string | null, size?: string | number | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string[] | string | null> | null, taskRelationships?: { subtaskIds?: string[], blockerIds?: string[], blockingIds?: string[], duplicateIds?: string[], relatedIds?: string[] } | null | null }",
+            "description": "The task ID and fields to change. Use the same ID as the path id; omitted fields keep their current values."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, description?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, taskRelationships?: { subtaskIds?: string[] | null, blockerIds?: string[] | null, blockingIds?: string[] | null, duplicateIds?: string[] | null, relatedIds?: string[] | null } | null | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.tasks.updateDescription",
+      "shortPath": "tasks.updateDescription",
+      "description": "Apply targeted text updates to a task's description; use instead of updateTask when only the description changes. Each update is one of: \"replace\" (swap oldText for newText), \"insert_before\" / \"insert_after\" (insert newText relative to anchorText), or \"delete\" (remove oldText), applied in order and atomically. When occurrence is omitted, the target text must be unique; otherwise specify occurrence (1-indexed). Preferred over a full update for long content: fewer tokens, and no risk of rewriting unrelated text.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The task's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          },
+          {
+            "key": "updates",
+            "optional": false,
+            "type": "({ type: replace, oldText: string, anchorText?: string, newText: string, occurrence?: number } | { type: insert_before | insert_after, oldText?: string, anchorText: string, newText: string, occurrence?: number } | { type: delete, oldText: string, anchorText?: string, newText?: string, occurrence?: number })[]",
+            "description": "An ordered list of text updates to apply. Each one operates on the result of the previous one. Applied atomically — if any update fails, none are persisted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, parentId?: string | null | null, dartboard?: string | null, type?: string | null, status?: string | null, description?: string | null, assignees?: string[] | null | null, assignee?: string | null | null, reviewers?: string[] | null | null, reviewer?: string | null | null, tags?: string[] | null, priority?: string | null | null, startAt?: string | null | null, dueAt?: string | null | null, size?: string | number | null | null, timeTracking?: string | null, attachments?: { name?: string | null, url?: string | null, kind?: string | null }[] | null, customProperties?: Record<string, boolean | (string | null)[] | null | string | null | string[] | number | null | number | null | number | null | string | null | string | string | string | string[] | string | null> | null | null, taskRelationships?: { subtaskIds?: string[] | null, blockerIds?: string[] | null, blockingIds?: string[] | null, duplicateIds?: string[] | null, relatedIds?: string[] | null } | null | null | null, createdBy?: string | null | null, createdAt?: string | null, updatedBy?: string | null | null, updatedAt?: string | null, completedAt?: string | null | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.views.get",
+      "shortPath": "views.get",
+      "description": "Retrieve an existing view. This will return the view's information, including the title, description, and others.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The view's 12-character alphanumeric Dart ID; accepts an ID, not a title or URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, htmlUrl?: string | null, title?: string | null, description?: string | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create a new webhook that sends selected workspace events to a URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ enabled?: boolean, title?: string, url: string, eventKinds: (task.created | task.deleted | task.updated | task.status_updated | task.assignees_updated | doc.created | doc.deleted | doc.updated | comment.created)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, enabled?: boolean | null, title?: string | null, url?: string | null, eventKinds?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook by its ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, enabled?: boolean | null, title?: string | null, url?: string | null, eventKinds?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Retrieve an existing webhook by its ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, enabled?: boolean | null, title?: string | null, url?: string | null, eventKinds?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List all webhooks in the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "The initial index from which to return the results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { id?: string | null, enabled?: boolean | null, title?: string | null, url?: string | null, eventKinds?: string[] | null }[] | null, meta?: { defaultsApplied?: boolean | null, appliedDefaultFilters?: Record<string, string> | null, appliedDefaultSorts?: string[] | null, instructions?: string | null } | null | null }"
+      }
+    },
+    {
+      "path": "dart.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update an existing webhook. Only the fields provided will be updated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "{ enabled?: boolean, title?: string, url?: string, eventKinds?: (task.created | task.deleted | task.updated | task.status_updated | task.assignees_updated | doc.created | doc.deleted | doc.updated | comment.created)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { item?: { id?: string | null, enabled?: boolean | null, title?: string | null, url?: string | null, eventKinds?: string[] | null } | null }"
+      }
+    },
+    {
+      "path": "dart.api.workspace.getConfig",
+      "shortPath": "workspace.getConfig",
+      "description": "Get information about the user's space, including all of the possible values that can be provided to other endpoints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success: true, status?: number, unrecognizedResponse?: true } | { today?: string | null, user?: { name?: string | null, email?: string | null } | null, dartboards?: string[] | null, folders?: string[] | null, types?: string[] | null, statuses?: string[] | null, assignees?: { name?: string | null, email?: string | null }[] | null, tags?: string[] | null, priorities?: string[] | null, sizes?: string | (string | number)[] | null, skills?: string[] | null, customProperties?: ({ name?: string | null, type?: string | null } | { name?: string | null, type?: string | null, isRange?: boolean | null } | { name?: string | null, type?: string | null, options?: string[] | null } | { name?: string | null, type?: string | null, format?: string | null } | { name?: string | null, type?: string | null, options?: string[] | null } | { name?: string | null, type?: string | null, statuses?: string[] | null } | { name?: string | null, type?: string | null } | { name?: string | null, type?: string | null } | { name?: string | null, type?: string | null, isMultiple?: boolean | null })[] | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "dart.webhooks.events.commentCreated",
+      "shortPath": "events.commentCreated",
+      "description": "A comment was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "comment.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string } }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            commentCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.docCreated",
+      "shortPath": "events.docCreated",
+      "description": "A doc was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "doc.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string } }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            docCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.docDeleted",
+      "shortPath": "events.docDeleted",
+      "description": "A doc was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "doc.deleted"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string } }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            docDeleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.docUpdated",
+      "shortPath": "events.docUpdated",
+      "description": "A doc was updated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "doc.updated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string }, oldModel: { id: string } }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            docUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.taskAssigneesUpdated",
+      "shortPath": "events.taskAssigneesUpdated",
+      "description": "A task’s assignees changed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "task.assignees_updated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string }, oldAssignees: any[], newAssignees: any[] }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            taskAssigneesUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.taskCreated",
+      "shortPath": "events.taskCreated",
+      "description": "A task was created.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "task.created"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string } }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            taskCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.taskDeleted",
+      "shortPath": "events.taskDeleted",
+      "description": "A task was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "task.deleted"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string } }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            taskDeleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.taskStatusUpdated",
+      "shortPath": "events.taskStatusUpdated",
+      "description": "A task changed status.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "task.status_updated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string }, oldStatus: string | null, newStatus: string | null }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            taskStatusUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dart.webhooks.events.taskUpdated",
+      "shortPath": "events.taskUpdated",
+      "description": "A task was updated.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "task.updated"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ model: { id: string }, oldModel: { id: string } }"
+          }
+        ]
+      },
+      "usageExample": "dart({\n    webhookHooks: {\n        events: {\n            taskUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

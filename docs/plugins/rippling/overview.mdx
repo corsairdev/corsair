@@ -1,0 +1,133 @@
+---
+title: "Rippling plugin"
+sidebarTitle: "Overview"
+description: "Read and manage Rippling workers, users, org structure, job codes and assignments, time entries, leave, custom objects, spend, devices and workflows through the Rippling REST API (274 operations)."
+---
+
+Use **Rippling** through Corsair: one client, typed API calls.
+
+Connect with a Rippling API token (Tools &gt; Developer &gt; API Tokens). The token reads and writes what its creator can see, within the scopes chosen for it; each operation's description names the Rippling scope it needs. App Shop OAuth needs a Rippling partner listing, so it is not offered.
+
+Every call is pinned to API version 2024-08-01 (`Rippling-Api-Version`), whatever version the token was created with. Lists answer with `next_cursor`: pass it as `cursor` with the same `filter` and `order_by` for the next page.
+
+Answers never carry full national identifiers (`ssn`, `sin`, `ird_number`), legal entities' `tax_identifier`, secret settings' `secret_value`, or file links: receipt and attachment links are signed or are the file's only access, so cardTransactions.downloadFile, bills.downloadFile, reimbursements.downloadFile, files.download and sites.downloadFile return the files themselves. files.upload registers, uploads and confirms a file in one call.
+
+**What you get:**
+
+- 274 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/rippling better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/rippling better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/rippling better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/rippling better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { rippling } from '@corsair-dev/rippling';
+
+export const corsair = createCorsair({
+	plugins: [
+		rippling(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Rippling API key before the first call: `pnpm corsair setup --plugin=rippling --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+rippling()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'rippling',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List workers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rippling.api.workers.list({ filter: 'status eq \'ACTIVE\'', limit: 20 });
+```
+
+
+**Create a department**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.rippling.api.departments.create({ name: 'Platform Engineering' });
+```
+
+
+See the full list on the [API](/plugins/rippling/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/rippling/api">
+    Every `rippling.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

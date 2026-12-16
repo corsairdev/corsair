@@ -1,2 +1,8 @@
 displayName: Findymail
 description: Find and verify business contact details, manage prospecting lists and signals, and inspect Findymail usage.
+overviewNote: |
+  Create an API key in Findymail and pass it as `key`, or store it on the account. It is sent as a Bearer token.
+
+  With `authType: 'managed_pricing'`, lookups run on Corsair's Findymail key and are billed in Corsair credits. Do not pass `key` with managed pricing. A lookup Findymail charges nothing for (a company it doesn't know, a domain with no technologies) is not charged. Corsair's account refuses the routes that read or change what the account keeps: `usage.*`, `lists.*`, `contacts.list`, `exclusionLists.*`, `excludedDomains.*`, `monitors.*`, `signals.*` and the Intellimatch exports (`intellimatch.search`, `status`, `results`). It also refuses `webhook_url` (the result has to come back in the call), `with_profile` on `search.reverseEmail`, a `count` above 1 on `search.employees`, and `exclusion_list_ids` on `intellimatch.lookalikes`.
+
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. Both hold the people looked up: names, email addresses, phone numbers and profile URLs. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.

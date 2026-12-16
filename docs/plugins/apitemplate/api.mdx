@@ -1,0 +1,398 @@
+---
+title: "APITemplate API reference"
+sidebarTitle: "API"
+description: "API reference for the APITemplate plugin in Corsair: every `apitemplate.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Check plan and remaining generation quota.
+
+**Risk:** `read`
+
+```ts
+await corsair.apitemplate.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `api_quota` | `number` | Yes | — |
+| `api_remaining` | `number` | Yes | — |
+| `api_used` | `string \| number \| null` | No | — |
+| `subscription_product` | `string \| null` | No | — |
+| `subscription_status` | `string \| null` | No | — |
+| `template_count` | `number \| null` | No | — |
+| `template_quota` | `number \| null` | No | — |
+| `template_remaining` | `number \| null` | No | — |
+
+
+
+---
+
+## Images
+
+### generate
+
+`images.generate`
+
+Render named image layers and return JPEG and PNG links.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apitemplate.api.images.generate({
+	overrides: [{ name: 'title', text: 'Hello' }],
+	expiration: 60,
+	template_id: '12577b29420496',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `expiration` | `number` | Yes | — |
+| `overrides` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="overrides full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `download_url` | `string` | Yes | — |
+| `transaction_ref` | `string` | Yes | — |
+| `template_id` | `string \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `download_url_png` | `string \| null` | No | — |
+
+
+
+---
+
+## Objects
+
+### list
+
+`objects.list`
+
+Find generated objects by transaction reference or page through recent results.
+
+**Risk:** `read`
+
+```ts
+await corsair.apitemplate.api.objects.list({ limit: 10, offset: 0, transaction_type: 'PDF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `template_id` | `string` | No | — |
+| `transaction_ref` | `string` | No | — |
+| `transaction_type` | `PDF \| JPEG \| MERGE` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `objects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="objects full type">
+
+```text
+{
+  transaction_ref: string,
+  transaction_type?: string | null,
+  primary_url?: string | null,
+  secondary_url?: string | null,
+  deletion_status?: number | null,
+  deleted_at?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Pdf
+
+### fromHtml
+
+`pdf.fromHtml`
+
+Render HTML and optional CSS into a PDF.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apitemplate.api.pdf.fromHtml({ body: '<h1>Receipt</h1>', expiration: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiration` | `number` | Yes | — |
+| `body` | `string` | Yes | — |
+| `css` | `string` | No | — |
+| `data` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `download_url` | `string` | Yes | — |
+| `transaction_ref` | `string` | Yes | — |
+| `template_id` | `string \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `download_url_png` | `string \| null` | No | — |
+
+
+
+---
+
+### fromMarkdown
+
+`pdf.fromMarkdown`
+
+Render Markdown with optional data and CSS.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apitemplate.api.pdf.fromMarkdown({ body: '# Receipt', expiration: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiration` | `number` | Yes | — |
+| `body` | `string` | Yes | — |
+| `css` | `string` | No | — |
+| `data` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `download_url` | `string` | Yes | — |
+| `transaction_ref` | `string` | Yes | — |
+| `template_id` | `string \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `download_url_png` | `string \| null` | No | — |
+
+
+
+---
+
+### fromTemplate
+
+`pdf.fromTemplate`
+
+Render template variables into a PDF with an expiring link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apitemplate.api.pdf.fromTemplate({
+	data: { company_name: 'Acme', amount: '$500' },
+	expiration: 60,
+	template_id: '004271e0ee394',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `template_id` | `string` | Yes | — |
+| `expiration` | `number` | Yes | — |
+| `data` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `download_url` | `string` | Yes | — |
+| `transaction_ref` | `string` | Yes | — |
+| `template_id` | `string \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `download_url_png` | `string \| null` | No | — |
+
+
+
+---
+
+### fromUrl
+
+`pdf.fromUrl`
+
+Render a public HTTPS page as a PDF.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apitemplate.api.pdf.fromUrl({ url: 'https://example.org', expiration: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expiration` | `number` | Yes | — |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `download_url` | `string` | Yes | — |
+| `transaction_ref` | `string` | Yes | — |
+| `template_id` | `string \| null` | No | — |
+| `total_pages` | `number \| null` | No | — |
+| `download_url_png` | `string \| null` | No | — |
+
+
+
+---
+
+### merge
+
+`pdf.merge`
+
+Join two or more HTTPS PDFs in the supplied order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.apitemplate.api.pdf.merge({
+	urls: ['https://example.org/one.pdf', 'https://example.org/two.pdf'],
+	expiration: 60,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | — |
+| `expiration` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `primary_url` | `string` | Yes | — |
+| `transaction_ref` | `string` | Yes | — |
+| `total_pages` | `number \| null` | No | — |
+
+
+
+---
+
+## Templates
+
+### list
+
+`templates.list`
+
+Page through templates by group, format or template ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.apitemplate.api.templates.list({ limit: 10, offset: 0, format: 'PDF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `template_id` | `string` | No | — |
+| `format` | `JPEG \| PDF` | No | — |
+| `group_name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  template_id: string,
+  name: string,
+  format: string,
+  status?: string | null,
+  group_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

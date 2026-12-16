@@ -13,6 +13,11 @@ import type {
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
 import { Contacts, Domains, Emails } from './endpoints';
+import {
+	resendGeneratedEndpointMeta,
+	resendGeneratedEndpointSchemas,
+	resendGeneratedEndpointsNested,
+} from './endpoints/generated/catalog';
 import type {
 	ResendEndpointInputs,
 	ResendEndpointOutputs,
@@ -135,7 +140,7 @@ export type ResendWebhooks = {
 
 export type ResendBoundWebhooks = BindWebhooks<ResendWebhooks>;
 
-const resendEndpointsNested = {
+const handWrittenEndpointsNested = {
 	emails: {
 		send: Emails.send,
 		get: Emails.get,
@@ -159,7 +164,21 @@ const resendEndpointsNested = {
 	},
 } as const;
 
+// The rest of Resend's API, generated from its OpenAPI description
+// (endpoints/generated). A route a hand-written operation already calls is not
+// generated again, so those 15 keep their names, inputs and local tables.
+const generated = resendGeneratedEndpointsNested;
+const legacy = handWrittenEndpointsNested;
+const resendEndpointsNested = {
+	...generated,
+	...legacy,
+	emails: { ...generated.emails, ...legacy.emails },
+	domains: { ...generated.domains, ...legacy.domains },
+	contacts: { ...generated.contacts, ...legacy.contacts },
+} as const;
+
 export const resendEndpointSchemas = {
+	...resendGeneratedEndpointSchemas,
 	'emails.send': {
 		input: ResendEndpointInputSchemas.emailsSend,
 		output: ResendEndpointOutputSchemas.emailsSend,
@@ -337,8 +356,10 @@ const defaultAuthType = 'api_key' as const;
  * Used by the MCP server permission system to decide allow / deny / require_approval.
  */
 const resendEndpointMeta = {
+	...resendGeneratedEndpointMeta,
+	// Sends a message: destructive (PLUGIN_PR_RULES R8), so cautious mode asks first.
 	'emails.send': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send an email to one or more recipients',
 	},
 	'emails.get': {
@@ -346,8 +367,9 @@ const resendEndpointMeta = {
 		description: 'Get info about a sent email',
 	},
 	'emails.list': { riskLevel: 'read', description: 'List sent emails' },
+	// Sends a message: destructive (PLUGIN_PR_RULES R8), so cautious mode asks first.
 	'emails.batch': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send up to 100 emails in a single API call',
 	},
 	'emails.cancel': {

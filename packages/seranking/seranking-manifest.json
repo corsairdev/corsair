@@ -1,0 +1,5450 @@
+{
+  "source": "https://seranking.com/api/data/",
+  "fetched": "2026-12-08",
+  "operations": [
+    {
+      "id": "account.getSubscription",
+      "method": "GET",
+      "path": "/v1/account/subscription",
+      "tag": "Account",
+      "summary": "Get the API subscription status, its dates and the credits left",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "subscription_info": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "description": "Subscription status (e.g., active)."
+              },
+              "start_date": {
+                "type": "string",
+                "description": "Start date (YYYY-MM-DD)."
+              },
+              "expiraton_date": {
+                "type": "string",
+                "description": "Expiry date (YYYY-MM-DD), as the API spells it (live 2026-12-08)."
+              },
+              "expiration_date": {
+                "type": "string",
+                "description": "Expiry date (YYYY-MM-DD), as SE Ranking's reference spells it."
+              },
+              "units_limit": {
+                "type": "number",
+                "description": "Credits in the subscription."
+              },
+              "units_left": {
+                "type": "number",
+                "description": "Credits left."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "aiSearch.discoverBrands",
+      "method": "GET",
+      "path": "/v1/ai-search/discover-brand",
+      "tag": "AI search",
+      "summary": "Find the brand names AI engines use for a site",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["base_domain", "domain", "url"],
+            "description": "Scope of analysis: base_domain \u2013 aggregate by registrable domain, includes all subdomains; domain \u2013 exact host only, no subdomain aggregation; url \u2013 exact URL including path and query. Defaults to base_domain.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target", "source", "scope"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "brands": {
+            "type": "array",
+            "items": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "aiSearch.getLeaderboard",
+      "method": "POST",
+      "path": "/v1/ai-search/overview/leaderboard",
+      "tag": "AI search",
+      "summary": "Rank a domain against up to 10 competitors by AI search share of voice across engines",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "primary": {
+            "type": "object",
+            "required": ["target"],
+            "additionalProperties": false,
+            "properties": {
+              "target": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Root domain, subdomain or URL (e.g., seranking.com)."
+              },
+              "brand": {
+                "type": "string",
+                "description": "Brand name (e.g., SE Ranking)."
+              }
+            },
+            "description": "The domain to rank, and its brand name."
+          },
+          "competitors": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 10,
+            "items": {
+              "type": "object",
+              "required": ["target"],
+              "additionalProperties": false,
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Root domain, subdomain or URL (e.g., seranking.com)."
+                },
+                "brand": {
+                  "type": "string",
+                  "description": "Brand name (e.g., SE Ranking)."
+                }
+              }
+            },
+            "description": "Competitors to compare, 1 to 10."
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["base_domain", "domain", "url"],
+            "description": "base_domain (the default) aggregates subdomains; domain is the exact host; url the exact URL."
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Country code of the regional database (e.g., us)."
+          },
+          "engines": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "description": "LLM engines to query (ai-overview, chatgpt, gemini, ai-mode)."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["primary", "competitors", "source", "engines"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "chatgpt": {
+                  "type": "object",
+                  "properties": {
+                    "brand_presence": {},
+                    "link_presence": {}
+                  }
+                },
+                "ai-overview": {
+                  "type": "object",
+                  "properties": {
+                    "brand_presence": {},
+                    "link_presence": {}
+                  }
+                }
+              }
+            }
+          },
+          "request_metadata": {
+            "type": "object",
+            "properties": {
+              "engines": {
+                "type": "array",
+                "items": {}
+              },
+              "competitors": {
+                "type": "array",
+                "items": {}
+              },
+              "source": {},
+              "primary": {}
+            }
+          },
+          "leaderboard": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rank": {},
+                "link_presence": {},
+                "share_of_voice": {},
+                "is_primary_target": {},
+                "brand_presence": {},
+                "domain": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "aiSearch.getOverview",
+      "method": "GET",
+      "path": "/v1/ai-search/overview/by-engine/time-series",
+      "tag": "AI search",
+      "summary": "Get a site's visibility in one AI engine: brand and link presence, position and traffic over time",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "description": "LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "target": {
+            "type": "string",
+            "description": "Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for the United States results). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["base_domain", "domain", "url"],
+            "description": "Scope of analysis: base_domain \u2013 aggregate by registrable domain, includes all subdomains; domain \u2013 exact host only, no subdomain aggregation; url \u2013 exact URL including path and query. Defaults to base_domain.",
+            "x-corsair-in": "query"
+          },
+          "brand": {
+            "type": "string",
+            "description": "Brand to filter the brand presence analysis (e.g., SE Ranking).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["engine", "target", "source"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "object",
+            "properties": {
+              "brand_presence": {
+                "type": "object",
+                "properties": {
+                  "current": {},
+                  "previous": {},
+                  "change_absolute": {},
+                  "change_percent": {}
+                }
+              },
+              "link_presence": {
+                "type": "object",
+                "properties": {
+                  "current": {},
+                  "previous": {},
+                  "change_absolute": {},
+                  "change_percent": {}
+                }
+              },
+              "average_position": {
+                "type": "object",
+                "properties": {
+                  "current": {},
+                  "previous": {},
+                  "change_absolute": {},
+                  "change_percent": {}
+                }
+              },
+              "ai_opportunity_traffic": {
+                "type": "object",
+                "properties": {
+                  "current": {},
+                  "previous": {},
+                  "change_absolute": {},
+                  "change_percent": {}
+                }
+              }
+            }
+          },
+          "time_series": {
+            "type": "object",
+            "properties": {
+              "overall_traffic": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {},
+                    "value": {}
+                  }
+                }
+              },
+              "organic_traffic": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {},
+                    "value": {}
+                  }
+                }
+              },
+              "ai_traffic": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {},
+                    "value": {}
+                  }
+                }
+              },
+              "link_presence": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {},
+                    "value": {}
+                  }
+                }
+              },
+              "average_position": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {},
+                    "value": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "aiSearch.listPromptsByBrand",
+      "method": "GET",
+      "path": "/v1/ai-search/prompts-by-brand",
+      "tag": "AI search",
+      "summary": "List the AI prompts whose answers mention a brand",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "description": "LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "brand": {
+            "type": "string",
+            "description": "Brand name to search for in LLM snippets.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Field to sort the results by: volume, type, snippet_length. Defaults to volume.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sort order for the results: asc \u2013 for ascending; desc \u2013 for descending. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of prompts to return per page (max 1000). Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position for the paginated list. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking.",
+            "properties": {
+              "multi_keyword_included": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must contain (the Text search JSON structure in the domain analysis docs)."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must not contain (the Text search JSON structure in the domain analysis docs)."
+              }
+            },
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["engine", "brand", "source"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total": {},
+          "date": {},
+          "prompts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "prompt": {},
+                "volume": {},
+                "type": {},
+                "answer": {
+                  "type": "object",
+                  "properties": {
+                    "text": {},
+                    "links": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "aiSearch.listPromptsByTarget",
+      "method": "GET",
+      "path": "/v1/ai-search/prompts-by-target",
+      "tag": "AI search",
+      "summary": "List the AI prompts whose answers mention or link to a site",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "description": "LLM to query (e.g., ai-overview, chatgpt, gemini, ai-mode).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "target": {
+            "type": "string",
+            "description": "Target to analyze for LLM performance. Can be a root domain, subdomain, or a specific URL.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Country code for the regional prompt database (e.g., us for United States results). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["base_domain", "domain", "url"],
+            "description": "Scope of the analysis: base_domain \u2013 aggregate by registrable domain, includes all subdomains; domain \u2013 exact host only, no subdomain aggregation; url \u2013 exact URL including path and query. Defaults to base_domain.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Field to sort the results by: volume, type, snippet_length. Defaults to volume.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sort order for the results: asc \u2013 for ascending; desc \u2013 for descending. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of prompts to return per page (max 1000). Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position for the paginated list. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "Text filters, sent as filter[name]=value; both combine with AND. The range filters the docs list (volume, keyword_count, characters_count) are no longer supported by SE Ranking.",
+            "properties": {
+              "multi_keyword_included": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must contain (the Text search JSON structure in the domain analysis docs)."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "minLength": 1,
+                "description": "JSON string of keywords the prompt must not contain (the Text search JSON structure in the domain analysis docs)."
+              }
+            },
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["engine", "target", "source", "scope"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total": {},
+          "date": {},
+          "prompts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "prompt": {},
+                "volume": {},
+                "type": {},
+                "answer": {
+                  "type": "object",
+                  "properties": {
+                    "text": {},
+                    "links": {
+                      "type": "array",
+                      "items": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "audits.create",
+      "method": "POST",
+      "path": "/v1/site-audit/audits/standard",
+      "tag": "Website audit",
+      "summary": "Start a standard website audit (HTML crawl) of a domain",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Domain to be audited (e.g., domain.com)."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Custom title for the audit report, up to 300 characters. Defaults to the domain."
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source_site": {
+                "type": "integer",
+                "description": "Scan all pages by following internal links from the homepage. If 0, scans only from sitemap or a provided list. Values: 0 (no), 1 (yes). Defaults to 1."
+              },
+              "source_sitemap": {
+                "type": "integer",
+                "description": "Scan the sitemap.xml file. Values: 0 (no), 1 (yes). Defaults to 1."
+              },
+              "source_subdomain": {
+                "type": "integer",
+                "description": "Scan subdomains. If 0, subdomain links are treated as external. Values: 0 (no), 1 (yes). Defaults to 0."
+              },
+              "source_file": {
+                "type": "integer",
+                "description": "Use a custom list of pages for the audit. Values: 1 (yes), 0 (no). Defaults to 0."
+              },
+              "check_robots": {
+                "type": "integer",
+                "description": "Follow the directives in the robots.txt file. Values: 0 (no), 1 (yes). Defaults to 1."
+              },
+              "ignore_noindex": {
+                "type": "integer",
+                "description": "Ignore pages with a noindex tag. Values: 0 (no), 1 (yes). Defaults to 0."
+              },
+              "ignore_nofollow": {
+                "type": "integer",
+                "description": "Ignore links with a nofollow attribute. Values: 0 (no), 1 (yes). Defaults to 0."
+              },
+              "ignore_params": {
+                "type": "integer",
+                "description": "Ignore URL parameters. Values: 0 (none), 1 (all), 2 (custom list). Defaults to 0."
+              },
+              "custom_params": {
+                "type": "string",
+                "description": "A comma-separated list of URL parameters to ignore when ignore_params is set to 2. Defaults to utm_source, utm_medium, utm_term, utm_content, utm_campaign, cid, PHPSESSID."
+              },
+              "user_agent": {
+                "type": "integer",
+                "description": "The User-Agent header to use for the crawl. Values: 0: SE Ranking bot (Default) 1: Googlebot 2: Googlebot Image 3: Bingbot 4: Yahoo! Slurp 5: YandexBot 6: BaiduSpider 7: Chrome on Windows 8: Chrome on macOS 9: Chrome on iOS 10: Firefox on Windows 11: Firefox on Linux 12: Safari on macOS 13: Opera on Windows. Defaults to 0."
+              },
+              "max_pages": {
+                "type": "integer",
+                "description": "Maximum number of pages to crawl. Values: 1-300,000. Defaults to 1000."
+              },
+              "max_depth": {
+                "type": "integer",
+                "description": "Maximum crawl depth. Values: 1-100. Defaults to 10."
+              },
+              "max_req": {
+                "type": "integer",
+                "description": "Maximum number of requests per second. Values: 1-500. Defaults to 500."
+              },
+              "max_redirects": {
+                "type": "integer",
+                "description": "Maximum number of redirects to follow. Values: 1-50. Defaults to 5."
+              },
+              "max_size": {
+                "type": "integer",
+                "description": "Maximum page size in kilobytes. Values: 1 \u2013 100,000. Defaults to 3000."
+              },
+              "min_title_len": {
+                "type": "integer",
+                "description": "Minimum length for the <title> tag. Values: 1-10,000. Defaults to 20."
+              },
+              "max_title_len": {
+                "type": "integer",
+                "description": "Maximum length for the <title> tag. Values: 1-10,000. Defaults to 65."
+              },
+              "min_description_len": {
+                "type": "integer",
+                "description": "Minimum length for the meta description. Values: 1-10,000. Defaults to 1."
+              },
+              "max_description_len": {
+                "type": "integer",
+                "description": "Maximum length for the meta description. Values: 1-10,000. Defaults to 158."
+              },
+              "min_words": {
+                "type": "integer",
+                "description": "Minimum word count per page. Values: 1-10,000. Defaults to 250."
+              },
+              "max_h1_len": {
+                "type": "integer",
+                "description": "Maximum length for <h1> tags. Values: 1-10,000. Defaults to 100."
+              },
+              "max_h2_len": {
+                "type": "integer",
+                "description": "Maximum length for <h2> tags. Values: 1-10,000. Defaults to 100."
+              },
+              "allow": {
+                "type": "string",
+                "description": "Only crawl URLs that start with this path. Defaults to null."
+              },
+              "disallow": {
+                "type": "string",
+                "description": "Do not crawl URLs that start with this path. Defaults to null."
+              },
+              "hide": {
+                "type": "string",
+                "description": "Hide URLs and resources that start with this path from the report. Defaults to null."
+              },
+              "send_report": {
+                "type": "integer",
+                "description": "Send an email report when the audit completes. Values: 0 (no), 1 (yes). Defaults to 1."
+              }
+            },
+            "description": "Audit settings to override; leave out the ones to keep at their defaults. max_pages caps the cost."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domain"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {}
+        }
+      }
+    },
+    {
+      "id": "audits.createAdvanced",
+      "method": "POST",
+      "path": "/v1/site-audit/audits/advanced",
+      "tag": "Website audit",
+      "summary": "Start an advanced website audit that renders JavaScript before checking each page",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Domain to be audited (e.g., domain.com)."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "Custom title for the audit report, up to 300 characters. Defaults to the domain."
+          },
+          "settings": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source_site": {
+                "type": "integer",
+                "description": "Scan all pages by following internal links from the homepage. If 0, scans only from sitemap or a provided list. Values: 0 (no), 1 (yes). Defaults to 1."
+              },
+              "source_sitemap": {
+                "type": "integer",
+                "description": "Scan the sitemap.xml file. Values: 0 (no), 1 (yes). Defaults to 1."
+              },
+              "source_subdomain": {
+                "type": "integer",
+                "description": "Scan subdomains. If 0, subdomain links are treated as external. Values: 0 (no), 1 (yes). Defaults to 0."
+              },
+              "source_file": {
+                "type": "integer",
+                "description": "Use a custom list of pages for the audit. Values: 1 (yes), 0 (no). Defaults to 0."
+              },
+              "check_robots": {
+                "type": "integer",
+                "description": "Follow the directives in the robots.txt file. Values: 0 (no), 1 (yes). Defaults to 1."
+              },
+              "ignore_noindex": {
+                "type": "integer",
+                "description": "Ignore pages with a noindex tag. Values: 0 (no), 1 (yes). Defaults to 0."
+              },
+              "ignore_nofollow": {
+                "type": "integer",
+                "description": "Ignore links with a nofollow attribute. Values: 0 (no), 1 (yes). Defaults to 0."
+              },
+              "ignore_params": {
+                "type": "integer",
+                "description": "Ignore URL parameters. Values: 0 (none), 1 (all), 2 (custom list). Defaults to 0."
+              },
+              "custom_params": {
+                "type": "string",
+                "description": "A comma-separated list of URL parameters to ignore when ignore_params is set to 2. Defaults to utm_source, utm_medium, utm_term, utm_content, utm_campaign, cid, PHPSESSID."
+              },
+              "user_agent": {
+                "type": "integer",
+                "description": "The User-Agent header to use for the crawl. Values: 0: SE Ranking bot (Default) 1: Googlebot 2: Googlebot Image 3: Bingbot 4: Yahoo! Slurp 5: YandexBot 6: BaiduSpider 7: Chrome on Windows 8: Chrome on macOS 9: Chrome on iOS 10: Firefox on Windows 11: Firefox on Linux 12: Safari on macOS 13: Opera on Windows. Defaults to 0."
+              },
+              "max_pages": {
+                "type": "integer",
+                "description": "Maximum number of pages to crawl. Values: 1-300,000. Defaults to 1000."
+              },
+              "max_depth": {
+                "type": "integer",
+                "description": "Maximum crawl depth. Values: 1-100. Defaults to 10."
+              },
+              "max_req": {
+                "type": "integer",
+                "description": "Maximum number of requests per second. Values: 1-500. Defaults to 500."
+              },
+              "max_redirects": {
+                "type": "integer",
+                "description": "Maximum number of redirects to follow. Values: 1-50. Defaults to 5."
+              },
+              "max_size": {
+                "type": "integer",
+                "description": "Maximum page size in kilobytes. Values: 1 \u2013 100,000. Defaults to 3000."
+              },
+              "min_title_len": {
+                "type": "integer",
+                "description": "Minimum length for the <title> tag. Values: 1-10,000. Defaults to 20."
+              },
+              "max_title_len": {
+                "type": "integer",
+                "description": "Maximum length for the <title> tag. Values: 1-10,000. Defaults to 65."
+              },
+              "min_description_len": {
+                "type": "integer",
+                "description": "Minimum length for the meta description. Values: 1-10,000. Defaults to 1."
+              },
+              "max_description_len": {
+                "type": "integer",
+                "description": "Maximum length for the meta description. Values: 1-10,000. Defaults to 158."
+              },
+              "min_words": {
+                "type": "integer",
+                "description": "Minimum word count per page. Values: 1-10,000. Defaults to 250."
+              },
+              "max_h1_len": {
+                "type": "integer",
+                "description": "Maximum length for <h1> tags. Values: 1-10,000. Defaults to 100."
+              },
+              "max_h2_len": {
+                "type": "integer",
+                "description": "Maximum length for <h2> tags. Values: 1-10,000. Defaults to 100."
+              },
+              "allow": {
+                "type": "string",
+                "description": "Only crawl URLs that start with this path. Defaults to null."
+              },
+              "disallow": {
+                "type": "string",
+                "description": "Do not crawl URLs that start with this path. Defaults to null."
+              },
+              "hide": {
+                "type": "string",
+                "description": "Hide URLs and resources that start with this path from the report. Defaults to null."
+              },
+              "send_report": {
+                "type": "integer",
+                "description": "Send an email report when the audit completes. Values: 0 (no), 1 (yes). Defaults to 1."
+              }
+            },
+            "description": "Audit settings to override; leave out the ones to keep at their defaults. max_pages caps the cost."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["domain"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {}
+        }
+      }
+    },
+    {
+      "id": "audits.delete",
+      "method": "DELETE",
+      "path": "/v1/site-audit/audits",
+      "tag": "Website audit",
+      "summary": "Delete an audit and all its data; there is no undo",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit to delete.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "audits.getHistory",
+      "method": "GET",
+      "path": "/v1/site-audit/audits/history",
+      "tag": "Website audit",
+      "summary": "Get an audit's snapshot from one past run by date",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit.",
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "description": "Specific date of the historical audit to retrieve (YYYY-MM-DD).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id", "date"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "audit_time": {},
+          "domain_data": {
+            "type": "object",
+            "properties": {
+              "dt": {},
+              "domain": {},
+              "backlinks": {},
+              "index_google": {}
+            }
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "source_site": {},
+              "source_sitemap": {},
+              "max_pages": {},
+              "max_depth": {}
+            }
+          },
+          "pages_data": {
+            "type": "object",
+            "properties": {
+              "css3xx": {},
+              "css_big": {},
+              "h1_long": {},
+              "http4xx": {},
+              "title_duplicate": {},
+              "description_duplicate": {}
+            }
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "total_pages": {},
+              "total_warnings": {},
+              "total_errors": {},
+              "total_passed": {}
+            }
+          },
+          "version": {}
+        }
+      }
+    },
+    {
+      "id": "audits.getPageIssues",
+      "method": "GET",
+      "path": "/v1/site-audit/audits/issues",
+      "tag": "Website audit",
+      "summary": "Get every issue found on one page of an audit, by url_id or url",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit.",
+            "x-corsair-in": "query"
+          },
+          "url_id": {
+            "type": "integer",
+            "description": "Unique identifier of the page obtained from the Get all crawled pages endpoint. Required if url is not provided.",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "Full page URL. Required if url_id is not provided.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["url_id"]
+          },
+          {
+            "required": ["url"]
+          }
+        ]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "url": {},
+          "page_data": {
+            "type": "object",
+            "properties": {
+              "h1": {},
+              "h2": {},
+              "js": {},
+              "css": {},
+              "doc": {},
+              "img": {},
+              "lang": {},
+              "cache": {},
+              "chars": {},
+              "title": {},
+              "words": {},
+              "ext_js": {},
+              "h1_len": {},
+              "h2_len": {},
+              "robots": {},
+              "ext_doc": {},
+              "h1_hash": {},
+              "inlinks": {},
+              "js_size": {},
+              "css_size": {},
+              "encoding": {},
+              "h1_count": {},
+              "h2_count": {},
+              "h3_count": {},
+              "h4_count": {},
+              "img_size": {},
+              "refpages": {},
+              "canonical": {},
+              "title_len": {},
+              "html_ratio": {},
+              "time_check": {},
+              "title_hash": {},
+              "description": {},
+              "total_links": {},
+              "errors_count": {},
+              "issues_count": {},
+              "num_keywords": {},
+              "notices_count": {},
+              "redirect_count": {},
+              "redirect_links": {},
+              "warnings_count": {},
+              "description_len": {},
+              "description_hash": {},
+              "traffic_forecast": {},
+              "last_modified": {}
+            }
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {},
+                "type": {},
+                "group": {},
+                "snippet": {
+                  "type": "object",
+                  "properties": {
+                    "type": {},
+                    "value": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "audits.getReport",
+      "method": "GET",
+      "path": "/v1/site-audit/audits/report",
+      "tag": "Website audit",
+      "summary": "Get a finished audit's report: health score, domain data and every check by severity",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit for which to retrieve the report.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total_pages": {},
+          "total_warnings": {},
+          "total_errors": {},
+          "total_passed": {},
+          "total_notices": {},
+          "is_finished": {},
+          "domain_props": {
+            "type": "object",
+            "properties": {
+              "dt": {},
+              "domain": {},
+              "domains": {},
+              "expdate": {},
+              "updated": {},
+              "backlinks": {},
+              "index_bing": {},
+              "all_checked": {},
+              "index_yahoo": {},
+              "index_google": {}
+            }
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "uid": {},
+                "name": {},
+                "props": {
+                  "type": "object",
+                  "properties": {
+                    "no_https": {
+                      "type": "object",
+                      "properties": {
+                        "code": {},
+                        "status": {},
+                        "name": {},
+                        "value": {}
+                      }
+                    },
+                    "mixed_content": {
+                      "type": "object",
+                      "properties": {
+                        "code": {},
+                        "status": {},
+                        "name": {},
+                        "value": {}
+                      }
+                    },
+                    "http4xx": {
+                      "type": "object",
+                      "properties": {
+                        "code": {},
+                        "status": {},
+                        "name": {},
+                        "value": {}
+                      }
+                    },
+                    "blocked_by_noindex": {
+                      "type": "object",
+                      "properties": {
+                        "code": {},
+                        "status": {},
+                        "name": {},
+                        "value": {}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "score_percent": {},
+          "audit_time": {},
+          "version": {}
+        }
+      }
+    },
+    {
+      "id": "audits.getStatus",
+      "method": "GET",
+      "path": "/v1/site-audit/audits/status",
+      "tag": "Website audit",
+      "summary": "Get an audit's progress: queued, processing or finished",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit to check.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total_pages": {},
+          "total_warnings": {},
+          "total_errors": {},
+          "total_passed": {},
+          "status": {},
+          "start_time": {},
+          "audit_time": {}
+        }
+      }
+    },
+    {
+      "id": "audits.list",
+      "method": "GET",
+      "path": "/v1/site-audit/audits",
+      "tag": "Website audit",
+      "summary": "List the account's website audits with their scores and page counts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "Number of audits to return in the list. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position (offset) for the list of audits. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "search": {
+            "type": "string",
+            "description": "Filters the list by a search term matching the audit's title or URL.",
+            "x-corsair-in": "query"
+          },
+          "date_start": {
+            "type": "string",
+            "description": "Start date for filtering audits (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          },
+          "date_end": {
+            "type": "string",
+            "description": "End date for filtering audits (YYYY-MM-DD).",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {},
+                "group_id": {},
+                "url": {},
+                "title": {},
+                "has_project": {},
+                "site_id": {},
+                "last_update": {},
+                "status": {},
+                "error": {},
+                "error_params": {},
+                "stats": {
+                  "type": "object",
+                  "properties": {
+                    "score": {},
+                    "errors": {},
+                    "warnings": {},
+                    "notices": {},
+                    "crawled": {}
+                  }
+                },
+                "prev_stats": {},
+                "version": {},
+                "owner_account_id": {},
+                "is_new": {}
+              }
+            }
+          },
+          "total": {}
+        }
+      }
+    },
+    {
+      "id": "audits.listIssuePages",
+      "method": "GET",
+      "path": "/v1/site-audit/audits/issue-pages",
+      "tag": "Website audit",
+      "summary": "List the URLs affected by one issue code in an audit",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit report.",
+            "x-corsair-in": "query"
+          },
+          "code": {
+            "type": "string",
+            "description": "Unique code for the issue (e.g., title_duplicate). Audit Issue Codes for the full list of valid codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of URLs to return in the list. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position (offset) for the list of URLs. Defaults to 0.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id", "code"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total_urls": {},
+          "urls": {
+            "type": "array",
+            "items": {}
+          },
+          "urls_type": {}
+        }
+      }
+    },
+    {
+      "id": "audits.listLinks",
+      "method": "GET",
+      "path": "/v1/site-audit/audits/links",
+      "tag": "Website audit",
+      "summary": "List every link an audit found, internal and outbound",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit.",
+            "x-corsair-in": "query"
+          },
+          "page_type": {
+            "type": "string",
+            "description": "Filters links by type. Possible values: internal, external, all. Defaults to all.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of links to return in the list.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position for the list of links.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total": {},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {},
+                "id": {},
+                "status": {},
+                "type": {},
+                "source_url": {},
+                "source_noindex": {},
+                "nofollow": {},
+                "alt": {},
+                "anchor_type": {},
+                "anchor": {},
+                "title": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "audits.listPages",
+      "method": "GET",
+      "path": "/v1/site-audit/audits/pages",
+      "tag": "Website audit",
+      "summary": "List every URL an audit crawled",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit report.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of pages to return in the list. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position for the list of pages. Defaults to 0.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total": {},
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {},
+                "url": {},
+                "url_len": {},
+                "type": {},
+                "url_protocol": {},
+                "sitemap": {},
+                "status": {},
+                "size": {},
+                "depth": {},
+                "noindex": {},
+                "first_ms": {},
+                "load_ms": {},
+                "robots": {},
+                "nofollow": {},
+                "xrobots": {},
+                "title_len": {},
+                "description_len": {},
+                "chars": {},
+                "h1_len": {},
+                "h2_len": {},
+                "html_ratio": {},
+                "blocked_robots": {},
+                "img": {},
+                "hreflang": {},
+                "hreflang_link": {},
+                "refresh_time": {},
+                "meta_refresh": {},
+                "redirect_url": {},
+                "canonical_url": {},
+                "single_h1": {},
+                "single_h2": {},
+                "h3_count": {},
+                "h4_count": {},
+                "h5_count": {},
+                "h6_count": {},
+                "words_count": {},
+                "total_links": {},
+                "mixed_count": {},
+                "mixed": {},
+                "last_modified": {},
+                "content_hash": {},
+                "title": {},
+                "description": {},
+                "h1": {},
+                "h2": {},
+                "issues": {},
+                "errors": {},
+                "warnings": {},
+                "notices": {},
+                "refpages": {},
+                "inlinks": {},
+                "inlinks_nofollow": {},
+                "inlinks_follow": {},
+                "redirect_links": {},
+                "redirect_count": {},
+                "img_size": {},
+                "css_size": {},
+                "js_size": {},
+                "outlinks_external": {},
+                "outlinks_internal": {},
+                "title_duplicate": {},
+                "description_duplicate": {},
+                "h1_duplicate": {},
+                "amp": {},
+                "indexable": {},
+                "indexable_status": {},
+                "traffic_forecast": {},
+                "num_keywords": {},
+                "recheck_status": {},
+                "time_check": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "audits.recheck",
+      "method": "POST",
+      "path": "/v1/site-audit/audits/recheck/standard",
+      "tag": "Website audit",
+      "summary": "Crawl an existing audit again (standard crawl) with its saved settings",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "The audit to crawl again.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "audits.recheckAdvanced",
+      "method": "POST",
+      "path": "/v1/site-audit/audits/recheck/advanced",
+      "tag": "Website audit",
+      "summary": "Crawl an existing audit again with JavaScript rendering, using its saved settings",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "The audit to crawl again.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["audit_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "audits.updateTitle",
+      "method": "PATCH",
+      "path": "/v1/site-audit/audits",
+      "tag": "Website audit",
+      "summary": "Rename an audit's report",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "audit_id": {
+            "type": "integer",
+            "description": "Unique identifier of the audit to update.",
+            "x-corsair-in": "query"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "description": "The new title, up to 300 characters."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["audit_id", "title"]
+      },
+      "output": {
+        "type": "array",
+        "items": {}
+      }
+    },
+    {
+      "id": "backlinks.count",
+      "method": "GET",
+      "path": "/v1/backlinks/count",
+      "tag": "Backlinks",
+      "summary": "Count the backlinks of up to 100 targets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {},
+                "backlinks": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.countReferringDomains",
+      "method": "GET",
+      "path": "/v1/backlinks/refdomains/count",
+      "tag": "Backlinks",
+      "summary": "Count the referring domains of up to 100 targets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {},
+                "refdomains": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.countReferringIps",
+      "method": "GET",
+      "path": "/v1/backlinks/referring-ips/count",
+      "tag": "Backlinks",
+      "summary": "Count the referring IP addresses of up to 100 targets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {},
+                "ips": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.countReferringSubnets",
+      "method": "GET",
+      "path": "/v1/backlinks/referring-subnets/count",
+      "tag": "Backlinks",
+      "summary": "Count the referring subnets of up to 100 targets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {},
+                "subnets": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.export",
+      "method": "GET",
+      "path": "/v1/backlinks/export",
+      "tag": "Backlinks",
+      "summary": "Queue an export of all backlinks for a target; poll backlinks.getExportStatus for the .csv.gz link",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "task_status": {},
+          "task_id": {},
+          "download_file": {}
+        }
+      }
+    },
+    {
+      "id": "backlinks.getAuthority",
+      "method": "GET",
+      "path": "/v1/backlinks/authority",
+      "tag": "Backlinks",
+      "summary": "Get the page and domain InLink Rank of up to 100 targets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {},
+                "inlink_rank": {},
+                "domain_inlink_rank": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getCumulativeHistory",
+      "method": "GET",
+      "path": "/v1/backlinks/history/cumulative",
+      "tag": "Backlinks",
+      "summary": "Get the cumulative number of backlinks of a target per day",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: only full page URL is supported (e.g., http://seranking.com/index.html).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday.",
+            "x-corsair-in": "query"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "backlinks_count": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {},
+                "backlinks": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getDomainAuthority",
+      "method": "GET",
+      "path": "/v1/backlinks/authority/domain",
+      "tag": "Backlinks",
+      "summary": "Get the domain InLink Rank of up to 100 targets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {},
+                "domain_inlink_rank": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getDomainAuthorityDistribution",
+      "method": "GET",
+      "path": "/v1/backlinks/authority/domain/distribution",
+      "tag": "Backlinks",
+      "summary": "Get how the Domain InLink Rank of domains linking to a target is distributed",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "histogramMode": {
+            "type": "string",
+            "description": "Mode of aggregation: domain \u2013 counts base domains per Domain InLink Rank; host \u2013 counts hosts per Domain InLink Rank. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "histogram": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "domain_inlink_rank": {},
+                "refdomains": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getDomainAuthorityHistory",
+      "method": "GET",
+      "path": "/v1/backlinks/authority/domain/history",
+      "tag": "Backlinks",
+      "summary": "Get the Domain InLink Rank history of a target",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). The PLD is extracted automatically.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD, inclusive). Defaults to now \u2212 1 month.",
+            "x-corsair-in": "query"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD, inclusive). Defaults to now.",
+            "x-corsair-in": "query"
+          },
+          "granularity": {
+            "type": "string",
+            "description": "Granularity at which data is returned (by_day, by_week, or by_month). Defaults to by_day.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ranks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {},
+                "domain_inlink_rank": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getExportStatus",
+      "method": "GET",
+      "path": "/v1/backlinks/export/status",
+      "tag": "Backlinks",
+      "summary": "Get the status of a backlink export and, once done, its .csv.gz download link",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The task_id returned by backlinks.export.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "task_status": {},
+          "task_id": {},
+          "download_file": {}
+        }
+      }
+    },
+    {
+      "id": "backlinks.getHistoryCounts",
+      "method": "GET",
+      "path": "/v1/backlinks/history/count",
+      "tag": "Backlinks",
+      "summary": "Get the daily count of new and lost backlinks of a target",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "new_lost_type": {
+            "type": "string",
+            "description": "Backlink status filter: new \u2013 counts newly found backlinks; lost \u2013 returns backlinks tagged as lost. If empty, both are returned.",
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday.",
+            "x-corsair-in": "query"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today.",
+            "x-corsair-in": "query"
+          },
+          "link_type": {
+            "type": "string",
+            "description": "Type of backlink: href \u2013 returns standard hyperlinks; redirect \u2013 returns redirect links. If empty, all types are counted.",
+            "x-corsair-in": "query"
+          },
+          "anchor_type": {
+            "type": "string",
+            "description": "Anchor type: text \u2013 returns text links; image \u2013 returns image links (if the anchor contains both text and an image, it is classified as image); undefined \u2013 returns undefined links. If empty, all types are returned.",
+            "x-corsair-in": "query"
+          },
+          "dofollow": {
+            "type": "string",
+            "description": "Follow status (dofollow, nofollow, undefined). If empty, all statuses are counted.",
+            "x-corsair-in": "query"
+          },
+          "url_from": {
+            "type": "string",
+            "description": "Referring domain filter (including subdomains). Example: http://seo.jouwlinkhier.nl/path returns backlinks originating from seo.jouwlinkhier.nl/*. If empty, backlinks from all domains and subdomains are returned.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "new_lost_backlinks_count": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {},
+                "new": {},
+                "lost": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getMetrics",
+      "method": "GET",
+      "path": "/v1/backlinks/metrics",
+      "tag": "Backlinks",
+      "summary": "Get key backlink metrics (backlinks, referring domains, InLink Rank) for up to 100 targets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {},
+                "backlinks": {},
+                "refdomains": {},
+                "subnets": {},
+                "ips": {},
+                "nofollow_backlinks": {},
+                "dofollow_backlinks": {},
+                "edu_backlinks": {},
+                "gov_backlinks": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getPageAuthority",
+      "method": "GET",
+      "path": "/v1/backlinks/authority/page",
+      "tag": "Backlinks",
+      "summary": "Get the page InLink Rank of up to 100 URLs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {},
+                "inlink_rank": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getPageAuthorityHistory",
+      "method": "GET",
+      "path": "/v1/backlinks/authority/page/history",
+      "tag": "Backlinks",
+      "summary": "Get the page InLink Rank history of a URL",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: only full page URL is supported (e.g., http://seranking.com/index.html).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to now \u2013 1 month.",
+            "x-corsair-in": "query"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to now.",
+            "x-corsair-in": "query"
+          },
+          "granularity": {
+            "type": "string",
+            "description": "Granularity at which data is returned (by_day, by_week, or by_month). Aggregation uses the latest value within the aggregated range. Defaults to by_day.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ranks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {},
+                "inlink_rank": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getReferringDomainHistoryCounts",
+      "method": "GET",
+      "path": "/v1/backlinks/refdomains/history/count",
+      "tag": "Backlinks",
+      "summary": "Get the daily count of new and lost referring domains of a target",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "new_lost_type": {
+            "type": "string",
+            "description": "Refdomain status filter: new \u2013 returns referring domains from which at least one backlink was newly found; lost \u2013 returns referring domains from which at least one backlink was lost. If empty, both are returned.",
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday.",
+            "x-corsair-in": "query"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "new_lost_refdomains_count": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {},
+                "new": {},
+                "lost": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.getSummary",
+      "method": "GET",
+      "path": "/v1/backlinks/summary",
+      "tag": "Backlinks",
+      "summary": "Get backlink statistics for up to 100 targets: backlinks, referring domains, IPs, top anchors and TLDs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            ],
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com). Pass a list of up to 100 to analyze several in one call (each is charged).",
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "summary": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "target": {},
+                "backlinks": {},
+                "refdomains": {},
+                "subnets": {},
+                "ips": {},
+                "nofollow_backlinks": {},
+                "dofollow_backlinks": {},
+                "edu_backlinks": {},
+                "gov_backlinks": {},
+                "inlink_rank": {},
+                "domain_inlink_rank": {},
+                "from_home_page_backlinks": {},
+                "dofollow_from_home_page_backlinks": {},
+                "text_backlinks": {},
+                "dofollow_refdomains": {},
+                "from_home_page_refdomains": {},
+                "edu_refdomains": {},
+                "gov_refdomains": {},
+                "anchors": {},
+                "dofollow_anchors": {},
+                "pages_with_backlinks": {},
+                "top_anchors_by_backlinks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "anchor": {},
+                      "backlinks": {}
+                    }
+                  }
+                },
+                "top_anchors_by_refdomains": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "anchor": {},
+                      "refdomains": {}
+                    }
+                  }
+                },
+                "top_pages_by_backlinks": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {},
+                      "backlinks": {}
+                    }
+                  }
+                },
+                "top_pages_by_refdomains": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {},
+                      "refdomains": {}
+                    }
+                  }
+                },
+                "top_tlds": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "tld": {},
+                      "count": {}
+                    }
+                  }
+                },
+                "top_countries": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "country": {},
+                      "count": {}
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.list",
+      "method": "GET",
+      "path": "/v1/backlinks/all",
+      "tag": "Backlinks",
+      "summary": "List backlinks pointing to a target, with sorting and URL, anchor, rank and nofollow filters",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "per_domain": {
+            "type": "integer",
+            "description": "Number of backlinks to return per referring domain. Must be within the range: [1, 100]. For example, when set to 1, each returned backlink comes from a different referring domain. If empty, all backlinks are returned.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field by which results are sorted: date_found \u2013 returns the most recent backlinks first; domain_inlink_rank \u2013 returns backlinks with the highest Domain InLink Rank first; inlink_rank \u2013 returns backlinks with the highest InLink Rank first. Defaults to date_found.",
+            "x-corsair-in": "query"
+          },
+          "inlink_rank_from": {
+            "type": "integer",
+            "description": "Minimum InLink Rank. Returns backlinks \u2265 this value. Must be within the range: [0, 100]. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "inlink_rank_to": {
+            "type": "integer",
+            "description": "Maximum InLink Rank. Returns backlinks \u2264 this value. Must be within the range: [0, 100]. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "domain_inlink_rank_from": {
+            "type": "integer",
+            "description": "Minimum Domain InLink Rank. Returns backlinks \u2265 this value. Must be within the range: [0, 100]. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "domain_inlink_rank_to": {
+            "type": "integer",
+            "description": "Maximum Domain InLink Rank. Returns backlinks \u2264 this value. Must be within the range: [0, 100]. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "url_from_filter": {
+            "type": "string",
+            "description": "Text filter for referring page URL (e.g., seo-software). Maximum 2063 ASCII symbols.",
+            "x-corsair-in": "query"
+          },
+          "url_from_filter_mode": {
+            "type": "string",
+            "enum": ["contains", "does_not_contain"],
+            "description": "Filter mode: contains \u2013 returns backlinks where url_from contains url_from_filter text; does_not_contain \u2013 returns backlinks where url_from doesn't contain url_from_filter text. Ignored if url_from_filter parameter is not set. Defaults to contains.",
+            "x-corsair-in": "query"
+          },
+          "url_to_filter": {
+            "type": "string",
+            "description": "Text filter for destination URL (e.g., seranking.com/blog/). Maximum 2063 ASCII symbols.",
+            "x-corsair-in": "query"
+          },
+          "url_to_filter_mode": {
+            "type": "string",
+            "enum": ["contains", "does_not_contain"],
+            "description": "Filter mode: contains \u2013 returns backlinks where url_to contains url_to_filter text; does_not_contain \u2013 returns backlinks where url_to doesn't contain url_to_filter text. Ignored if url_to_filter parameter is not set. Defaults to contains.",
+            "x-corsair-in": "query"
+          },
+          "anchor_filter": {
+            "type": "string",
+            "description": "Text filter for link anchor (e.g., seo). Maximum 2063 ASCII symbols.",
+            "x-corsair-in": "query"
+          },
+          "anchor_filter_mode": {
+            "type": "string",
+            "enum": ["contains", "does_not_contain"],
+            "description": "Filter mode: contains \u2013 returns backlinks where anchor contains anchor_filter text; does_not_contain \u2013 returns backlinks where anchor doesn't contain anchor_filter text. Ignored if anchor_filter parameter is not set. Defaults to contains.",
+            "x-corsair-in": "query"
+          },
+          "nofollow_filter": {
+            "type": "string",
+            "enum": ["nofollow_only", "dofollow_only"],
+            "description": "Filter mode: nofollow_only \u2013 returns only backlinks classified as nofollow; dofollow_only \u2013 returns only backlinks classified as dofollow. If empty, all backlinks are returned.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "backlinks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url_from": {},
+                "url_to": {},
+                "title": {},
+                "anchor": {},
+                "alt": {},
+                "nofollow": {},
+                "image": {},
+                "image_source": {},
+                "inlink_rank": {},
+                "domain_inlink_rank": {},
+                "first_seen": {},
+                "last_visited": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.listAll",
+      "method": "GET",
+      "path": "/v1/backlinks/raw",
+      "tag": "Backlinks",
+      "summary": "Fetch all backlinks for a target in cursor-paginated batches (pass next from the previous page)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return in one page. Must be within the range: [1, 100,000]. Defaults to 10,000.",
+            "x-corsair-in": "query"
+          },
+          "next": {
+            "type": "string",
+            "description": "Cursor pointing to the end of the previously returned page; Must not be included for the first page request; Not returned in the last page of data.",
+            "x-corsair-in": "query"
+          },
+          "per_domain": {
+            "type": "integer",
+            "description": "Number of sample backlinks to return per referring domain instead of all backlinks. Must be within the range: [1, 100]. For example, when set to 1, each returned backlink comes from a different referring domain. If empty, all backlinks are returned.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "backlinks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url_from": {},
+                "url_to": {},
+                "title": {},
+                "anchor": {},
+                "alt": {},
+                "nofollow": {},
+                "image": {},
+                "image_source": {},
+                "inlink_rank": {},
+                "domain_inlink_rank": {},
+                "first_seen": {},
+                "last_visited": {}
+              }
+            }
+          },
+          "next": {
+            "type": "string",
+            "description": "Cursor for the next page, passed back as next; absent on the last page."
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.listAnchors",
+      "method": "GET",
+      "path": "/v1/backlinks/anchors",
+      "tag": "Backlinks",
+      "summary": "List the anchor texts of backlinks to a target",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field by which results are sorted (descending): backlinks \u2013 total number of backlinks using the anchor text; refdomains \u2013 total number of referring domains using the anchor text. Defaults to backlinks.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "anchors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "anchor": {},
+                "backlinks": {},
+                "refdomains": {},
+                "dofollow_backlinks": {},
+                "nofollow_backlinks": {},
+                "first_seen": {},
+                "last_visited": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.listHistory",
+      "method": "GET",
+      "path": "/v1/backlinks/history",
+      "tag": "Backlinks",
+      "summary": "List new and lost backlinks of a target over a date range",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "new_lost_type": {
+            "type": "string",
+            "description": "Backlink status filter: new \u2013 returns newly found backlinks; lost \u2013 returns backlinks tagged as lost. If empty, both are returned.",
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday.",
+            "x-corsair-in": "query"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today.",
+            "x-corsair-in": "query"
+          },
+          "link_type": {
+            "type": "string",
+            "description": "Type of backlink: href \u2013 returns standard hyperlinks; redirect \u2013 returns redirect links. If empty, all types are returned.",
+            "x-corsair-in": "query"
+          },
+          "anchor_type": {
+            "type": "string",
+            "description": "Anchor type: text \u2013 returns text links; image \u2013 returns image links (if the anchor contains both text and an image, it is classified as image); undefined \u2013 returns undefined links. If empty, all types are returned.",
+            "x-corsair-in": "query"
+          },
+          "dofollow": {
+            "type": "string",
+            "description": "Follow status (dofollow, nofollow, undefined). If empty, all statuses are returned.",
+            "x-corsair-in": "query"
+          },
+          "url_from": {
+            "type": "string",
+            "description": "Referring domain filter (including subdomains). Example: http://seo.jouwlinkhier.nl/path returns backlinks originating from seo.jouwlinkhier.nl/*. If empty, backlinks from all domains and subdomains are returned.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field by which results are sorted: new_lost_date \u2013 returns new or lost backlinks ordered by the date they were found or lost (most recent first); domain_inlink_rank \u2013 returns backlinks with the highest Domain InLink Rank first; inlink_rank \u2013 returns backlinks with the highest InLink Rank first. Defaults to new_lost_date.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "new_lost_backlinks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "new_lost_date": {},
+                "new_lost_type": {},
+                "url_from": {},
+                "url_to": {},
+                "title": {},
+                "anchor": {},
+                "alt": {},
+                "link_type": {},
+                "nofollow": {},
+                "image": {},
+                "image_source": {},
+                "redirect_chain": {},
+                "redirect_chain_urls": {
+                  "type": "array",
+                  "items": {}
+                },
+                "reason_lost": {},
+                "inlink_rank": {},
+                "domain_inlink_rank": {},
+                "first_seen": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.listIndexedPages",
+      "method": "GET",
+      "path": "/v1/backlinks/indexed-pages",
+      "tag": "Backlinks",
+      "summary": "List a target's pages that have backlinks, with their backlink counts",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field by which results are sorted (descending): backlinks \u2013 returns pages with the highest number of backlinks first; refdomains \u2013 returns pages with the highest number of referring domains first. Defaults to backlinks.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "pages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {},
+                "backlinks": {},
+                "refdomains": {},
+                "dofollow_backlinks": {},
+                "nofollow_backlinks": {},
+                "first_seen": {},
+                "last_visited": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.listReferringDomainHistory",
+      "method": "GET",
+      "path": "/v1/backlinks/refdomains/history",
+      "tag": "Backlinks",
+      "summary": "List new and lost referring domains of a target over a date range",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "new_lost_type": {
+            "type": "string",
+            "description": "Refdomain status filter: new \u2013 returns referring domains from which at least one backlink was newly found; lost \u2013 returns referring domains from which at least one backlink was lost. If empty, both are returned.",
+            "x-corsair-in": "query"
+          },
+          "date_from": {
+            "type": "string",
+            "description": "Start date (YYYY-MM-DD), inclusive. Defaults to yesterday.",
+            "x-corsair-in": "query"
+          },
+          "date_to": {
+            "type": "string",
+            "description": "End date (YYYY-MM-DD), inclusive. Defaults to today.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field by which results are sorted: new_lost_date \u2013 returns new or lost referring domains ordered by the date they were found or lost (most recent first); domain_inlink_rank \u2013 returns referring domains with the highest Domain InLink Rank first; inlink_rank \u2013 returns referring domains with the highest InLink Rank first. Defaults to new_lost_date.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "new_lost_refdomains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "new_lost_date": {},
+                "new_lost_type": {},
+                "refdomain": {},
+                "backlinks": {},
+                "dofollow_backlinks": {},
+                "first_seen": {},
+                "domain_inlink_rank": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.listReferringDomains",
+      "method": "GET",
+      "path": "/v1/backlinks/refdomains",
+      "tag": "Backlinks",
+      "summary": "List the domains linking to a target",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field by which results are sorted: new_lost_date \u2013 returns most recent referring domains first; domain_inlink_rank \u2013 returns referring domains with the highest Domain InLink Rank first; inlink_rank \u2013 returns referring domains with the highest InLink Rank first. Defaults to date_found.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "refdomains": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "refdomain": {},
+                "backlinks": {},
+                "dofollow_backlinks": {},
+                "first_seen": {},
+                "domain_inlink_rank": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "backlinks.listReferringIps",
+      "method": "GET",
+      "path": "/v1/backlinks/referring-ips",
+      "tag": "Backlinks",
+      "summary": "List the IP addresses linking to a target",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Target to analyze: root domain, host (subdomain), or specific URL (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "mode": {
+            "type": "string",
+            "enum": ["domain", "host", "url"],
+            "description": "Mode of operation: domain \u2013 analyzes all URLs in the domain, including subdomains; host \u2013 analyzes all URLs under this host only (subdomains excluded); url \u2013 analyzes a single, specific URL. Defaults to host.",
+            "x-corsair-in": "query"
+          },
+          "order_by": {
+            "type": "string",
+            "description": "Field by which results are sorted (descending): backlinks \u2013 returns IPs with the highest number of backlinks first; refdomains \u2013 returns IPs with the highest number of referring domains first. Defaults to backlinks.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of results to return. Must be within the range: [1, 10,000]. Defaults to 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ips": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "ip": {},
+                "backlinks": {},
+                "refdomains": {},
+                "first_seen": {},
+                "last_visited": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.compareKeywords",
+      "method": "GET",
+      "path": "/v1/domain/keywords/comparison",
+      "tag": "Domain analysis",
+      "summary": "Compare the keywords of two domains or URLs: shared keywords (diff=0) or ones only the first has (diff=1)",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Primary domain for the comparison (e.g., booking.com).",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "Primary full URL for the comparison (e.g., https://www.booking.com).",
+            "x-corsair-in": "query"
+          },
+          "compare": {
+            "type": "string",
+            "description": "Competitor domain or full URL to compare against the primary domain or URL. Must match the type of the primary parameter (domain or url).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["organic", "adv"],
+            "description": "Search traffic type for which data is retrieved: organic \u2013 organic search traffic; adv \u2013 paid search traffic. Defaults to organic.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number for paginated results when retrieving keywords (e.g., 1). Positive integer. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of keywords to return per page (e.g., 50). Accepts values from 1 to 1000. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "diff": {
+            "type": "string",
+            "enum": ["0", "1"],
+            "description": "Controls the comparison mode. Accepts values: 0, 1. See the section below for a detailed explanation. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "order_field": {
+            "type": "string",
+            "description": "Field by which results are sorted: keyword; volume; cpc; competition; difficulty; position. Defaults to keyword.",
+            "x-corsair-in": "query"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sorting order: asc \u2013 ascending; desc \u2013 descending. Defaults to asc.",
+            "x-corsair-in": "query"
+          },
+          "cols": {
+            "type": "string",
+            "description": "Comma-separated list of response fields to include. If omitted, a default set of relevant columns is returned. Defaults to All relevant by default.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "keyword": {
+                "type": "string",
+                "description": "Case-insensitive substring match on the keyword text (e.g., vegas)."
+              },
+              "multi_keyword_included": {
+                "type": "string",
+                "description": "JSON string specifying keyword text that must be included. See Text search JSON structure for formatting details."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "description": "JSON string specifying keyword text that must be excluded. See Text search JSON structure for formatting details."
+              },
+              "volume": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "monthly search volume for keywords to be included. Non-negative integer."
+              },
+              "cpc": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "CPC (Cost Per Click) value (e.g., 2.5). Non-negative float."
+              },
+              "competition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "competition score. Float from 0.00 (low) to 1.00 (high)."
+              },
+              "difficulty": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "keyword difficulty score (0\u2013100)."
+              },
+              "intents": {
+                "type": "string",
+                "description": "Comma-separated list of search intent codes. Returns keywords matching any of the specified intents (OR logic): I \u2013 informational; N \u2013 navigational; T \u2013 transactional; C \u2013 commercial; L \u2013 local"
+              },
+              "serp_features": {
+                "type": "string",
+                "description": "Comma-separated list of SERP feature codes. Returns keywords where any of the specified features is present on the SERP (OR logic), e.g., sitelinks,hotel_pack,people_also_ask. For acceptable values, see SERP features."
+              }
+            },
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "compare"],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["domain"]
+          },
+          {
+            "required": ["url"]
+          }
+        ]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "keyword": {},
+            "volume": {},
+            "cpc": {},
+            "competition": {},
+            "difficulty": {},
+            "total_sites": {},
+            "intents": {
+              "type": "array",
+              "items": {}
+            },
+            "serp_features": {
+              "type": "array",
+              "items": {}
+            },
+            "compare_position": {},
+            "compare_url": {},
+            "compare_price": {},
+            "compare_traffic": {},
+            "position": {},
+            "url": {},
+            "price": {},
+            "traffic": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.getHistory",
+      "method": "GET",
+      "path": "/v1/domain/overview/history",
+      "tag": "Domain analysis",
+      "summary": "Get a domain's monthly traffic and keyword history in one regional database",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Domain name for which to retrieve historical performance data (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["organic", "adv"],
+            "description": "Search traffic type for which data is retrieved: organic \u2013 organic search traffic; adv \u2013 paid search traffic. Defaults to organic.",
+            "x-corsair-in": "query"
+          },
+          "with_subdomains": {
+            "type": "integer",
+            "description": "Flag indicating whether subdomain data should be included in the analysis: 1 \u2013 include subdomains 0 \u2013 exclude subdomains. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "domain"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "keywords_count": {},
+            "traffic_sum": {},
+            "top1_5": {},
+            "top6_10": {},
+            "top11_20": {},
+            "top21_50": {},
+            "top51_100": {},
+            "year": {},
+            "month": {},
+            "price_sum": {},
+            "top1_2": {},
+            "top3_5": {},
+            "top6_8": {},
+            "top9_11": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.getRegionalOverview",
+      "method": "GET",
+      "path": "/v1/domain/overview/db",
+      "tag": "Domain analysis",
+      "summary": "Get a domain's organic and paid traffic, keywords and value in one regional database",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Domain for which to retrieve the keyword statistics (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "with_subdomains": {
+            "type": "integer",
+            "description": "Flag indicating whether subdomain data should be included in the analysis: 1 \u2013 include subdomains 0 \u2013 exclude subdomains. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "domain"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "organic": {
+            "type": "object",
+            "properties": {
+              "base_domain": {},
+              "price_sum": {},
+              "traffic_sum": {},
+              "keywords_new_count": {},
+              "keywords_down_count": {},
+              "keywords_up_count": {},
+              "keywords_equal_count": {},
+              "keywords_lost_count": {},
+              "keywords_count": {},
+              "top1_5": {},
+              "top6_10": {},
+              "top11_20": {},
+              "top21_50": {},
+              "top51_100": {},
+              "year": {},
+              "month": {}
+            }
+          },
+          "adv": {
+            "type": "object",
+            "properties": {
+              "base_domain": {},
+              "price_sum": {},
+              "traffic_sum": {},
+              "keywords_new_count": {},
+              "keywords_down_count": {},
+              "keywords_up_count": {},
+              "keywords_equal_count": {},
+              "keywords_lost_count": {},
+              "keywords_count": {},
+              "top1_2": {},
+              "top3_5": {},
+              "top6_8": {},
+              "top9_11": {},
+              "year": {},
+              "month": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.getUrlOverview",
+      "method": "GET",
+      "path": "/v1/domain/overview/worldwide/url",
+      "tag": "Domain analysis",
+      "summary": "Get a URL's traffic, keywords and value summed across all regional databases",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "description": "Full URL to analyze (including protocol).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated list of metrics to include in the response. Accepted values: keywords, traffic, price.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["url"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "organic": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {},
+                "keywords_count": {},
+                "traffic_sum": {},
+                "price_sum": {}
+              }
+            }
+          },
+          "adv": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {},
+                "keywords_count": {},
+                "traffic_sum": {},
+                "price_sum": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.getWorldwideOverview",
+      "method": "GET",
+      "path": "/v1/domain/overview/worldwide",
+      "tag": "Domain analysis",
+      "summary": "Get a domain's traffic, keywords and value summed across all regional databases",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "type": "string",
+            "description": "Domain name for which to retrieve worldwide statistics (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency code to be used for any monetary values (like traffic cost) returned in the response (e.g., USD, EUR, GBP). Defaults to USD.",
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "string",
+            "description": "Comma-separated list specifying which data fields or categories to include in the response: price \u2013 shows traffic price/cost value; traffic \u2013 shows traffic volume value; keywords \u2013 shows keyword count statistics; positions_diff \u2013 shows statistics on position changes; positions_tops \u2013 shows statistics on top-ranking positions. Defaults to price, traffic, keywords.",
+            "x-corsair-in": "query"
+          },
+          "show_zones_list": {
+            "type": "string",
+            "description": "Identifies whether the response should include a detailed breakdown of statistics by regional zone (country) in addition to aggregated worldwide statistics: 1 \u2013 include stats for each zone 0 \u2013 return worldwide stats only. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "with_subdomains": {
+            "type": "integer",
+            "description": "Flag indicating whether subdomain data should be included in the analysis: 1 \u2013 include subdomains 0 \u2013 exclude subdomains. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "Specific URL to analyze instead of the root domain (e.g., https://domain.com/path/page). If provided, the domain parameter is ignored.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["domain"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "organic": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {},
+                "country": {},
+                "keywords_count": {},
+                "traffic_sum": {},
+                "price_sum": {},
+                "positions_new_count": {},
+                "positions_up_count": {},
+                "positions_down_count": {},
+                "positions_lost_count": {},
+                "positions_equal_count": {},
+                "positions_tops": {
+                  "type": "object",
+                  "properties": {
+                    "top1_5": {},
+                    "top6_10": {},
+                    "top11_20": {},
+                    "top21_50": {},
+                    "top51_100": {}
+                  }
+                }
+              }
+            }
+          },
+          "adv": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "source": {},
+                "country": {},
+                "keywords_count": {},
+                "traffic_sum": {},
+                "price_sum": {},
+                "positions_new_count": {},
+                "positions_up_count": {},
+                "positions_down_count": {},
+                "positions_lost_count": {},
+                "positions_equal_count": {},
+                "positions_tops": {
+                  "type": "object",
+                  "properties": {
+                    "top1_2": {},
+                    "top3_5": {},
+                    "top6_8": {},
+                    "top9_11": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.listCompetitors",
+      "method": "GET",
+      "path": "/v1/domain/competitors",
+      "tag": "Domain analysis",
+      "summary": "List a domain's organic or paid search competitors in one regional database",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Primary domain for which to find competitors (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["organic", "adv"],
+            "description": "Search traffic type for which data is retrieved: organic \u2013 organic search traffic; adv \u2013 paid search traffic. Defaults to organic.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "domain"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "domain": {},
+            "common_keywords": {},
+            "domain_relevance": {},
+            "total_keywords": {},
+            "missing_keywords": {},
+            "traffic_sum": {},
+            "price_sum": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.listKeywords",
+      "method": "GET",
+      "path": "/v1/domain/keywords",
+      "tag": "Domain analysis",
+      "summary": "List the keywords a domain or URL ranks for in one regional database, with positions and traffic",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us, uk, de). See Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "type": "string",
+            "description": "Domain to retrieve rankings for (e.g., booking.com). Mutually exclusive with url.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "url": {
+            "type": "string",
+            "description": "Exact URL to retrieve rankings for (e.g., https://seranking.com/api.html). When supplied, the with_subdomains flag has no effect \u2014 only this exact URL is considered.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["organic", "adv"],
+            "description": "Search-traffic type. adv returns paid-search keywords with snippet fields populated. Defaults to organic.",
+            "x-corsair-in": "query"
+          },
+          "with_subdomains": {
+            "type": "boolean",
+            "description": "When true, include keywords ranking for any subdomain of domain. When false, restrict to the exact domain. Ignored when url is used. Pass true or false. Defaults to true.",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number for paginated results. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Page size. Values > 1000 are silently capped at 1000. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "order_field": {
+            "type": "string",
+            "description": "Sort key. Valid values: traffic, volume, position, cpc, competition, kei, difficulty, traffic_percent, price. Defaults to traffic.",
+            "x-corsair-in": "query"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sort direction. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "cols": {
+            "type": "string",
+            "description": "Comma-separated list of fields to return. See Default response columns. Invalid column names are silently dropped.",
+            "x-corsair-in": "query"
+          },
+          "year": {
+            "type": "integer",
+            "description": "Year of the historical snapshot to retrieve. Must be supplied together with month. Leave both out for current rankings.",
+            "x-corsair-in": "query"
+          },
+          "month": {
+            "type": "integer",
+            "description": "Month of the historical snapshot. Must be supplied together with year. Out-of-range values return HTTP 400 invalid month. Leave both out for current rankings.",
+            "x-corsair-in": "query"
+          },
+          "pos_change": {
+            "type": "string",
+            "enum": ["up", "down", "new", "lost", "diff", "same"],
+            "description": "Selects keywords by how their position changed vs. the previous snapshot. Values: up (improved), down (worsened), new (prev_pos: null), lost (dropped from SERP), diff (any change \u2014 equivalent to up \u222a down), same (unchanged).",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "volume": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "Monthly search volume."
+              },
+              "traffic": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "Estimated monthly traffic to the ranking URL."
+              },
+              "traffic_percent": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "Share (%) of the keyword's total traffic captured by the domain."
+              },
+              "position": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "Ranking position."
+              },
+              "keyword_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "Number of words in the keyword phrase."
+              },
+              "characters_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "Character length of the keyword phrase."
+              },
+              "cpc": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "Cost per click. USD."
+              },
+              "price": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "Estimated traffic value (PPC-equivalent). USD."
+              },
+              "competition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "Competition score (0.00\u20131.00)."
+              },
+              "difficulty": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "Keyword difficulty."
+              },
+              "keyword": {
+                "type": "string",
+                "description": "Keyword text to match."
+              },
+              "multi_keyword_included": {
+                "type": "string",
+                "description": "Must-include keyword tokens."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "description": "Must-exclude keyword tokens."
+              },
+              "url": {
+                "type": "string",
+                "description": "Filter by ranking URL (substring/pattern). Single base array element only \u2014 no OR logic. Use the top-level url request param for an exact single-URL match."
+              },
+              "intents": {
+                "type": "string",
+                "description": "Comma-separated short codes \u2014 I (informational), N (navigational), T (transactional), C (commercial), L (local). Multi-value semantics: keyword passes if any listed intent matches. Unknown codes are silently ignored."
+              }
+            },
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source"],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["domain"]
+          },
+          {
+            "required": ["url"]
+          }
+        ]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "block_type": {},
+            "block_position": {},
+            "keyword": {},
+            "position": {},
+            "prev_pos": {},
+            "volume": {},
+            "cpc": {},
+            "competition": {},
+            "url": {},
+            "difficulty": {},
+            "total_sites": {},
+            "traffic": {},
+            "traffic_percent": {},
+            "price": {},
+            "serp_features": {
+              "type": "array",
+              "items": {}
+            },
+            "intents": {
+              "type": "array",
+              "items": {}
+            },
+            "previous_position": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.listPages",
+      "method": "GET",
+      "path": "/v1/domain/pages",
+      "tag": "Domain analysis",
+      "summary": "List a domain's pages with their keyword counts, traffic and value",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Root domain to analyze (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["base_domain", "domain", "url"],
+            "description": "Scope of analysis: base_domain \u2013 includes all subdomains under the registrable domain; domain \u2013 analyzes pages under the specified host only; url \u2013 analyzes a single, specific URL including its path and query parameters.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["organic", "adv"],
+            "description": "Search traffic type for which data is retrieved: organic \u2013 organic search traffic; adv \u2013 paid search traffic. Defaults to organic.",
+            "x-corsair-in": "query"
+          },
+          "order_field": {
+            "type": "string",
+            "description": "Field by which results are sorted: keywords_count; traffic_sum; traffic_percent; price_sum. Defaults to keywords_count.",
+            "x-corsair-in": "query"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sorting order: asc \u2013 ascending; desc \u2013 descending. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position for the paginated list.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of pages to return in a single response. Defaults to 1000.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "domain_url": {
+                "type": "string",
+                "description": "JSON string specifying the URL text that must be included. See Text search JSON structure for formatting details."
+              },
+              "domain_traffic_percent": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "percentage of the total domain traffic contributed by the page to be included in the results."
+              },
+              "keywords_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "number of ranking keywords for the page to be included in the results."
+              },
+              "traffic_sum": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "estimated monthly traffic for the page to be included in the results."
+              },
+              "price_sum": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "estimated traffic value (PPC equivalent) for the page to be included in the results."
+              }
+            },
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target", "scope", "source"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "traffic_sum": {},
+            "traffic_percent": {},
+            "price_sum": {},
+            "keywords_count": {},
+            "url": {},
+            "title": {},
+            "intents": {
+              "type": "object",
+              "properties": {
+                "I": {
+                  "type": "object",
+                  "properties": {
+                    "count": {},
+                    "traffic": {},
+                    "percents": {}
+                  }
+                },
+                "N": {
+                  "type": "object",
+                  "properties": {
+                    "count": {},
+                    "traffic": {},
+                    "percents": {}
+                  }
+                },
+                "L": {
+                  "type": "object",
+                  "properties": {
+                    "count": {},
+                    "traffic": {},
+                    "percents": {}
+                  }
+                },
+                "C": {
+                  "type": "object",
+                  "properties": {
+                    "count": {},
+                    "traffic": {},
+                    "percents": {}
+                  }
+                },
+                "T": {
+                  "type": "object",
+                  "properties": {
+                    "count": {},
+                    "traffic": {},
+                    "percents": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.listPaidAds",
+      "method": "GET",
+      "path": "/v1/domain/ads",
+      "tag": "Domain analysis",
+      "summary": "List paid search ads for a keyword, or the ads a domain runs, in one regional database",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Domain whose ads to list (e.g., booking.com). Pass exactly one of keyword and domain.",
+            "x-corsair-in": "query"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "Specific keyword for which to retrieve paid ad data. Accepts any valid keyword string (e.g., new york hotels). Pass exactly one of keyword and domain.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "description": "Starting year and month for the data retrieval period, formatted as YYYY-MM (e.g., 2017-01).",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "description": "Ending year and month for the data retrieval period, formatted as YYYY-MM (e.g., 2023-12).",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "description": "Page number for paginated results when retrieving domains advertising on the specified keyword (e.g., 1). Positive integer. Defaults to 1.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of domains advertising on the specified keyword to return per page. Accepts values from 1 to 100 (e.g., 20). Defaults to 100.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source"],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": ["keyword"]
+          },
+          {
+            "required": ["domain"]
+          }
+        ]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "domain": {},
+            "ads_count": {},
+            "keywords_count": {},
+            "traffic_sum": {},
+            "price_sum": {},
+            "snippets": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "position": {},
+                      "snippet_title": {},
+                      "snippet_description": {},
+                      "snippet_display_url": {},
+                      "snippet_count": {},
+                      "url": {},
+                      "snippet_num": {}
+                    }
+                  }
+                },
+                {
+                  "type": "array",
+                  "items": {}
+                }
+              ]
+            },
+            "keyword": {},
+            "competition": {},
+            "cpc": {},
+            "volume": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "domain.listSubdomains",
+      "method": "GET",
+      "path": "/v1/domain/subdomains",
+      "tag": "Domain analysis",
+      "summary": "List a domain's subdomains with their keyword counts, traffic and value",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Root domain to analyze (e.g., seranking.com).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "scope": {
+            "type": "string",
+            "enum": ["base_domain", "domain", "url"],
+            "description": "Scope of analysis: base_domain \u2013 aggregates subdomains under the registrable domain; domain \u2013 aggregates subdomains under the specified host.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "type": "string",
+            "enum": ["organic", "adv"],
+            "description": "Search traffic type for which data is retrieved: organic \u2013 organic search traffic; adv \u2013 paid search traffic. Defaults to organic.",
+            "x-corsair-in": "query"
+          },
+          "order_field": {
+            "type": "string",
+            "description": "Field by which results are sorted: keywords_count; traffic_sum; traffic_percent; price_sum. Defaults to keywords_count.",
+            "x-corsair-in": "query"
+          },
+          "order_type": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sorting order: asc \u2013 ascending; desc \u2013 descending. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting position for the paginated list.",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of subdomains to return in a single response (per page). Defaults to 1000.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "domain_url": {
+                "type": "string",
+                "description": "JSON string specifying the subdomain or host text that must be included. See Text search JSON structure for formatting details."
+              },
+              "domain_traffic_percent": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "percentage of the total domain traffic contributed by the subdomain or URL to be included in the results."
+              },
+              "keywords_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "number of ranking keywords for the subdomain or URL to be included in the results."
+              },
+              "traffic_sum": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "estimated monthly traffic for the subdomain or URL to be included in the results."
+              },
+              "price_sum": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "estimated traffic value (PPC equivalent) for the subdomain or URL to be included in the results."
+              }
+            },
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["target", "scope", "source"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "traffic_sum": {},
+            "traffic_percent": {},
+            "price_sum": {},
+            "keywords_count": {},
+            "url": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "keywords.getMetrics",
+      "method": "POST",
+      "path": "/v1/keywords/export",
+      "tag": "Keyword research",
+      "summary": "Get search volume, CPC, competition, difficulty, intents and volume history for up to 5,000 keywords",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Country code of the regional keyword database (e.g., us).",
+            "x-corsair-in": "query"
+          },
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "Array of keywords to analyze, e.g. [\"seo platform\", \"seranking.com\"]. Between 1 and 5,000 keywords per request.",
+            "minItems": 1,
+            "maxItems": 5000
+          },
+          "sort": {
+            "type": "string",
+            "description": "Field the results are sorted by: volume, cpc, difficulty, or competition. Defaults to cpc.",
+            "enum": ["volume", "cpc", "difficulty", "competition"]
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sorting order: asc (ascending) or desc (descending). Defaults to desc."
+          },
+          "history_from": {
+            "type": "string",
+            "description": "Start month of the history_trend window, YYYY-MM-DD (the day is ignored). Only takes effect together with history_to \u2014 sent on its own it is ignored. The window then runs from history_from through history_to inclusive, capped at the most recent 12 months. Must not be later than history_to."
+          },
+          "history_to": {
+            "type": "string",
+            "description": "End month of the history_trend window, YYYY-MM-DD (the day is ignored). On its own it returns the 12 months ending at this month \u2014 e.g. 2024-05-01 returns 2023-06-01 through 2024-05-01. Combine with history_from for a shorter range. Must not be a future month. Defaults to Current month."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["source", "keywords"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "is_data_found": {},
+            "keyword": {},
+            "volume": {},
+            "cpc": {},
+            "competition": {},
+            "difficulty": {},
+            "intents": {
+              "type": "array",
+              "items": {}
+            },
+            "history_trend": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "keywords.listQuestions",
+      "method": "GET",
+      "path": "/v1/keywords/questions",
+      "tag": "Keyword research",
+      "summary": "List question keywords that contain a seed keyword",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "Seed keyword to retrieve question-style keywords (e.g., avocado).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sorting order: asc \u2013 ascending; desc \u2013 descending. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "history_trend": {
+            "type": "boolean",
+            "description": "Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "volume": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "monthly search volume (e.g., 5000). Non-negative integer."
+              },
+              "difficulty": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "keyword difficulty score. Integers from 0 to 100."
+              },
+              "cpc": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "Cost Per Click (e.g., 3). Non-negative float."
+              },
+              "competition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "competition score (e.g., 0.7). Floats from 0.0 to 1.0."
+              },
+              "keyword_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "number of words in the keyword (e.g., 5). Positive integer."
+              },
+              "characters_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "character length of the keyword (e.g., 50). Positive integer."
+              },
+              "serp_features": {
+                "type": "string",
+                "description": "Comma-separated list of SERP features to filter results (e.g., sge, images, top_stories). For acceptable values, see SERP features."
+              },
+              "intents": {
+                "type": "string",
+                "description": "Comma-separated list of intent codes: I \u2013 informational; N \u2013 navigational; T \u2013 transactional; C \u2013 commercial; L \u2013 local"
+              },
+              "multi_keyword_included": {
+                "type": "string",
+                "description": "Keywords to include based on specific patterns. Each element is an array of objects with type (begins, contains, ends, exact) and value (string to match)."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "description": "Keywords to exclude based on specific patterns. Each element is an array of objects with type (begins, contains, ends, exact) and value (string to match)."
+              }
+            },
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "keyword"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total": {},
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keyword": {},
+                "cpc": {},
+                "difficulty": {},
+                "volume": {},
+                "competition": {},
+                "serp_features": {
+                  "type": "array",
+                  "items": {}
+                },
+                "intents": {
+                  "type": "array",
+                  "items": {}
+                },
+                "history_trend": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "keywords.listRelated",
+      "method": "GET",
+      "path": "/v1/keywords/related",
+      "tag": "Keyword research",
+      "summary": "List keywords related to a seed keyword, with volume, CPC and difficulty",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us, uk). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "Seed keyword used to find related keywords (e.g., avocado).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sorting order: asc \u2013 ascending; desc \u2013 descending. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "history_trend": {
+            "type": "boolean",
+            "description": "Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "volume": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "monthly search volume (e.g., 5000). Non-negative integer."
+              },
+              "difficulty": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "keyword difficulty score. Integers from 0 to 100."
+              },
+              "cpc": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "Cost Per Click (e.g., 3). Non-negative float."
+              },
+              "competition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "competition score (e.g., 0.7). Floats from 0.0 to 1.0."
+              },
+              "keyword_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "number of words in the keyword (e.g., 5). Positive integer."
+              },
+              "characters_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "character length of the keyword (e.g., 50). Positive integer."
+              },
+              "serp_features": {
+                "type": "string",
+                "description": "Comma-separated list of SERP features to filter results (e.g., sge, images, top_stories). For acceptable values, see SERP features."
+              },
+              "intents": {
+                "type": "string",
+                "description": "Comma-separated list of intent codes: I \u2013 informational; N \u2013 navigational; T \u2013 transactional; C \u2013 commercial; L \u2013 local"
+              },
+              "multi_keyword_included": {
+                "type": "string",
+                "description": "Keywords to include based on specific patterns. Each element is an array of objects with type (begins, contains, ends, exact) and value (string to match)."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "description": "Keywords to exclude based on specific patterns. Each element is an array of objects with type (begins, contains, ends, exact) and value (string to match)."
+              }
+            },
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "keyword"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total": {},
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keyword": {},
+                "cpc": {},
+                "difficulty": {},
+                "volume": {},
+                "competition": {},
+                "serp_features": {
+                  "type": "array",
+                  "items": {}
+                },
+                "relevance": {},
+                "intents": {
+                  "type": "array",
+                  "items": {}
+                },
+                "history_trend": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "keywords.listSimilar",
+      "method": "GET",
+      "path": "/v1/keywords/similar",
+      "tag": "Keyword research",
+      "summary": "List keywords similar to a seed keyword, with volume, CPC and difficulty",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "description": "Country code of the regional keyword database (e.g., us). For acceptable values, see Regional database codes.",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "keyword": {
+            "type": "string",
+            "description": "Seed keyword used to find similar keywords (e.g., avocado).",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of keywords to return per page (e.g., 10). Positive integer. Defaults to 100.",
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Starting offset for pagination (e.g., 0). Non-negative integer. Defaults to 0.",
+            "x-corsair-in": "query"
+          },
+          "sort": {
+            "type": "string",
+            "description": "Field by which keywords are sorted: keyword; volume; cpc; difficulty; competition.",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "description": "Sorting order: asc \u2013 ascending; desc \u2013 descending. Defaults to desc.",
+            "x-corsair-in": "query"
+          },
+          "history_trend": {
+            "type": "boolean",
+            "description": "Indicates whether to include historical search volume trend data in the response: true; false. Defaults to FALSE.",
+            "x-corsair-in": "query"
+          },
+          "filter": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "volume": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "monthly search volume (e.g., 5000). Non-negative integer."
+              },
+              "difficulty": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "keyword difficulty score. Integers from 0 to 100."
+              },
+              "cpc": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "Cost Per Click (e.g., 3). Non-negative float."
+              },
+              "competition": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "number"
+                  },
+                  "to": {
+                    "type": "number"
+                  }
+                },
+                "description": "competition score (e.g., 0.7). Floats from 0.0 to 1.0."
+              },
+              "keyword_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "number of words in the keyword (e.g., 5). Positive integer."
+              },
+              "characters_count": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "from": {
+                    "type": "integer"
+                  },
+                  "to": {
+                    "type": "integer"
+                  }
+                },
+                "description": "character length of the keyword (e.g., 50). Positive integer."
+              },
+              "serp_features": {
+                "type": "string",
+                "description": "Comma-separated list of SERP features to filter results (e.g., sge, images, top_stories). For acceptable values, see SERP features."
+              },
+              "intents": {
+                "type": "string",
+                "description": "Comma-separated list of intent codes: I \u2013 informational; N \u2013 navigational; T \u2013 transactional; C \u2013 commercial; L \u2013 local"
+              },
+              "multi_keyword_included": {
+                "type": "string",
+                "description": "Keywords to include based on specific patterns. Each element is an array of objects with type (begins, contains, ends, exact) and value (string to match)."
+              },
+              "multi_keyword_excluded": {
+                "type": "string",
+                "description": "Keywords to exclude based on specific patterns. Each element is an array of objects with type (begins, contains, ends, exact) and value (string to match)."
+              }
+            },
+            "description": "Filters, sent as filter[name]=value or filter[name][from]=value. Filters on different fields combine with AND.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["source", "keyword"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "total": {},
+          "keywords": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "keyword": {},
+                "volume": {},
+                "cpc": {},
+                "difficulty": {},
+                "competition": {},
+                "intents": {
+                  "type": "array",
+                  "items": {}
+                },
+                "serp_features": {
+                  "type": "array",
+                  "items": {}
+                },
+                "history_trend": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "serp.addTasks",
+      "method": "POST",
+      "path": "/v1/serp/classic/tasks",
+      "tag": "SERP",
+      "summary": "Queue Google SERP collection tasks for up to 10 keywords in one location, language and device",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search_engine": {
+            "type": "string",
+            "enum": ["google"],
+            "description": "Search engine name (currently only google is supported)."
+          },
+          "query": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "description": "Array of keywords, \u2264 255 characters each, e.g.: [\"avocado\", \"interstellar\"]. Up to 10 keywords per task can be included by default. Higher limits are available on custom plans. Submitting more keywords than allowed returns a 400 Bad Request error (for more information, see the Error handling section).",
+            "minItems": 1
+          },
+          "device": {
+            "type": "string",
+            "enum": ["desktop", "mobile"],
+            "description": "Search device type. Supported values: \"desktop\", \"mobile\"."
+          },
+          "language_code": {
+            "type": "string",
+            "description": "Language code (ISO 639-1, e.g., fr)."
+          },
+          "location_id": {
+            "type": "integer",
+            "description": "SE Ranking internal location identifier. Retrieve available IDs using the Get locations endpoint."
+          },
+          "google_ads_location_id": {
+            "type": "integer",
+            "description": "Google Ads location identifier. Retrieve available IDs using the Get locations endpoint or Google Ads Geo Target documentation."
+          },
+          "tag": {
+            "type": "string",
+            "description": "Optional tag for grouping tasks."
+          },
+          "expected_serp": {
+            "type": "array",
+            "description": "What you expect the SERP of each keyword to contain, parallel to query (null for a keyword with no expectation). A reference for checking the collected SERP; it does not filter results or change the cost.",
+            "items": {
+              "type": "object",
+              "nullable": true,
+              "additionalProperties": false,
+              "properties": {
+                "top10_domains": {
+                  "type": "array",
+                  "maxItems": 10,
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "Up to 10 domains expected in the top 10 results."
+                },
+                "domain": {
+                  "type": "string",
+                  "description": "A domain expected in the results."
+                },
+                "position": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "description": "The position domain is expected at, from 1 to 100. Requires domain."
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["search_engine", "query", "device", "language_code"],
+        "anyOf": [
+          {
+            "required": ["location_id"]
+          },
+          {
+            "required": ["google_ads_location_id"]
+          }
+        ]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {},
+            "query": {},
+            "device": {},
+            "location_id": {},
+            "google_ads_location_id": {},
+            "language_code": {},
+            "is_completed": {},
+            "added": {}
+          }
+        }
+      }
+    },
+    {
+      "id": "serp.getAdvancedResults",
+      "method": "GET",
+      "path": "/v1/serp/classic/tasks/results_advanced",
+      "tag": "SERP",
+      "summary": "Get a completed SERP task's detailed results: SERP features, ads, videos, images and AI overviews",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "description": "Unique ID of the query task for which advanced results are requested.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {},
+          "request_metadata": {
+            "type": "object",
+            "properties": {
+              "keyword": {},
+              "device": {},
+              "location_id": {},
+              "language_code": {},
+              "tag": {},
+              "crawled_at": {},
+              "serp_url": {}
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "total_results": {},
+              "organic_items_count": {},
+              "SERP_features": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {},
+                "rank_absolute": {},
+                "rank_group": {},
+                "position": {},
+                "serp_features": {
+                  "type": "array",
+                  "items": {}
+                },
+                "domain": {},
+                "url": {},
+                "title": {},
+                "description": {},
+                "breadcrumb": {},
+                "highlighted_terms": {
+                  "type": "array",
+                  "items": {}
+                },
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {},
+                      "title": {}
+                    }
+                  }
+                },
+                "searches": {
+                  "type": "array",
+                  "items": {}
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "serp.getHtml",
+      "method": "GET",
+      "path": "/v1/serp/classic/tasks/html",
+      "tag": "SERP",
+      "summary": "Get a completed SERP task's raw Google HTML pages as a ZIP file",
+      "request": "none",
+      "response": "file",
+      "fileTypes": ["application/zip"],
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "description": "Unique ID of the query task created using the Add SERP tasks method.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["task_id"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "id": "serp.getResults",
+      "method": "GET",
+      "path": "/v1/serp/classic/tasks",
+      "tag": "SERP",
+      "summary": "Get a SERP task's status, or its top 100 results once collected",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "task_id": {
+            "type": "integer",
+            "description": "Unique ID of the query task created using the Add SERP tasks method.",
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["task_id"],
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {},
+          "request_metadata": {
+            "type": "object",
+            "properties": {
+              "keyword": {},
+              "device": {},
+              "location_id": {},
+              "language_code": {},
+              "tag": {},
+              "crawled_at": {},
+              "serp_url": {}
+            }
+          },
+          "summary": {
+            "type": "object",
+            "properties": {
+              "total_results": {},
+              "organic_items_count": {},
+              "SERP_features": {
+                "type": "array",
+                "items": {}
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {},
+                "rank_absolute": {},
+                "rank_group": {},
+                "serp_features": {
+                  "type": "array",
+                  "items": {}
+                },
+                "position": {},
+                "title": {},
+                "links": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "url": {},
+                      "title": {}
+                    }
+                  }
+                },
+                "displayUrl": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "serp.listLocations",
+      "method": "GET",
+      "path": "/v1/serp/classic/locations",
+      "tag": "SERP",
+      "summary": "Search the locations SERP tasks can target, by country and name",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "country_code": {
+            "type": "string",
+            "description": "Country code to filter locations by country. For acceptable values, see Regional database codes.",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "type": "string",
+            "description": "Parameter for matching a specific city.",
+            "x-corsair-in": "query"
+          },
+          "include": {
+            "type": "string",
+            "description": "Additional data to include in the response; currently supports google_ads_location_id.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "location_id": {},
+                "location_name": {},
+                "country_code": {},
+                "google_ads_location_id": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "serp.listTasks",
+      "method": "GET",
+      "path": "/v1/serp/classic/tasks",
+      "tag": "SERP",
+      "summary": "List the SERP tasks added in the last 24 hours",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {},
+            "query": {},
+            "location_id": {},
+            "language_code": {},
+            "is_completed": {},
+            "added": {}
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

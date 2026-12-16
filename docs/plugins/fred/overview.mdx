@@ -1,0 +1,115 @@
+---
+title: "FRED plugin"
+sidebarTitle: "Overview"
+description: "Search economic series, read historical observations and track releases with the FRED® API. This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis."
+---
+
+Use **FRED** through Corsair: one client, typed API calls.
+
+This product uses the FRED® API but is not endorsed or certified by the Federal Reserve Bank of St. Louis. Each user must supply their own [API key](https://fred.stlouisfed.org/docs/api/api_key.html). Use a separate key per application and respect source copyright restrictions. Search with series.search and pass a series ID to series.observations. Values are strings and a period represents missing data. Use limit and offset to page. Narrow large observation windows with observation_start and observation_end. Multiple tags use semicolons.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 30 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fred better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fred better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fred better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fred better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fred } from '@corsair-dev/fred';
+
+export const corsair = createCorsair({
+	plugins: [
+		fred(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `fred({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fred',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the title, units and frequency for one series**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fred.api.series.get({ series_id: 'GNPCA' });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/fred/api) reference._
+
+
+See the full list on the [API](/plugins/fred/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fred/api">
+    Every `fred.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

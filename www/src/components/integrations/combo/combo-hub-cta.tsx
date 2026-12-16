@@ -14,17 +14,17 @@ export function ComboHubCta({ combo }: { combo: ComboData }) {
 					href={href}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="flex flex-col gap-4 rounded-lg border border-[#1c1c1c]/10 bg-white px-6 py-6 no-underline shadow-[0_8px_32px_rgba(28,28,28,0.06)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8 sm:py-7"
+					className="flex flex-col gap-4 rounded-lg border border-foreground/10 bg-card px-6 py-6 no-underline shadow-[0_8px_32px_rgba(28,28,28,0.06)] sm:flex-row sm:items-center sm:justify-between sm:gap-6 sm:px-8 sm:py-7"
 				>
 					<div className="min-w-0">
-						<p className="text-xl font-medium tracking-[-0.02em] text-[#1c1c1c] sm:text-2xl">
+						<p className="text-xl font-medium tracking-[-0.02em] text-foreground sm:text-2xl">
 							Get started with {label} on Corsair Hub
 						</p>
-						<p className="mt-2 text-base leading-relaxed text-[#1c1c1c99]">
+						<p className="mt-2 text-base leading-relaxed text-muted-foreground">
 							Complete your first operation in {'<1 min'}
 						</p>
 					</div>
-					<span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#4a38f5] px-6 py-3.5 text-sm font-medium text-white transition-colors hover:bg-[#3d2ee0] sm:px-7 sm:py-4 sm:text-base">
+					<span className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-primary px-6 py-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/85 sm:px-7 sm:py-4 sm:text-base">
 						Get started
 						<ArrowRight size={18} weight="bold" aria-hidden />
 					</span>

@@ -1,0 +1,159 @@
+displayName: Upstash
+domain: upstash.com
+docsUrl: https://upstash.com/docs/devops/developer-api/introduction
+description: Manage Redis databases and backups, Vector and Search indexes, QStash accounts, team members and audit logs with the Upstash Developer API.
+recommendedAuth: api_key
+factory:
+  note: |
+    Store both Upstash fields on the same connection. For example, run `pnpm corsair setup --plugin=upstash --tenant=acme email="$UPSTASH_EMAIL" api_key="$UPSTASH_API_KEY"`. For an SDK client without a credential store, use `upstash({ email: process.env.UPSTASH_EMAIL, key: process.env.UPSTASH_API_KEY })`.
+overviewNote: |
+  In a native Upstash account, open **Account → Developer API** and create a key. Connect the account email as `email` and the Developer API key as `api_key`. For standalone use without a credential store, pass `upstash({ email, key })`. A read-only key works for inventory and statistics. Changes require a read/write key and sufficient team permissions.
+
+  Inventory calls return resource metadata and omit connection passwords and tokens. The QStash token rotation calls and Redis password reset can return credentials. Treat their results as secrets. To rotate QStash tokens without downtime, deploy the pair from `qstash.nextToken` and then call `qstash.rollToken` with the SHA-256 hash of the deployed token.
+
+  These operations manage Upstash resources. Redis commands, Vector queries and publishing QStash messages use separate product APIs.
+examples:
+  read:
+    path: redis.list
+    title: List Redis databases
+    args: {}
+  write:
+    path: redis.rename
+    title: Rename a Redis database
+    args: { id: resource-123, name: cache-staging }
+apiExamples:
+  redis.list:
+    args: {}
+  redis.get:
+    args: {"id": "resource-123", "credentials": "hide"}
+  redis.delete:
+    args: {"id": "resource-123"}
+  redis.create:
+    args: {"database_name": "myredis", "platform": "aws", "primary_region": "us-east-1"}
+  redis.rename:
+    args: {"id": "resource-123", "name": "example"}
+  redis.resetPassword:
+    args: {"id": "resource-123"}
+  redis.enableTls:
+    args: {"id": "resource-123"}
+  redis.enableEviction:
+    args: {"id": "resource-123"}
+  redis.disableEviction:
+    args: {"id": "resource-123"}
+  redis.enableAutoUpgrade:
+    args: {"id": "resource-123"}
+  redis.disableAutoUpgrade:
+    args: {"id": "resource-123"}
+  redis.changePlan:
+    args: {"id": "resource-123", "plan_name": "free"}
+  redis.updateBudget:
+    args: {"id": "resource-123", "budget": 1}
+  redis.updateRegions:
+    args: {"id": "resource-123", "read_regions": ["us-west-1", "us-west-2"]}
+  redis.moveToTeam:
+    args: {"team_id": "team-123", "database_id": "resource-123"}
+  redis.stats:
+    args: {"id": "resource-123", "period": "1h"}
+  redis.traffic:
+    args: {"id": "resource-123", "period": "1d"}
+  redis.insights:
+    args: {"id": "resource-123", "period": "3h", "replica": "example", "by": "region"}
+  backups.getAnalysis:
+    args: {"id": "resource-123", "backupid": "backup-123"}
+  backups.analyze:
+    args: {"id": "resource-123", "backupid": "backup-123"}
+  backups.list:
+    args: {"id": "resource-123"}
+  backups.create:
+    args: {"id": "resource-123", "name": "example"}
+  backups.delete:
+    args: {"id": "resource-123", "backup_id": "backup-123"}
+  backups.restore:
+    args: {"id": "resource-123", "backup_id": "backup-123"}
+  backups.enableDaily:
+    args: {"id": "resource-123"}
+  backups.disableDaily:
+    args: {"id": "resource-123"}
+  teams.list:
+    args: {}
+  auditLogs.list:
+    args: {}
+  teams.create:
+    args: {"team_name": "myteam", "copy_cc": true}
+  teams.delete:
+    args: {"id": "resource-123"}
+  teams.members:
+    args: {"team_id": "team-123"}
+  teams.addMember:
+    args: {"team_id": "team-123", "member_email": "teammate@example.com", "member_role": "admin"}
+  teams.removeMember:
+    args: {"team_id": "team-123", "member_email": "teammate@example.com"}
+  vector.list:
+    args: {}
+  vector.create:
+    args: {"name": "myindex", "region": "eu-west-1", "similarity_function": "COSINE", "dimension_count": 1024}
+  vector.get:
+    args: {"id": "resource-123"}
+  vector.delete:
+    args: {"id": "resource-123"}
+  vector.rename:
+    args: {"id": "resource-123", "name": "example"}
+  vector.resetPasswords:
+    args: {"id": "resource-123"}
+  vector.setPlan:
+    args: {"id": "resource-123", "target_plan": "free"}
+  vector.transfer:
+    args: {"id": "resource-123", "target_account": "resource-123"}
+  vector.globalStats:
+    args: {}
+  vector.stats:
+    args: {"id": "resource-123", "period": "1h"}
+  search.list:
+    args: {}
+  search.create:
+    args: {"name": "mySearchIndex", "region": "eu-west-1", "type": "free"}
+  search.get:
+    args: {"id": "resource-123"}
+  search.delete:
+    args: {"id": "resource-123"}
+  search.globalStats:
+    args: {}
+  search.stats:
+    args: {"id": "resource-123", "period": "1h"}
+  search.resetPassword:
+    args: {"id": "resource-123"}
+  search.transfer:
+    args: {"id": "resource-123", "target_account": "resource-123"}
+  search.rename:
+    args: {"id": "resource-123", "name": "new-index-name"}
+  qstash.list:
+    args: {}
+  qstash.get:
+    args: {"id": "resource-123"}
+  qstash.resetToken:
+    args: {"id": "resource-123"}
+  qstash.nextToken:
+    args: {"id": "resource-123"}
+  qstash.rollToken:
+    call: |
+      {
+        id: 'resource-123',
+        next_token_hash: createHash('sha256').update(deployedToken, 'utf8').digest('hex'),
+      }
+    args: {"id": "resource-123", "next_token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}
+  qstash.setPlan:
+    args: {"id": "resource-123", "plan_name": "paid"}
+  qstash.stats:
+    args: {"id": "resource-123", "period": "1h"}
+  qstash.ipv4:
+    args: {}
+  qstash.moveToTeam:
+    args: {"qstash_id": "resource-123", "target_team_id": "resource-123"}
+  qstash.updateBudget:
+    args: {"id": "resource-123", "budget": 100}
+  qstash.enableProdPack:
+    args: {"id": "resource-123"}
+  qstash.disableProdPack:
+    args: {"id": "resource-123"}
+apiNotes:
+  qstash.rollToken: "Import `createHash` from `node:crypto`. Set `deployedToken` to the exact `next_token` or `next_read_only_token` your application now uses. Upstash rejects a mismatched hash with HTTP 409."

@@ -1,6 +1,7 @@
-import { logEventFromContext } from 'corsair/core';
+import { logEventFromContext, saveChanges } from 'corsair/core';
 import type { SlackWebhooks } from '../index';
 
+import { toFileChanges } from './changes';
 import { createSlackEventMatch, verifySlackWebhookSignature } from './types';
 
 export const created: SlackWebhooks['fileCreated'] = {
@@ -32,22 +33,8 @@ export const created: SlackWebhooks['fileCreated'] = {
 			userId: event.user_id,
 		});
 
-		let corsairEntityId = '';
-
-		if (ctx.db.files && event.file_id) {
-			try {
-				const entity = await ctx.db.files.upsertByEntityId(event.file_id, {
-					...event,
-					id: event.file_id,
-					created: parseFloat(event.event_ts),
-					timestamp: parseFloat(event.event_ts),
-				});
-
-				corsairEntityId = entity?.id || '';
-			} catch (error) {
-				console.warn('Failed to save file to database:', error);
-			}
-		}
+		const saved = await saveChanges(ctx, toFileChanges(request.payload));
+		if ('error' in saved) return saved;
 
 		await logEventFromContext(
 			ctx,
@@ -58,7 +45,7 @@ export const created: SlackWebhooks['fileCreated'] = {
 
 		return {
 			success: true,
-			corsairEntityId,
+			corsairEntityId: saved.corsairEntityId,
 			data: event,
 		};
 	},
@@ -93,21 +80,8 @@ export const publicFile: SlackWebhooks['filePublic'] = {
 			userId: event.user_id,
 		});
 
-		let corsairEntityId = '';
-
-		if (ctx.db.files && event.file_id) {
-			try {
-				const entity = await ctx.db.files.upsertByEntityId(event.file_id, {
-					...event,
-					id: event.file_id,
-					user: event.user_id,
-				});
-
-				corsairEntityId = entity?.id || '';
-			} catch (error) {
-				console.warn('Failed to update file in database:', error);
-			}
-		}
+		const saved = await saveChanges(ctx, toFileChanges(request.payload));
+		if ('error' in saved) return saved;
 
 		await logEventFromContext(
 			ctx,
@@ -118,7 +92,7 @@ export const publicFile: SlackWebhooks['filePublic'] = {
 
 		return {
 			success: true,
-			corsairEntityId,
+			corsairEntityId: saved.corsairEntityId,
 			data: event,
 		};
 	},
@@ -154,21 +128,8 @@ export const shared: SlackWebhooks['fileShared'] = {
 			channelId: event.channel_id,
 		});
 
-		let corsairEntityId = '';
-
-		if (ctx.db.files && event.file_id) {
-			try {
-				const entity = await ctx.db.files.upsertByEntityId(event.file_id, {
-					...event,
-					id: event.file_id,
-					user: event.user_id,
-				});
-
-				corsairEntityId = entity?.id || '';
-			} catch (error) {
-				console.warn('Failed to update file in database:', error);
-			}
-		}
+		const saved = await saveChanges(ctx, toFileChanges(request.payload));
+		if ('error' in saved) return saved;
 
 		await logEventFromContext(
 			ctx,
@@ -179,7 +140,7 @@ export const shared: SlackWebhooks['fileShared'] = {
 
 		return {
 			success: true,
-			corsairEntityId,
+			corsairEntityId: saved.corsairEntityId,
 			data: event,
 		};
 	},

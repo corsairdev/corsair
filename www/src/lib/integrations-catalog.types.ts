@@ -15,6 +15,8 @@ export type IntegrationCatalogEntry = {
 	defaultAuthType: IntegrationAuthType;
 	counts: IntegrationCounts;
 	totalOperations: number;
+	/** scripts/plugin-categories.json id; set by the /integrations page. */
+	category?: string;
 };
 
 export type IntegrationsCatalog = {

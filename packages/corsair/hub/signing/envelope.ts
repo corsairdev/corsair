@@ -64,6 +64,13 @@ export type ServerDeliveryAckBody = {
 	sync?: {
 		encrypted: string;
 	};
+	/** Encrypted vendor subscription returned by webhook.subscribe deliveries. */
+	subscription?: {
+		encrypted: string;
+	};
+	/** Typed refusal from a webhook.subscribe or webhook.unsubscribe delivery. */
+	code?: string;
+	scope?: string;
 	/** Workflow execution outcome returned by `run` deliveries. */
 	run?: RunResultPayload;
 	/** Read-only script outcome returned by `probe` deliveries. */

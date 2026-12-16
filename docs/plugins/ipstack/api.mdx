@@ -1,0 +1,343 @@
+---
+title: "IPstack API reference"
+sidebarTitle: "API"
+description: "API reference for the IPstack plugin in Corsair: every `ipstack.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Addresses
+
+### bulk
+
+`addresses.bulk`
+
+Look up two to fifty addresses in one request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ipstack.api.addresses.bulk({
+	ips: ['192.0.2.1', '2001:db8::1'],
+	hostname: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `hostname` | `0 \| 1` | No | — |
+| `ips` | `(string \| string)[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ip: string | string,
+  type: ipv4 | ipv6,
+  hostname?: string | null,
+  continent_code?: string | null,
+  continent_name?: string | null,
+  country_code?: string | null,
+  country_name?: string | null,
+  region_code?: string | null,
+  region_name?: string | null,
+  city?: string | null,
+  zip?: string | null,
+  latitude?: number | null,
+  longitude?: number | null,
+  msa?: string | number | null,
+  dma?: string | number | null,
+  radius?: string | number | null,
+  ip_routing_type?: string | null,
+  connection_type?: string | null,
+  location?: {
+    geoname_id?: number | null,
+    capital?: string | null,
+    languages?: {
+      code?: string | null,
+      name?: string | null,
+      native?: string | null
+    }[] | null,
+    country_flag?: string | null,
+    country_flag_emoji?: string | null,
+    country_flag_emoji_unicode?: string | null,
+    calling_code?: string | null,
+    is_eu?: boolean | null
+  } | null,
+  time_zone?: {
+    id?: string | null,
+    current_time?: string | null,
+    gmt_offset?: number | null,
+    code?: string | null,
+    is_daylight_saving?: boolean | null
+  } | null,
+  currency?: {
+    code?: string | null,
+    name?: string | null,
+    plural?: string | null,
+    symbol?: string | null,
+    symbol_native?: string | null
+  } | null,
+  connection?: {
+    asn?: string | number | null,
+    isp?: string | null,
+    sld?: string | null,
+    tld?: string | null,
+    carrier?: string | null,
+    home?: boolean | null,
+    organization_type?: string | null,
+    isic_code?: string | number | null,
+    naics_code?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### lookup
+
+`addresses.lookup`
+
+Look up the location and available plan data for one IP address.
+
+**Risk:** `read`
+
+```ts
+await corsair.ipstack.api.addresses.lookup({ ip: '192.0.2.1', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `hostname` | `0 \| 1` | No | — |
+| `ip` | `string \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| string` | Yes | — |
+| `type` | `ipv4 \| ipv6` | Yes | — |
+| `hostname` | `string \| null` | No | — |
+| `continent_code` | `string \| null` | No | — |
+| `continent_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `country_name` | `string \| null` | No | — |
+| `region_code` | `string \| null` | No | — |
+| `region_name` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `latitude` | `number \| null` | No | — |
+| `longitude` | `number \| null` | No | — |
+| `msa` | `string \| number \| null` | No | — |
+| `dma` | `string \| number \| null` | No | — |
+| `radius` | `string \| number \| null` | No | — |
+| `ip_routing_type` | `string \| null` | No | — |
+| `connection_type` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `time_zone` | `object \| null` | No | — |
+| `currency` | `object \| null` | No | — |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  geoname_id?: number | null,
+  capital?: string | null,
+  languages?: {
+    code?: string | null,
+    name?: string | null,
+    native?: string | null
+  }[] | null,
+  country_flag?: string | null,
+  country_flag_emoji?: string | null,
+  country_flag_emoji_unicode?: string | null,
+  calling_code?: string | null,
+  is_eu?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_zone full type">
+
+```text
+{
+  id?: string | null,
+  current_time?: string | null,
+  gmt_offset?: number | null,
+  code?: string | null,
+  is_daylight_saving?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  plural?: string | null,
+  symbol?: string | null,
+  symbol_native?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connection full type">
+
+```text
+{
+  asn?: string | number | null,
+  isp?: string | null,
+  sld?: string | null,
+  tld?: string | null,
+  carrier?: string | null,
+  home?: boolean | null,
+  organization_type?: string | null,
+  isic_code?: string | number | null,
+  naics_code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### requester
+
+`addresses.requester`
+
+Read the public IP address of the runtime making the request.
+
+**Risk:** `read`
+
+```ts
+await corsair.ipstack.api.addresses.requester({ hostname: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `language` | `string` | No | — |
+| `hostname` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ip` | `string \| string` | Yes | — |
+| `type` | `ipv4 \| ipv6` | Yes | — |
+| `hostname` | `string \| null` | No | — |
+| `continent_code` | `string \| null` | No | — |
+| `continent_name` | `string \| null` | No | — |
+| `country_code` | `string \| null` | No | — |
+| `country_name` | `string \| null` | No | — |
+| `region_code` | `string \| null` | No | — |
+| `region_name` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `zip` | `string \| null` | No | — |
+| `latitude` | `number \| null` | No | — |
+| `longitude` | `number \| null` | No | — |
+| `msa` | `string \| number \| null` | No | — |
+| `dma` | `string \| number \| null` | No | — |
+| `radius` | `string \| number \| null` | No | — |
+| `ip_routing_type` | `string \| null` | No | — |
+| `connection_type` | `string \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `time_zone` | `object \| null` | No | — |
+| `currency` | `object \| null` | No | — |
+| `connection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="location full type">
+
+```text
+{
+  geoname_id?: number | null,
+  capital?: string | null,
+  languages?: {
+    code?: string | null,
+    name?: string | null,
+    native?: string | null
+  }[] | null,
+  country_flag?: string | null,
+  country_flag_emoji?: string | null,
+  country_flag_emoji_unicode?: string | null,
+  calling_code?: string | null,
+  is_eu?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="time_zone full type">
+
+```text
+{
+  id?: string | null,
+  current_time?: string | null,
+  gmt_offset?: number | null,
+  code?: string | null,
+  is_daylight_saving?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currency full type">
+
+```text
+{
+  code?: string | null,
+  name?: string | null,
+  plural?: string | null,
+  symbol?: string | null,
+  symbol_native?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="connection full type">
+
+```text
+{
+  asn?: string | number | null,
+  isp?: string | null,
+  sld?: string | null,
+  tld?: string | null,
+  carrier?: string | null,
+  home?: boolean | null,
+  organization_type?: string | null,
+  isic_code?: string | number | null,
+  naics_code?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,668 @@
+---
+title: "Circle API: Forms"
+sidebarTitle: "Forms"
+description: "Circle API reference for Forms: 8 `circleso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Circle API reference](/plugins/circleso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`forms.create`
+
+Creates a draft form in the current community, even if it has no forms yet. Only a nonblank name is required; there are no optional creation inputs. Uses the same default settings and elements as UI creation: title, subtitle, name field, required email field, and submit button. Returns the new form with its ID and elements. Use the existing update operation to change settings or elements.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.forms.create({ name: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Required form name, up to 255 characters. Must not be blank or whitespace-only. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  after_submission_action?: string | null,
+  embed_display_format?: string | null,
+  popup_delay?: number | null,
+  popup_frequency?: number | null,
+  name?: string | null,
+  redirect_url?: string | null | null,
+  status?: string | null,
+  thank_you_page_body?: string | null | null,
+  thank_you_page_title?: string | null | null,
+  updated_at?: string | null,
+  submissions_count?: number | null,
+  elements?: {
+    id?: number | null,
+    elementable_id?: number | null,
+    type?: string | null,
+    position?: number | null,
+    attributes?: {
+    } | null,
+    parent_element_id?: number | null | null,
+    children?: {
+    }[] | null
+  }[] | null,
+  embed_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null,
+  standalone_page_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`forms.delete`
+
+Permanently deletes a form along with its elements and submissions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.forms.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Form ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null,
+  message?: string | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`forms.duplicate`
+
+Creates a copy of a form and its elements as a new draft form, named after the original with " (copy)" appended. Returns the new form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.forms.duplicate({ id: 'doc_8f2k1x9q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the form to duplicate |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  after_submission_action?: string | null,
+  embed_display_format?: string | null,
+  popup_delay?: number | null,
+  popup_frequency?: number | null,
+  name?: string | null,
+  redirect_url?: string | null | null,
+  status?: string | null,
+  thank_you_page_body?: string | null | null,
+  thank_you_page_title?: string | null | null,
+  updated_at?: string | null,
+  submissions_count?: number | null,
+  elements?: {
+    id?: number | null,
+    elementable_id?: number | null,
+    type?: string | null,
+    position?: number | null,
+    attributes?: {
+    } | null,
+    parent_element_id?: number | null | null,
+    children?: {
+    }[] | null
+  }[] | null,
+  embed_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null,
+  standalone_page_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`forms.get`
+
+Returns a form by ID with its settings, styles, submission count and element tree. Element IDs from this response are needed to update the form's elements and to submit answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.forms.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Form ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `uid` | `string \| null` | No | — |
+| `after_submission_action` | `string \| null` | No | — |
+| `embed_display_format` | `string \| null` | No | — |
+| `popup_delay` | `number \| null` | No | — |
+| `popup_frequency` | `number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `redirect_url` | `string \| null \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `thank_you_page_body` | `string \| null \| null` | No | — |
+| `thank_you_page_title` | `string \| null \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `submissions_count` | `number \| null` | No | — |
+| `elements` | `object[] \| null` | No | The form's element tree, in display order. Returned when fetching, creating, updating or duplicating a single form; not included in list responses. |
+| `embed_styles` | `object \| null` | No | — |
+| `standalone_page_styles` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id?: number | null,
+  elementable_id?: number | null,
+  type?: string | null,
+  position?: number | null,
+  attributes?: {
+  } | null,
+  parent_element_id?: number | null | null,
+  children?: {
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="embed_styles full type">
+
+```text
+{
+  form?: {
+    backgroundColor?: string | null,
+    color?: string | null
+  } | null,
+  button?: {
+    backgroundColor?: string | null,
+    color?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="standalone_page_styles full type">
+
+```text
+{
+  form?: {
+    backgroundColor?: string | null,
+    color?: string | null
+  } | null,
+  button?: {
+    backgroundColor?: string | null,
+    color?: string | null
+  } | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`forms.list`
+
+Lists the community's forms, newest first, optionally filtered by a case-insensitive partial match on name. Elements are not included; fetch a single form to get its elements. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.forms.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+| `name` | `string` | No | Filter by form name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  after_submission_action?: string | null,
+  embed_display_format?: string | null,
+  popup_delay?: number | null,
+  popup_frequency?: number | null,
+  name?: string | null,
+  redirect_url?: string | null | null,
+  status?: string | null,
+  thank_you_page_body?: string | null | null,
+  thank_you_page_title?: string | null | null,
+  updated_at?: string | null,
+  submissions_count?: number | null,
+  elements?: {
+    id?: number | null,
+    elementable_id?: number | null,
+    type?: string | null,
+    position?: number | null,
+    attributes?: {
+    } | null,
+    parent_element_id?: number | null | null,
+    children?: {
+    }[] | null
+  }[] | null,
+  embed_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null,
+  standalone_page_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubmissions
+
+`forms.listSubmissions`
+
+Lists the submissions of a form, each with its creation time and the label and value of each form field. Results are paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.circleso.api.forms.listSubmissions({ form_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number` | Yes | Form ID |
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of records per page. Defaults to 10, max 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| null` | No | — |
+| `per_page` | `number \| null` | No | — |
+| `has_next_page` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `page_count` | `number \| null` | No | — |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  id?: number | null,
+  created_at?: string | null,
+  fields?: {
+    field_id?: number | null,
+    label?: string | null,
+    value?: string | string[] | null | null,
+    hidden?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## submit
+
+`forms.submit`
+
+Submits answers to a published form. If submission_on_behalf_of matches a community member's email, the submission is recorded for that member. Otherwise, a supplied contact email field is used to find or create a contact. If neither identifies a contact, the submission is stored without a contact. Draft forms are rejected with a 422 response. Invalid answers are rejected with a message identifying the field element ID and validation reason; unknown element IDs are also rejected. Only visible field elements accept answers. Field validation error_details include element_id (the ID supplied in elements) and elementable_id (the field definition ID).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.forms.submit({
+	form_id: 1,
+	elements: [{ id: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number` | Yes | Form ID |
+| `elements` | `object[]` | Yes | — |
+| `submission_on_behalf_of` | `string \| null` | No | Email of a community member to record the submission for. If it does not match a member, the form's contact email field is used instead. |
+| `marketing_consent` | `boolean` | No | Consent to marketing emails. When the form shows a marketing consent checkbox, false or omission prevents subscription for a new contact; existing subscriptions are unchanged. |
+
+<AccordionGroup>
+<Accordion title="elements full type">
+
+```text
+{
+  id: number,
+  value?: string | null,
+  value_json?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`forms.update`
+
+Updates a form's settings and styles, and its elements when a non-empty elements list is sent. Unspecified settings remain unchanged, except that sending a non-empty elements list also publishes a draft form.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.circleso.api.forms.update({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | Form ID |
+| `name` | `string` | No | Internal name of the form. |
+| `after_submission_action` | `thank_you_page \| redirect` | No | What happens after a submission: show the thank you page or redirect to redirect_url. |
+| `embed_display_format` | `inline \| popup` | No | Whether the embedded form renders inline on the page or as a popup. |
+| `redirect_url` | `string \| null` | No | URL to redirect to after submission. Required when after_submission_action is redirect. |
+| `status` | `draft \| published` | No | Publication status of the form. Only published forms accept submissions. |
+| `thank_you_page_title` | `string \| null` | No | Thank you page title, up to 255 characters. Required when after_submission_action is thank_you_page. |
+| `thank_you_page_body` | `string \| null` | No | Thank you page body text. Required when after_submission_action is thank_you_page. |
+| `popup_delay` | `number` | No | Seconds to wait before showing the popup form. |
+| `popup_frequency` | `number` | No | Days before the popup appears again for a visitor who closed it. |
+| `embed_styles` | `object \| null` | No | Colors used when the form is embedded on another site. |
+| `standalone_page_styles` | `object \| null` | No | Colors used on the form's standalone page. |
+| `elements` | `object[]` | No | Full list of form elements to keep. Applied only when the array is non-empty; an empty array is ignored and leaves the form's elements unchanged. Elements with an existing id are updated, elements without an id are created, and existing elements left out are deleted, except fields that already have submissions, which are hidden instead. Sending a non-empty list for a draft form also publishes it. |
+
+<AccordionGroup>
+<Accordion title="embed_styles full type">
+
+```text
+{
+  form?: {
+    backgroundColor?: string,
+    color?: string
+  },
+  button?: {
+    backgroundColor?: string,
+    color?: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="standalone_page_styles full type">
+
+```text
+{
+  form?: {
+    backgroundColor?: string,
+    color?: string
+  },
+  button?: {
+    backgroundColor?: string,
+    color?: string
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="elements full type">
+
+```text
+{
+  id?: number | null,
+  position?: number,
+  type?: text | field | button | layout,
+  parent_element_id?: number | null,
+  attributes?: {
+  },
+  children?: {
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  uid?: string | null,
+  after_submission_action?: string | null,
+  embed_display_format?: string | null,
+  popup_delay?: number | null,
+  popup_frequency?: number | null,
+  name?: string | null,
+  redirect_url?: string | null | null,
+  status?: string | null,
+  thank_you_page_body?: string | null | null,
+  thank_you_page_title?: string | null | null,
+  updated_at?: string | null,
+  submissions_count?: number | null,
+  elements?: {
+    id?: number | null,
+    elementable_id?: number | null,
+    type?: string | null,
+    position?: number | null,
+    attributes?: {
+    } | null,
+    parent_element_id?: number | null | null,
+    children?: {
+    }[] | null
+  }[] | null,
+  embed_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null,
+  standalone_page_styles?: {
+    form?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null,
+    button?: {
+      backgroundColor?: string | null,
+      color?: string | null
+    } | null
+  } | null | null
+} | {
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

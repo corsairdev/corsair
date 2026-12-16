@@ -1,0 +1,3040 @@
+{
+  "source": "https://api-docs.mydatascope.com/external-api.yaml",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "answers.changeStatus",
+      "method": "POST",
+      "path": "/api/external/change_state",
+      "tag": "answers",
+      "summary": "Set the status of a form answer by form name and answer code",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "form_state_id": {
+            "minimum": 1,
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_name", "form_code", "form_state_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["ok"]
+          },
+          "form_answer": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": ["status", "form_answer"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "answers.list",
+      "method": "GET",
+      "path": "/api/external/v5/answers",
+      "tag": "answers",
+      "summary": "Page through form answers with optional custom fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "location_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "version": {
+            "type": "string",
+            "enum": ["v1", "v2", "v3", "v4", "v5"],
+            "x-corsair-in": "query"
+          },
+          "custom_fields": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "days_limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "x-corsair-in": "query"
+          },
+          "date_modified": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "order_date": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "sort_order": {
+            "type": "string",
+            "enum": ["asc", "desc"],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "form_name": {
+              "type": "string"
+            },
+            "form_code": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "form_state": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "form_id": {
+              "type": "integer"
+            },
+            "form_answer_id": {
+              "type": "integer"
+            },
+            "answers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "nullable": true
+            },
+            "latitude": {
+              "type": "number",
+              "nullable": true
+            },
+            "longitude": {
+              "type": "number",
+              "nullable": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "answers.listFlat",
+      "method": "GET",
+      "path": "/api/external/v2/answers",
+      "tag": "answers",
+      "summary": "List form answers with question names as result fields",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "location_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "date_modified": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "form_name": {
+              "type": "string"
+            },
+            "form_code": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "form_state": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "form_id": {
+              "type": "integer"
+            },
+            "form_answer_id": {
+              "type": "integer"
+            },
+            "answers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "nullable": true
+            },
+            "latitude": {
+              "type": "number",
+              "nullable": true
+            },
+            "longitude": {
+              "type": "number",
+              "nullable": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "answers.listStatuses",
+      "method": "GET",
+      "path": "/api/external/list_states",
+      "tag": "answers",
+      "summary": "List account-defined answers statuses",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string"
+            },
+            "key": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ]
+            },
+            "identifier": {
+              "type": "string"
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "answers.listWithMetadata",
+      "method": "GET",
+      "path": "/api/external/answers",
+      "tag": "answers",
+      "summary": "List form answers and nested question metadata",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "location_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "form_name": {
+              "type": "string"
+            },
+            "form_code": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            },
+            "form_state": {
+              "type": "string"
+            },
+            "created_at": {
+              "type": "string"
+            },
+            "updated_at": {
+              "type": "string"
+            },
+            "form_id": {
+              "type": "integer"
+            },
+            "form_answer_id": {
+              "type": "integer"
+            },
+            "answers": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "nullable": true
+            },
+            "latitude": {
+              "type": "number",
+              "nullable": true
+            },
+            "longitude": {
+              "type": "number",
+              "nullable": true
+            }
+          },
+          "required": [],
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "answers.updateQuestion",
+      "method": "POST",
+      "path": "/api/external/change_form_answer",
+      "tag": "answers",
+      "summary": "Change an answer to a named form question",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_name": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "form_code": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "question_name": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "question_value": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "subform_index": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "form_name",
+          "form_code",
+          "question_name",
+          "question_value"
+        ]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": ["ok"]
+              },
+              "form_answer": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": ["status", "form_answer"],
+            "additionalProperties": true
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": ["ok"]
+                },
+                "form_answer": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": ["status", "form_answer"],
+              "additionalProperties": true
+            },
+            "minItems": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "assets.create",
+      "method": "POST",
+      "path": "/api/external/assets",
+      "tag": "assets",
+      "summary": "Create an asset",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "asset_type_id": {
+            "type": "integer"
+          },
+          "custom_fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "asset_type_field_id": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": ["asset_type_field_id", "value"]
+            }
+          },
+          "location_id": {
+            "type": "integer"
+          },
+          "category": {
+            "type": "string"
+          },
+          "purchase_date": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name", "asset_type_id", "custom_fields"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "AssetDetail"
+          }
+        },
+        "required": ["asset"]
+      }
+    },
+    {
+      "id": "assets.get",
+      "method": "GET",
+      "path": "/api/external/assets/{id}",
+      "tag": "assets",
+      "summary": "Get an asset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "AssetDetail"
+          }
+        },
+        "required": ["asset"]
+      }
+    },
+    {
+      "id": "assets.list",
+      "method": "GET",
+      "path": "/api/external/assets",
+      "tag": "assets",
+      "summary": "List assets",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "asset_type_id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "code": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "cursor": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "include_decommissioned": {
+            "oneOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "location_id": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "modified_since": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "assets": {
+            "type": "array",
+            "items": {
+              "$ref": "Asset"
+            }
+          },
+          "next_cursor": {
+            "nullable": true,
+            "type": "string"
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": ["assets", "next_cursor", "limit"]
+      }
+    },
+    {
+      "id": "assets.update",
+      "method": "PATCH",
+      "path": "/api/external/assets/{id}",
+      "tag": "assets",
+      "summary": "Update an asset",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-corsair-in": "path"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "custom_fields": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "asset_type_field_id": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": ["asset_type_field_id", "value"]
+            }
+          },
+          "location_id": {
+            "nullable": true
+          },
+          "code": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "asset_type_id": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "asset": {
+            "$ref": "AssetDetail"
+          }
+        },
+        "required": ["asset"]
+      }
+    },
+    {
+      "id": "forms.getResponseSchema",
+      "method": "GET",
+      "path": "/api/external/form_schema/{formId}",
+      "tag": "forms",
+      "summary": "Get the response schema for a form",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "formId": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["formId"]
+      },
+      "output": {
+        "type": "object"
+      }
+    },
+    {
+      "id": "forms.list",
+      "method": "GET",
+      "path": "/api/external/tasks_forms_flow",
+      "tag": "forms",
+      "summary": "List forms available to this connection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "type"
+            },
+            "key": {
+              "type": "string",
+              "description": "key"
+            },
+            "label": {
+              "type": "string",
+              "description": "label"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "listItems.create",
+      "method": "POST",
+      "path": "/api/external/metadata_object",
+      "tag": "listItems",
+      "summary": "Create a list element",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata_type": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "list_object": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "attribute1": {
+                "type": "string"
+              },
+              "attribute2": {
+                "type": "string"
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["metadata_type", "list_object"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribute1": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribute2": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "listItems.get",
+      "method": "GET",
+      "path": "/api/external/metadata_object",
+      "tag": "listItems",
+      "summary": "Get one element of a named list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata_type": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "metadata_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["metadata_type", "metadata_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribute1": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribute2": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "listItems.list",
+      "method": "GET",
+      "path": "/api/external/metadata_objects",
+      "tag": "listItems",
+      "summary": "List elements in a named list",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata_type": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["metadata_type"]
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ]
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "code": {
+              "type": "string",
+              "nullable": true
+            },
+            "attribute1": {
+              "type": "string",
+              "nullable": true
+            },
+            "attribute2": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "listItems.update",
+      "method": "POST",
+      "path": "/api/external/metadata_object/{id}",
+      "tag": "listItems",
+      "summary": "Update a list element",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "path"
+          },
+          "list_object": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "attribute1": {
+                "type": "string"
+              },
+              "attribute2": {
+                "type": "string"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "list_object"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribute1": {
+            "type": "string",
+            "nullable": true
+          },
+          "attribute2": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lists.create",
+      "method": "POST",
+      "path": "/api/external/metadata_types",
+      "tag": "lists",
+      "summary": "Create a reference list",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "list": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "list_type": {
+                "type": "string",
+                "enum": ["standard", "percent", "price"]
+              }
+            },
+            "required": ["name", "code", "list_type"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["list"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "list_type": {
+            "type": "string"
+          },
+          "length": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lists.replaceItems",
+      "method": "POST",
+      "path": "/api/external/metadata_objects/bulk_update",
+      "tag": "lists",
+      "summary": "Replace list elements and deactivate omitted entries",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "metadata_type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "list_objects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "description": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                },
+                "attribute1": {
+                  "type": "string"
+                },
+                "attribute2": {
+                  "type": "string"
+                }
+              },
+              "required": ["code", "name"],
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["metadata_type", "name", "list_objects"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "list_type": {
+            "type": "string"
+          },
+          "length": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "lists.update",
+      "method": "POST",
+      "path": "/api/external/metadata_types/{id}",
+      "tag": "lists",
+      "summary": "Update a reference list",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "path"
+          },
+          "list": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "list_type": {
+                "type": "string",
+                "enum": ["standard", "percent", "price"]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "list"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string"
+          },
+          "list_type": {
+            "type": "string"
+          },
+          "length": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "locations.create",
+      "method": "POST",
+      "path": "/api/external/locations",
+      "tag": "locations",
+      "summary": "Create a location",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "company_code": {
+                "type": "string"
+              },
+              "company_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "latitude": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "longitude": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": ["name"],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["location"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "company_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "company_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "nullable": true
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "locations.list",
+      "method": "GET",
+      "path": "/api/external/locations",
+      "tag": "locations",
+      "summary": "List locations visible to the connection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "string",
+                  "minLength": 1
+                }
+              ]
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            },
+            "description": {
+              "type": "string",
+              "nullable": true
+            },
+            "code": {
+              "type": "string",
+              "nullable": true
+            },
+            "address": {
+              "type": "string",
+              "nullable": true
+            },
+            "city": {
+              "type": "string",
+              "nullable": true
+            },
+            "country": {
+              "type": "string",
+              "nullable": true
+            },
+            "phone": {
+              "type": "string",
+              "nullable": true
+            },
+            "company_code": {
+              "type": "string",
+              "nullable": true
+            },
+            "company_name": {
+              "type": "string",
+              "nullable": true
+            },
+            "email": {
+              "type": "string",
+              "nullable": true
+            },
+            "latitude": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "nullable": true
+            },
+            "longitude": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "nullable": true
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "locations.update",
+      "method": "POST",
+      "path": "/api/external/locations/{id}",
+      "tag": "locations",
+      "summary": "Update a location",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "path"
+          },
+          "location": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "address": {
+                "type": "string"
+              },
+              "city": {
+                "type": "string"
+              },
+              "country": {
+                "type": "string"
+              },
+              "phone": {
+                "type": "string"
+              },
+              "company_code": {
+                "type": "string"
+              },
+              "company_name": {
+                "type": "string"
+              },
+              "email": {
+                "type": "string"
+              },
+              "latitude": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "longitude": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id", "location"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "nullable": true
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "code": {
+            "type": "string",
+            "nullable": true
+          },
+          "address": {
+            "type": "string",
+            "nullable": true
+          },
+          "city": {
+            "type": "string",
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "nullable": true
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "company_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "company_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "email": {
+            "type": "string",
+            "nullable": true
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "nullable": true
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "measurements.create",
+      "method": "POST",
+      "path": "/api/external/assets/{asset_id}/measurements",
+      "tag": "assets",
+      "summary": "Register a measurement",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "type": "integer",
+            "x-corsair-in": "path"
+          },
+          "meter_id": {
+            "type": "integer"
+          },
+          "value": {
+            "type": "number",
+            "format": "float"
+          },
+          "measured_at": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["asset_id", "meter_id", "value"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "measurement": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "meter_id": {
+                "type": "integer"
+              },
+              "value": {
+                "type": "string"
+              },
+              "unit": {
+                "type": "string"
+              },
+              "measured_at": {
+                "type": "string"
+              },
+              "created_at": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "meter_id",
+              "value",
+              "unit",
+              "measured_at",
+              "created_at",
+              "status"
+            ]
+          }
+        },
+        "required": ["measurement"]
+      }
+    },
+    {
+      "id": "measurements.list",
+      "method": "GET",
+      "path": "/api/external/assets/{asset_id}/measurements",
+      "tag": "assets",
+      "summary": "List the measurements of an asset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "asset_id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-corsair-in": "path"
+          },
+          "cursor": {
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "oneOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "meter_id": {
+            "oneOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["asset_id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "measurements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                },
+                "meter_id": {
+                  "type": "integer"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": "string"
+                },
+                "measured_at": {
+                  "type": "string",
+                  "nullable": true
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "meter_id",
+                "value",
+                "unit",
+                "measured_at",
+                "created_at",
+                "status"
+              ]
+            }
+          },
+          "next_cursor": {
+            "type": "integer",
+            "nullable": true,
+            "description": "Id of the last reading returned. `null` when the asset has no readings yet and no cursor was sent: call again later without a cursor."
+          },
+          "limit": {
+            "type": "integer"
+          }
+        },
+        "required": ["measurements", "next_cursor", "limit"]
+      }
+    },
+    {
+      "id": "signatures.list",
+      "method": "GET",
+      "path": "/api/external/signatures/list",
+      "tag": "signatures",
+      "summary": "Page through signature request status and signer progress",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "x-corsair-in": "query"
+          },
+          "since": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "signature_requests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "form_signature_request_id": {
+                  "type": "integer"
+                },
+                "form_answer_id": {
+                  "type": "integer"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "created_at": {
+                  "type": "string"
+                },
+                "updated_at": {
+                  "type": "string"
+                },
+                "signers": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                }
+              },
+              "required": [],
+              "additionalProperties": true
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": ["signature_requests", "next_cursor"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tasks.assign",
+      "method": "POST",
+      "path": "/api/external/assign_task",
+      "tag": "tasks",
+      "summary": "Schedule a form task for a user",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "form_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "user_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "date": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "gap": {
+            "minimum": 0,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "mandatory": {
+            "type": "string",
+            "enum": ["for_nobody", "for_one", "for_everyone"],
+            "x-corsair-in": "query"
+          },
+          "late_response_allowed": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "l_code": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "location_name": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "location_address": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "l_phone": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "l_email": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "c_name": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "c_code": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "latitude": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "longitude": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "task_instruction": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "code": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["form_id", "user_id"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "result": {
+                "type": "string",
+                "enum": ["ok"]
+              },
+              "task": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": ["result"],
+            "additionalProperties": true
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "form_id": {
+                  "anyOf": [
+                    {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  ]
+                },
+                "user_id": {
+                  "anyOf": [
+                    {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  ]
+                }
+              },
+              "required": ["form_id", "user_id"],
+              "additionalProperties": true
+            },
+            "minItems": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "tasks.get",
+      "method": "GET",
+      "path": "/api/external/task_assigns/{id}",
+      "tag": "tasks",
+      "summary": "Get a task assignment by its internal ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "assign_id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "start_time": {
+            "type": "string"
+          },
+          "form_name": {
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tasks.list",
+      "method": "GET",
+      "path": "/api/external/task_assigns",
+      "tag": "tasks",
+      "summary": "List task assignments by date and status",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "completed",
+              "incomplete",
+              "assigned",
+              "accepted",
+              "rejected"
+            ],
+            "x-corsair-in": "query"
+          },
+          "location_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "user_email": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 300,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "task_assigns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                "assign_id": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "start_time": {
+                  "type": "string"
+                },
+                "form_name": {
+                  "type": "string"
+                }
+              },
+              "required": ["id"],
+              "additionalProperties": true
+            }
+          },
+          "total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "limit": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "offset": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": ["task_assigns", "total", "limit", "offset"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tickets.create",
+      "method": "POST",
+      "path": "/api/external/findings/create",
+      "tag": "tickets",
+      "summary": "Create a ticket and assign users",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "author_email": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "expiration_date": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "location_name": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "creation_date": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "location_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "type": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "paused", "closed"],
+            "x-corsair-in": "query"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["low", "medium", "high", "critical"],
+            "x-corsair-in": "query"
+          },
+          "assignees": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "invitees": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "minimum": 1,
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  ]
+                },
+                "minItems": 1,
+                "maxItems": 100
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["name", "description", "expiration_date", "assignees"]
+      },
+      "output": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "finding": {
+                "type": "object",
+                "additionalProperties": true
+              }
+            },
+            "required": ["id"],
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "finding": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "code": {
+                    "type": "integer"
+                  },
+                  "name": {
+                    "type": "string"
+                  },
+                  "description": {
+                    "type": "string"
+                  },
+                  "status": {
+                    "type": "string"
+                  },
+                  "priority": {
+                    "type": "string"
+                  }
+                },
+                "required": ["id"],
+                "additionalProperties": true
+              }
+            },
+            "required": ["finding"],
+            "additionalProperties": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "tickets.get",
+      "method": "GET",
+      "path": "/api/external/findings/get/{id}",
+      "tag": "tickets",
+      "summary": "Get a ticket by its document ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "code": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "priority": {
+            "type": "string"
+          }
+        },
+        "required": ["id"],
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tickets.list",
+      "method": "GET",
+      "path": "/api/external/findings/list",
+      "tag": "tickets",
+      "summary": "List tickets by date or associated asset",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "end": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "string",
+            "enum": ["open", "in_progress", "paused", "closed"],
+            "x-corsair-in": "query"
+          },
+          "task_form_id": {
+            "minimum": 1,
+            "type": "integer",
+            "x-corsair-in": "query"
+          },
+          "asset_id": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "minLength": 1
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "x-corsair-in": "query"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "code": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "priority": {
+              "type": "string"
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": true
+        }
+      }
+    },
+    {
+      "id": "tickets.listTypes",
+      "method": "GET",
+      "path": "/api/external/findings/types",
+      "tag": "tickets",
+      "summary": "List available ticket types",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "search": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "description": "id"
+            },
+            "name": {
+              "type": "string",
+              "description": "name"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "users.list",
+      "method": "GET",
+      "path": "/api/external/list_users",
+      "tag": "users",
+      "summary": "List users visible to the connection",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "description": "type"
+            },
+            "user_key": {
+              "type": "integer",
+              "description": "user_key"
+            },
+            "identifier": {
+              "type": "string",
+              "description": "identifier"
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {
+    "Asset": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "blocked": {
+          "type": "boolean"
+        },
+        "asset_type": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": ["id", "name"]
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "name", "code"],
+          "nullable": true
+        },
+        "category": {
+          "type": "string",
+          "nullable": true
+        },
+        "model": {
+          "type": "string",
+          "nullable": true
+        },
+        "manufacturer": {
+          "type": "string",
+          "nullable": true
+        },
+        "purchase_date": {
+          "type": "string",
+          "nullable": true
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "custom_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset_type_field_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "field_type": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": ["asset_type_field_id", "name", "field_type", "value"]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "status",
+        "blocked",
+        "asset_type",
+        "location",
+        "category",
+        "model",
+        "manufacturer",
+        "purchase_date",
+        "description",
+        "created_at",
+        "updated_at",
+        "custom_fields"
+      ]
+    },
+    "AssetDetail": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "code": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "blocked": {
+          "type": "boolean"
+        },
+        "asset_type": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string",
+              "nullable": true
+            }
+          },
+          "required": ["id", "name"]
+        },
+        "location": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "code": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "name", "code"],
+          "nullable": true
+        },
+        "category": {
+          "type": "string",
+          "nullable": true
+        },
+        "model": {
+          "type": "string",
+          "nullable": true
+        },
+        "manufacturer": {
+          "type": "string",
+          "nullable": true
+        },
+        "purchase_date": {
+          "type": "string",
+          "nullable": true
+        },
+        "description": {
+          "type": "string",
+          "nullable": true
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "updated_at": {
+          "type": "string"
+        },
+        "custom_fields": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "asset_type_field_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "field_type": {
+                "type": "string"
+              },
+              "value": {
+                "type": "string"
+              }
+            },
+            "required": ["asset_type_field_id", "name", "field_type", "value"]
+          }
+        },
+        "meters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "meter_id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string",
+                "nullable": true
+              },
+              "unit": {
+                "type": "string"
+              },
+              "last_measurement": {
+                "type": "object",
+                "nullable": true,
+                "properties": {
+                  "value": {
+                    "type": "string"
+                  },
+                  "measured_at": {
+                    "type": "string"
+                  },
+                  "unit": {
+                    "type": "string"
+                  }
+                },
+                "required": ["value", "measured_at", "unit"]
+              }
+            },
+            "required": ["meter_id", "name", "unit", "last_measurement"]
+          }
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "name",
+        "status",
+        "blocked",
+        "asset_type",
+        "location",
+        "category",
+        "model",
+        "manufacturer",
+        "purchase_date",
+        "description",
+        "created_at",
+        "updated_at",
+        "custom_fields",
+        "meters"
+      ]
+    }
+  }
+}

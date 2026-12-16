@@ -21,7 +21,7 @@ type ToolStatus = 'running' | 'done';
 function Spinner() {
 	return (
 		<span
-			className="size-3.5 shrink-0 animate-spin rounded-full border-[1.5px] border-[#4a38f522] border-t-[#4a38f5]"
+			className="size-3.5 shrink-0 animate-spin rounded-full border-[1.5px] border-primary/15 border-t-primary"
 			aria-hidden
 		/>
 	);
@@ -31,11 +31,17 @@ function CheckMark() {
 	return (
 		<span className="combo-agent-check" aria-hidden>
 			<svg width="16" height="16" viewBox="0 0 24 24" fill="none">
-				<circle cx="12" cy="12" r="10" stroke="#4a38f522" strokeWidth="1.5" />
+				<circle
+					cx="12"
+					cy="12"
+					r="10"
+					stroke="color-mix(in oklab, var(--primary) 13%, transparent)"
+					strokeWidth="1.5"
+				/>
 				<path
 					className="combo-agent-check-path"
 					d="M7.5 12.5l3 3 6-7"
-					stroke="#4a38f5"
+					stroke="var(--primary)"
 					strokeWidth="1.75"
 					strokeLinecap="round"
 					strokeLinejoin="round"
@@ -56,7 +62,7 @@ function ToolRow({ tool, status }: { tool: ComboKbTool; status: ToolStatus }) {
 			<span
 				className={cn(
 					'absolute inset-y-0 left-0 w-[2px]',
-					status === 'running' ? 'bg-[#4a38f5]' : 'bg-transparent',
+					status === 'running' ? 'bg-primary' : 'bg-transparent',
 				)}
 				aria-hidden
 			/>
@@ -78,7 +84,7 @@ function ToolRow({ tool, status }: { tool: ComboKbTool; status: ToolStatus }) {
 				<p
 					className={cn(
 						'truncate text-[13px] font-medium leading-tight tracking-[-0.01em]',
-						status === 'running' ? 'text-[#1c1c1c]' : 'text-[#1c1c1c99]',
+						status === 'running' ? 'text-foreground' : 'text-muted-foreground',
 					)}
 				>
 					{status === 'running' ? `${tool.label}…` : tool.label}
@@ -87,8 +93,8 @@ function ToolRow({ tool, status }: { tool: ComboKbTool; status: ToolStatus }) {
 					className={cn(
 						'mt-0.5 truncate leading-tight',
 						status === 'done'
-							? 'combo-agent-result text-[12px] text-[#1c1c1c80]'
-							: 'font-[family-name:var(--landing-font-mono)] text-[10px] text-[#1c1c1c55]',
+							? 'combo-agent-result text-[12px] text-muted-foreground'
+							: 'font-[family-name:var(--font-code)] text-[10px] text-foreground/35',
 					)}
 				>
 					{status === 'done'
@@ -196,16 +202,16 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 	return (
 		<section id="agent" className="py-10 md:py-12">
 			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-				<h2 className="text-center font-[family-name:var(--landing-font-serif)] text-[clamp(1.5rem,3vw,2rem)] font-light tracking-[-0.03em] text-[#1c1c1c]">
+				<h2 className="text-center font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
 					Agent
 				</h2>
-				<p className="mx-auto mt-2 max-w-xl text-center text-[15px] leading-relaxed text-[#1c1c1c99]">
+				<p className="mx-auto mt-2 max-w-xl text-center text-[15px] leading-relaxed text-muted-foreground">
 					Use Corsair&apos;s MCP with your agent
 				</p>
 
-				<div className="mt-7 overflow-hidden rounded-md border border-[#1c1c1c]/10 bg-white shadow-[0_8px_32px_rgba(28,28,28,0.05),inset_0_1px_0_rgba(255,255,255,0.8)]">
-					<div className="border-b border-[#1c1c1c]/8 px-4 py-2.5 sm:px-5">
-						<span className="truncate text-[11px] font-medium tracking-[0.01em] text-[#1c1c1c80]">
+				<div className="mt-7 overflow-hidden rounded-md border border-foreground/10 bg-card shadow-[0_8px_32px_rgba(28,28,28,0.05),inset_0_1px_0_rgba(255,255,255,0.8)]">
+					<div className="border-b border-foreground/8 px-4 py-2.5 sm:px-5">
+						<span className="truncate text-[11px] font-medium tracking-[0.01em] text-muted-foreground">
 							{busy && currentTool
 								? `${currentTool.label}…`
 								: 'Corsair connected'}
@@ -234,18 +240,18 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 										/>
 									</span>
 								</span>
-								<p className="max-w-xs text-[13px] leading-relaxed text-[#1c1c1c66]">
+								<p className="max-w-xs text-[13px] leading-relaxed text-foreground/40">
 									The agent searches both apps before it answers.
 								</p>
 							</div>
 						) : (
 							<div className="flex flex-col gap-5">
-								<p className="combo-agent-row rounded-md bg-[#f0f0f0] px-3.5 py-3 text-[15px] leading-snug text-[#1c1c1c]">
+								<p className="combo-agent-row rounded-md bg-muted/50 px-3.5 py-3 text-[15px] leading-snug text-foreground">
 									{combo.kb.query}
 								</p>
 
 								{shownTools > 0 ? (
-									<ul className="divide-y divide-[#1c1c1c0c] overflow-hidden rounded-md border border-[#1c1c1c0f] bg-[#fafafa]/80">
+									<ul className="divide-y divide-border overflow-hidden rounded-md border border-border bg-muted/50/80">
 										{combo.kb.tools.slice(0, shownTools).map((t, i) => (
 											<ToolRow
 												key={`${t.op}-${t.label}`}
@@ -264,7 +270,7 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 									<div className="combo-agent-row min-w-0">
 										<p
 											aria-hidden={phase !== 'done'}
-											className="whitespace-pre-wrap text-[15px] leading-[1.7] text-[#1c1c1c]"
+											className="whitespace-pre-wrap text-[15px] leading-[1.7] text-foreground"
 										>
 											{combo.kb.answer.slice(0, chars)}
 											{phase === 'answer' ? (
@@ -287,7 +293,7 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 															phase === 'done' ? `${i * 70}ms` : undefined,
 													}}
 													className={cn(
-														'inline-flex items-center gap-2 rounded-full border border-[#1c1c1c]/10 bg-white py-1 pl-1 pr-2.5 text-[12px] font-medium text-[#1c1c1c] no-underline transition-[border-color,transform] hover:-translate-y-px hover:border-[#4a38f5]/35',
+														'inline-flex items-center gap-2 rounded-full border border-foreground/10 bg-card py-1 pl-1 pr-2.5 text-[12px] font-medium text-foreground no-underline transition-[border-color,transform] hover:-translate-y-px hover:border-primary/35',
 														phase === 'done' && 'combo-agent-row',
 													)}
 												>
@@ -295,7 +301,7 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 														id={s.appId}
 														displayName={s.appLabel}
 														size={20}
-														className="rounded-full border-[#1c1c1c]/10"
+														className="rounded-full border-foreground/10"
 													/>
 													<span>{s.label}</span>
 												</Link>
@@ -307,22 +313,22 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 						)}
 					</div>
 
-					<div className="border-t border-[#1c1c1c]/8 px-4 py-3.5 sm:px-5">
+					<div className="border-t border-foreground/8 px-4 py-3.5 sm:px-5">
 						<div
 							className={cn(
-								'flex items-end gap-2 rounded-md border bg-[#fafafa] p-2 transition-[border-color,box-shadow]',
+								'flex items-end gap-2 rounded-md border bg-muted/50 p-2 transition-[border-color,box-shadow]',
 								busy
-									? 'combo-agent-composer-busy border-[#4a38f540] bg-white'
-									: 'border-[#1c1c1c12]',
+									? 'combo-agent-composer-busy border-primary/25 bg-card'
+									: 'border-border',
 							)}
 						>
-							<p className="min-w-0 flex-1 px-2 py-1.5 text-[15px] leading-snug text-[#1c1c1c] sm:text-[16px]">
+							<p className="min-w-0 flex-1 px-2 py-1.5 text-[15px] leading-snug text-foreground sm:text-[16px]">
 								{combo.kb.query}
 							</p>
 							<span className="relative flex size-11 shrink-0 items-center justify-center">
 								{!busy ? (
 									<span
-										className="landing-send-cta-ring pointer-events-none absolute inset-0 rounded-full bg-[#4a38f5]"
+										className="landing-send-cta-ring pointer-events-none absolute inset-0 rounded-full bg-primary"
 										aria-hidden
 									/>
 								) : null}
@@ -338,7 +344,7 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 												: 'Agent is searching'
 									}
 									className={cn(
-										'relative z-10 flex size-11 touch-manipulation items-center justify-center rounded-full bg-[#4a38f5] text-white transition-[opacity,transform] hover:brightness-110 disabled:cursor-default disabled:opacity-55',
+										'relative z-10 flex size-11 touch-manipulation items-center justify-center rounded-full bg-primary text-primary-foreground transition-[opacity,transform] hover:brightness-110 disabled:cursor-default disabled:opacity-55',
 										!busy && 'landing-send-cta-pulse',
 									)}
 								>
@@ -352,7 +358,7 @@ export function KbDemo({ combo }: { combo: ComboData }) {
 						</div>
 					</div>
 					<noscript>
-						<p className="px-4 py-4 text-[15px] leading-[1.65] text-[#1c1c1c] sm:px-5">
+						<p className="px-4 py-4 text-[15px] leading-[1.65] text-foreground sm:px-5">
 							{combo.kb.answer}
 						</p>
 					</noscript>

@@ -1,0 +1,773 @@
+{
+  "id": "controld",
+  "displayName": "Control D",
+  "description": "Inspect and manage Control D DNS profiles, filters, restrictions, blocking rules, and endpoints.",
+  "npmPackageName": "@corsair-dev/controld",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 32,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "organization_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "controld.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read status and settings for the Control D account associated with the access token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { last_active?: number | null, proxy_access?: number | null, email_status?: number | null, status?: number | null, date?: string | null, PK?: string | null, twofa?: number | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.analytics.listLevels",
+      "shortPath": "analytics.listLevels",
+      "description": "List the available DNS analytics collection levels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { success?: boolean | null, body?: any | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.analytics.listRegions",
+      "shortPath": "analytics.listRegions",
+      "description": "List regions available for storing aggregate and detailed analytics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { success?: boolean | null, body?: any | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.endpoints.create",
+      "shortPath": "endpoints.create",
+      "description": "Provision a DNS endpoint using a selected profile. This may consume an endpoint allocation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Device name"
+          },
+          {
+            "key": "client_count",
+            "optional": false,
+            "type": "string",
+            "description": "Number of devices using this Endpoint"
+          },
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key of main profile to enforce on this device"
+          },
+          {
+            "key": "profile_id2",
+            "optional": true,
+            "type": "string",
+            "description": "Primary key of a second profile to enforce"
+          },
+          {
+            "key": "icon",
+            "optional": false,
+            "type": "string",
+            "description": "Device icon/type"
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "0 | 1 | 2",
+            "description": "Set analytics level on device. 0 = off, 1 = basic, 2 = full"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Make this device restricted, only previously authorized IPs will be able to query against it"
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "string",
+            "description": "Add a description or comment to the device"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { PK?: string | null, ts?: number | null, name?: string | null, stats?: number | null, device_id?: string | null, status?: number | null, icon?: string | null, restricted?: number | null, learn_ip?: number | null, bump_tls?: number | null, desc?: string | null, profile?: { PK?: string | null, updated?: number | null, name?: string | null } | null } | null, success?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.endpoints.delete",
+      "shortPath": "endpoints.delete",
+      "description": "Delete a resolver endpoint. Devices still using it can lose DNS resolution.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string",
+            "description": "Device/Resolver ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: string[] | null, success?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.endpoints.list",
+      "shortPath": "endpoints.list",
+      "description": "List managed DNS endpoints and the profiles they enforce. Resolver and provisioning URLs are excluded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { devices?: { PK?: string | null, ts?: number | null, name?: string | null, stats?: number | null, device_id?: string | null, status?: number | null, restricted?: number | null, learn_ip?: number | null, desc?: string | null, profile?: { PK?: string | null, updated?: number | null, name?: string | null } | null, icon?: string | null }[] | null, activity?: boolean | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.endpoints.listTypes",
+      "shortPath": "endpoints.listTypes",
+      "description": "List endpoint types and the identifiers to use when creating an endpoint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { types?: { os?: { name?: string | null, icons?: { mobile-ios?: string | null, mobile-android?: string | null, desktop-windows?: string | null, desktop-mac?: string | null, desktop-linux?: string | null } | null } | null, browser?: { name?: string | null, icons?: { browser-chrome?: string | null, browser-firefox?: string | null, browser-edge?: string | null, browser-brave?: string | null, browser-other?: string | null } | null } | null, tv?: { name?: string | null, icons?: { tv?: string | null, tv-apple?: string | null, tv-android?: string | null, tv-firetv?: string | null, tv-samsung?: string | null } | null } | null, router?: { name?: string | null, icons?: { router?: string | null, router-openwrt?: string | null, router-ubiquiti?: string | null, router-asus?: string | null, router-ddwrt?: string | null } | null, setup_url?: string | null } | null } | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.endpoints.update",
+      "shortPath": "endpoints.update",
+      "description": "Update an endpoint’s name, description, profile assignment, or analytics level. These changes can affect DNS policy and privacy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "device_id",
+            "optional": false,
+            "type": "string",
+            "description": "Device/Resolver ID"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New Device name"
+          },
+          {
+            "key": "client_count",
+            "optional": true,
+            "type": "string",
+            "description": "Number of devices using this Endpoint"
+          },
+          {
+            "key": "profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Primary key of main profile to enforce on this device"
+          },
+          {
+            "key": "profile_id2",
+            "optional": true,
+            "type": "string",
+            "description": "Primary key of a second profile to enforce -1 to remove."
+          },
+          {
+            "key": "stats",
+            "optional": true,
+            "type": "0 | 1 | 2",
+            "description": "Set analytics level on device. 0 = off, 1 = basic, 2 = full"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "0 | 1",
+            "description": "Make this device restricted. 0 to disable, 1 to enable."
+          },
+          {
+            "key": "desc",
+            "optional": true,
+            "type": "string",
+            "description": "Add a description or comment to the device"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { PK?: string | null, ts?: number | null, name?: string | null, stats?: number | null, device_id?: string | null, status?: number | null, restricted?: number | null, learn_ip?: number | null, desc?: string | null, profile?: { PK?: string | null, updated?: number | null, name?: string | null } | null } | null, success?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.filters.listExternal",
+      "shortPath": "filters.listExternal",
+      "description": "List external filters and their current state on the selected profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { success?: boolean | null, body?: any | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.filters.listNative",
+      "shortPath": "filters.listNative",
+      "description": "List native filters and their current state on the selected profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { filters?: { PK?: string | null, name?: string | null, description?: string | null, additional?: string | null, sources?: string[] | null, options?: { title?: string | null, description?: string | null, type?: string | null, name?: string | null, status?: number | null }[] | null, status?: number | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.filters.set",
+      "shortPath": "filters.set",
+      "description": "Enable or disable one native or external filter. Use the filter identifier returned by the corresponding list call.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "filter",
+            "optional": false,
+            "type": "string",
+            "description": "Filter name"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "Status of the filter. 1 to enable, 0 to disable."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { filters?: string[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.filters.setBatch",
+      "shortPath": "filters.setBatch",
+      "description": "Set enabled state for multiple profile filters in one request. Changes apply to every endpoint enforcing the profile.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ filter: string, status: 0 | 1 }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { filters?: string[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List rule folders, their actions and rule counts for the selected profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { groups?: { PK?: number | null, group?: string | null, action?: { status?: number | null, do?: number | null } | null, count?: number | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.internalDomains.list",
+      "shortPath": "internalDomains.list",
+      "description": "Read the local, inherited and effective internal domain configuration for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { inheritance?: { apply_to_suborgs?: boolean | null, inherited_from_parent?: boolean | null } | null, internal_domains?: { local?: { id?: string | null, domain?: string | null, mode?: string | null, comment?: string | null, inherited?: boolean | null, created_at?: string | null, updated_at?: string | null }[] | null, inherited?: { id?: string | null, domain?: string | null, mode?: string | null, comment?: string | null, inherited?: boolean | null, created_at?: string | null, updated_at?: string | null }[] | null, effective?: { domain?: string | null, mode?: string | null }[] | null } | null } | null, success?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.organizations.get",
+      "shortPath": "organizations.get",
+      "description": "Read organization metadata using an organization account token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { organization?: { website?: string | null, address?: string | null, max_profiles?: number | null, status?: number | null, stats_endpoint?: string | null, max_users?: number | null, max_legacy_resolvers?: number | null, name?: string | null, price_users?: number | null, date?: string | null, max_routers?: number | null, price_routers?: number | null, max_sub_orgs?: number | null, contact_email?: string | null, PK?: string | null, members?: { count?: number | null } | null, profiles?: { count?: number | null, max?: number | null } | null, users?: { count?: number | null, max?: number | null, price?: number | null } | null, routers?: { count?: number | null, max?: number | null, price?: number | null } | null, sub_organizations?: { count?: number | null, max?: number | null } | null } | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.organizations.listChildren",
+      "shortPath": "organizations.listChildren",
+      "description": "List sub-organizations accessible from the parent organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { sub_organizations?: { contact_name?: string | null, stats_endpoint?: string | null, max_legacy_resolvers?: number | null, max_profiles?: number | null, max_routers?: number | null, max_users?: number | null, parent_org?: { name?: string | null, PK?: string | null } | null, twofa_req?: number | null, contact_email?: string | null, status?: number | null, date?: string | null, name?: string | null, parent_profile?: { PK?: string | null, updated?: number | null, name?: string | null } | null, website?: string | null, address?: string | null, PK?: string | null, members?: { count?: number | null } | null, profiles?: { count?: number | null, max?: number | null } | null, users?: { count?: number | null, max?: number | null, price?: number | null } | null, routers?: { count?: number | null, max?: number | null, price?: number | null } | null, sub_organizations?: { count?: number | null, max?: number | null } | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.profiles.create",
+      "shortPath": "profiles.create",
+      "description": "Create a blank DNS profile or clone an existing profile within the selected organization.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the new profile"
+          },
+          {
+            "key": "clone_profile_id",
+            "optional": true,
+            "type": "string",
+            "description": "Primary key of profile to clone. If ommited, a blank profile is created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { success?: boolean | null, body?: any | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.profiles.delete",
+      "shortPath": "profiles.delete",
+      "description": "Permanently remove a DNS profile. This can affect devices configured to enforce the profile.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { success?: boolean | null, body?: any | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.profiles.getDefaultRule",
+      "shortPath": "profiles.getDefaultRule",
+      "description": "Read the default DNS action applied when no more specific rule matches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { default?: { do?: number | null, via?: string | null, status?: number | null } | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.profiles.list",
+      "shortPath": "profiles.list",
+      "description": "List configured profiles and their primary keys for the account or selected sub-organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { profiles?: { PK?: string | null, updated?: number | null, name?: string | null, stats?: number | null, profile?: { flt?: { count?: number | null } | null, cflt?: { count?: number | null } | null, ipflt?: { count?: number | null } | null, rule?: { count?: number | null } | null, svc?: { count?: number | null } | null, grp?: { count?: number | null } | null, opt?: { count?: number | null, data?: { PK?: string | null, value?: number | null }[] | null } | null, da?: { do?: number | null, via?: string | null, status?: number | null } | null } | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.profiles.listOptions",
+      "shortPath": "profiles.listOptions",
+      "description": "List supported profile options and their documented settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { options?: { PK?: string | null, title?: string | null, description?: string | null, type?: string | null, default_value?: number | null, info_url?: string | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.profiles.rename",
+      "shortPath": "profiles.rename",
+      "description": "Rename an existing profile without changing its DNS policy.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Rename profile to this name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { success?: boolean | null, body?: any | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.restrictions.disable",
+      "shortPath": "restrictions.disable",
+      "description": "Turn off a specified profile restriction. Disabling a restriction changes DNS behavior on associated endpoints.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Restriction identifier (PK), not its display name. Obtain available identifiers from GET /profiles/restrictions."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: any[] | null, success?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.restrictions.listAvailable",
+      "shortPath": "restrictions.listAvailable",
+      "description": "List available restrictions, with IDs and display descriptions, that can be configured on profiles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { restrictions?: { PK?: string | null, name?: string | null, description?: string | null | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.restrictions.listEnabled",
+      "shortPath": "restrictions.listEnabled",
+      "description": "List enabled restriction identifiers for the given profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { restrictions?: string[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.restrictions.set",
+      "shortPath": "restrictions.set",
+      "description": "Enable or disable one restriction on a profile. This can change DNS behavior for all endpoints enforcing it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Restriction identifier (PK), not its display name. Obtain available identifiers from GET /profiles/restrictions."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "0 | 1",
+            "description": "1 enables the restriction; 0 disables it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { restrictions?: string[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.rules.createBlock",
+      "shortPath": "rules.createBlock",
+      "description": "Add enabled blocking rules for specific hostnames on a profile. Devices enforcing the profile can lose DNS access to the matching names.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "hostnames",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "number",
+            "description": "Optional ID of the folder to create this rule in, root folder if ommited"
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Optional comment for the custom rule. Maximum 64 characters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { rules?: { do?: number | null, status?: number | null, via?: string | null, group?: number | null, order?: number | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.rules.delete",
+      "shortPath": "rules.delete",
+      "description": "Delete the explicit rule for the hostname from the profile. This can expose an underlying rule with a different action.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "hostname",
+            "optional": false,
+            "type": "string",
+            "description": "Hostname to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { success?: boolean | null, body?: any | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "controld.api.rules.list",
+      "shortPath": "rules.list",
+      "description": "List explicit rules in a selected folder. Omit the folder identifier or pass zero for the root folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          },
+          {
+            "key": "folder_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Folder identifier. Omit it or use 0 for the root folder."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { rules?: { PK?: string | null, order?: number | null, group?: number | null, action?: { do?: number | null, via?: string | null, status?: number | null } | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.services.listCategories",
+      "shortPath": "services.listCategories",
+      "description": "List the categories used to group Control D’s predefined services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { categories?: { PK?: string | null, name?: string | null, description?: string | null, count?: number | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.services.listCategory",
+      "shortPath": "services.listCategory",
+      "description": "List predefined services in the given category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string",
+            "description": "Category name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { services?: { category?: string | null, name?: string | null, unlock_location?: string | null, PK?: string | null, locations?: string[] | null, warning?: string | null }[] | null } | null, success?: boolean | null }"
+      }
+    },
+    {
+      "path": "controld.api.services.listProfile",
+      "shortPath": "services.listProfile",
+      "description": "List the service rules configured for the selected profile.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profile_id",
+            "optional": false,
+            "type": "string",
+            "description": "Primary key (PK) of the profile"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number, response?: JsonValue, responseVerified?: false } | { body?: { services?: { locations?: string[] | null, name?: string | null, unlock_location?: string | null, warning?: string | null, category?: string | null, PK?: string | null, action?: { do?: number | null, status?: number | null, via?: string | null } | null }[] | null } | null, success?: boolean | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

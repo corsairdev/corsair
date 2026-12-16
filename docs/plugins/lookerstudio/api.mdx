@@ -1,0 +1,519 @@
+---
+title: "Looker Studio API reference"
+sidebarTitle: "API"
+description: "API reference for Looker Studio: every `lookerstudio.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Assets
+
+### delete
+
+`assets.delete`
+
+Move the requested asset to the trash.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lookerstudio.api.assets.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `updateTime` | `string \| null` | No | — |
+| `updateByMeTime` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `lastViewByMeTime` | `string \| null` | No | — |
+| `lastAccessTime` | `string \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `assetType` | `string \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+
+
+
+---
+
+### previewPurge
+
+`assets.previewPurge`
+
+Preview which asset the purge would delete.
+
+**Risk:** `read`
+
+```ts
+await corsair.lookerstudio.api.assets.previewPurge({
+	body: { filter: 'name = "assets/report-id"' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `done` | `boolean \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  purgeCount?: number | null,
+  purgeSample?: (string | null)[] | null,
+  @type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### purge
+
+`assets.purge`
+
+Permanently delete a single asset when force is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lookerstudio.api.assets.purge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter: string,
+  force: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `done` | `boolean \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `error` | `object \| null` | No | — |
+| `response` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="response full type">
+
+```text
+{
+  purgeCount?: number | null,
+  purgeSample?: (string | null)[] | null,
+  @type?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`assets.search`
+
+Search the authorized user’s Data Studio assets and return one page.
+
+**Risk:** `read`
+
+```ts
+await corsair.lookerstudio.api.assets.search({
+	assetTypes: ['REPORT'],
+	title: 'Sales',
+	pageSize: 10,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetTypes` | `(REPORT \| DATA_SOURCE)[]` | Yes | — |
+| `title` | `string` | No | — |
+| `includeTrashed` | `boolean` | No | — |
+| `owner` | `string` | No | — |
+| `orderBy` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `object[] \| null` | No | — |
+| `nextPageToken` | `string \| null` | No | — |
+| `previousPageToken` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="assets full type">
+
+```text
+(
+  {
+    name?: string | null,
+    title?: string | null,
+    description?: string | null,
+    owner?: string | null,
+    creator?: string | null,
+    updateTime?: string | null,
+    updateByMeTime?: string | null,
+    createTime?: string | null,
+    lastViewByMeTime?: string | null,
+    lastAccessTime?: string | null,
+    folder?: string | null,
+    workspace?: string | null,
+    assetType?: string | null,
+    trashed?: boolean | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### undelete
+
+`assets.undelete`
+
+Restore an asset from the trash.
+
+**Risk:** `write`
+
+```ts
+await corsair.lookerstudio.api.assets.undelete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `owner` | `string \| null` | No | — |
+| `creator` | `string \| null` | No | — |
+| `updateTime` | `string \| null` | No | — |
+| `updateByMeTime` | `string \| null` | No | — |
+| `createTime` | `string \| null` | No | — |
+| `lastViewByMeTime` | `string \| null` | No | — |
+| `lastAccessTime` | `string \| null` | No | — |
+| `folder` | `string \| null` | No | — |
+| `workspace` | `string \| null` | No | — |
+| `assetType` | `string \| null` | No | — |
+| `trashed` | `boolean \| null` | No | — |
+
+
+
+---
+
+## Permissions
+
+### addMembers
+
+`permissions.addMembers`
+
+Grant access to one or more members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lookerstudio.api.permissions.addMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: VIEWER | EDITOR | LINK_VIEWER | LINK_EDITOR,
+  members: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`permissions.get`
+
+Get the permissions for an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.lookerstudio.api.permissions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### patch
+
+`permissions.patch`
+
+Update the permissions for an asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lookerstudio.api.permissions.patch({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  permissions: {
+    permissions: {
+    },
+    etag?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revokeMembers
+
+`permissions.revokeMembers`
+
+Remove the specified members from an asset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lookerstudio.api.permissions.revokeMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetName` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="permissions full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

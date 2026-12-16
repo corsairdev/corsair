@@ -1,19 +1,7 @@
+import { saveChanges } from 'corsair/core';
 import type { GithubWebhooks } from '../index';
-import { issueRecordFromWebhook } from '../persistence';
-import type { Issue } from './types';
+import { toIssueChanges } from './changes';
 import { createGithubEventMatch, verifyGithubWebhookSignature } from './types';
-
-async function upsertIssue(
-	ctx: Parameters<GithubWebhooks['issueOpened']['handler']>[0],
-	issue: Issue,
-	deletedAt?: Date | null,
-) {
-	if (!ctx.db.issues) return;
-	await ctx.db.issues.upsertByEntityId(
-		issue.id.toString(),
-		issueRecordFromWebhook(issue, { deletedAt }),
-	);
-}
 
 export const issueOpened: GithubWebhooks['issueOpened'] = {
 	match: createGithubEventMatch('issues', 'opened'),
@@ -32,12 +20,13 @@ export const issueOpened: GithubWebhooks['issueOpened'] = {
 			title: event.issue.title,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to save issue to database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -57,12 +46,13 @@ export const issueClosed: GithubWebhooks['issueClosed'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -82,12 +72,13 @@ export const issueReopened: GithubWebhooks['issueReopened'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -108,12 +99,13 @@ export const issueLabeled: GithubWebhooks['issueLabeled'] = {
 			label: event.label?.name,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -135,12 +127,13 @@ export const issueUnlabeled: GithubWebhooks['issueUnlabeled'] = {
 			label: event.label?.name,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -161,12 +154,13 @@ export const issueAssigned: GithubWebhooks['issueAssigned'] = {
 			assignee: event.assignee?.login,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -187,12 +181,13 @@ export const issueUnassigned: GithubWebhooks['issueUnassigned'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -212,12 +207,13 @@ export const issueEdited: GithubWebhooks['issueEdited'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -237,12 +233,13 @@ export const issueDeleted: GithubWebhooks['issueDeleted'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue, new Date());
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -263,12 +260,13 @@ export const issueTransferred: GithubWebhooks['issueTransferred'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -288,12 +286,13 @@ export const issueLocked: GithubWebhooks['issueLocked'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -313,12 +312,13 @@ export const issueUnlocked: GithubWebhooks['issueUnlocked'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -338,12 +338,13 @@ export const issuePinned: GithubWebhooks['issuePinned'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };
 
@@ -363,11 +364,12 @@ export const issueUnpinned: GithubWebhooks['issueUnpinned'] = {
 			number: event.issue.number,
 			repository: event.repository.full_name,
 		});
-		try {
-			await upsertIssue(ctx, event.issue);
-		} catch (error) {
-			console.warn('Failed to update issue in database:', error);
-		}
-		return { success: true, data: event };
+		const saved = await saveChanges(ctx, toIssueChanges(event));
+		if ('error' in saved) return saved;
+		return {
+			success: true,
+			corsairEntityId: saved.corsairEntityId,
+			data: event,
+		};
 	},
 };

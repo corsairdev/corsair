@@ -1,0 +1,203 @@
+displayName: Kapso
+description: "Manage Kapso WhatsApp customers, contacts, messages, broadcasts, conversations and delivery events."
+category: chat
+domain: kapso.ai
+recommendedAuth: api_key
+overviewNote: |
+  Create a project API key under Integrations → API keys. The plugin uses [Kapso Platform v1](https://docs.kapso.ai/docs/introduction) and the WhatsApp proxy v24.0. For phone-number webhooks, choose v2 and turn buffering off. Preserve X-Webhook-Signature, X-Webhook-Event and X-Idempotency-Key. The event header is outside the signed body. Validate message status before acting and deduplicate on the idempotency key. [Webhook setup](https://docs.kapso.ai/docs/platform/webhooks/security).
+  Signed message hooks expose the message ID, reply context, business-scoped sender IDs, status, text length and media metadata. Customer text, phone numbers, exact locations and signed links stay out of events. To read message content, pass the verified message ID to messages.get on the same account.
+  Store the API key with set_api_key and the webhook secret separately with set_webhook_signature on each account. The key option works only on the default tenant without an explicit account. Preserve the exact raw request body for verification.
+  Requests use path and query fields at the top level. Pass the JSON payload under body. The SDK blocks mutations in readonly mode. Confirm held actions before continuing. Do not retry a send after a network timeout until you have checked its delivery status.
+examples:
+  read:
+    path: customers.list
+    title: "List customers."
+    args: {"per_page":1,"page":1}
+  write:
+    path: customers.create
+    args: {"body":{"customer":{"name":"Weekly updates"}}}
+apiExamples:
+  customers.list:
+    args: {"per_page":1,"page":1}
+  customers.create:
+    args: {"body":{"customer":{"name":"Weekly updates"}}}
+  customers.get:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  customers.update:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"customer":{"name":"Example Inc"}}}
+  customers.delete:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  setup.listCustomerSetupAttempts:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","limit":1}
+  setup.listCustomerSetupLinks:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","per_page":1,"page":1}
+  setup.createCustomerSetupLink:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"setup_link":{"success_redirect_url":"https://example.com/success"}}}
+  setup.updateCustomerSetupLink:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","setup_link_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"setup_link":{"success_redirect_url":"https://example.com/success"}}}
+  webhooks.listProjectWebhooks:
+    args: {"page":1,"per_page":1}
+  webhooks.createProjectWebhook:
+    args: {"body":{"whatsapp_webhook":{"url":"https://example.com/hook"}}}
+  webhooks.getProjectWebhook:
+    args: {"webhook_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  webhooks.updateProjectWebhook:
+    args: {"webhook_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"whatsapp_webhook":{"url":"https://example.com/hooks"}}}
+  webhooks.deleteProjectWebhook:
+    args: {"webhook_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  webhooks.testProjectWebhook:
+    args: {"webhook_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"event_type":"project.event"}}
+  phoneNumbers.list:
+    args: {"per_page":1,"page":1}
+  phoneNumbers.createCustomerPhoneNumber:
+    args: {"customer_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"whatsapp_phone_number":{"name":"Weekly updates","phone_number_id":"example","business_account_id":"example","access_token":"example"}}}
+  phoneNumbers.get:
+    args: {"phone_number_id":"example"}
+  phoneNumbers.update:
+    args: {"phone_number_id":"example","body":{"whatsapp_phone_number":{"name":"Support"}}}
+  phoneNumbers.delete:
+    args: {"phone_number_id":"example"}
+  phoneNumbers.getPhoneNumberHealth:
+    args: {"phone_number_id":"example"}
+  webhooks.listPhoneNumberWebhooks:
+    args: {"phone_number_id":"example","per_page":1,"page":1}
+  webhooks.createPhoneNumberWebhook:
+    args: {"phone_number_id":"example","body":{"whatsapp_webhook":{"url":"https://example.com/hook","secret_key":"example"}}}
+  webhooks.getPhoneNumberWebhook:
+    args: {"phone_number_id":"example","webhook_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  webhooks.updatePhoneNumberWebhook:
+    args: {"phone_number_id":"example","webhook_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"whatsapp_webhook":{"url":"https://example.com/hooks"}}}
+  webhooks.deletePhoneNumberWebhook:
+    args: {"phone_number_id":"example","webhook_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  broadcasts.list:
+    args: {"per_page":1,"page":1}
+  broadcasts.create:
+    args: {"body":{"whatsapp_broadcast":{"name":"Weekly updates","phone_number_id":"example","whatsapp_template_id":"example"}}}
+  broadcasts.get:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  broadcasts.updateBroadcastStatus:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"whatsapp_broadcast":{"status":"draft"}}}
+  broadcasts.listBroadcastRecipients:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","per_page":1,"page":1}
+  broadcasts.addBroadcastRecipients:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"whatsapp_broadcast":{"recipients":[{"phone_number":"12025550120"}]}}}
+  broadcasts.clearBroadcastRecipients:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  broadcasts.send:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  broadcasts.schedule:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"scheduled_at":"2026-08-02T00:00:00Z"}}
+  broadcasts.cancel:
+    args: {"broadcast_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  messages.list:
+    args: {"limit":1}
+  messages.get:
+    args: {"message_id":"example"}
+  conversations.list:
+    args: {"limit":1}
+  conversations.get:
+    args: {"conversation_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  conversations.update:
+    args: {"conversation_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"whatsapp_conversation":{"status":"active"}}}
+  assignments.listConversationAssignments:
+    args: {"conversation_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","per_page":1,"page":1}
+  assignments.createConversationAssignment:
+    args: {"conversation_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"assignment":{"user_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}}}
+  assignments.getConversationAssignment:
+    args: {"conversation_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  assignments.updateConversationAssignment:
+    args: {"conversation_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"assignment":{"notes":"Follow up"}}}
+  displayNames.listDisplayNameRequests:
+    args: {"phone_number_id":"example","per_page":1,"page":1}
+  displayNames.createDisplayNameRequest:
+    args: {"phone_number_id":"example","body":{"display_name_request":{"new_display_name":"example"}}}
+  displayNames.getDisplayNameRequest:
+    args: {"phone_number_id":"example","request_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  contacts.list:
+    args: {"page":1,"per_page":1,"limit":1}
+  contacts.create:
+    args: {"body":{"contact":{"wa_id":"12025550120"}}}
+  contacts.get:
+    args: {"identifier":"example"}
+  contacts.update:
+    args: {"identifier":"example","body":{"contact":{"display_name":"Alex"}}}
+  contacts.erase:
+    args: {"identifier":"example"}
+  contacts.listContactMarketingPreferences:
+    args: {"identifier":"example"}
+  contacts.getContactMarketingPreference:
+    args: {"identifier":"example","phone_number_id":"example"}
+  users.list:
+    args: {"per_page":1,"page":1}
+  webhooks.listWebhookDeliveries:
+    args: {"limit":1}
+  events.listProjectEventDefinitions:
+    args: {}
+  events.createProjectEventDefinition:
+    args: {"body":{"name":"order.ready"}}
+  events.getProjectEventDefinition:
+    args: {"id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  events.updateProjectEventDefinition:
+    args: {"id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"name":"order.ready"}}
+  events.deleteProjectEventDefinition:
+    args: {"id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  events.listProjectEvents:
+    args: {"limit":1}
+  events.createProjectEvent:
+    args: {"body":{"name":"order.ready"}}
+  flows.list:
+    args: {"per_page":1,"page":1}
+  flows.create:
+    args: {"body":{"phone_number_id":"example"}}
+  flows.get:
+    args: {"flow_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  flows.publish:
+    args: {"flow_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"phone_number_id":"example"}}
+  flows.listFlowVersions:
+    args: {"flow_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","per_page":1,"page":1}
+  flows.createFlowVersion:
+    args: {"flow_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","body":{"flow_json":{}}}
+  flows.getFlowVersion:
+    args: {"flow_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa","version_id":"e85fe415-70f1-4aab-84b7-387ffa301ffa"}
+  messages.send:
+    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","to":"12025550120","type":"text","text":{"body":"Order ready"}}}
+  messages.sendMarketingMessage:
+    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","type":"template","template":{"name":"Weekly updates","language":{"code":"example"}},"to":"12025550120"}}
+  username.get:
+    args: {"phone_number_id":"example"}
+  username.set:
+    args: {"phone_number_id":"example","body":{"username":"example"}}
+  username.delete:
+    args: {"phone_number_id":"example"}
+  username.getUsernameSuggestions:
+    args: {"phone_number_id":"example"}
+  threadControl.threadControl:
+    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","action":"take","to":"12025550120"}}
+  calls.list:
+    args: {"phone_number_id":"example","limit":1}
+  calls.performCallAction:
+    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp","action":"reject","call_id":"wacid.123"}}
+  media.getMediaUrl:
+    args: {"media_id":"example","phone_number_id":"example"}
+  media.delete:
+    args: {"media_id":"example"}
+  templates.list:
+    args: {"business_account_id":"example","limit":1}
+  templates.createOrUpdateTemplate:
+    args: {"business_account_id":"example","body":{"name":"weekly_updates","language":"en_US","category":"UTILITY","components":[{"type":"BODY","text":"Your order is ready for pickup."}]}}
+  templates.delete:
+    args: {"name":"weekly_updates","business_account_id":"example"}
+  templates.get:
+    args: {"business_account_id":"example","template_id":"example"}
+  whatsappBusinessProfile.getBusinessProfile:
+    args: {"phone_number_id":"example"}
+  whatsappBusinessProfile.updateBusinessProfile:
+    args: {"phone_number_id":"example","body":{"messaging_product":"whatsapp"}}
+  callPermissions.get:
+    args: {"user_wa_id":"12025550120","phone_number_id":"example"}
+  blockUsers.listBlockedUsers:
+    args: {"phone_number_id":"example"}
+  blockUsers.blockUsers:
+    args: {"phone_number_id":"example","body":{"block_users":[{"user":"example"}]}}
+  blockUsers.unblockUsers:
+    args: {"phone_number_id":"example","body":{"block_users":[{"user":"example"}]}}

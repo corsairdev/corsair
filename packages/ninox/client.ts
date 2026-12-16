@@ -66,6 +66,7 @@ function sanitizeApiError(error: ApiError): ApiError {
 	} = error.request;
 	const message =
 		readString(asRecord(asRecord(error.body)?.error), 'message') ??
+		readString(asRecord(error.body), 'message') ??
 		(typeof error.body === 'string' && error.body.length > 0
 			? error.body.slice(0, 200)
 			: undefined);
@@ -76,7 +77,9 @@ function sanitizeApiError(error: ApiError): ApiError {
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: message ? { error: { message } } : undefined,
+			body: message
+				? { error: { message: withHint(error.status, message) } }
+				: undefined,
 		},
 		describeNinoxError(error.status, error.body, error.message),
 		{
@@ -88,6 +91,38 @@ function sanitizeApiError(error: ApiError): ApiError {
 	);
 }
 
+/**
+ * Ninox's two 401s for a workspace that is wrong rather than a key that is bad.
+ * "Workspace orchestrator error" means no workspace has that id, which is what
+ * the organization id gets: opening a workspace shows
+ * go.ninox.com/<organization id>/<workspace id>/home. "not authorized for
+ * workspace" means the workspace exists but the key was made in another one.
+ *
+ * The hint rides in the error body's message as well as the thrown message,
+ * because Corsair's runtime shows an agent only the provider's short message
+ * (200 characters, with long or digit-bearing runs such as a URL path masked).
+ * So it stays short, names no URL, and ends without a full stop: the runtime
+ * adds its own.
+ */
+function workspaceHint(
+	status: number | undefined,
+	message: string,
+): string | undefined {
+	if (status !== 401) return undefined;
+	if (/workspace orchestrator error/i.test(message)) {
+		return 'No workspace has this id. Use the workspace id: the second id in the Ninox address bar, not the first, which is the organization id';
+	}
+	if (/not authorized for workspace/i.test(message)) {
+		return 'A Ninox key works only in the workspace it was created in (Settings > API and connections)';
+	}
+	return undefined;
+}
+
+function withHint(status: number | undefined, message: string): string {
+	const hint = workspaceHint(status, message);
+	return hint ? `${message}. ${hint}` : message;
+}
+
 // unknown: see NinoxAPIError.
 export function describeNinoxError(
 	status: number | undefined,
@@ -96,13 +131,15 @@ export function describeNinoxError(
 ): string {
 	const message =
 		readString(asRecord(asRecord(body)?.error), 'message') ??
+		// The auth layer answers `{ message, error, statusCode }`.
+		readString(asRecord(body), 'message') ??
 		// The edge answers a bare text body for a missing key.
 		(typeof body === 'string' && body.length > 0
 			? body.slice(0, 200)
 			: undefined) ??
 		fallback;
 	const label = status === undefined ? '' : `Ninox ${status}: `;
-	return `${label}${message}`;
+	return `${label}${withHint(status, message)}`;
 }
 
 export type NinoxQuery = Record<string, string | number | boolean | undefined>;

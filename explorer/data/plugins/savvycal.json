@@ -1,0 +1,1803 @@
+{
+  "id": "savvycal",
+  "displayName": "SavvyCal",
+  "description": "Schedule SavvyCal meetings, manage scheduling links and subscribe to calendar events.",
+  "npmPackageName": "@corsair-dev/savvycal",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 22,
+    "webhooks": 16,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_id"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "webhook_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "savvycal.api.events.cancel",
+      "shortPath": "events.cancel",
+      "description": "Returns `404` when the event is already canceled or can't be canceled. This cancels the meeting and may notify its participants.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID or UUID"
+          },
+          {
+            "key": "cancel_reason",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ canceled_at?: string | null | null, rescheduled_at?: string | null | null, location_settings?: { type?: string | null }[] | null, description_settings?: { include_attendees?: boolean | null, include_fields?: boolean | null, include_link_name?: boolean | null } | null, location?: string | null | null, buffer_before?: number | null, additional_info?: string | null | null, duration?: number | null, uuid?: string | null, reschedule_reason?: string | null | null, conferencing?: { instructions?: string | null | null, join_url?: string | null | null, meeting_id?: string | null | null, type?: string | null } | null, link?: { description?: string | null, id?: string | null, name?: string | null, private_name?: string | null | null, slug?: string | null } | null | null, poll?: { id?: string | null, name?: string | null, slug?: string | null } | null | null, summary?: string | null, original_end_at?: string | null | null, description?: string | null, id?: string | null, cancel_reason?: string | null | null, organizer?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null, is_group_session?: boolean | null | null, original_start_at?: string | null | null, start_at?: string | null, url?: string | null, payment?: { amount_total?: number | null | null, state?: string | null, url?: string | null | null } | null | null, maximum_group_size?: number | null | null, end_at?: string | null, state?: string | null, attendees?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null }[] | null, scheduler?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null | null, buffer_after?: number | null, metadata?: {} | null, created_at?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.events.create",
+      "shortPath": "events.create",
+      "description": "Note about time slots: You'll only be able to create events that match an available time slot for the underlying scheduling link. You can use the Get available time slots endpoint to query for time slots. Note about conferencing: For some conferencing providers (like Zoom), the meeting information is not guaranteed to appear in the response body. If our initial attempt to create the meeting room fails, we will retry and attach the information to event later. This books the slot on the scheduling link and can notify the invitees.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string",
+            "description": "The scheduler's full name. Required unless the scheduling link asks for first and last name separately."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The scheduler's email address."
+          },
+          {
+            "key": "end_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id: string, label: string, options?: { id: string, value: string }[], type: short_text | long_text | checkboxes | radios | select | url | hidden, value?: string | null }[]",
+            "description": "The scheduler's answers to the scheduling link's custom fields. Get the fields from the [Get a scheduling link](/developers/v1/api/get-scheduling-link) endpoint. Answer `short_text`, `long_text`, `url`, and `hidden` fields with `value`. Answer `checkboxes`, `radios`, and `select` fields with `options`, picked from the field's `options`. To select one option, you can instead put that option's exact text in `value`."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "The scheduler's first name. Required when the scheduling link asks for first and last name separately. Ignored on other links."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "The scheduler's last name. Required when the scheduling link asks for first and last name separately. Ignored on other links."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "The scheduler's phone number, formatted like `+15555555555` (optional unless \"Always gather phone number\" is enabled in the scheduling link settings)."
+          },
+          {
+            "key": "start_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "time_zone",
+            "optional": false,
+            "type": "string",
+            "description": "The scheduler's local Olson time zone."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ canceled_at?: string | null | null, rescheduled_at?: string | null | null, location_settings?: { type?: string | null }[] | null, description_settings?: { include_attendees?: boolean | null, include_fields?: boolean | null, include_link_name?: boolean | null } | null, location?: string | null | null, buffer_before?: number | null, additional_info?: string | null | null, duration?: number | null, uuid?: string | null, reschedule_reason?: string | null | null, conferencing?: { instructions?: string | null | null, join_url?: string | null | null, meeting_id?: string | null | null, type?: string | null } | null, link?: { description?: string | null, id?: string | null, name?: string | null, private_name?: string | null | null, slug?: string | null } | null | null, poll?: { id?: string | null, name?: string | null, slug?: string | null } | null | null, summary?: string | null, original_end_at?: string | null | null, description?: string | null, id?: string | null, cancel_reason?: string | null | null, organizer?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null, is_group_session?: boolean | null | null, original_start_at?: string | null | null, start_at?: string | null, url?: string | null, payment?: { amount_total?: number | null | null, state?: string | null, url?: string | null | null } | null | null, maximum_group_size?: number | null | null, end_at?: string | null, state?: string | null, attendees?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null }[] | null, scheduler?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null | null, buffer_after?: number | null, metadata?: {} | null, created_at?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get event in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string",
+            "description": "Event ID or UUID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canceled_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "rescheduled_at",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "location_settings",
+            "optional": true,
+            "type": "{ type?: string | null }[] | null",
+            "description": "Each entry has a `type` and that type's settings."
+          },
+          {
+            "key": "description_settings",
+            "optional": true,
+            "type": "{ include_attendees?: boolean | null, include_fields?: boolean | null, include_link_name?: boolean | null } | null",
+            "description": "Which details the calendar event description includes"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The location on the calendar event: the event's location, or else the conferencing join URL or instructions."
+          },
+          {
+            "key": "buffer_before",
+            "optional": true,
+            "type": "number | null",
+            "description": "Buffer before the event, in minutes"
+          },
+          {
+            "key": "additional_info",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Duration in minutes"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reschedule_reason",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "conferencing",
+            "optional": true,
+            "type": "{ instructions?: string | null | null, join_url?: string | null | null, meeting_id?: string | null | null, type?: string | null } | null"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "{ description?: string | null, id?: string | null, name?: string | null, private_name?: string | null | null, slug?: string | null } | null | null"
+          },
+          {
+            "key": "poll",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null } | null | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null",
+            "description": "Event title"
+          },
+          {
+            "key": "original_end_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Original end time (if rescheduled)"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "The scheduling link's description at the time of booking, as HTML. Empty when there is no description."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "cancel_reason",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "organizer",
+            "optional": true,
+            "type": "{ display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null"
+          },
+          {
+            "key": "is_group_session",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether this is a group session. `null` on some older events."
+          },
+          {
+            "key": "original_start_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Original start time (if rescheduled)"
+          },
+          {
+            "key": "start_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Public URL for the event"
+          },
+          {
+            "key": "payment",
+            "optional": true,
+            "type": "{ amount_total?: number | null | null, state?: string | null, url?: string | null | null } | null | null"
+          },
+          {
+            "key": "maximum_group_size",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Maximum number of attendees for group session. `null` for events booked from a poll."
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "{ display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null }[] | null"
+          },
+          {
+            "key": "scheduler",
+            "optional": true,
+            "type": "{ display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null | null",
+            "description": "The person who booked the event. `null` for group sessions and events booked from a poll."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null } | null | null"
+          },
+          {
+            "key": "buffer_after",
+            "optional": true,
+            "type": "number | null",
+            "description": "Buffer after the event, in minutes"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null",
+            "description": "The custom `metadata` sent when the event was created."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.events.list",
+      "shortPath": "events.list",
+      "description": "When any filter value is invalid, such as an unparseable date, every filter uses its default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "all | any | confirmed | canceled | awaiting_reschedule | awaiting_checkout | checkout_expired | awaiting_approval | declined | tentative",
+            "description": "`tentative` matches `awaiting_checkout`, `awaiting_approval`, and `awaiting_reschedule` events. `canceled` matches `canceled` and `declined` events. `all` and `any` match every state. Defaults to `awaiting_approval` when the current user has events awaiting their approval, and `confirmed` otherwise."
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "past | upcoming | fixed | all",
+            "description": "`fixed` matches events that overlap the dates from `from` through `until`, and applies no time filter unless both are given."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "The first date of the range, from the start of the day in `time_zone` (when `period` is `fixed`)."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "The last date of the range, through the end of the day in `time_zone` (when `period` is `fixed`)."
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "The IANA time zone ID for the `from` and `until` dates. Defaults to the current user's time zone, which also applies when the ID is unknown."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search text. Matches the event summary, description, link name and description, and attendee names and emails."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction by start time."
+          },
+          {
+            "key": "attendance",
+            "optional": true,
+            "type": "attending | any",
+            "description": "`attending` matches events the current user attends. `any` matches every event the user can access."
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "A link ID, or `any` for every link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entries",
+            "optional": true,
+            "type": "{ canceled_at?: string | null | null, rescheduled_at?: string | null | null, location_settings?: { type?: string | null }[] | null, description_settings?: { include_attendees?: boolean | null, include_fields?: boolean | null, include_link_name?: boolean | null } | null, location?: string | null | null, buffer_before?: number | null, additional_info?: string | null | null, duration?: number | null, uuid?: string | null, reschedule_reason?: string | null | null, conferencing?: { instructions?: string | null | null, join_url?: string | null | null, meeting_id?: string | null | null, type?: string | null } | null, link?: { description?: string | null, id?: string | null, name?: string | null, private_name?: string | null | null, slug?: string | null } | null | null, poll?: { id?: string | null, name?: string | null, slug?: string | null } | null | null, summary?: string | null, original_end_at?: string | null | null, description?: string | null, id?: string | null, cancel_reason?: string | null | null, organizer?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: any[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null, is_group_session?: boolean | null | null, original_start_at?: string | null | null, start_at?: string | null, url?: string | null, payment?: { amount_total?: number | null | null, state?: string | null, url?: string | null | null } | null | null, maximum_group_size?: number | null | null, end_at?: string | null, state?: string | null, attendees?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: any[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null }[] | null, scheduler?: { display_name?: string | null, email?: string | null, fields?: { id?: string | null, label?: string | null, options?: any[] | null, type?: string | null, value?: string | null | null }[] | null, first_name?: string | null, id?: string | null, is_organizer?: boolean | null, last_name?: string | null, marketing_opt_in?: boolean | null, phone_number?: string | null | null, response_status?: string | null, time_zone?: string | null } | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null | null, buffer_after?: number | null, metadata?: {} | null, created_at?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ after?: string | null | null, before?: string | null | null, limit?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.links.create",
+      "shortPath": "links.create",
+      "description": "Creates the link in the current user's personal scope.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "The short description visible on the scheduling link."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The private name of the link (not visible to schedulers)."
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string",
+            "description": "The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope. A random slug is generated when omitted."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "recurring | single",
+            "description": "Either `recurring` for Multi-Use links, or `single` for Single-Use links."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ default_duration?: number | null, description?: string | null, durations?: number[] | null, fields?: { id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null, id?: string | null, increment?: number | null, name?: string | null, private_name?: string | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null, slug?: string | null, state?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.links.createInScope",
+      "shortPath": "links.createInScope",
+      "description": "Create a scheduling link in SavvyCal Meetings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scope_slug",
+            "optional": false,
+            "type": "string",
+            "description": "A scope slug, such as `acme-inc`, or `personal` for the current user's personal scope"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "The short description visible on the scheduling link."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "private_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The private name of the link (not visible to schedulers)."
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string",
+            "description": "The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope. A random slug is generated when omitted."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "recurring | single",
+            "description": "Either `recurring` for Multi-Use links, or `single` for Single-Use links."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ default_duration?: number | null, description?: string | null, durations?: number[] | null, fields?: { id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null, id?: string | null, increment?: number | null, name?: string | null, private_name?: string | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null, slug?: string | null, state?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.links.delete",
+      "shortPath": "links.delete",
+      "description": "Returns the link with state `deleted`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ default_duration?: number | null, description?: string | null, durations?: number[] | null, fields?: { id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null, id?: string | null, increment?: number | null, name?: string | null, private_name?: string | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null, slug?: string | null, state?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.links.duplicate",
+      "shortPath": "links.duplicate",
+      "description": "Duplicate a scheduling link in SavvyCal Meetings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ default_duration?: number | null, description?: string | null, durations?: number[] | null, fields?: { id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null, id?: string | null, increment?: number | null, name?: string | null, private_name?: string | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null, slug?: string | null, state?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.links.get",
+      "shortPath": "links.get",
+      "description": "Get a scheduling link in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "default_duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Default duration in minutes"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Link description, as HTML. Empty when the link has no description."
+          },
+          {
+            "key": "durations",
+            "optional": true,
+            "type": "number[] | null",
+            "description": "Durations in minutes"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "increment",
+            "optional": true,
+            "type": "number | null",
+            "description": "Minutes between slot start times"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Public link name"
+          },
+          {
+            "key": "private_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Private link name. `null` when the current user can't edit the link or the link has no private name."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, slug?: string | null } | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.links.list",
+      "shortPath": "links.list",
+      "description": "List scheduling links in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "active | pending | disabled | archived",
+            "description": "Without a state, returns `active`, `pending`, and `disabled` links."
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string",
+            "description": "A scope ID, or `any` for every scope. A value that isn't the ID of an active scope returns a `400`."
+          },
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Search text. Each word must match the link's name, private name, description, slug, or scope slug."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entries",
+            "optional": true,
+            "type": "{ default_duration?: number | null, description?: string | null, durations?: number[] | null, fields?: { id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null, id?: string | null, increment?: number | null, name?: string | null, private_name?: string | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null, slug?: string | null, state?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ after?: string | null | null, before?: string | null | null, limit?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.links.toggle",
+      "shortPath": "links.toggle",
+      "description": "Disable an active or pending link, or enable a disabled or archived link. An enabled link that can't take bookings yet becomes `pending`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ default_duration?: number | null, description?: string | null, durations?: number[] | null, fields?: { id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null, id?: string | null, increment?: number | null, name?: string | null, private_name?: string | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null, slug?: string | null, state?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.links.update",
+      "shortPath": "links.update",
+      "description": "Update a scheduling link in SavvyCal Meetings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "The short description visible on the scheduling link."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "private_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The private name of the link (not visible to schedulers)."
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string",
+            "description": "The URL slug for the link. Letters, numbers, and dashes only, and unique within the scope."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "recurring | single",
+            "description": "Either `recurring` for Multi-Use links, or `single` for Single-Use links. Group links can't be `single`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ default_duration?: number | null, description?: string | null, durations?: number[] | null, fields?: { id?: string | null, is_required?: boolean | null, label?: string | null, options?: { id?: string | null, value?: string | null }[] | null, type?: string | null }[] | null, id?: string | null, increment?: number | null, name?: string | null, private_name?: string | null | null, scope?: { id?: string | null, name?: string | null, slug?: string | null } | null, slug?: string | null, state?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.slots.list",
+      "shortPath": "slots.list",
+      "description": "If the link organizer has configured multiple durations, we'll return all possible time slots for each duration. For example, if the organizer allows schedulers to book either 30 or 60 minutes, then you may see slots that start at the same time (or overlap) with different durations: ```javascript [ { start_at: \"2021-06-01T00:00:00Z\", end_at: \"2021-06-01T00:30:00Z\", duration: 30, rank: 1 }, { start_at: \"2021-06-01T00:00:00Z\", end_at: \"2021-06-01T01:00:00Z\", duration: 60, rank: 1 } ] ``` If the organizer is using ranked availability, then the response may include slots with different `rank` values: ```javascript [ // A slot with \"first\" preference { start_at: \"2021-06-01T00:00:00Z\", end_at: \"2021-06-01T00:30:00Z\", duration: 30, rank: 1 }, // A slot with \"second\" preference { start_at: \"2021-06-01T03:00:00Z\", end_at: \"2021-06-01T03:30:00Z\", duration: 60, rank: 2 } ] ``` Slots with rank `1` are those the organizer prefers the most. Slots with rank `2` (and higher) will include all the slot times from lower ranks, plus additional times available in that rank. This means if you want to get the \"expanded\" availability (e.g. up to rank 2), you simply need to filter the list for slots where `rank === 2` (not where `rank === 1 || rank === 2`). Here's some JavaScript pseudo-code to demonstrate: ```javascript const slots = await fetchSlots(); // Includes just the rank 1 times const preferredAvailability = slots.filter(({ rank }) => rank === 1); // Includes all rank 1 AND rank 2 times const expandedAvailability = slots.filter(({ rank }) => rank === 2); // Includes all rank 1, rank 2 and rank 3 times const moreExpandedAvailability = slots.filter(({ rank }) => rank === 3); ``` On a round robin link that rotates hosts evenly, the slots are the open times of the next host in the rotation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Defaults to the current time."
+          },
+          {
+            "key": "until",
+            "optional": true,
+            "type": "string",
+            "description": "At most 31 days after `from`. Defaults to 7 days after `from`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ duration?: number | null, end_at?: string | null, rank?: number | null, start_at?: string | null }[]"
+      }
+    },
+    {
+      "path": "savvycal.api.timeZones.get",
+      "shortPath": "timeZones.get",
+      "description": "Get time zone in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_zone",
+            "optional": false,
+            "type": "string",
+            "description": "The IANA time zone ID, such as `America/Chicago`. Send the slashes as-is, not URL-encoded as `%2F`."
+          },
+          {
+            "key": "instant",
+            "optional": true,
+            "type": "string",
+            "description": "The moment to describe the time zone at. Defaults to the current time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "abbreviation",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time zone abbreviation (e.g., 'CST', 'CDT')."
+          },
+          {
+            "key": "aliases",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Other IDs for the zone, such as `US/Central`."
+          },
+          {
+            "key": "canonical",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether this is the canonical time zone identifier in the IANA database."
+          },
+          {
+            "key": "dst",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether daylight saving time is in effect at `instant`."
+          },
+          {
+            "key": "formatted_offset",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable offset (e.g., '-06:00')."
+          },
+          {
+            "key": "generic_long_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The generic name of the time zone's metazone (absent of any daylight saving time modifiers). For example, the generic name for US Central Time is Central Time, whereas the non-generic is either Central Daylight Time or Central Standard Time, depending on the time of year."
+          },
+          {
+            "key": "golden",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the time zone is considered a [golden zone](https://unicode.org/reports/tr35/tr35-dates.html#Using_Time_Zone_Names) in the CLDR database."
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The IANA (Olson) time zone ID, such as `America/Chicago`."
+          },
+          {
+            "key": "legacy",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the time zone is a \"legacy\" zone that does not conform to the standard Olson identifier format."
+          },
+          {
+            "key": "long_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The most specific name for the time zone's metazone, which may include daylight saving time modifiers at the specified instant. For example, the long name for US Central Time is either \"Central Daylight Time\" or \"Central Standard Time\", depending on the time of year."
+          },
+          {
+            "key": "metazone",
+            "optional": true,
+            "type": "{ exemplar_city?: string | null | null, long?: { current?: string | null | null, daylight?: string | null | null, generic?: string | null | null, standard?: string | null | null } | null | null, name?: string | null, short?: { current?: string | null | null, daylight?: string | null | null, generic?: string | null | null, standard?: string | null | null } | null | null, territories?: string[] | null } | null | null",
+            "description": "A metazone is a collection of time zones that share the same behavior and same name during some period. Each metazone represents a geographic region and is useful for determining commonly-used names for time zones. For example, the metazone for U.S. Central Time is `America_Central` and has the following long and short identifiers defined in the Unicode CLDR repository: ```javascript { \"name\": \"America_Central\", \"long\": { \"current\": \"Central Standard Time\", \"daylight\": \"Central Daylight Time\", \"generic\": \"Central Time\", \"standard\": \"Central Standard Time\" }, \"short\": { \"current\": \"CST\", \"daylight\": \"CDT\", \"generic\": \"CT\", \"standard\": \"CST\" }, \"territories\": [\"001\"] } ``` Some facts to note about metazones: - There are 126 metazones. - There are 93 metazones that map to a single time zone. - There are 34 metazones that map to multiple time zones. For example, the `America_Central` metazone includes 24 distinct time zones. - Every metazone has one [golden zone](https://unicode.org/reports/tr35/tr35-dates.html#Using_Time_Zone_Names), which \"exemplifies\" the metazone (and is tagged with territory `\"001\"`). - There are 64 canonical time zones not associated with a metazone."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds offset from UTC at `instant`, including any daylight saving time shift."
+          },
+          {
+            "key": "offset_std",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds of daylight saving time shift at `instant`. Zero in standard time."
+          },
+          {
+            "key": "offset_utc",
+            "optional": true,
+            "type": "number | null",
+            "description": "Seconds offset from UTC in standard time."
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "{ from?: string | null | null, until?: string | null | null } | null",
+            "description": "The boundaries of the current zone period (e.g. either standard time or daylight saving time)."
+          },
+          {
+            "key": "windows_zone",
+            "optional": true,
+            "type": "{ name?: string | null } | null | null",
+            "description": "Windows zones are names derived from the Microsoft Windows time zone mapping file (see [windowsZones.xml](https://github.com/unicode-org/cldr/blob/4667907abd60081c29f0b110623efc4ec545d844/common/supplemental/windowsZones.xml) in the CLDR repository). We use the zone names from this file as a fallback for `long_name` and `generic_long_name` fields when there does not exist a metazone name."
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.timeZones.list",
+      "shortPath": "timeZones.list",
+      "description": "List time zones in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "instant",
+            "optional": true,
+            "type": "string",
+            "description": "The moment to describe the time zones at. Defaults to the current time."
+          },
+          {
+            "key": "include_legacy",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include legacy time zones, such as `EST`. Only `true` includes them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ abbreviation?: string | null, aliases?: string[] | null, canonical?: boolean | null, dst?: boolean | null, formatted_offset?: string | null, generic_long_name?: string | null, golden?: boolean | null, id?: string | null, legacy?: boolean | null, long_name?: string | null, metazone?: { exemplar_city?: string | null | null, long?: { current?: string | null | null, daylight?: string | null | null, generic?: string | null | null, standard?: string | null | null } | null | null, name?: string | null, short?: { current?: string | null | null, daylight?: string | null | null, generic?: string | null | null, standard?: string | null | null } | null | null, territories?: string[] | null } | null | null, offset?: number | null, offset_std?: number | null, offset_utc?: number | null, period?: { from?: string | null | null, until?: string | null | null } | null, windows_zone?: { name?: string | null } | null | null }[]"
+      }
+    },
+    {
+      "path": "savvycal.api.users.me",
+      "shortPath": "users.me",
+      "description": "Get current user in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first_day_of_week",
+            "optional": true,
+            "type": "number | null",
+            "description": "`0` is Sunday and `1` is Monday."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.webhookSubscriptions.create",
+      "shortPath": "webhookSubscriptions.create",
+      "description": "Create webhook in SavvyCal Meetings. Deliveries go to the supplied URL. Copy the signing secret from SavvyCal after creating the subscription.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created_at?: string | null, id?: string | null, state?: string | null, url?: string | null, version?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.webhookSubscriptions.delete",
+      "shortPath": "webhookSubscriptions.delete",
+      "description": "Delete webhook in SavvyCal Meetings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created_at?: string | null, id?: string | null, state?: string | null, url?: string | null, version?: string | null } | { success: true, status: number, body?: any }"
+      }
+    },
+    {
+      "path": "savvycal.api.webhookSubscriptions.get",
+      "shortPath": "webhookSubscriptions.get",
+      "description": "Get webhook in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.webhookSubscriptions.list",
+      "shortPath": "webhookSubscriptions.list",
+      "description": "List webhooks in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entries",
+            "optional": true,
+            "type": "{ created_at?: string | null, id?: string | null, state?: string | null, url?: string | null, version?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ after?: string | null | null, before?: string | null | null, limit?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "savvycal.api.workflowRules.list",
+      "shortPath": "workflowRules.list",
+      "description": "List workflow rules in SavvyCal Meetings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workflow_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ actions?: { created_at?: string | null, id?: string | null, properties?: {} | null, type?: string | null }[] | null, created_at?: string | null, id?: string | null, trigger_offset_amount?: number | null, trigger_offset_direction?: string | null, trigger_offset_unit?: string | null, trigger_type?: string | null }[]"
+      }
+    },
+    {
+      "path": "savvycal.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "Returns the workflows in scopes the current user manages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries after this cursor, from `metadata.after` in a previous response."
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string",
+            "description": "Returns the entries before this cursor, from `metadata.before` in a previous response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entries",
+            "optional": true,
+            "type": "{ created_at?: string | null, id?: string | null, name?: string | null, state?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ after?: string | null | null, before?: string | null | null, limit?: number | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "savvycal.webhooks.events.approved",
+      "shortPath": "events.approved",
+      "description": "Emitted when an event scheduled (with approval required) is approved by the organizer.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.approved"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            approved: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.attendeeAdded",
+      "shortPath": "events.attendeeAdded",
+      "description": "Emitted when someone joins an event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.attendee.added"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            attendeeAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.attendeeCanceled",
+      "shortPath": "events.attendeeCanceled",
+      "description": "Emitted when someone cancels their attendance for an event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.attendee.canceled"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            attendeeCanceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.attendeeRescheduled",
+      "shortPath": "events.attendeeRescheduled",
+      "description": "Emitted when someone reschedules their attendance for an event.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.attendee.rescheduled"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            attendeeRescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.canceled",
+      "shortPath": "events.canceled",
+      "description": "Emitted when an event is canceled.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.canceled"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            canceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.changed",
+      "shortPath": "events.changed",
+      "description": "Emitted any time an event is updated, providing details about the change.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.changed"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.checkoutCompleted",
+      "shortPath": "events.checkoutCompleted",
+      "description": "Emitted when someone books a paid event, after successful checkout.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.checkout.completed"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            checkoutCompleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.checkoutExpired",
+      "shortPath": "events.checkoutExpired",
+      "description": "Emitted when someone books a paid event, without paying and checkout expires.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.checkout.expired"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            checkoutExpired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.checkoutPending",
+      "shortPath": "events.checkoutPending",
+      "description": "Emitted when someone books a paid event, but is still pending checkout.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.checkout.pending"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            checkoutPending: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.created",
+      "shortPath": "events.created",
+      "description": "Emitted when someone schedules a new event (or when approval is granted by the organizer on an event that requires approval).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.created"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.declined",
+      "shortPath": "events.declined",
+      "description": "Emitted when an event scheduled (with approval required) is declined.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.declined"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            declined: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.requested",
+      "shortPath": "events.requested",
+      "description": "Emitted when someone requests a new event (with approval required).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.requested"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            requested: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.events.rescheduled",
+      "shortPath": "events.rescheduled",
+      "description": "Emitted when an event is rescheduled.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "event.rescheduled"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        events: {\n            rescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.polls.responseCreated",
+      "shortPath": "polls.responseCreated",
+      "description": "Emitted when someone creates a new poll response.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "poll.response.created"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        polls: {\n            responseCreated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.polls.responseUpdated",
+      "shortPath": "polls.responseUpdated",
+      "description": "Emitted when someone updates a poll response.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "poll.response.updated"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        polls: {\n            responseUpdated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "savvycal.webhooks.workflows.actionTriggered",
+      "shortPath": "workflows.actionTriggered",
+      "description": "Emitted when a workflow action is triggered.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurred_at",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "workflow.action.triggered"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "usageExample": "savvycal({\n    webhookHooks: {\n        workflows: {\n            actionTriggered: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

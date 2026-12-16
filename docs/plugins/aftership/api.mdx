@@ -1,0 +1,690 @@
+---
+title: "AfterShip API reference"
+sidebarTitle: "API"
+description: "API reference for the AfterShip plugin in Corsair: every `aftership.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Connections
+
+### get
+
+`connections.get`
+
+Get carrier connection metadata without credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.aftership.api.connections.get({ id: 'connection123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  courier_slug: string,
+  created_at?: string,
+  updated_at?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`connections.list`
+
+List connected carrier accounts without their credentials.
+
+**Risk:** `read`
+
+```ts
+await corsair.aftership.api.connections.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `courier_slug` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pagination: {
+    total?: number,
+    has_next_page: boolean,
+    next_cursor?: string | null
+  },
+  courier_connections: {
+    id: string,
+    courier_slug: string,
+    created_at?: string,
+    updated_at?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Couriers
+
+### detect
+
+`couriers.detect`
+
+Identify candidate couriers for a tracking number.
+
+**Risk:** `read`
+
+```ts
+await corsair.aftership.api.couriers.detect({
+	body: { tracking_number: '1Z999AA10123456784' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tracking_number: string,
+  slug?: string[],
+  tracking_ship_date?: string,
+  destination_postal_code?: string,
+  destination_country_region?: string,
+  origin_country_region?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  couriers: {
+    slug: string,
+    name: string,
+    other_name?: string | null,
+    required_fields?: string[] | null
+  }[],
+  total?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`couriers.list`
+
+List couriers and their required tracking fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.aftership.api.couriers.list({ active: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean` | No | — |
+| `slug` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  couriers: {
+    slug: string,
+    name: string,
+    other_name?: string | null,
+    required_fields?: string[] | null
+  }[],
+  total?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Trackings
+
+### complete
+
+`trackings.complete`
+
+Mark a shipment complete and stop automatic updates.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aftership.api.trackings.complete({
+	id: 'abc123456',
+	body: { reason: 'DELIVERED' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason: DELIVERED | LOST | RETURNED_TO_SENDER,
+  event_datetime?: string | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  slug?: string | null,
+  active?: boolean,
+  tag?: string | null,
+  subtag?: string | null,
+  title?: string | null,
+  order_id?: string | null,
+  updated_at?: string,
+  transit_time?: number | null,
+  checkpoints?: {
+    checkpoint_time: string,
+    tag?: string | null,
+    subtag?: string | null,
+    slug?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`trackings.create`
+
+Start tracking a shipment. This can use quota and trigger notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aftership.api.trackings.create({
+	body: { tracking_number: '1Z999AA10123456784', slug: 'ups' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tracking_number: string,
+  slug?: string,
+  title?: string,
+  order_id?: string,
+  order_number?: string,
+  note?: string,
+  shipment_tags?: string[],
+  tracking_ship_date?: string | string,
+  destination_postal_code?: string,
+  destination_country_region?: string,
+  origin_country_region?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  slug?: string | null,
+  active?: boolean,
+  tag?: string | null,
+  subtag?: string | null,
+  title?: string | null,
+  order_id?: string | null,
+  updated_at?: string,
+  transit_time?: number | null,
+  checkpoints?: {
+    checkpoint_time: string,
+    tag?: string | null,
+    subtag?: string | null,
+    slug?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`trackings.delete`
+
+Delete tracking for this shipment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aftership.api.trackings.delete({ id: 'abc123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  slug?: string | null,
+  active?: boolean,
+  tag?: string | null,
+  subtag?: string | null,
+  title?: string | null,
+  order_id?: string | null,
+  updated_at?: string,
+  transit_time?: number | null,
+  checkpoints?: {
+    checkpoint_time: string,
+    tag?: string | null,
+    subtag?: string | null,
+    slug?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`trackings.get`
+
+Get shipment status and checkpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.aftership.api.trackings.get({ id: 'abc123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  slug?: string | null,
+  active?: boolean,
+  tag?: string | null,
+  subtag?: string | null,
+  title?: string | null,
+  order_id?: string | null,
+  updated_at?: string,
+  transit_time?: number | null,
+  checkpoints?: {
+    checkpoint_time: string,
+    tag?: string | null,
+    subtag?: string | null,
+    slug?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`trackings.list`
+
+Search shipments by carrier, number, order, status or time range.
+
+**Risk:** `read`
+
+```ts
+await corsair.aftership.api.trackings.list({ limit: 10, slug: 'ups' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `keyword` | `string` | No | — |
+| `tracking_numbers` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `order_id` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+| `updated_at_min` | `string` | No | — |
+| `updated_at_max` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pagination: {
+    total?: number,
+    has_next_page: boolean,
+    next_cursor?: string | null
+  },
+  trackings: {
+    id: string,
+    tracking_number: string,
+    slug?: string | null,
+    active?: boolean,
+    tag?: string | null,
+    subtag?: string | null,
+    title?: string | null,
+    order_id?: string | null,
+    updated_at?: string,
+    transit_time?: number | null,
+    checkpoints?: {
+      checkpoint_time: string,
+      tag?: string | null,
+      subtag?: string | null,
+      slug?: string | null
+    }[] | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### retrack
+
+`trackings.retrack`
+
+Restart expired tracking. This may consume quota and is limited to three attempts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aftership.api.trackings.retrack({ id: 'abc123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  slug?: string | null,
+  active?: boolean,
+  tag?: string | null,
+  subtag?: string | null,
+  title?: string | null,
+  order_id?: string | null,
+  updated_at?: string,
+  transit_time?: number | null,
+  checkpoints?: {
+    checkpoint_time: string,
+    tag?: string | null,
+    subtag?: string | null,
+    slug?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`trackings.update`
+
+Edit shipment metadata. An empty note clears it.
+
+**Risk:** `write`
+
+```ts
+await corsair.aftership.api.trackings.update({
+	id: 'abc123456',
+	body: { note: '' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  order_id?: string,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  tracking_number: string,
+  slug?: string | null,
+  active?: boolean,
+  tag?: string | null,
+  subtag?: string | null,
+  title?: string | null,
+  order_id?: string | null,
+  updated_at?: string,
+  transit_time?: number | null,
+  checkpoints?: {
+    checkpoint_time: string,
+    tag?: string | null,
+    subtag?: string | null,
+    slug?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

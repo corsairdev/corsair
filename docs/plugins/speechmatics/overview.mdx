@@ -1,0 +1,131 @@
+---
+title: "Speechmatics plugin"
+sidebarTitle: "Overview"
+description: "Submit Speechmatics batch transcription jobs, check progress, read timed words and delete jobs."
+---
+
+Use **Speechmatics** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Store the API key on each account. The key option applies only when the SDK confirms default scope without an explicit account. Use the global batch service. Submission spends credits. Supply an HTTPS media URL or up to 15 MiB of base64 audio. Poll jobs.get until done, then use transcripts.get for JSON v2. Stop on rejected, deleted or expired. For older jobs pass the last created_at as created_before. Responses are capped at 25 MiB.
+Sign up for Speechmatics Batch and issue a portal API key. When submitting through your own trusted server, set [notification_config](https://docs.speechmatics.com/api-ref/batch/create-a-new-job) to a single POST destination on an HTTPS host you control, with `contents: []` and `auth_headers: ["X-Speechmatics-Token: YOUR_TOKEN"]`. Generate a random base64url token without padding and store it as `webhook_secret`. The plugin's `jobs.submit` never accepts callback destinations or forwards this token. For an empty-body [notification](https://beta-docs.speechmatics.com/speech-to-text/batch/notifications), `success` triggers `jobs.done`. The statuses `error`, `fetch_error` and `trim_error` trigger `jobs.rejected`. The after hook receives the query ID and original notification status in `response.data`. The fixed header authenticates the sender without signing the query. Confirm state with `jobs.get` before acting and deduplicate by job ID and status. Hub retries strip the header. Use a distinct secret per account. Bind the receiver to the intended tenant and account server-side. Reject duplicate credential headers before processWebhook normalizes them. Pass the original body string and query to processWebhook and consume only successful after-hook data. Never log the SDK's raw body.
+
+**What you get:**
+
+- 5 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/speechmatics better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/speechmatics better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/speechmatics better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/speechmatics better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { speechmatics } from '@corsair-dev/speechmatics';
+
+export const corsair = createCorsair({
+	plugins: [
+		speechmatics(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `speechmatics({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'speechmatics',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List batch jobs by creation time.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.speechmatics.api.jobs.list({ limit: 5, include_deleted: false });
+```
+
+
+**Spend credits to transcribe a URL or base64 audio file.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.speechmatics.api.jobs.submit({
+	transcription_config: { language: 'en', diarization: 'speaker' },
+	url: 'https://example.org/audio.wav',
+});
+```
+
+
+See the full list on the [API](/plugins/speechmatics/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/speechmatics/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/speechmatics/api">
+    Every `speechmatics.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/speechmatics/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

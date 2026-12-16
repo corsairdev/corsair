@@ -66,30 +66,30 @@ export function CompareFeatureTable({
 	footer: string;
 }) {
 	return (
-		<section className="border-t border-[#1c1c1c1a] py-14 md:py-16">
-			<h2 className="mb-8 text-2xl font-medium tracking-[-0.02em] text-[#1c1c1c]">
+		<section className="border-t border-border py-14 md:py-16">
+			<h2 className="mb-8 text-2xl font-medium tracking-[-0.02em] text-foreground">
 				{title}
 			</h2>
 
 			<div className="overflow-x-auto">
 				<table className="w-full min-w-[480px] text-left">
 					<thead>
-						<tr className="border-b border-[#1c1c1c1a]">
-							<th className="pb-3 pr-6 font-[family-name:var(--landing-font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[#1c1c1c66]">
+						<tr className="border-b border-border">
+							<th className="pb-3 pr-6 font-[family-name:var(--font-code)] text-[10px] font-semibold uppercase tracking-wider text-foreground/40">
 								{columns.feature}
 							</th>
-							<th className="pb-3 pr-6 text-center font-[family-name:var(--landing-font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[#4a38f5]">
+							<th className="pb-3 pr-6 text-center font-[family-name:var(--font-code)] text-[10px] font-semibold uppercase tracking-wider text-primary">
 								{columns.corsair}
 							</th>
-							<th className="pb-3 text-center font-[family-name:var(--landing-font-mono)] text-[10px] font-semibold uppercase tracking-wider text-[#1c1c1c66]">
+							<th className="pb-3 text-center font-[family-name:var(--font-code)] text-[10px] font-semibold uppercase tracking-wider text-foreground/40">
 								{columns.competitor}
 							</th>
 						</tr>
 					</thead>
 					<tbody>
 						{rows.map((row) => (
-							<tr key={row.feature} className="border-b border-[#1c1c1c0d]">
-								<td className="py-3.5 pr-6 text-sm text-[#1c1c1c99]">
+							<tr key={row.feature} className="border-b border-border">
+								<td className="py-3.5 pr-6 text-sm text-muted-foreground">
 									{row.feature}
 								</td>
 								<td className="py-3.5 pr-6 text-center">
@@ -104,8 +104,8 @@ export function CompareFeatureTable({
 				</table>
 			</div>
 
-			<div className="mt-10 border-t border-[#1c1c1c1a] pt-10 md:mt-12 md:pt-12">
-				<div className="max-w-2xl text-[clamp(1.0625rem,2.25vw,1.375rem)] font-medium leading-[1.4] tracking-[-0.02em] text-[#1c1c1c] [&_p+p]:mt-4">
+			<div className="mt-10 border-t border-border pt-10 md:mt-12 md:pt-12">
+				<div className="max-w-2xl text-[clamp(1.0625rem,2.25vw,1.375rem)] font-medium leading-[1.4] tracking-[-0.02em] text-foreground [&_p+p]:mt-4">
 					<CompareHtmlContent html={footer} />
 				</div>
 			</div>

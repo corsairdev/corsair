@@ -1,0 +1,174 @@
+---
+title: "Clarify plugin"
+sidebarTitle: "Overview"
+description: "Manage Clarify CRM records, lists, relationships, schemas, and workspace data."
+---
+
+Use **Clarify** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Save a Clarify API key and workspace slug on each connection. Partner applications can set authType to oauth_2 and register a private OAuth client. The transport uses the 2026-10 API contract. Use an API key pinned to 2026-10 or earlier.
+
+Record writes disable autofill and workflow triggers by default. Use meta.autofill with ["computation"] for formulas. Run paid autofill through records.autofill with a max_credits budget.
+
+To route an Outbound webhook workflow action, send a POST with Content-Type application/json and the X-Corsair-Clarify-Token header set to the same secret stored as workflow_secret on the account. Set workspace_slug on the account. The action body must include provider set to clarify, workspace set to that slug, and event set to a name you choose. Optionally include resourceId and resourceType. Hooks receive these fields after verification.
+
+**What you get:**
+
+- 56 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/clarify better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/clarify better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/clarify better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/clarify better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { clarify } from '@corsair-dev/clarify';
+
+export const corsair = createCorsair({
+	plugins: [
+		clarify(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Clarify API key before the first call: `pnpm corsair setup --plugin=clarify --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+The default tenant can use inline workspace and key options. Named tenants save workspace_slug and credentials on the account.
+
+```ts
+clarify()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Clarify OAuth app.
+
+The default tenant can use inline workspace and key options. Named tenants save workspace_slug and credentials on the account.
+
+```ts
+clarify({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'clarify',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the connected workspace**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clarify.api.workspaces.get({});
+```
+
+
+**Create a person without triggering autofill**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.clarify.api.records.create({
+	object: 'person',
+	data: {
+		type: 'person',
+		attributes: {
+			name: { first_name: 'Jane', last_name: 'Doe' },
+			email_addresses: {
+				items: ['jane@acme.com'],
+			},
+			job_title: 'VP of Marketing',
+			company_id: 'c0a80121-7ac0-4b1c-8b6d-3e5f9a2d4c88',
+		},
+	},
+	meta: { autofill: false, triggers: false },
+});
+```
+
+
+See the full list on the [API](/plugins/clarify/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/clarify/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/clarify/api">
+    Every `clarify.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/clarify/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

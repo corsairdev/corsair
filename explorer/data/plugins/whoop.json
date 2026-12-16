@@ -1,0 +1,1030 @@
+{
+  "id": "whoop",
+  "displayName": "WHOOP",
+  "description": "Read a WHOOP member's physiological cycles, recovery, sleep, workouts, profile and body measurements through the WHOOP API v2, with signed webhooks when sleep, workouts or recovery change (13 operations).",
+  "npmPackageName": "@corsair-dev/whoop",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 13,
+    "webhooks": 7,
+    "db": 0
+  },
+  "category": "data",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "whoop_user_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "whoop.api.access.revoke",
+      "shortPath": "access.revoke",
+      "description": "Revokes the app's access token for this member: it stops working, WHOOP stops sending their webhooks, and only the member connecting again restores it. A 401 (the token was just refreshed elsewhere) gets one refresh and one replay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "WHOOP accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.activityIds.getV2",
+      "shortPath": "activityIds.getV2",
+      "description": "Looks up the v2 UUID of an activity (a sleep or workout) from its v1 integer id, for data stored from the retired v1 API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "activityV1Id",
+            "optional": false,
+            "type": "number",
+            "description": "V1 Activity ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "v2_activity_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "V2 Unique identifier for the activity"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.bodyMeasurements.get",
+      "shortPath": "bodyMeasurements.get",
+      "description": "Retrieves the body measurements (height, weight, max heart rate) for the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "height_meter",
+            "optional": true,
+            "type": "number | null",
+            "description": "User's height in meters"
+          },
+          {
+            "key": "weight_kilogram",
+            "optional": true,
+            "type": "number | null",
+            "description": "User's weight in kilograms"
+          },
+          {
+            "key": "max_heart_rate",
+            "optional": true,
+            "type": "number | null",
+            "description": "The max heart rate WHOOP calculated for the user"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.cycles.get",
+      "shortPath": "cycles.get",
+      "description": "Get the cycle for the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cycleId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the cycle to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the physiological cycle"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The WHOOP User for the physiological cycle"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the cycle was recorded in WHOOP"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the cycle was last updated in WHOOP"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start time bound of the cycle"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null",
+            "description": "End time bound of the cycle. If not present, the user is currently in this cycle"
+          },
+          {
+            "key": "timezone_offset",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's timezone offset at the time the cycle was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'."
+          },
+          {
+            "key": "score_state",
+            "optional": true,
+            "type": "string | null",
+            "description": "`SCORED` means the cycle was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the cycle. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range."
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "{ strain?: number | null, kilojoule?: number | null, average_heart_rate?: number | null, max_heart_rate?: number | null } | null",
+            "description": "WHOOP's measurements and evaluation of the cycle. Only present if the score state is `SCORED`"
+          },
+          {
+            "key": "step_count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Total number of steps taken during the cycle. Null when no step data exists for the cycle (e.g. the device was not worn for the full cycle)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.cycles.getSleep",
+      "shortPath": "cycles.getSleep",
+      "description": "Get the sleep for the specified cycle ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cycleId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the cycle to retrieve sleep for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the sleep activity"
+          },
+          {
+            "key": "cycle_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the cycle this sleep belongs to"
+          },
+          {
+            "key": "v1_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Previous generation identifier for the activity. Will not exist past 09/01/2025"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The WHOOP User who performed the sleep activity"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the sleep activity was recorded in WHOOP"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the sleep activity was last updated in WHOOP"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start time bound of the sleep"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null",
+            "description": "End time bound of the sleep"
+          },
+          {
+            "key": "timezone_offset",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's timezone offset at the time the sleep was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'."
+          },
+          {
+            "key": "nap",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, this sleep activity was a nap for the user"
+          },
+          {
+            "key": "score_state",
+            "optional": true,
+            "type": "string | null",
+            "description": "`SCORED` means the sleep activity was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the sleep activity. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range."
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "{ stage_summary?: { total_in_bed_time_milli?: number | null, total_awake_time_milli?: number | null, total_no_data_time_milli?: number | null, total_light_sleep_time_milli?: number | null, total_slow_wave_sleep_time_milli?: number | null, total_rem_sleep_time_milli?: number | null, sleep_cycle_count?: number | null, disturbance_count?: number | null } | null, sleep_needed?: { baseline_milli?: number | null, need_from_sleep_debt_milli?: number | null, need_from_recent_strain_milli?: number | null, need_from_recent_nap_milli?: number | null } | null, respiratory_rate?: number | null, sleep_performance_percentage?: number | null, sleep_consistency_percentage?: number | null, sleep_efficiency_percentage?: number | null } | null",
+            "description": "WHOOP's measurements and evaluation of the sleep activity. Only present if the Sleep State is `SCORED`"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.cycles.list",
+      "shortPath": "cycles.list",
+      "description": "Get all physiological cycles for a user, paginated. Results are sorted by start time in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit on the number of cycles returned"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Return cycles that occurred after or during (inclusive) this time. If not specified, the response will not filter cycles by a minimum time."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Return cycles that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": true,
+            "type": "{ id?: number | null, user_id?: number | null, created_at?: string | null, updated_at?: string | null, start?: string | null, end?: string | null, timezone_offset?: string | null, score_state?: string | null, score?: { strain?: number | null, kilojoule?: number | null, average_heart_rate?: number | null, max_heart_rate?: number | null } | null, step_count?: number | null | null }[] | null",
+            "description": "The collection of records in this page."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection."
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.profile.get",
+      "shortPath": "profile.get",
+      "description": "Retrieves the basic profile information (name, email) for the authenticated user. `user_id` is the WHOOP user id webhook events name; the plugin stores it when the member signs in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The WHOOP User"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "User's Email"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "User's First Name"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "User's Last Name"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.recoveries.getForCycle",
+      "shortPath": "recoveries.getForCycle",
+      "description": "Get the recovery for a cycle.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cycleId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the cycle to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cycle_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The Recovery represents how recovered the user is for this physiological cycle"
+          },
+          {
+            "key": "sleep_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "ID of the Sleep associated with the Recovery"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The WHOOP User for the recovery"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the recovery was recorded in WHOOP"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the recovery was last updated in WHOOP"
+          },
+          {
+            "key": "score_state",
+            "optional": true,
+            "type": "string | null",
+            "description": "`SCORED` means the recovery was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the cycle. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range."
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "{ user_calibrating?: boolean | null, recovery_score?: number | null, resting_heart_rate?: number | null, hrv_rmssd_milli?: number | null, spo2_percentage?: number | null, skin_temp_celsius?: number | null } | null",
+            "description": "WHOOP's measurements and evaluation of the recovery. Only present if the Recovery State is `SCORED`"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.recoveries.list",
+      "shortPath": "recoveries.list",
+      "description": "Get all recoveries for a user, paginated. Results are sorted by start time of the related sleep in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit on the number of recoveries returned"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Return recoveries that occurred after or during (inclusive) this time. If not specified, the response will not filter recoveries by a minimum time."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Return recoveries that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": true,
+            "type": "{ cycle_id?: number | null, sleep_id?: string | null, user_id?: number | null, created_at?: string | null, updated_at?: string | null, score_state?: string | null, score?: { user_calibrating?: boolean | null, recovery_score?: number | null, resting_heart_rate?: number | null, hrv_rmssd_milli?: number | null, spo2_percentage?: number | null, skin_temp_celsius?: number | null } | null }[] | null",
+            "description": "The collection of records in this page."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection."
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.sleeps.get",
+      "shortPath": "sleeps.get",
+      "description": "Get the sleep for the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sleepId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the sleep to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the sleep activity"
+          },
+          {
+            "key": "cycle_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Unique identifier for the cycle this sleep belongs to"
+          },
+          {
+            "key": "v1_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Previous generation identifier for the activity. Will not exist past 09/01/2025"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The WHOOP User who performed the sleep activity"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the sleep activity was recorded in WHOOP"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the sleep activity was last updated in WHOOP"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start time bound of the sleep"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null",
+            "description": "End time bound of the sleep"
+          },
+          {
+            "key": "timezone_offset",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's timezone offset at the time the sleep was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'."
+          },
+          {
+            "key": "nap",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, this sleep activity was a nap for the user"
+          },
+          {
+            "key": "score_state",
+            "optional": true,
+            "type": "string | null",
+            "description": "`SCORED` means the sleep activity was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the sleep activity. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range."
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "{ stage_summary?: { total_in_bed_time_milli?: number | null, total_awake_time_milli?: number | null, total_no_data_time_milli?: number | null, total_light_sleep_time_milli?: number | null, total_slow_wave_sleep_time_milli?: number | null, total_rem_sleep_time_milli?: number | null, sleep_cycle_count?: number | null, disturbance_count?: number | null } | null, sleep_needed?: { baseline_milli?: number | null, need_from_sleep_debt_milli?: number | null, need_from_recent_strain_milli?: number | null, need_from_recent_nap_milli?: number | null } | null, respiratory_rate?: number | null, sleep_performance_percentage?: number | null, sleep_consistency_percentage?: number | null, sleep_efficiency_percentage?: number | null } | null",
+            "description": "WHOOP's measurements and evaluation of the sleep activity. Only present if the Sleep State is `SCORED`"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.sleeps.list",
+      "shortPath": "sleeps.list",
+      "description": "Get all sleeps for a user, paginated. Results are sorted by start time in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit on the number of sleeps returned"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Return sleeps that occurred after or during (inclusive) this time. If not specified, the response will not filter sleeps by a minimum time."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Return sleeps that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": true,
+            "type": "{ id?: string | null, cycle_id?: number | null, v1_id?: number | null, user_id?: number | null, created_at?: string | null, updated_at?: string | null, start?: string | null, end?: string | null, timezone_offset?: string | null, nap?: boolean | null, score_state?: string | null, score?: { stage_summary?: { total_in_bed_time_milli?: number | null, total_awake_time_milli?: number | null, total_no_data_time_milli?: number | null, total_light_sleep_time_milli?: number | null, total_slow_wave_sleep_time_milli?: number | null, total_rem_sleep_time_milli?: number | null, sleep_cycle_count?: number | null, disturbance_count?: number | null } | null, sleep_needed?: { baseline_milli?: number | null, need_from_sleep_debt_milli?: number | null, need_from_recent_strain_milli?: number | null, need_from_recent_nap_milli?: number | null } | null, respiratory_rate?: number | null, sleep_performance_percentage?: number | null, sleep_consistency_percentage?: number | null, sleep_efficiency_percentage?: number | null } | null }[] | null",
+            "description": "The collection of records in this page."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection."
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.workouts.get",
+      "shortPath": "workouts.get",
+      "description": "Get the workout for the specified ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workoutId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the workout to retrieve"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the workout activity"
+          },
+          {
+            "key": "v1_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Previous generation identifier for the activity. Will not exist past 09/01/2025"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "The WHOOP User who performed the workout"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the workout activity was recorded in WHOOP"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time the workout activity was last updated in WHOOP"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string | null",
+            "description": "Start time bound of the workout"
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string | null",
+            "description": "End time bound of the workout"
+          },
+          {
+            "key": "timezone_offset",
+            "optional": true,
+            "type": "string | null",
+            "description": "The user's timezone offset at the time the workout was recorded. Follows format for Time Zone Designator (TZD) - '+hh:mm', '-hh:mm', or 'Z'."
+          },
+          {
+            "key": "sport_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the WHOOP Sport performed during the workout"
+          },
+          {
+            "key": "score_state",
+            "optional": true,
+            "type": "string | null",
+            "description": "`SCORED` means the workout activity was scored and the measurement values will be present. `PENDING_SCORE` means WHOOP is currently evaluating the workout activity. `UNSCORABLE` means this activity could not be scored for some reason - commonly because there is not enough user metric data for the time range."
+          },
+          {
+            "key": "score",
+            "optional": true,
+            "type": "{ strain?: number | null, average_heart_rate?: number | null, max_heart_rate?: number | null, kilojoule?: number | null, percent_recorded?: number | null, distance_meter?: number | null, altitude_gain_meter?: number | null, altitude_change_meter?: number | null, zone_durations?: { zone_zero_milli?: number | null, zone_one_milli?: number | null, zone_two_milli?: number | null, zone_three_milli?: number | null, zone_four_milli?: number | null, zone_five_milli?: number | null } | null } | null",
+            "description": "WHOOP's measurements and evaluation of the workout activity. Only present if the Workout State is `SCORED`"
+          },
+          {
+            "key": "sport_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "ID of the WHOOP Sport performed during the workout. Will not exist past 09/01/2025"
+          }
+        ]
+      }
+    },
+    {
+      "path": "whoop.api.workouts.list",
+      "shortPath": "workouts.list",
+      "description": "Get all workouts for a user, paginated. Results are sorted by start time in descending order. Pages with `limit` (up to 25, 10 by default) and `nextToken` from the previous page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Limit on the number of workouts returned"
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "Return workouts that occurred after or during (inclusive) this time. If not specified, the response will not filter workouts by a minimum time."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Return workouts that intersect this time or ended before (exclusive) this time. If not specified, `end` will be set to `now`."
+          },
+          {
+            "key": "nextToken",
+            "optional": true,
+            "type": "string",
+            "description": "Optional next token from the previous response to get the next page. If not provided, the first page in the collection is returned"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "records",
+            "optional": true,
+            "type": "{ id?: string | null, v1_id?: number | null, user_id?: number | null, created_at?: string | null, updated_at?: string | null, start?: string | null, end?: string | null, timezone_offset?: string | null, sport_name?: string | null, score_state?: string | null, score?: { strain?: number | null, average_heart_rate?: number | null, max_heart_rate?: number | null, kilojoule?: number | null, percent_recorded?: number | null, distance_meter?: number | null, altitude_gain_meter?: number | null, altitude_change_meter?: number | null, zone_durations?: { zone_zero_milli?: number | null, zone_one_milli?: number | null, zone_two_milli?: number | null, zone_three_milli?: number | null, zone_four_milli?: number | null, zone_five_milli?: number | null } | null } | null, sport_id?: number | null }[] | null",
+            "description": "The collection of records in this page."
+          },
+          {
+            "key": "next_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "A token that can be used on the next request to access the next page of records. If the token is not present, there are no more records in the collection."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "whoop.webhooks.other.received",
+      "shortPath": "other.received",
+      "description": "An event type this plugin doesn't know yet (WHOOP adds them over time): its body, marked `unhandled: true`.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "The WHOOP user the event is about."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The id of the record the event is about."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "The event type WHOOP sent."
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Repeats on a duplicate delivery of the same event."
+          }
+        ]
+      },
+      "usageExample": "whoop({\n    webhookHooks: {\n        other: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "whoop.webhooks.recovery.deleted",
+      "shortPath": "recovery.deleted",
+      "description": "A recovery was deleted (its sleep was deleted).",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "The WHOOP user the event is about."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "recovery.deleted"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Repeats on a duplicate delivery of the same event."
+          }
+        ]
+      },
+      "usageExample": "whoop({\n    webhookHooks: {\n        recovery: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "whoop.webhooks.recovery.updated",
+      "shortPath": "recovery.updated",
+      "description": "A recovery was created or updated; `id` is its sleep, and recoveries.getForCycle reads it by the sleep's cycle.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "The WHOOP user the event is about."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "recovery.updated"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Repeats on a duplicate delivery of the same event."
+          }
+        ]
+      },
+      "usageExample": "whoop({\n    webhookHooks: {\n        recovery: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "whoop.webhooks.sleep.deleted",
+      "shortPath": "sleep.deleted",
+      "description": "A sleep was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "The WHOOP user the event is about."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "sleep.deleted"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Repeats on a duplicate delivery of the same event."
+          }
+        ]
+      },
+      "usageExample": "whoop({\n    webhookHooks: {\n        sleep: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "whoop.webhooks.sleep.updated",
+      "shortPath": "sleep.updated",
+      "description": "A sleep was created or updated; read it with sleeps.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "The WHOOP user the event is about."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "sleep.updated"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Repeats on a duplicate delivery of the same event."
+          }
+        ]
+      },
+      "usageExample": "whoop({\n    webhookHooks: {\n        sleep: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "whoop.webhooks.workout.deleted",
+      "shortPath": "workout.deleted",
+      "description": "A workout was deleted.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "The WHOOP user the event is about."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "workout.deleted"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Repeats on a duplicate delivery of the same event."
+          }
+        ]
+      },
+      "usageExample": "whoop({\n    webhookHooks: {\n        workout: {\n            deleted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "whoop.webhooks.workout.updated",
+      "shortPath": "workout.updated",
+      "description": "A workout was created or updated; read it with workouts.get.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number",
+            "description": "The WHOOP user the event is about."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "The sleep or workout UUID (v2); for recovery events, the UUID of the sleep the recovery belongs to."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "workout.updated"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Repeats on a duplicate delivery of the same event."
+          }
+        ]
+      },
+      "usageExample": "whoop({\n    webhookHooks: {\n        workout: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

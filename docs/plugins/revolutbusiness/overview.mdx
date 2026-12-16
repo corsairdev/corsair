@@ -1,0 +1,145 @@
+---
+title: "Revolut Business plugin"
+sidebarTitle: "Overview"
+description: "Manage Revolut Business accounts, transactions, transfers, counterparties, cards and accounting records."
+---
+
+Use **Revolut Business** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a Business API key in the Revolut API Console with the permissions your operations require. Use `sandbox: true` for the default sandbox connection or save `environment` as `sandbox` on a named account.
+When the API Console enables signing on your key, configure the Ed25519 PEM as `signingPrivateKey` or save it under the account's `signing_private_key` field.
+Payments, transfers, currency conversions and payout links require approval.
+For self-hosted Business API v2 webhooks, register each callback with a unique `revolutRoute` per tenant and `revolutSubscription` per subscription in its query string.
+Store the route identifier in `webhook_route` and a JSON object mapping subscription identifiers to arrays of active signing secrets in `webhook_signature`. Keep these values in the connection's credential storage.
+Subscribable events are TransactionCreated, TransactionStateChanged, PayoutLinkCreated and PayoutLinkStateChanged.
+Revolut Business webhook delivery through Hub requires Hub support.
+
+**What you get:**
+
+- 110 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/revolutbusiness better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/revolutbusiness better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/revolutbusiness better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/revolutbusiness better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { revolutbusiness } from '@corsair-dev/revolutbusiness';
+
+export const corsair = createCorsair({
+	plugins: [
+		revolutbusiness(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Revolut Business API key before the first call: `pnpm corsair setup --plugin=revolutbusiness --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+revolutbusiness()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'revolutbusiness',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List business accounts**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.revolutbusiness.api.accounts.list({});
+```
+
+
+**Create an accounting category**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.revolutbusiness.api.accountingCategories.create({ name: 'Transportation', code: '400', default_tax_rate_id: 'e6b84ddb-a127-466b-9a0a-501bda07773f' });
+```
+
+
+See the full list on the [API](/plugins/revolutbusiness/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/revolutbusiness/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/revolutbusiness/api">
+    Every `revolutbusiness.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/revolutbusiness/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

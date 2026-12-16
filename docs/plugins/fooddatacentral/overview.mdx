@@ -1,0 +1,115 @@
+---
+title: "FoodDataCentral plugin"
+sidebarTitle: "Overview"
+description: "Search USDA FoodData Central and compare nutrient amounts, ingredient lists and serving sizes by FDC ID."
+---
+
+Use **FoodDataCentral** through Corsair: one client, typed API calls.
+
+Use a [data.gov key](https://fdc.nal.usda.gov/api-key-signup/) for the [FoodData Central API](https://fdc.nal.usda.gov/api-guide/). Page through foods.search or foods.list with pageNumber and pageSize. Pass up to 20 FDC IDs to foods.getMany and up to 25 nutrient numbers per lookup. Match results by fdcId, since the API can omit unknown IDs. Nutrient units vary. Cite USDA FoodData Central when sharing the data.
+Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 4 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fooddatacentral better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fooddatacentral better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fooddatacentral better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fooddatacentral better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fooddatacentral } from '@corsair-dev/fooddatacentral';
+
+export const corsair = createCorsair({
+	plugins: [
+		fooddatacentral(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+Auth methods depend on how you configure `fooddatacentral({ ... })` — check the plugin source `*PluginOptions` type.
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fooddatacentral',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Search for foods by keyword, data type or brand owner**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fooddatacentral.api.foods.search({ query: 'cheddar cheese', pageSize: 5 });
+```
+
+
+**Write**
+
+_No write-style endpoint inferred; pick any operation from the [API](/plugins/fooddatacentral/api) reference._
+
+
+See the full list on the [API](/plugins/fooddatacentral/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fooddatacentral/api">
+    Every `fooddatacentral.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

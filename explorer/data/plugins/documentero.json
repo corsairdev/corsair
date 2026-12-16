@@ -1,0 +1,164 @@
+{
+  "id": "documentero",
+  "displayName": "Documentero",
+  "description": "List Documentero templates, inspect fields, and generate Word, Excel, or PDF documents.",
+  "npmPackageName": "@corsair-dev/documentero",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 4,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "documentero.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the name of the account associated with the current API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { status?: number | null, message?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "documentero.api.documents.generate",
+      "shortPath": "documents.generate",
+      "description": "Merge the supplied template data, select Word, PDF, or Excel output, and optionally send the generated file to the specified recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{}"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "docx | pdf | xlsx"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emailCC",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emailBCC",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emailSubject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emailMessage",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emailFooter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "emailSender",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "{ contentBase64?: string, text?: string, contentType: string, byteLength: number, filename?: string, contentOmitted?: not_requested | over_limit, fileId?: string }"
+          },
+          {
+            "key": "fileUnavailable",
+            "optional": true,
+            "type": "true"
+          }
+        ]
+      }
+    },
+    {
+      "path": "documentero.api.templates.getMetadata",
+      "shortPath": "templates.getMetadata",
+      "description": "Retrieve the template fields and supported formats, or request its JSON Schema.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documentId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "jsonschema"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { status?: number | null, data?: {}[] | null, outputFormat?: string | null, outputFormats?: {} | null, type?: string | string[] | null, properties?: {} | null, required?: string[] | null }"
+      }
+    },
+    {
+      "path": "documentero.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List the document templates and their IDs for this account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { label?: string | null, value?: string | null }[] | { status?: number | null, data?: { label?: string | null, value?: string | null }[] | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

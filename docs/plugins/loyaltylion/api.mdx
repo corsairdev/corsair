@@ -1,0 +1,3647 @@
+---
+title: "LoyaltyLion API reference"
+sidebarTitle: "API"
+description: "API reference for the LoyaltyLion plugin in Corsair: every `loyaltylion.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the authorization method, program and permitted sites.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  identity?: {
+    kind?: string | null,
+    account_id?: number | null,
+    program_id?: number | null,
+    scopes?: string[] | null,
+    integration?: {
+      id?: any | null,
+      kind?: any | null,
+      enabled?: any | null
+    } | null | null
+  } | {
+    kind?: string | null,
+    account_id?: number | null,
+    program_id?: number | null,
+    oauth_client_id?: string | null,
+    scopes?: string[] | null
+  } | {
+    kind?: string | null,
+    account_id?: number | null,
+    site_id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Activities
+
+### create
+
+`activities.create`
+
+Record a customer activity for an enabled loyalty rule. Requires write_customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.activities.create({
+	body: { name: 'Example', customer_id: 1, customer_email: 'demo@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  customer_id: number | string,
+  customer_email: string,
+  merchant_id?: string | null,
+  properties?: {
+    url: string
+  } | Record<string, JsonValue>,
+  ip_address?: string | null,
+  user_agent?: string | null,
+  date?: string | null,
+  referral_id?: string | null,
+  tracking_id?: string | null,
+  guest?: boolean | null,
+  state?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`activities.list`
+
+List customer activities and cursor information. Requires read_customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.activities.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_id` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  activities?: {
+    id?: number | null,
+    merchant_id?: any | null,
+    value?: number | null,
+    state?: string | null,
+    customer?: {
+      id?: number | null,
+      merchant_id?: string | null,
+      email?: any | null,
+      points_pending?: number | null,
+      points_approved?: number | null,
+      points_spent?: number | null
+    } | null,
+    created_at?: string | null,
+    rule?: {
+      id?: any | null,
+      name?: any | null,
+      title?: any | null
+    } | null,
+    flow?: {
+      id?: number | null,
+      journey_id?: number | null,
+      name?: string | null,
+      block_id?: string | null
+    } | null
+  }[] | null,
+  cursor?: {
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`activities.update`
+
+Update a customer activity by LoyaltyLion ID. Requires write_customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.activities.update({
+	id: 1,
+	body: { state: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state: approved | declined | void
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateByName
+
+`activities.updateByName`
+
+Update a customer activity by rule name and merchant ID. Requires write_customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.activities.updateByName({
+	name: 'Example',
+	merchant_id: 'example_123',
+	body: { state: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `merchant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state: approved | declined | void
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Customers
+
+### addPoints
+
+`customers.addPoints`
+
+Award points to a customer. Requires write_customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.customers.addPoints({
+	merchant_id: 'customer_123',
+	body: { points: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  points: number,
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`customers.list`
+
+List customers with search filters and pagination. Requires read_customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.customers.list({ limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_id` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `sort_field` | `id \| updated_at` | No | — |
+| `sort_direction` | `asc \| desc` | No | — |
+| `cursor` | `string` | No | — |
+| `email` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+| `updated_at_min` | `string` | No | — |
+| `updated_at_max` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customers?: {
+    id?: number | null,
+    merchant_id?: string | null,
+    email?: any | null,
+    phone?: any | null,
+    points_approved?: number | null,
+    points_pending?: number | null,
+    points_spent?: number | null,
+    properties?: Record<string, any> | null,
+    metadata?: {
+      shopify_source_url?: string | null
+    } | null,
+    rewards_claimed?: number | null,
+    blocked?: boolean | null,
+    guest?: boolean | null,
+    enrolled?: boolean | null,
+    enrolled_at?: any | null,
+    referral_id?: any | null,
+    referred_by?: {
+      id?: any | null,
+      merchant_id?: any | null
+    } | null | null,
+    loyalty_tier_membership?: {
+      started_at?: any | null,
+      expires_at?: any | null,
+      manual?: any | null,
+      loyalty_tier?: any | null
+    } | null | null,
+    insights_segment?: string | null | null,
+    birthday?: any | null,
+    referral_url?: string | null,
+    receipt_upload_url?: any | null,
+    loyalty_pass_url?: any | null,
+    loyalty_pass_installed?: boolean | null,
+    points_expiring_next?: any | null,
+    points_expiry_date?: any | null,
+    linked_merchant_ids?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  cursor?: {
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listRewards
+
+`customers.listRewards`
+
+List the rewards currently available to a customer. Requires read_customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.customers.listRewards({ merchant_id: 'example_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `site_id` | `number` | No | — |
+| `country` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  rewards?: (
+    {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      recurring_cycle_limit?: any | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: {
+        kind?: any | null,
+        session_limit?: any | null
+      } | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      minimum_requirements?: any | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      recurring_cycle_limit?: any | null,
+      supports_active_subscriptions?: boolean | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: {
+        kind?: any | null,
+        session_limit?: any | null
+      } | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      redemption_amount_step?: any | null,
+      fixed_redemption_amounts?: any | null,
+      fixed_redemption_amount_min_spends?: any | null,
+      min_spend_after_discount?: any | null,
+      min_spend_before_discount?: any | null,
+      hide_unavailable_discounts?: boolean | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        fulfilment_instructions?: any | null,
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: null | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: any | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    }
+  )[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransactions
+
+`customers.listTransactions`
+
+List the loyalty transactions for a customer. Requires read_orders, read_customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.customers.listTransactions({ merchant_id: 'example_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `type` | `json` | No | — |
+| `since_id` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactions?: (
+    {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      activity?: any | null
+    } | {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      adjustment?: any | null
+    } | {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      expiry?: any | null
+    } | {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      claimed_reward?: any | null
+    }
+  )[] | null,
+  cursor?: {
+    prev?: any | null,
+    next?: any | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### redeemReward
+
+`customers.redeemReward`
+
+Redeem a reward for a customer. Requires write_customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.customers.redeemReward({
+	merchant_id: 'example_123',
+	body: { reward_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reward_id: number,
+  multiplier?: number,
+  variant_id?: string,
+  shopify_action_id?: string,
+  attribution?: redemption_notification,
+  session?: {
+    kind: cart | checkout,
+    token?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  claimed_reward?: {
+    id?: number | null,
+    claimed_at?: string | null,
+    point_cost?: number | null,
+    redeemable?: {
+      redeemable_type?: string | null,
+      fulfilled?: boolean | null,
+      fulfilled_at?: any | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      discount_amount?: number | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      product?: {
+        id?: any | null,
+        variant_id?: any | null,
+        sku?: any | null,
+        url?: any | null,
+        image_url?: any | null,
+        sort_key?: any | null,
+        title?: any | null,
+        handle?: any | null,
+        inventory_count?: any | null
+      } | null,
+      used_at?: any | null,
+      shopify_cart_line_item_context?: string | null,
+      grant?: any | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      products?: any[] | null,
+      expires_on?: any | null
+    } | {
+      redeemable_type?: string | null,
+      code?: any | null,
+      last_characters?: string | null,
+      currency?: string | null,
+      balance?: number | null,
+      initial_value?: number | null,
+      expires_on?: any | null
+    } | {
+      redeemable_type?: string | null,
+      code?: string | null,
+      discount_amount?: number | null,
+      usage_count?: number | null,
+      usage_limit?: number | null,
+      used_at?: any | null,
+      expires_on?: any | null
+    } | {
+      redeemable_type?: string | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      expires_on?: any | null
+    } | null,
+    reward?: {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      recurring_cycle_limit?: any | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: {
+        kind?: any | null,
+        session_limit?: any | null
+      } | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      minimum_requirements?: any | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      recurring_cycle_limit?: any | null,
+      supports_active_subscriptions?: boolean | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: {
+        kind?: any | null,
+        session_limit?: any | null
+      } | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      redemption_amount_step?: any | null,
+      fixed_redemption_amounts?: any | null,
+      fixed_redemption_amount_min_spends?: any | null,
+      min_spend_after_discount?: any | null,
+      min_spend_before_discount?: any | null,
+      hide_unavailable_discounts?: boolean | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        fulfilment_instructions?: any | null,
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: null | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: any | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | null,
+    state?: string | null,
+    session?: {
+      kind?: string | null,
+      token?: string | null
+    } | null | null,
+    auto_refund_at?: string | null | null,
+    expires_at?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### refundReward
+
+`customers.refundReward`
+
+Refund a claimed reward. Requires write_customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.customers.refundReward({ merchant_id: 'example_123', claimed_reward_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `claimed_reward_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  claimed_reward?: {
+    id?: number | null,
+    claimed_at?: string | null,
+    point_cost?: number | null,
+    redeemable?: {
+      redeemable_type?: string | null,
+      fulfilled?: boolean | null,
+      fulfilled_at?: any | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      discount_amount?: number | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      product?: {
+        id?: any | null,
+        variant_id?: any | null,
+        sku?: any | null,
+        url?: any | null,
+        image_url?: any | null,
+        sort_key?: any | null,
+        title?: any | null,
+        handle?: any | null,
+        inventory_count?: any | null
+      } | null,
+      used_at?: any | null,
+      shopify_cart_line_item_context?: string | null,
+      grant?: any | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      products?: any[] | null,
+      expires_on?: any | null
+    } | {
+      redeemable_type?: string | null,
+      code?: any | null,
+      last_characters?: string | null,
+      currency?: string | null,
+      balance?: number | null,
+      initial_value?: number | null,
+      expires_on?: any | null
+    } | {
+      redeemable_type?: string | null,
+      code?: string | null,
+      discount_amount?: number | null,
+      usage_count?: number | null,
+      usage_limit?: number | null,
+      used_at?: any | null,
+      expires_on?: any | null
+    } | {
+      redeemable_type?: string | null,
+      expires_on?: null | null
+    } | {
+      redeemable_type?: string | null,
+      expires_on?: any | null
+    } | null,
+    reward?: {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      recurring_cycle_limit?: any | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: {
+        kind?: any | null,
+        session_limit?: any | null
+      } | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      minimum_requirements?: any | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      recurring_cycle_limit?: any | null,
+      supports_active_subscriptions?: boolean | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: {
+        kind?: any | null,
+        session_limit?: any | null
+      } | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null,
+      redemption_amount_step?: any | null,
+      fixed_redemption_amounts?: any | null,
+      fixed_redemption_amount_min_spends?: any | null,
+      min_spend_after_discount?: any | null,
+      min_spend_before_discount?: any | null,
+      hide_unavailable_discounts?: boolean | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        fulfilment_instructions?: any | null,
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: null | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: any | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: null | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: {
+        featured_image_url?: any | null
+      } | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: null | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: any | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | {
+      id?: number | null,
+      title?: string | null,
+      title_template?: any | null,
+      description?: any | null,
+      sort_key?: number | null,
+      content?: Record<string, any> | null,
+      point_cost?: number | null,
+      method?: string | null,
+      discount_type?: string | null,
+      discount_amount?: number | null,
+      minimum_spend?: any | null,
+      usage_limit?: number | null,
+      min_redemption_amount?: number | null,
+      max_redemption_amount?: number | null,
+      max_free_shipping?: null | null,
+      site_id?: number | null,
+      target_site?: {
+        id?: any | null,
+        name?: any | null,
+        url?: any | null
+      } | null,
+      order_type?: string | null,
+      target_type?: string | null,
+      target_collections?: any[] | null,
+      target_products?: any[] | null,
+      session_options?: null | null,
+      auto_refund_seconds?: number | null,
+      expiry_options?: {
+        kind?: any | null,
+        seconds?: any | null
+      } | null,
+      redeemable_expiry_options?: null | null,
+      supported_channels?: any[] | null,
+      available_countries?: any | null,
+      kind?: string | null
+    } | null,
+    state?: string | null,
+    session?: {
+      kind?: string | null,
+      token?: string | null
+    } | null | null,
+    auto_refund_at?: string | null | null,
+    expires_at?: string | null | null
+  } | null,
+  remote_resource_deleted?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### removePoints
+
+`customers.removePoints`
+
+Remove points from a customer. Requires write_customers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.customers.removePoints({
+	merchant_id: 'example_123',
+	body: { points: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  points: number,
+  reason?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`customers.update`
+
+Update a customer by merchant ID. Requires write_customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.customers.update({
+	merchant_id: 'customer_123',
+	body: {
+		customer: { blocked: false },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer: {
+    birthday?: string,
+    blocked?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  customer?: {
+    id?: number | null,
+    merchant_id?: string | null,
+    email?: string | null | null,
+    phone?: string | null | null,
+    points_approved?: number | null,
+    points_pending?: number | null,
+    points_spent?: number | null,
+    properties?: Record<string, any> | null,
+    metadata?: {
+      shopify_source_url?: string | null
+    } | null,
+    rewards_claimed?: number | null,
+    rewards_used?: number | null | null,
+    blocked?: boolean | null,
+    guest?: boolean | null,
+    enrolled?: boolean | null,
+    enrolled_at?: string | null | null,
+    referral_id?: string | null | null,
+    referred_by?: {
+      id?: number | null,
+      merchant_id?: string | null
+    } | null | null,
+    loyalty_tier_membership?: {
+      started_at?: string | null,
+      expires_at?: any | null,
+      manual?: any | null,
+      loyalty_tier?: {
+        id?: any | null,
+        name?: any | null,
+        number?: any | null,
+        default?: any | null,
+        hidden?: any | null,
+        lower_bound?: any | null,
+        upper_bound?: any | null,
+        position?: any | null
+      } | null
+    } | null | null,
+    tier_eligibility?: {
+      kind?: any | null,
+      valid_until?: any | null,
+      tier_points?: any | null,
+      points_needed_for_renewal?: any | null,
+      points_needed_for_upgrade?: any | null,
+      upgrade_tier?: any | null,
+      forecasted_tier?: any | null
+    } | {
+      kind?: any | null,
+      valid_until?: any | null,
+      tier_spend?: any | null,
+      spend_needed_for_renewal?: any | null,
+      spend_needed_for_upgrade?: any | null,
+      upgrade_tier?: any | null,
+      forecasted_tier?: any | null
+    } | {
+      kind?: any | null,
+      valid_until?: any | null,
+      tier_orders?: any | null,
+      orders_needed_for_renewal?: any | null,
+      orders_needed_for_upgrade?: any | null,
+      upgrade_tier?: any | null,
+      forecasted_tier?: any | null
+    } | null | null,
+    insights_segment?: string | null | null,
+    birthday?: string | null | null,
+    referral_url?: string | null,
+    receipt_upload_url?: string | null | null,
+    loyalty_pass_url?: string | null | null,
+    loyalty_pass_installed?: boolean | null,
+    points_expiring_next?: number | null | null,
+    points_expiry_date?: string | null | null,
+    linked_merchant_ids?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Emails
+
+### listUnsubscribes
+
+`emails.listUnsubscribes`
+
+List loyalty email unsubscribes. Requires read_unsubscribes.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.emails.listUnsubscribes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | null | null
+}[] | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### unsubscribe
+
+`emails.unsubscribe`
+
+Unsubscribe a customer from loyalty emails. Requires write_unsubscribes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.emails.unsubscribe({
+	body: { email: 'demo@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Exports
+
+### create
+
+`exports.create`
+
+Request a scoped customer export. Requires read_customers.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.exports.create({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  created_at_min?: string,
+  created_at_max?: string,
+  updated_at_min?: string,
+  updated_at_max?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  export?: {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    status?: string | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    status?: string | null,
+    started_at?: string | null,
+    progress?: {
+      rows_processed?: number | null,
+      rows_total?: any | null
+    } | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null,
+    row_count?: number | null,
+    file_size?: number | null,
+    status?: string | null,
+    expires_at?: string | null,
+    download_url_expires_at?: string | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null,
+    row_count?: number | null,
+    file_size?: number | null,
+    status?: string | null,
+    expired_at?: string | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    status?: string | null,
+    started_at?: any | null,
+    failed_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`exports.get`
+
+Read export status and metadata. Requires read_customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.exports.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  export?: {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    status?: string | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    status?: string | null,
+    started_at?: string | null,
+    progress?: {
+      rows_processed?: number | null,
+      rows_total?: any | null
+    } | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null,
+    row_count?: number | null,
+    file_size?: number | null,
+    status?: string | null,
+    expires_at?: string | null,
+    download_url_expires_at?: string | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    started_at?: string | null,
+    completed_at?: string | null,
+    row_count?: number | null,
+    file_size?: number | null,
+    status?: string | null,
+    expired_at?: string | null
+  } | {
+    id?: number | null,
+    filters?: {
+      created_at_min?: string | null,
+      created_at_max?: string | null,
+      updated_at_min?: string | null,
+      updated_at_max?: string | null
+    } | null,
+    created_at?: string | null,
+    status?: string | null,
+    started_at?: any | null,
+    failed_at?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`exports.list`
+
+List customer export jobs. Requires read_customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.exports.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  exports?: (
+    {
+      id?: number | null,
+      filters?: {
+        created_at_min?: any | null,
+        created_at_max?: any | null,
+        updated_at_min?: any | null,
+        updated_at_max?: any | null
+      } | null,
+      created_at?: string | null,
+      status?: string | null
+    } | {
+      id?: number | null,
+      filters?: {
+        created_at_min?: any | null,
+        created_at_max?: any | null,
+        updated_at_min?: any | null,
+        updated_at_max?: any | null
+      } | null,
+      created_at?: string | null,
+      status?: string | null,
+      started_at?: string | null,
+      progress?: {
+        rows_processed?: any | null,
+        rows_total?: any | null
+      } | null
+    } | {
+      id?: number | null,
+      filters?: {
+        created_at_min?: any | null,
+        created_at_max?: any | null,
+        updated_at_min?: any | null,
+        updated_at_max?: any | null
+      } | null,
+      created_at?: string | null,
+      started_at?: string | null,
+      completed_at?: string | null,
+      row_count?: number | null,
+      file_size?: number | null,
+      status?: string | null,
+      expires_at?: string | null,
+      download_url_expires_at?: string | null
+    } | {
+      id?: number | null,
+      filters?: {
+        created_at_min?: any | null,
+        created_at_max?: any | null,
+        updated_at_min?: any | null,
+        updated_at_max?: any | null
+      } | null,
+      created_at?: string | null,
+      started_at?: string | null,
+      completed_at?: string | null,
+      row_count?: number | null,
+      file_size?: number | null,
+      status?: string | null,
+      expired_at?: string | null
+    } | {
+      id?: number | null,
+      filters?: {
+        created_at_min?: any | null,
+        created_at_max?: any | null,
+        updated_at_min?: any | null,
+        updated_at_max?: any | null
+      } | null,
+      created_at?: string | null,
+      status?: string | null,
+      started_at?: any | null,
+      failed_at?: string | null
+    }
+  )[] | null,
+  cursor?: {
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Orders
+
+### create
+
+`orders.create`
+
+Create or import an order for the loyalty program. Requires write_orders.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.orders.create({
+	body: {
+		customer_id: 'customer_123',
+		customer_email: 'demo@example.com',
+		merchant_id: 'order_123',
+		total: '23.50',
+		total_shipping: '3.50',
+		payment_status: 'paid',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `site_id` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer_id: string | number | null,
+  customer_email: string,
+  merchant_id: string | number,
+  total: string | number,
+  total_shipping: string | number,
+  total_paid?: string | number | null,
+  payment_status: not_paid | partially_paid | paid,
+  merchant_number?: string | number | null,
+  number?: string | number | null,
+  discount_codes?: (
+    {
+      code?: string | null,
+      amount?: string | number | null
+    } | string
+  )[] | {
+    code?: string | null,
+    amount?: string | number | null
+  } | null,
+  claimed_reward_ids?: number[] | null,
+  date?: string,
+  ip_address?: string | boolean | null,
+  user_agent?: string,
+  referral_id?: string,
+  tracking_id?: string,
+  guest?: boolean | 1 | 0 | null,
+  line_items?: {
+    product_id: string,
+    variant_id?: string,
+    sku?: string,
+    title: string,
+    quantity: number,
+    unit_price: string,
+    total_discount?: string,
+    total_tax?: string
+  }[],
+  taxes_included?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`orders.get`
+
+Read an order by merchant ID. Requires read_orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.orders.get({ merchant_id: 'example_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  cancellation_status?: string | null,
+  merchant_id?: string | null,
+  payment_status?: string | null,
+  refund_status?: string | null,
+  total_paid?: string | null,
+  total_shipping?: string | null,
+  total?: string | null,
+  merchant_created_at?: string | null,
+  merchant_updated_at?: string | null,
+  payments?: {
+    amount?: string | null,
+    created_at?: string | null,
+    gateway?: string | null
+  }[] | null,
+  refunds?: {
+    amount?: string | null,
+    created_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`orders.list`
+
+List orders with pagination and timestamp filters. Requires read_orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.orders.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `since_id` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `created_at_min` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+| `updated_at_min` | `string` | No | — |
+| `updated_at_max` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  orders?: {
+    id?: number | null,
+    merchant_id?: string | null,
+    merchant_number?: string | null,
+    total?: string | null,
+    total_tax?: string | null,
+    total_shipping?: string | null,
+    total_discounts?: string | null,
+    total_paid?: string | null,
+    total_refunded?: string | null,
+    payment_status?: string | null,
+    fulfillment_status?: string | null,
+    refund_status?: string | null,
+    cancellation_status?: string | null,
+    metadata?: {
+      shopify_source_url?: string | null,
+      shopify_source_name?: string | null,
+      shopify_location_id?: any | null
+    } | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    customer?: {
+      id?: any | null,
+      merchant_id?: any | null,
+      email?: any | null,
+      points_pending?: any | null,
+      points_approved?: any | null,
+      points_spent?: any | null
+    } | null | null
+  }[] | null,
+  cursor?: {
+    prev?: string | null | null,
+    next?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`orders.update`
+
+Update a recorded order. Requires write_orders.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.orders.update({
+	merchant_id: 'order_123',
+	body: {
+		payment_status: 'paid',
+		refund_status: 'not_refunded',
+		cancellation_status: 'not_cancelled',
+		total_paid: '23.50',
+		total_refunded: '0.00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  payment_status: not_paid | partially_paid | paid,
+  refund_status: not_refunded | partially_refunded | refunded,
+  cancellation_status: cancelled | not_cancelled,
+  total_paid: string | number,
+  total_refunded: string | number,
+  $magento_payload?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Reviews
+
+### create
+
+`reviews.create`
+
+Record a platform review for a customer. Requires write_reviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.reviews.create({
+	platform: 'custom',
+	body: {
+		merchant_id: 'example_123',
+		customer: { merchant_id: 'example_123', email: 'demo@example.com' },
+		status: 'approved',
+		full_text: 'Example',
+		rating: 1,
+		images_count: 1,
+		videos_count: 1,
+		date: '2026-01-01T12:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | Yes | — |
+| `site_id` | `number` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  merchant_id: string,
+  customer: {
+    merchant_id: string,
+    email: string
+  },
+  status: approved | flagged | pending | rejected,
+  full_text: string,
+  rating: number,
+  images_count: number,
+  videos_count: number,
+  date: string,
+  product_merchant_id?: string | null,
+  moderation_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  review?: {
+    id?: number | null,
+    program_id?: number | null,
+    customer?: {
+      id?: number | null,
+      email?: any | null
+    } | null,
+    site_id?: number | null | null,
+    platform?: string | null,
+    merchant_id?: string | null,
+    status?: string | null,
+    full_text?: string | null,
+    rating?: number | null,
+    images_count?: number | null,
+    videos_count?: number | null,
+    merchant_created_at?: string | null,
+    merchant_updated_at?: string | null,
+    moderation_url?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`reviews.delete`
+
+Delete a review by platform and merchant ID. Requires write_reviews.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.reviews.delete({ platform: 'custom', merchant_id: 'example_123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | Yes | — |
+| `merchant_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  deleted?: boolean | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`reviews.update`
+
+Update a review by platform and merchant ID. Requires write_reviews.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.reviews.update({
+	platform: 'custom',
+	merchant_id: 'example_123',
+	body: {
+		status: 'approved',
+		full_text: 'Example',
+		rating: 1,
+		images_count: 1,
+		videos_count: 1,
+		date: '2026-01-01T12:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `platform` | `string` | Yes | — |
+| `merchant_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: approved | flagged | pending | rejected,
+  full_text: string,
+  rating: number,
+  images_count: number,
+  videos_count: number,
+  date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  review?: {
+    id?: number | null,
+    program_id?: number | null,
+    customer?: {
+      id?: number | null,
+      email?: any | null
+    } | null,
+    site_id?: number | null | null,
+    platform?: string | null,
+    merchant_id?: string | null,
+    status?: string | null,
+    full_text?: string | null,
+    rating?: number | null,
+    images_count?: number | null,
+    videos_count?: number | null,
+    merchant_created_at?: string | null,
+    merchant_updated_at?: string | null,
+    moderation_url?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Rewards
+
+### disable
+
+`rewards.disable`
+
+Disable a reward for the program. Requires write_configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.rewards.disable({ reward_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reward_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updated?: boolean | null,
+  reward?: {
+    id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### enable
+
+`rewards.enable`
+
+Enable a reward for the program. Requires write_configuration.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.rewards.enable({ reward_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reward_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updated?: boolean | null,
+  reward?: {
+    id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Sites
+
+### list
+
+`sites.list`
+
+List sites covered by the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.sites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  sites?: {
+    id?: number | null,
+    program_id?: number | null,
+    account_id?: number | null,
+    name?: any | null,
+    url?: any | null,
+    platform?: string | null,
+    currencies?: string[] | null,
+    languages?: string[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Subscriptions
+
+### create
+
+`subscriptions.create`
+
+Subscribe to a webhook topic at a callback URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.loyaltylion.api.subscriptions.create({
+	body: {
+		webhook: { topic: 'customers/update', address: 'https://example.com/webhooks?loyaltylion_route=site-example' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  webhook: {
+    topic: customers/update | loyalty_emails/unsubscribe | program_events/customer.enrolled | program_events/customer.tier_upgraded | program_events/customer.tier_downgraded | program_events/customer.points_earned | program_events/customer.reward_available_notification | program_events/customer.recurring_reward_available_reminder | program_events/customer.claimed_reward | program_events/customer.referral_complete | program_events/customer.rule_completed | program_events/customer.approaching_tier_upgrade | program_events/customer.moved_to_at_risk_segment | program_events/customer.moved_to_defected_segment | program_events/customer.moved_to_loyal_segment | program_events/customer.approaching_points_expiration | program_events/customer.approaching_reward_expiration | receipts/manual_approval_required | program_events/customer.receipt_approved | program_events/customer.receipt_declined | program_events/customer.challenge_milestone_reached | program_events/customer.challenge_completed | program_events/customer.challenge_milestone_approaching,
+    address: string,
+    service_integration_id?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhook?: {
+    id?: number | null,
+    topic?: string | null,
+    address?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    service_integration_id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`subscriptions.delete`
+
+Delete a webhook subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.loyaltylion.api.subscriptions.delete({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`subscriptions.get`
+
+Read a registered webhook subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.subscriptions.get({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhook?: {
+    id?: number | null,
+    topic?: string | null,
+    address?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    service_integration_id?: number | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`subscriptions.list`
+
+List registered webhook subscriptions.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  webhooks?: {
+    id?: number | null,
+    topic?: string | null,
+    address?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    service_integration_id?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Transactions
+
+### list
+
+`transactions.list`
+
+List loyalty transactions for the program. Requires read_orders, read_customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.loyaltylion.api.transactions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `json` | No | — |
+| `since_id` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `customer_id` | `number` | No | — |
+| `created_at_min` | `string` | No | — |
+| `created_at_max` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transactions?: (
+    {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      activity?: any | null
+    } | {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      adjustment?: any | null
+    } | {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      expiry?: any | null
+    } | {
+      id?: any | null,
+      customer?: any | null,
+      points_approved?: any | null,
+      points_pending?: any | null,
+      created_at?: any | null,
+      resource?: any | null,
+      claimed_reward?: any | null
+    }
+  )[] | null,
+  cursor?: {
+    prev?: any | null,
+    next?: any | null
+  } | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

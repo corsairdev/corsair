@@ -1,0 +1,479 @@
+{
+  "id": "gmail",
+  "name": "Gmail",
+  "signin": {
+    "label": "Gmail sign-in",
+    "text": "Corsair's own Google sign-in is switched on per workspace. If yours does not have it, connect Gmail with your own Google OAuth app. Your AI client never sees the token."
+  },
+  "compare": {
+    "h2": "Claude's Gmail connector, Google's server or Corsair",
+    "cols": ["Claude's Gmail connector", "Google's Gmail server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add to Claude from Claude's connector directory, then sign in with Google.",
+          "Make a Google Cloud project and an OAuth client (Google's personal-mode page does both), then add the server with your client ID and secret.",
+          "Two commands in Claude Code, a link in other clients. Google sign-in as above, or your own OAuth app."
+        ]
+      },
+      {
+        "k": "Gmail tools",
+        "cells": [
+          "29, including send, reply, forward, filters and spam.",
+          "Search, read, send, reply, forward, drafts, labels, filters, Trash and Spam.",
+          "24: messages, threads, drafts, labels and attachments. No filters or spam."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Gmail only. Each app is its own connector.",
+          "Gmail only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Claude's Gmail connector",
+        "url": "https://claude.com/marketplace/connectors/gmail"
+      },
+      {
+        "label": "Google's Gmail MCP guide",
+        "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server"
+      },
+      {
+        "label": "Claude Code MCP docs",
+        "url": "https://code.claude.com/docs/en/mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "messages.send",
+      "label": "Send an email"
+    },
+    "destructive": {
+      "op": "drafts.delete",
+      "label": "Delete a draft or a label"
+    }
+  },
+  "stats": {
+    "total": 24,
+    "read": 9,
+    "write": 13,
+    "destructive": 2
+  },
+  "tools": {
+    "messages.list": {
+      "label": "Search emails",
+      "desc": "Find messages by sender, words, label or date.",
+      "risk": "read"
+    },
+    "threads.get": {
+      "label": "Read a thread",
+      "desc": "Every message in a thread, in order.",
+      "risk": "read"
+    },
+    "drafts.create": {
+      "label": "Create a draft",
+      "desc": "Write a message and leave it unsent.",
+      "risk": "write"
+    },
+    "messages.send": {
+      "label": "Send an email",
+      "desc": "Send to one or more people.",
+      "risk": "write"
+    },
+    "messages.batchModify": {
+      "label": "Change labels in bulk",
+      "desc": "Add or remove labels on many messages at once.",
+      "risk": "write"
+    },
+    "drafts.delete": {
+      "label": "Delete a draft",
+      "desc": "Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Gmail MCP in Claude: add one connector, ask about your mail",
+      "desc": "Add Gmail to Claude through Corsair's hosted connector. Search, summarize and draft mail in a chat, with approval before sending if you want it. Compared with Claude's own Gmail connector.",
+      "hero": "Add Corsair to Claude as a connector, connect Gmail, and Claude can search your mail, summarize long threads and leave replies in your drafts.",
+      "approvalNote": "Claude sends mail as soon as you ask, because sending is a write and writes run in Cautious mode. Set your link to Strict if you want to read each email before it goes.",
+      "prompts": [
+        {
+          "q": "Find the three longest threads with Brightwell Foods this month and tell me where each one ended.",
+          "p": "Claude calls Search emails to find the threads, then Read a thread on each one and writes a short summary. Gmail stays as it is.",
+          "uses": ["messages.list", "threads.get"]
+        },
+        {
+          "q": "Reply to the invoice question from Marlow and Pike. Keep it friendly and leave it in my drafts so I can read it first.",
+          "p": "Claude calls Create a draft with the reply. Nothing is sent. You open the draft in Gmail and send it yourself.",
+          "uses": ["drafts.create"]
+        },
+        {
+          "q": "Send Priya Raman and Tomas Veltri the notes from today's planning call.",
+          "p": "Claude calls Send an email. In Cautious mode the message goes at once. In Strict mode you get an approval link that shows the exact email first.",
+          "uses": ["messages.send"]
+        }
+      ],
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Only Gmail, and you use Claude on claude.ai?</b> Use Claude's own Gmail connector. It is the shorter path, and it can send, reply and forward."
+          },
+          {
+            "t": "<b>Do you need Gmail filters or spam handling?</b> Claude's connector and Google's server list them. Corsair's Gmail has neither."
+          },
+          {
+            "t": "<b>Gmail next to your calendar, tracker and chat in one Claude conversation, or a mode that asks before sending?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude send mail without asking?",
+          "a": "In Cautious mode, the default, yes, when you ask it to send. Sending is a write, and writes run. Strict mode asks you first. Read mode refuses to send."
+        },
+        {
+          "q": "Do I need Corsair if Claude already has a Gmail connector?",
+          "a": "Not for Gmail alone. Claude's connector lists 29 tools, including send, reply, forward, filters and spam. Corsair is for Gmail next to your other apps, behind one link with approval modes."
+        },
+        {
+          "q": "Can Claude fetch an attachment from an email?",
+          "a": "Corsair has a tool that fetches one attachment from a message. Name the email and the file in your prompt."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Gmail MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Gmail to Claude Code with one hosted MCP URL: two commands, sign in, ask. Compared with Claude's Gmail connector and Google's own server.",
+      "hero": "Run two commands and sign in once. Claude Code can then search, read and draft your Gmail while it works in your code, through the same link as your other apps.",
+      "approvalNote": "To approve every email before it goes, set your link to Strict.",
+      "prompts": [
+        {
+          "q": "Find the email from Halden Labs about the login bug and look for the cause in this repo.",
+          "p": "Claude Code calls Search emails and Read a thread, then reads your code. This call only reads Gmail.",
+          "uses": ["messages.list", "threads.get"]
+        },
+        {
+          "q": "Draft a reply to Halden Labs that explains the fix in my last commit. Save it as a draft.",
+          "p": "Claude Code reads <code>git log</code> in your terminal, then calls Create a draft. The email stays unsent.",
+          "uses": ["drafts.create"]
+        },
+        {
+          "q": "Label this week's Sentry alert emails 'triaged' and list the ones about the checkout service.",
+          "p": "Claude Code calls Search emails, then Change labels in bulk on the matches.",
+          "uses": ["messages.list", "messages.batchModify"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Claude Code can use the connectors on your claude.ai account.",
+          "Yes, as a remote MCP server.",
+          "Yes, as above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Gmail, and you sign in to Claude Code with claude.ai?</b> Choose Claude's connector. It takes one click and it can send."
+          },
+          {
+            "t": "<b>You want Google's own server and can make an OAuth client?</b> Pick Google's server for that."
+          },
+          {
+            "t": "<b>Gmail next to Linear, Slack, GitHub and the rest, two inboxes, or approval before risky actions?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude Code send email without asking?",
+          "a": "In Cautious mode, the default, yes: sending is a write, and writes run. Set your link to Strict to approve every email first. Deleting a draft or a label always waits for you in Cautious mode."
+        },
+        {
+          "q": "Can Claude Code use two Gmail accounts?",
+          "a": "Yes. Corsair connects up to five accounts for each app, for example a work inbox and a personal one."
+        },
+        {
+          "q": "Can Claude Code save a Gmail attachment into my repo?",
+          "a": "Corsair fetches the attachment. Claude Code decides where to write it, so name the folder in your prompt."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Gmail MCP in ChatGPT: connect it and ask about your mail",
+      "desc": "Use Gmail in ChatGPT through Corsair: search mail, build tables from threads and label messages. Deleting a draft asks first. Compared with OpenAI's Gmail plugin and Google's server.",
+      "hero": "Install Corsair in ChatGPT, connect Gmail, and ChatGPT can search your mail, build tables from threads and ask before it deletes a draft.",
+      "approvalNote": "A new email runs at once in Cautious mode, so tell ChatGPT to leave a draft when you want to read it first. Deleting a draft asks for your approval.",
+      "prompts": [
+        {
+          "q": "Go through my mail from Kestrel Logistics and make a table of every delivery date they promised, with the thread each one came from.",
+          "p": "ChatGPT calls Search emails, then Read a thread on each hit, and builds the table. No Gmail data is changed.",
+          "uses": ["messages.list", "threads.get"]
+        },
+        {
+          "q": "Label every email from my landlord 'home', then show how many there are for each month.",
+          "p": "ChatGPT calls Search emails, then Change labels in bulk on the matches, and counts them by month in a table.",
+          "uses": ["messages.list", "messages.batchModify"]
+        },
+        {
+          "q": "Delete my unfinished draft to Aurelia Finch.",
+          "p": "ChatGPT finds the draft, then calls Delete a draft. In Cautious mode you get an approval link first, and the draft stays until you approve.",
+          "uses": ["drafts.delete"]
+        }
+      ],
+      "compare": {
+        "cols": ["OpenAI's Gmail plugin", "Google's Gmail server"],
+        "checked": "15 Dec 2026",
+        "h2": "OpenAI's Gmail plugin, Google's server or Corsair",
+        "rows": [
+          {
+            "k": "Setup",
+            "cells": [
+              "Install the plugin in ChatGPT. OpenAI's page has an Install plugin button.",
+              "Make a Google Cloud project and an OAuth client, then add the server with your client ID and secret.",
+              "Add Corsair to ChatGPT, then connect Gmail with Google sign-in or your own OAuth app."
+            ]
+          },
+          {
+            "k": "Gmail tools",
+            "cells": [
+              "Find and reference emails, prepare replies, recap exchanges and list action items, per OpenAI's page. It lists Write as a capability and does not say which writes.",
+              "Search, read, send, reply, forward, drafts, labels, filters, Trash and Spam, as Google lists them.",
+              "24 tools across messages, threads, drafts, labels and attachments. Each has a risk level that your mode checks."
+            ]
+          },
+          {
+            "k": "In ChatGPT",
+            "cells": [
+              "Made by OpenAI for ChatGPT.",
+              "Needs a custom MCP server. OpenAI lists that for Business, Enterprise and Edu workspaces.",
+              "In ChatGPT's plugin directory."
+            ]
+          },
+          {
+            "k": "Other apps",
+            "cells": [
+              "Gmail only.",
+              "Gmail only.",
+              "Calendar, Slack, Linear and 1,000+ more behind the same link."
+            ]
+          }
+        ],
+        "src": [
+          {
+            "label": "OpenAI's Gmail plugin page",
+            "url": "https://openai.com/business/plugins/gmail/"
+          },
+          {
+            "label": "Google's Gmail MCP guide",
+            "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server"
+          },
+          {
+            "label": "OpenAI's custom MCP page",
+            "url": "https://help.openai.com/en/articles/12584461"
+          }
+        ]
+      },
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Only Gmail, and a quick read of your inbox in ChatGPT?</b> Pick OpenAI's Gmail plugin. It is made by OpenAI and it is the shortest path."
+          },
+          {
+            "t": "<b>Need filters or spam handling inside ChatGPT?</b> Google's server lists them, and Corsair has none of them."
+          },
+          {
+            "t": "<b>Gmail next to your other apps in one ChatGPT chat, or approval before risky actions?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT send email through Corsair?",
+          "a": "Yes. Sending is a write. It runs at once in Cautious mode, waits for your approval in Strict mode and is refused in Read mode."
+        },
+        {
+          "q": "Can ChatGPT delete my emails?",
+          "a": "Corsair's Gmail has no tool that deletes a message. It can move a message to Trash, which is a write, and it can delete drafts and labels, which wait for approval in Cautious mode."
+        },
+        {
+          "q": "Is Corsair the same as the Gmail plugin that OpenAI makes?",
+          "a": "No. OpenAI makes its Gmail plugin, and it covers Gmail only. Corsair is a separate plugin that reaches Gmail and your other apps through one link."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Gmail MCP in Cursor / Grok Build: read a bug report, fix it in your project",
+      "desc": "Add Gmail to Cursor / Grok Build through Corsair: the agent reads an email, then works in your project. Compared with Google's own Gmail MCP server.",
+      "hero": "Add Corsair to Cursor / Grok Build, connect Gmail, and the agent can read a bug report in your inbox, then work on it in your project.",
+      "approvalNote": "Sending is a write, so in Cautious mode the agent sends at once. If you want drafts only, say so in the prompt, or set your link to Strict.",
+      "prompts": [
+        {
+          "q": "Search my mail for the error report from Vantor Systems and open the file its stack trace points to.",
+          "p": "Cursor calls Search emails and Read a thread, then opens that file in your project. Gmail is not modified.",
+          "uses": ["messages.list", "threads.get"]
+        },
+        {
+          "q": "Draft a note to the Dunmore team that lists the files I changed on this branch. Leave it in my drafts.",
+          "p": "The agent runs <code>git diff --stat</code> in the terminal, then calls Create a draft with the list. No email leaves your account.",
+          "uses": ["drafts.create"]
+        },
+        {
+          "q": "Label every email about the failed deploy as 'incident', then add the thread links to our runbook file.",
+          "p": "The agent calls Search emails and Change labels in bulk on the matches, then edits the runbook in your project.",
+          "uses": ["messages.list", "messages.batchModify"]
+        }
+      ],
+      "compare": {
+        "cols": ["Google's Gmail server"],
+        "checked": "15 Dec 2026",
+        "h2": "Google's Gmail server or Corsair",
+        "rows": [
+          {
+            "k": "Setup",
+            "cells": [
+              "Make a Google Cloud project and an OAuth client, then add the server to Cursor with your client ID and secret.",
+              "Add Corsair once, then connect Gmail with Google sign-in or your own OAuth app."
+            ]
+          },
+          {
+            "k": "Gmail tools",
+            "cells": [
+              "Search, read, send, reply, forward, drafts, labels, filters, Trash and Spam, per Google's guide.",
+              "24 tools: messages, threads, drafts, labels and attachments. Filters and spam are not there."
+            ]
+          },
+          {
+            "k": "Coding tools",
+            "cells": [
+              "Gmail only, so GitHub or Linear needs a second server.",
+              "GitHub, Linear and 1,000+ other apps through the same link."
+            ]
+          }
+        ],
+        "src": [
+          {
+            "label": "Google's Gmail MCP guide",
+            "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server"
+          }
+        ]
+      },
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Only Gmail in Cursor, and you can make an OAuth client?</b> Google's server is the pick for that. It is Google's own and it lists filters and spam."
+          },
+          {
+            "t": "<b>Mail next to your tracker, repo host and chat, or a mode that asks before sending?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent send email from my project?",
+          "a": "Yes, when you ask it to. Sending is a write, so it runs at once in Cautious mode and waits for your approval in Strict mode."
+        },
+        {
+          "q": "Does the agent see my Google token?",
+          "a": "No. Corsair keeps the Google credential and adds it when it calls Gmail. The agent gets only results."
+        },
+        {
+          "q": "Can I use my work and personal inboxes in the same project?",
+          "a": "Yes. Connect both to Corsair, up to five accounts for each app, and name the account in your prompt."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Gmail MCP in Codex: read a customer email, fix the bug in your repo",
+      "desc": "Add Gmail to Codex with one command: Codex reads an email, fixes the bug in your repo and drafts the reply. Compared with Google's own Gmail MCP server.",
+      "hero": "Add Corsair to Codex with one command, connect Gmail, and Codex can read a customer's email, fix the bug it describes in your repo and draft the reply.",
+      "approvalNote": "Codex sends at once in Cautious mode, because sending is a write. Ask for a draft when you want to read the email first.",
+      "prompts": [
+        {
+          "q": "Read the thread from Fenwick Retail about the missing invoice PDF, then find where our code builds that file.",
+          "p": "Codex calls Search emails and Read a thread, then searches your repo for the code that builds the PDF.",
+          "uses": ["messages.list", "threads.get"]
+        },
+        {
+          "q": "Write a reply to Fenwick Retail that names the fix and the test I added. Leave it as a draft in Gmail.",
+          "p": "Codex reads the new test and the diff in your repo, then calls Create a draft. The draft waits in Gmail.",
+          "uses": ["drafts.create"]
+        },
+        {
+          "q": "Run the test suite, and if it passes, send Ines Calloway a one-line status.",
+          "p": "Codex runs the tests in your terminal, then calls Send an email. In Cautious mode it goes at once. Strict mode asks first.",
+          "uses": ["messages.send"]
+        }
+      ],
+      "compare": {
+        "cols": ["Google's Gmail server"],
+        "checked": "15 Dec 2026",
+        "h2": "Google's Gmail server or Corsair",
+        "rows": [
+          {
+            "k": "Setup",
+            "cells": [
+              "Create a Google Cloud project and an OAuth client first, then add the server to Codex with the client ID and secret.",
+              "Run one command, then connect Gmail with Google sign-in or your own OAuth app."
+            ]
+          },
+          {
+            "k": "Gmail tools",
+            "cells": [
+              "Search, read, send, reply, forward, drafts, labels, filters, Trash and Spam.",
+              "24 tools in five groups: messages, threads, drafts, labels and attachments."
+            ]
+          },
+          {
+            "k": "Beyond mail",
+            "cells": [
+              "Mail only.",
+              "Your tracker, repo host and chat sit behind the same link, with up to five accounts per app."
+            ]
+          }
+        ],
+        "src": [
+          {
+            "label": "Google's Gmail MCP guide",
+            "url": "https://developers.google.com/workspace/gmail/api/guides/configure-mcp-server"
+          }
+        ]
+      },
+      "choose": {
+        "picks": [
+          {
+            "t": "<b>Mail only, and you already have a Google OAuth client?</b> Google's server is the right choice then. It lists filters and spam, which Corsair does not."
+          },
+          {
+            "t": "<b>Mail plus the rest of your stack in Codex, or approval before sends?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex send email on its own?",
+          "a": "Only when you ask it to. Once it does, Cautious mode lets the send run, and Strict mode asks you first."
+        },
+        {
+          "q": "Does the Codex app work too?",
+          "a": "The Codex app and the CLI share one config file, so a server added in one is there in the other."
+        },
+        {
+          "q": "Can Codex use a file attached to an email?",
+          "a": "One tool fetches a single attachment of a message. Tell Codex which email and which file you mean."
+        }
+      ]
+    }
+  }
+}

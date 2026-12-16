@@ -1,0 +1,684 @@
+{
+  "id": "autodesk",
+  "displayName": "Autodesk Platform Services",
+  "description": "Browse APS hubs, projects, folders, items and file versions. Create folders and update names through the Data Management API.",
+  "npmPackageName": "@corsair-dev/autodesk",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 2,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_account",
+        "webhook_secret"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "webhook_account",
+        "webhook_secret"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "autodesk.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create an APS folder under a specified parent. Supply the folder extension type for the hub.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "jsonapi",
+            "optional": false,
+            "type": "{ version: 1.0 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: folders, attributes: { name: string, extension: { type: string, version: string } }, relationships: { parent: { data: { type: folders, id: string } } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: folders, id: string, attributes?: { name: string, displayName: string, objectCount: number, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden: boolean } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Read the metadata and parent reference of an APS folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a folder."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: folders, id: string, attributes?: { name: string, displayName: string, objectCount: number, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden: boolean } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.folders.getParent",
+      "shortPath": "folders.getParent",
+      "description": "Read the immediate parent of an APS folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a folder."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: folders, id: string, attributes?: { name: string, displayName: string, objectCount: number, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden: boolean } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.folders.listContents",
+      "shortPath": "folders.listContents",
+      "description": "List the folders and items in a folder with numbered pagination excluding hidden rows by default.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a folder."
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0)."
+          },
+          {
+            "key": "pageLimit",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies the maximum number of elements to return in the page. The default value is 200. The min value is 1. The max value is 200."
+          },
+          {
+            "key": "includeHidden",
+            "optional": true,
+            "type": "boolean",
+            "description": "``true``: Response will contain items and folders that were deleted from BIM 360 Docs projects. ``false``: (Default): Response will not contain items and folders that were deleted from BIM 360 Docs projects. To return only items and folders that were deleted from BIM 360 Docs projects, see the documentation on [Filtering](https://aps.autodesk.com/en/docs/data/v2/overview/filtering/)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: ({ type: folders, id: string, attributes?: { name: string, displayName: string, objectCount: number, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden: boolean } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null } } | null } | { type: items, id: string, attributes?: { displayName: string, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden?: boolean | null, reserved?: boolean | null, reservedTime?: string | null, pathInProject?: string | null } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null }, tip: { data?: { id?: string | null, type?: string | null } | null } } | null })[], links?: { next?: { href?: string | null } | null | null } | null }"
+      }
+    },
+    {
+      "path": "autodesk.api.folders.listTopLevel",
+      "shortPath": "folders.listTopLevel",
+      "description": "List top-level folders visible in a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hub_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a hub."
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "excludeDeleted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Specifies whether deleted folders are excluded from the response for BIM 360 Docs and Forma Data Management projects, when user context is provided. - ``true``: Response excludes deleted folders. - ``false``: (Default) Response will not exclude deleted folders."
+          },
+          {
+            "key": "projectFilesOnly",
+            "optional": true,
+            "type": "boolean",
+            "description": "Specifies whether only the Project Files folder and its subfolders are returned for BIM 360 Docs and Forma Data Management projects, when user context is provided. - ``true``: Response will be restricted to folder and subfolders containing project files. - ``false``: (Default) Response will include all available folders."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: folders, id: string, attributes?: { name: string, displayName: string, objectCount: number, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden: boolean } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null } } | null }[] }"
+      }
+    },
+    {
+      "path": "autodesk.api.folders.rename",
+      "shortPath": "folders.rename",
+      "description": "Rename an existing APS folder without changing its parent or visibility.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a folder."
+          },
+          {
+            "key": "jsonapi",
+            "optional": false,
+            "type": "{ version: 1.0 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: folders, id: string, attributes: { name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: folders, id: string, attributes?: { name: string, displayName: string, objectCount: number, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden: boolean } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.folders.searchContents",
+      "shortPath": "folders.searchContents",
+      "description": "List item versions within the folder and its descendants, using the provider page number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "folder_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a folder."
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: versions, id: string, attributes?: { name: string, displayName: string, mimeType?: string | null, versionNumber: number, fileType?: string | null, storageSize?: number | null, createTime: string, lastModifiedTime: string } | null, relationships?: { item?: { data?: { id?: string | null, type?: string | null } | null } | null } | null }[], links?: { next?: { href?: string | null } | null | null } | null }"
+      }
+    },
+    {
+      "path": "autodesk.api.hubs.get",
+      "shortPath": "hubs.get",
+      "description": "Read one hub name, region and type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hub_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a hub."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: hubs, id: string, attributes?: { name?: string | null, extension?: { type: string, version: string } | null, region?: US | EMEA | AUS | CAN | DEU | IND | JPN | GBR | null } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.hubs.list",
+      "shortPath": "hubs.list",
+      "description": "List APS hubs the connected user can access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: hubs, id: string, attributes?: { name?: string | null, extension?: { type: string, version: string } | null, region?: US | EMEA | AUS | CAN | DEU | IND | JPN | GBR | null } | null }[] }"
+      }
+    },
+    {
+      "path": "autodesk.api.items.get",
+      "shortPath": "items.get",
+      "description": "Read an APS item with references to its parent folder and tip version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of an item."
+          },
+          {
+            "key": "includePathInProject",
+            "optional": true,
+            "type": "boolean",
+            "description": "Specify whether to return ``pathInProject`` attribute in response for BIM 360 Docs projects. ``pathInProject`` is the relative path of the item starting from project’s root folder. - ``true``: Response will include the ``pathInProject`` attribute for BIM 360 Docs projects. - ``false``: (Default) Response will not include ``pathInProject`` attribute for BIM 360 Docs projects."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: items, id: string, attributes?: { displayName: string, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden?: boolean | null, reserved?: boolean | null, reservedTime?: string | null, pathInProject?: string | null } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null }, tip: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.items.getParent",
+      "shortPath": "items.getParent",
+      "description": "Read the parent folder containing an item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of an item."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: folders, id: string, attributes?: { name: string, displayName: string, objectCount: number, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden: boolean } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.items.rename",
+      "shortPath": "items.rename",
+      "description": "Rename an item in a hub that supports updating display names, such as Fusion Team.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of an item."
+          },
+          {
+            "key": "jsonapi",
+            "optional": false,
+            "type": "{ version: 1.0 }"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type: items, id: string, attributes: { displayName: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: items, id: string, attributes?: { displayName: string, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden?: boolean | null, reserved?: boolean | null, reservedTime?: string | null, pathInProject?: string | null } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null }, tip: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Read the project name and root folder reference in one hub.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hub_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a hub."
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: projects, id: string, attributes?: { name?: string | null, extension?: { type: string, version: string } | null } | null, relationships?: { hub?: { data?: { id?: string | null, type?: string | null } | null } | null, rootFolder?: { data?: { id?: string | null, type?: string | null } | null } | null } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.projects.getHub",
+      "shortPath": "projects.getHub",
+      "description": "Read the hub associated with an APS project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hub_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a hub."
+          },
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: hubs, id: string, attributes?: { name?: string | null, extension?: { type: string, version: string } | null, region?: US | EMEA | AUS | CAN | DEU | IND | JPN | GBR | null } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List accessible projects in one hub with numbered pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hub_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a hub."
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0)."
+          },
+          {
+            "key": "pageLimit",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies the maximum number of elements to return in the page. The default value is 200. The min value is 1. The max value is 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: projects, id: string, attributes?: { name?: string | null, extension?: { type: string, version: string } | null } | null, relationships?: { hub?: { data?: { id?: string | null, type?: string | null } | null } | null, rootFolder?: { data?: { id?: string | null, type?: string | null } | null } | null } | null }[], links?: { next?: { href?: string | null } | null | null } | null }"
+      }
+    },
+    {
+      "path": "autodesk.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Get one version by version URN, including file type, size and modification time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "version_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass the raw version URN, including its ?version= suffix. The plugin encodes it for the path."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: versions, id: string, attributes?: { name: string, displayName: string, mimeType?: string | null, versionNumber: number, fileType?: string | null, storageSize?: number | null, createTime: string, lastModifiedTime: string } | null, relationships?: { item?: { data?: { id?: string | null, type?: string | null } | null } | null } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.versions.getItem",
+      "shortPath": "versions.getItem",
+      "description": "Read the item that owns a version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "version_id",
+            "optional": false,
+            "type": "string",
+            "description": "Pass the raw version URN, including its ?version= suffix. The plugin encodes it for the path."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: items, id: string, attributes?: { displayName: string, createTime: string, lastModifiedTime: string, lastModifiedTimeRollup?: string | null, hidden?: boolean | null, reserved?: boolean | null, reservedTime?: string | null, pathInProject?: string | null } | null, relationships?: { parent: { data?: { id?: string | null, type?: string | null } | null }, tip: { data?: { id?: string | null, type?: string | null } | null } } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.versions.getTip",
+      "shortPath": "versions.getTip",
+      "description": "Read the current version of an item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of an item."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: versions, id: string, attributes?: { name: string, displayName: string, mimeType?: string | null, versionNumber: number, fileType?: string | null, storageSize?: number | null, createTime: string, lastModifiedTime: string } | null, relationships?: { item?: { data?: { id?: string | null, type?: string | null } | null } | null } | null } }"
+      }
+    },
+    {
+      "path": "autodesk.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "List version metadata for an item with numbered pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of a project. For BIM 360 or Forma Project IDs, prefix them with ``b.`` to convert them to a Data Management Project ID. For example, a BIM 360 or Forma Project ID of ``c8b0c73d-3ae9`` translates to a Data Management Project ID of ``b.c8b0c73d-3ae9``."
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of an item."
+          },
+          {
+            "key": "pageNumber",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies what page to return. Page numbers are 0-based (the first page is page 0)."
+          },
+          {
+            "key": "pageLimit",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies the maximum number of elements to return in the page. The default value is 200. The min value is 1. The max value is 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { data: { type: versions, id: string, attributes?: { name: string, displayName: string, mimeType?: string | null, versionNumber: number, fileType?: string | null, storageSize?: number | null, createTime: string, lastModifiedTime: string } | null, relationships?: { item?: { data?: { id?: string | null, type?: string | null } | null } | null } | null }[], links?: { next?: { href?: string | null } | null | null } | null }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "autodesk.webhooks.data.folderAdded",
+      "shortPath": "data.folderAdded",
+      "description": "A folder was added in Autodesk Data Management.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resourceUrn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hook",
+            "optional": false,
+            "type": "{ system: data, event: dm.folder.added | dm.version.modified, hookId: string, hookAttribute: { corsairAccount: string } }"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ name?: string, modifiedTime?: string, parentFolderUrn?: string, lineageUrn?: string, version?: string, sizeInBytes?: number, hidden?: boolean }"
+          }
+        ]
+      },
+      "usageExample": "autodesk({\n    webhookHooks: {\n        data: {\n            folderAdded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "autodesk.webhooks.data.versionModified",
+      "shortPath": "data.versionModified",
+      "description": "A file version was modified in Autodesk Data Management.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "resourceUrn",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hook",
+            "optional": false,
+            "type": "{ system: data, event: dm.folder.added | dm.version.modified, hookId: string, hookAttribute: { corsairAccount: string } }"
+          },
+          {
+            "key": "payload",
+            "optional": false,
+            "type": "{ name?: string, modifiedTime?: string, parentFolderUrn?: string, lineageUrn?: string, version?: string, sizeInBytes?: number, hidden?: boolean }"
+          }
+        ]
+      },
+      "usageExample": "autodesk({\n    webhookHooks: {\n        data: {\n            versionModified: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

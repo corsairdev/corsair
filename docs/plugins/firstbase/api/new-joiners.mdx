@@ -1,0 +1,163 @@
+---
+title: "Firstbase API: New Joiners"
+sidebarTitle: "New Joiners"
+description: "Firstbase API reference for New Joiners: 3 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStats
+
+`newJoiners.getStats`
+
+Aggregate counts for status cards and provisioning outcomes. Accepts the same filter query parameters as the list endpoint (e.g. countryCodes, equipmentReadiness, urgency) so stats reflect the filtered cohort. When startDateFrom is omitted, the domain applies a default 60-day lookback floor — supply it explicitly to widen the window beyond 60 days. Pagination and sort query parameters accepted on the list endpoint are ignored on this endpoint. Example: ?countryCodes=US&equipmentReadiness=NOT_STARTED.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.newJoiners.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `searchString` | `string` | No | Free-text search across name and email |
+| `equipmentReadiness` | `(NOT_STARTED \| ORDER_PLACED \| READY)[]` | No | Filter by equipment readiness: NOT_STARTED, ORDER_PLACED, READY |
+| `urgency` | `(ON_TRACK \| AT_RISK \| LATE)[]` | No | Filter by urgency: ON_TRACK, AT_RISK, LATE |
+| `countryCodes` | `string[]` | No | Filter by ISO country codes |
+| `provisioningOutcome` | `(ON_TIME \| LATE)[]` | No | Filter by provisioning outcome: ON_TIME, LATE |
+| `startDateFrom` | `string` | No | Start date lower bound (ISO-8601). When omitted, a default 60-day lookback floor is applied. Supply explicitly to widen the window. |
+| `startDateTo` | `string` | No | Start date upper bound (ISO-8601) |
+| `userStatus` | `(INVITED \| ACTIVE \| INACTIVE \| DELETED \| OFFBOARDING \| CANNOT_REACTIVATE)[]` | No | Filter by person status: INVITED, ACTIVE, INACTIVE, etc. |
+| `procurementMethod` | `(DROPSHIP \| MIXED \| WAREHOUSE)[]` | No | Filter by procurement method: WAREHOUSE, DROPSHIP, MIXED |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalUpcoming` | `number \| null` | No | Total upcoming new joiners (active pipeline only) |
+| `notStarted` | `number \| null` | No | New joiners with no order placed yet |
+| `orderPlaced` | `number \| null` | No | New joiners with an order placed but not yet ready |
+| `ready` | `number \| null` | No | New joiners whose equipment is ready |
+| `atRisk` | `number \| null` | No | New joiners at risk (start date approaching, equipment not ready) |
+| `late` | `number \| null` | No | New joiners who are late (start date passed, equipment not ready) |
+| `onTimeProvisioningCount` | `number \| null` | No | Count of new joiners provisioned on time |
+| `lateProvisioningCount` | `number \| null` | No | Count of new joiners provisioned late |
+
+
+
+---
+
+## list
+
+`newJoiners.list`
+
+Paginated, filterable, sortable list of new joiner rows for the organization. When startDateFrom is omitted, the domain applies a default 60-day lookback floor — supply it explicitly to widen the window beyond 60 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.newJoiners.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number (1-based) |
+| `size` | `number` | No | Page size (1–200) |
+| `sortBy` | `string` | No | Sort field: startDate, urgency, equipmentReadiness, employee, country, personStatus, estimatedDeliveryDate, reminderCount, lastReminderSentAt, provisioningOutcome, orderDate |
+| `sortDirection` | `string` | No | Sort direction (ASC, DESC) |
+| `searchString` | `string` | No | Free-text search across name and email |
+| `equipmentReadiness` | `(NOT_STARTED \| ORDER_PLACED \| READY)[]` | No | Filter by equipment readiness: NOT_STARTED, ORDER_PLACED, READY |
+| `urgency` | `(ON_TRACK \| AT_RISK \| LATE)[]` | No | Filter by urgency: ON_TRACK, AT_RISK, LATE |
+| `countryCodes` | `string[]` | No | Filter by ISO country codes |
+| `provisioningOutcome` | `(ON_TIME \| LATE)[]` | No | Filter by provisioning outcome: ON_TIME, LATE |
+| `startDateFrom` | `string` | No | Start date lower bound (ISO-8601). When omitted, a default 60-day lookback floor is applied. Supply explicitly to widen the window. |
+| `startDateTo` | `string` | No | Start date upper bound (ISO-8601) |
+| `userStatus` | `(INVITED \| ACTIVE \| INACTIVE \| DELETED \| OFFBOARDING \| CANNOT_REACTIVATE)[]` | No | Filter by person status: INVITED, ACTIVE, INACTIVE, etc. |
+| `procurementMethod` | `(DROPSHIP \| MIXED \| WAREHOUSE)[]` | No | Filter by procurement method: WAREHOUSE, DROPSHIP, MIXED |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  person?: {
+    id?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    email?: string | null,
+    startDate?: string | null | null,
+    countryCode?: string | null | null,
+    status?: string | null
+  } | null,
+  equipmentReadiness?: string | null,
+  orderRef?: {
+    id?: string | null,
+    status?: string | null,
+    createdAt?: string | null | null
+  } | null,
+  urgency?: string | null | null,
+  provisioningOutcome?: string | null | null,
+  provisioningOutcomeDate?: string | null | null,
+  provisioningOutcomeSource?: string | null | null,
+  estimatedDeliveryDate?: string | null | null,
+  lastReminder?: {
+    sentAt?: string | null,
+    sentByPersonId?: string | null
+  } | null,
+  reminderCount?: number | null,
+  procurementMethod?: string | null | null,
+  assignedPackage?: {
+    id?: string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remind
+
+`newJoiners.remind`
+
+Sends a reminder email to the specified new joiner. Optionally records the sender person for audit purposes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.firstbase.api.newJoiners.remind({ personId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string` | Yes | — |
+| `senderPersonId` | `string \| null` | No | Optional person ID of the sender for audit purposes. When omitted, sent_by_person_id is recorded as null (triggered via API). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Firstbase accepted the call; it answered with no body. |
+
+
+
+---

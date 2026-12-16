@@ -1,0 +1,150 @@
+---
+title: "AltTextLab API reference"
+sidebarTitle: "API"
+description: "API reference for the AltTextLab plugin in Corsair: every `alttextlab.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Read the active plan, credit balance, and when the next credits arrive.
+
+**Risk:** `read`
+
+```ts
+await corsair.alttextlab.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  planName?: string | null,
+  isActive?: boolean | null,
+  credits?: string | number | null,
+  nextReceiving?: string | null,
+  nextReceivingAt?: string | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Alt Text
+
+### generate
+
+`altText.generate`
+
+Generate alt text for a public image URL or base64 image. A generated result consumes one credit. Failed generations do not spend credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.alttextlab.api.altText.generate({
+	body: {
+		imageUrl: 'https://example.com/image.jpg',
+		lang: 'en',
+		style: 'neutral',
+		keywords: ['eco-friendly', 'minimalist'],
+		ecommerce: { product: 'T-shirt Relaxed Fit', brand: 'Acme Co.' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  imageUrl?: string,
+  imageRaw?: string,
+  lang?: af | sq | am | ar | hy | as | ay | az | bm | eu | be | bn | bho | bs | bg | ca | ceb | zh-hans | zh-hant | zh-cn | zh-tw | co | hr | cs | da | dv | doi | nl | en | en-gb | eo | et | ee | fil | fi | fr | fy | gl | ka | de | el | gn | gu | ht | ha | haw | he | hi | hmn | hu | is | ig | ilo | id | ga | it | ja | jv | kn | kk | km | rw | gom | ko | kri | ku | ckb | ky | lo | la | lv | ln | lt | lg | lb | mk | mai | mg | ms | ml | mt | mi | mr | mni-mtei | lus | mn | my | ne | no | ny | or | om | ps | fa | pl | pt | pa | qu | ro | ru | sm | sa | gd | nso | sr | st | sn | sd | si | sk | sl | so | es | su | sw | sv | tl | tg | ta | tt | te | th | ti | ts | tr | tk | ak | uk | ur | ug | uz | vi | cy | xh | yi | yo | zu,
+  style?: descriptive | neutral | matter-of-fact | minimal,
+  keywords?: string[],
+  ecommerce?: {
+    product?: string,
+    brand?: string,
+    color?: string,
+    material?: string
+  },
+  context?: {
+    personName?: string,
+    pageTitle?: string,
+    sectionHeading?: string,
+    description?: string,
+    surroundingText?: string
+  },
+  customFields?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  imageUrl?: string | null,
+  lang?: string | null,
+  result?: string | null,
+  status?: string | null,
+  style?: string | null,
+  keywords?: string[] | null,
+  count?: number | null,
+  ecommerce?: {
+    product?: string | null,
+    brand?: string | null,
+    color?: string | null,
+    material?: string | null
+  } | null,
+  customFields?: Record<string, string> | null
+} | {
+  ok: true,
+  status: number
+} | {
+  ok: true,
+  status: number,
+  body: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

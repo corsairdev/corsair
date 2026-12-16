@@ -1,0 +1,320 @@
+---
+title: "Filtrat API: Lead Imports"
+sidebarTitle: "Lead Imports"
+description: "Filtrat API reference for Lead Imports: 8 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`leadImports.cancel`
+
+Stops the import; the people already added stay in the list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadImports.cancel({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56', job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `job_id` | `string` | Yes | The import's ID (from `GET /leads/lists/{list_id}/import`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## estimateFile
+
+`leadImports.estimateFile`
+
+How many people (rows with a LinkedIn profile URL), repeats and emails the file has with your mapping, and the prices. Rate limit: 20 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadImports.estimateFile({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	file: { base64: 'bGlua2VkaW5fdXJsLGVtYWlsCmh0dHBzOi8vd3d3LmxpbmtlZGluLmNvbS9pbi9qYW5lLWRvZS8samFuZUBhY21lLmNvbQo=', filename: 'leadImports.csv', contentType: 'text/csv' },
+	mapping: '{"linkedin_url":"linkedin_url","email":"email"}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `file` | `string \| object \| custom` | Yes | A CSV or XLSX file with a header row, up to 50,000 rows. |
+| `mapping` | `string` | Yes | JSON naming the file's columns: `linkedin_url` (required: the people's LinkedIn profile URLs), and optionally `email`, `name`, `first_name`, `last_name`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## getProgress
+
+`leadImports.getProgress`
+
+The list's latest import: `status`, `phase` (`profiles`, `verify`, `find`, `done`), how many people were added, already on the list or skipped, how many of your emails were kept or found again, and the credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadImports.getProgress({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## pause
+
+`leadImports.pause`
+
+Pause an import in the selected Filtrat workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadImports.pause({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56', job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `job_id` | `string` | Yes | The import's ID (from `GET /leads/lists/{list_id}/import`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## previewFile
+
+`leadImports.previewFile`
+
+The file's columns, its first rows, the columns we recognised and how many people and emails it has. Rate limit: 20 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.leadImports.previewFile({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	file: { base64: 'bGlua2VkaW5fdXJsLGVtYWlsCmh0dHBzOi8vd3d3LmxpbmtlZGluLmNvbS9pbi9qYW5lLWRvZS8samFuZUBhY21lLmNvbQo=', filename: 'leadImports.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `file` | `string \| object \| custom` | Yes | A CSV or XLSX file with a header row, up to 50,000 rows. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## resume
+
+`leadImports.resume`
+
+Continues a paused import (also after topping up credits).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadImports.resume({ list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56', job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `job_id` | `string` | Yes | The import's ID (from `GET /leads/lists/{list_id}/import`). |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startFromFile
+
+`leadImports.startFromFile`
+
+The same as `import/rows` from a CSV or XLSX file: `mapping` (JSON) names the `linkedin_url` column (required) and optionally `email`, `name`, `first_name`, `last_name`; `options` as for `import/rows`. Every column of the file is kept and exported back. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadImports.startFromFile({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	file: { base64: 'bGlua2VkaW5fdXJsLGVtYWlsCmh0dHBzOi8vd3d3LmxpbmtlZGluLmNvbS9pbi9qYW5lLWRvZS8samFuZUBhY21lLmNvbQo=', filename: 'leadImports.csv', contentType: 'text/csv' },
+	mapping: '{"linkedin_url":"linkedin_url","email":"email"}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `file` | `string \| object \| custom` | Yes | A CSV or XLSX file with a header row, up to 50,000 rows. |
+| `mapping` | `string` | Yes | JSON naming the file's columns: `linkedin_url` (required: the people's LinkedIn profile URLs), and optionally `email`, `name`, `first_name`, `last_name`. |
+| `options` | `string \| null` | No | JSON with `verify_emails` (check the emails given: valid ones kept, the rest found again), `find_emails` (find work emails for everyone still without one) and `resolve_catchall`; all true by default. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## startFromRows
+
+`leadImports.startFromRows`
+
+Adds people to the list by their LinkedIn profile URL (`linkedin.com/in/...`), with an `email` where you have one and your own `fields` (kept with the lead and exported back). In the background, each person's profile and company are looked up (10 credits a profile found, free again for 30 days), the emails you gave are checked (kept when valid; found again when invalid, at a company they've left, or personal) and work emails are found for the rest (20 credits per email found). `options`: `verify_emails`, `find_emails`, `resolve_catchall` (all on by default). Poll `GET .../import`. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.leadImports.startFromRows({
+	list_id: '571b69bd-90e1-4373-ac5e-5d9f6ff18d56',
+	people: [{ linkedin_url: 'https://www.linkedin.com/in/jane-doe/' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `string` | Yes | The lead list's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `people` | `object[]` | Yes | The people to add (1 to 50,000), each with a `linkedin_url`. |
+| `options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="people full type">
+
+```text
+{
+  linkedin_url: string,
+  email?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  fields?: Record<string, string> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  verify_emails?: boolean,
+  find_emails?: boolean,
+  resolve_catchall?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
+
+
+---

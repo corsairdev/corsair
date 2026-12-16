@@ -1,0 +1,274 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Polar's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Polar
+domain: polar.sh
+category: commerce
+description: "Sell digital products and subscriptions with Polar: products, checkouts, customers, subscriptions, orders, refunds, benefits, license keys, usage meters and webhooks (121 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Polar authenticates with an **organization access token** (`polar_oat_…`, Settings > Access Tokens in Polar, one organization, the scopes you pick) sent as a Bearer token, or with **OAuth 2.0** (`oauth_2`, your own Polar OAuth app; the sign-in asks the user to pick one organization, `sub_type=organization`, so each token acts for that organization only). Every call pins `Polar-Version: 2026-10`, the Current API version on 2026-12-09.
+
+  Cloud only: the plugin talks to Polar's hosted API (Polar's server is Apache-2.0 and can be self-hosted, but self-hosted servers aren't supported). Production is `api.polar.sh` and the sandbox is `sandbox-api.polar.sh`: each has its own accounts, organizations and tokens, and nothing in the sandbox moves money. Store `environment=sandbox` on a token account to send its calls to the sandbox; without a stored value the `environment` plugin option (`production` by default) applies. That option also picks the OAuth sign-in and token URLs (`polar.sh` or `sandbox.polar.sh`), so an OAuth app made in the sandbox needs `environment: 'sandbox'`.
+
+  Paginated lists take `page` (from 1) and `limit` (default 10, at most 100), and answer `{ items, pagination: { total_count, max_page } }` (customerSeats.list is not paginated: it takes `subscription_id` or `order_id` and answers `{ seats, available_seats, total_seats }`); `sorting` takes field names (`-created_at` for newest first), `query` searches by text and `metadata` filters by metadata keys (`metadata[key]=value`). Polar allows 500 requests a minute per organization in production (100 in the sandbox) and answers 429 with `Retry-After` above that.
+
+  Refunds, finalizing an order (an off-session charge), accepting a dispute, revoking a subscription, changing prices or visibility, discounts, checkouts and checkout links (their `url` is a public page that takes payment at the amount, discount or trial set), deleting customers or benefits, changing a customer's email (their portal sign-in), organization settings (automatic dispute acceptance, SSO enforcement), rotating, activating and deactivating license keys, starting a file upload (its answer holds presigned upload URLs), assigning seats (it emails an invitation), ingesting usage events and creating customer sessions need approval.
+
+  Credentials are left out of every answer and webhook delivery: a license key's `key` (the masked `display_key` stays; only `licenseKeys.rotate` returns a key string, the new one), a license key grant's `user_provided_key`, a webhook endpoint's signing secret (copy it from the dashboard, also after `webhookEndpoints.resetSecret`), the path and query of every webhook endpoint `url` (a Discord, Slack or MCP URL is an incoming-webhook credential, and a raw endpoint's URL can carry a token; the host stays), a Slack shared-channel grant's invite link and a checkout's `client_secret`. A checkout's `url` embeds that client secret (`buy.polar.sh/polar_c_…`) and stays: it is the payment page to send the customer. The event payloads `webhookDeliveries.list` returns are cleaned the same way. Two places still hold the delivery as Polar sent it: a `before` hook on a webhook receives the verified request (its `rawBody` and payload, a checkout's `client_secret` and a grant's `user_provided_key` included), and the `body` that `processWebhook` returns is the delivery as received; the cleaned payload is the handler's `data`. Don't log or store either as is.
+
+  Left out (57 routes, each with the auth its spec entry names): the Customer Portal API (`/v1/customer-portal/*`, 43: 37 take a customer or member session token, and 6 take no auth: the email-change check and verify routes for the customer's browser, the license key validate, activate and deactivate routes for the customer's software, which the Core API ops here cover with the organization's token, and the public organization page), the OAuth 2.0 routes (`/v1/oauth2/*`, 9: client registration takes a user session or personal token, the sign-in page and token, revoke and introspect routes belong to the OAuth flow, userinfo takes a user session token), the browser-side checkout routes keyed by a checkout's client secret (`/v1/checkouts/client/*`, 3: two take no auth, the confirm route takes a user session or personal token) and the seat-claim routes for an invited member's browser (`/v1/customer-seats/claim*`, 2, no auth). Deprecated request fields are left out too; every other documented parameter and body field is an input: `product_price_id` on checkouts.update (send `product_id`), `amount` and `currency` on discounts.create and discounts.update (send `amounts`), `active` on subscriptions.list (send `status`), and five deprecated fields of the organizations' `details` (`about`, `intended_use`, `customer_acquisition`, `future_annual_revenue`, `previous_annual_revenue`; its other five fields are inputs).
+
+  Webhooks: Polar signs each delivery with Standard Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature: v1,<base64 HMAC-SHA256>`). Store the endpoint's secret (`whsec_…`) as the tenant's `webhook_signature` (the `webhookSecret` plugin option covers only the default tenant); several secrets (one per endpoint, or the old and new one while rotating) can be stored separated by commas or new lines (never spaces: each secret is compared whole). Secrets created before 2026-09-08 use Polar's original key (the UTF-8 bytes of the whole `whsec_…` string) and newer ones the Standard Webhooks key: both are tried, as Polar's SDKs do. Most deliveries name the organization (`data.organization_id`; `data.customer.organization_id` for orders, subscriptions, disputes and benefit grants; `data.id` for `organization.updated`), so store each tenant's `organization_id`: core routes a delivery to the tenant with that organization. It isn't learned at connect (`organizations.list` returns the token's one organization): until it is stored, deliveries for that organization match no tenant, and core runs them in the default tenant's scope. Member and customer seat events name none; with several tenants they need the tenant in the webhook URL (`?tenantId=`). Create the endpoint with API version `2026-10`, the version the payload schemas follow. This works with `processWebhook` (self-hosted); delivery through Hub needs Hub support.
+examples:
+  read:
+    path: customers.getStateByExternalId
+    title: Check what a customer has access to
+    args: {"external_id": "usr_8f14e45f"}
+  write:
+    path: checkouts.create
+    title: Create a checkout for a product
+    args: {"products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "customer_email": "customer@example.com", "external_customer_id": "usr_8f14e45f", "success_url": "https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}"}
+apiExamples:
+  benefitGrants.list:
+    args: {}
+  benefits.create:
+    args: {"type": "license_keys", "description": "Example CLI Pro license", "properties": {"prefix": "PRO", "activations": {"limit": 3, "enable_customer_admin": true}}}
+  benefits.delete:
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
+  benefits.get:
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
+  benefits.list:
+    args: {}
+  benefits.listFiles:
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
+  benefits.listGrants:
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"}
+  benefits.update:
+    args: {"id": "7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10", "type": "license_keys", "description": "Example CLI Pro license (3 machines)"}
+  checkoutLinks.create:
+    args: {"payment_processor": "stripe", "products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "label": "Pricing page: Pro monthly", "success_url": "https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}"}
+  checkoutLinks.delete:
+    args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13"}
+  checkoutLinks.get:
+    args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13"}
+  checkoutLinks.list:
+    args: {}
+  checkoutLinks.update:
+    args: {"id": "4b8e2c6a-1d3f-4a5b-9c7e-8f0a2b4c6d13", "label": "Pricing page: Pro yearly", "allow_discount_codes": false}
+  checkouts.create:
+    args: {"products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"], "customer_email": "customer@example.com", "external_customer_id": "usr_8f14e45f", "success_url": "https://app.example.com/billing/success?checkout_id={CHECKOUT_ID}"}
+  checkouts.get:
+    args: {"id": "2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24"}
+  checkouts.list:
+    args: {}
+  checkouts.update:
+    args: {"id": "2c4e6a8b-0d1f-4e3a-b5c7-9d1e3f5a7b24", "customer_name": "John Doe", "customer_email": "customer@example.com"}
+  customFields.create:
+    args: {"type": "select", "slug": "company_size", "name": "Company size", "properties": {"options": [{"value": "1-10", "label": "1 to 10"}, {"value": "11-50", "label": "11 to 50"}, {"value": "51+", "label": "More than 50"}]}}
+  customFields.delete:
+    args: {"id": "6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95"}
+  customFields.get:
+    args: {"id": "6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95"}
+  customFields.list:
+    args: {}
+  customFields.update:
+    args: {"id": "6d1c3e5a-7b9f-4a2d-8e0c-4f6b8d0a2c95", "type": "select", "name": "Team size"}
+  customerMeters.get:
+    args: {"id": "7e9a1c3b-5d2f-4b6a-8c0e-2f4a6b8d0e35"}
+  customerMeters.list:
+    args: {}
+  customerSeats.assign:
+    args: {"subscription_id": "e5149aae-e521-42b9-b24c-abb3d71eef2e", "email": "member@example.com"}
+  customerSeats.list:
+    args: {}
+  customerSeats.resendInvitation:
+    args: {"seat_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c77"}
+  customerSeats.revoke:
+    args: {"seat_id": "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c77"}
+  customerSessions.create:
+    args: {"external_customer_id": "usr_8f14e45f", "return_url": "https://app.example.com/settings/billing"}
+  customers.create:
+    args: {"email": "customer@example.com", "name": "John Doe", "external_id": "usr_8f14e45f", "billing_address": {"country": "US", "line1": "500 Howard St", "city": "San Francisco", "state": "US-CA", "postal_code": "94105"}, "metadata": {"plan_source": "signup-form"}}
+  customers.delete:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+  customers.deleteByExternalId:
+    args: {"external_id": "usr_8f14e45f", "anonymize": true}
+  customers.get:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+  customers.getByExternalId:
+    args: {"external_id": "usr_8f14e45f"}
+  customers.getState:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+  customers.getStateByExternalId:
+    args: {"external_id": "usr_8f14e45f"}
+  customers.list:
+    args: {"email": "customer@example.com", "limit": 25}
+  customers.listPaymentMethods:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+  customers.listPaymentMethodsByExternalId:
+    args: {"external_id": "usr_8f14e45f"}
+  customers.update:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "name": "John Doe-Okafor", "metadata": {"team": "platform"}}
+  customers.updateByExternalId:
+    args: {"external_id": "usr_8f14e45f", "tax_id": "DE123456789"}
+  discounts.create:
+    args: {"name": "Launch week 20% off", "code": "LAUNCH20", "type": "percentage", "basis_points": 2000, "duration": "repeating", "duration_in_months": 3, "max_redemptions": 200, "products": ["d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"]}
+  discounts.delete:
+    args: {"id": "c0a2f6c4-58b5-4e44-bb28-4ad93a0e4f51"}
+  discounts.get:
+    args: {"id": "c0a2f6c4-58b5-4e44-bb28-4ad93a0e4f51"}
+  discounts.list:
+    args: {}
+  discounts.update:
+    args: {"id": "c0a2f6c4-58b5-4e44-bb28-4ad93a0e4f51", "max_redemptions": 300}
+  disputes.accept:
+    args: {"id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6"}
+  disputes.get:
+    args: {"id": "d1e2f3a4-b5c6-4d7e-8f90-a1b2c3d4e5f6"}
+  disputes.list:
+    args: {}
+  eventTypes.list:
+    args: {}
+  eventTypes.update:
+    args: {"id": "8c7d6e5f-4a3b-4c2d-9e1f-0a9b8c7d6e99", "label": "AI usage"}
+  events.get:
+    args: {"id": "3a5c7e9b-1d2f-4c4e-a6b8-0c2e4a6c8e46"}
+  events.ingest:
+    args: {"events": [{"name": "ai_usage", "external_customer_id": "usr_8f14e45f", "metadata": {"model": "gpt-4.1-mini", "tokens": 1834}}]}
+  events.list:
+    args: {"external_customer_id": "usr_8f14e45f", "name": "ai_usage", "limit": 25}
+  events.listNames:
+    args: {}
+  files.completeUpload:
+    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44", "path": "downloadable/1dbfc517/example-cli-2.4.0.tar.gz", "parts": [{"number": 1, "checksum_etag": "\"9b2cf535f27731c974343645a3985328\"", "checksum_sha256_base64": "n4bQgYhMfWWaL+qgxVrQFaO/TxsrC4Is0V1sFbDwCgg="}]}
+  files.create:
+    args: {"name": "example-cli-2.4.0.tar.gz", "mime_type": "application/gzip", "size": 18342510, "service": "downloadable", "upload": {"parts": [{"number": 1, "chunk_start": 0, "chunk_end": 18342510}]}}
+  files.delete:
+    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44"}
+  files.list:
+    args: {}
+  files.update:
+    args: {"id": "a4c1d9e7-3b2f-4e6a-8d5c-9f0e1b2c3d44", "name": "example-cli-2.4.1.tar.gz", "version": "2.4.1"}
+  licenseKeys.activate:
+    args: {"key": "PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "label": "john-macbook-pro"}
+  licenseKeys.deactivate:
+    args: {"key": "PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "activation_id": "f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66"}
+  licenseKeys.get:
+    args: {"id": "b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55"}
+  licenseKeys.getActivation:
+    args: {"id": "b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55", "activation_id": "f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66"}
+  licenseKeys.list:
+    args: {}
+  licenseKeys.rotate:
+    args: {"id": "b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55"}
+  licenseKeys.update:
+    args: {"id": "b6e2f1a9-4c3d-4e5f-8a7b-0c1d2e3f4a55", "limit_activations": 5}
+  licenseKeys.validate:
+    args: {"key": "PRO-5C1B8F2E-9A4D-4E7B-B3C6-0D8F1A2E4B9C", "organization_id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "activation_id": "f2d4c6b8-0a1e-4c3b-9d5f-7e8a9b0c1d66"}
+  members.create:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "email": "member@example.com", "name": "Jane Doe", "role": "billing_manager"}
+  members.createByCustomerExternalId:
+    args: {"external_id": "usr_8f14e45f", "email": "customer@example.com"}
+  members.delete:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "member_id": "2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88"}
+  members.deleteByExternalId:
+    args: {"external_id": "usr_8f14e45f", "member_external_id": "mem_2c9e71"}
+  members.get:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "member_id": "2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88"}
+  members.getByExternalId:
+    args: {"external_id": "usr_8f14e45f", "member_external_id": "mem_2c9e71"}
+  members.list:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+  members.listByCustomerExternalId:
+    args: {"external_id": "usr_8f14e45f"}
+  members.update:
+    args: {"id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "member_id": "2f7c9a1e-6b4d-4e8f-a3c5-1d9b7e5f3a88", "role": "billing_manager"}
+  members.updateByExternalId:
+    args: {"external_id": "usr_8f14e45f", "member_external_id": "mem_2c9e71", "name": "Jane Doe"}
+  meters.create:
+    args: {"name": "AI tokens", "filter": {"conjunction": "and", "clauses": [{"property": "name", "operator": "eq", "value": "ai_usage"}]}, "aggregation": {"func": "sum", "property": "tokens"}}
+  meters.get:
+    args: {"id": "5f6a9c2d-1e3b-4a7f-9c8d-2b4e6f8a0c13"}
+  meters.getQuantities:
+    args: {"id": "5f6a9c2d-1e3b-4a7f-9c8d-2b4e6f8a0c13", "start_timestamp": "2026-11-01T00:00:00Z", "end_timestamp": "2026-12-01T00:00:00Z", "interval": "day"}
+  meters.list:
+    args: {}
+  meters.update:
+    args: {"id": "5f6a9c2d-1e3b-4a7f-9c8d-2b4e6f8a0c13", "name": "AI tokens (all models)"}
+  metrics.get:
+    args: {"start_date": "2026-11-01", "end_date": "2026-11-30", "interval": "day", "timezone": "America/Los_Angeles"}
+  metrics.getLimits:
+    args: {}
+  orders.create:
+    args: {"customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "product_id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23", "description": "Extra 10 seats, December"}
+  orders.export:
+    args: {}
+  orders.finalize:
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41", "payment_method_id": "1f3a5c7e-9b2d-4f6a-8c0e-4a6c8e0b2d79"}
+  orders.generateInvoice:
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
+  orders.get:
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
+  orders.getInvoice:
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
+  orders.getReceipt:
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41"}
+  orders.list:
+    args: {"customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "limit": 25}
+  orders.update:
+    args: {"id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41", "billing_name": "Example Inc.", "billing_address": {"country": "US", "line1": "500 Howard St", "city": "San Francisco", "state": "US-CA", "postal_code": "94105"}}
+  organizations.create:
+    args: {"name": "Example Inc", "slug": "example-inc"}
+  organizations.get:
+    args: {"id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737"}
+  organizations.list:
+    args: {}
+  organizations.update:
+    args: {"id": "1dbfc517-0bbf-4301-9ba8-555ca42b9737", "website": "https://example.com"}
+  payments.get:
+    args: {"id": "5b7d9f1a-3c4e-4d6f-b8a0-2c4e6a8c0f57"}
+  payments.list:
+    args: {}
+  products.create:
+    args: {"name": "Example CLI Pro", "description": "Unlimited projects and team sync for the Example CLI.", "visibility": "private", "recurring_interval": "month", "prices": [{"amount_type": "fixed", "price_amount": 1900, "price_currency": "usd"}]}
+  products.delete:
+    args: {"id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"}
+  products.get:
+    args: {"id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23"}
+  products.list:
+    args: {"is_archived": false, "is_recurring": true, "limit": 25}
+  products.update:
+    args: {"id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23", "description": "Unlimited projects, team sync and priority support."}
+  products.updateBenefits:
+    args: {"id": "d8dd2de1-21b7-4a41-8bc3-ce909c0cfe23", "benefits": ["7b1f4f38-6a3c-4f0d-a5f6-3c2b2d8a9e10"]}
+  refunds.create:
+    args: {"order_id": "3e2a6b0c-91b4-4f53-8f8e-0f2c1b6d7a41", "reason": "customer_request", "amount": 1900, "comment": "Charged twice after a card retry.", "revoke_benefits": false}
+  refunds.list:
+    args: {}
+  subscriptions.create:
+    args: {"product_id": "0e4f6a8c-2b1d-4f3e-9a7c-5d8b0e2f4a61", "customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b"}
+  subscriptions.get:
+    args: {"id": "e5149aae-e521-42b9-b24c-abb3d71eef2e"}
+  subscriptions.list:
+    args: {"customer_id": "992fae2a-2a17-4b7a-8d9e-e287cf90131b", "status": "active", "limit": 25}
+  subscriptions.revoke:
+    args: {"id": "e5149aae-e521-42b9-b24c-abb3d71eef2e"}
+  subscriptions.update:
+    args: {"id": "e5149aae-e521-42b9-b24c-abb3d71eef2e", "cancel_at_period_end": true, "customer_cancellation_reason": "too_expensive"}
+  webhookDeliveries.list:
+    args: {}
+  webhookEndpoints.create:
+    args: {"url": "https://app.example.com/api/polar/webhooks", "format": "raw", "api_version": "2026-10", "events": ["order.paid", "subscription.updated", "customer.state_changed"]}
+  webhookEndpoints.delete:
+    args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22"}
+  webhookEndpoints.get:
+    args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22"}
+  webhookEndpoints.list:
+    args: {}
+  webhookEndpoints.resetSecret:
+    args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22"}
+  webhookEndpoints.update:
+    args: {"id": "e1d2c3b4-a5f6-4e7d-8c9b-0a1f2e3d4c22", "enabled": true}
+  webhookEvents.redeliver:
+    args: {"id": "6c8e0a2b-4d5f-4e7a-9b1c-3d5f7b9d1a68"}

@@ -12,6 +12,10 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
 import { Monitor, Utility } from './endpoints';
 import type {
 	CloroEndpointInputs,
@@ -25,7 +29,11 @@ import { errorHandlers } from './error-handlers';
 import { CloroSchema } from './schema';
 
 export type CloroPluginOptions = {
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `managed_pricing` runs monitor calls on Corsair's cloro key, billed in
+	 * Corsair credits by the credits cloro charged (`creditsCharged`).
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	key?: string;
 	hooks?: InternalCloroPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -122,6 +130,8 @@ export const cloroEndpointSchemas = {
 
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
+const cloroManagedPricingCache = createManagedPricingCredentialCache();
+
 // Every monitor call spends credits (3-7 per call), so they are `write`.
 const cloroEndpointMeta = {
 	'monitor.chatgpt': {
@@ -193,6 +203,11 @@ export function cloro<const T extends CloroPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"cloro: `key` can't be used with authType 'managed_pricing', which runs on Corsair's cloro key. Drop `key`, or use authType 'api_key' to call cloro with your own key.",
+		);
+	}
 	return {
 		id: 'cloro',
 		schema: CloroSchema,
@@ -210,6 +225,14 @@ export function cloro<const T extends CloroPluginOptions>(
 		keyBuilder: async (ctx: CloroKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) {
 				return options.key;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'cloro',
+					cache: cloroManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'api_key') {

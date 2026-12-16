@@ -1,0 +1,1164 @@
+{
+  "id": "zohobookings",
+  "displayName": "Zoho Bookings",
+  "description": "Manage appointments, services, customers, staff, workspaces, resources, and availability in Zoho Bookings.",
+  "npmPackageName": "@corsair-dev/zohobookings",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 27,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "api_domain"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "zohobookings.api.appointments.book",
+      "shortPath": "appointments.book",
+      "description": "Book Appointment in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique id of the service for which the appointment is booked."
+          },
+          {
+            "key": "staff_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_time",
+            "optional": false,
+            "type": "string",
+            "description": "The starting time from which the appointment needs to be booked. (24-hour time format) format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          {
+            "key": "to_time",
+            "optional": true,
+            "type": "string",
+            "description": "End time till which the resource has to be booked. Applicable only for resource booking service.(24-hour time) format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "The timezone under which the appointment needs to be booked."
+          },
+          {
+            "key": "customer_details",
+            "optional": false,
+            "type": "Record<string, any>",
+            "description": "The details of the customer which needs to be recorded for booking the appointment. They are the customer's name, email address and contact number. They must be represented as a JSON like below. e.g. {\"name\":\"John\", \"email\":\"john@email.com\", \"phone_number\":\"9876543201\"}"
+          },
+          {
+            "key": "notes",
+            "optional": true,
+            "type": "string",
+            "description": "Additional information about the appointment."
+          },
+          {
+            "key": "additional_fields",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Additional details of the customer to be captured through custom fields can be recorded while booking the appointment. Assume the 7 fields for the different types of custom fields - Participant2 ( Single Line ); Description ( Multi Line ); Email ( Email ); Interests ( Checkbox ); Gender ( Radio button ); Location ( Drop down ); DOB ( Date ) and Address ( Address ). These fields are represented as key-value pairs. They must be represented as a JSON like below. e.g. {\"Participant2\":\"Peter\", \"Email\":\"peter@email.com\", \"Description\":\"I am a guest user\", \"Location\":\"Adelaide\", \"Gender\":\"Male\", \"DOB\":\"30-Jul-1997\", \"Interests\":[\"Football\",\"Tennis\"],\"Address\":{\"addr_1\":\"125 Brighton Road\",\"addr_2\":\"Suite 12000\",\"city\":\"San Francisco\",\"state\":\"California\",\"postal\":\"94105\",\"country\":\"United States\"}}"
+          },
+          {
+            "key": "payment_info",
+            "optional": true,
+            "type": "string",
+            "description": "The amount a user has paid for the booking. e.g.{\"cost_paid\":\"100.00\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.appointments.get",
+      "shortPath": "appointments.get",
+      "description": "Get Appointment in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique id of the previously booked appointment"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.appointments.list",
+      "shortPath": "appointments.list",
+      "description": "Fetch Appointment in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique ID of the service for which the appointments need to be fetched."
+          },
+          {
+            "key": "staff_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_time",
+            "optional": true,
+            "type": "string",
+            "description": "Start date and time from when the appointments have to be fetched format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          {
+            "key": "to_time",
+            "optional": true,
+            "type": "string",
+            "description": "End date and time until when the appointments have to be fetched format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "UPCOMING | CANCEL | ONGOING | PENDING | COMPLETED | NO_SHOW | PENDING_PAYMENT | PAYMENT_FAILURE",
+            "description": "Status of the appointment. It can have any one of the following values: UPCOMING, CANCEL, ONGOING, PENDING, COMPLETED, NO_SHOW, PENDING_PAYMENT, PAYMENT_FAILURE."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Indicates how many appointments are returned on each page. Learn more in the Notes section."
+          },
+          {
+            "key": "need_customer_more_info",
+            "optional": true,
+            "type": "string",
+            "description": "If true, fetches custom fields. values: true, false"
+          },
+          {
+            "key": "customer_name",
+            "optional": true,
+            "type": "string",
+            "description": "Denotes name of the customer. Fetches appointments that contains this particular customer's name."
+          },
+          {
+            "key": "customer_email",
+            "optional": true,
+            "type": "string",
+            "description": "Denotes email address of the customer. Fetches appointments that contains this particular customer's email address."
+          },
+          {
+            "key": "customer_phone_number",
+            "optional": true,
+            "type": "string",
+            "description": "Denotes contact number of the customer. Fetches appointments that contains this particular customer's phone number. Note: All the above customer parameters are fetched based on 'contains' logic and not 'equal to' logic. That is, they are searched if the passed value is present, rather than requiring an exact match."
+          },
+          {
+            "key": "appointment_created_from",
+            "optional": true,
+            "type": "string",
+            "description": "Start date and time from when the appointments booked should be fetched. Format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          },
+          {
+            "key": "appointment_created_till",
+            "optional": true,
+            "type": "string",
+            "description": "End date and time until when the appointments booked should be fetched. Format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.appointments.reschedule",
+      "shortPath": "appointments.reschedule",
+      "description": "Reschedule Appointment in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique id of the previously booked appointment."
+          },
+          {
+            "key": "staff_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.appointments.update",
+      "shortPath": "appointments.update",
+      "description": "Update Appointment in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "booking_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique id of the previously booked appointment"
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "string",
+            "description": "The action to perform. Possible values: completed , cancel , noshow , edit_appointment_info ."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "Use the notes key to update appointment notes and the custom_fields key to update custom booking fields. Pass the booking field labels as keys and their corresponding values as key-value pairs inside the data object."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.availability.list",
+      "shortPath": "availability.list",
+      "description": "Fetch Availability in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique id of the service for which availability is to be fetched."
+          },
+          {
+            "key": "staff_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "selected_date",
+            "optional": true,
+            "type": "string",
+            "description": "Date for which availability is to be fetched. Format: dd-MMM-yyyy . Mandatory if date_list is not specified."
+          },
+          {
+            "key": "date_list",
+            "optional": true,
+            "type": "string[]",
+            "description": "A JSON array of dates for which availability is to be fetched. A maximum of 31 dates can be specified in a single request. Dates must be in dd-MMM-yyyy format, and the array must be URL-encoded. Applicable only to group services."
+          },
+          {
+            "key": "additional_fields",
+            "optional": true,
+            "type": "Record<string, any>",
+            "description": "A JSON object returns available slots if time zone is specified. If not specified, the business time zone is used. Example: {\"timezone\":\"Asia/Kolkata\"}"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { reponse?: boolean | null, data?: string[] | Record<string, string[] | string> | null, time_zone?: string | null, response?: boolean | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Create Customer in Zoho Bookings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerMap",
+            "optional": false,
+            "type": "{ ID?: string, name?: string, first_name?: string, last_name?: string, email?: string, contact_number?: string, phone_number?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { response?: { id?: string | null, name?: string | null, email?: string | null, contact_number?: string | null, type?: string | null, status?: string | null }[] | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.customers.delete",
+      "shortPath": "customers.delete",
+      "description": "Delete Customer in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerMap",
+            "optional": false,
+            "type": "{ ID: string, name?: string, first_name?: string, last_name?: string, email?: string, contact_number?: string, phone_number?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { message?: string | null, status?: string | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Update Customer in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customerMap",
+            "optional": false,
+            "type": "{ ID: string, name?: string, first_name?: string, last_name?: string, email?: string, contact_number?: string, phone_number?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { id?: string | null, name?: string | null, email?: string | null, contact_number?: string | null, type?: string | null, status?: string | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.dateOverrides.create",
+      "shortPath": "dateOverrides.create",
+      "description": "Create Date Override in Zoho Bookings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "availability_for",
+            "optional": false,
+            "type": "business | staff | resource",
+            "description": "Specifies for which the override is created. Allowed values: business, staff, resource."
+          },
+          {
+            "key": "availability_for_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business."
+          },
+          {
+            "key": "overrides",
+            "optional": false,
+            "type": "Record<string, any>[]",
+            "description": "List of date overrides to be created."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { availability_for?: string | null, availability_for_id?: string | null, overrides?: { id?: string | null, type?: string | null, mode?: string | null, dates?: string[] | null, all_day?: boolean | null, available_times?: { from_time?: string | null, to_time?: string | null }[] | null, reason?: string | null }[] | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.dateOverrides.deleteMany",
+      "shortPath": "dateOverrides.deleteMany",
+      "description": "Delete Date Override in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { ids?: string[] | null, message?: string | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.dateOverrides.list",
+      "shortPath": "dateOverrides.list",
+      "description": "Fetch Date Override in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "availability_for",
+            "optional": false,
+            "type": "business | staff | resource",
+            "description": "Specifies for which the override is created. Allowed values: business, staff, resource."
+          },
+          {
+            "key": "availability_for_id",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the staff or resource for which the override is created. This parameter is not required when availability_for is business."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies whether the override marks as unavailable or adds extra availability. Allowed values: unavailability, additional_availability."
+          },
+          {
+            "key": "from_time",
+            "optional": true,
+            "type": "string",
+            "description": "Start time of the period for which date overrides are to be retrieved."
+          },
+          {
+            "key": "to_time",
+            "optional": true,
+            "type": "string",
+            "description": "End time of the period for which date overrides are to be retrieved."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Specifies the page number used to retrieve date overrides. Each page returns up to 50 overrides."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { availability_for?: string | null, availability_for_id?: string | null, overrides?: { id?: string | null, type?: string | null, mode?: string | null, dates?: string[] | null, all_day?: boolean | null, available_times?: { from_time?: string | null, to_time?: string | null }[] | null, reason?: string | null }[] | null, next_page_available?: boolean | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.dateOverrides.update",
+      "shortPath": "dateOverrides.update",
+      "description": "Update Date Override in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "overrides",
+            "optional": false,
+            "type": "Record<string, any>[]",
+            "description": "ist of date overrides to be updated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.resources.create",
+      "shortPath": "resources.create",
+      "description": "Create Resource in Zoho Bookings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceMap",
+            "optional": false,
+            "type": "{ id?: string, name: string, description?: string, assigned_workspaces: string[], assigned_services?: string[], ignorePastAppointments?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { message?: string | null, status?: string | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.resources.delete",
+      "shortPath": "resources.delete",
+      "description": "Delete Resource in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceMap",
+            "optional": false,
+            "type": "{ id: string, name?: string, description?: string, assigned_workspaces?: string[], assigned_services?: string[], ignorePastAppointments?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { message?: string | null, status?: string | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.resources.list",
+      "shortPath": "resources.list",
+      "description": "Fetch Resources in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id of the resource which needs to be fetched."
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id of the service under which resources needs to be fetched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { data?: { name?: string | null, id?: string | null }[] | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.resources.update",
+      "shortPath": "resources.update",
+      "description": "Update Resource in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resourceMap",
+            "optional": false,
+            "type": "{ id: string, name?: string, description?: string, assigned_workspaces?: string[], assigned_services?: string[], user_in_charge?: string, ignorePastAppointments?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { message?: { id?: number | null, name?: string | null, description?: string | null, assigned_workspaces?: number[] | null, assigned_services?: number[] | null, user_in_charge?: string | null, status?: string | null } | null, result_message?: string | null, status?: string | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.services.create",
+      "shortPath": "services.create",
+      "description": "Create Service in Zoho Bookings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the service."
+          },
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the workspace where the service is created."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Duration of the service in minutes. The default value is 30."
+          },
+          {
+            "key": "service_type",
+            "optional": true,
+            "type": "string",
+            "description": "Type of service to create. Possible values: one_on_one , resource , class , or collective . The values are not case-sensitive. If no value is provided, a one_on_one service will be created by default."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number",
+            "description": "Cost of the service. The default value is 0."
+          },
+          {
+            "key": "pre_buffer",
+            "optional": true,
+            "type": "number",
+            "description": "Buffer time before the service (in minutes)."
+          },
+          {
+            "key": "post_buffer",
+            "optional": true,
+            "type": "number",
+            "description": "Buffer time after the service (in minutes)."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description of the service."
+          },
+          {
+            "key": "assigned_staffs",
+            "optional": true,
+            "type": "string",
+            "description": "Unique IDs of the staff members assigned to the service. For group service, exactly one staff ID must be specified."
+          },
+          {
+            "key": "assigned_resources",
+            "optional": true,
+            "type": "string",
+            "description": "The resources assigned to the service."
+          },
+          {
+            "key": "meeting_mode",
+            "optional": true,
+            "type": "string",
+            "description": "The mode in which the appointment is conducted. Possible values: online , offline"
+          },
+          {
+            "key": "meeting_type",
+            "optional": true,
+            "type": "string",
+            "description": "Optional--> when meeting_mode is offline Possible values:\"\" (empty string) , In-person location value belonging to the same workspace Mandatory--> when meeting_mode is online Possible values: zohomeeting, zoom,teams,gmeet"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string",
+            "description": "Visibility of the service. Possible values: public or private ."
+          },
+          {
+            "key": "group_booking",
+            "optional": true,
+            "type": "string",
+            "description": "Contains the configuration details of a group service. Mandatory when service_type is set to class . Refer to group booking parameters below."
+          },
+          {
+            "key": "staff_groups",
+            "optional": true,
+            "type": "Record<string, any>[]",
+            "description": "Contains the list of staff groups assigned to a collective service. Mandatory when service_type is set to collective . Refer to staff group parameters below."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { status?: string | null, message?: string | null, data?: { id?: string | null } | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.services.delete",
+      "shortPath": "services.delete",
+      "description": "Delete Service in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the service to be deleted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.services.list",
+      "shortPath": "services.list",
+      "description": "Fetch Services in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique id of the workspace whose services need to be fetched."
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id of the service under a specified workspace which needs to be fetched."
+          },
+          {
+            "key": "staff_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id of the staff under a specified service which needs to be fetched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response",
+            "optional": true,
+            "type": "{ returnvalue?: { data?: { duration?: string | null, buffertime?: string | null, embed_url?: string | null, service_type?: string | null, price?: number | null, assigned_staffs?: string[] | null, name?: string | null, let_customer_select_staff?: boolean | null, description?: string | null, currency?: string | null, id?: string | null, assigned_workspace?: string | null }[] | null } | null, status?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohobookings.api.services.update",
+      "shortPath": "services.update",
+      "description": "Update Service in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the service."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Updated name of the service."
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number",
+            "description": "Updated duration in minutes."
+          },
+          {
+            "key": "cost",
+            "optional": true,
+            "type": "number",
+            "description": "Updated cost."
+          },
+          {
+            "key": "pre_buffer",
+            "optional": true,
+            "type": "number",
+            "description": "Updated buffer time before the service."
+          },
+          {
+            "key": "post_buffer",
+            "optional": true,
+            "type": "number",
+            "description": "Updated buffer time after the service."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description of the service."
+          },
+          {
+            "key": "assigned_staffs",
+            "optional": true,
+            "type": "string",
+            "description": "The staffs assigned to the service."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "The status of the service. Allowed values are \"active\" and \"in_active\"."
+          },
+          {
+            "key": "meeting_mode",
+            "optional": true,
+            "type": "string",
+            "description": "The mode in which the appointment is conducted. Possible values: online,offline"
+          },
+          {
+            "key": "meeting_type",
+            "optional": true,
+            "type": "string",
+            "description": "Optional--> when meeting_mode is offline Possible values:\"\" (empty string) , In-person location value belonging to the same workspace Mandatory--> when meeting_mode is online Possible values: zohomeeting, zoom,teams,gmeet"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "string",
+            "description": "Specifies the visibility of the service. Allowed values: public, private."
+          },
+          {
+            "key": "mail_notifications",
+            "optional": true,
+            "type": "string",
+            "description": "Contains the email notification settings for the service."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.staff.create",
+      "shortPath": "staff.create",
+      "description": "Add Staff in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the staff"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "The email id of the staff"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "string",
+            "description": "The gender of the staff"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string",
+            "description": "The role of the staff. It can take any of the these values - Admin, Manager, Staff."
+          },
+          {
+            "key": "dob",
+            "optional": true,
+            "type": "string",
+            "description": "The date of birth of the staff format: dd-MMM-yyyy HH:mm:ss (e.g. 30-Apr-2019 22:00:00) (or) dd-MMM-yyyy hh:mm:ss (e.g. 30-Apr-2019 10:00:00 PM)"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "The phone number of the staff"
+          },
+          {
+            "key": "designation",
+            "optional": true,
+            "type": "string",
+            "description": "The designation of the staff"
+          },
+          {
+            "key": "assigned_services",
+            "optional": true,
+            "type": "string[]",
+            "description": "The services that the staff has been assigned to. You can send a single service or a list of services in the below format. [\"service_id\"] (OR) [\"service_id_1\", service_id_2\"]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.staff.list",
+      "shortPath": "staff.list",
+      "description": "Fetch Staff in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "staff_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id of the staff which must be fetched."
+          },
+          {
+            "key": "service_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id if the service which must be fetched."
+          },
+          {
+            "key": "staff_email",
+            "optional": true,
+            "type": "string",
+            "description": "Unique email address of the staff whose details must be fetched. Note: This parameter is fetched based on 'contains' logic and not 'equal to' logic. That is, staff emails are searched if the passed value is present rather than requiring an exact match."
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id of the workspace ."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.workspaces.create",
+      "shortPath": "workspaces.create",
+      "description": "Create Workspace in Zoho Bookings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the workspace to be created"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.workspaces.delete",
+      "shortPath": "workspaces.delete",
+      "description": "Delete Workspace in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique id of the workspace to be deleted"
+          },
+          {
+            "key": "ignorePastAppointment",
+            "optional": true,
+            "type": "boolean",
+            "description": "Allowed values: true, false If true, workspace will be deleted even if past appointments are present. If false, workspace will not be deleted if past appointments are present. (when no value is passed, false will be the default) Refer to the Points to Consider section to learn more."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "Fetch Workspaces in Zoho Bookings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string",
+            "description": "The unique id of the workspace which needs to be fetched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "zohobookings.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Update Workspace in Zoho Bookings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "dataMap",
+            "optional": false,
+            "type": "{ name?: string, status?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "calendar"
+}

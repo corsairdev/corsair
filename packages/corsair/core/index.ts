@@ -1,5 +1,6 @@
 import type { CorsairDatabase } from '../db/kysely/database';
 import { createCorsairDatabase } from '../db/kysely/database';
+import type { EncryptedSearchOptions } from '../db/kysely/orm';
 import type { HubConfig } from '../hub';
 import { resolveHubConfigInput } from '../hub';
 import {
@@ -40,6 +41,9 @@ export type CorsairInternalConfig = {
 	manual?: CorsairManualConfig;
 	hub?: HubConfig;
 	encryptDataAtRest: boolean;
+	encryptedSearch?: EncryptedSearchOptions;
+	/** Single-tenant only: a client held to the named accounts, for a hub envelope that names one. */
+	boundClient?: (accounts: Record<string, string>) => object;
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -128,6 +132,7 @@ export function createCorsair<const Plugins extends readonly CorsairPlugin[]>(
 				})
 			: undefined,
 		encryptDataAtRest: config.encryptDataAtRest === true,
+		encryptedSearch: config.encryptedSearch,
 	};
 
 	const permissions = buildPermissionsNamespace(resolvedDatabase);
@@ -169,7 +174,7 @@ export function createCorsair<const Plugins extends readonly CorsairPlugin[]>(
 		return tenantWrapper;
 	}
 
-	const client = buildCorsairClient(config.plugins, {
+	const options = {
 		database: resolvedDatabase,
 		tenantId: undefined,
 		kek,
@@ -178,7 +183,10 @@ export function createCorsair<const Plugins extends readonly CorsairPlugin[]>(
 		manualConfig: config.manual,
 		hubConfig: internalConfig.hub,
 		internalConfig,
-	});
+	};
+	const client = buildCorsairClient(config.plugins, options);
+	internalConfig.boundClient = (accounts) =>
+		buildCorsairClient(config.plugins, { ...options, accounts });
 
 	const singleTenant = Object.assign({}, client, {
 		keys: integrationKeys,
@@ -440,6 +448,7 @@ export type {
 	EnforcePermissionOptions,
 	EnforcePermissionResult,
 	ModeScope,
+	PluginModes,
 } from './permissions';
 export {
 	activeMode,
@@ -495,13 +504,33 @@ export type {
 	CorsairWebhookHandler,
 	CorsairWebhookMatcher,
 	CorsairWebhookTenantMatcher,
+	PluginWebhookContract,
 	RawWebhookRequest,
+	WebhookContractRequest,
+	WebhookHandshakeResponse,
 	WebhookPathsOf,
 	WebhookRequest,
 	WebhookResponse,
+	WebhookSubscribeErrorCode,
+	WebhookSubscribeRequest,
+	WebhookSubscription,
 	WebhookTenantMatch,
 	WebhookTree,
 } from './webhooks';
+export {
+	getWebhookSubscription,
+	setWebhookSubscription,
+	WebhookSubscribeError,
+} from './webhooks';
+export type {
+	ApplyChangesResult,
+	EntityChange,
+} from './webhooks/changes';
+export {
+	ApplyChangesError,
+	applyChanges,
+	saveChanges,
+} from './webhooks/changes';
 export { googleChannelSubscribe } from './webhooks/google-channel-subscribe';
 export {
 	MS_GRAPH_API_BASE,

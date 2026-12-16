@@ -1,0 +1,148 @@
+---
+title: "Kroger plugin"
+sidebarTitle: "Overview"
+description: "Search Kroger products and stores, read a shopper profile, and add products to a connected Kroger cart."
+---
+
+Use **Kroger** through Corsair: one client, typed API calls.
+
+Connect a Kroger developer application. The shopper OAuth flow defaults to `product.compact`, `cart.basic:write`, and `profile.compact`. Register all three API products, or provide an `oauthScopes` list that matches your application. Kroger access tokens last 30 minutes. The shopper flow refreshes them using its refresh token.
+
+For application-only catalog and store requests, choose `authType: 'api_key'`, pass the application ID as `clientId`, and pass the secret as `clientSecret`. For multiple tenants, store each application's client ID as `kroger_client_id` with that account's client secret and store its scope as `kroger_client_scope`. The plugin exchanges the secret for a scoped token and caches it through expiry. For an application registered only for Locations, set `clientScope` to an empty string in the SDK or store `locations-only` as `kroger_client_scope` on its connection. Cart and profile operations use a shopper connection.
+
+Product lists support `start` and `limit` and return `meta.pagination`. Pass `locationId` to get the prices, availability, and aisle information for that store. Adding products places them in the cart. Kroger's public API has no checkout, cart deletion, or webhook subscription operation.
+
+**What you get:**
+
+- 13 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/kroger better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/kroger better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/kroger better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/kroger better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { kroger } from '@corsair-dev/kroger';
+
+export const corsair = createCorsair({
+	plugins: [
+		kroger(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Kroger OAuth app.
+
+```ts
+kroger()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Kroger API key before the first call: `pnpm corsair setup --plugin=kroger --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+kroger({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'kroger',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find products available at a store**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kroger.api.products.list({ term: 'milk', locationId: '01400751', limit: 10 });
+```
+
+
+**Add a product to the connected cart**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.kroger.api.cart.add({
+	items: [{ upc: '0001111040101', quantity: 1 }],
+});
+```
+
+
+See the full list on the [API](/plugins/kroger/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/kroger/api">
+    Every `kroger.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

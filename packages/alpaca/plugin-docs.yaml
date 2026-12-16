@@ -1,0 +1,253 @@
+# Display copy for the generated docs and the catalog, plus one call example per operation.
+# Examples come from the specs' own example values; docs-examples.test.ts parses each one.
+displayName: Alpaca
+domain: alpaca.markets
+category: finance
+description: "Trade stocks, options and crypto and read market data (bars, quotes, trades, snapshots, news, screeners, corporate actions) through the Alpaca Trading API and Market Data API, on a paper or live account (114 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  This plugin covers Alpaca's Trading API (orders, positions, account, assets, watchlists, crypto funding) and Market Data API (stocks, options, crypto, event contracts, news, screeners, corporate actions, logos). Create API keys in the Alpaca dashboard; paper and live accounts have separate keys. Store the key id as `api_key` and the secret key as `api_secret`, and set the account's `environment` to `paper` or `live` (unset means paper). The default tenant can pass `key`, `secret` and `environment` as options instead.
+
+  Trading calls go to `paper-api.alpaca.markets` or `api.alpaca.markets` by the account's environment; market data always goes to `data.alpaca.markets`. On a live account orders, position closes and exercises move real money, so they need approval, as do account settings that govern later orders and crypto withdrawal addresses.
+
+  Rate limits: 200 requests a minute on the Trading API and on the Basic market data plan (10,000 on Algo Trader Plus). A 429 is retried when `X-RateLimit-Reset` falls within a minute. Quantities and prices are decimal strings. Lists that page return `next_page_token`; pass it back as `page_token`.
+
+  Left out: the two Server-Sent Events streams (account activities and corporate actions; the list operations read the same records), the two deprecated corporate action announcement routes, and the `End-User-Id` header, which only Broker API partners use. Locates are live-only; tokenization is for Authorized Participants.
+examples:
+  read:
+    path: stocks.latestQuotes
+    title: Latest quotes for a few stocks
+    args: {"symbols": "AAPL,MSFT"}
+  write:
+    path: watchlists.create
+    title: Create a watchlist
+    args: {"name": "Tech stocks", "symbols": ["AAPL", "MSFT", "NVDA"]}
+apiExamples:
+  account.get:
+    args: {}
+  accountActivities.list:
+    args: {}
+  accountActivities.listByType:
+    args: {"activity_type": "ACATC"}
+  accountConfigurations.get:
+    args: {}
+  accountConfigurations.update:
+    args: {"max_options_trading_level": 0, "trade_confirm_email": "all"}
+  assets.get:
+    args: {"symbol_or_asset_id": "AAPL"}
+  assets.list:
+    args: {}
+  calendar.list:
+    args: {"market": "BMO"}
+  calendar.listUs:
+    args: {}
+  clock.getUs:
+    args: {}
+  clock.list:
+    args: {}
+  corporateActions.list:
+    args: {}
+  crypto.bars:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD", "timeframe": "1Min"}
+  crypto.latestBars:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD"}
+  crypto.latestOrderbooks:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD"}
+  crypto.latestQuotes:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD"}
+  crypto.latestTrades:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD"}
+  crypto.quotes:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD"}
+  crypto.snapshots:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD"}
+  crypto.trades:
+    args: {"loc": "us", "symbols": "BTC/USD,LTC/USD"}
+  eventContracts.bars:
+    args: {"symbols": "KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000", "exchange": "kalshi", "start": "2026-08-07T00:00:00.123456789Z", "timeframe": "1Min"}
+  eventContracts.latestBars:
+    args: {"symbols": "KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000", "exchange": "kalshi"}
+  eventContracts.latestQuotes:
+    args: {"symbols": "KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000", "exchange": "kalshi"}
+  eventContracts.latestTrades:
+    args: {"symbols": "KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000", "exchange": "kalshi"}
+  eventContracts.listCategories:
+    args: {}
+  eventContracts.listContracts:
+    args: {}
+  eventContracts.listEvents:
+    args: {}
+  eventContracts.listSeries:
+    args: {}
+  eventContracts.quotes:
+    args: {"symbols": "KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000", "exchange": "kalshi", "start": "2026-08-07T00:00:00.123456789Z"}
+  eventContracts.snapshots:
+    args: {"symbols": "KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000", "exchange": "kalshi"}
+  eventContracts.trades:
+    args: {"symbols": "KXHIGHNY-26AUG08-T89,KXBTC-26OCT-T100000", "exchange": "kalshi", "start": "2026-08-07T00:00:00.123456789Z"}
+  fixedIncome.latestPrices:
+    args: {"isins": "US912797KJ59,US912797KS58,US912797LB15"}
+  fixedIncome.latestQuotes:
+    args: {"isins": "US912797SX61,US912810SK51"}
+  internationalStocks.bars:
+    args: {"feed": "xetr", "symbols": "BMW:XETR,SAP:XETR", "timeframe": "1Min", "start": "2026-09-23T01:02:03.123456789Z"}
+  internationalStocks.latestBars:
+    args: {"feed": "xetr", "symbols": "BMW:XETR,SAP:XETR"}
+  internationalStocks.latestQuotes:
+    args: {"feed": "xetr", "symbols": "BMW:XETR,SAP:XETR"}
+  internationalStocks.latestTrades:
+    args: {"feed": "xetr", "symbols": "BMW:XETR,SAP:XETR"}
+  internationalStocks.quotes:
+    args: {"feed": "xetr", "symbols": "BMW:XETR,SAP:XETR", "start": "2026-09-23T01:02:03.123456789Z"}
+  internationalStocks.snapshots:
+    args: {"feed": "xetr", "symbols": "BMW:XETR,SAP:XETR"}
+  internationalStocks.trades:
+    args: {"feed": "xetr", "symbols": "BMW:XETR,SAP:XETR", "start": "2026-09-23T01:02:03.123456789Z"}
+  locates.create:
+    args: {"all_or_none": false, "limit_price": "0.05", "qty": 100, "symbol": "TSLA"}
+  locates.get:
+    args: {"locate_id": "550e8400-e29b-41d4-a716-446655440000"}
+  locates.list:
+    args: {}
+  locates.listQuotes:
+    args: {"symbols": "TSLA,AAPL"}
+  logos.get:
+    args: {"symbol": "AAPL"}
+  news.list:
+    args: {}
+  optionContracts.get:
+    args: {"symbol_or_id": "AAPL250620C00100000"}
+  optionContracts.list:
+    args: {}
+  options.bars:
+    args: {"symbols": "AAPL241220C00300000,AAPL240315C00225000", "timeframe": "1Min"}
+  options.chain:
+    args: {"underlying_symbol": "AAPL"}
+  options.conditions:
+    args: {"ticktype": "trade"}
+  options.exchanges:
+    args: {}
+  options.latestQuotes:
+    args: {"symbols": "AAPL241220C00300000,AAPL240315C00225000"}
+  options.latestTrades:
+    args: {"symbols": "AAPL241220C00300000,AAPL240315C00225000"}
+  options.snapshots:
+    args: {"symbols": "AAPL241220C00300000,AAPL240315C00225000"}
+  options.trades:
+    args: {"symbols": "AAPL241220C00300000,AAPL240315C00225000"}
+  orders.cancel:
+    args: {"order_id": "257bf308-a6b7-4777-8cf6-00dc441dc4d3"}
+  orders.cancelAll:
+    args: {}
+  orders.create:
+    args: {"limit_price": "2100", "qty": "0.02", "side": "buy", "symbol": "ETH/USD", "time_in_force": "gtc", "type": "limit"}
+  orders.get:
+    args: {"order_id": "257bf308-a6b7-4777-8cf6-00dc441dc4d3"}
+  orders.getByClientOrderId:
+    args: {"client_order_id": "my-order-2026-12-10-001"}
+  orders.list:
+    args: {}
+  orders.replace:
+    args: {"order_id": "257bf308-a6b7-4777-8cf6-00dc441dc4d3", "limit_price": "155", "qty": "4", "time_in_force": "gtc"}
+  portfolioHistory.get:
+    args: {}
+  positions.close:
+    args: {"symbol_or_asset_id": "AAPL"}
+  positions.closeAll:
+    args: {}
+  positions.doNotExercise:
+    args: {"symbol_or_contract_id": "AAPL250620C00100000"}
+  positions.exercise:
+    args: {"symbol_or_contract_id": "AAPL250620C00100000"}
+  positions.get:
+    args: {"symbol_or_asset_id": "AAPL"}
+  positions.list:
+    args: {}
+  screener.mostActives:
+    args: {}
+  screener.movers:
+    args: {"market_type": "stocks"}
+  stocks.auctions:
+    args: {"symbols": "AAPL,TSLA"}
+  stocks.bars:
+    args: {"symbols": "AAPL,TSLA", "timeframe": "1Min"}
+  stocks.conditions:
+    args: {"ticktype": "trade", "tape": "A"}
+  stocks.exchanges:
+    args: {}
+  stocks.latestBars:
+    args: {"symbols": "AAPL,TSLA"}
+  stocks.latestQuotes:
+    args: {"symbols": "AAPL,TSLA"}
+  stocks.latestTrades:
+    args: {"symbols": "AAPL,TSLA"}
+  stocks.quotes:
+    args: {"symbols": "AAPL,TSLA"}
+  stocks.snapshots:
+    args: {"symbols": "AAPL,TSLA"}
+  stocks.symbolAuctions:
+    args: {"symbol": "AAPL"}
+  stocks.symbolBars:
+    args: {"symbol": "AAPL", "timeframe": "1Min"}
+  stocks.symbolLatestBar:
+    args: {"symbol": "AAPL"}
+  stocks.symbolLatestQuote:
+    args: {"symbol": "AAPL"}
+  stocks.symbolLatestTrade:
+    args: {"symbol": "AAPL"}
+  stocks.symbolQuotes:
+    args: {"symbol": "AAPL"}
+  stocks.symbolSnapshot:
+    args: {"symbol": "AAPL"}
+  stocks.symbolTrades:
+    args: {"symbol": "AAPL"}
+  stocks.trades:
+    args: {"symbols": "AAPL,TSLA"}
+  tokenization.getRequest:
+    args: {"tokenization_request_id": "5b1d6a3e-7f0a-4d2c-b8e1-9e6f1c0d2c4a"}
+  tokenization.getRequestByClientRequestId:
+    args: {"client_request_id": "ap-request-2025-11-04-001"}
+  tokenization.listRequests:
+    args: {}
+  tokenization.mint:
+    args: {"underlying_symbol": "TSLA", "qty": "1.5", "issuer": "xstocks", "network": "solana", "wallet_address": "7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV"}
+  walletTransfers.get:
+    args: {"transfer_id": "8f2c5d2f-6a5e-4c55-8a0f-0e9d4f3c2b1a"}
+  walletTransfers.list:
+    args: {}
+  wallets.estimateTransferFee:
+    args: {}
+  wallets.list:
+    args: {}
+  wallets.searchVasps:
+    args: {}
+  watchlists.addAsset:
+    args: {"watchlist_id": "3174d6df-7726-44b4-a5bd-7fda5ae6e009", "symbol": "AAPL"}
+  watchlists.addAssetByName:
+    args: {"name": "Tech stocks", "symbol": "NVDA"}
+  watchlists.create:
+    args: {"name": "Tech Stocks", "symbols": ["AAPL", "TSLA", "AAPL250620C00100000"]}
+  watchlists.delete:
+    args: {"watchlist_id": "3174d6df-7726-44b4-a5bd-7fda5ae6e009"}
+  watchlists.deleteByName:
+    args: {"name": "Big tech"}
+  watchlists.get:
+    args: {"watchlist_id": "3174d6df-7726-44b4-a5bd-7fda5ae6e009"}
+  watchlists.getByName:
+    args: {"name": "Tech stocks"}
+  watchlists.list:
+    args: {}
+  watchlists.removeAsset:
+    args: {"watchlist_id": "3174d6df-7726-44b4-a5bd-7fda5ae6e009", "symbol": "AAPL"}
+  watchlists.update:
+    args: {"watchlist_id": "3174d6df-7726-44b4-a5bd-7fda5ae6e009", "name": "Tech stocks", "symbols": ["AAPL", "MSFT", "NVDA"]}
+  watchlists.updateByName:
+    args: {"name": "Tech stocks", "new_name": "Big tech", "symbols": ["AAPL", "MSFT"]}
+  whitelistedAddresses.create:
+    args: {"address": "5dXY1aH2tQpV3wXmJg6Z7c8B4nKvF9bA1pQrSt2uVwYxXz", "asset": "USDT", "chain": "ETH", "travel_rule_info": {"beneficiary_country_of_residence": "US", "beneficiary_entity_name": "Alpaca Crypto LLC", "beneficiary_family_name": "Doe", "beneficiary_geographic_address_building_number": "1", "beneficiary_geographic_address_country": "US", "beneficiary_geographic_address_post_code": "10001", "beneficiary_geographic_address_street_name": "Main Street", "beneficiary_geographic_address_town_name": "New York", "beneficiary_given_name": "John", "beneficiary_is_self_hosted": true, "beneficiary_manual_entry": {"vasp_name": "Alpaca", "vasp_website": "https://alpaca.markets"}, "beneficiary_vasp_id": "did:ethr:0xf1c002f9e7ca88018d6dcf1e86403fb2f5f055f4"}}
+  whitelistedAddresses.delete:
+    args: {"whitelisted_address_id": "c5bd4b4e-8f0a-4c1a-9d3e-1f2a3b4c5d6e"}
+  whitelistedAddresses.list:
+    args: {}
+  whitelistedAddresses.updateTravelRule:
+    args: {"whitelisted_address_id": "c5bd4b4e-8f0a-4c1a-9d3e-1f2a3b4c5d6e", "travel_rule_info": {"beneficiary_country_of_residence": "US", "beneficiary_entity_name": "Alpaca Crypto LLC", "beneficiary_family_name": "Doe", "beneficiary_geographic_address_building_number": "1", "beneficiary_geographic_address_country": "US", "beneficiary_geographic_address_post_code": "10001", "beneficiary_geographic_address_street_name": "Main Street", "beneficiary_geographic_address_town_name": "New York", "beneficiary_given_name": "John", "beneficiary_is_self_hosted": true, "beneficiary_manual_entry": {"vasp_name": "Alpaca", "vasp_website": "https://alpaca.markets"}, "beneficiary_vasp_id": "did:ethr:0xf1c002f9e7ca88018d6dcf1e86403fb2f5f055f4"}}

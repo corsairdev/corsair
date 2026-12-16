@@ -1,0 +1,32 @@
+displayName: Jina
+description: Read a page, search the web, embed text, and rerank documents with Jina, billed per call.
+domain: jina.ai
+recommendedAuth: api_key
+overviewNote: |
+  Create a key at https://jina.ai and pass it as `key`. It is sent as `Authorization: Bearer`.
+
+  With `authType: 'managed_pricing'`, calls run on Corsair's Jina key and are billed in Corsair credits. Do not pass `key` with managed pricing.
+
+  `reader.read` posts the URL to `https://r.jina.ai/`. `search.search` posts the query to `https://s.jina.ai/search`. Embeddings, rerank, and the model catalogue use `https://api.jina.ai`. Every paid call reports the tokens Jina billed as `tokens`.
+
+  Jina bills a search by the page text it returns: a search with full text can run to tens of thousands of tokens. Pass `content: false` to get titles, links and descriptions only, billed at Jina's flat minimum per search.
+
+  With managed pricing and a database configured, Corsair tries to save each successful call's arguments and result in `managed_result`. The arguments can include page URLs, search queries, embedding inputs and rerank documents. If the serialized result exceeds 256 KiB, the record keeps the arguments and sets `truncated: true` in place of the result. If the write fails, Corsair logs a warning and returns the call's result.
+examples:
+  read:
+    path: reader.read
+    title: Read a page
+    args: {"url": "https://example.com"}
+apiExamples:
+  reader.read:
+    args: {"url": "https://example.com"}
+  search.search:
+    args: {"q": "jina embeddings", "content": false}
+  embeddings.create:
+    args: {"model": "jina-embeddings-v3", "input": "hello"}
+  rerank.create:
+    args: {"model": "jina-reranker-v2-base-multilingual", "query": "hello", "documents": ["a page", "another page"]}
+  models.list:
+    args: {}
+  models.get:
+    args: {"model_id": "jina-embeddings-v3"}

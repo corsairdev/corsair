@@ -1,0 +1,388 @@
+{
+  "id": "outlook",
+  "name": "Outlook",
+  "signin": {
+    "label": "Outlook sign-in",
+    "text": "Sign in with your Microsoft account. Work and school accounts often need an IT admin to approve Corsair first. Corsair sends real mail and cancels real meetings from your mailbox, and it notifies the people on them. Your AI client never sees the token.",
+    "warn": "Sending, replying, forwarding and cancelling an event reach other people at once. Deleting a message or an event is a destructive call."
+  },
+  "compare": {
+    "h2": "Microsoft's Work IQ server or Corsair",
+    "cols": ["Microsoft's Work IQ MCP"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Your Microsoft 365 admin controls it. The Tools registry in the admin center shows what your tenant has, and it varies by tenant, region, licence and admin approval.",
+          "Add Corsair, then sign in with Microsoft. A work or school account may need an IT admin to approve Corsair first."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "One endpoint with 10 generic tools. They find resource paths and schemas at run time, across Microsoft 365 data and agents.",
+          "Named Outlook tools for mail, folders, calendars, events and contacts, each with a risk level."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Microsoft 365 data and agents.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Microsoft's guide to MCP server options in Agent 365",
+        "url": "https://learn.microsoft.com/en-us/microsoft-agent-365/tooling-servers-overview"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "messages.send",
+      "label": "Send an email"
+    },
+    "destructive": {
+      "op": "messages.delete",
+      "label": "Delete an email"
+    }
+  },
+  "stats": {
+    "total": 37,
+    "read": 13,
+    "write": 19,
+    "destructive": 5
+  },
+  "tools": {
+    "messages.search": {
+      "label": "Search the mailbox",
+      "desc": "Search the whole mailbox, newest first.",
+      "risk": "read"
+    },
+    "messages.get": {
+      "label": "Read an email",
+      "desc": "One message with its body.",
+      "risk": "read"
+    },
+    "messages.createDraft": {
+      "label": "Create a draft",
+      "desc": "Write a message and leave it unsent.",
+      "risk": "write"
+    },
+    "events.findMeetingTimes": {
+      "label": "Find meeting times",
+      "desc": "Suggest slots that suit the attendees.",
+      "risk": "read"
+    },
+    "events.getSchedule": {
+      "label": "Check free and busy",
+      "desc": "Free and busy times for people, not event details.",
+      "risk": "read"
+    },
+    "messages.list": {
+      "label": "List messages",
+      "desc": "Messages from one folder, or the whole mailbox.",
+      "risk": "read"
+    },
+    "messages.batchMove": {
+      "label": "Move messages in bulk",
+      "desc": "Move up to 20 messages to a folder.",
+      "risk": "write"
+    },
+    "events.list": {
+      "label": "List calendar events",
+      "desc": "Events in a date range.",
+      "risk": "read"
+    },
+    "events.create": {
+      "label": "Create a calendar event",
+      "desc": "Adds an event and invites the attendees.",
+      "risk": "write"
+    },
+    "folders.list": {
+      "label": "List mail folders",
+      "desc": "Top-level folders of your mailbox.",
+      "risk": "read"
+    },
+    "messages.send": {
+      "label": "Send an email",
+      "desc": "Sends at once in Cautious mode.",
+      "risk": "write"
+    },
+    "messages.delete": {
+      "label": "Delete an email",
+      "desc": "Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Outlook MCP in Claude: connect mail and calendar",
+      "desc": "Use Outlook mail and calendar in Claude through Corsair: summarise a mailbox, draft replies, find meeting times. Compared with Microsoft's Work IQ server.",
+      "hero": "Add Corsair to Claude and sign in with Microsoft. Claude can then search your Outlook mail, draft replies and find meeting times across your calendar.",
+      "approvalNote": "Sending an email is only a write, so Claude sends at once in Cautious mode. Cancelling an event also runs, and it tells the attendees. Choose Strict if you want to approve both.",
+      "prompts": [
+        {
+          "q": "Summarise the emails I got from Brightwater Logistics this month and list what they still wait on from me.",
+          "p": "Claude calls Search the mailbox, then Read an email on the key messages, and writes the list. Outlook stays as it is.",
+          "uses": ["messages.search", "messages.get"]
+        },
+        {
+          "q": "Draft a polite reply to Priya Raman declining the Thursday workshop. I will review it first.",
+          "p": "Claude reads her message with Read an email, then calls Create a draft. The draft waits in your Drafts folder.",
+          "uses": ["messages.get", "messages.createDraft"]
+        },
+        {
+          "q": "Find a 45 minute slot next week when Tomas Beck, Lena Ito and I are all free.",
+          "p": "Claude calls Find meeting times and Check free and busy, then offers three slots. No invite goes out.",
+          "uses": ["events.findMeetingTimes", "events.getSchedule"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Depends on your admin and tenant. Check the Tools registry.",
+          "Add Corsair to Claude, then sign in."
+        ],
+        "picks": [
+          {
+            "t": "<b>Your IT team already runs Microsoft's Work IQ server for you?</b> Use that. It sits inside your own Microsoft 365 governance."
+          },
+          {
+            "t": "<b>Outlook beside Slack, Notion and GitHub in Claude, with approval for risky steps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude send an Outlook email without asking?",
+          "a": "In Cautious mode it does. Send and reply are writes, and writes run. Strict mode puts an approval link before each send. Deleting a message always asks in Cautious mode."
+        },
+        {
+          "q": "Do I need Corsair if Claude already has a Microsoft 365 connector?",
+          "a": "Not for Outlook alone. Anthropic's Microsoft 365 connector searches mail, calendar, Teams and SharePoint. With write tools on, it can also send mail and change events. On a work account, an admin turns those on. Corsair puts Outlook and your other apps behind one link, with approval modes."
+        },
+        {
+          "q": "My IT admin blocked the sign-in. What now?",
+          "a": "Ask your admin to approve Corsair for your organisation, or sign in with another work or school account. Microsoft shows the reason in its error."
+        },
+        {
+          "q": "Can Claude read attachments in Outlook?",
+          "a": "A read of one message returns the body as HTML. The Outlook tools can add an attachment to a message, but they do not return attachment content."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Outlook MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Outlook to Claude Code through Corsair: turn mail threads into tickets and reply drafts while you work in your repo. Compared with Microsoft's Work IQ server.",
+      "hero": "Run two commands and sign in with Microsoft once. Claude Code can then search Outlook mail and draft replies while it works in your code.",
+      "approvalNote": "A reply is a write and runs in Cautious mode, so Claude Code may send it at once. Use Strict to approve each message before it goes.",
+      "prompts": [
+        {
+          "q": "Search my mail for the customer report about the CSV export crash and find the failing code in this repo.",
+          "p": "Claude Code calls Search the mailbox and Read an email, then searches your repository for the export code.",
+          "uses": ["messages.search", "messages.get"]
+        },
+        {
+          "q": "Draft a reply to the Ashgrove IT team that explains the fix in my last commit. Keep it as a draft.",
+          "p": "Claude Code reads <code>git log</code> first and then calls Create a draft. No mail leaves your account.",
+          "uses": ["messages.createDraft"]
+        },
+        {
+          "q": "Move the 20 newest build-failure alerts from my inbox into a 'CI' folder and tell me which job fails most.",
+          "p": "Claude Code calls List messages, then Move messages in bulk, and counts the job names it read in your terminal.",
+          "uses": ["messages.list", "messages.batchMove"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Needs your admin to offer it. Then add it as a remote server.",
+          "Two commands, then sign in with Microsoft."
+        ],
+        "picks": [
+          {
+            "t": "<b>Your admin offers Work IQ MCP and you only need Microsoft 365 data?</b> Choose Microsoft's server."
+          },
+          {
+            "t": "<b>Outlook next to GitHub, Linear and your error tracker in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude Code send Outlook mail on its own?",
+          "a": "In Cautious mode it can, because send and reply are writes. Strict mode puts every message behind an approval link."
+        },
+        {
+          "q": "Can I use a personal Outlook.com account?",
+          "a": "Corsair signs in with Microsoft. Whether your account type is allowed depends on Microsoft and on your organisation's rules for new apps."
+        },
+        {
+          "q": "How many messages can Claude Code move at once?",
+          "a": "The bulk move takes up to 20 messages per call. Claude Code repeats the call for more."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Outlook MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Outlook mail and calendar in ChatGPT through Corsair: triage a mailbox, plan a week, draft replies. Compared with Microsoft's Work IQ server.",
+      "hero": "Add Corsair to ChatGPT, sign in with Microsoft, and ChatGPT can triage your Outlook mailbox, draft replies and check your calendar for free time.",
+      "approvalNote": "Creating a calendar event is a write that invites people, and it runs at once in Cautious mode. Strict asks before it does.",
+      "prompts": [
+        {
+          "q": "Show my unread mail from the last two days as a table: sender, subject, and whether it needs a reply.",
+          "p": "ChatGPT calls List messages and Read an email for the unclear ones, then builds the table.",
+          "uses": ["messages.list", "messages.get"]
+        },
+        {
+          "q": "What does my calendar look like next week, and where do I have two meetings back to back?",
+          "p": "ChatGPT calls List calendar events for the week and points out the back to back blocks.",
+          "uses": ["events.list"]
+        },
+        {
+          "q": "Set up a 30 minute call with Omar Reyes on Tuesday at 10:00 and invite him.",
+          "p": "ChatGPT calls Create a calendar event with Omar as an attendee. In Cautious mode he gets the invite at once.",
+          "uses": ["events.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Your admin decides if your tenant has it. It is not a ChatGPT plugin.",
+          "Add Corsair from ChatGPT's plugin directory, then sign in with Microsoft."
+        ],
+        "picks": [
+          {
+            "t": "<b>Your company standardised on Microsoft's own Work IQ tools?</b> Pick them."
+          },
+          {
+            "t": "<b>Outlook, Google Calendar and Slack in one ChatGPT chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT cancel a meeting for me?",
+          "a": "Yes. Cancel an event is a write, so it runs in Cautious mode and tells the attendees. Strict asks first, and Read refuses it."
+        },
+        {
+          "q": "Does ChatGPT see all of my mailbox?",
+          "a": "Corsair can search the whole mailbox you signed in with. Ask for a folder or a date range to keep answers small."
+        },
+        {
+          "q": "What if Microsoft shows a consent error?",
+          "a": "Many work and school accounts need an IT admin to approve Corsair first. Ask your admin, or use another account."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Outlook MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add Outlook to Cursor / Grok Build through Corsair: link customer mail to code, draft replies, check the calendar. Compared with Microsoft's Work IQ server.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with Microsoft. The agent can then read Outlook mail beside your code and draft replies from what it finds.",
+      "approvalNote": "Forwarding and replying are writes and run in Cautious mode. Strict makes the agent wait for you before each send.",
+      "prompts": [
+        {
+          "q": "Find the Outlook email with the stack trace from the Kestrel account and open the matching file in this project.",
+          "p": "The agent calls Search the mailbox and Read an email, then looks for the file named in the trace.",
+          "uses": ["messages.search", "messages.get"]
+        },
+        {
+          "q": "Write a draft to the QA team listing the files I changed in this branch. Keep it in drafts.",
+          "p": "The agent runs <code>git diff --stat</code>, then calls Create a draft with the file list.",
+          "uses": ["messages.createDraft"]
+        },
+        {
+          "q": "Is the whole team free on Friday afternoon for a review of this project's release branch?",
+          "p": "The agent calls Check free and busy for the names you give and reports the open slots.",
+          "uses": ["events.getSchedule"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Needs an admin-approved Work IQ endpoint, then a remote server entry.",
+          "One link, then sign in with Microsoft."
+        ],
+        "picks": [
+          {
+            "t": "<b>Your admin hands out Work IQ MCP and you want only Microsoft data?</b> Go with that."
+          },
+          {
+            "t": "<b>Mail, tickets and code in one place for the agent, with one approval setting?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent send mail from Cursor / Grok Build?",
+          "a": "Yes. Send is a write, so Cautious mode runs it at once. Strict shows you an approval link before it sends."
+        },
+        {
+          "q": "Does the agent get my Microsoft password?",
+          "a": "No. You sign in with Microsoft in the browser. Corsair stores the token and the agent never sees it."
+        },
+        {
+          "q": "How do I keep it out of my inbox?",
+          "a": "Choose Read for your link. Then every write and destructive call is refused, and the agent can only look."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Outlook MCP for Codex: add it in 2 commands",
+      "desc": "Add Outlook to Codex through Corsair: read customer mail, draft replies, book review slots while Codex works on your code. Compared with Microsoft's Work IQ server.",
+      "hero": "Run one command, sign in with Microsoft, and Codex can read Outlook mail and draft replies from the terminal or the Codex app while it works on your code.",
+      "approvalNote": "Replies and forwards are writes, so Codex sends them at once in Cautious mode. Strict adds an approval link for each.",
+      "prompts": [
+        {
+          "q": "Look in Outlook for the bug report from Fennel Foods and write a failing test for it in this repo.",
+          "p": "Codex calls Search the mailbox and Read an email, then adds the test file and runs the test command in your terminal.",
+          "uses": ["messages.search", "messages.get"]
+        },
+        {
+          "q": "Reply to the Fennel Foods thread that the fix is in commit abc123, but only as a draft.",
+          "p": "Codex calls Create a draft with the commit note. You send it from Outlook when it reads well.",
+          "uses": ["messages.createDraft"]
+        },
+        {
+          "q": "List my mail folders and tell me which one holds the deploy notices.",
+          "p": "Codex calls List mail folders and then List messages on the likely one.",
+          "uses": ["folders.list", "messages.list"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Needs an admin-approved endpoint, then an entry in Codex's config.",
+          "One command, then sign in with Microsoft."
+        ],
+        "picks": [
+          {
+            "t": "<b>Your IT team gives you Work IQ MCP?</b> Take it for Microsoft 365 data."
+          },
+          {
+            "t": "<b>Outlook plus GitHub and Sentry for the same Codex session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex delete my email?",
+          "a": "It may try. Delete an email is destructive, so Cautious mode waits for your approval and Strict refuses it."
+        },
+        {
+          "q": "Does the folder list include subfolders?",
+          "a": "No. The folder list shows top-level folders only. Use a folder id or a name for the rest."
+        },
+        {
+          "q": "Which mailbox does Codex use?",
+          "a": "The mailbox of the account you signed in with. Connect a second account in Corsair if you want to reach two mailboxes."
+        }
+      ]
+    }
+  }
+}

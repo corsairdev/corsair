@@ -1,0 +1,39 @@
+---
+title: "Filtrat API: Profiles"
+sidebarTitle: "Profiles"
+description: "Filtrat API reference for Profiles: 1 `filtrat.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findByEmail
+
+`profiles.findByEmail`
+
+The person's `linkedin_url`, `full_name`, `job_title`, `company_name`, `company_linkedin_url`, `industry` and `location` from their work email. `verified` is true when they work at the email's company now. 30 credits for a verified profile; not found and unverified answers are free, and the same email is free again for 30 days. Takes 5–20 seconds. `details: true` adds `work_history` (their jobs: title, company, dates) and `company` (domain, website, size, headquarters, founded, description), at no extra charge. `deep: true` (off by default) also searches a larger database when the usual lookup can't verify the person: 2500 credits when it finds and verifies them, nothing when it doesn't. Not found answers say why in `reason` (`not_found`, `ambiguous`: several people at the company fit the email, `too_short`, `personal`: a personal address like gmail.com, `invalid`, `unavailable`: the search couldn't run, try again later). Rate limit: 60 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.profiles.findByEmail({ email: 'jane.doe@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `email` | `string` | Yes | A work email, e.g. anna.lee@acme.com |
+| `deep` | `boolean` | No | Deep lookup: when the usual lookup can't verify the person, search a larger database too (a different price, only when it finds them) |
+| `details` | `boolean` | No | Also return `work_history` and `company` (domain, website, size, headquarters, founded, description); no extra charge |
+| `fresh` | `boolean` | No | Search again instead of using the answer kept from an earlier lookup (the same email within 30 days still isn't charged twice) |
+
+
+
+**Output:** _empty object_
+
+
+---

@@ -1,0 +1,1459 @@
+---
+title: "Fuse AI API: Lists"
+sidebarTitle: "Lists"
+description: "Fuse AI API reference for Lists: 21 `fuseai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addListMembers
+
+`lists.addListMembers`
+
+Add existing contacts to a list (by id). Adds existing contacts to the list by id (row ids from `GET /business/lists/{listId}/rows` on another list, or `POST /business/contacts/resolve`). Adding by id does not save a contact for your team: `PATCH /business/contacts/{contactId}` answers only for a contact your team holds (saved by you or a teammate), and `GET /business/contacts/{contactId}/activities` also for one your team has activity with. Idempotent: contacts already in the list are skipped, so `addedCount` (net new members) can be lower than `submittedCount`. Up to 5,000 ids per call; no credits are spent.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.lists.addListMembers({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		contactIds: ['aaaaaaaaaaaaaaaaaaaaaaaa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  submittedCount?: number | null,
+  addedCount?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## copyListRows
+
+`lists.copyListRows`
+
+Copy rows from one list into another.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.lists.copyListRows({
+	body: {
+		sourceListId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+		limit: 1,
+		filters: {
+			customColumns: {
+				aaaaaaaaaaaaaaaaaaaaaaaa: { dataType: 'boolean', value: true },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sourceListId: string,
+  limit: number,
+  filters?: {
+    name?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    title?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    dept?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    level?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    industryName?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    country?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    state?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    personalLocation?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyName?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyIndustry?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyHeadQuartersCountry?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyLocation?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    website?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    numberOfEmployees?: (string | number)[] | {
+      include?: (string | number)[],
+      exclude?: (string | number)[]
+    },
+    revenue?: (string | number)[] | {
+      include?: (string | number)[],
+      exclude?: (string | number)[]
+    },
+    keywords?: string,
+    linkedinUrl?: string,
+    enrichedEmail?: {
+      include?: (enriched | not_enriched | no_emails_found)[],
+      exclude?: (enriched | not_enriched | no_emails_found)[]
+    },
+    enrichedPhone?: {
+      include?: (enriched | not_enriched)[],
+      exclude?: (enriched | not_enriched)[]
+    },
+    emailValidity?: {
+      include?: (valid | invalid | catch-all | unknown | do_not_mail | personal | unverified)[],
+      exclude?: (valid | invalid | catch-all | unknown | do_not_mail | personal | unverified)[]
+    },
+    icpMatch?: (yes | no)[] | {
+      include?: (yes | no)[],
+      exclude?: (yes | no)[]
+    },
+    campaignEngagement?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    otherLists?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    customColumns?: Record<string, {
+      dataType: string,
+      include?: string[],
+      exclude?: string[]
+    } | {
+      dataType: boolean,
+      value: boolean
+    } | {
+      dataType: number,
+      rangeMin?: number,
+      rangeMax?: number
+    }>
+  },
+  listId?: string,
+  listName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listIds?: string[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`lists.create`
+
+Create a prospect list. Creates an empty list owned by the token holder. `name` must be unique in the workspace (409 LIST_NAME_TAKEN otherwise); `entityType` picks a contact list (default) or a company list. The new list starts at the folder root — move it with `PATCH /business/lists/{listId}`. Fill it with `POST .../members` (existing contacts), `POST .../contacts` (new raw rows), `POST /business/lists/save-to-list`, a search save-to-list, or an import.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.lists.create({
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  entityType?: contactList | companyList
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  list?: {
+    id?: string | null,
+    name?: string | null,
+    entityType?: string | null,
+    contactsCount?: number | null,
+    companiesCount?: number | null,
+    createdAt?: string | null,
+    folderId?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createListColumn
+
+`lists.createListColumn`
+
+Create a custom column on a list. Adds a plain custom column to the list. `type` fixes what cells may hold — `string` (default), `number`, `date`, `boolean`, or `url` (a `{label, value}` link). Names are unique per list, case-insensitively (409 COLUMN_NAME_TAKEN). Write cells with `PATCH .../columns/{columnId}/values`; for an AI-computed column use `POST .../smart-columns` instead.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.lists.createListColumn({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: string | number | date | boolean | url
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  column?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a list. Deletes the list. The contacts themselves stay in the workspace and in every other list they belong to; custom columns and their cell values go with the list. A second delete of the same id answers 404 LIST_NOT_FOUND.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.delete({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteListColumn
+
+`lists.deleteListColumn`
+
+Delete a custom column (its values go with it). Removes a custom or smart column from the list together with every cell value it held. The column must exist on that list (404 COLUMN_NOT_FOUND otherwise); the deletion cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.deleteListColumn({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa', columnId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deriveCompanyList
+
+`lists.deriveCompanyList`
+
+Build a company list from a contact list's companies. Builds a new company list from the companies the contact list's rows belong to. Async: 202 returns the created list (in `processing` state) and `sourceContacts`, the number of contacts examined; poll `GET /business/lists/{listId}` on the new id until `completionStatus` is `complete`. A source list still being built answers 409 LIST_PROCESSING — retry once its own `completionStatus` leaves `processing`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.deriveCompanyList({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { name: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  list?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  sourceContacts?: number | null | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichList
+
+`lists.enrichList`
+
+Enrich a list's contacts in place.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.enrichList({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		mode: 'email',
+		filters: {
+			customColumns: {
+				aaaaaaaaaaaaaaaaaaaaaaaa: { dataType: 'boolean', value: true },
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode: email | phone | phone_and_email | validate_emails | demographics,
+  offset?: number,
+  filters?: {
+    name?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    title?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    dept?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    level?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    industryName?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    country?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    state?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    personalLocation?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyName?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyIndustry?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyHeadQuartersCountry?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    companyLocation?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    website?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    numberOfEmployees?: (string | number)[] | {
+      include?: (string | number)[],
+      exclude?: (string | number)[]
+    },
+    revenue?: (string | number)[] | {
+      include?: (string | number)[],
+      exclude?: (string | number)[]
+    },
+    keywords?: string,
+    linkedinUrl?: string,
+    enrichedEmail?: {
+      include?: (enriched | not_enriched | no_emails_found)[],
+      exclude?: (enriched | not_enriched | no_emails_found)[]
+    },
+    enrichedPhone?: {
+      include?: (enriched | not_enriched)[],
+      exclude?: (enriched | not_enriched)[]
+    },
+    emailValidity?: {
+      include?: (valid | invalid | catch-all | unknown | do_not_mail | personal | unverified)[],
+      exclude?: (valid | invalid | catch-all | unknown | do_not_mail | personal | unverified)[]
+    },
+    icpMatch?: (yes | no)[] | {
+      include?: (yes | no)[],
+      exclude?: (yes | no)[]
+    },
+    campaignEngagement?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    otherLists?: string[] | {
+      include?: string[],
+      exclude?: string[]
+    },
+    customColumns?: Record<string, {
+      dataType: string,
+      include?: string[],
+      exclude?: string[]
+    } | {
+      dataType: boolean,
+      value: boolean
+    } | {
+      dataType: number,
+      rangeMin?: number,
+      rangeMax?: number
+    }>
+  },
+  contactIds?: string[],
+  limit?: number,
+  providers?: fuse | waterfall
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listIds?: string[] | null,
+  mode?: string | null,
+  totalContacts?: number | null,
+  estimatedMinutes?: number | null,
+  jobId?: string | null,
+  status?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## enrichListRow
+
+`lists.enrichListRow`
+
+Enrich one row and get the result in the response. Finds the email, the phone or both for one row of a contact list and answers within the request, as the row's enrich action in the app does. `mode` selects what to find: `email`, `phone` or `phone_and_email`. The row is the `contactId` in the path: a row `id` from GET /business/lists/&#123;listId&#125;/rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.enrichListRow({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { mode: 'email' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `contactId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode: email | phone | phone_and_email
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  emails?: {
+    email?: string | null,
+    status?: any | null,
+    isPersonal?: boolean | null
+  }[] | null,
+  phones?: {
+    phoneNumber?: string | null,
+    status?: any | null
+  }[] | null,
+  primaryEmail?: string | null | null,
+  primaryPhone?: string | null | null,
+  creditsCharged?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportList
+
+`lists.exportList`
+
+Start an async CSV export of a list (returns a jobId). Starts a CSV export of the whole list. Async: 202 returns a `jobId`; poll `GET /business/exports/{jobId}` (or `GET /business/jobs/{jobId}`) until `status` is `completed`, then download the file from the short-lived presigned `downloadUrl`. For a filtered export, copy the filtered rows into a list first (`POST /business/lists/save-to-list`). No credits are spent.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.lists.exportList({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`lists.get`
+
+Get one list's metadata. One list's metadata: name, kind (`entityType`), the folder it sits in (`folderId: null` = root), `completionStatus` (`processing` while an import, copy, save-to-list or enrichment is still populating it, `complete` otherwise — poll this after any 202 that targets the list), the row count, and the enrichment `metrics` (rows enriched and rows carrying a LinkedIn URL, professional email, personal email or valid phone). `metrics` is null for a company list, where those counters do not apply. `?include=columns` adds the custom and smart column definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.lists.get({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa', include: 'columns' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `include` | `columns` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  entityType?: string | null,
+  folderId?: string | null | null,
+  completionStatus?: string | null | null,
+  totalRecords?: number | null,
+  metrics?: {
+    totalEnriched?: any | null,
+    totalWithLinkedin?: any | null,
+    totalWithProfessionalEmail?: any | null,
+    totalWithPersonalEmail?: any | null,
+    totalWithValidPhone?: any | null
+  } | null | null,
+  columns?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getListFilterValues
+
+`lists.getListFilterValues`
+
+Distinct values a company list carries for a field. The distinct values a company list carries for one company field — `name` (company names) or `domain` (web domains) — over one window of its rows, for building row filters or exclusion sets. `start` (1-based) and `amount` (max 1000, the default) select rows in the list's display order; `values` is the flat, de-duplicated array those rows carry and `total` the list's row count, so a longer list is read by paging `start`. A contact list answers an empty array.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.lists.getListFilterValues({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	field: 'name',
+	start: 1,
+	amount: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `field` | `name \| domain` | Yes | — |
+| `start` | `number` | No | — |
+| `amount` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| null` | No | — |
+| `values` | `string[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+
+
+---
+
+## getSmartColumnCellProvenance
+
+`lists.getSmartColumnCellProvenance`
+
+Where a smart-column cell's value came from. How one smart-column cell got its value: the engine's `reasoning`, the `researchSteps` it took, the `sourceUrls` it read, an `errorMessage` when the row failed, and `fetchedAt`, when the cell was last computed. Provenance is written per cell by each run, so a cell no run has computed yet answers 404 PROVENANCE_NOT_FOUND and a column id that is not a smart column on this list answers 404 COLUMN_NOT_FOUND. The row is addressed by its list row id — a contact id on contact lists, a company id on company lists. Free to call.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.lists.getSmartColumnCellProvenance({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa', contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa', columnId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `contactId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provenance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="provenance full type">
+
+```text
+{
+  reasoning?: string | null | null,
+  researchSteps?: string[] | null,
+  sourceUrls?: string[] | null,
+  errorMessage?: string | null | null,
+  fetchedAt?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List the token owner's prospect lists. Pages through the workspace's prospect lists, newest-created first; system-generated lists (All Enriched Contacts and the like) are never included. `entityType` restricts to contact or company lists, `folderId` to one folder, and `search` matches list names case-insensitively. Each row carries its kind, its contact/company counts, and the folder it sits in (`folderId: null` = root). Use `pageNum`/`limit` to page (`pagination.totalRecords` is the overall count).
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.lists.list({
+	limit: 1,
+	pageNum: 1,
+	entityType: 'contactList',
+	folderId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	search: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `pageNum` | `number` | No | — |
+| `entityType` | `contactList \| companyList` | No | — |
+| `folderId` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  entityType?: string | null,
+  contactsCount?: number | null,
+  companiesCount?: number | null,
+  createdAt?: string | null,
+  folderId?: any | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNum?: number | null,
+  totalPages?: number | null,
+  totalRecords?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listListColumns
+
+`lists.listListColumns`
+
+List a list's custom column definitions. The list's column definitions — both plain custom columns created here and smart (AI) columns — as `{ id, name, type }`. Column ids key the `columnValues` map on `GET .../rows` and are what `PATCH .../columns/{columnId}/values` and `DELETE .../columns/{columnId}` take.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.lists.listListColumns({ listId: 'aaaaaaaaaaaaaaaaaaaaaaaa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `columns` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="columns full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listListRows
+
+`lists.listListRows`
+
+List a list's contacts (with ids and column values).
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.lists.listListRows({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	limit: 1,
+	pageNum: 1,
+	sortBy: 'example',
+	sortOrder: 'asc',
+	filters: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `pageNum` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `filters` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entityType` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  firstName?: any | null,
+  lastName?: any | null,
+  linkedinUrl?: any | null,
+  profilePictureUrl?: any | null,
+  jobTitle?: any | null,
+  companyName?: any | null,
+  companyDomain?: any | null,
+  emails?: {
+    email?: any | null,
+    status?: any | null,
+    isPersonal?: any | null
+  }[] | null,
+  phones?: {
+    phoneNumber?: any | null,
+    status?: any | null
+  }[] | null,
+  primaryEmail?: any | null,
+  primaryPhone?: any | null,
+  icpMatch?: any | null,
+  name?: any | null,
+  domain?: any | null,
+  industry?: any | null,
+  employeeCount?: any | null,
+  revenue?: any | null,
+  headquartersCountry?: any | null,
+  engagement?: any | null,
+  source?: any | null,
+  lists?: {
+    id?: any | null,
+    name?: any | null
+  }[] | null,
+  location?: any | null,
+  columnValues?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pageNum?: number | null,
+  totalPages?: number | null,
+  totalRecords?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pushListToCrm
+
+`lists.pushListToCrm`
+
+Push a list's contacts into a connected CRM.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.pushListToCrm({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: { crm: 'hubspot' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  crm: hubspot | salesforce | zoho | attio | pipedrive | gohighlevel | notion,
+  contactIds?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  crm?: string | null,
+  listIds?: string[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeListMembers
+
+`lists.removeListMembers`
+
+Remove contacts from a list. Removes contacts from the list by id. The contacts themselves stay in the workspace and in every other list. Idempotent (ids not in the list are ignored) and the response reports only how many ids were submitted, not how many memberships were removed. Up to 5,000 ids per call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.removeListMembers({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		contactIds: ['aaaaaaaaaaaaaaaaaaaaaaaa'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contactIds: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  submittedCount?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`lists.update`
+
+Rename a list or move it between folders.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.lists.update({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  folderId?: string | null,
+  folderName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  list?: {
+    id?: string | null,
+    name?: string | null,
+    folderId?: string | null | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateColumnValues
+
+`lists.updateColumnValues`
+
+Write custom column values (keyed by contact id). Writes cell values into one custom column, keyed by contact (row) id — the write path for externally generated data. A cell takes a string (also accepted for `number`, `boolean` and `date` columns and parsed against the column's type), a number, a boolean, or — for a `url` column only — `{ label, value }`. Up to 500 cells per call; a value the list service refuses for the column's type answers 422 INVALID_REQUEST. `updatedCount` echoes how many entries were submitted, not how many cells changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.lists.updateColumnValues({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	columnId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		values: [{ contactId: 'aaaaaaaaaaaaaaaaaaaaaaaa', value: 'example' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `columnId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  values: {
+    contactId: string,
+    value: string | number | boolean | {
+      label: string,
+      value: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  updatedCount?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadListContacts
+
+`lists.uploadListContacts`
+
+Upload new contact data into a list (RAW upload).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.lists.uploadListContacts({
+	listId: 'aaaaaaaaaaaaaaaaaaaaaaaa',
+	body: {
+		contacts: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contacts: {
+    firstName?: string,
+    lastName?: string,
+    email?: string,
+    phone?: string,
+    linkedinUrl?: string,
+    jobTitle?: string,
+    companyName?: string,
+    companyDomain?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  addedCount?: number | null,
+  contactIds?: string[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

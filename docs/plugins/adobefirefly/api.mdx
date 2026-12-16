@@ -1,0 +1,1232 @@
+---
+title: "Adobe Firefly API reference"
+sidebarTitle: "API"
+description: "API reference for Adobe Firefly: every `adobefirefly.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Images
+
+### adaptiveComposite
+
+`images.adaptiveComposite`
+
+Start an asynchronous composition that adapts the layout and surroundings of the supplied references.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.adaptiveComposite({
+	background: {
+		image: {
+			source: { uploadId: 'sample-upload' },
+		},
+		fillAreaMask: {
+			source: { uploadId: 'sample-upload' },
+		},
+	},
+	object: {
+		image: {
+			source: { uploadId: 'sample-upload' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background` | `object` | Yes | — |
+| `object` | `object` | Yes | — |
+| `numVariations` | `number` | No | Number of output variations to generate. |
+| `seeds` | `number[]` | No | Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified alongside numVariations, the number of seeds must equal numVariations. Defaults: 1 variation → [333], 2 → [333, 222], 3 → [333, 222, 111]. |
+| `harmonization` | `number` | No | Controls how much the object's colors and lighting are adjusted to match the background scene. |
+| `shadowIntensity` | `number` | No | Controls shadow intensity in the composited result. Lower values reduce shadow. |
+| `preserveBackground` | `boolean` | No | When true, preserves original background details within the masked area during compositing. |
+| `output` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="background full type">
+
+```text
+{
+  image: {
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  },
+  fillAreaMask: {
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="object full type">
+
+```text
+{
+  image: {
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  },
+  mask?: {
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  mediaType?: image/png | image/jpeg | image/webp | image/jxl
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  status?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null,
+  cancelUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### expand
+
+`images.expand`
+
+Extend a source image beyond its current dimensions. Optional text prompts describe the new image content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.expand({
+	image: {
+		source: { uploadId: 'sample-upload' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `object` | Yes | — |
+| `mask` | `object` | No | — |
+| `numVariations` | `number` | No | Generate this number of variations. &lt;code&gt;numVariations&lt;/code&gt; defaults to the number of seed images, or to 1 if you do not specify seeds. |
+| `placement` | `object` | No | — |
+| `prompt` | `string` | No | An optional text prompt up to 1024 characters. The longer the prompt the better Firefly performs. |
+| `seeds` | `number[]` | No | Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, you can use the same seed to generate a similar image with different styles. If specified along with &lt;code&gt;numVariations&lt;/code&gt;, the number of seeds must equal &lt;code&gt;numVariations&lt;/code&gt;. |
+| `size` | `object` | No | The desired width and height for the final expanded image in pixels. The maximum size for the output images is 3999px by 3999px. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  mask?: {
+    uploadId?: string,
+    url?: string
+  },
+  source: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mask full type">
+
+```text
+{
+  invert?: boolean,
+  source: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  alignment?: {
+    horizontal?: center | left | right,
+    vertical?: center | top | bottom
+  },
+  inset?: {
+    bottom?: number,
+    left?: number,
+    right?: number,
+    top?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="size full type">
+
+```text
+{
+  height: number,
+  width: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  cancelUrl?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### fill
+
+`images.fill`
+
+Fill a selected part of an uploaded image using a mask and a text prompt.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.fill({
+	image: {
+		source: { uploadId: 'sample-upload' },
+	},
+	mask: {
+		source: { uploadId: 'sample-upload' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `object` | Yes | — |
+| `mask` | `object` | Yes | — |
+| `negativePrompt` | `string` | No | An optional text prompt up to 1024 characters. Avoid these characteristics in the generated image. Not supported for Firefly Custom Models on Image Model 3 or Firefly Custom Models on Image Model 4. |
+| `numVariations` | `number` | No | Generate this number of variations. &lt;code&gt;numVariations&lt;/code&gt; defaults to the number of seed images, or to 1 if you do not specify seeds. |
+| `prompt` | `string` | No | An optional text prompt up to 1024 characters. The longer the prompt the better Firefly performs. |
+| `promptBiasingLocaleCode` | `string` | No | A hyphen-separated string combining the ISO 639-1 language code and the ISO 3166-1 region, such as en-US. When a locale is set, the prompt will be biased to generate more relevant content for that region. The locale will be auto-detected if not specified based on your profile and the accepted language header. |
+| `seeds` | `number[]` | No | Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, you can use the same seed to generate a similar image with different styles. If specified along with &lt;code&gt;numVariations&lt;/code&gt;, the number of seeds must equal &lt;code&gt;numVariations&lt;/code&gt;. |
+| `size` | `object` | No | The desired width and height for the final expanded image in pixels. The supported sizes for the output images are: &lt;ul&gt; &lt;li&gt;Square (1:1) - width 2048px, height 2048px &lt;/li&gt; &lt;li&gt;Square (1:1) - width 1024px, height 1024px &lt;/li&gt; &lt;li&gt;Landscape (4:3) - width 2304px, height 1792px &lt;/li&gt; &lt;li&gt;Portrait (3:4) - width 1792px, height 2304px&lt;/li&gt; &lt;li&gt;Widescreen (16:9) - width 2688px, height 1536px &lt;/li&gt; &lt;li&gt;(7:4) - width 1344px, height 768px &lt;/li&gt; &lt;li&gt;(9:7) - width 1152px, height 896px &lt;/li&gt; &lt;li&gt;(7:9) - width 896px, height 1152px&lt;/li&gt; &lt;/ul&gt;. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  mask?: {
+    uploadId?: string,
+    url?: string
+  },
+  source: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mask full type">
+
+```text
+{
+  invert?: boolean,
+  source: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="size full type">
+
+```text
+{
+  height: number,
+  width: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  cancelUrl?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generate
+
+`images.generate`
+
+Start image generation from a prompt and optional style or structure references.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.generate({ prompt: 'A red fox walking through a snowy woodland' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelVersion` | `image3 \| image3_custom \| image4_standard \| image4_ultra \| image4_custom` | No | Specify the Firefly model version to use for the image generation. When a custom model is used, a `customModelId` must also be passed in the request body. |
+| `contentClass` | `photo \| art` | No | The content class of the image. |
+| `customModelId` | `string` | No | Include the specific custom model ID when a custom model type is designated in the `x-model-version` header parameter. |
+| `negativePrompt` | `string` | No | A negative prompt of things Firefly will try to avoid generating in the image. Not supported for Firefly Custom Models on Image Model 3 or Firefly Custom Models on Image Model 4. |
+| `numVariations` | `number` | No | The number of variations to generate. &lt;code&gt;numVariations&lt;/code&gt; defaults to the number of seed images, or to 1 if you do not specify `seeds`. |
+| `prompt` | `string` | Yes | A text prompt to support the generation of an image. The longer the prompt the better Firefly performs. |
+| `promptBiasingLocaleCode` | `string` | No | A hyphen-separated string combining the ISO 639-1 language code and the ISO 3166-1 region (like en-US). When a locale is set, the prompt will be biased to generate more relevant content for that region. If not specified, the locale will be auto-detected based on your profile and the accepted language header. |
+| `seeds` | `number[]` | No | An array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. For example, use the same seed to generate a similar image in different styles. If specified along with &lt;code&gt;numVariations&lt;/code&gt;, the number of seeds provided must equal &lt;code&gt;numVariations&lt;/code&gt;. |
+| `size` | `object` | No | The desired width and height for the final image, in pixels. Supported sizes for the output images with `image3` are: &lt;ul&gt; &lt;li&gt;Square (1:1) - width 2048px, height 2048px &lt;/li&gt; &lt;li&gt;Square (1:1) - width 1024px, height 1024px &lt;/li&gt; &lt;li&gt;Landscape (4:3) - width 2304px, height 1792px &lt;/li&gt; &lt;li&gt;Portrait (3:4) - width 1792px, height 2304px&lt;/li&gt; &lt;li&gt;Widescreen (16:9) - width 2688px, height 1536px &lt;/li&gt; &lt;li&gt;Widescreen (16:9) - width 2688px, height 1512px &lt;/li&gt; &lt;li&gt;(7:4) - width 1344px, height 768px &lt;/li&gt; &lt;li&gt;(7:4) - width 1344px, height 756px &lt;/li&gt; &lt;li&gt;(9:7) - width 1152px, height 896px &lt;/li&gt; &lt;li&gt;(7:9) - width 896px, height 1152px&lt;/li&gt; &lt;/ul&gt; Supported sizes for the output images with `image4` are: &lt;ul&gt; &lt;li&gt;(1:1) - width 2048px, height 2048px&lt;/li&gt; &lt;li&gt;(4:3) - width 2304px, height 1792px&lt;/li&gt; &lt;li&gt;(3:4) - width 1792px, height 2304px&lt;/li&gt; &lt;li&gt;(16:9) - width 2688px, height 1536px&lt;/li&gt; &lt;li&gt;(9:16) - width 1440px, height 2560px&lt;/li&gt; &lt;/ul&gt;. |
+| `structure` | `object` | No | — |
+| `style` | `object` | No | — |
+| `upsamplerType` | `default \| low_creativity` | No | Only supported with the model version `image4_custom`. The `default` setting upscales generated images to 2k. The `low_creativity` setting refines the image generation by removing distortions, smoothing textures, and sometimes adding details (like freckles to faces in close-up). This setting is recommended for generating images with human subjects. |
+| `visualIntensity` | `number` | No | Adjust the overall intensity of your photo's characteristics, such as contrast, shadow, and hue. This is not supported with the model version `image4_custom`. |
+
+<AccordionGroup>
+<Accordion title="size full type">
+
+```text
+{
+  height: number,
+  width: number
+}
+```
+</Accordion>
+
+<Accordion title="structure full type">
+
+```text
+{
+  imageReference?: {
+    source?: {
+      uploadId?: string,
+      url?: string
+    }
+  },
+  strength?: number
+}
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  imageReference?: {
+    source?: {
+      uploadId?: string,
+      url?: string
+    }
+  },
+  presets?: string[],
+  strength?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  cancelUrl?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generateComposite
+
+`images.generateComposite`
+
+Frame a source image in a newly generated scene. Supply an image and optionally a mask or placement hints.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.generateComposite({
+	image: {
+		source: { uploadId: 'sample-upload' },
+	},
+	prompt: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentClass` | `photo \| art` | No | The content class of the image. |
+| `image` | `object` | Yes | — |
+| `mask` | `object` | No | — |
+| `numVariations` | `number` | No | Generate this number of variations. Defaults to the number of seed images, or to 1 if you do not specify seeds. |
+| `placement` | `object` | No | — |
+| `prompt` | `string` | Yes | A text prompt up to 1024 characters. The longer the prompt the better Firefly performs. |
+| `seeds` | `number[]` | No | Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified along with &lt;code&gt;numVariations&lt;/code&gt;, the number of seeds must equal &lt;code&gt;numVariations&lt;/code&gt;. |
+| `size` | `object` | No | The desired width and height for the final image in pixels. The supported sizes for the output images are: &lt;ul&gt; &lt;li&gt;Square (1:1) - width 2048px, height 2048px &lt;/li&gt; &lt;li&gt;Square (1:1) - width 1024px, height 1024px &lt;/li&gt; &lt;li&gt;Landscape (4:3) - width 2304px, height 1792px &lt;/li&gt; &lt;li&gt;Portrait (3:4) - width 1792px, height 2304px&lt;/li&gt; &lt;li&gt;Widescreen (16:9) - width 2688px, height 1536px &lt;/li&gt; &lt;li&gt;(7:4) - width 1344px, height 768px &lt;/li&gt; &lt;li&gt;(9:7) - width 1152px, height 896px &lt;/li&gt; &lt;li&gt;(7:9) - width 896px, height 1152px&lt;/li&gt; &lt;/ul&gt;. |
+| `style` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  mask?: {
+    uploadId?: string,
+    url?: string
+  },
+  source: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="mask full type">
+
+```text
+{
+  source?: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="placement full type">
+
+```text
+{
+  alignment?: {
+    horizontal?: center | left | right,
+    vertical?: center | top | bottom
+  },
+  inset?: {
+    bottom?: number,
+    left?: number,
+    right?: number,
+    top?: number
+  }
+}
+```
+</Accordion>
+
+<Accordion title="size full type">
+
+```text
+{
+  height: number,
+  width: number
+}
+```
+</Accordion>
+
+<Accordion title="style full type">
+
+```text
+{
+  imageReference?: {
+    source?: {
+      uploadId?: string,
+      url?: string
+    }
+  },
+  presets?: string[],
+  strength?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  cancelUrl?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generateImage5
+
+`images.generateImage5`
+
+Start an Image 5 generation job from prompt and optional reference blobs. With reference blobs, omit aspect ratio or set it to auto.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.generateImage5({ prompt: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelVersion` | `image5` | No | The model version to use for image generation. |
+| `prompt` | `string` | Yes | The prompt used to generate the image. The longer the prompt, the better. |
+| `aspectRatio` | `1:1 \| 4:3 \| 3:4 \| 16:9 \| 9:16 \| auto` | No | — |
+| `resolutionLevel` | `1MP \| 2.4MP \| 4MP` | No | The resolution level. |
+| `modelId` | `firefly_image` | No | — |
+| `modelSpecificPayload` | `object` | No | Model-specific payload parameters for V3 generation workflows. |
+| `numVariations` | `number` | No | The number of image variations to generate. Greater than 1 is not supported. Only one image per variation is allowed. For multiple variations, send separate requests. |
+| `referenceBlobs` | `object[]` | No | List of reference blobs that will be used as additional input for the generation process. Only one reference image is supported. When this array is not empty, &lt;code&gt;aspectRatio&lt;/code&gt; must be omitted or set to &lt;code&gt;auto&lt;/code&gt;. [Pre-signed URLs can be used from supported domains](https://developer.adobe.com/firefly-services/docs/firefly-api/getting-started/usage-notes/#image-api-usage). |
+| `seeds` | `number[]` | No | The seed value to vary the image generation. Only one seed per variation is allowed. If specified alongside with numVariations, the number of seeds must be equal to numVariations. |
+
+<AccordionGroup>
+<Accordion title="modelSpecificPayload full type">
+
+```text
+{
+  localeCode?: string,
+  prompt_reasoner?: quality | speed
+}
+```
+</Accordion>
+
+<Accordion title="referenceBlobs full type">
+
+```text
+{
+  source: {
+    uploadId?: string,
+    url?: string
+  },
+  usage?: general
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  links?: Record<string, {
+    href?: string | null
+  }> | null,
+  progress?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### generateSimilar
+
+`images.generateSimilar`
+
+Start image generation using a previously uploaded reference image or an allowed presigned URL.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.generateSimilar({
+	image: {
+		source: { uploadId: 'sample-upload' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelVersion` | `image3 \| image4_standard \| image4_ultra` | No | Specify the Firefly model version to use for the image generation. |
+| `image` | `object` | Yes | — |
+| `numVariations` | `number` | No | Generate this number of variations. &lt;code&gt;numVariations&lt;/code&gt; defaults to the number of seed images, or to 1 if you do not specify `seeds`. |
+| `seeds` | `number[]` | No | Array of seed image IDs. These reference images help ensure consistent image generation across multiple API calls. If specified along with &lt;code&gt;numVariations&lt;/code&gt;, the number of seeds must equal &lt;code&gt;numVariations&lt;/code&gt;. |
+| `size` | `object` | No | The desired width and height for the final image in pixels. The supported sizes for the output images are: &lt;ul&gt; &lt;li&gt;Square (1:1) - width 2048px, height 2048px &lt;/li&gt; &lt;li&gt;Square (1:1) - width 1024px, height 1024px &lt;/li&gt; &lt;li&gt;Landscape (4:3) - width 2304px, height 1792px &lt;/li&gt; &lt;li&gt;Portrait (3:4) - width 1792px, height 2304px&lt;/li&gt; &lt;li&gt;Widescreen (16:9) - width 2688px, height 1536px &lt;/li&gt; &lt;li&gt;(7:4) - width 1344px, height 768px &lt;/li&gt; &lt;li&gt;(9:7) - width 1152px, height 896px &lt;/li&gt; &lt;li&gt;(7:9) - width 896px, height 1152px&lt;/li&gt; &lt;/ul&gt;. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  source: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="size full type">
+
+```text
+{
+  height: number,
+  width: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  cancelUrl?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### preciseComposite
+
+`images.preciseComposite`
+
+Start an asynchronous composition that fixes the specified placements and image geometry.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.preciseComposite({
+	background: {
+		image: {
+			source: { uploadId: 'sample-upload' },
+		},
+		fillAreaMask: {
+			source: { uploadId: 'sample-upload' },
+		},
+	},
+	object: {
+		image: {
+			source: { uploadId: 'sample-upload' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `background` | `object` | Yes | — |
+| `object` | `object` | Yes | — |
+| `numVariations` | `number` | No | Number of output variations to generate. |
+| `seeds` | `number[]` | No | Random seeds for each variation. Count must match numVariations if both are provided. Defaults: 1 variation → [333], 2 → [333, 222], 3 → [333, 222, 111]. |
+| `blend` | `number` | No | Controls blend between harmonized and original object appearance (0.0 = fully harmonized, 1.0 = original preserved). |
+| `output` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="background full type">
+
+```text
+{
+  image: {
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  },
+  fillAreaMask: {
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="object full type">
+
+```text
+{
+  image: {
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  }
+}
+```
+</Accordion>
+
+<Accordion title="output full type">
+
+```text
+{
+  mediaType?: image/png | image/jpeg | image/webp | image/jxl
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  status?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null,
+  cancelUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upscale
+
+`images.upscale`
+
+Queue an image for the precise Firefly upscaler. Supply a storage upload ID or a valid presigned source.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.images.upscale({
+	image: {
+		source: { uploadId: 'sample-upload' },
+	},
+	seeds: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelVersion` | `precise_upsampler_v1` | No | Model version for the upscale operation. Only `precise_upsampler_v1` is supported. Passing `creative_upsampler_v1` will return a 422 validation error. |
+| `image` | `object` | Yes | — |
+| `seeds` | `number[]` | Yes | The seed for each variation. Provide one seed per output (1–4 seeds). |
+| `upscaleFactor` | `2 \| 3 \| 4 \| 6` | No | The upscale factor (2, 3, 4, or 6). Output dimensions are input dimensions multiplied by this factor. |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  source: {
+    uploadId?: string,
+    url?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  links?: Record<string, {
+    href?: string | null
+  }> | null,
+  progress?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Jobs
+
+### cancel
+
+`jobs.cancel`
+
+Cancel a running asynchronous job by ID or URN.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.jobs.cancel({ jobId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | The job ID or URN returned in async response links. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`jobs.get`
+
+Check an asynchronous job using its response ID or URN. Use download to retrieve one of its generated assets without exposing an access URL.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobefirefly.api.jobs.get({ jobId: 'urn:ff:jobs:example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | The job ID or URN returned in async response links. |
+| `download` | `boolean` | No | Return a generated file from the completed job. Used only in Corsair. |
+| `output_index` | `number` | No | Zero-based index of the generated asset to download. Used only in Corsair. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string
+} | {
+  status?: string | null,
+  jobId?: string | null,
+  result?: {
+    outputs?: {
+      seed?: number | null,
+      image?: {
+        url?: string | null
+      } | null,
+      video?: {
+        url?: string | null
+      } | null
+    }[] | null
+  } | {
+    outputs?: {
+      id?: string | null,
+      presignedUrl?: string | null,
+      creativeCloudFileId?: string | null,
+      creativeCloudComponentId?: string | null,
+      name?: string | null
+    }[] | null,
+    version?: string | null
+  } | null
+} | {
+  status?: string | null,
+  jobId?: string | null,
+  error_code?: string | null,
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Models
+
+### list
+
+`models.list`
+
+List the custom models available to the Adobe account. Use start and limit for pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.adobefirefly.api.models.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string` | No | A unique request identifier defined by you. This is used by Adobe Support to trace the request in logs. This header is automatically generated by the server if not explicitly set. |
+| `sortBy` | `assetName \| createdDate \| modifiedDate \| -assetName \| -createdDate \| -modifiedDate` | No | A sorting option for the response list. For a reverse sort, use `-` (e.g., `-modifiedDate`). Multi-vector sorting is not currently supported. |
+| `start` | `string` | No | The first result to include in a paginated response. Required if a `limit` is specified. |
+| `limit` | `string` | No | The number of custom models to return in a paginated response. |
+| `publishedState` | `all \| ready \| published \| unpublished \| queued \| training \| failed \| cancelled` | No | This filters custom models by published state. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  custom_models?: {
+    version?: string | null,
+    assetName?: string | null,
+    size?: number | null,
+    etag?: string | null,
+    trainingMode?: string | null,
+    assetId?: string | null,
+    mediaType?: string | null,
+    createdDate?: string | null,
+    modifiedDate?: string | null,
+    publishedState?: string | null,
+    baseModel?: {
+      name?: string | null,
+      version?: string | null
+    } | null,
+    samplePrompt?: string | null,
+    displayName?: string | null,
+    conceptId?: string | null
+  }[] | null,
+  _links?: {
+    page?: {
+      href?: string | null,
+      rel?: string | null,
+      templated?: boolean | null
+    } | null,
+    next?: {
+      href?: string | null,
+      rel?: string | null,
+      templated?: boolean | null
+    } | null
+  } | null,
+  total_count?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Storage
+
+### uploadImage
+
+`storage.uploadImage`
+
+Store a reference image or mask for subsequent Firefly jobs. Uploaded images expire after seven days.
+
+**Risk:** `write`
+
+```ts
+await corsair.adobefirefly.api.storage.uploadImage({
+	content_type: 'image/png',
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+ip1sAAAAASUVORK5CYII=', filename: 'example.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_type` | `image/jpeg \| image/png \| image/webp \| image/tiff \| image/jxl` | No | MIME type of the input image. |
+| `file` | `string \| object \| custom` | Yes | The PNG, JPEG, WEBP, TIFF, or JXL image to be stored (binary data). The maximum file size supported for uploading an image is 15MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  images?: {
+    id?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Videos
+
+### generate
+
+`videos.generate`
+
+Queue a five-second video using text and optional image references.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adobefirefly.api.videos.generate({ prompt: 'A leaf floating across a still pond' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `modelVersion` | `video1_standard` | No | Specify the Firefly model version to use for the video generation. |
+| `bitRateFactor` | `number` | No | The constant rate factor for encoding video. 0 indicates a lossless generation, with the highest quality and largest file size. 63 indicates the worst quality generation with the smallest file size. The suggested value range is 17-23. |
+| `image` | `object` | No | — |
+| `prompt` | `string` | No | The prompt used to generate the video. The longer the prompt, the better. |
+| `seeds` | `number[]` | No | The seed reference value. Currently only 1 seed is supported. |
+| `sizes` | `object[]` | No | The dimensions of the generated video. Consult the [supported aspect ratios in the usage notes](https://developer.adobe.com/firefly-services/docs/firefly-api/getting-started/usage-notes/#supported-aspect-ratios) for allowed values. |
+| `videoSettings` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  conditions?: {
+    placement: {
+      position: number
+    },
+    source: {
+      uploadId?: string,
+      url?: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sizes full type">
+
+```text
+{
+  height: number,
+  width: number
+}[]
+```
+</Accordion>
+
+<Accordion title="videoSettings full type">
+
+```text
+{
+  cameraMotion?: camera pan left | camera pan right | camera zoom in | camera zoom out | camera tilt up | camera tilt down | camera locked down | camera handheld,
+  promptStyle?: anime | 3d | fantasy | cinematic | claymation | line art | stop motion | 2d | vector art | black and white,
+  shotAngle?: aerial shot | eye_level shot | high angle shot | low angle shot | top-down shot,
+  shotSize?: close-up shot | extreme close-up | medium shot | long shot | extreme long shot
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  response?: any
+} | {
+  cancelUrl?: string | null,
+  jobId?: string | null,
+  statusUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

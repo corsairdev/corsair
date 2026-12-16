@@ -1,0 +1,176 @@
+---
+title: "Autodesk Platform Services plugin"
+sidebarTitle: "Overview"
+description: "Browse APS hubs, projects, folders, items and file versions. Create folders and update names through the Data Management API."
+---
+
+Use **Autodesk Platform Services** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Register an APS web application and authorize a user with access to your project. Autodesk Forma and BIM 360 require provisioning the app for the relevant hub. An existing access token can also be provided for direct API access.
+The webhook receiver supports signed Data Management folder additions and version modifications. Set an APS webhook signing token and register both events on a folder. Set hookAttribute.corsairAccount to a unique account reference, store it as webhook_account on the Corsair account, and save the signing token as webhook_secret. Pass the original body bytes to the self-hosted webhook receiver. Hub delivery needs Autodesk support in Hub.
+
+Folder search needs the data:search OAuth scope. Existing connections can reauthorize for that scope. Folder and item writes send JSON:API. Folder rename updates only the name. Item rename applies to product hubs that allow updating display names.
+
+**What you get:**
+
+- 19 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/autodesk better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/autodesk better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/autodesk better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/autodesk better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { autodesk } from '@corsair-dev/autodesk';
+
+export const corsair = createCorsair({
+	plugins: [
+		autodesk({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Autodesk Platform Services OAuth app.
+
+Register an APS web application for OAuth. With api_key auth, the selected account’s stored bearer token takes priority. The default tenant can pass key to the factory when no token is stored.
+
+```ts
+autodesk({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the Autodesk Platform Services API key before the first call: `pnpm corsair setup --plugin=autodesk --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+Register an APS web application for OAuth. With api_key auth, the selected account’s stored bearer token takes priority. The default tenant can pass key to the factory when no token is stored.
+
+```ts
+autodesk()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'autodesk',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List APS hubs**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.autodesk.api.hubs.list({});
+```
+
+
+**Create a folder inside an APS project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.autodesk.api.folders.create({
+	project_id: 'b.c2960674-2d1e-4cc8-a5f0-4b9026fd3f5d',
+	jsonapi: { version: '1.0' },
+	data: {
+		type: 'folders',
+		attributes: {
+			name: 'Plans',
+			extension: { type: 'folders:autodesk.core:Folder', version: '1.0' },
+		},
+		relationships: {
+			parent: {
+				data: { type: 'folders', id: 'urn:adsk.wipprod:dm.folder:sdfedf8wefl' },
+			},
+		},
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/autodesk/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/autodesk/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/autodesk/api">
+    Every `autodesk.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/autodesk/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

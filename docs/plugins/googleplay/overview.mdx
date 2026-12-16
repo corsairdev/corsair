@@ -1,0 +1,152 @@
+---
+title: "Google Play plugin"
+sidebarTitle: "Overview"
+description: "Manage Android app releases, store listings, monetization, purchases, orders, and reviews through the Google Play Developer API."
+---
+
+Use **Google Play** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Enable the Google Play Android Developer API and grant the connected Google identity access to the relevant Play Console app. Legacy list methods can return a continuation in tokenPagination.nextPageToken, which goes back as token. Binary uploads accept base64 bytes and downloads return base64 bytes with their content type. For Play Billing events, configure an authenticated Cloud Pub/Sub push subscription per tenant. Set the account's pubsub_subscription field to its full subscription name and provide that tenant's expected audience and push identity through the plugin's pubsub callback. The decoded event omits credentials and end-user identifiers. Pending refund review notifications omit the refund token because it authorizes a refund decision. A trusted backend must obtain that token directly from Pub/Sub. Use a tenant-isolated topic, or a subscription filter that verifies the message belongs to that tenant. Separate subscriptions on an unfiltered shared topic receive the same messages. Hub-verified deliveries use the linked subscription and skip local Pub/Sub identity verification.
+
+**What you get:**
+
+- 137 typed API operations
+- 5 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/googleplay better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/googleplay better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/googleplay better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/googleplay better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { googleplay } from '@corsair-dev/googleplay';
+
+export const corsair = createCorsair({
+	plugins: [
+		googleplay(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Google Play OAuth app.
+
+```ts
+googleplay()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Google Play** — your tenants connect through Hub when they sign in.
+
+```ts
+googleplay({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'googleplay',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`applications.deviceTierConfigs.get`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googleplay.api.applications.deviceTierConfigs.get({});
+```
+
+
+**`applications.deviceTierConfigs.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.googleplay.api.applications.deviceTierConfigs.create({});
+```
+
+
+See the full list on the [API](/plugins/googleplay/api) page.
+
+## Webhooks
+
+This plugin registers **5** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/googleplay/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/googleplay/api">
+    Every `googleplay.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/googleplay/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,1258 @@
+---
+title: "Pigment API reference"
+sidebarTitle: "API"
+description: "API reference for the Pigment plugin in Corsair: every `pigment.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Data Flows
+
+### getStatus
+
+`dataFlows.getStatus`
+
+Check the state of a Data Flow execution by execution ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.dataFlows.getStatus({ dataFlowExecutionId: 'a1b2c3d4-0000-0000-0000-e5f6a7b8c9d0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataFlowExecutionId` | `string` | Yes | The execution ID returned by the trigger Data Flow endpoint |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataFlowExecutionId` | `string \| null` | No | — |
+| `dataFlowId` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null \| null` | No | — |
+| `steps` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  executionOrder?: number | null,
+  status?: string | null,
+  configurationId?: string | null | null,
+  executionId?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`dataFlows.list`
+
+List Data Flows in an Application using a Data Flows API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.dataFlows.list({ applicationId: '057f8f30-a9a0-4daf-becd-eadc08af93ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The application whose Data Flows are listed |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  dataFlowId?: string | null,
+  name?: string | null,
+  description?: string | null | null,
+  applicationId?: string | null,
+  steps?: {
+    executionOrder?: number | null,
+    configurationId?: string | null | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### trigger
+
+`dataFlows.trigger`
+
+Run a configured Data Flow and return its execution ID for polling.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pigment.api.dataFlows.trigger({ dataFlowId: '33d0d7d0-6125-47c4-b36a-882f4ed53b33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataFlowId` | `string` | Yes | The unique identifier of the Data Flow to trigger |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataFlowExecutionId` | `string \| null` | No | — |
+
+
+
+---
+
+## Exports
+
+### downloadList
+
+`exports.downloadList`
+
+Download a List Block in CSV format with the supplied export options.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.exports.downloadList({ listId: '312c1741-b762-481f-85c2-19ebe91a348a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `string` | Yes | The ID of the list to export |
+| `propertyTechnicalNames` | `string[] \| null` | No | List of the property technical to be exported. The properties will be exported in that order. If null, all properties of the list will be exported ordered by their technical name. |
+| `listFilter` | `string[] \| null` | No | List of modalities of the list to filter in. Empty or null means all. |
+| `propertyFilters` | `object[] \| null` | No | List of property filters. |
+| `friendlyHeaders` | `boolean \| null` | No | If true, the exported CSV header will display list and properties friendly names. If null or false, it will display technical names. |
+| `dateFormat` | `Legacy \| Iso8601 \| null` | No | Defines how Date values in the response should be formatted. In the /v1/ endpoints will default to Iso8601 if not provided. |
+| `fieldDelimiter` | `Semicolon \| Comma \| null` | No | Field separator, defaults to semicolon (;) |
+| `decimalSeparator` | `Comma \| Dot \| null` | No | The decimal separator to use in the csv export. Defaults to dot (.). |
+| `encoding` | `Utf8WithBom \| Utf8WithoutBom \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="propertyFilters full type">
+
+```text
+{
+  propertyTechnicalName: string,
+  modalityIds: string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadMetric
+
+`exports.downloadMetric`
+
+Download a Metric Block in CSV format with the supplied export options.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.exports.downloadMetric({ metricId: '33d0d7d0-6125-47c4-b36a-882f4ed53b33' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metricId` | `string` | Yes | The ID of the metric to export |
+| `scenarios` | `string[] \| null` | No | IDs of scenarios to be exported. If null or empty, only the default scenario will be exported and the export won"t have a scenario column. |
+| `filters` | `object[] \| null` | No | Deprecated - use the ExportFilter field instead. If both this and ExportFilter are not null, they are combined with an implicit AND. Empty filters are treated as including all values. |
+| `exportFilter` | `object \| null` | No | Recursive filter object which supports combining dimension and value filters |
+| `friendlyHeaders` | `boolean \| null` | No | If true, the exported CSV header will display metric friendly names. If null or not provided, it will display technical names. |
+| `dateFormat` | `Legacy \| Iso8601 \| null` | No | Defines how Date values in the response should be formatted. In legacy endpoints, defaults to Legacy if not provided. In the /v1/ endpoints defaults to Iso8601 if not provided. |
+| `fieldDelimiter` | `Semicolon \| Comma \| null` | No | The field delimiter to use in the csv export. Defaults to semicolon (;). |
+| `decimalSeparator` | `Comma \| Dot \| null` | No | The decimal separator to use in the csv export. Defaults to dot (.). |
+| `encoding` | `Utf8WithBom \| Utf8WithoutBom \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimensionId: string,
+  modalityIds: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exportFilter full type">
+
+```text
+{
+  type: And | Or | Dimension | Value,
+  and?: {
+    type: And | Or | Dimension | Value,
+    and?: {
+      type: And | Or | Dimension | Value,
+      and?: (recursive)[] | null,
+      or?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    or?: {
+      type: And | Or | Dimension | Value,
+      and?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      or?: (recursive)[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    dimension?: {
+      dimensionId: string,
+      modalityIds: string[]
+    } | null,
+    value?: {
+      metricId: string,
+      condition: {
+        type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+        value?: string | number | number | boolean,
+        values?: (string | number | number | boolean)[] | null
+      }
+    } | null
+  }[] | null,
+  or?: {
+    type: And | Or | Dimension | Value,
+    and?: {
+      type: And | Or | Dimension | Value,
+      and?: (recursive)[] | null,
+      or?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    or?: {
+      type: And | Or | Dimension | Value,
+      and?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      or?: (recursive)[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    dimension?: {
+      dimensionId: string,
+      modalityIds: string[]
+    } | null,
+    value?: {
+      metricId: string,
+      condition: {
+        type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+        value?: string | number | number | boolean,
+        values?: (string | number | number | boolean)[] | null
+      }
+    } | null
+  }[] | null,
+  dimension?: {
+    dimensionId: string,
+    modalityIds: string[]
+  } | null,
+  value?: {
+    metricId: string,
+    condition: {
+      type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+      value?: string | number | number | boolean,
+      values?: (string | number | number | boolean)[] | null
+    }
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadTable
+
+`exports.downloadTable`
+
+Download a Table Block in CSV format with the supplied export options.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.exports.downloadTable({ tableId: 'e30c180b-f300-4380-a431-3b1ad580733e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableId` | `string` | Yes | The ID of the table to export |
+| `metrics` | `string[] \| null` | No | — |
+| `scenarios` | `string[] \| null` | No | IDs of scenarios to be exported. If null or empty, only the default scenario will be exported and the export won't have a scenario column. |
+| `filters` | `object[] \| null` | No | Deprecated - use the ExportFilter field instead. If both this and ExportFilter are not null, they are combined with an implicit AND. Empty filters are treated as including all values. |
+| `exportFilter` | `object \| null` | No | Recursive filter object which supports combining dimension and value filters |
+| `friendlyHeaders` | `boolean \| null` | No | If true, the exported CSV header will display metric friendly names. If null or not provided, it will display technical names. |
+| `dateFormat` | `Legacy \| Iso8601 \| null` | No | Defines how Date values in the response should be formatted. In legacy endpoints, defaults to Legacy if not provided. In the /v1/ endpoints defaults to Iso8601 if not provided. |
+| `fieldDelimiter` | `Semicolon \| Comma \| null` | No | The field delimiter to use in the csv export. Defaults to semicolon (;). |
+| `decimalSeparator` | `Comma \| Dot \| null` | No | The decimal separator to use in the csv export. Defaults to dot (.). |
+| `fields` | `object[] \| null` | No | List of fields to be included in the output csv, each as a single column. When not provided, one column for each metric and one column for each metric dimension is generated, in a fixed order. |
+| `encoding` | `Utf8WithBom \| Utf8WithoutBom \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  dimensionId: string,
+  modalityIds: string[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="exportFilter full type">
+
+```text
+{
+  type: And | Or | Dimension | Value,
+  and?: {
+    type: And | Or | Dimension | Value,
+    and?: {
+      type: And | Or | Dimension | Value,
+      and?: (recursive)[] | null,
+      or?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    or?: {
+      type: And | Or | Dimension | Value,
+      and?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      or?: (recursive)[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    dimension?: {
+      dimensionId: string,
+      modalityIds: string[]
+    } | null,
+    value?: {
+      metricId: string,
+      condition: {
+        type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+        value?: string | number | number | boolean,
+        values?: (string | number | number | boolean)[] | null
+      }
+    } | null
+  }[] | null,
+  or?: {
+    type: And | Or | Dimension | Value,
+    and?: {
+      type: And | Or | Dimension | Value,
+      and?: (recursive)[] | null,
+      or?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    or?: {
+      type: And | Or | Dimension | Value,
+      and?: {
+        type: And | Or | Dimension | Value,
+        and?: (recursive)[] | null,
+        or?: (recursive)[] | null,
+        dimension?: {
+          dimensionId: string,
+          modalityIds: string[]
+        } | null,
+        value?: {
+          metricId: string,
+          condition: {
+            type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+            value?: string | number | number | boolean,
+            values?: (string | number | number | boolean)[] | null
+          }
+        } | null
+      }[] | null,
+      or?: (recursive)[] | null,
+      dimension?: {
+        dimensionId: string,
+        modalityIds: string[]
+      } | null,
+      value?: {
+        metricId: string,
+        condition: {
+          type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+          value?: string | number | number | boolean,
+          values?: (string | number | number | boolean)[] | null
+        }
+      } | null
+    }[] | null,
+    dimension?: {
+      dimensionId: string,
+      modalityIds: string[]
+    } | null,
+    value?: {
+      metricId: string,
+      condition: {
+        type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+        value?: string | number | number | boolean,
+        values?: (string | number | number | boolean)[] | null
+      }
+    } | null
+  }[] | null,
+  dimension?: {
+    dimensionId: string,
+    modalityIds: string[]
+  } | null,
+  value?: {
+    metricId: string,
+    condition: {
+      type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn,
+      value?: string | number | number | boolean,
+      values?: (string | number | number | boolean)[] | null
+    }
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  sourceId: string | null,
+  type: DimensionField | ScenarioField | ValueField,
+  displayName?: string | null,
+  displayPropertyTechnicalName?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### downloadView
+
+`exports.downloadView`
+
+Download the CSV for a saved View with an optional field delimiter.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.exports.downloadView({ viewId: '38bdcbd7-585e-4a81-87a5-520d9e2cc7f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `viewId` | `string` | Yes | The ID of the view to export |
+| `fieldDelimiter` | `Semicolon \| Comma` | No | The field delimiter to use in csv exports. Defaults to semicolon (;). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## Files
+
+### download
+
+`files.download`
+
+Download the original content of a file in the selected Application.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.files.download({ fileId: 'f2b03cab-ba63-4525-bd59-c597f6721973', applicationId: '057f8f30-a9a0-4daf-becd-eadc08af93ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `string` | Yes | The ID of the file on Pigment to download. |
+| `applicationId` | `string` | Yes | The ID of the Pigment application where the file is located. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List files in an Application and use the returned cursor to continue.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.files.list({ applicationId: '057f8f30-a9a0-4daf-becd-eadc08af93ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The ID of the application to list files from. |
+| `cursor` | `string` | No | The cursor used to retrieve the next page of file metadata. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | — |
+| `nextCursor` | `string \| null \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  organizationId?: string | null,
+  applicationId?: string | null,
+  id?: string | null,
+  displayFilename?: string | null,
+  contentType?: string | null | null,
+  mimeType?: string | null | null,
+  sizeBytes?: number | null,
+  uploadedBy?: string | null,
+  uploadedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file to an Application and return the newly created file metadata.
+
+**Risk:** `write`
+
+```ts
+await corsair.pigment.api.files.upload({
+	applicationId: '057f8f30-a9a0-4daf-becd-eadc08af93ae',
+	file: { base64: 'SGVsbG8gZnJvbSBDb3JzYWly', filename: 'notes.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The ID of the Pigment application the file should be uploaded to |
+| `file` | `string \| object \| custom` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| null` | No | — |
+| `applicationId` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `displayFilename` | `string \| null` | No | — |
+| `contentType` | `string \| null \| null` | No | — |
+| `mimeType` | `string \| null \| null` | No | — |
+| `sizeBytes` | `number \| null` | No | — |
+| `uploadedBy` | `string \| null` | No | — |
+| `uploadedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## Imports
+
+### getStatus
+
+`imports.getStatus`
+
+Check an import execution and optionally request the detailed import report.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.imports.getStatus({ importId: 'f2b03cab-ba63-4525-bd59-c597f6721973' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string` | Yes | The ID of the import, list data copy or metric data copy pipeline |
+| `includedDetailedReport` | `boolean` | No | Include detailed report with summary statistics (inserted, updated, deleted, skipped counts) and block type information. Defaults to false for performance reasons. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `completedAt` | `string \| null \| null` | No | — |
+| `importStatus` | `string \| null` | No | — |
+| `errorsDetails` | `object[] \| null` | No | — |
+| `detailedReport` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errorsDetails full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="detailedReport full type">
+
+```text
+{
+  blockType?: string | null,
+  summary?: {
+    insertedCount?: number | null,
+    updatedCount?: number | null,
+    deletedCount?: number | null,
+    skippedCount?: number | null
+  } | null,
+  impactedBlocks?: {
+    blockId?: string | null,
+    scenarioId?: string | null | null,
+    insertedCount?: number | null,
+    updatedCount?: number | null,
+    skippedData?: {
+      count?: number | null,
+      reason?: string | null,
+      sourceColumnName?: string | null | null,
+      samples?: string[] | null
+    }[] | null,
+    deletedCount?: number | null
+  }[] | null,
+  autoCreatedDimensionModalities?: {
+    blockId?: string | null,
+    count?: number | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### trigger
+
+`imports.trigger`
+
+Start a saved integration or Pigment Metric or List import and return the import ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pigment.api.imports.trigger({ configurationId: '3e904a36-bad3-413a-9db1-204d7911be57' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configurationId` | `string` | Yes | The unique identifier of the import configuration to trigger |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | — |
+
+
+
+---
+
+### triggerLooker
+
+`imports.triggerLooker`
+
+Run an existing Looker import configuration and return the import ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pigment.api.imports.triggerLooker({ configurationId: '3e904a36-bad3-413a-9db1-204d7911be57' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configurationId` | `string` | Yes | The import configuration ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | — |
+
+
+
+---
+
+### uploadCsv
+
+`imports.uploadCsv`
+
+Send raw CSV bytes to a saved upload configuration and return the import ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pigment.api.imports.uploadCsv({
+	configurationId: '3e904a36-bad3-413a-9db1-204d7911be57',
+	file: { base64: 'cmVnaW9uLGFtb3VudApOb3J0aCwxMjAK', filename: 'plan.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `configurationId` | `string` | Yes | The import configuration ID |
+| `file` | `string \| object \| custom` | Yes | The file to upload. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| null` | No | — |
+
+
+
+---
+
+## Metadata
+
+### listApplications
+
+`metadata.listApplications`
+
+List Applications visible to the owner of the Modeling Metadata API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.metadata.listApplications({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listBlocks
+
+`metadata.listBlocks`
+
+List Blocks available in the specified Application of the workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.metadata.listBlocks({ applicationId: '057f8f30-a9a0-4daf-becd-eadc08af93ae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | The ID of the application ID to retrieve from.Í |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listImportConfigurations
+
+`metadata.listImportConfigurations`
+
+Find saved import configurations attached to a Block by its Application and Block IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.metadata.listImportConfigurations({ applicationId: '057f8f30-a9a0-4daf-becd-eadc08af93ae', blockId: '312c1741-b762-481f-85c2-19ebe91a348a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+| `blockId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listSnapshots
+
+`metadata.listSnapshots`
+
+List Application snapshots visible to the owner of the Modeling Metadata API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.metadata.listSnapshots({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  status?: string | null,
+  date?: string | null,
+  applications?: {
+    seedApplicationId?: string | null,
+    cloneApplicationId?: string | null | null,
+    name?: string | null
+  }[] | null,
+  dependencyApplications?: {
+    seedApplicationId?: string | null | null,
+    cloneApplicationId?: string | null,
+    name?: string | null | null
+  }[] | null,
+  description?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listViews
+
+`metadata.listViews`
+
+List saved Views in the specified Block of an Application.
+
+**Risk:** `read`
+
+```ts
+await corsair.pigment.api.metadata.listViews({ applicationId: '057f8f30-a9a0-4daf-becd-eadc08af93ae', blockId: '312c1741-b762-481f-85c2-19ebe91a348a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applicationId` | `string` | Yes | — |
+| `blockId` | `string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  type?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

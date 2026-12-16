@@ -62,7 +62,7 @@ function TerminalTrioColumn({
 
 	return (
 		<div className="flex flex-col items-center gap-3 md:gap-4">
-			<h3 className="text-center font-[family-name:var(--landing-font-mono)] text-xs font-medium uppercase tracking-[0.02em] text-[#1c1c1c99]">
+			<h3 className="text-center font-[family-name:var(--font-code)] text-xs font-medium uppercase tracking-[0.02em] text-muted-foreground">
 				{title}
 			</h3>
 			<div
@@ -99,16 +99,16 @@ export function TerminalTrioSection() {
 	return (
 		<section
 			id="terminal-trio"
-			className="relative w-full scroll-mt-16 bg-[#f4f4f4] py-16 sm:py-20 md:py-28 lg:py-32"
+			className="relative w-full scroll-mt-16 bg-background py-16 sm:py-20 md:py-28 lg:py-32"
 			aria-labelledby="terminal-trio-heading"
 		>
 			<div className="mx-auto max-w-[1440px] px-4 sm:px-6 md:px-10">
 				<div className="mx-auto mb-14 flex max-w-[720px] flex-col items-center gap-6 text-center md:mb-20 md:max-w-[800px] md:gap-8">
 					<h2
 						id="terminal-trio-heading"
-						className="w-full text-[clamp(1.75rem,3.8vw,2.75rem)] font-light leading-[1.12] tracking-[-0.02em] text-[#1c1c1c]"
+						className="w-full text-[clamp(1.75rem,3.8vw,2.75rem)] font-light leading-[1.12] tracking-[-0.02em] text-foreground"
 					>
-						<span className="font-[family-name:var(--landing-font-serif)]">
+						<span className="font-[family-name:var(--font-sign)]">
 							Built to handle real-world requests
 						</span>
 					</h2>

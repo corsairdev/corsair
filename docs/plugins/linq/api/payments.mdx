@@ -1,0 +1,215 @@
+---
+title: "Linq API: Payments"
+sidebarTitle: "Payments"
+description: "Linq API reference for Payments: 4 `linq.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Linq API reference](/plugins/linq/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`payments.cancel`
+
+Cancel a payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.payments.cancel({ paymentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `needs_connection \| connecting \| awaiting_user_action \| ready \| authorized \| succeeded \| declined \| canceled \| expired \| null` | No | — |
+| `handle` | `string \| null` | No | — |
+| `amount_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `merchant` | `object \| null` | No | — |
+| `attach_url` | `string \| null` | No | — |
+| `approval_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  name: string,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`payments.create`
+
+Create a payment (agent pays on a customer's behalf).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.linq.api.payments.create({
+	body: { handle: '+12025550120', amount_cents: 1500, currency: 'usd' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  handle: string,
+  amount_cents: number,
+  currency: string,
+  description?: string,
+  merchant?: {
+    name?: string,
+    url?: string
+  },
+  metadata?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `needs_connection \| connecting \| awaiting_user_action \| ready \| authorized \| succeeded \| declined \| canceled \| expired \| null` | No | — |
+| `handle` | `string \| null` | No | — |
+| `amount_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `merchant` | `object \| null` | No | — |
+| `attach_url` | `string \| null` | No | — |
+| `approval_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  name: string,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`payments.get`
+
+Get a payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.payments.get({ paymentId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `needs_connection \| connecting \| awaiting_user_action \| ready \| authorized \| succeeded \| declined \| canceled \| expired \| null` | No | — |
+| `handle` | `string \| null` | No | — |
+| `amount_cents` | `number \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `merchant` | `object \| null` | No | — |
+| `attach_url` | `string \| null` | No | — |
+| `approval_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="merchant full type">
+
+```text
+{
+  name: string,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPaymentProvider
+
+`payments.getPaymentProvider`
+
+Get payment-provider status.
+
+**Risk:** `read`
+
+```ts
+await corsair.linq.api.payments.getPaymentProvider({ provider: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string \| null` | No | — |
+| `status` | `onboarding \| ready \| disabled` | Yes | — |
+
+
+
+---

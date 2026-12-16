@@ -7,6 +7,7 @@ import {
 	elevenLabsJsonWithHeaders,
 	logQuietly,
 	pathId,
+	speechResultOptions,
 	TIMEOUTS_MS,
 	toBinaryResult,
 } from '../client';
@@ -46,6 +47,7 @@ export const convert: ElevenLabsEndpoints['textToSpeechConvert'] = async (
 ) => {
 	const input =
 		ElevenLabsEndpointInputSchemas.textToSpeechConvert.parse(rawInput);
+	const resultOptions = speechResultOptions(ctx, 'textToSpeech.convert', input);
 	const response = ElevenLabsEndpointOutputSchemas.textToSpeechConvert.parse(
 		toBinaryResult(
 			await elevenLabsBinary(
@@ -58,7 +60,7 @@ export const convert: ElevenLabsEndpoints['textToSpeechConvert'] = async (
 					timeoutMs: TIMEOUTS_MS.shortGeneration,
 				},
 			),
-			input,
+			resultOptions,
 		),
 	);
 	await logQuietly(ctx, 'elevenlabs.textToSpeech.convert', {
@@ -76,6 +78,11 @@ export const convertWithTimestamps: ElevenLabsEndpoints['textToSpeechConvertWith
 			ElevenLabsEndpointInputSchemas.textToSpeechConvertWithTimestamps.parse(
 				rawInput,
 			);
+		const resultOptions = speechResultOptions(
+			ctx,
+			'textToSpeech.convertWithTimestamps',
+			input,
+		);
 		// unknown: the body before the schema parses it; only the audio field is read here.
 		const { body, metadata } = await elevenLabsJsonWithHeaders<
 			Record<string, unknown>
@@ -94,7 +101,11 @@ export const convertWithTimestamps: ElevenLabsEndpoints['textToSpeechConvertWith
 		}
 		const byteLength = base64ByteLength(audio);
 		// The base64 is already here; the rule is the same as for raw bytes.
-		const omission = contentOmission(byteLength, metadata.historyItemId, input);
+		const omission = contentOmission(
+			byteLength,
+			metadata.historyItemId,
+			resultOptions,
+		);
 
 		const response =
 			ElevenLabsEndpointOutputSchemas.textToSpeechConvertWithTimestamps.parse({
@@ -117,6 +128,11 @@ export const convertDialogue: ElevenLabsEndpoints['textToDialogueConvert'] =
 	async (ctx, rawInput) => {
 		const input =
 			ElevenLabsEndpointInputSchemas.textToDialogueConvert.parse(rawInput);
+		const resultOptions = speechResultOptions(
+			ctx,
+			'textToDialogue.convert',
+			input,
+		);
 		const response =
 			ElevenLabsEndpointOutputSchemas.textToDialogueConvert.parse(
 				toBinaryResult(
@@ -140,7 +156,7 @@ export const convertDialogue: ElevenLabsEndpoints['textToDialogueConvert'] =
 						},
 						timeoutMs: TIMEOUTS_MS.shortGeneration,
 					}),
-					input,
+					resultOptions,
 				),
 			);
 		await logQuietly(ctx, 'elevenlabs.textToDialogue.convert', {

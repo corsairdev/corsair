@@ -1,0 +1,181 @@
+displayName: "Whop"
+description: "Manage Whop products, memberships, payments, invoices, shipping, and webhook subscriptions."
+category: commerce
+docsUrl: https://docs.whop.com/api-reference/overview
+recommendedAuth: api_key
+overviewNote: |
+  The plugin pins the Whop Current API to 2026-12-09-3 and uses event envelope v1. Set environment to sandbox and use sandbox credentials for testing. Account API keys have granular permissions, and responses preserve cursor information. Credential fields and signed links are masked. Stored API keys take precedence. The default tenant can use a key passed to the factory when the store has no API key.
+
+  Copy the webhook signing secret from the Whop Developer Dashboard and use it alongside the account ID. The secret is excluded from API results. For named tenants, set whop_account_id and whop_webhook_secret as account credential fields. The plugin routes deliveries by the signed account identifier, verifies the exact raw body, and rejects timestamps outside the five-minute verification window.
+examples:
+  read:
+    path: products.list
+    title: List products
+    args: {"account_id": "biz_xxxxxxxxxxxxxx", "first": 10}
+  write:
+    path: products.create
+    title: Create a product
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "title": "Sample membership"}}
+exampleWebhook:
+  path: payments.succeeded
+apiExamples:
+  checkoutConfigurations.list:
+    args: {"account_id": "example_123"}
+  checkoutConfigurations.create:
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "variant_id": "plan_xxxxxxxxxxxxx"}}
+  checkoutConfigurations.delete:
+    args: {"id": "example_123"}
+  checkoutConfigurations.get:
+    args: {"id": "example_123"}
+  invoices.list:
+    args: {"account_id": "biz_xxxxxxxxxxxxxx", "first": 10}
+  invoices.create:
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "items": [{"variant_id": "plan_xxxxxxxxxxxxxx"}]}}
+  invoices.delete:
+    args: {"id": "example_123"}
+  invoices.get:
+    args: {"id": "example_123"}
+  invoices.update:
+    args: {"id": "example_123", "body": {}}
+  invoices.charge:
+    args: {"id": "example_123", "body": {}}
+  invoices.issue:
+    args: {"id": "example_123", "body": {}}
+  invoices.markInvoiceUncollectible:
+    args: {"id": "example_123"}
+  invoices.send:
+    args: {"id": "example_123", "body": {}}
+  invoices.listInvoiceSends:
+    args: {"id": "example_123"}
+  invoices.unschedule:
+    args: {"id": "example_123"}
+  invoices.void:
+    args: {"id": "example_123"}
+  members.list:
+    args: {}
+  members.create:
+    args: {"body": {"email": "dana@shinetime.example"}}
+  members.get:
+    args: {"id": "example_123"}
+  members.update:
+    args: {"id": "example_123", "body": {}}
+  members.listMemberLogs:
+    args: {"id": "example_123"}
+  members.unsubscribe:
+    args: {"id": "example_123", "token": "Example"}
+  members.listMemberNotes:
+    args: {"member_id": "example_123"}
+  members.createMemberNote:
+    args: {"member_id": "example_123", "body": {"content": "Wants a call next week."}}
+  members.deleteMemberNote:
+    args: {"member_id": "example_123", "id": "example_123"}
+  memberships.list:
+    args: {"account_id": "biz_xxxxxxxxxxxxxx", "first": 10}
+  memberships.invite:
+    args: {"body": {"user_id": "user_xxxxxxxxxxxxxx", "variant_id": "plan_xxxxxxxxxxxxxx"}}
+  memberships.get:
+    args: {"id": "example_123"}
+  memberships.update:
+    args: {"id": "example_123", "body": {"billing_period_days": 45}}
+  memberships.applyPromoCode:
+    args: {"id": "example_123", "body": {"promo_code": "STAY40"}}
+  memberships.assignAffiliate:
+    args: {"id": "example_123", "body": {"commission_type": "percentage", "commission_value": 20}}
+  memberships.cancel:
+    args: {"id": "example_123", "body": {}}
+  memberships.changeVariant:
+    args: {"id": "example_123", "body": {"variant_id": "plan_xxxxxxxxxxxxxx"}}
+  memberships.extend:
+    args: {"id": "example_123", "body": {"days": 7}}
+  memberships.pause:
+    args: {"id": "example_123", "body": {}}
+  memberships.reactivate:
+    args: {"id": "example_123", "body": {}}
+  memberships.resume:
+    args: {"id": "example_123"}
+  memberships.resyncAccess:
+    args: {"id": "example_123"}
+  payments.list:
+    args: {"account_id": "biz_xxxxxxxxxxxxxx", "first": 10}
+  payments.create:
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "variant_id": "plan_xxxxxxxxxxxxxx", "member_id": "mber_xxxxxxxxxxxxxx"}}
+  payments.retrievePaymentSummary:
+    args: {}
+  payments.get:
+    args: {"id": "example_123"}
+  payments.update:
+    args: {"id": "example_123", "body": {}}
+  payments.attachBuyer:
+    args: {"id": "example_123", "body": {}}
+  payments.capture:
+    args: {"id": "example_123", "body": {}}
+  payments.listPaymentFees:
+    args: {"id": "example_123"}
+  payments.refund:
+    args: {"id": "example_123", "body": {}}
+  payments.retry:
+    args: {"id": "example_123"}
+  payments.void:
+    args: {"id": "example_123"}
+  plans.list:
+    args: {}
+  plans.create:
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "product_id": "prod_xxxxxxxxxxxxxx", "currency": "usd", "billing_type": "one_time", "initial_price": 10}}
+  plans.delete:
+    args: {"id": "example_123"}
+  plans.get:
+    args: {"id": "example_123"}
+  plans.update:
+    args: {"id": "example_123", "body": {}}
+  plans.calculatePlanTax:
+    args: {"id": "example_123", "body": {}}
+  products.list:
+    args: {"account_id": "biz_xxxxxxxxxxxxxx", "first": 10}
+  products.create:
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "title": "Sample membership"}}
+  products.delete:
+    args: {"id": "example_123"}
+  products.get:
+    args: {"id": "example_123"}
+  products.update:
+    args: {"id": "example_123", "body": {}}
+  products.publish:
+    args: {"id": "example_123"}
+  products.unpublish:
+    args: {"id": "example_123"}
+  promoCodes.list:
+    args: {"account_id": "example_123"}
+  promoCodes.create:
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "amount_off": 25, "code": "AFFILIATE25", "promo_type": "percentage"}}
+  promoCodes.delete:
+    args: {"id": "example_123"}
+  promoCodes.get:
+    args: {"id": "example_123"}
+  promoCodes.activate:
+    args: {"id": "example_123"}
+  promoCodes.deactivate:
+    args: {"id": "example_123"}
+  refunds.list:
+    args: {}
+  refunds.get:
+    args: {"id": "example_123"}
+  shipments.list:
+    args: {}
+  shipments.create:
+    args: {"body": {"line_items": [{"line_item_id": "li_xxxxxxxxxxxxxx"}], "tracking_number": "1Z999AA10123456784"}}
+  shipments.lookup:
+    args: {"body": {"account_id": "biz_xxxxxxxxxxxxxx", "email": "marcus@shinetime.example"}}
+  shipments.get:
+    args: {"id": "example_123"}
+  shipments.update:
+    args: {"id": "example_123", "body": {}}
+  subscriptions.list:
+    args: {"account_id": "biz_xxxxxxxxxxxxxx", "first": 10}
+  subscriptions.create:
+    args: {"body": {"resource_id": "biz_xxxxxxxxxxxxxx", "url": "https://example.com/whop/webhook", "events": ["payment.succeeded"], "api_version_date": "2026-12-09-3"}}
+  subscriptions.delete:
+    args: {"id": "example_123"}
+  subscriptions.get:
+    args: {"id": "example_123"}
+  subscriptions.update:
+    args: {"id": "example_123", "body": {}}

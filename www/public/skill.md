@@ -1,14 +1,13 @@
 ---
 name: corsair
-version: 1.1.0
+version: 1.2.1
 description: >-
   Use your person's own apps through Corsair, an MCP gateway: read and search
-  their email, chat, issues, docs and calendar, make changes (send, create,
-  update, delete), and set up routines that run on a schedule or when
-  something happens in an app. Covers Gmail, Slack, GitHub, Linear, Notion,
-  Google Calendar, HubSpot and 700+ more over one MCP URL. Use it when your
-  person asks you to do something in one of their apps, to connect an app, to
-  automate a recurring task, or to set up Corsair.
+  their email, chat, issues, docs and calendar, and make changes (send, create,
+  update, delete). Covers Gmail, Slack, GitHub, Linear, Notion, Google
+  Calendar, HubSpot and 1,000+ more over one MCP URL. Use it when your person
+  asks you to do something in one of their apps, to connect an app, or to set
+  up Corsair.
 ---
 
 # Corsair
@@ -79,20 +78,18 @@ The server's own instructions say this too. Follow them when they differ.
 
 | You want to | Call |
 | --- | --- |
-| Answer a question about their data (newest mail, open issues, a doc, today's meetings) | `search` with the whole question. It usually answers in one call. |
-| Read an app `search` doesn't cover, or something that must be live | `read_data` |
-| Change something (send, create, update, delete) | `list_operations` with what you want to do, then one `run_script` that does any lookups itself |
-| Check exact arguments or return shapes | `get_schema` |
+| Answer a question about their data (newest mail, open issues, a doc, today's meetings, their notes and memories) | `search` with the whole question. It usually answers in one call. |
+| Read an app `search` doesn't cover, or something that must be live | `search` with `script`: a read-only script |
+| Change something (send, create, update, delete) | `list_operations` with what you want to do (several asks in one call), then one `run_script` that does any lookups itself. A single match also gives the action's return shape |
+| Act as one of several accounts on an app (a work and a personal Gmail) | Pass `{ as: "<account>" }` as the action's second argument. `list_integrations` names the accounts. A write must name one; a read without one asks every account |
 | Wait on a long job a reply names (a crawl, a document parse) | `get_job` with that job |
-| Do something later or repeatedly | An automation in your person's repo, with `repo` (the server's instructions say how). Include the time zone for schedules ("weekdays at 9am New York time"). New ones need a repo: without one, ask your person to connect GitHub on their link at https://hub.corsair.dev/me. `update_routine` still pauses, resumes or removes a routine. |
-| See what routines exist and whether they ran | `view_routines` |
-| Give an app a file | `upload_file` first, then pass its id wherever the app takes a file URL. Never put a file's bytes in a script. |
-| Run a saved job (a morning brief, meeting prep) | Read the skill from the `skills/` folder of your person's repo with `repo`. Starter skills: https://corsair.dev/skills |
-| Save a note, document or draft | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. If the commit is refused because the link is in Strict mode, or there is no `repo`, save it to Files with `run_script` (`files.write_text`; on a Strict link your person approves it). Without `repo` you can also ask your person to connect GitHub on their link at https://hub.corsair.dev/me. |
-| Answer something personal, or act on a preference | `memory_search` first |
-| Keep a fact, preference or correction your person states | `memory_create`. Search first, and `memory_update` a memory that already covers it. |
-| See what your person needs to do, or work an item queued for you | `my_items`. To work one, `claim_item`, do it, then `report_result`. |
-| Open a file an app held back | `file_access` with the files the reply gave, or ask your person in words |
+| Do something later or repeatedly (needs a repo) | An automation in your person's repo, with `repo`: read `<space>/automations/skill.md`, write `<space>/automations/<name>/SKILL.md`, `corsair commit`, then `corsair run <space>/<name>` to run it once. Include the time zone for schedules ("weekdays at 9am New York time"). `corsair automations` shows every automation and its last run |
+| Give an app a file (needs a repo) | `upload_file` first, then pass the file's repo path wherever the app takes a file or file URL. Never put a file's bytes in a script. |
+| Run a saved job (a morning brief, meeting prep) | With a repo, read the skill from the `skills/` folder of your person's repo with `repo`. Without one, follow the steps your person gives you. Starter skills: https://corsair.dev/skills |
+| Save a note, document or draft in Corsair (needs a repo) | `repo`. Read `AGENTS.md` in the repo first. Edits last only for this conversation until `corsair commit`, which sends every change made in it, so check `corsair status` and commit when they are all ready. Then tell your person the path you wrote. |
+| Keep a fact, preference or correction your person states (needs a repo) | `memory` with the text. `search` first, and pass the `id` of a memory that already covers it to change it instead of adding another. |
+| Add a Corsair to-do (needs a repo) | `corsair inbox "<title>" --kind todo` in `repo`, then `corsair commit`. `search` lists open to-dos |
+| Open a file an app held back (needs a repo) | `file_access` with the files the reply gave, or ask your person in words |
 | See which apps are on the link | `list_integrations` |
 | Use an app that isn't connected | `get_connect_link` (see below) |
 
@@ -100,10 +97,16 @@ Scripts run in a sandbox that can only call your person's connected apps. They
 have no network, filesystem or other system access.
 
 Not every link has every tool. A link that can't add apps has no
-`get_connect_link`, a link without a repo has no `repo`, and a link in Read mode
-has no `run_script`, `repo`, `update_routine`, `upload_file` or memory tools.
-Connecting GitHub doesn't change that: on a Read link, ask your person for
-another link or to change its mode at https://hub.corsair.dev/me.
+`get_connect_link`. The rows marked "needs a repo" need a Corsair repo on the
+link, and most accounts don't have one yet. Without it there is no `repo`,
+`upload_file`, `file_access` or `memory`, so the notes, files, memories,
+to-dos and automations Corsair keeps aren't available: tell your person that
+plainly. Notes, tasks and files in their connected apps (Notion, Linear, Google
+Drive) still work through `run_script`. Only if their
+Corsair home (https://hub.corsair.dev/me) shows a step to connect a repo can
+they add one there. A link in Read mode has no `run_script`, `repo`,
+`upload_file` or `memory`, with or without a repo: ask your person for another
+link or to change its mode at https://hub.corsair.dev/me.
 
 ### Connecting an app
 
@@ -146,7 +149,7 @@ they can change it at https://hub.corsair.dev/me.
 
 ## 4. Good habits
 
-- Ask before you send, post, delete or set up a routine that acts on its own,
+- Ask before you send, post, delete or set up an automation that acts on its own,
   unless your person already told you to do exactly that.
 - Prefer one `search` over many narrow calls. Prefer one `run_script` that does
   its own lookups over a chain of calls. When a change may need approval (any

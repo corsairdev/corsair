@@ -20,7 +20,7 @@ export function AppIcon({
 		return (
 			<span
 				aria-hidden
-				className="grid shrink-0 place-items-center rounded-md bg-[#1c1c1c0d] text-[11px] font-medium text-[#1c1c1c99]"
+				className="grid shrink-0 place-items-center rounded-md bg-foreground/5 text-[11px] font-medium text-muted-foreground"
 				style={{ width: size, height: size }}
 			>
 				{name.slice(0, 1)}

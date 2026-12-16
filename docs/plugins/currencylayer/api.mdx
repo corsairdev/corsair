@@ -1,0 +1,293 @@
+---
+title: "Currencylayer API reference"
+sidebarTitle: "API"
+description: "API reference for Currencylayer: every `currencylayer.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Rates
+
+### change
+
+`rates.change`
+
+Compare rates across two dates or compare yesterday with the latest quotes.
+
+**Risk:** `read`
+
+```ts
+await corsair.currencylayer.api.rates.change({ start_date: '2025-01-01', end_date: '2025-01-02', currencies: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | — |
+| `currencies` | `string` | No | — |
+| `start_date` | `string` | No | — |
+| `end_date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `change` | `true` | Yes | — |
+| `source` | `string` | Yes | — |
+| `quotes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, {
+  start_rate: number,
+  end_rate: number,
+  change: number,
+  change_pct: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### convert
+
+`rates.convert`
+
+Convert an amount at the current rate or on a historical date.
+
+**Risk:** `read`
+
+```ts
+await corsair.currencylayer.api.rates.convert({
+	from: 'USD',
+	to: 'EUR',
+	amount: 10,
+	date: '2025-01-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+| `amount` | `number` | Yes | — |
+| `date` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `query` | `object` | Yes | — |
+| `info` | `object` | Yes | — |
+| `result` | `number` | Yes | — |
+| `historical` | `boolean` | No | — |
+| `date` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  from: string,
+  to: string,
+  amount: number
+}
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  timestamp: number,
+  quote: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### historical
+
+`rates.historical`
+
+Read end-of-day quotes for a past date.
+
+**Risk:** `read`
+
+```ts
+await corsair.currencylayer.api.rates.historical({ date: '2025-01-01', source: 'USD', currencies: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | — |
+| `currencies` | `string` | No | — |
+| `spread` | `0 \| 1` | No | — |
+| `date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `timestamp` | `number` | Yes | — |
+| `source` | `string` | Yes | — |
+| `quotes` | `object` | Yes | — |
+| `historical` | `true` | Yes | — |
+| `date` | `string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, number | {
+  rate: number,
+  bid?: number,
+  ask?: number,
+  spread?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### live
+
+`rates.live`
+
+Get the latest quotes for a comma-separated list of currencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.currencylayer.api.rates.live({ currencies: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | — |
+| `currencies` | `string` | No | — |
+| `spread` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `timestamp` | `number` | Yes | — |
+| `source` | `string` | Yes | — |
+| `quotes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, number | {
+  rate: number,
+  bid?: number,
+  ask?: number,
+  spread?: number
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### timeframe
+
+`rates.timeframe`
+
+Read daily quotes for up to 365 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.currencylayer.api.rates.timeframe({ start_date: '2025-01-01', end_date: '2025-01-02', currencies: 'EUR' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `string` | No | — |
+| `currencies` | `string` | No | — |
+| `spread` | `0 \| 1` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `terms` | `string` | No | — |
+| `privacy` | `string` | No | — |
+| `start_date` | `string` | Yes | — |
+| `end_date` | `string` | Yes | — |
+| `timeframe` | `true` | Yes | — |
+| `source` | `string` | Yes | — |
+| `quotes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="quotes full type">
+
+```text
+Record<string, Record<string, number | {
+  rate: number,
+  bid?: number,
+  ask?: number,
+  spread?: number
+}>>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

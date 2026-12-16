@@ -1,0 +1,84 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Justworks's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Justworks
+category: hr
+domain: justworks.com
+description: "Manage Justworks company members, time off, deductions, payroll, and signed webhook deliveries."
+recommendedAuth: oauth_2
+overviewNote: |
+  Use a Justworks partner OAuth application for API reads and writes. Set scopes to the permissions granted to your app. The default OAuth request uses company.basic:read and member.basic:read. A scoped company API key supports the endpoints documented for X-API-Key.
+
+  Choose the Tour environment for sandbox API calls and webhook simulation. For Tour OAuth access, supply the Tour bearer as key on the default connection or store it as access_token on the tenant. Obtain a new Tour token when it expires. Webhook administration requires the application client ID and secret. On API-key connections, store these as webhook_client_id and webhook_client_secret.
+
+  Self-hosted processWebhook verifies Justworks signatures with the primary and optional rotating secrets. Request a dedicated app and signing secret from the Partner API team. Store the secret in webhook_signature for the tenant and include tenantId in the callback URL. During a rotation, store the old secret in previous_webhook_signature. Justworks events can lack a company identifier. Use the webhook after hook for sanitized event data. The shared processWebhook result also carries the provider payload. Hub delivery needs Hub support.
+examples:
+  read:
+    path: members.list
+    title: List company members
+    args: {"limit": 10}
+  write:
+    path: timeOffRequests.approve
+    title: Approve a time-off request
+    args: {"request_id": "REG", "review_note": "Approved after confirming coverage with the team."}
+apiExamples:
+  company.get:
+    args: {}
+  company.getBusinessInfo:
+    args: {}
+  customFields.list:
+    args: {}
+  customFields.listValues:
+    args: {"member_id": "member_01j6ffn569w683aptpakmzjya1"}
+  deductionTypes.list:
+    args: {}
+  deductions.cancel:
+    args: {"deduction_ids": ["REG"]}
+  deductions.create:
+    args: {"items": [{"member_id": "member_01j6ffn569w683aptpakmzjya1", "deduction_type_code": "401k_pretax", "frequency": "every_paycheck", "description": "401(k) (pretax)", "amount_type": "fixed", "amount": 35000, "start_date": "2024-01-01"}]}
+  deductions.list:
+    args: {}
+  deductions.update:
+    args: {"items": [{"deduction_id": "REG"}]}
+  members.create:
+    args: {"body": {"first_name": "Jane", "member_type": "employee_full_time", "compensation_amount": 7500000, "compensation_type": "salary", "exemption_status": "exempt", "worker_type": "non-manual", "work_days": ["monday", "tuesday", "wednesday", "thursday", "friday"], "last_name": "Doe", "work_email": "jane.doe@example.com", "start_date": "2026-08-01", "job_title": "Software Engineer", "recipient_email": "work_email", "send_now": false}}
+  members.get:
+    args: {"member_id": "member_01j6ffn569w683aptpakmzjya1"}
+  members.list:
+    args: {"limit": 10}
+  members.update:
+    args: {"member_id": "member_01j6ffn569w683aptpakmzjya1", "job_title": "Software Engineer"}
+  payrolls.list:
+    args: {"start_date": "2021-01-01", "end_date": "2021-01-31"}
+  payrolls.listFees:
+    args: {"payroll_id": "REG"}
+  paystubs.get:
+    args: {"paystub_id": "REG"}
+  paystubs.list:
+    args: {"payroll_id": "REG"}
+  subscriptions.list:
+    args: {}
+  timeOffBalances.createReport:
+    args: {"as_of_date": "2024-01-01"}
+  timeOffBalances.getReport:
+    args: {"report_id": "REG"}
+  timeOffPolicies.list:
+    args: {}
+  timeOffRequests.approve:
+    args: {"request_id": "REG", "review_note": "Approved after confirming coverage with the team."}
+  timeOffRequests.cancel:
+    args: {"request_id": "e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq"}
+  timeOffRequests.decline:
+    args: {"request_id": "REG", "review_note": "Declined because the requested dates overlap with a company blackout period."}
+  timeOffRequests.get:
+    args: {"request_id": "e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq"}
+  timeOffRequests.list:
+    args: {"start_date": "2021-01-01", "end_date": "2021-01-31"}
+  timeOffRequests.update:
+    args: {"request_id": "e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq", "policy_id": "d6975141-e0f7-46c0-b375-578ff12f03fd-topl"}
+  webhooks.list:
+    args: {}
+  webhooks.resume:
+    args: {"webhook_id": "whk_01j9cqdrkbk4pxp8zymyzrmdae"}
+  webhooks.simulate:
+    args: {"webhook_id": "whk_01j9cqdrkbk4pxp8zymyzrmdae", "url_override": "https://example.com/webhooks/justworks"}

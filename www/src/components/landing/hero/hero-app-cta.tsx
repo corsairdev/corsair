@@ -69,20 +69,20 @@ export function HeroAppCta() {
 	return (
 		<div
 			ref={containerRef}
-			className="group/app-cta relative flex w-full items-stretch overflow-visible rounded-lg border border-[#1c1c1c] bg-[#1c1c1c] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all duration-300 ease-out hover:bg-[#2a2a2a] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.15)] hover:-translate-y-0.5 active:translate-y-0 sm:inline-flex sm:w-auto"
+			className="group/app-cta relative flex w-full items-stretch overflow-visible rounded-lg border border-foreground bg-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-all duration-300 ease-out hover:bg-foreground/85 hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_4px_16px_rgba(0,0,0,0.15)] hover:-translate-y-0.5 active:translate-y-0 sm:inline-flex sm:w-auto"
 		>
 			<a
 				href={CONSOLE_URL}
 				target="_blank"
 				rel="noopener noreferrer"
-				className="inline-flex flex-1 touch-manipulation items-center justify-center px-6 py-3 text-sm font-[family-name:var(--landing-font-sans)] font-medium text-white no-underline sm:flex-none"
+				className="inline-flex flex-1 touch-manipulation items-center justify-center px-6 py-3 text-sm font-[family-name:var(--font-body)] font-medium text-background no-underline sm:flex-none"
 			>
 				Go to console
 			</a>
 
 			<button
 				type="button"
-				className="relative inline-flex shrink-0 touch-manipulation items-center justify-center border-l border-white/15 px-3 py-3 text-white/60 transition-all duration-300 ease-out hover:bg-white/10 hover:text-white active:bg-white/15"
+				className="relative inline-flex shrink-0 touch-manipulation items-center justify-center border-l border-background/15 px-3 py-3 text-background/60 transition-all duration-300 ease-out hover:bg-card/10 hover:text-background active:bg-card/15"
 				aria-label="Copy for agents"
 				aria-haspopup="menu"
 				aria-expanded={open}
@@ -93,8 +93,8 @@ export function HeroAppCta() {
 				}}
 			>
 				<span className="absolute right-1.5 top-1.5 flex size-1.5">
-					<span className="landing-send-cta-ring absolute inline-flex size-full rounded-full bg-white/70" />
-					<span className="relative inline-flex size-1.5 rounded-full bg-white/90" />
+					<span className="landing-send-cta-ring absolute inline-flex size-full rounded-full bg-card/70" />
+					<span className="relative inline-flex size-1.5 rounded-full bg-card/90" />
 				</span>
 				<Sparkle
 					className="sparkle-icon-glow size-[15px]"
@@ -107,7 +107,7 @@ export function HeroAppCta() {
 				<div
 					id={menuId}
 					role="menu"
-					className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-20 overflow-hidden rounded-lg border border-[#1c1c1c]/10 bg-white p-1 shadow-[0_8px_32px_rgba(0,0,0,0.08)] animate-[landing-modal-in_220ms_ease-out] motion-reduce:animate-none sm:inset-x-auto sm:right-0 sm:w-80"
+					className="absolute inset-x-0 top-[calc(100%+0.5rem)] z-20 overflow-hidden rounded-lg border border-foreground/10 bg-card p-1 shadow-[0_8px_32px_rgba(0,0,0,0.08)] animate-[landing-modal-in_220ms_ease-out] motion-reduce:animate-none sm:inset-x-auto sm:right-0 sm:w-80"
 				>
 					{COPY_OPTIONS.map((option) => {
 						const copied = copiedId === option.id;
@@ -118,7 +118,7 @@ export function HeroAppCta() {
 								type="button"
 								role="menuitem"
 								className={cn(
-									'flex w-full touch-manipulation flex-col gap-1 rounded-md px-3 py-3 text-left transition-colors active:bg-[#1c1c1c]/[0.08] sm:py-2.5 sm:hover:bg-[#1c1c1c]/[0.04]',
+									'flex w-full touch-manipulation flex-col gap-1 rounded-md px-3 py-3 text-left transition-colors active:bg-foreground/[0.08] sm:py-2.5 sm:hover:bg-foreground/[0.04]',
 								)}
 								onClick={(event) => {
 									event.stopPropagation();
@@ -126,16 +126,16 @@ export function HeroAppCta() {
 								}}
 							>
 								<span className="flex items-center justify-between gap-2">
-									<span className="text-sm font-medium text-[#1c1c1c] font-[family-name:var(--landing-font-sans)]">
+									<span className="text-sm font-medium text-foreground font-[family-name:var(--font-body)]">
 										{option.label}
 									</span>
 									<CopyFeedbackIcon
 										copied={copied}
 										iconClassName="size-4"
-										copyClassName="text-[#1c1c1c]/40"
+										copyClassName="text-foreground/40"
 									/>
 								</span>
-								<span className="font-[family-name:var(--landing-font-mono)] text-[11px] leading-snug text-[#1c1c1c]/60 sm:text-xs">
+								<span className="font-[family-name:var(--font-code)] text-[11px] leading-snug text-foreground/60 sm:text-xs">
 									{option.preview}
 								</span>
 							</button>

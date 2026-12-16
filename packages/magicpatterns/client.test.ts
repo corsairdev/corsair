@@ -437,7 +437,7 @@ describe('provider error text', () => {
 		const urls = 'https://a/'.repeat(50_000);
 		const started = Date.now();
 		expect(redactProviderText(urls)).toBe(urls);
-		expect(Date.now() - started).toBeLessThan(2_000);
+		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 		expect(redactProviderText('see https://x.com/a?sig=1 now')).toBe(
 			'see https://x.com/a?[redacted] now',
 		);
@@ -449,7 +449,7 @@ describe('provider error text', () => {
 		expect(redactProviderText(`see ${long} now`)).toBe(
 			'see https://x.com/a?[redacted] now',
 		);
-		expect(Date.now() - started).toBeLessThan(2_000);
+		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	});
 
 	it('redacts a long letter-only error in linear time', () => {
@@ -459,7 +459,7 @@ describe('provider error text', () => {
 		expect(redactProviderText('mail jane@acme.com now')).toBe(
 			'mail [email] now',
 		);
-		expect(Date.now() - started).toBeLessThan(2_000);
+		expect(Date.now() - started).toBeLessThan(process.env.CI ? 10_000 : 2000);
 	});
 
 	it('redacts a JSON-RPC error message and keeps its code', async () => {

@@ -1,0 +1,1182 @@
+{
+  "id": "printify",
+  "displayName": "Printify",
+  "description": "Browse Printify blueprints, prepare products, quote shipping and manage production orders.",
+  "npmPackageName": "@corsair-dev/printify",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 29,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "webhook_signing_secret",
+        "webhook_shop_id"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "printify.api.catalog.blueprint",
+      "shortPath": "catalog.blueprint",
+      "description": "Get a blueprint by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "brand",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "model",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.catalog.blueprints",
+      "shortPath": "catalog.blueprints",
+      "description": "List available blueprints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, title: string, brand?: string | null, model?: string | null }[]"
+      }
+    },
+    {
+      "path": "printify.api.catalog.productionTime",
+      "shortPath": "catalog.productionTime",
+      "description": "Get production time and decoration methods.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ country: string, city?: string | null }"
+          },
+          {
+            "key": "decoration_methods",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "production_time",
+            "optional": true,
+            "type": "{ average: number, unit: string } | null"
+          },
+          {
+            "key": "blueprints",
+            "optional": true,
+            "type": "{ id: number, title: string, brand?: string | null, model?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.catalog.provider",
+      "shortPath": "catalog.provider",
+      "description": "Get a provider and its available blueprints.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ country: string, city?: string | null }"
+          },
+          {
+            "key": "decoration_methods",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "production_time",
+            "optional": true,
+            "type": "{ average: number, unit: string } | null"
+          },
+          {
+            "key": "blueprints",
+            "optional": true,
+            "type": "{ id: number, title: string, brand?: string | null, model?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.catalog.providers",
+      "shortPath": "catalog.providers",
+      "description": "List print providers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, title: string, location?: { country: string, city?: string | null }, decoration_methods?: string[], production_time?: { average: number, unit: string } | null, blueprints?: { id: number, title: string, brand?: string | null, model?: string | null }[] }[]"
+      }
+    },
+    {
+      "path": "printify.api.catalog.providersForBlueprint",
+      "shortPath": "catalog.providersForBlueprint",
+      "description": "Find providers for a blueprint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, title: string, location?: { country: string, city?: string | null }, decoration_methods?: string[], production_time?: { average: number, unit: string } | null, blueprints?: { id: number, title: string, brand?: string | null, model?: string | null }[] }[]"
+      }
+    },
+    {
+      "path": "printify.api.catalog.shipping",
+      "shortPath": "catalog.shipping",
+      "description": "Get standard shipping costs and handling time.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handling_time",
+            "optional": false,
+            "type": "{ value: number, unit: string }"
+          },
+          {
+            "key": "profiles",
+            "optional": false,
+            "type": "{ variant_ids: number[], first_item: { cost: number, currency: string }, additional_items: { cost: number, currency: string }, countries: string[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.catalog.sizeGuide",
+      "shortPath": "catalog.sizeGuide",
+      "description": "Get size ranges for a blueprint.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sizes",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "types",
+            "optional": false,
+            "type": "{ name: string, units: string, ranges: { from: string, to: string }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.catalog.variants",
+      "shortPath": "catalog.variants",
+      "description": "List variants, optionally including out of stock items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blueprintId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "providerId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "show-out-of-stock",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "variants",
+            "optional": false,
+            "type": "{ id: number, title: string, options: Record<string, string>, placeholders?: { position: string, width: number, height: number }[] }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.orders.cancel",
+      "shortPath": "orders.cancel",
+      "description": "Cancel an eligible order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "app_order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total_shipping",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "line_items",
+            "optional": true,
+            "type": "{ variant_id: number, quantity: number, status?: string, product_id?: string | null }[]"
+          },
+          {
+            "key": "shipments",
+            "optional": true,
+            "type": "{ carrier: string, number?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.orders.create",
+      "shortPath": "orders.create",
+      "description": "Place an order for existing variants. Automatic approval may charge production and shipping costs and send notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ line_items: { product_id: string, variant_id: number, quantity: number, external_id?: string }[], address_to: { first_name: string, last_name: string, email: string, phone: string, country: string, region: string, address1: string, address2?: string, city: string, zip: string }, external_id: string, label?: string, shipping_method: 1 | 2 | 3 | 4, send_shipping_notification: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.orders.get",
+      "shortPath": "orders.get",
+      "description": "Get a single order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "app_order_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_price",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total_shipping",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "line_items",
+            "optional": true,
+            "type": "{ variant_id: number, quantity: number, status?: string, product_id?: string | null }[]"
+          },
+          {
+            "key": "shipments",
+            "optional": true,
+            "type": "{ carrier: string, number?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.orders.list",
+      "shortPath": "orders.list",
+      "description": "List orders by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "pending | on-hold | sending-to-production | in-production | canceled | fulfilled | partially-fulfilled | payment-not-received | has-issues | cost-calculation | unfulfillable | sending_to_production_delegate | sending_to_production_delegate_sync | source-check-failed"
+          },
+          {
+            "key": "sku",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, status: string, app_order_id?: string | null, total_price?: number, total_shipping?: number, line_items?: { variant_id: number, quantity: number, status?: string, product_id?: string | null }[], shipments?: { carrier: string, number?: string | null }[] }[]"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.orders.produce",
+      "shortPath": "orders.produce",
+      "description": "Send to production and charge the merchant for fulfillment and shipping.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.orders.quote",
+      "shortPath": "orders.quote",
+      "description": "Calculate shipping costs without placing an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ line_items: { product_id: string, variant_id: number, quantity: number, external_id?: string }[], address_to: { first_name: string, last_name: string, email: string, phone: string, country: string, region: string, address1: string, address2?: string, city: string, zip: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "standard",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "express",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "printify_express",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "economy",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.products.delete",
+      "shortPath": "products.delete",
+      "description": "Delete a product.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "printify.api.products.get",
+      "shortPath": "products.get",
+      "description": "Get a single product.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blueprint_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "print_provider_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "visible",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: number, price: number, sku?: string | null, is_enabled?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.products.list",
+      "shortPath": "products.list",
+      "description": "List products by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, title: string, blueprint_id?: number, print_provider_id?: number, visible?: boolean, variants?: { id: number, price: number, sku?: string | null, is_enabled?: boolean }[] }[]"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.products.mockups",
+      "shortPath": "products.mockups",
+      "description": "List selected and disabled mockup IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ mockup_id: string, selected: boolean, variant_ids: number[] }[]"
+      }
+    },
+    {
+      "path": "printify.api.products.publish",
+      "shortPath": "products.publish",
+      "description": "Publish selected fields to the connected channel. Custom shops must report the outcome to unlock the product.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: boolean, description: boolean, images: boolean, variants: boolean, tags: boolean, keyFeatures: boolean, shipping_template: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "printify.api.products.published",
+      "shortPath": "products.published",
+      "description": "Report publishing success for a custom shop.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ external: { id: string, handle: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.products.publishFailed",
+      "shortPath": "products.publishFailed",
+      "description": "Report publishing failure for a custom shop.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ reason: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "product_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.products.unpublish",
+      "shortPath": "products.unpublish",
+      "description": "Remove a published listing from its channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "printify.api.products.update",
+      "shortPath": "products.update",
+      "description": "Change the product title and optionally replace its description and tags.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shopId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, description?: string, tags?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blueprint_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "print_provider_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "visible",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: number, price: number, sku?: string | null, is_enabled?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.shops.list",
+      "shortPath": "shops.list",
+      "description": "List shops and their sales channels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, title: string, sales_channel: string }[]"
+      }
+    },
+    {
+      "path": "printify.api.uploads.archive",
+      "shortPath": "uploads.archive",
+      "description": "Archive the uploaded image.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "printify.api.uploads.create",
+      "shortPath": "uploads.create",
+      "description": "Upload an image using base64 contents.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file_name: string, contents: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "mime_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.uploads.get",
+      "shortPath": "uploads.get",
+      "description": "Get a single upload.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "mime_type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "printify.api.uploads.list",
+      "shortPath": "uploads.list",
+      "description": "List uploads by page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "current_page",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, file_name: string, width: number, height: number, mime_type?: string }[]"
+          },
+          {
+            "key": "last_page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "printify.webhooks.events.receive",
+      "shortPath": "events.receive",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ id: string, type: product:created | product:updated | product:deleted | product:publish:started | order:created | order:updated | order:line-item:canceled | order:sent-to-production | order:shipment:created | order:shipment:delivered, created_at: string, resource: { id: string, type: string, data: { shop_id: number, action?: string, publish_details?: { title?: boolean, description?: boolean, images?: boolean, variants?: boolean, tags?: boolean, key_features?: boolean, shipping_template?: boolean }, status?: string } } }",
+      "usageExample": "printify({\n    webhookHooks: {\n        events: {\n            receive: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

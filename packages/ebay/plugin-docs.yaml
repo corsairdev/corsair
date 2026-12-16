@@ -1,0 +1,459 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from eBay's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: eBay
+domain: ebay.com
+description: "Use eBay seller APIs to manage listings, inventory, fulfillment, campaigns, and subscription destinations."
+recommendedAuth: api_key
+overviewNote: |
+  Create an eBay application keyset and register a redirect name (RuName). Authorize your seller account with the scopes included in the plugin's OAuth metadata. The SDK creates OAuth authorization URLs for the factory’s eBay environment. Use a sandbox-configured factory when authorizing sandbox sellers. For a named seller account, store its matching API origin as `api_domain` with its credentials so requests and refreshes use the correct environment.
+
+  The integration covers account, inventory, fulfillment, marketing, analytics, metadata, and notification configuration. Finances routes that require separate request signing and partner-only APIs are outside this build.
+
+  Refunds, fulfillment writes, inventory publication and campaign writes, and deletion require destructive approval. eBay requires [digital signatures for refunds by EU- or UK-domiciled sellers](https://developer.ebay.com/develop/guides/sell/digital-signatures-for-apis). Generate a signing keypair for the app in eBay's Key Management API and supply the private PEM and public JWE as `refundSigning.privateKey` and `refundSigning.publicKeyJwe` on the factory. Keep the signing keypair in your app's secret store and use keys from the same eBay environment and application as the seller OAuth credentials.
+
+  Before calling `destination.create`, choose a tenant-specific routing label such as `seller-notices` and register it as an `ebay_destination_id` tenant link. Use your HTTPS Corsair webhook URL with `?ebay_destination_id=seller-notices` appended. Set `notificationEndpoint` and the eBay destination URL to that exact value. Each plugin instance can answer the challenge for one configured destination URL. Use a separately configured receiver for each distinct challenge URL. Store the verification token as the tenant's webhook signing secret. eBay sends `challenge_code` to the registered URL. Signed notifications route by the eBay user ID linked during OAuth setup. If OAuth completes without creating the link, retry the connection or register an `ebay_user_id` tenant link using the seller ID returned by the eBay Identity API. Use the same link setup for a manually supplied access token. For named API-key tenants, supply `getNotificationCredentials(tenantId)` to retrieve that tenant's eBay application client ID and secret from your application secret store.
+examples:
+  read:
+    path: orders.list
+    title: List orders
+    args: {}
+  write:
+    path: orders.createShippingFulfillment
+    title: Create a shipping fulfillment
+    args: {"orderId": "12-34567-89012", "lineItems": [{"lineItemId": "1234567890", "quantity": 1}], "shippingCarrierCode": "USPS", "trackingNumber": "12345678901234567890"}
+apiExamples:
+  adCampaign.bulkCreateAdsByInventoryReference:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkCreateAdsByListingId:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkCreateKeyword:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkDeleteAdsByInventoryReference:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkDeleteAdsByListingId:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkUpdateAdsBidByInventoryReference:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkUpdateAdsBidByListingId:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkUpdateAdsStatus:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkUpdateAdsStatusByListingId:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.bulkUpdateKeyword:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.cloneCampaign:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.create:
+    args: {}
+  adCampaign.createAdByListingId:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.createAdGroup:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.createAdsByInventoryReference:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.createKeyword:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.delete:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.deleteAd:
+    args: {"ad_id": "b3808c1b-4c57-56ab-b8c1-bfa36a2379a7", "campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.deleteAdsByInventoryReference:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.endCampaign:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.findCampaignByAdReference:
+    args: {}
+  adCampaign.get:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.getAd:
+    args: {"ad_id": "b3808c1b-4c57-56ab-b8c1-bfa36a2379a7", "campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.getAdGroup:
+    args: {"ad_group_id": "a95f69aa-dc92-5e3e-9802-b9284b2a431b", "campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.getAdGroups:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.getAds:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.getAdsByInventoryReference:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1", "inventory_reference_id": "aad5da77-7671-5e09-9b1a-ea910c0c637d", "inventory_reference_type": "northwind-inventoryreferencetype"}
+  adCampaign.getCampaignByName:
+    args: {"campaign_name": "northwind-campaignname"}
+  adCampaign.getKeyword:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1", "keyword_id": "a65c2fb6-dfeb-5899-87ca-7b3ca0af84b6"}
+  adCampaign.getKeywords:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.list:
+    args: {}
+  adCampaign.pauseCampaign:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.resumeCampaign:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.suggestBids:
+    args: {"ad_group_id": "a95f69aa-dc92-5e3e-9802-b9284b2a431b", "campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.suggestBudget:
+    args: {}
+  adCampaign.suggestItems:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.suggestKeywords:
+    args: {"ad_group_id": "a95f69aa-dc92-5e3e-9802-b9284b2a431b", "campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.suggestMaxCpc:
+    args: {}
+  adCampaign.updateAdGroup:
+    args: {"ad_group_id": "a95f69aa-dc92-5e3e-9802-b9284b2a431b", "campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.updateAdRateStrategy:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.updateBid:
+    args: {"ad_id": "b3808c1b-4c57-56ab-b8c1-bfa36a2379a7", "campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.updateBiddingStrategy:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.updateCampaignBudget:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.updateCampaignIdentification:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1"}
+  adCampaign.updateKeyword:
+    args: {"campaign_id": "e59237d9-8f4e-5bf3-832f-dd38285167c1", "keyword_id": "a65c2fb6-dfeb-5899-87ca-7b3ca0af84b6"}
+  adReport.get:
+    args: {"report_id": "6e01e9b2-51ee-5bff-aa30-e122e2d67e85"}
+  adReportMetadata.get:
+    args: {}
+  adReportTask.create:
+    args: {}
+  adReportTask.delete:
+    args: {"report_task_id": "c1347c30-9e15-5f1b-9188-2f99f5f895cb"}
+  adReportTask.get:
+    args: {"report_task_id": "c1347c30-9e15-5f1b-9188-2f99f5f895cb"}
+  adReportTask.list:
+    args: {}
+  advertisingEligibility.get:
+    args: {}
+  bulkCreateNegativeKeyword.bulkCreateNegativeKeyword:
+    args: {}
+  bulkCreateOffer.bulkCreateOffer:
+    args: {}
+  bulkCreateOrReplaceInventoryItem.bulkCreateOrReplaceInventoryItem:
+    args: {}
+  bulkCreateOrReplaceSalesTax.bulkCreateOrReplaceSalesTax:
+    args: {}
+  bulkGetInventoryItem.bulkGetInventoryItem:
+    args: {}
+  bulkMigrateListing.bulkMigrateListing:
+    args: {}
+  bulkPublishOffer.bulkPublishOffer:
+    args: {}
+  bulkUpdateNegativeKeyword.bulkUpdateNegativeKeyword:
+    args: {}
+  bulkUpdatePriceQuantity.bulkUpdatePriceQuantity:
+    args: {}
+  compatibilities.getCompatibilitiesBySpecification:
+    args: {}
+  compatibilities.getCompatibilityPropertyNames:
+    args: {}
+  compatibilities.getCompatibilityPropertyValues:
+    args: {}
+  compatibilities.getMultiCompatibilityPropertyValues:
+    args: {}
+  compatibilities.getProductCompatibilities:
+    args: {}
+  config.get:
+    args: {}
+  config.update:
+    args: {}
+  country.getSalesTaxJurisdictions:
+    args: {"countryCode": "US"}
+  customPolicy.create:
+    args: {}
+  customPolicy.get:
+    args: {"custom_policy_id": "3f747543-7a72-53f9-89aa-b075eb54c77d"}
+  customPolicy.list:
+    args: {}
+  customPolicy.update:
+    args: {"custom_policy_id": "3f747543-7a72-53f9-89aa-b075eb54c77d"}
+  customerServiceMetric.get:
+    args: {"customer_service_metric_type": "ITEM_NOT_AS_DESCRIBED", "evaluation_marketplace_id": "EBAY_US", "evaluation_type": "CURRENT"}
+  destination.create:
+    args: {}
+  destination.delete:
+    args: {"destination_id": "684c46c2-9c42-5663-a9aa-7ff299dbf4e1"}
+  destination.get:
+    args: {"destination_id": "684c46c2-9c42-5663-a9aa-7ff299dbf4e1"}
+  destination.list:
+    args: {}
+  destination.update:
+    args: {"destination_id": "684c46c2-9c42-5663-a9aa-7ff299dbf4e1"}
+  emailCampaign.create:
+    args: {}
+  emailCampaign.delete:
+    args: {"email_campaign_id": "ada@example.com"}
+  emailCampaign.get:
+    args: {"email_campaign_id": "ada@example.com"}
+  emailCampaign.getAudiences:
+    args: {"emailCampaignType": "ada@example.com"}
+  emailCampaign.getEmailPreview:
+    args: {"email_campaign_id": "ada@example.com"}
+  emailCampaign.getEmailReport:
+    args: {"endDate": "2026-04-10", "startDate": "2026-04-10"}
+  emailCampaign.list:
+    args: {}
+  emailCampaign.update:
+    args: {"email_campaign_id": "ada@example.com"}
+  fulfillmentPolicy.create:
+    args: {}
+  fulfillmentPolicy.delete:
+    args: {"fulfillmentPolicyId": "e8cf838b-6093-5554-afb8-d330615aeef6"}
+  fulfillmentPolicy.get:
+    args: {"fulfillmentPolicyId": "e8cf838b-6093-5554-afb8-d330615aeef6"}
+  fulfillmentPolicy.getFulfillmentPolicyByName:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329", "name": "Spring collection"}
+  fulfillmentPolicy.list:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  fulfillmentPolicy.update:
+    args: {"fulfillmentPolicyId": "e8cf838b-6093-5554-afb8-d330615aeef6"}
+  inventoryItem.create:
+    args: {"sku": "TOTE-1042"}
+  inventoryItem.createOrReplaceProductCompatibility:
+    args: {"sku": "TOTE-1042"}
+  inventoryItem.delete:
+    args: {"sku": "TOTE-1042"}
+  inventoryItem.deleteProductCompatibility:
+    args: {"sku": "TOTE-1042"}
+  inventoryItem.get:
+    args: {"sku": "TOTE-1042"}
+  inventoryItem.getProductCompatibility:
+    args: {"sku": "TOTE-1042"}
+  inventoryItem.list:
+    args: {}
+  inventoryItemGroup.create:
+    args: {"inventoryItemGroupKey": "northwind-inventoryitemgroupkey"}
+  inventoryItemGroup.delete:
+    args: {"inventoryItemGroupKey": "northwind-inventoryitemgroupkey"}
+  inventoryItemGroup.get:
+    args: {"inventoryItemGroupKey": "northwind-inventoryitemgroupkey"}
+  itemPriceMarkdown.create:
+    args: {}
+  itemPriceMarkdown.delete:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  itemPriceMarkdown.get:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  itemPriceMarkdown.update:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  itemPromotion.create:
+    args: {}
+  itemPromotion.delete:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  itemPromotion.get:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  itemPromotion.update:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  kyc.get:
+    args: {}
+  listing.createOrReplaceSkuLocationMapping:
+    args: {"listingId": "1ce55ee8-e583-5437-96e3-9ff1e56cf900", "sku": "TOTE-1042"}
+  listing.deleteSkuLocationMapping:
+    args: {"listingId": "1ce55ee8-e583-5437-96e3-9ff1e56cf900", "sku": "TOTE-1042"}
+  listing.getSkuLocationMapping:
+    args: {"listingId": "1ce55ee8-e583-5437-96e3-9ff1e56cf900", "sku": "TOTE-1042"}
+  location.create:
+    args: {"merchantLocationKey": "northwind-merchantlocationkey"}
+  location.delete:
+    args: {"merchantLocationKey": "northwind-merchantlocationkey"}
+  location.disableInventoryLocation:
+    args: {"merchantLocationKey": "northwind-merchantlocationkey"}
+  location.enableInventoryLocation:
+    args: {"merchantLocationKey": "northwind-merchantlocationkey"}
+  location.get:
+    args: {"merchantLocationKey": "northwind-merchantlocationkey"}
+  location.list:
+    args: {}
+  location.updateInventoryLocation:
+    args: {"merchantLocationKey": "northwind-merchantlocationkey"}
+  marketing.getReportMetadataForReportType:
+    args: {"report_type": "northwind-reporttype"}
+  marketplace.getAutomotivePartsCompatibilityPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getCategoryPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getClassifiedAdPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getCurrencies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getExtendedProducerResponsibilityPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getHazardousMaterialsLabels:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getItemConditionPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getListingStructurePolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getListingTypePolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getMotorsListingPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getNegotiatedPricePolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getProductSafetyLabels:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getRegulatoryPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getReturnPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getShippingPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  marketplace.getSiteVisibilityPolicies:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  negativeKeyword.create:
+    args: {}
+  negativeKeyword.get:
+    args: {"negative_keyword_id": "05e864c9-0217-53de-a89a-a047799d935d"}
+  negativeKeyword.list:
+    args: {}
+  negativeKeyword.update:
+    args: {"negative_keyword_id": "05e864c9-0217-53de-a89a-a047799d935d"}
+  notification.getSubscription:
+    args: {"subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  offer.create:
+    args: {}
+  offer.delete:
+    args: {"offerId": "9bc3cc34-94b6-5e9b-98aa-d0acec747793"}
+  offer.get:
+    args: {"offerId": "9bc3cc34-94b6-5e9b-98aa-d0acec747793"}
+  offer.getListingFees:
+    args: {}
+  offer.list:
+    args: {}
+  offer.publishOffer:
+    args: {"offerId": "9bc3cc34-94b6-5e9b-98aa-d0acec747793"}
+  offer.publishOfferByInventoryItemGroup:
+    args: {}
+  offer.update:
+    args: {"offerId": "9bc3cc34-94b6-5e9b-98aa-d0acec747793"}
+  offer.withdrawOffer:
+    args: {"offerId": "9bc3cc34-94b6-5e9b-98aa-d0acec747793"}
+  offer.withdrawOfferByInventoryItemGroup:
+    args: {}
+  orders.createShippingFulfillment:
+    args: {"orderId": "d05aa454-a0ff-50f4-a1ff-91fbf24a7b5e"}
+  orders.get:
+    args: {"orderId": "d05aa454-a0ff-50f4-a1ff-91fbf24a7b5e"}
+  orders.getShippingFulfillment:
+    args: {"fulfillmentId": "ae04a73f-bff0-574b-80f3-620faa0774f1", "orderId": "d05aa454-a0ff-50f4-a1ff-91fbf24a7b5e"}
+  orders.getShippingFulfillments:
+    args: {"orderId": "d05aa454-a0ff-50f4-a1ff-91fbf24a7b5e"}
+  orders.issueRefund:
+    args: {"order_id": "d05aa454-a0ff-50f4-a1ff-91fbf24a7b5e"}
+  orders.list:
+    args: {}
+  paymentDispute.acceptPaymentDispute:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8"}
+  paymentDispute.addEvidence:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8"}
+  paymentDispute.contestPaymentDispute:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8"}
+  paymentDispute.fetchEvidenceContent:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8", "evidence_id": "6a5ee443-809f-5131-bc0c-55da9a6ae31f", "file_id": "21d21a5c-98d9-59c7-9a58-f653e7ab7b75"}
+  paymentDispute.get:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8"}
+  paymentDispute.getActivities:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8"}
+  paymentDispute.updateEvidence:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8"}
+  paymentDispute.uploadEvidenceFile:
+    args: {"payment_dispute_id": "62708302-a428-5796-ac88-21ecdf341ca8"}
+  paymentDisputeSummary.list:
+    args: {}
+  paymentPolicy.create:
+    args: {}
+  paymentPolicy.delete:
+    args: {"payment_policy_id": "af27e435-dba2-5fe1-b09b-4084a3f8a541"}
+  paymentPolicy.get:
+    args: {"payment_policy_id": "af27e435-dba2-5fe1-b09b-4084a3f8a541"}
+  paymentPolicy.getPaymentPolicyByName:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329", "name": "Spring collection"}
+  paymentPolicy.list:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  paymentPolicy.update:
+    args: {"payment_policy_id": "af27e435-dba2-5fe1-b09b-4084a3f8a541"}
+  paymentsProgram.get:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329", "payments_program_type": "northwind-paymentsprogramtype"}
+  paymentsProgram.getPaymentsProgramOnboarding:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329", "payments_program_type": "northwind-paymentsprogramtype"}
+  privilege.list:
+    args: {}
+  program.getOptedInPrograms:
+    args: {}
+  program.optInToProgram:
+    args: {}
+  program.optOutOfProgram:
+    args: {}
+  promotion.getListingSet:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  promotion.list:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  promotion.pausePromotion:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  promotion.resumePromotion:
+    args: {"promotion_id": "e67feaf4-14bc-5d0d-81c3-060dda429203"}
+  promotionReport.list:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  promotionSummaryReport.get:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  rateTable.list:
+    args: {}
+  returnPolicy.create:
+    args: {}
+  returnPolicy.delete:
+    args: {"return_policy_id": "a7a18def-2f4a-5875-b7bf-87a19d24bb61"}
+  returnPolicy.get:
+    args: {"return_policy_id": "a7a18def-2f4a-5875-b7bf-87a19d24bb61"}
+  returnPolicy.getReturnPolicyByName:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329", "name": "Spring collection"}
+  returnPolicy.list:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  returnPolicy.update:
+    args: {"return_policy_id": "a7a18def-2f4a-5875-b7bf-87a19d24bb61"}
+  salesTax.create:
+    args: {"countryCode": "US", "jurisdictionId": "1a280408-0a48-5740-ad82-de1d43bc24fd"}
+  salesTax.delete:
+    args: {"countryCode": "US", "jurisdictionId": "1a280408-0a48-5740-ad82-de1d43bc24fd"}
+  salesTax.get:
+    args: {"countryCode": "US", "jurisdictionId": "1a280408-0a48-5740-ad82-de1d43bc24fd"}
+  salesTax.list:
+    args: {"country_code": "US"}
+  sellerStandardsProfile.findSellerStandardsProfiles:
+    args: {}
+  sellerStandardsProfile.get:
+    args: {"cycle": "northwind-cycle", "program": "northwind-program"}
+  shipping.getExcludeShippingLocations:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  shipping.getHandlingTimes:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  shipping.getShippingCarriers:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  shipping.getShippingLocations:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  shipping.getShippingServices:
+    args: {"marketplace_id": "0ed68e38-4a4f-535d-8447-a854e292f329"}
+  subscription.create:
+    args: {}
+  subscription.createSubscriptionFilter:
+    args: {"subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  subscription.delete:
+    args: {"subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  subscription.deleteSubscriptionFilter:
+    args: {"filter_id": "486e6f1b-2ae2-5f34-a7f1-147cd3b4e208", "subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  subscription.disableSubscription:
+    args: {"subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  subscription.enableSubscription:
+    args: {"subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  subscription.get:
+    args: {}
+  subscription.getSubscriptionFilter:
+    args: {"filter_id": "486e6f1b-2ae2-5f34-a7f1-147cd3b4e208", "subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  subscription.list:
+    args: {}
+  subscription.testSubscription:
+    args: {"subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  subscription.update:
+    args: {"subscription_id": "f789e22d-7c2c-591f-a5f2-cea951141117"}
+  trafficReport.get:
+    args: {}

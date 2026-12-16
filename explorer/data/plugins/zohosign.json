@@ -1,0 +1,1821 @@
+{
+  "id": "zohosign",
+  "displayName": "Zoho Sign",
+  "description": "Prepare and send signature requests, manage templates, and download signed documents with Zoho Sign.",
+  "npmPackageName": "@corsair-dev/zohosign",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 35,
+    "webhooks": 8,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "api_domain",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "zohosign.api.accounts.get",
+      "shortPath": "accounts.get",
+      "description": "Get the connected Zoho Sign account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "accounts",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.create",
+      "shortPath": "documents.create",
+      "description": "Create a new document.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ requests: { request_name: string, actions?: { recipient_name?: string, recipient_email?: string, action_type?: string, signing_order?: number, verify_recipient?: boolean, verification_type?: string, verification_code?: string, private_notes?: string, is_embedded?: boolean, in_person_name?: string, in_person_email?: string, language?: string, delivery_mode?: string }[], expiration_days?: number, is_sequential: boolean, email_reminders?: boolean, reminder_period?: number, request_type_id?: string, notes?: string, folder_id?: string, description?: string, redirect_pages?: { sign_success?: string, sign_completed?: string, sign_declined?: string, sign_later?: string } } }"
+          },
+          {
+            "key": "testing",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ request_status?: string | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, request_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, owner_first_name?: string | null, sign_percentage?: number | null, owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { image_string?: string | null, document_name?: string | null, pages?: { image_string?: string | null, page?: number | null, is_thumbanil?: boolean | null }[] | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, self_sign?: boolean | null, in_process?: boolean | null, validity?: number | null, request_type_name?: string | null, request_id?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { verify_recipient?: boolean | null, is_bulk?: boolean | null, action_id?: string | null, action_type?: string | null, recipient_email?: string | null, signing_order?: number | null, send_completed_document?: boolean | null, recipient_name?: string | null, allow_signing?: boolean | null, action_status?: string | null }[] | null, attachment_size?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.createSendingLink",
+      "shortPath": "documents.createSendingLink",
+      "description": "Generate an embedded sending URL for a draft document.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.createSigningLink",
+      "shortPath": "documents.createSigningLink",
+      "description": "Generate a short-lived embedded signing URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "action_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "host",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sign_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.delete",
+      "shortPath": "documents.delete",
+      "description": "Deleting a document moves it to trash.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of document to be deleted."
+          },
+          {
+            "key": "recall_inprogress",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.download",
+      "shortPath": "documents.download",
+      "description": "Retrieve the downloadable PDF content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of the content to be downloaded"
+          },
+          {
+            "key": "with_coc",
+            "optional": true,
+            "type": "boolean",
+            "description": "Download completion certificate along with document."
+          },
+          {
+            "key": "merge",
+            "optional": true,
+            "type": "boolean",
+            "description": "All signed documents will be merged along with the completion certificate."
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "Enter your document's password"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.downloadCertificate",
+      "shortPath": "documents.downloadCertificate",
+      "description": "Retrieves the completion certificate.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of the content to be downloaded"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.downloadFile",
+      "shortPath": "documents.downloadFile",
+      "description": "Retrieve the PDF content of a particular file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of the content."
+          },
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string",
+            "description": "Document ID of the file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.extend",
+      "shortPath": "documents.extend",
+      "description": "Extend document validity.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of document."
+          },
+          {
+            "key": "expire_by",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.get",
+      "shortPath": "documents.get",
+      "description": "Get details of particular document.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of the document for which details to be fetched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ request_status?: string | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, request_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, owner_first_name?: string | null, sign_percentage?: number | null, owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { document_name?: string | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, self_sign?: boolean | null, in_process?: boolean | null, validity?: number | null, request_type_name?: string | null, request_id?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { verify_recipient?: boolean | null, is_bulk?: boolean | null, action_id?: string | null, action_type?: string | null, recipient_email?: string | null, signing_order?: number | null, send_completed_document?: boolean | null, recipient_name?: string | null, allow_signing?: boolean | null, action_status?: string | null }[] | null, attachment_size?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.getFieldData",
+      "shortPath": "documents.getFieldData",
+      "description": "Retrieve the filled field data for a particular document.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of the document."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "document_form_data",
+            "optional": true,
+            "type": "{ request_name?: string | null, zsdocumentid?: string | null, actions?: { signed_time?: string | null, action_type?: string | null, recipient_email?: string | null, recipient_name?: string | null, fields?: { field_label?: string | null, field_value?: string | null }[] | null }[] | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.list",
+      "shortPath": "documents.list",
+      "description": "Get the list of all the documents in your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ page_context: { row_count?: number, start_index?: number, sort_column?: string, sort_order?: ASC | DESC, search_columns?: { request_name?: string, folder_name?: string, owner_full_name?: string, recipient_email?: string, recipient_name?: string, form_name?: string, template_name?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ request_status?: string | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, request_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, owner_first_name?: string | null, sign_percentage?: number | null, owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { document_name?: string | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, self_sign?: boolean | null, in_process?: boolean | null, validity?: number | null, request_type_name?: string | null, request_id?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { verify_recipient?: boolean | null, is_bulk?: boolean | null, action_id?: string | null, action_type?: string | null, recipient_email?: string | null, signing_order?: number | null, send_completed_document?: boolean | null, recipient_name?: string | null, allow_signing?: boolean | null, action_status?: string | null }[] | null, attachment_size?: number | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_context",
+            "optional": true,
+            "type": "{ has_more_rows?: boolean | null, row_count?: number | null, start_index?: number | null, total_count?: number | null, sort_column?: string | null, sort_order?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.markForCorrection",
+      "shortPath": "documents.markForCorrection",
+      "description": "Correct document in Zoho Sign.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of the document to be corrected"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "request_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.recall",
+      "shortPath": "documents.recall",
+      "description": "Recall a document to cancel the signing process.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID of the document which to be recalled."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "action_time",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.remind",
+      "shortPath": "documents.remind",
+      "description": "Reminder is sent to the person who needs to sign.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID to which the reminder to be sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.send",
+      "shortPath": "documents.send",
+      "description": "Send an existing document for signature.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ requests: { actions: { verify_recipient?: boolean, action_id?: string, action_type?: string, private_notes?: string, signing_order?: number, fields?: Record<string, { field_type_name?: string, text_property?: { font?: string, font_size?: number, font_color?: string, max_field_length?: number, is_bold?: boolean, is_italic?: boolean }, field_category?: string, field_label?: string, is_mandatory?: boolean, page_no?: number, document_id?: string, field_name?: string, action_id?: string, x_coord?: number, y_coord?: number, abs_height?: number, abs_width?: number }[]> | { field_type_name?: string, text_property?: { font?: string, font_size?: number, font_color?: string, max_field_length?: number, is_bold?: boolean, is_italic?: boolean }, field_category?: string, field_label?: string, is_mandatory?: boolean, page_no?: number, document_id?: string, field_name?: string, action_id?: string, x_coord?: number, y_coord?: number, abs_height?: number, abs_width?: number }[], is_embedded?: boolean, in_person_name?: string, in_person_email?: string, language?: string, verification_code?: string, delivery_mode?: string }[], request_type_id?: string, notes?: string, folder_id?: string, description?: string, redirect_pages?: { sign_success?: string, sign_completed?: string, sign_declined?: string, sign_later?: string } } }"
+          },
+          {
+            "key": "testing",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ request_status?: string | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, request_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, owner_first_name?: string | null, sign_percentage?: number | null, owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { image_string?: string | null, document_name?: string | null, pages?: { image_string?: string | null, page?: number | null, is_thumbanil?: boolean | null }[] | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, self_sign?: boolean | null, in_process?: boolean | null, validity?: number | null, request_type_name?: string | null, request_id?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { verify_recipient?: boolean | null, is_bulk?: boolean | null, action_id?: string | null, action_type?: string | null, recipient_email?: string | null, signing_order?: number | null, send_completed_document?: boolean | null, allow_signing?: boolean | null, fields?: { field_id?: string | null, field_type_id?: string | null, text_property?: { font?: string | null, font_size?: number | null, font_color?: string | null, max_field_length?: number | null, is_bold?: boolean | null, is_italic?: boolean | null, is_read_only?: boolean | null } | null, field_category?: string | null, field_label?: string | null, is_mandatory?: boolean | null, page_no?: number | null, document_id?: string | null, field_name?: string | null, abs_width?: number | null, action_id?: string | null, y_coord?: number | null, field_type_name?: string | null, x_coord?: number | null, abs_height?: number | null }[] | null, recipient_name?: string | null, action_status?: string | null }[] | null, attachment_size?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documents.update",
+      "shortPath": "documents.update",
+      "description": "Update an existing document.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "Request ID"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ requests: { request_name?: string, actions?: { recipient_name?: string, recipient_email?: string, action_type?: string, action_id?: string, private_notes?: string, signing_order?: number, is_bulk?: boolean, verify_recipient?: boolean, verification_type?: string, is_embedded?: boolean, in_person_name?: string, in_person_email?: string, language?: string, verification_code?: string, delivery_mode?: string }[], notes?: string, expiration_days?: number, is_sequential?: boolean, description?: string, email_reminders?: boolean, reminder_period?: number, validity?: number, request_type_id?: string, folder_id?: string, redirect_pages?: { sign_success?: string, sign_completed?: string, sign_declined?: string, sign_later?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ request_status?: string | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, request_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, owner_first_name?: string | null, sign_percentage?: number | null, owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { image_string?: string | null, document_name?: string | null, pages?: { image_string?: string | null, page?: number | null, is_thumbanil?: boolean | null }[] | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, self_sign?: boolean | null, in_process?: boolean | null, validity?: number | null, request_type_name?: string | null, request_id?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { verify_recipient?: boolean | null, is_bulk?: boolean | null, action_id?: string | null, action_type?: string | null, recipient_email?: string | null, signing_order?: number | null, send_completed_document?: boolean | null, recipient_name?: string | null, allow_signing?: boolean | null, action_status?: string | null }[] | null, attachment_size?: number | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documentTypes.create",
+      "shortPath": "documentTypes.create",
+      "description": "Create a new document type.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ request_types: { request_type_name: string, request_type_description?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "request_types",
+            "optional": true,
+            "type": "{ request_type_description?: string | null, request_type_name?: string | null, request_type_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documentTypes.list",
+      "shortPath": "documentTypes.list",
+      "description": "Find the document type.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "request_types",
+            "optional": true,
+            "type": "{ request_type_description?: string | null, request_type_name?: string | null, request_type_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.documentTypes.update",
+      "shortPath": "documentTypes.update",
+      "description": "Update the existing document type.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_type_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Request Type ID which is to be updated."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ request_types: { request_type_name: string, request_type_description?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "request_types",
+            "optional": true,
+            "type": "{ request_type_description?: string | null, request_type_name?: string | null, request_type_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.fieldTypes.list",
+      "shortPath": "fieldTypes.list",
+      "description": "Retrieve all field types.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "field_types",
+            "optional": true,
+            "type": "{ field_type_id?: number | string | null, field_category?: string | null, is_mandatory?: boolean | null, field_type_name?: string | null }[] | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a new folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ folders: { folder_name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ folder_name?: string | null, folder_id?: number | string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "Fetch the list of folders in your account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ folder_name?: string | null, folder_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.signerGroups.create",
+      "shortPath": "signerGroups.create",
+      "description": "Create a group of eligible signers.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ signing_group_name: string, recipients: { recipient_name: string, recipient_email: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "signing_groups",
+            "optional": true,
+            "type": "{ signing_group_id?: string | null, signing_group_name?: string | null, signing_group_count?: number | null, recipients?: { recipient_name?: string | null, recipient_email?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.signerGroups.list",
+      "shortPath": "signerGroups.list",
+      "description": "List signer groups, with an optional name filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ page_context: { row_count?: number, start_index?: number, sort_column?: string, sort_order?: ASC | DESC, search_columns?: { signing_group_name?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "signing_groups",
+            "optional": true,
+            "type": "{ signing_group_id?: string | null, signing_group_name?: string | null, signing_group_count?: number | null, recipients?: { recipient_name?: string | null, recipient_email?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "page_context",
+            "optional": true,
+            "type": "{ has_more_rows?: boolean | null, row_count?: number | null, start_index?: number | null, total_count?: number | null, sort_column?: string | null, sort_order?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.signerGroups.listRecipients",
+      "shortPath": "signerGroups.listRecipients",
+      "description": "List the recipients in a signer group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signing_group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ page_context: { row_count?: number, start_index?: number, sort_column?: string, sort_order?: ASC | DESC, search_columns?: {} } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ recipient_name?: string | null, recipient_email?: string | null }[] | null"
+          },
+          {
+            "key": "page_context",
+            "optional": true,
+            "type": "{ has_more_rows?: boolean | null, row_count?: number | null, start_index?: number | null, total_count?: number | null, sort_column?: string | null, sort_order?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.signerGroups.update",
+      "shortPath": "signerGroups.update",
+      "description": "Update a group of eligible signers.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signing_group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ signing_group_name?: string, recipients?: { recipient_id?: string, recipient_name?: string, recipient_email?: string }[], delete_ids?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "signing_groups",
+            "optional": true,
+            "type": "{ signing_group_id?: string | null, signing_group_name?: string | null, signing_group_count?: number | null, recipients?: { recipient_name?: string | null, recipient_email?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a template in Zoho Sign.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ templates: { template_name: string, expiration_days?: number, is_sequential?: boolean, email_reminders?: boolean, reminder_period?: number, actions?: { action_type?: string, signing_order?: number, role?: string, verify_recipient?: boolean, verification_type?: string, verification_code?: string, private_notes?: string }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "{ owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { image_string?: string | null, document_name?: string | null, pages?: { image_string?: string | null, page?: number | null, is_thumbanil?: boolean | null }[] | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, template_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, template_id?: string | null, validity?: number | null, request_type_name?: string | null, owner_first_name?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { is_host?: boolean | null, verify_recipient?: boolean | null, role?: string | null, action_id?: string | null, action_type?: string | null, private_notes?: string | null, signing_order?: number | null }[] | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.templates.createEditingLink",
+      "shortPath": "templates.createEditingLink",
+      "description": "Generate an embedded editing URL for a template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete a particular template.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string",
+            "description": "Template ID which is to be delated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Get the details of particular template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string",
+            "description": "Template ID of which the details to be fetched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "{ owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { image_string?: string | null, document_name?: string | null, pages?: { image_string?: string | null, page?: number | null, is_thumbanil?: boolean | null }[] | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, document_fields?: { document_id?: string | null, fields?: { field_id?: string | null, field_type_id?: string | null, text_property?: { font?: string | null, font_size?: number | null, font_color?: string | null, max_field_length?: number | null, is_bold?: boolean | null, is_italic?: boolean | null, is_read_only?: boolean | null } | null, field_category?: string | null, field_label?: string | null, is_mandatory?: boolean | null, page_no?: number | null, document_id?: string | null, field_name?: string | null, abs_width?: number | null, action_id?: string | null, y_coord?: number | null, field_type_name?: string | null, x_coord?: number | null, abs_height?: number | null }[] | null }[] | null, description?: string | null, template_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, template_id?: string | null, validity?: number | null, request_type_name?: string | null, owner_first_name?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { is_host?: boolean | null, verify_recipient?: boolean | null, role?: string | null, recipient_email?: string | null, action_id?: string | null, action_type?: string | null, private_notes?: string | null, signing_order?: number | null, recipient_name?: string | null, fields?: { field_id?: string | null, field_type_id?: string | null, field_category?: string | null, field_label?: string | null, is_mandatory?: boolean | null, page_no?: number | null, document_id?: string | null, field_name?: string | null, abs_width?: number | null, action_id?: string | null, y_coord?: number | null, field_type_name?: string | null, x_coord?: number | null, abs_height?: number | null }[] | null }[] | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "Get the list of templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ page_context: { row_count?: number, start_index?: number, sort_column?: string, sort_order?: ASC | DESC, search_columns?: {} } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "{ owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { document_name?: string | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, template_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, template_id?: string | null, validity?: number | null, request_type_name?: string | null, owner_first_name?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { is_host?: boolean | null, verify_recipient?: boolean | null, role?: string | null, action_id?: string | null, action_type?: string | null, private_notes?: string | null, signing_order?: number | null }[] | null }[] | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "page_context",
+            "optional": true,
+            "type": "{ has_more_rows?: boolean | null, row_count?: number | null, start_index?: number | null, total_count?: number | null, sort_column?: string | null, sort_order?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.templates.send",
+      "shortPath": "templates.send",
+      "description": "Send an existing template for signing.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string",
+            "description": "Template ID which is to be delated."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ templates: { actions: { action_id?: string, action_type?: string, role?: string, recipient_name?: string, recipient_email?: string, verify_recipient?: boolean }[], notes?: string, field_data?: { field_text_data?: Record<string, string>, field_boolean_data?: Record<string, boolean>, field_date_data?: Record<string, string> } } }"
+          },
+          {
+            "key": "is_quicksend",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "requests",
+            "optional": true,
+            "type": "{ request_status?: string | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, description?: string | null, request_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, owner_first_name?: string | null, sign_percentage?: number | null, owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { document_name?: string | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null, pages?: { image_string?: string | null, page?: number | null, is_thumbnail?: boolean | null }[] | null }[] | null, self_sign?: boolean | null, in_process?: boolean | null, validity?: number | null, request_type_name?: string | null, request_id?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { verify_recipient?: boolean | null, is_bulk?: boolean | null, action_id?: string | null, action_type?: string | null, recipient_email?: string | null, signing_order?: number | null, send_completed_document?: boolean | null, recipient_name?: string | null, allow_signing?: boolean | null, action_status?: string | null, fields?: { field_id?: string | null, field_name?: string | null, field_category?: string | null, field_label?: string | null, document_id?: string | null, action_id?: string | null, page_no?: number | null, is_mandatory?: boolean | null }[] | null }[] | null, expire_by?: number | null, attachment_size?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Update an existing template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string",
+            "description": "Template ID which is to be updated."
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ templates: { document_fields?: { fields?: { text_fields?: { field_type_id?: string, field_name?: string, field_label?: string, document_id?: string, field_category?: string, is_mandatory?: boolean, page_no?: number, x_coord?: number, y_coord?: number, abs_height?: number, abs_width?: number, text_property?: { font?: string, font_size?: number, font_color?: string } }[] }, document_id?: string }[], actions?: { action_id?: string, action_type?: string, signing_order?: number, role?: string, recipient_name?: string, recipient_email?: string, recipient_phonenumber?: string, recipient_countrycode?: string, is_embedded?: boolean, verify_recipient?: boolean, verification_type?: string, verification_code?: string, private_notes?: string, fields?: { image_fields?: { field_type_id?: string, field_name?: string, field_type_name?: string, field_label?: string, field_category?: string, document_id?: string, action_id?: string, is_mandatory?: boolean, page_no?: number, x_coord?: number, y_coord?: number, abs_height?: number, abs_width?: number, is_resizable?: boolean }[] } }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "templates",
+            "optional": true,
+            "type": "{ owner_email?: string | null, created_time?: number | null, email_reminders?: boolean | null, document_ids?: { image_string?: string | null, document_name?: string | null, pages?: { image_string?: string | null, page?: number | null, is_thumbanil?: boolean | null }[] | null, document_size?: number | null, document_order?: string | null, is_editable?: boolean | null, total_pages?: number | null, document_id?: string | null }[] | null, notes?: string | null, reminder_period?: number | null, owner_id?: string | null, document_fields?: { document_id?: string | null, fields?: { field_id?: string | null, field_type_id?: string | null, text_property?: { font?: string | null, font_size?: number | null, font_color?: string | null, max_field_length?: number | null, is_bold?: boolean | null, is_italic?: boolean | null, is_read_only?: boolean | null } | null, field_category?: string | null, field_label?: string | null, is_mandatory?: boolean | null, page_no?: number | null, document_id?: string | null, field_name?: string | null, abs_width?: number | null, action_id?: string | null, y_coord?: number | null, field_type_name?: string | null, x_coord?: number | null, abs_height?: number | null }[] | null }[] | null, description?: string | null, template_name?: string | null, modified_time?: number | null, is_deleted?: boolean | null, expiration_days?: number | null, is_sequential?: boolean | null, template_id?: string | null, validity?: number | null, request_type_name?: string | null, owner_first_name?: string | null, request_type_id?: string | null, owner_last_name?: string | null, actions?: { is_host?: boolean | null, verify_recipient?: boolean | null, role?: string | null, recipient_email?: string | null, action_id?: string | null, action_type?: string | null, private_notes?: string | null, signing_order?: number | null, recipient_name?: string | null, fields?: { field_id?: string | null, field_type_id?: string | null, field_category?: string | null, field_label?: string | null, is_mandatory?: boolean | null, page_no?: number | null, document_id?: string | null, field_name?: string | null, abs_width?: number | null, action_id?: string | null, y_coord?: number | null, field_type_name?: string | null, x_coord?: number | null, abs_height?: number | null }[] | null }[] | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohosign.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users in the connected Zoho Sign account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ page_context: { row_count?: number, start_index?: number, sort_column?: string, sort_order?: ASC | DESC, search_columns?: {} } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "page_context",
+            "optional": true,
+            "type": "{ has_more_rows?: boolean | null, row_count?: number | null, start_index?: number | null, total_count?: number | null, sort_column?: string | null, sort_order?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "zohosign.webhooks.documents.completed",
+      "shortPath": "documents.completed",
+      "description": "All recipients completed their actions.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestCompleted, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestCompleted, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            completed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zohosign.webhooks.documents.expired",
+      "shortPath": "documents.expired",
+      "description": "The signature request expired.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestExpired, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestExpired, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            expired: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zohosign.webhooks.documents.forwarded",
+      "shortPath": "documents.forwarded",
+      "description": "A recipient reassigned the signature request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestForwarded, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestForwarded, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            forwarded: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zohosign.webhooks.documents.recalled",
+      "shortPath": "documents.recalled",
+      "description": "The sender recalled the signature request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestRecalled, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestRecalled, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            recalled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zohosign.webhooks.documents.rejected",
+      "shortPath": "documents.rejected",
+      "description": "A recipient rejected the request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestRejected, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestRejected, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            rejected: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zohosign.webhooks.documents.signed",
+      "shortPath": "documents.signed",
+      "description": "A recipient signed the request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestSigningSuccess, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestSigningSuccess, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            signed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zohosign.webhooks.documents.submitted",
+      "shortPath": "documents.submitted",
+      "description": "A request was sent for signature.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestSubmitted, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestSubmitted, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            submitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "zohosign.webhooks.documents.viewed",
+      "shortPath": "documents.viewed",
+      "description": "A recipient viewed the signature request.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ operation_type: RequestViewed, action_id?: string | null, performed_at?: number | null }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { operation_type: RequestViewed, action_id?: string | null, performed_at?: number | null }, requests: { request_id: string, org_id?: string | null, request_status?: string | null, document_ids?: { document_id?: string | null }[] | null } }",
+      "usageExample": "zohosign({\n    webhookHooks: {\n        documents: {\n            viewed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "files"
+}

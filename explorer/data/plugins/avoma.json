@@ -1,0 +1,3793 @@
+{
+  "id": "avoma",
+  "displayName": "Avoma",
+  "description": "Manage meetings, recording metadata, notes, calls, scorecards, and webhook subscriptions (54 operations).",
+  "npmPackageName": "@corsair-dev/avoma",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 54,
+    "webhooks": 4,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "avoma.api.calls.create",
+      "shortPath": "calls.create",
+      "description": "Register an external call with Avoma for recording and analysis.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "additional_details",
+            "optional": true,
+            "type": "string | null",
+            "description": "Additional details of the call. This should be a JSON object."
+          },
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the call was answered, e.g true, false"
+          },
+          {
+            "key": "crm_association",
+            "optional": true,
+            "type": "{ crm_obj_id?: string, crm_obj_type?: string }[]",
+            "description": "CRM association object"
+          },
+          {
+            "key": "direction",
+            "optional": false,
+            "type": "string | null",
+            "description": "Direction of the call, e.g. Inbound, Outbound"
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "End time of the call."
+          },
+          {
+            "key": "external_id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique id of the call from the dialer system like hubspot, twilio, zoom, etc."
+          },
+          {
+            "key": "frm",
+            "optional": false,
+            "type": "string | null",
+            "description": "Phone number from which call was made."
+          },
+          {
+            "key": "frm_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the caller who made the call."
+          },
+          {
+            "key": "is_voicemail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Indicates if the call is a voicemail."
+          },
+          {
+            "key": "participants",
+            "optional": false,
+            "type": "{ crm_association?: { crm_obj_id?: string, crm_obj_type?: string }[], email: string, name?: string }[]",
+            "description": "List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma."
+          },
+          {
+            "key": "recording_url",
+            "optional": false,
+            "type": "string | null",
+            "description": "URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "string | null",
+            "description": "Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc."
+          },
+          {
+            "key": "start_at",
+            "optional": false,
+            "type": "string | null",
+            "description": "Start time of the call."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string | null",
+            "description": "Phone number to which call was made."
+          },
+          {
+            "key": "to_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the person to whom call was made."
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ language?: string, speakers: { id: string, email?: string | null, name?: string | null }[], phrases: { speaker_id: string, start: number, end: number, text: string }[] }",
+            "description": "Optional transcript of the call with speakers. When given, Avoma stores it instead of transcribing the recording, then generates notes from it. The user in user_email must have the recording feature and recording minutes left; otherwise the request fails with 403. Not supported when source is platform. Send the request as JSON to include a transcript."
+          },
+          {
+            "key": "user_email",
+            "optional": false,
+            "type": "string",
+            "description": "Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "additional_details",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Additional details of the call. This should be a JSON object."
+          },
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the call was answered, e.g true, false"
+          },
+          {
+            "key": "crm_association",
+            "optional": true,
+            "type": "{ crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null",
+            "description": "CRM association object"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Direction of the call, e.g. Inbound, Outbound"
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "End time of the call."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique id of the call from the dialer system like hubspot, twilio, zoom, etc."
+          },
+          {
+            "key": "frm",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Phone number from which call was made."
+          },
+          {
+            "key": "frm_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the caller who made the call."
+          },
+          {
+            "key": "is_voicemail",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if the call is a voicemail."
+          },
+          {
+            "key": "meeting",
+            "optional": true,
+            "type": "{ created?: string | null, end_at?: string | null | null, external_id?: string | null, id?: number | null, is_call?: boolean | null, is_disclaimer_added?: boolean | null, is_dummy?: boolean | null, is_impromptu?: boolean | null, is_internal?: boolean | null, is_original?: boolean | null, is_private?: boolean | null, is_split_processed?: boolean | null, location?: string | null | null, meeting_url?: string | null | null, modified?: string | null, org_not_found?: boolean | null, organization?: number | null | null, organizer_email?: string | null, original_meeting?: number | null | null, original_model_counts?: {} | null | null, original_org_count?: number | null, recurring_master?: number | null | null, start_at?: string | null | null, state?: string | null, subject?: string | null | null, uuid?: string | null } | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ created?: string | null, domain?: string | null, id?: number | null, is_marked_for_deletion?: boolean | null, modified?: string | null, name?: string | null, timezone?: string | null, uuid?: string | null } | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ crm_association?: { crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null, email?: string | null, name?: string | null }[] | null",
+            "description": "List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma."
+          },
+          {
+            "key": "recording_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc."
+          },
+          {
+            "key": "start_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Start time of the call."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Phone number to which call was made."
+          },
+          {
+            "key": "to_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the person to whom call was made."
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.calls.get",
+      "shortPath": "calls.get",
+      "description": "Retrieve the Avoma call registered with this external identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "additional_details",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Additional details of the call. This should be a JSON object."
+          },
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the call was answered, e.g true, false"
+          },
+          {
+            "key": "crm_association",
+            "optional": true,
+            "type": "{ crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null",
+            "description": "CRM association object"
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Direction of the call, e.g. Inbound, Outbound"
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "End time of the call."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique id of the call from the dialer system like hubspot, twilio, zoom, etc."
+          },
+          {
+            "key": "frm",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Phone number from which call was made."
+          },
+          {
+            "key": "frm_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the caller who made the call."
+          },
+          {
+            "key": "is_voicemail",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if the call is a voicemail."
+          },
+          {
+            "key": "meeting",
+            "optional": true,
+            "type": "{ created?: string | null, end_at?: string | null | null, external_id?: string | null, id?: number | null, is_call?: boolean | null, is_disclaimer_added?: boolean | null, is_dummy?: boolean | null, is_impromptu?: boolean | null, is_internal?: boolean | null, is_original?: boolean | null, is_private?: boolean | null, is_split_processed?: boolean | null, location?: string | null | null, meeting_url?: string | null | null, modified?: string | null, org_not_found?: boolean | null, organization?: number | null | null, organizer_email?: string | null, original_meeting?: number | null | null, original_model_counts?: {} | null | null, original_org_count?: number | null, recurring_master?: number | null | null, start_at?: string | null | null, state?: string | null, subject?: string | null | null, uuid?: string | null } | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ created?: string | null, domain?: string | null, id?: number | null, is_marked_for_deletion?: boolean | null, modified?: string | null, name?: string | null, timezone?: string | null, uuid?: string | null } | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ crm_association?: { crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null, email?: string | null, name?: string | null }[] | null",
+            "description": "List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma."
+          },
+          {
+            "key": "recording_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc."
+          },
+          {
+            "key": "start_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Start time of the call."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Phone number to which call was made."
+          },
+          {
+            "key": "to_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the person to whom call was made."
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.calls.list",
+      "shortPath": "calls.list",
+      "description": "List calls using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve calls started at or started after given date-time(UTC)."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve calls started at or started before given date-time(UTC)."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string",
+            "description": "- `inbound`: Get only inbound calls. - `outbound`: Get only outbound calls."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number from the next link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ additional_details?: string | null | null, answered?: boolean | null | null, crm_association?: { crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null, direction?: string | null | null, end_at?: string | null | null, external_id?: string | null, frm?: string | null | null, frm_name?: string | null | null, is_voicemail?: boolean | null, meeting?: { created?: string | null, end_at?: string | null | null, external_id?: string | null, id?: number | null, is_call?: boolean | null, is_disclaimer_added?: boolean | null, is_dummy?: boolean | null, is_impromptu?: boolean | null, is_internal?: boolean | null, is_original?: boolean | null, is_private?: boolean | null, is_split_processed?: boolean | null, location?: string | null | null, meeting_url?: string | null | null, modified?: string | null, org_not_found?: boolean | null, organization?: number | null | null, organizer_email?: string | null, original_meeting?: number | null | null, original_model_counts?: {} | null | null, original_org_count?: number | null, recurring_master?: number | null | null, start_at?: string | null | null, state?: string | null, subject?: string | null | null, uuid?: string | null } | null, organization?: { created?: string | null, domain?: string | null, id?: number | null, is_marked_for_deletion?: boolean | null, modified?: string | null, name?: string | null, timezone?: string | null, uuid?: string | null } | null, participants?: { crm_association?: { crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null, email?: string | null, name?: string | null }[] | null, recording_url?: string | null | null, source?: string | null | null, start_at?: string | null | null, state?: string | null, to?: string | null | null, to_name?: string | null | null, user_email?: string | null, subject?: string | null | null, meeting_purpose_uuid?: string | null | null, meeting_outcome_uuid?: string | null | null }[] | null",
+            "description": "Actual response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.calls.update",
+      "shortPath": "calls.update",
+      "description": "Update an external call already registered in Avoma.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_id",
+            "optional": false,
+            "type": "string",
+            "description": "External ID of the call to update"
+          },
+          {
+            "key": "additional_details",
+            "optional": true,
+            "type": "string",
+            "description": "Additional call metadata in JSON format"
+          },
+          {
+            "key": "is_voicemail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the call is a voicemail"
+          },
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the call was answered"
+          },
+          {
+            "key": "frm_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the caller (from participant)"
+          },
+          {
+            "key": "to_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the callee (to participant)"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Meeting subject/topic"
+          },
+          {
+            "key": "meeting_purpose_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Unique ID of the meeting purpose/type"
+          },
+          {
+            "key": "meeting_outcome_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Unique ID of the meeting outcome"
+          },
+          {
+            "key": "crm_association",
+            "optional": true,
+            "type": "{ crm_obj_id?: string, crm_obj_type?: string }[]",
+            "description": "CRM association object"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique id of the call from the dialer system like hubspot, twilio, zoom, etc."
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email of the user who made or received the call. This should be an Avoma user's email. License for this user will be used to process the call."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: number | null, created?: string | null, modified?: string | null, uuid?: string | null, name?: string | null, domain?: string | null, timezone?: string | null, is_marked_for_deletion?: boolean | null } | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "frm",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Phone number from which call was made."
+          },
+          {
+            "key": "frm_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the caller who made the call."
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Phone number to which call was made."
+          },
+          {
+            "key": "to_name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Name of the person to whom call was made."
+          },
+          {
+            "key": "start_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Start time of the call."
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "End time of the call."
+          },
+          {
+            "key": "recording_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the recording of the call. This will be used to download the recording by avoma for processing, so should be a public URL."
+          },
+          {
+            "key": "direction",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Direction of the call, e.g. Inbound, Outbound"
+          },
+          {
+            "key": "answered",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the call was answered, e.g true, false"
+          },
+          {
+            "key": "additional_details",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Additional details of the call. This should be a JSON object."
+          },
+          {
+            "key": "meeting",
+            "optional": true,
+            "type": "{ id?: number | null, created?: string | null, modified?: string | null, uuid?: string | null, subject?: string | null | null, organizer_email?: string | null, external_id?: string | null, state?: string | null, start_at?: string | null | null, end_at?: string | null | null, location?: string | null | null, meeting_url?: string | null | null, is_call?: boolean | null, is_internal?: boolean | null, is_dummy?: boolean | null, is_impromptu?: boolean | null, is_private?: boolean | null, is_disclaimer_added?: boolean | null, is_original?: boolean | null, is_split_processed?: boolean | null, original_model_counts?: {} | null | null, original_org_count?: number | null, org_not_found?: boolean | null, organization?: number | null | null, recurring_master?: number | null | null, original_meeting?: number | null | null } | null"
+          },
+          {
+            "key": "is_voicemail",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if the call is a voicemail."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Lowercase string indicating the source of the call, e.g. zoom, zoomphone, twilio, phoneburner, ringcentral, aircall, etc."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Subject of the meeting associated with the call."
+          },
+          {
+            "key": "meeting_purpose_uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "UUID of the meeting purpose/type associated with the call."
+          },
+          {
+            "key": "meeting_outcome_uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "UUID of the meeting outcome associated with the call."
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ email?: string | null, name?: string | null, crm_association?: { crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null }[] | null",
+            "description": "List of participants in the call. First entry should be of the prospect or lead with whom the call happened. This will be used in formulating the subject of the call in Avoma."
+          },
+          {
+            "key": "crm_association",
+            "optional": true,
+            "type": "{ crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null",
+            "description": "CRM association object"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ language?: string | null, speakers?: { id?: string | null, email?: string | null | null, name?: string | null | null }[] | null, phrases?: { speaker_id?: string | null, start?: number | null, end?: number | null, text?: string | null }[] | null } | null",
+            "description": "Optional transcript of the call with speakers. When given, Avoma stores it instead of transcribing the recording, then generates notes from it. The user in user_email must have the recording feature and recording minutes left; otherwise the request fails with 403. Not supported when source is platform."
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.customCategories.get",
+      "shortPath": "customCategories.get",
+      "description": "Get Custom Category using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the custom category."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "av_field_mapping",
+            "optional": true,
+            "type": "{} | null",
+            "description": "AV field mapping of the custom category."
+          },
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string | null",
+            "description": "Background color of the custom category."
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Is default custom category."
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null",
+            "description": "Key of the custom category."
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Keywords of the custom category."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the custom category."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number | null",
+            "description": "Order of the custom category."
+          },
+          {
+            "key": "prompts",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Prompts of the custom category."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ aug_notes_enabled?: boolean | null, keyword_notes_enabled?: boolean | null, keyword_tracking_enabled?: boolean | null, meeting_type_rule?: number | null, meeting_types_blacklisted?: string[] | null, meeting_types_whitelisted?: string[] | null, prompt_extract_length?: string | null, prompt_extract_strategy?: string | null, prompt_notes_enabled?: boolean | null } | null",
+            "description": "Settings of the custom category."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "UUID of the custom category."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.customCategories.list",
+      "shortPath": "customCategories.list",
+      "description": "List Custom Categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "o",
+            "optional": true,
+            "type": "start_at | -start_at | modified | -modified | name | -name | background_color | -background_color",
+            "description": "To specify the ordering of the custom category list. Default is descending order."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number from the next link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ av_field_mapping?: {} | null, background_color?: string | null, is_default?: boolean | null, key?: string | null, keywords?: string[] | null, name?: string | null, order?: number | null, prompts?: string[] | null, settings?: { aug_notes_enabled?: boolean | null, keyword_notes_enabled?: boolean | null, keyword_tracking_enabled?: boolean | null, meeting_type_rule?: number | null, meeting_types_blacklisted?: string[] | null, meeting_types_whitelisted?: string[] | null, prompt_extract_length?: string | null, prompt_extract_strategy?: string | null, prompt_notes_enabled?: boolean | null } | null, uuid?: string | null }[] | null",
+            "description": "Actual response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.engagement.get",
+      "shortPath": "engagement.get",
+      "description": "Get Engagement Metrics for Specific User.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the user to get engagement metrics for"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement data for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-01T00:00:00Z\"."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement data for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-31T23:59:59Z\"."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items per page (max 100)"
+          },
+          {
+            "key": "o",
+            "optional": true,
+            "type": "participant_email | -participant_email | conversations_listened | -conversations_listened | snippets_listened | -snippets_listened | conversations_shared | -conversations_shared | conversations_commented | -conversations_commented | total_comments | -total_comments | avg_playback_speed | -avg_playback_speed | conversations_listened_duration | -conversations_listened_duration | conversations_listened_percent | -conversations_listened_percent",
+            "description": "Field to order results by. Prefix with `-` for descending order. Example: `o=-conversations_listened` for descending order by conversations listened."
+          },
+          {
+            "key": "participant_email",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by participant email(s). Can be passed multiple times."
+          },
+          {
+            "key": "is_call",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by call type: - `true`: Only voice calls - `false`: Only video meetings"
+          },
+          {
+            "key": "is_internal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by meeting type: - `true`: Only internal meetings (no external attendees) - `false`: Only external meetings (has external attendees)"
+          },
+          {
+            "key": "meeting_outcome_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting outcome UUID(s). Can be passed multiple times."
+          },
+          {
+            "key": "meeting_type_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting type UUID(s). Can be passed multiple times."
+          },
+          {
+            "key": "recording_duration__gte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration greater than or equal to specified seconds"
+          },
+          {
+            "key": "recording_duration__lte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration less than or equal to specified seconds"
+          },
+          {
+            "key": "shared_meetings_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, only include shared meetings"
+          },
+          {
+            "key": "is_impromptu",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by impromptu meetings (unscheduled/ad-hoc)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "({ user_email?: string | null, conversations_listened?: number | { value?: number | null | null } & any | null, snippets_listened?: number | { value?: number | null | null } & any | null, conversations_shared?: number | { value?: number | null | null } & any | null, conversations_commented?: number | { value?: number | null | null } & any | null, total_comments?: number | { value?: number | null | null } & any | null, conversations_listened_duration?: number | { value?: number | null | null } & any | null, conversations_listened_percent?: number | { value?: number | null | null } & any | null } | { participant_email?: string | null, conversations_listened?: number | { value?: number | null | null } & any | null, snippets_listened?: number | { value?: number | null | null } & any | null, conversations_shared?: number | { value?: number | null | null } & any | null, conversations_commented?: number | { value?: number | null | null } & any | null, total_comments?: number | { value?: number | null | null } & any | null, avg_playback_speed?: number | { value?: number | null | null } & any | null, conversations_listened_duration?: number | { value?: number | null | null } & any | null, conversations_listened_percent?: number | { value?: number | null | null } & any | null })[] | null",
+            "description": "Array of engagement metrics"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.engagement.getSummary",
+      "shortPath": "engagement.getSummary",
+      "description": "Get Overall Engagement Summary for All Users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement summary for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-01T00:00:00Z\"."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement summary for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-31T23:59:59Z\"."
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by specific user email(s). Can be passed multiple times."
+          },
+          {
+            "key": "is_call",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by call type (true=voice calls, false=video meetings)"
+          },
+          {
+            "key": "is_internal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by meeting type (true=internal only, false=external only)"
+          },
+          {
+            "key": "meeting_outcome_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting outcome UUID(s)"
+          },
+          {
+            "key": "meeting_type_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting type UUID(s)"
+          },
+          {
+            "key": "recording_duration__gte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration >= specified seconds"
+          },
+          {
+            "key": "recording_duration__lte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration <= specified seconds"
+          },
+          {
+            "key": "shared_meetings_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, only include shared meetings"
+          },
+          {
+            "key": "is_impromptu",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by impromptu meetings (unscheduled/ad-hoc)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversations_listened",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "snippets_listened",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_shared",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_commented",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "total_comments",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "avg_playback_speed",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_listened_duration",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_listened_percent",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.engagement.getUserSummary",
+      "shortPath": "engagement.getUserSummary",
+      "description": "Get Engagement Summary for Specific User's Participants.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the user to get participant summary for"
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement summary for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-01T00:00:00Z\"."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement summary for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-31T23:59:59Z\"."
+          },
+          {
+            "key": "participant_email",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by participant email(s). Can be passed multiple times."
+          },
+          {
+            "key": "is_call",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by call type (true=voice calls, false=video meetings)"
+          },
+          {
+            "key": "is_internal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by meeting type (true=internal only, false=external only)"
+          },
+          {
+            "key": "meeting_outcome_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting outcome UUID(s)"
+          },
+          {
+            "key": "meeting_type_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting type UUID(s)"
+          },
+          {
+            "key": "recording_duration__gte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration >= specified seconds"
+          },
+          {
+            "key": "recording_duration__lte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration <= specified seconds"
+          },
+          {
+            "key": "shared_meetings_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, only include shared meetings"
+          },
+          {
+            "key": "is_impromptu",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by impromptu meetings (unscheduled/ad-hoc)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversations_listened",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "snippets_listened",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_shared",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_commented",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "total_comments",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "avg_playback_speed",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_listened_duration",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          },
+          {
+            "key": "conversations_listened_percent",
+            "optional": true,
+            "type": "number | { value?: number | null | null } & any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.engagement.list",
+      "shortPath": "engagement.list",
+      "description": "List Engagement Metrics for All Users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement data for meetings started at or started after given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-01T00:00:00Z\"."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve engagement data for meetings started at or started before given date-time(UTC). Format: ISO 8601 datetime string e.g. \"2024-01-31T23:59:59Z\"."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items per page (max 100)"
+          },
+          {
+            "key": "o",
+            "optional": true,
+            "type": "user_email | -user_email | conversations_listened | -conversations_listened | snippets_listened | -snippets_listened | conversations_shared | -conversations_shared | conversations_commented | -conversations_commented | total_comments | -total_comments | conversations_listened_duration | -conversations_listened_duration | conversations_listened_percent | -conversations_listened_percent",
+            "description": "Field to order results by. Prefix with `-` for descending order. Example: `o=-conversations_listened` for descending order by conversations listened."
+          },
+          {
+            "key": "user_email",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by specific user email(s). Can be passed multiple times."
+          },
+          {
+            "key": "is_call",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by call type: - `true`: Only voice calls - `false`: Only video meetings"
+          },
+          {
+            "key": "is_internal",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by meeting type: - `true`: Only internal meetings (no external attendees) - `false`: Only external meetings (has external attendees)"
+          },
+          {
+            "key": "meeting_outcome_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting outcome UUID(s). Can be passed multiple times."
+          },
+          {
+            "key": "meeting_type_uuid",
+            "optional": true,
+            "type": "string[]",
+            "description": "Filter by meeting type UUID(s). Can be passed multiple times."
+          },
+          {
+            "key": "recording_duration__gte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration greater than or equal to specified seconds"
+          },
+          {
+            "key": "recording_duration__lte",
+            "optional": true,
+            "type": "number",
+            "description": "Filter meetings with recording duration less than or equal to specified seconds"
+          },
+          {
+            "key": "shared_meetings_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, only include shared meetings"
+          },
+          {
+            "key": "is_impromptu",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by impromptu meetings (unscheduled/ad-hoc)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "({ user_email?: string | null, conversations_listened?: number | { value?: number | null | null } & any | null, snippets_listened?: number | { value?: number | null | null } & any | null, conversations_shared?: number | { value?: number | null | null } & any | null, conversations_commented?: number | { value?: number | null | null } & any | null, total_comments?: number | { value?: number | null | null } & any | null, conversations_listened_duration?: number | { value?: number | null | null } & any | null, conversations_listened_percent?: number | { value?: number | null | null } & any | null } | { participant_email?: string | null, conversations_listened?: number | { value?: number | null | null } & any | null, snippets_listened?: number | { value?: number | null | null } & any | null, conversations_shared?: number | { value?: number | null | null } & any | null, conversations_commented?: number | { value?: number | null | null } & any | null, total_comments?: number | { value?: number | null | null } & any | null, avg_playback_speed?: number | { value?: number | null | null } & any | null, conversations_listened_duration?: number | { value?: number | null | null } & any | null, conversations_listened_percent?: number | { value?: number | null | null } & any | null })[] | null",
+            "description": "Array of engagement metrics"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingOutcomes.create",
+      "shortPath": "meetingOutcomes.create",
+      "description": "Create Meeting Outcome.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "Label/name of the meeting outcome."
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "Description of the meeting outcome."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting outcome."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label/name of the meeting outcome."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the meeting outcome."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingOutcomes.delete",
+      "shortPath": "meetingOutcomes.delete",
+      "description": "Delete Meeting Outcome.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting outcome."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Avoma accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingOutcomes.get",
+      "shortPath": "meetingOutcomes.get",
+      "description": "Get Meeting Outcome using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting outcome."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting outcome."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label/name of the meeting outcome."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the meeting outcome."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingOutcomes.list",
+      "shortPath": "meetingOutcomes.list",
+      "description": "List Meeting Outcomes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null, label?: string | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "avoma.api.meetingOutcomes.update",
+      "shortPath": "meetingOutcomes.update",
+      "description": "Update Meeting Outcome.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting outcome."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Label/name of the meeting outcome."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description of the meeting outcome."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting outcome."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label/name of the meeting outcome."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the meeting outcome."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetings.drop",
+      "shortPath": "meetings.drop",
+      "description": "Stop the Avoma meeting assistant for the selected meeting.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Message for the user."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "Retrieve the Avoma meeting by its UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting."
+          },
+          {
+            "key": "include_crm_associations",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include CRM associations in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "{ email?: string | null, name?: string | null | null, response_status?: string | null, uuid?: string | null }[] | null"
+          },
+          {
+            "key": "audio_ready",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if the audio is ready."
+          },
+          {
+            "key": "call_details",
+            "optional": true,
+            "type": "{ external_id?: string | null, frm?: string | null, to?: string | null } | null | null",
+            "description": "Details of call linked with the meeting."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "Creation date-time(UTC)."
+          },
+          {
+            "key": "crm_associations",
+            "optional": true,
+            "type": "{ crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null",
+            "description": "CRM association objects"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Actual meeting duration in Seconds. **Note**: This may not match with scheduled `start_at` to `end_at` window, because actual meeting may start/end sooner/later of the scheduled time."
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Scheduled end date-time(UTC) of the meeting."
+          },
+          {
+            "key": "is_call",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether meeting is a voice call."
+          },
+          {
+            "key": "is_internal",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "- `true`: Meeting does not have any attendee from outside organization. - `false`: Meeting has attendees from outside organization."
+          },
+          {
+            "key": "is_private",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "- `true`: Meeting visible to only attendees. - `false`: Meeting visible to whole organization."
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null",
+            "description": "Last modification date-time(UTC)."
+          },
+          {
+            "key": "notes_ready",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if the AI notes are ready."
+          },
+          {
+            "key": "organizer_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email of the meeting organizer. There will always be a entry for organizer in the `attendees` field."
+          },
+          {
+            "key": "outcome",
+            "optional": true,
+            "type": "{ label?: string | null, uuid?: string | null } | null | null",
+            "description": "Outcome of the meeting assigned by user."
+          },
+          {
+            "key": "processing_status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Indicates the processing status of the meeting."
+          },
+          {
+            "key": "purpose",
+            "optional": true,
+            "type": "{ label?: string | null, uuid?: string | null } | null | null",
+            "description": "Purpose/type of the meeting assigned by system (based on meeting subject) or user."
+          },
+          {
+            "key": "recording_uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Unique ID of the Recording."
+          },
+          {
+            "key": "recording_state",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Recording state of the meeting: - `enabled`: Recording is enabled for the meeting. - `disabled`: Recording is disabled for the meeting. - `null`: No recording state information available."
+          },
+          {
+            "key": "disable_reason",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Reason why recording was disabled (if applicable). Possible values: ### **General states:** - `\"None\"`: No disable reason (recording enabled) - `\"User Enabled\"`: User enabled recording - `\"User Disabled\"`: User disabled recording - `\"Automation Enabled\"`: Automation enabled recording - `\"Automation disabled\"`: Automation disabled recording - `\"Meeting Created\"`: Meeting created - `\"Email Invite Meeting Created\"`: Meeting created via email invite ###**Conference/Connection issues:** - `\"Missing conferencing details\"`: Conferencing details not found or incorrect - `\"Unsupported conferencing provider\"`: Conferencing provider not supported - `\"Conference Not Found\"`: Conference not found - `\"Cannot Dial Conference\"`: Cannot dial conference - `\"Non Dialable Service\"`: Non-dialable service ### **Filter-based reasons:** - `\"Recording limits exceeded\"`: Recording limits exceeded - `\"Blacklisted domain\"`: Participants from restricted or blacklisted domain - `\"Recording license missing\"`: No participants have recording feature or license - `\"Recording disabled\"`: Recording was disabled - `\"Recording setting disabled\"`: Recording setting disabled for meeting type - `\"Meeting invite not accepted\"`: No one has accepted the meeting invite - `\"Parallel meetings\"`: Multiple parallel meetings for the same organizer - `\"Limits Meeting Filter\"`: Limits meeting filter applied - `\"Restricted Domains And Emails Meeting Filter\"`: Restricted domains and emails meeting filter - `\"Recording Feature Filter\"`: Recording feature filter - `\"Phonebot Feature Filter\"`: Phonebot feature filter - `\"Internal Meeting Filter\"`: Internal meeting filter - `\"External Meeting Filter\"`: External meeting filter - `\"Accepted Meeting Filter\"`: Accepted meeting filter - `\"Duplicate Meeting Filter\"`: Duplicate meeting filter - `\"Recurring Meeting Recording Action Filter\"`: Recurring meeting recording action filter - `\"Do not dial filter\"`: Do not dial meeting filter - `\"Organizer only filter\"`: Organizer only filter - `\"Meeting link filter\"`: Meeting link filter - `\"Automation disabled\"`: Meeting was not recorded because recording was disabled by automation - `\"Do not dial filter\"`: Meeting was not recorded because it was filtered by the do not dial setting - `\"Organizer only filter\"`: Meeting was not recorded because it was filtered by the organizer only setting - `\"Meeting link filter\"`: Meeting was not recorded because it was filtered by the meeting link setting ### **Bot/Recording issues:** - `\"Bot denied entry\"`: Avoma assistant (bot) was denied entry - `\"Bot timed out waiting for approval\"`: Bot timed out waiting for approval - `\"Bot timed out waiting for meeting host\"`: Bot timed out waiting for meeting host - `\"No participants\"`: No one joined the meeting - `\"Host in another meeting\"`: Host had a parallel meeting running ### **Recording processing issues:** - `\"Silent recording\"`: Recording has no audio or no one spoke - `\"Recording too short\"`: Recording is too short to be processed - `\"Recording not received.\"`: Recording not received from provider - `\"Recording Not Saved\"`: Recording not saved in cloud - `\"No recording found\"`: No recording found - `\"Recording error\"`: Recording error occurred - `\"Invalid recording details\"`: Invalid recording details - `\"Invalid video\"`: Invalid video - `\"Download Error\"`: Download error - `\"Download Failed\"`: Download failed - `\"Download URL unavailable\"`: Download URL unavailable - `\"System error\"`: System error ### **Provider-specific issues:** - `\"Zoom Meeting did not start\"`: Zoom meeting did not start - `\"Meeting not recorded\"`: Meeting was not recorded - `\"Meeting Not Recorded\"`: Meeting was not recorded (provider-specific) - `\"Meeting Did Not Start\"`: Meeting did not start (provider-specific) - `\"MS Teams meeting did not start\"`: MS Teams meeting did not start - `\"MS Teams meeting not recorded\"`: MS Teams meeting not recorded - `\"MS Teams recording not received\"`: MS Teams recording not received - `\"Sign in required for meeting\"`: Sign in required for meeting - `\"Webinar meeting not supported\"`: Webinar meeting not supported - `\"No eligible participant with recording limits\"`: No eligible participant with recording limits - `\"Captcha required\"`: Captcha required to join meeting - `\"Restricted domain\"`: One or more participants are from a restricted domain - `\"Overlapping meeting\"`: There was an overlapping meeting at the same time - `\"SDK key blocked\"`: SDK key was blocked - `\"No Avoma user in meeting\"`: No Avoma user was present in the meeting - `\"Captcha required\"`: Captcha required to join meeting - `\"Restricted domain\"`: One or more participants are from a restricted domain - `\"Overlapping meeting\"`: There was an overlapping meeting at the same time - `\"SDK key blocked\"`: SDK key was blocked - `\"No Avoma user in meeting\"`: No Avoma user was present in the meeting ### **Other issues:** - `\"Restricted domain\"`: Restricted or blacklisted domain - `\"Overlapping meeting\"`: Overlapping meeting at the same time - `\"Captcha required\"`: Captcha required to join the meeting - `\"No Avoma user in meeting\"`: No Avoma user was present in the meeting - `null`: No disable reason information available."
+          },
+          {
+            "key": "disabled_reason_detail",
+            "optional": true,
+            "type": "{ reason?: string | null, detail?: string | null | null } | null | null",
+            "description": "Detailed disable reason payload. - `reason`: Human-readable disable reason. - `detail`: Additional explanation to reduce confusion and help users take action where possible. - `null`: No disable reason details available."
+          },
+          {
+            "key": "start_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Scheduled start date-time(UTC) of the meeting."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null",
+            "description": "State of the meeting: - `scheduled`: Meeting is scheduled. - `in_progress`: Meeting is happening or recording is getting processed. - `completed`: Meeting is recorded in Avoma and transcription is available. - `not_recorded`: Meeting was not recorded due to disablement or recording issues. - 'cancelled': Meeting is cancelled or deleted from Calendar."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | null",
+            "description": "Subject of the Meeting."
+          },
+          {
+            "key": "transcript_ready",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if transcription of the meeting is ready."
+          },
+          {
+            "key": "transcription_uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Transcription UUID of the meeting. It will be available once `state` of the meeting is `completed`."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "{ label?: string | null, uuid?: string | null } | null | null",
+            "description": "Purpose/type of the meeting assigned by system (based on meeting subject) or user."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL of the meeting room. ex: 1. Google meet: https://meet.google.com/abc-def 2. Zoom: https://avoma.zoom.us/j/123456?pwd=abcdefg, 3. MSTeam: https://teams.live.com/meet/123456"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the Meeting."
+          },
+          {
+            "key": "video_ready",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if the video is ready."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetings.getInsights",
+      "shortPath": "meetings.getInsights",
+      "description": "Get Meeting Insights.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ai_notes",
+            "optional": true,
+            "type": "{ end?: number | null, note_type?: string | null, speaker_id?: number | null, start?: number | null, text?: string | null, uuid?: string | null }[] | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ occurrences?: { category?: string | null, count?: number | null, is_rep?: boolean | null, keywords?: { count?: number | null, word?: string | null }[] | null, speaker_id?: number | null | null }[] | null, popular?: { count?: number | null, score?: number | null, word?: string | null }[] | null } | null"
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "{ email?: string | null, id?: number | null, is_rep?: boolean | null, name?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "List meetings using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records returned per response."
+          },
+          {
+            "key": "recording_duration__gte",
+            "optional": true,
+            "type": "number",
+            "description": "To retrieve meetings with recording duration(in seconds) greater than or equal to given value. Sending this filter will by default exclude meetings without recordings."
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve meetings started at or started after given date-time(UTC)."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve meetings started at or started before given date-time(UTC)."
+          },
+          {
+            "key": "is_call",
+            "optional": true,
+            "type": "boolean",
+            "description": "- `true`: Get only voice call meetings. - `false`: Get only video call meetings."
+          },
+          {
+            "key": "is_internal",
+            "optional": true,
+            "type": "boolean",
+            "description": "- `true`: Get meetings where no attendee is from outside the organization. - `false`: Get meetings where there are attendees from outside the organization."
+          },
+          {
+            "key": "attendee_emails",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of attendee emails to filter meetings by. <br>Meetings with ***any*** of the attendees will be returned."
+          },
+          {
+            "key": "crm_account_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM account external IDs to filter by."
+          },
+          {
+            "key": "crm_opportunity_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM opportunity external IDs to filter by."
+          },
+          {
+            "key": "crm_contact_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM contact external IDs to filter by."
+          },
+          {
+            "key": "crm_lead_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM lead external IDs to filter by."
+          },
+          {
+            "key": "include_crm_associations",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include CRM associations in the response."
+          },
+          {
+            "key": "o",
+            "optional": true,
+            "type": "start_at | -start_at",
+            "description": "To specify the ordering of the meetings list. Default is descending order. Ordering by modified is deprecated"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number from the next link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ attendees?: { email?: string | null, name?: string | null | null, response_status?: string | null, uuid?: string | null }[] | null, audio_ready?: boolean | null, call_details?: { external_id?: string | null, frm?: string | null, to?: string | null } | null | null, created?: string | null, crm_associations?: { crm_obj_id?: string | null, crm_obj_type?: string | null }[] | null, duration?: number | null | null, end_at?: string | null, is_call?: boolean | null, is_internal?: boolean | null, is_private?: boolean | null, modified?: string | null, notes_ready?: boolean | null, organizer_email?: string | null, outcome?: { label?: string | null, uuid?: string | null } | null | null, processing_status?: string | null | null, purpose?: { label?: string | null, uuid?: string | null } | null | null, recording_uuid?: string | null | null, recording_state?: string | null | null, disable_reason?: string | null | null, disabled_reason_detail?: { reason?: string | null, detail?: string | null | null } | null | null, start_at?: string | null, state?: string | null, subject?: string | null, transcript_ready?: boolean | null, transcription_uuid?: string | null | null, type?: { label?: string | null, uuid?: string | null } | null | null, url?: string | null, uuid?: string | null, video_ready?: boolean | null }[] | null",
+            "description": "Actual response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingSegments.list",
+      "shortPath": "meetingSegments.list",
+      "description": "Get Meeting segments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agenda",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "demo",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "intro",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "meeting",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "next_steps",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "objection",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "overview",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "pain_point",
+            "optional": true,
+            "type": "number[][] | null"
+          },
+          {
+            "key": "pricing",
+            "optional": true,
+            "type": "number[][] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingSentiments.list",
+      "shortPath": "meetingSentiments.list",
+      "description": "Get Meeting Sentiments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting for which sentiments will be fetched."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sentiment?: number | null, sentiment_ranges?: { score?: number | null, time_range?: number[] | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "avoma.api.meetingTypes.create",
+      "shortPath": "meetingTypes.create",
+      "description": "Create Meeting Type using the Avoma API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "Label/name of the meeting type."
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "Description of the meeting type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting type."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label/name of the meeting type."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the meeting type."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingTypes.delete",
+      "shortPath": "meetingTypes.delete",
+      "description": "Delete Meeting Type using the Avoma API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Avoma accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingTypes.get",
+      "shortPath": "meetingTypes.get",
+      "description": "Get Meeting Type using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting type."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label/name of the meeting type."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the meeting type."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.meetingTypes.list",
+      "shortPath": "meetingTypes.list",
+      "description": "List Meeting Types using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null, label?: string | null, description?: string | null }[]"
+      }
+    },
+    {
+      "path": "avoma.api.meetingTypes.update",
+      "shortPath": "meetingTypes.update",
+      "description": "Update Meeting Type using the Avoma API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting type."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "Label/name of the meeting type."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description of the meeting type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting type."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label/name of the meeting type."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Description of the meeting type."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.notes.list",
+      "shortPath": "notes.list",
+      "description": "List Notes using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records returned per response."
+          },
+          {
+            "key": "from_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve notes for meetings started at or started after given date-time(UTC)."
+          },
+          {
+            "key": "to_date",
+            "optional": false,
+            "type": "string",
+            "description": "To retrieve notes for meetings started at or started before given date-time(UTC)."
+          },
+          {
+            "key": "o",
+            "optional": true,
+            "type": "start_at | -start_at | modified | -modified",
+            "description": "To specify the ordering of the notes list. Default is descending order."
+          },
+          {
+            "key": "output_format",
+            "optional": true,
+            "type": "json | html | markdown",
+            "description": "To specify format of notes. Default is json."
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Unique ID of the meeting for which notes will be fetched."
+          },
+          {
+            "key": "custom_category",
+            "optional": true,
+            "type": "string",
+            "description": "Unique ID of the custom category. Only part of notes belonging to this custom category will be fetched."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number from the next link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { created?: string | null, data?: {} | string | null, modified?: string | null }[] | null } | { detail: string, results?: never } | { success: true }"
+      }
+    },
+    {
+      "path": "avoma.api.recordings.get",
+      "shortPath": "recordings.get",
+      "description": "Get Recording using recording uuid.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the recording."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Signed url of audio recording file."
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null",
+            "description": "Response message"
+          },
+          {
+            "key": "valid_till",
+            "optional": true,
+            "type": "string | null",
+            "description": "expiry date of the video and audio recording download url"
+          },
+          {
+            "key": "video_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Signed url of video recording file."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.recordings.list",
+      "shortPath": "recordings.list",
+      "description": "Get Recording using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the meeting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ audio_url?: string | null, meeting_uuid?: string | null, uuid?: string | null, valid_till?: string | null, video_url?: string | null } | { meeting_uuid?: string | null, message?: string | null, uuid?: string | null }"
+      }
+    },
+    {
+      "path": "avoma.api.revenueIntel.getTimeline",
+      "shortPath": "revenueIntel.getTimeline",
+      "description": "Get aggregated timeline engagement metrics.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object_type",
+            "optional": false,
+            "type": "opportunity | account | contact | lead",
+            "description": "Type of CRM entity to query"
+          },
+          {
+            "key": "crm_entity_id",
+            "optional": true,
+            "type": "string",
+            "description": "External ID of the specific CRM entity to filter by (e.g., Salesforce Opportunity ID)"
+          },
+          {
+            "key": "start_at",
+            "optional": false,
+            "type": "string",
+            "description": "Start date for timeline data (ISO 8601 format, e.g., 2024-01-01T00:00:00Z)"
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string",
+            "description": "End date for timeline data (defaults to current time if not provided)"
+          },
+          {
+            "key": "date_interval",
+            "optional": true,
+            "type": "day | week | month",
+            "description": "Time interval for data aggregation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_rep_time_meeting",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Time series of rep meeting time (non-calls)"
+          },
+          {
+            "key": "time_series_rep_meetings_not_recorded",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Count of unrecorded rep meetings"
+          },
+          {
+            "key": "time_series_rep_all_meetings_count",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Total count of rep meetings"
+          },
+          {
+            "key": "total_rep_time_call",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Time series of rep call time"
+          },
+          {
+            "key": "time_series_rep_calls_not_recorded",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Count of unrecorded rep calls"
+          },
+          {
+            "key": "time_series_rep_all_calls_count",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Total count of rep calls"
+          },
+          {
+            "key": "total_customer_time_meeting",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Time series of customer meeting time"
+          },
+          {
+            "key": "total_customer_time_call",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Time series of customer call time"
+          },
+          {
+            "key": "total_customer_email_sent",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Count of emails sent by customers"
+          },
+          {
+            "key": "total_rep_email_sent",
+            "optional": true,
+            "type": "(string | number)[][] | null",
+            "description": "Count of emails sent by reps"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.revenueIntel.listTimelineDetails",
+      "shortPath": "revenueIntel.listTimelineDetails",
+      "description": "Get detailed engagement records with pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object_type",
+            "optional": false,
+            "type": "opportunity | account | contact | lead",
+            "description": "Type of CRM entity to query"
+          },
+          {
+            "key": "crm_entity_id",
+            "optional": true,
+            "type": "string",
+            "description": "External ID of the specific CRM entity to filter by"
+          },
+          {
+            "key": "start_at",
+            "optional": false,
+            "type": "string",
+            "description": "Start date for timeline data"
+          },
+          {
+            "key": "end_at",
+            "optional": true,
+            "type": "string",
+            "description": "End date for timeline data (defaults to current time)"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "meeting | call | email",
+            "description": "Type of engagement to retrieve"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by specific participant email address"
+          },
+          {
+            "key": "host",
+            "optional": true,
+            "type": "rep | customer",
+            "description": "Filter by engagement host (rep or customer initiated)"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records per page"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for next page"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL for previous page"
+          },
+          {
+            "key": "total_duration",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total duration of all recordings in seconds"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "Array of engagement records (format varies by object_type)"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.scorecardEvaluations.list",
+      "shortPath": "scorecardEvaluations.list",
+      "description": "List Scorecard Evaluations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return per page."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "Start date for filtering scorecard evaluations (UTC)"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "End date for filtering scorecard evaluations (UTC)"
+          },
+          {
+            "key": "scorecard_uuids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of scorecard template UUIDs to filter evaluations"
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "UUID of the meeting for which to fetch scorecard evaluations."
+          },
+          {
+            "key": "user_emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of user emails for who the scorecard evaluations are for."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number from the next link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ company_name?: string | null | null, created?: string | null, deal_names?: string[] | null | null, evaluations?: { answer_text?: string | null, answer_uuid?: string | null, justification?: string | null, order?: number | null, question_text?: string | null, question_uuid?: string | null }[] | null, meeting?: { end_at?: string | null, organizer_email?: string | null, start_at?: string | null, subject?: string | null, uuid?: string | null } | null, modified?: string | null, overall_score?: number | null | null, scorecard_template_name?: string | null, scorecard_uuid?: string | null, scored_by?: { email?: string | null, first_name?: string | null, last_name?: string | null, uuid?: string | null } | null, scored_for?: { email?: string | null, first_name?: string | null, last_name?: string | null, uuid?: string | null } | null, uuid?: string | null }[] | null",
+            "description": "Actual response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.scorecards.get",
+      "shortPath": "scorecards.get",
+      "description": "Retrieve a Specific Scorecard Template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the scorecard template"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the template was created"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "{ email?: string | null, first_name?: string | null, last_name?: string | null, uuid?: string | null } | null",
+            "description": "The user who created the scorecard template"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "A description of the scorecard template"
+          },
+          {
+            "key": "is_ai",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if this is an AI scorecard template"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null",
+            "description": "The date and time when the template was last modified"
+          },
+          {
+            "key": "modified_by",
+            "optional": true,
+            "type": "{ email?: string | null, first_name?: string | null, last_name?: string | null, uuid?: string | null } | null",
+            "description": "The user who last modified the scorecard template"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The name of the scorecard template"
+          },
+          {
+            "key": "questions",
+            "optional": true,
+            "type": "{ created?: string | null, modified?: string | null, order?: number | null, question?: string | null, question_choices?: { choice_text?: string | null, order?: number | null, uuid?: string | null }[] | null, question_type?: string | null, tags?: { tag?: string | null }[] | null, uuid?: string | null }[] | null",
+            "description": "The list of questions in this scorecard template"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null",
+            "description": "The state of a scorecard template: * `draft` - Draft (not yet finalized) * `live` - Live (available for use) * `inactive` - Inactive (disable for auto-scoring)"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "The unique identifier of the scorecard template"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.scorecards.list",
+      "shortPath": "scorecards.list",
+      "description": "List Scorecard Templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ created?: string | null, created_by?: { email?: string | null, first_name?: string | null, last_name?: string | null, uuid?: string | null } | null, description?: string | null, is_ai?: boolean | null, modified?: string | null, modified_by?: { email?: string | null, first_name?: string | null, last_name?: string | null, uuid?: string | null } | null, name?: string | null, questions?: { created?: string | null, modified?: string | null, order?: number | null, question?: string | null, question_choices?: { choice_text?: string | null, order?: number | null, uuid?: string | null }[] | null, question_type?: string | null, tags?: { tag?: string | null }[] | null, uuid?: string | null }[] | null, state?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "avoma.api.smartCategories.create",
+      "shortPath": "smartCategories.create",
+      "description": "Create the smart category settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": false,
+            "type": "string[]",
+            "description": "Keywords of the smart category"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the smart category"
+          },
+          {
+            "key": "prompts",
+            "optional": false,
+            "type": "string[]",
+            "description": "Prompts of the smart category"
+          },
+          {
+            "key": "settings",
+            "optional": false,
+            "type": "{ aug_notes_enabled?: boolean, keyword_notes_enabled?: boolean, prompt_extract_length?: short | medium | long, prompt_extract_strategy?: after | before | contains }",
+            "description": "Settings of the smart category"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Keywords of the smart category"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the smart category"
+          },
+          {
+            "key": "prompts",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Prompts of the smart category"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ aug_notes_enabled?: boolean | null, keyword_notes_enabled?: boolean | null, prompt_extract_length?: string | null, prompt_extract_strategy?: string | null, uuid?: string | null } | null",
+            "description": "Settings of the smart category"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.smartCategories.get",
+      "shortPath": "smartCategories.get",
+      "description": "Get Smart Categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the smart category."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Is default custom category."
+          },
+          {
+            "key": "key",
+            "optional": true,
+            "type": "string | null",
+            "description": "Key of the custom category."
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "{ created?: string | null, custom_category?: string | null, is_primary?: boolean | null, label?: string | null, uuid?: string | null, variations?: string[] | null }[] | null",
+            "description": "Keywords of the custom category."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the custom category."
+          },
+          {
+            "key": "prompts",
+            "optional": true,
+            "type": "{ created?: string | null, custom_category?: string | null, label?: string | null, uuid?: string | null, variations?: string[] | null }[] | null",
+            "description": "Prompts of the custom category."
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ aug_notes_enabled?: boolean | null, keyword_notes_enabled?: boolean | null, keyword_tracking_enabled?: boolean | null, prompt_extract_length?: string | null, prompt_extract_strategy?: string | null, prompt_notes_enabled?: boolean | null } | null",
+            "description": "Settings of the custom category."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "UUID of the custom category."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.smartCategories.list",
+      "shortPath": "smartCategories.list",
+      "description": "List Smart Categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "o",
+            "optional": true,
+            "type": "start_at | -start_at | modified | -modified | name | -name | background_color | -background_color",
+            "description": "To specify the ordering of the custom category list. Default is descending order."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number from the next link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ is_default?: boolean | null, key?: string | null, keywords?: { created?: string | null, custom_category?: string | null, is_primary?: boolean | null, label?: string | null, uuid?: string | null, variations?: string[] | null }[] | null, name?: string | null, prompts?: { created?: string | null, custom_category?: string | null, label?: string | null, uuid?: string | null, variations?: string[] | null }[] | null, settings?: { aug_notes_enabled?: boolean | null, keyword_notes_enabled?: boolean | null, keyword_tracking_enabled?: boolean | null, prompt_extract_length?: string | null, prompt_extract_strategy?: string | null, prompt_notes_enabled?: boolean | null } | null, uuid?: string | null }[] | null",
+            "description": "Actual response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.smartCategories.update",
+      "shortPath": "smartCategories.update",
+      "description": "Update the smart category settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the Smart Category"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[]",
+            "description": "Keywords of the smart category"
+          },
+          {
+            "key": "prompts",
+            "optional": true,
+            "type": "string[]",
+            "description": "Prompts of the smart category"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ aug_notes_enabled?: boolean, keyword_notes_enabled?: boolean, prompt_extract_length?: short | medium | long, prompt_extract_strategy?: after | before | contains }",
+            "description": "Settings of the smart category"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Keywords of the smart category"
+          },
+          {
+            "key": "prompts",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Prompts of the smart category"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ aug_notes_enabled?: boolean | null, keyword_notes_enabled?: boolean | null, prompt_extract_length?: string | null, prompt_extract_strategy?: string | null } | null",
+            "description": "Settings of the smart category"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.snippets.list",
+      "shortPath": "snippets.list",
+      "description": "List Meeting Snippets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Unique ID of the meeting for which snippets will be fetched. Either `meeting_uuid` or both `from_date` and `to_date` must be provided."
+          },
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "To retrieve snippets for meetings started at or after given date-time(UTC). **Required when `meeting_uuid` is not provided**. When querying without `meeting_uuid`, the date range cannot exceed 180 days. Must be provided together with `to_date`."
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "To retrieve snippets for meetings started at or before given date-time(UTC). **Required when `meeting_uuid` is not provided**. When querying without `meeting_uuid`, the date range cannot exceed 180 days. Must be provided together with `from_date`."
+          },
+          {
+            "key": "is_ai_generated",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter snippets by source: - `true`: Get only AI-generated snippets. - `false`: Get only user-created snippets. - Omit to get all snippets regardless of source."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records returned per response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of records in result."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the next page if available."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL to the previous page if available."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ meeting_uuid?: string | null, title?: string | null, description?: string | null | null, start_time?: number | null, end_time?: number | null, duration?: number | null, source?: string | null, speakers?: Record<string, { email?: string | null, name?: string | null | null, speaker_number?: number | null, is_rep?: boolean | null }> | null, all_participants?: { name?: string | null | null, email?: string | null }[] | null, created?: string | null, modified?: string | null }[] | null",
+            "description": "Actual response."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create Template using the Avoma API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of custom category uuids."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the user. If email user is part of organization, template will be associated with the user or it will be associated with the oldest admin user."
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean",
+            "description": "Is default template."
+          },
+          {
+            "key": "meeting_type_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of meeting type uuids."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the template."
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "private | organization",
+            "description": "Privacy of the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email of the user."
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Is default template."
+          },
+          {
+            "key": "meeting_types",
+            "optional": true,
+            "type": "{ label?: string | null, uuid?: string | null }[] | null",
+            "description": "List of meeting type uuids and label."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the template."
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string | null",
+            "description": "Privacy of the template."
+          },
+          {
+            "key": "text_slate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text slate of the template."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "UUID of the template."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Get Templates using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email of the user."
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Is default template."
+          },
+          {
+            "key": "meeting_types",
+            "optional": true,
+            "type": "{ label?: string | null, uuid?: string | null }[] | null",
+            "description": "List of meeting type uuids and label."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the template."
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string | null",
+            "description": "Privacy of the template."
+          },
+          {
+            "key": "text_slate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text slate of the template."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "UUID of the template."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List Templates using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ email?: string | null, is_default?: boolean | null, meeting_types?: { label?: string | null, uuid?: string | null }[] | null, name?: string | null, privacy?: string | null, text_slate?: string | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "avoma.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Update Template using the Avoma API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the Template"
+          },
+          {
+            "key": "categories",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of custom category uuids."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the user. If email user is part of organization, template will be associated with the user or it will be associated with the oldest admin user."
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean",
+            "description": "Is default template."
+          },
+          {
+            "key": "meeting_type_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "List of meeting type uuids."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the template."
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "private | organization",
+            "description": "Privacy of the template."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Email of the user."
+          },
+          {
+            "key": "is_default",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Is default template."
+          },
+          {
+            "key": "meeting_types",
+            "optional": true,
+            "type": "{ label?: string | null, uuid?: string | null }[] | null",
+            "description": "List of meeting type uuids and label."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Name of the template."
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string | null",
+            "description": "Privacy of the template."
+          },
+          {
+            "key": "text_slate",
+            "optional": true,
+            "type": "string | null",
+            "description": "Text slate of the template."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "UUID of the template."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.transcriptions.get",
+      "shortPath": "transcriptions.get",
+      "description": "Get Transcription using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Unique ID of the transcription."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the meeting that this transcription belongs to."
+          },
+          {
+            "key": "speakers",
+            "optional": true,
+            "type": "{ email?: string | null, id?: number | null, is_rep?: boolean | null, name?: string | null | null }[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker_id?: number | null, timestamps?: number[] | null, transcript?: string | null }[] | null"
+          },
+          {
+            "key": "transcription_vtt_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "Signed url of the transcription vtt file."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique ID of the transcription."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.transcriptions.list",
+      "shortPath": "transcriptions.list",
+      "description": "List Transcriptions using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_date",
+            "optional": true,
+            "type": "string",
+            "description": "To retrieve transcriptions for meetings started at or started after given date-time(UTC). Not required when `meeting_uuid' is provided"
+          },
+          {
+            "key": "to_date",
+            "optional": true,
+            "type": "string",
+            "description": "To retrieve transcriptions for meetings started at or started before given date-time(UTC). Not required when `meeting_uuid' is provided"
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Unique ID of the meeting for which transcriptions will be fetched."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number for pagination (only used when meeting_uuid is not provided)"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Number of items per page (max 100, only used when meeting_uuid is not provided)"
+          },
+          {
+            "key": "attendee_emails",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of attendee emails to filter meetings by. <br>Meetings with ***any*** of the attendees will be returned."
+          },
+          {
+            "key": "crm_account_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM account external IDs to filter by."
+          },
+          {
+            "key": "crm_opportunity_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM opportunity external IDs to filter by."
+          },
+          {
+            "key": "crm_contact_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM contact external IDs to filter by."
+          },
+          {
+            "key": "crm_lead_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CRM lead external IDs to filter by."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meeting_uuid?: string | null, speakers?: { email?: string | null, id?: number | null, is_rep?: boolean | null, name?: string | null | null }[] | null, transcript?: { speaker_id?: number | null, timestamps?: number[] | null, transcript?: string | null }[] | null, transcription_vtt_url?: string | null, uuid?: string | null }[] | { count?: number | null, next?: string | null | null, previous?: string | null | null, results?: { meeting_uuid?: string | null, speakers?: { email?: string | null, id?: number | null, is_rep?: boolean | null, name?: string | null | null }[] | null, transcript?: { speaker_id?: number | null, timestamps?: number[] | null, transcript?: string | null }[] | null, transcription_vtt_url?: string | null, uuid?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "avoma.api.users.get",
+      "shortPath": "users.get",
+      "description": "Retrieve the Avoma user by their UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "active",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_admin",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "{ description?: string | null | null, display_name?: string | null, name?: string | null, role_type?: string | null, uuid?: string | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ email?: string | null, first_name?: string | null, is_active?: boolean | null, job_function?: string | null, last_name?: string | null, position?: string | null, profile_pic?: string | null } | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users using the Avoma API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ active?: string | null, is_admin?: boolean | null, position?: string | null, role?: { description?: string | null | null, display_name?: string | null, name?: string | null, role_type?: string | null, uuid?: string | null } | null, status?: string | null, teams?: string | null, user?: { email?: string | null, first_name?: string | null, is_active?: boolean | null, job_function?: string | null, last_name?: string | null, position?: string | null, profile_pic?: string | null } | null, uuid?: string | null }[]"
+      }
+    },
+    {
+      "path": "avoma.api.webhooks.clearSigningSecret",
+      "shortPath": "webhooks.clearSigningSecret",
+      "description": "Clear Webhook Signing Secret.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Avoma accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create Webhook Subscription.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "AINOTE | MEETING_BOOKED_VIA_SCHEDULER | MEETING_BOOKED_VIA_SCHEDULER_CANCELED | MEETING_BOOKED_VIA_SCHEDULER_RESCHEDULED",
+            "description": "The event to subscribe to. See `POST /v1/webhooks/` for the full list and descriptions of each event type per `target_type`."
+          },
+          {
+            "key": "target_type",
+            "optional": true,
+            "type": "2",
+            "description": "`2` for direct organization webhooks. `1` for Zapier-managed webhooks (requires Zapier integration feature)."
+          },
+          {
+            "key": "target_url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL that Avoma will POST the event payload to. Must use the `https://` scheme."
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "string[]",
+            "description": "Optional list of team UUIDs. When provided, the webhook only fires for meetings whose attributed user belongs to one of these teams. Only applicable when `target_type` is `2`. Omit or pass an empty list to receive events for all meetings in the organization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The event type this subscription fires on."
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether the subscription is currently active."
+          },
+          {
+            "key": "target_type",
+            "optional": true,
+            "type": "number | null",
+            "description": "Subscription target. `2` = Organization webhook (use this for direct API-key integrations). `1` = Zapier."
+          },
+          {
+            "key": "target_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "HTTPS URL that Avoma will POST the event payload to."
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier of the subscription."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete (Deactivate) Webhook Subscription.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the webhook subscription to deactivate."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Avoma accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.webhooks.getSigningSecret",
+      "shortPath": "webhooks.getSigningSecret",
+      "description": "Get Webhook Signing Secret.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signing_secret",
+            "optional": true,
+            "type": "string | null",
+            "description": "HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List Webhook Subscriptions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of subscriptions."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ event_type?: string | null, is_active?: boolean | null, target_type?: number | null, target_url?: string | null, uuid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.webhooks.rotateSigningSecret",
+      "shortPath": "webhooks.rotateSigningSecret",
+      "description": "Rotate Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signing_secret",
+            "optional": true,
+            "type": "string | null",
+            "description": "HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header."
+          }
+        ]
+      }
+    },
+    {
+      "path": "avoma.api.webhooks.setSigningSecret",
+      "shortPath": "webhooks.setSigningSecret",
+      "description": "Set Webhook Signing Secret. Immediately update the receiving account webhook signature. Replace or remove an explicit webhookSecret option only when rotating the default tenant secret.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signing_secret",
+            "optional": false,
+            "type": "string",
+            "description": "HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "signing_secret",
+            "optional": true,
+            "type": "string | null",
+            "description": "HMAC signing secret used to sign outbound webhook payloads. An empty string means no secret is configured and deliveries will not include the `X-Avoma-Signature` header."
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "avoma.webhooks.events.meetingBooked",
+      "shortPath": "events.meetingBooked",
+      "description": "Avoma webhook for MEETING_BOOKED_VIA_SCHEDULER.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "MEETING_BOOKED_VIA_SCHEDULER"
+          },
+          {
+            "key": "event_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "avoma({\n    webhookHooks: {\n        events: {\n            meetingBooked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "avoma.webhooks.events.meetingCanceled",
+      "shortPath": "events.meetingCanceled",
+      "description": "Avoma webhook for MEETING_BOOKED_VIA_SCHEDULER_CANCELED.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "MEETING_BOOKED_VIA_SCHEDULER_CANCELED"
+          },
+          {
+            "key": "event_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "avoma({\n    webhookHooks: {\n        events: {\n            meetingCanceled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "avoma.webhooks.events.meetingRescheduled",
+      "shortPath": "events.meetingRescheduled",
+      "description": "Avoma webhook for MEETING_BOOKED_VIA_SCHEDULER_RESCHEDULED.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "MEETING_BOOKED_VIA_SCHEDULER_RESCHEDULED"
+          },
+          {
+            "key": "event_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "avoma({\n    webhookHooks: {\n        events: {\n            meetingRescheduled: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "avoma.webhooks.events.notesReady",
+      "shortPath": "events.notesReady",
+      "description": "Avoma webhook for AINOTE.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "AINOTE"
+          },
+          {
+            "key": "event_label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meeting_uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "avoma({\n    webhookHooks: {\n        events: {\n            notesReady: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "calendar"
+}

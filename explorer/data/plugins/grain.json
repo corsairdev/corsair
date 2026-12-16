@@ -1,0 +1,1815 @@
+{
+  "id": "grain",
+  "displayName": "Grain",
+  "description": "Read and manage Grain recordings, clips, playlists, uploads, and hooks (42 operations).",
+  "npmPackageName": "@corsair-dev/grain",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 42,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "grain.api.clips.create",
+      "shortPath": "clips.create",
+      "description": "Create Clip through the Grain API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string",
+            "description": "Recording to clip"
+          },
+          {
+            "key": "timestamp",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "Title of the clip"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Owner ID. Required for workspace access tokens."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thumbnail_url",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.clips.delete",
+      "shortPath": "clips.delete",
+      "description": "Delete Clip through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clip_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.clips.update",
+      "shortPath": "clips.update",
+      "description": "Update Clip through the Grain API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "clip_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "New title of the clip"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recording_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thumbnail_url",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.hooks.create",
+      "shortPath": "hooks.create",
+      "description": "Creates a hook to be notified of a hook_type event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hook_url",
+            "optional": false,
+            "type": "string",
+            "description": "Endpoint to be called when the event is triggered."
+          },
+          {
+            "key": "hook_type",
+            "optional": false,
+            "type": "recording_added | recording_updated | recording_deleted | highlight_added | highlight_updated | highlight_deleted | story_added | story_updated | story_deleted | upload_added | upload_updated"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "See Hook Types for include support per hook_type"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "inserted_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hook_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "hook_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.hooks.delete",
+      "shortPath": "hooks.delete",
+      "description": "Delete Hook through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hook_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.hooks.list",
+      "shortPath": "hooks.list",
+      "description": "List Hooks through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{}",
+            "description": "Hook Filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hooks",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, id?: string | null, include?: {} | null, inserted_at?: string | null, hook_url?: string | null, hook_type?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.meetingTypes.list",
+      "shortPath": "meetingTypes.list",
+      "description": "List Meeting Types through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meeting_types",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, scope?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlistRecordings.add",
+      "shortPath": "playlistRecordings.add",
+      "description": "Adding a recording to a public or workspace playlist widens the recording's link access to match the playlist.With a workspace scope token, the recording must be one the playlist's owner can access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlistRecordings.list",
+      "shortPath": "playlistRecordings.list",
+      "description": "List Playlist Recordings through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor obtained from a previous List Playlist Recordings response, for pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordings",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, start_datetime?: string | null }[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlistRecordings.remove",
+      "shortPath": "playlistRecordings.remove",
+      "description": "Remove a Recording from a Playlist through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlists.create",
+      "shortPath": "playlists.create",
+      "description": "Create Playlist through the Grain API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Title of the playlist"
+          },
+          {
+            "key": "share_state",
+            "optional": true,
+            "type": "public | workspace | restricted"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string",
+            "description": "Owner ID. Required for workspace access tokens."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "share_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlists.delete",
+      "shortPath": "playlists.delete",
+      "description": "Delete Playlist through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlists.get",
+      "shortPath": "playlists.get",
+      "description": "Get Playlist through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "share_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlists.list",
+      "shortPath": "playlists.list",
+      "description": "With a workspace scope token, lists every playlist in the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor obtained from a previous List Playlists response, for pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlists",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, share_state?: string | null, created_datetime?: string | null }[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlists.update",
+      "shortPath": "playlists.update",
+      "description": "Changing a playlist's share_state to public or workspace also widens the link access of its recordings to match.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "New title for the playlist"
+          },
+          {
+            "key": "share_state",
+            "optional": true,
+            "type": "public | workspace | restricted"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "share_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlistShares.addTeam",
+      "shortPath": "playlistShares.addTeam",
+      "description": "Share Playlist to a Team through the Grain API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlistShares.addUser",
+      "shortPath": "playlistShares.addUser",
+      "description": "Share Playlist to a User through the Grain API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlistShares.removeTeam",
+      "shortPath": "playlistShares.removeTeam",
+      "description": "Unshare Playlist from a Team through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.playlistShares.removeUser",
+      "shortPath": "playlistShares.removeUser",
+      "description": "The playlist owner cannot be removed.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "playlist_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordings.download",
+      "shortPath": "recordings.download",
+      "description": "Download Recording through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordings.get",
+      "shortPath": "recordings.get",
+      "description": "Get Recording through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "Recording Include"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "share_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sensitivity",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sensitivity_source",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "any[] | null"
+          },
+          {
+            "key": "start_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          },
+          {
+            "key": "workspace_shared",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recorders",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null, participant_id?: string | null }[] | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, scope?: string | null, email?: string | null, confirmed_attendee?: boolean | null }[] | null"
+          },
+          {
+            "key": "end_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration_ms",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meeting_type",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, scope?: string | null } | null"
+          },
+          {
+            "key": "calendar_event",
+            "optional": true,
+            "type": "{ ical_uid?: string | null, scheduled_start_datetime?: string | null, scheduled_end_datetime?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordings.list",
+      "shortPath": "recordings.list",
+      "description": "List Recordings through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Used to paginate through the list."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{}",
+            "description": "Recording Filter"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "Recording Include"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "recordings",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, source?: string | null, share_state?: string | null, url?: string | null, media_type?: string | null, sensitivity?: string | null, sensitivity_source?: any | null, tags?: any[] | null, start_datetime?: string | null, teams?: { id?: string | null, name?: string | null }[] | null, workspace_shared?: boolean | null, recorders?: { id?: string | null, name?: string | null, email?: string | null, participant_id?: string | null }[] | null, participants?: { id?: string | null, name?: string | null, scope?: string | null, email?: string | null, confirmed_attendee?: boolean | null }[] | null, end_datetime?: string | null, duration_ms?: number | null, thumbnail_url?: string | null, meeting_type?: { id?: string | null, name?: string | null, scope?: string | null } | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordings.update",
+      "shortPath": "recordings.update",
+      "description": "Update Recording through the Grain API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "New title for the recording"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordingShares.addTeam",
+      "shortPath": "recordingShares.addTeam",
+      "description": "Share Recording to a Team through the Grain API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string",
+            "description": "Team to share the recording with. Obtained through List Teams"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordingShares.addUser",
+      "shortPath": "recordingShares.addUser",
+      "description": "Share Recording to a User through the Grain API.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string",
+            "description": "User to share the recording with. Obtained through List Users"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordingShares.removeTeam",
+      "shortPath": "recordingShares.removeTeam",
+      "description": "Unshare Recording from a Team through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "team_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordingShares.removeUser",
+      "shortPath": "recordingShares.removeUser",
+      "description": "Unshare Recording from a User through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordingTags.add",
+      "shortPath": "recordingTags.add",
+      "description": "Add a Tag to a Recording through the Grain API.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string",
+            "description": "Tag to be added to the recording (Letters and numbers separated by dashes - )"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.recordingTags.remove",
+      "shortPath": "recordingTags.remove",
+      "description": "Remove a Tag from a Recording through the Grain API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.stories.list",
+      "shortPath": "stories.list",
+      "description": "List Stories through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor obtained from a previous List Stories response, for pagination"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stories",
+            "optional": true,
+            "type": "{ id?: string | null, title?: string | null, description?: string | null, url?: string | null, public_url?: any | null, banner_image_url?: any | null, created_datetime?: string | null, last_edited_datetime?: string | null, tags?: string[] | null }[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List Teams through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "teams",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.token.getInfo",
+      "shortPath": "token.getInfo",
+      "description": "Token Info through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "any | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "Get Recording Transcript (json) through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ start?: number | null, text?: string | null, end?: number | null, speaker?: string | null, participant_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "grain.api.transcripts.getSrt",
+      "shortPath": "transcripts.getSrt",
+      "description": "Get Recording Transcript (text formats) as SRT through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Grain answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.transcripts.getText",
+      "shortPath": "transcripts.getText",
+      "description": "Get Recording Transcript (text formats) as TXT through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Grain answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.transcripts.getVtt",
+      "shortPath": "transcripts.getVtt",
+      "description": "Get Recording Transcript (text formats) as VTT through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recording_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The response body as text."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string | null",
+            "description": "The content type Grain answered with."
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.uploads.create",
+      "shortPath": "uploads.create",
+      "description": "Creates an upload for the given media_type, which becomes a recording.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media_type",
+            "optional": false,
+            "type": "video | audio | transcript"
+          },
+          {
+            "key": "auto_promote",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether the upload continues to promoting or stays in staged. Defaults to true"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Include"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Attributes Input"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auto_promote",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recording_id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ status?: string | null, upload?: { url?: string | null, expires_at?: string | null, headers?: { If-None-Match?: string | null } | null, max_duration_sec?: number | null, max_upload_bytes?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.uploads.get",
+      "shortPath": "uploads.get",
+      "description": "Get Upload through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upload_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Include"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auto_promote",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recording_id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ status?: string | null, expires_at?: string | null, upload?: { url?: string | null, expires_at?: string | null, headers?: Record<string, string> | null, max_duration_sec?: number | null, max_upload_bytes?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.uploads.list",
+      "shortPath": "uploads.list",
+      "description": "List Uploads through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor obtained from a previous List Uploads response, for pagination"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Include"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Filter"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploads",
+            "optional": true,
+            "type": "{ id?: string | null, media_type?: string | null, title?: string | null, status?: string | null, auto_promote?: boolean | null, recording_id?: string | null, created_datetime?: string | null, updated_datetime?: string | null }[] | null"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.uploads.promote",
+      "shortPath": "uploads.promote",
+      "description": "Manually starts promoting a staged upload that was created with auto_promote: false.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upload_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Include"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auto_promote",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recording_id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_datetime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.uploads.update",
+      "shortPath": "uploads.update",
+      "description": "Updates the attributes of an upload whose status is awaiting or staged with auto_promote: false.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upload_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Include"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "{}",
+            "description": "Upload Attributes Input"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auto_promote",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recording_id",
+            "optional": true,
+            "type": "any | null"
+          },
+          {
+            "key": "created_datetime",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_datetime",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "grain.api.users.list",
+      "shortPath": "users.list",
+      "description": "List Users through the Grain API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, email?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "calendar"
+}
