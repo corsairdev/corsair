@@ -6,7 +6,7 @@ description: "Manage TikTok ad accounts, campaigns, ad groups, ads, creatives, a
 
 Use **TikTok Ads** through Corsair: one client, typed API calls.
 
-Covers TikTok's Marketing API v1.3 (TikTok API for Business) for ad accounts you are authorized on: campaigns, ad groups and ads (manual, Smart+ and GMV Max), creatives, images, videos and music, custom audiences, pixels and offline event sets, catalogs, Business Center assets, members, payments and invoices, automated rules, split tests, reach and frequency, leads, ad comments, targeting tools and synchronous or async reports. The default auth is `api_key`: a long-term access token, sent in TikTok's `Access-Token` header on every call. `oauth_2` is wired for your own TikTok for Business app but doesn't work yet: TikTok's sign-in link reads the app id as `app_id`, and core sends `client_id`. TikTok answers HTTP 200 with a `code` field, and the plugin raises any code other than 0 as an error that keeps TikTok's code and message. Rate-limited calls (codes 40100 and 40133) are not retried: TikTok asks for a 5-minute pause after a per-minute limit and the next UTC day after a daily one.
+Covers TikTok's Marketing API v1.3 (TikTok API for Business) for ad accounts you are authorized on: campaigns, ad groups and ads (manual, Smart+ and GMV Max), creatives, images, videos and music, custom audiences, pixels and offline event sets, catalogs, Business Center assets, members, payments and invoices, automated rules, split tests, reach and frequency, leads, ad comments, targeting tools and synchronous or async reports. The default auth is `api_key`: a long-term access token, sent in TikTok's `Access-Token` header on every call. `oauth_2` is wired for your own TikTok for Business app but doesn't work yet: TikTok's sign-in link reads the app id as `app_id`, and core sends `client_id`. TikTok answers HTTP 200 with a `code` field, and the plugin raises any code other than 0 as an error that keeps TikTok's code and message. Rate-limited calls (codes 40100 and 40133) are not retried: TikTok asks for a 5-minute pause after a per-minute limit and the next UTC day after a daily one. `managed` signs in through Corsair's TikTok for Business app on Hub: Hub trades the `auth_code` for a long-term advertiser token, which has no expiry and no refresh token, so a revoked token asks the tenant to authorize again. The token covers the ad accounts the person picked; pass one as `advertiser_id` on each call.
 
 **What you get:**
 
@@ -73,6 +73,19 @@ tiktokads()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **TikTok Ads** — your tenants connect through Hub when they sign in.
+
+```ts
+tiktokads({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
 
 </Tab>
 <Tab title="OAuth 2.0">

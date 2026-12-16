@@ -195,3 +195,23 @@ export function escapeJsonLd(json: string) {
 		.replace(/</g, '\\u003c')
 		.replace(/>/g, '\\u003e');
 }
+
+// Questions the page already answers in a section of its own (setup, tools,
+// works with), and ones we cannot stand behind; the rest stay, on the page and
+// in its FAQPage data alike.
+const FAQS_ANSWERED_ELSEWHERE = [
+	/^How do I set up the .+ integration\?$/,
+	/^How do I connect .+ to Claude, ChatGPT or Cursor\?$/,
+	/^Can I use .+ with other apps in the same workflow\?$/,
+	/^What can an agent do with .+ through Corsair\?$/,
+	/^What if the .+ API changes\?$/,
+	/ in Claude Duet\?$/,
+];
+
+/** The app page's questions, without the ones another section answers. */
+export function pageFaqs<T extends { question: string }>(faqs: T[]): T[] {
+	return faqs.filter(
+		(faq) =>
+			!FAQS_ANSWERED_ELSEWHERE.some((pattern) => pattern.test(faq.question)),
+	);
+}

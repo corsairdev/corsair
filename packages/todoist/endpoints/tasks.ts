@@ -103,10 +103,17 @@ export const getMany: TodoistEndpoints['tasksGetMany'] = async (ctx, input) => {
 		},
 	});
 
-	if (Array.isArray(result) && ctx.db.tasks) {
-		for (const task of result) {
+	const tasks = Array.isArray(result)
+		? result
+		: (result.results ?? result.tasks ?? []);
+	if (ctx.database && ctx.db.tasks) {
+		for (const task of tasks) {
 			await ctx.db.tasks.upsertByEntityId(task.id, {
 				...task,
+				// Todoist v1 calls the completion flag checked. Keep the stored field used by webhooks.
+				...(typeof task.checked === 'boolean' && {
+					is_completed: task.checked,
+				}),
 			});
 		}
 	}

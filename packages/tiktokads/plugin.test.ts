@@ -39,7 +39,11 @@ describe('tiktokads plugin', () => {
 		expect(Object.keys(plugin.endpointMeta ?? {}).sort()).toEqual(ids);
 		expect(Object.keys(plugin.endpointSchemas ?? {}).sort()).toEqual(ids);
 		expect(plugin.options?.authType).toBe('api_key');
-		expect(plugin.authConfig).toEqual({ api_key: {}, oauth_2: {} });
+		expect(plugin.authConfig).toEqual({
+			api_key: {},
+			oauth_2: {},
+			managed: {},
+		});
 	});
 
 	it('prefers the key from options', async () => {
@@ -77,6 +81,45 @@ describe('tiktokads plugin', () => {
 				'endpoint',
 			),
 		).rejects.toBeInstanceOf(AuthMissingError);
+	});
+
+	describe('managed', () => {
+		// A long-term advertiser token from Hub: no expiry, no refresh token.
+		function managedContext(withHub = true) {
+			return {
+				authType: 'managed',
+				tenantId: 'default',
+				hub: withHub ? {} : undefined,
+				keys: {
+					get_access_token: async (): Promise<string | null> => 'managed-token',
+					get_expires_at: () => Promise.resolve(null),
+					get_refresh_token: () => Promise.resolve(null),
+				},
+			};
+		}
+
+		it('uses the token Hub delivered, never a key from options', async () => {
+			const plugin = tiktokads({ authType: 'managed', key: 'from-options' });
+			await expect(
+				keyBuilderOf(plugin)(managedContext(), 'endpoint'),
+			).resolves.toBe('managed-token');
+		});
+
+		it('asks for a new authorization when no token is stored', async () => {
+			const plugin = tiktokads({ authType: 'managed' });
+			const ctx = managedContext();
+			ctx.keys.get_access_token = () => Promise.resolve(null);
+			await expect(
+				keyBuilderOf(plugin)(ctx, 'endpoint'),
+			).rejects.toBeInstanceOf(AuthMissingError);
+		});
+
+		it('needs Hub config', async () => {
+			const plugin = tiktokads({ authType: 'managed' });
+			await expect(
+				keyBuilderOf(plugin)(managedContext(false), 'endpoint'),
+			).rejects.toThrow('Hub config is required for managed auth');
+		});
 	});
 
 	it('keeps a caller DEFAULT handler last', () => {

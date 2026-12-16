@@ -55,4 +55,34 @@ describe('Neon plugin integration', () => {
 
 		testDb.cleanup();
 	});
+
+	it('accepts the flat input and the old body/query wrappers through the typed client', async () => {
+		mockRequest.mockResolvedValue({ databases: [], projects: [] });
+		const testDb = createTestDatabase();
+		await createIntegrationAndAccount(testDb.db, 'neon');
+		const corsair = createCorsair({
+			plugins: [neon({ key: 'test-token' })],
+			database: testDb.db,
+			kek: 'mock-kek-32-chars-long-mock-kek-3',
+		});
+
+		// The runtime path through the typed client; that both shapes compile
+		// is checked by endpoints/legacy-input-check.ts in the package typecheck.
+		await corsair.neon.api.databases.createProjectBranchDatabase({
+			project_id: 'proj-1',
+			branch_id: 'br-1',
+			database: { name: 'app', owner_name: 'app_owner' },
+		});
+		await corsair.neon.api.databases.createProjectBranchDatabase({
+			project_id: 'proj-1',
+			branch_id: 'br-1',
+			body: { database: { name: 'app', owner_name: 'app_owner' } },
+		});
+		await corsair.neon.api.projects.listProjects({ query: { limit: 3 } });
+
+		const bodies = mockRequest.mock.calls.map(([, options]) => options.body);
+		expect(bodies[0]).toEqual(bodies[1]);
+		expect(mockRequest.mock.calls[2]?.[1].query).toEqual({ limit: 3 });
+		testDb.cleanup();
+	});
 });
