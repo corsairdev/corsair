@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { setTimeout as delay } from 'node:timers/promises';
+import { z } from 'zod';
 import type { HighLevelRequest } from './client';
 
 /**
@@ -20,6 +22,59 @@ const EXPIRY_MARGIN_MS = 5 * 60_000;
 const INSTALLED_TTL_MS = 10 * 60_000;
 /** Entries kept per cache before the oldest are dropped. */
 const MAX_ENTRIES = 500;
+/** Burst 429s retried, and the longest Retry-After waited. */
+const MAX_RETRIES = 2;
+const MAX_RETRY_WAIT_MS = 10_000;
+
+const LocationTokenResponse = z.object({
+	access_token: z.string().min(1),
+	expires_in: z.number().positive(),
+});
+
+const InstalledLocationsResponse = z.object({
+	locations: z.array(
+		z.object({
+			_id: z.string().optional(),
+			id: z.string().optional(),
+			isInstalled: z.boolean().optional(),
+		}),
+	),
+});
+
+/**
+ * A refused swap keeps its HTTP status, so core treats a 401 as a credential
+ * to refresh, as it would for any other HighLevel call.
+ */
+export class HighLevelLocationTokenError extends Error {
+	readonly status: number;
+	readonly statusCode: number;
+	constructor(status: number, message: string) {
+		super(message);
+		this.name = 'HighLevelLocationTokenError';
+		this.status = status;
+		this.statusCode = status;
+	}
+}
+
+/** One HighLevel call, retried on a burst 429 like the client's own calls. */
+async function fetchHighLevel(
+	url: string | URL,
+	init: RequestInit,
+): Promise<Response> {
+	for (let attempt = 0; ; attempt++) {
+		const response = await fetch(url, {
+			...init,
+			signal: AbortSignal.timeout(TIMEOUT_MS),
+		});
+		if (response.status !== 429 || attempt >= MAX_RETRIES) return response;
+		const seconds = Number(response.headers.get('retry-after'));
+		await delay(
+			Number.isFinite(seconds) && seconds > 0
+				? Math.min(seconds * 1000, MAX_RETRY_WAIT_MS)
+				: 2_000,
+		);
+	}
+}
 
 const ID = /^[A-Za-z0-9]{1,64}$/;
 
@@ -90,15 +145,30 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	);
 }
 
+// `unknown` because a multipart field is a string or a file.
+function formFields(body: unknown): Record<string, unknown> | undefined {
+	if (typeof FormData === 'undefined' || !(body instanceof FormData)) {
+		return undefined;
+	}
+	return {
+		locationId: body.get('locationId') ?? undefined,
+		location_id: body.get('location_id') ?? undefined,
+		altType: body.get('altType') ?? undefined,
+		altId: body.get('altId') ?? undefined,
+	};
+}
+
 /**
  * The sub-account a call names: a `locationId` (or `location_id`) in the path,
- * query or JSON body, or an `altId` whose `altType` is `location`.
+ * query, JSON body or multipart form, or an `altId` whose `altType` is `location`.
  */
 export function locationIdOf(request: HighLevelRequest): string | undefined {
+	const form = formFields(request.body);
 	const sources: Record<string, unknown>[] = [
 		request.pathParameters ?? {},
 		request.query ?? {},
 		...(isPlainObject(request.body) ? [request.body] : []),
+		...(form ? [form] : []),
 	];
 	for (const source of sources) {
 		const id = idOf(source.locationId) ?? idOf(source.location_id);
@@ -190,7 +260,7 @@ export async function locationTokenFor(
 	if (pending) return pending;
 
 	const swap = (async () => {
-		const response = await fetch(`${BASE}/oauth/locationToken`, {
+		const response = await fetchHighLevel(`${BASE}/oauth/locationToken`, {
 			method: 'POST',
 			headers: {
 				Authorization: `Bearer ${agencyToken}`,
@@ -199,7 +269,6 @@ export async function locationTokenFor(
 				Version: API_VERSION,
 			},
 			body: new URLSearchParams({ companyId, locationId }).toString(),
-			signal: AbortSignal.timeout(TIMEOUT_MS),
 		});
 		if (!response.ok) {
 			const reason = await reasonOf(response);
@@ -207,30 +276,27 @@ export async function locationTokenFor(
 				response.status === 401 || response.status === 403
 					? ' Reconnect HighLevel so Corsair can open its sub-accounts, or connect the sub-account itself.'
 					: '';
-			throw new Error(
+			throw new HighLevelLocationTokenError(
+				response.status,
 				`HighLevel ${response.status}: the agency connection could not open sub-account ${locationId}: ${reason.replace(/\.+$/, '')}.${hint}`,
 			);
 		}
-		// `unknown` because the token response is the provider's JSON.
-		const body = (await response.json()) as Record<string, unknown>;
-		const token =
-			typeof body.access_token === 'string' ? body.access_token : '';
-		if (!token) {
+		const parsed = LocationTokenResponse.safeParse(
+			await response.json().catch(() => null),
+		);
+		if (!parsed.success) {
 			throw new Error(
-				`HighLevel gave no token for sub-account ${locationId} of the agency connection`,
+				`HighLevel sent no usable token for sub-account ${locationId} of the agency connection`,
 			);
 		}
-		const lifetimeMs =
-			typeof body.expires_in === 'number' && body.expires_in > 0
-				? body.expires_in * 1000
-				: 60 * 60_000;
+		const lifetimeMs = parsed.data.expires_in * 1000;
 		remember(
 			locationTokens,
 			key,
-			token,
+			parsed.data.access_token,
 			Date.now() + Math.max(lifetimeMs - EXPIRY_MARGIN_MS, 60_000),
 		);
-		return token;
+		return parsed.data.access_token;
 	})();
 	pendingTokens.set(key, swap);
 	try {
@@ -253,46 +319,44 @@ export async function soleInstalledLocation(
 	const key = tokenHash(agencyToken);
 	const cached = recall(installedLocations, key);
 	if (cached !== undefined) return cached;
-	let found: string | null = null;
 	try {
 		const url = new URL(`${BASE}/oauth/installedLocations`);
 		url.searchParams.set('companyId', companyId);
 		url.searchParams.set('appId', appId);
 		url.searchParams.set('isInstalled', 'true');
 		url.searchParams.set('limit', '2');
-		const response = await fetch(url, {
+		const response = await fetchHighLevel(url, {
 			headers: {
 				Authorization: `Bearer ${agencyToken}`,
 				Accept: 'application/json',
 				Version: API_VERSION,
 			},
-			signal: AbortSignal.timeout(TIMEOUT_MS),
 		});
-		if (response.ok) {
-			// `unknown` because the list is the provider's JSON.
-			const body = (await response.json()) as Record<string, unknown>;
-			const locations = Array.isArray(body.locations) ? body.locations : [];
-			const installed = locations.filter(
-				(location): location is Record<string, unknown> =>
-					typeof location === 'object' &&
-					location !== null &&
-					(location as Record<string, unknown>).isInstalled !== false,
-			);
-			if (installed.length === 1) {
-				found = idOf(installed[0]?._id) ?? idOf(installed[0]?.id) ?? null;
-			}
-		}
+		// A failed lookup isn't cached: the next call asks again.
+		if (!response.ok) return null;
+		const parsed = InstalledLocationsResponse.safeParse(
+			await response.json().catch(() => null),
+		);
+		if (!parsed.success) return null;
+		const installed = parsed.data.locations.filter(
+			(location) => location.isInstalled !== false,
+		);
+		const found =
+			installed.length === 1
+				? (idOf(installed[0]?._id) ?? idOf(installed[0]?.id) ?? null)
+				: null;
+		remember(installedLocations, key, found, Date.now() + INSTALLED_TTL_MS);
+		return found;
 	} catch {
 		// Unknown: the call goes out with the agency token as it is.
+		return null;
 	}
-	remember(installedLocations, key, found, Date.now() + INSTALLED_TTL_MS);
-	return found;
 }
 
 /**
  * The token a call should send: the sub-account's own token when the key is an
- * agency token and the call names a sub-account (or the agency installed the
- * app into exactly one), else the key itself.
+ * agency token and the call names a sub-account, else the key itself. A call
+ * that names none goes out with the agency token, so agency routes keep working.
  */
 export async function highlevelKeyForRequest(
 	key: string,
@@ -302,16 +366,33 @@ export async function highlevelKeyForRequest(
 	if (claims?.authClass !== 'Company' || !claims.authClassId) {
 		return { key, agency: false };
 	}
-	const companyId = claims.authClassId;
-	const named = locationIdOf(request);
-	const locationId =
-		named ??
-		(await soleInstalledLocation(key, companyId, claims.appId)) ??
-		undefined;
+	const locationId = locationIdOf(request);
 	if (!locationId) return { key, agency: true };
 	return {
-		key: await locationTokenFor(key, companyId, locationId),
+		key: await locationTokenFor(key, claims.authClassId, locationId),
 		agency: true,
+		locationId,
+	};
+}
+
+/**
+ * After HighLevel refused an agency token on a call that named no sub-account:
+ * the token of the one sub-account the agency installed the app into, or null
+ * when it installed into none or several.
+ */
+export async function soleSubAccountKey(
+	agencyKey: string,
+): Promise<{ key: string; locationId: string } | null> {
+	const claims = highlevelTokenClaims(agencyKey);
+	if (claims?.authClass !== 'Company' || !claims.authClassId) return null;
+	const locationId = await soleInstalledLocation(
+		agencyKey,
+		claims.authClassId,
+		claims.appId,
+	);
+	if (!locationId) return null;
+	return {
+		key: await locationTokenFor(agencyKey, claims.authClassId, locationId),
 		locationId,
 	};
 }

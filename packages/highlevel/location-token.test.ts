@@ -1,6 +1,7 @@
 import { makeHighLevelRequest } from './client';
 import {
 	agencyIdOf,
+	HighLevelLocationTokenError,
 	highlevelKeyForRequest,
 	highlevelTokenClaims,
 	locationIdOf,
@@ -29,21 +30,22 @@ type Call = {
 let calls: Call[] = [];
 
 /** Answers each call with the first route whose prefix matches its URL. */
-function routes(table: Record<string, () => Response>) {
+function routes(table: Record<string, (call: Call) => Response>) {
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
 		const headers: Record<string, string> = {};
 		new Headers(init?.headers).forEach((value, key) => {
 			headers[key] = value;
 		});
 		const url = String(input);
-		calls.push({
+		const call = {
 			url,
 			method: init?.method ?? 'GET',
 			headers,
 			body: init?.body,
-		});
+		};
+		calls.push(call);
 		for (const [prefix, answer] of Object.entries(table)) {
-			if (url.startsWith(prefix)) return answer();
+			if (url.startsWith(prefix)) return answer(call);
 		}
 		throw new Error(`unexpected call ${url}`);
 	});
@@ -96,6 +98,12 @@ describe('locationIdOf', () => {
 		).toBeUndefined();
 		expect(locationIdOf(base)).toBeUndefined();
 	});
+
+	it('finds it in a multipart form', () => {
+		const form = new FormData();
+		form.append('locationId', 'L5');
+		expect(locationIdOf({ method: 'POST', path: '/x', body: form })).toBe('L5');
+	});
 });
 
 describe('highlevelKeyForRequest', () => {
@@ -134,42 +142,50 @@ describe('highlevelKeyForRequest', () => {
 		expect(String(calls[0]?.body)).toBe('companyId=Comp4ny1d&locationId=L1');
 	});
 
-	it('uses the one sub-account the agency installed into when none is named', async () => {
-		routes({
-			[`${BASE}/oauth/installedLocations`]: () =>
-				json(200, {
-					locations: [{ _id: 'Only1', isInstalled: true }],
-					count: 1,
-				}),
-			[`${BASE}/oauth/locationToken`]: () =>
-				json(201, { access_token: 'only-token', expires_in: 86399 }),
-		});
+	it('keeps the agency token on a call that names no sub-account', async () => {
+		routes({});
 		await expect(
 			highlevelKeyForRequest(AGENCY, {
 				method: 'GET',
-				path: '/contacts/{contactId}',
-			}),
-		).resolves.toEqual({
-			key: 'only-token',
-			agency: true,
-			locationId: 'Only1',
-		});
-		const list = new URL(calls[0]?.url ?? '');
-		expect(list.searchParams.get('companyId')).toBe('Comp4ny1d');
-		expect(list.searchParams.get('appId')).toBe('app123');
-	});
-
-	it('keeps the agency token when it installed into several sub-accounts', async () => {
-		routes({
-			[`${BASE}/oauth/installedLocations`]: () =>
-				json(200, { locations: [{ _id: 'A1' }, { _id: 'B2' }], count: 2 }),
-		});
-		await expect(
-			highlevelKeyForRequest(AGENCY, {
-				method: 'GET',
-				path: '/locations/search',
+				path: '/companies/{companyId}',
 			}),
 		).resolves.toEqual({ key: AGENCY, agency: true });
+		expect(calls).toHaveLength(0);
+	});
+
+	it('retries a burst 429 on the swap', async () => {
+		let n = 0;
+		routes({
+			[`${BASE}/oauth/locationToken`]: () =>
+				n++ === 0
+					? new Response('{}', {
+							status: 429,
+							headers: { 'retry-after': '0.01' },
+						})
+					: json(201, { access_token: 'loc-token', expires_in: 86399 }),
+		});
+		await expect(
+			highlevelKeyForRequest(AGENCY, {
+				method: 'GET',
+				path: '/x',
+				query: { locationId: 'L1' },
+			}),
+		).resolves.toMatchObject({ key: 'loc-token' });
+		expect(calls).toHaveLength(2);
+	});
+
+	it('refuses a token response it cannot read', async () => {
+		routes({
+			[`${BASE}/oauth/locationToken`]: () =>
+				json(201, { access_token: 'loc-token', expires_in: 'soon' }),
+		});
+		await expect(
+			highlevelKeyForRequest(AGENCY, {
+				method: 'GET',
+				path: '/x',
+				query: { locationId: 'L1' },
+			}),
+		).rejects.toThrow('HighLevel sent no usable token for sub-account L1');
 	});
 
 	it('says to reconnect when the agency token may not swap', async () => {
@@ -186,6 +202,21 @@ describe('highlevelKeyForRequest', () => {
 		).rejects.toThrow(
 			/agency connection could not open sub-account L1: The token is not authorized for this scope\. Reconnect HighLevel/,
 		);
+		// The status stays on the error, so core can refresh the agency token.
+		await expect(
+			highlevelKeyForRequest(AGENCY, {
+				method: 'GET',
+				path: '/x',
+				query: { locationId: 'L1' },
+			}),
+		).rejects.toMatchObject({ status: 401, statusCode: 401 });
+		await expect(
+			highlevelKeyForRequest(AGENCY, {
+				method: 'GET',
+				path: '/x',
+				query: { locationId: 'L1' },
+			}),
+		).rejects.toBeInstanceOf(HighLevelLocationTokenError);
 	});
 });
 
@@ -230,5 +261,88 @@ describe('makeHighLevelRequest with an agency token', () => {
 		).rejects.toThrow(
 			/This HighLevel connection is an agency: pass the sub-account's locationId/,
 		);
+	});
+
+	const REFUSAL = {
+		message:
+			'This authClass type is not allowed to access this scope.  Please verify your IAM configuration if this is not the case.',
+	};
+
+	it('retries a refused call with the one sub-account the agency installed into', async () => {
+		routes({
+			[`${BASE}/oauth/installedLocations`]: () =>
+				json(200, {
+					locations: [{ _id: 'Only1', isInstalled: true }],
+					count: 1,
+				}),
+			[`${BASE}/oauth/locationToken`]: () =>
+				json(201, { access_token: 'only-token', expires_in: 86399 }),
+			[`${BASE}/contacts/C1`]: (call) =>
+				call.headers.authorization === 'Bearer only-token'
+					? json(200, { contact: { id: 'C1' } })
+					: json(401, REFUSAL),
+		});
+		await expect(
+			makeHighLevelRequest(
+				{ key: AGENCY, options: {} },
+				{
+					method: 'GET',
+					path: '/contacts/{contactId}',
+					pathParameters: { contactId: 'C1' },
+				},
+			),
+		).resolves.toEqual({ contact: { id: 'C1' } });
+		const list = new URL(
+			calls.find((c) => c.url.includes('installedLocations'))?.url ?? '',
+		);
+		expect(list.searchParams.get('companyId')).toBe('Comp4ny1d');
+		expect(list.searchParams.get('appId')).toBe('app123');
+	});
+
+	it('keeps agency routes on the agency token', async () => {
+		routes({
+			[`${BASE}/companies/Comp4ny1d`]: (call) =>
+				json(call.headers.authorization === `Bearer ${AGENCY}` ? 200 : 401, {
+					company: {},
+				}),
+		});
+		await expect(
+			makeHighLevelRequest(
+				{ key: AGENCY, options: {} },
+				{
+					method: 'GET',
+					path: '/companies/{companyId}',
+					pathParameters: { companyId: 'Comp4ny1d' },
+				},
+			),
+		).resolves.toEqual({ company: {} });
+		expect(calls).toHaveLength(1);
+	});
+
+	it('asks for the installed sub-accounts again after a failed lookup', async () => {
+		let lookups = 0;
+		routes({
+			[`${BASE}/oauth/installedLocations`]: () =>
+				lookups++ === 0
+					? json(503, { message: 'down' })
+					: json(200, { locations: [{ _id: 'A1' }, { _id: 'B2' }] }),
+			[`${BASE}/contacts/C1`]: () => json(401, REFUSAL),
+		});
+		const call = () =>
+			makeHighLevelRequest(
+				{ key: AGENCY, options: {} },
+				{
+					method: 'GET',
+					path: '/contacts/{contactId}',
+					pathParameters: { contactId: 'C1' },
+				},
+			);
+		await expect(call()).rejects.toThrow(
+			/is an agency: pass the sub-account's locationId/,
+		);
+		await expect(call()).rejects.toThrow(
+			/is an agency: pass the sub-account's locationId/,
+		);
+		expect(lookups).toBe(2);
 	});
 });

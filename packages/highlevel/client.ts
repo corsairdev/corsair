@@ -8,7 +8,7 @@ import type {
 import { ApiError, request } from 'corsair/http';
 import type { HighLevelAuthOptions, HighLevelStoredKeys } from './auth';
 import { resolveHighLevelTarget } from './auth';
-import { highlevelKeyForRequest } from './location-token';
+import { highlevelKeyForRequest, soleSubAccountKey } from './location-token';
 
 /**
  * HighLevel's HTTP API (https://marketplace.gohighlevel.com/docs/2021-07-28/intro). Use a HighLevel OAuth access token or a permitted Private Integration Token. The API base and the
@@ -166,7 +166,31 @@ export async function makeHighLevelRequest(
 	// An agency token is swapped for the sub-account's own token when the call
 	// names one (location-token.ts).
 	const sent = await highlevelKeyForRequest(ctx.key, options);
-	const target = await resolveHighLevelTarget({ key: sent.key }, options.host);
+	try {
+		return await sendHighLevelRequest(ctx.key, sent.key, options);
+	} catch (error) {
+		// The call named no sub-account and HighLevel refused the agency token:
+		// retry once with the one sub-account the agency installed into, if any.
+		if (
+			!sent.agency ||
+			sent.locationId ||
+			!(error instanceof ApiError) ||
+			!isAgencyRefusal(error)
+		) {
+			throw error;
+		}
+		const sole = await soleSubAccountKey(ctx.key);
+		if (!sole) throw withAgencyHint(error);
+		return sendHighLevelRequest(ctx.key, sole.key, options);
+	}
+}
+
+async function sendHighLevelRequest(
+	storedKey: string,
+	key: string,
+	options: HighLevelRequest,
+): Promise<unknown> {
+	const target = await resolveHighLevelTarget({ key }, options.host);
 	const base = target.base;
 	const config = configFor(
 		base,
@@ -194,12 +218,10 @@ export async function makeHighLevelRequest(
 			});
 		} catch (error) {
 			if (!(error instanceof ApiError)) throw error;
-			const scrubbed = withoutRequestData(error, ctx.key, base, [
+			const safe = withoutRequestData(error, storedKey, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,
 			]);
-			const safe =
-				sent.agency && !sent.locationId ? withAgencyHint(scrubbed) : scrubbed;
 			if (
 				error.status !== 429 ||
 				attempt >= maxRetries ||
@@ -221,10 +243,12 @@ const AGENCY_SCOPE_REFUSAL = /authClass type is not allowed/i;
  * HighLevel refuses an agency token on a sub-account route without saying how
  * to get past it. The call named no sub-account, so say which to name.
  */
+function isAgencyRefusal(error: ApiError): boolean {
+	return error.status === 401 && AGENCY_SCOPE_REFUSAL.test(error.message);
+}
+
 function withAgencyHint(error: ApiError): ApiError {
-	if (error.status !== 401 || !AGENCY_SCOPE_REFUSAL.test(error.message)) {
-		return error;
-	}
+	if (!isAgencyRefusal(error)) return error;
 	return new ApiError(
 		error.request,
 		{
