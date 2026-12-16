@@ -17,6 +17,8 @@ export function Sheet({
 	notes,
 	children,
 	foot,
+	plate,
+	headBelow,
 	labelledBy,
 }: {
 	id?: string;
@@ -33,28 +35,38 @@ export function Sheet({
 	children: ReactNode;
 	/** A drawing that runs the full width of the sheet, above the caption strip. */
 	foot?: ReactNode;
+	/** A historic drawing set beside the heading. */
+	plate?: { src: string; alt: string; caption: string };
+	/** Put the heading and notes under the drawing, so the drawing leads. */
+	headBelow?: boolean;
 	labelledBy?: string;
 }) {
+	const head =
+		heading || notes?.length ? (
+			<header className="bp-sheet-head" data-plate={plate ? true : undefined}>
+				<div>
+					{heading ? <div className="bp-block-heading">{heading}</div> : null}
+					{plate && notes?.length ? <Notes notes={notes} /> : null}
+				</div>
+				{plate ? (
+					<figure className="bp-plate">
+						<img src={plate.src} alt={plate.alt} loading="lazy" />
+						<figcaption>{plate.caption}</figcaption>
+					</figure>
+				) : notes?.length ? (
+					<Notes notes={notes} />
+				) : null}
+			</header>
+		) : null;
 	return (
 		<section
 			id={id ?? number.toLowerCase()}
 			className="bp-sheet"
 			aria-labelledby={labelledBy}
 		>
-			{heading || notes?.length ? (
-				<header className="bp-sheet-head">
-					{heading ? <div className="bp-block-heading">{heading}</div> : null}
-					{notes?.length ? (
-						<ol className="bp-block-notes">
-							{notes.map((n, i) => (
-								// biome-ignore lint/suspicious/noArrayIndexKey: notes are static and ordered
-								<li key={i}>{n}</li>
-							))}
-						</ol>
-					) : null}
-				</header>
-			) : null}
+			{headBelow ? null : head}
 			<div className="bp-sheet-draw">{children}</div>
+			{headBelow ? head : null}
 			{foot ? <div className="bp-sheet-foot">{foot}</div> : null}
 			<footer className="bp-strip" aria-label={`Sheet ${number}`}>
 				<span className="bp-strip-project">
@@ -66,6 +78,17 @@ export function Sheet({
 				<span className="bp-strip-number">{number}</span>
 			</footer>
 		</section>
+	);
+}
+
+function Notes({ notes }: { notes: ReactNode[] }) {
+	return (
+		<ol className="bp-block-notes">
+			{notes.map((n, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: notes are static and ordered
+				<li key={i}>{n}</li>
+			))}
+		</ol>
 	);
 }
 

@@ -76,10 +76,9 @@ export function RunDetail() {
 		<div ref={ref} className="bp-detail" aria-label="A request through Corsair">
 			<p className="bp-detail-title">
 				<span className="bp-callout-dot">1</span>
-				<span>One request</span>
+				<span>One request, in Claude</span>
 			</p>
 			<p className="bp-detail-ask">
-				<span>Asked in Claude</span>
 				Chase the unpaid invoices in Stripe and tell #finance.
 			</p>
 			<ol className="bp-detail-calls">
@@ -100,7 +99,6 @@ export function RunDetail() {
 									{s.op}
 								</code>
 							</span>
-							<span className="bp-detail-said">{s.said}</span>
 							{s.ask && !approved ? (
 								<button type="button" onClick={() => setApproved(true)}>
 									Approve
@@ -123,11 +121,6 @@ export function RunDetail() {
 					);
 				})}
 			</ol>
-			<p className="bp-detail-foot">
-				{approved
-					? 'Refund sent. Corsair held the Stripe key; Claude never saw it.'
-					: 'Reads and writes run on their own. A refund can’t be undone, so it waits.'}
-			</p>
 		</div>
 	);
 }

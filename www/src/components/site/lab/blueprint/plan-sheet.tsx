@@ -711,6 +711,7 @@ export function PlanSheet() {
 
 	return (
 		<Sheet
+			headBelow
 			number="A-101"
 			title="Plan"
 			scale="1 request"

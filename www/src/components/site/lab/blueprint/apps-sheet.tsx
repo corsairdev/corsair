@@ -57,6 +57,11 @@ export function AppsSheet() {
 
 	return (
 		<Sheet
+			plate={{
+				src: '/lab-assets/pantheon-elevation.jpg',
+				alt: 'Engraved elevation of the Pantheon in Rome: a columned portico under a stepped dome.',
+				caption: 'The Pantheon, temple of all the gods · Desgodetz, 1682',
+			}}
 			number="A-301"
 			title="Schedule of apps"
 			scale="1,000+ apps"
