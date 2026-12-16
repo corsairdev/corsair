@@ -183,12 +183,19 @@ export default function ResearchIntegrationsPage() {
 						{s.unlabeled > 0
 							? `${n(s.unlabeled)} operations have no label and are left out of the split. `
 							: null}
-						Corsair&apos;s{' '}
+						Corsair&apos;s permissions use them. On a Corsair{' '}
+						<a
+							href={`${DOCS_URL}/cloud/mcp#modes-and-approvals`}
+							className={textLink}
+						>
+							MCP link
+						</a>
+						, the default Cautious mode lets reads and writes through and asks a
+						person before a destructive call. With the SDK, you choose a{' '}
 						<a href={`${DOCS_URL}/concepts/permissions`} className={textLink}>
-							permissions
+							permission mode
 						</a>{' '}
-						use them: in the default Cautious mode, reads and writes go through
-						and a destructive call needs a person's approval.
+						per plugin.
 					</Body>
 					<H3>Questions</H3>
 					<Faq items={FAQ} />
@@ -196,7 +203,7 @@ export default function ResearchIntegrationsPage() {
 			</Section>
 			<EndCta
 				title="Give your agent these apps"
-				body="One MCP URL for every app you connect. By default, a destructive call waits for your approval."
+				body="One MCP URL for every app you connect. In the default mode, a destructive call waits for your approval."
 				ctas={[
 					{ label: 'Claim your URL', href: CLAIM_HREF },
 					{ label: 'Read the SDK docs', href: DOCS_URL, external: true },
