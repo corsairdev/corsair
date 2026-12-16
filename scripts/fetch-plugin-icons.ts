@@ -163,6 +163,9 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://www.orderdesk.com/wp-content/uploads/2022/04/One-Color-light-blue-Logomark-150x150-1.png',
 	recruitcrm: 'https://recruitcrm.io/apple-icon.png?ffd3eacc5a8f058a',
 	weatherapi: 'https://cdn.weatherapi.com/v4/images/weatherapi_logo.png',
+	// planyo.com serves only a 16px favicon; its 201x48 header logo has the
+	// calendar-grid mark on the left of the wordmark.
+	planyo: 'https://www.planyo.com/images/logo.png',
 	// Use the full site marks where small favicons blur or mask icons lose detail.
 	aiark: 'https://framerusercontent.com/images/dJI8UbuMnaAQmSRWnFGM7BW4x4.png',
 	fuseai: 'https://framerusercontent.com/images/EZBl8RXcBxRzXTJ1YEDht2nTM4.png',
@@ -553,6 +556,18 @@ async function fetchDirectIcon(url: string): Promise<FetchResult> {
 			if (width === 107 && height === 50) {
 				bytes = await image
 					.extract({ left: 0, top: 0, width: 35, height })
+					.resize(128, 128, { fit: 'contain', background: '#00000000' })
+					.png()
+					.toBuffer();
+			}
+		}
+		// Planyo's header logo has the calendar-grid mark on the left of the wordmark.
+		if (url === PLUGIN_ICON_URL_OVERRIDES.planyo) {
+			const image = sharp(bytes);
+			const { width, height } = await image.metadata();
+			if (width === 201 && height === 48) {
+				bytes = await image
+					.extract({ left: 0, top: 0, width: 48, height })
 					.resize(128, 128, { fit: 'contain', background: '#00000000' })
 					.png()
 					.toBuffer();
