@@ -11,7 +11,8 @@ import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
 import { PlayOnView } from '@/components/site/flap';
 import '@/components/site/agent-demo.css';
-import { HomeDarkHero } from '@/components/site/home-dark-hero';
+import { HeroMark } from '@/components/site/hero-mark/hero-mark';
+import '@/components/site/hero-mark/hero-mark.css';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
@@ -121,7 +122,7 @@ export default async function Home() {
 				<SiteHeader />
 
 				<main className="home reading">
-					<HomeDarkHero />
+					<HeroMark />
 
 					<section className="block" id="see-it-work">
 						<div className="wrap ad-layout">

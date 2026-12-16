@@ -1,0 +1,225 @@
+/* The landing's first screen: copy on the left, the mark as an object on the
+   right, a faint field of app icons behind both. Dark only (the landing is). */
+
+.hm {
+	position: relative;
+	overflow: hidden;
+	isolation: isolate;
+	background:
+		radial-gradient(
+			ellipse 46% 56% at 74% 48%,
+			rgb(207 95 60 / 0.2),
+			transparent 70%
+		),
+		radial-gradient(
+			ellipse 70% 80% at 80% 40%,
+			rgb(227 173 74 / 0.06),
+			transparent 70%
+		), #111213;
+	border-bottom: 1px solid rgb(242 238 227 / 0.08);
+}
+
+/* the field: app icons on a loose grid, gray and faint, fading out toward the copy */
+.hm-field {
+	position: absolute;
+	inset: -40px -40px -40px 30%;
+	z-index: -1;
+	display: grid;
+	grid-template-columns: repeat(7, 1fr);
+	place-items: center;
+	gap: 28px;
+	
+	mask-image: radial-gradient(
+		ellipse 60% 62% at 60% 50%,
+		#000 10%,
+		transparent 80%
+	);
+}
+.hm-field img {
+	width: 40px;
+	height: 40px;
+	border-radius: 10px;
+	object-fit: contain;
+	filter: grayscale(1) brightness(1.4) contrast(0.9);
+	opacity: 0.13;
+}
+
+.hm-inner {
+	display: grid;
+	grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+	align-items: center;
+	gap: 32px;
+	max-width: 1180px;
+	min-height: min(760px, calc(100svh - 60px));
+	margin: 0 auto;
+	padding: 72px 32px 80px;
+}
+
+.hm-copy {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	min-width: 0;
+	gap: 22px;
+	max-width: 720px;
+}
+.hm-title {
+	margin: 0;
+	font-family: var(--font-sign);
+	font-weight: 400;
+	font-size: clamp(32px, 3.9vw, 54px);
+	line-height: 1.1;
+	letter-spacing: 0.01em;
+	color: #f2eee3;
+	text-wrap: balance;
+}
+.hm-lede {
+	margin: 0;
+	max-width: 44ch;
+	font-size: 18px;
+	line-height: 1.55;
+	color: rgb(242 238 227 / 0.72);
+	text-wrap: pretty;
+}
+.hm-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+	margin-top: 6px;
+}
+.hm-actions .reading-button {
+	height: 44px;
+	padding-inline: 20px;
+}
+
+/* the setup prompt: a pill with the text and its copy button */
+.hm-prompt {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	max-width: 100%;
+	height: 44px;
+	padding: 0 5px 0 16px;
+	border: 1px solid rgb(242 238 227 / 0.16);
+	border-radius: 999px;
+	background: rgb(242 238 227 / 0.04);
+}
+.hm-prompt-text {
+	min-width: 0;
+	overflow: hidden;
+	font-family: var(--font-code);
+	font-size: 13px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	color: rgb(242 238 227 / 0.78);
+}
+.hm-prompt button {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	height: 34px;
+	padding: 0 13px;
+	border: 0;
+	border-radius: 999px;
+	background: #f2eee3;
+	color: #141516;
+	font-family: var(--font-body);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 140ms var(--ease-jetway);
+}
+.hm-prompt button:hover {
+	background: #fff;
+}
+.hm-prompt button:focus-visible {
+	outline: 2px solid #e3ad4a;
+	outline-offset: 2px;
+}
+
+.hm-works {
+	margin: 4px 0 0;
+	font-size: 14px;
+	color: rgb(242 238 227 / 0.5);
+}
+
+/* the mark */
+.hm-art {
+	position: relative;
+	aspect-ratio: 1;
+	width: 100%;
+	max-width: 560px;
+	justify-self: end;
+}
+.hm-canvas {
+	position: absolute;
+	inset: 0;
+	opacity: 0;
+	transition: opacity 600ms var(--ease-jetway);
+}
+.hm-canvas[data-ready] {
+	opacity: 1;
+}
+.hm-canvas canvas {
+	display: block;
+	width: 100% !important;
+	height: 100% !important;
+}
+.hm-shadow {
+	position: absolute;
+	left: 22%;
+	right: 22%;
+	bottom: 12%;
+	height: 9%;
+	border-radius: 50%;
+	background: radial-gradient(closest-side, rgb(0 0 0 / 0.55), transparent);
+	filter: blur(6px);
+}
+
+@media (max-width: 900px) {
+	.hm-inner {
+		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+		gap: 8px;
+		padding: 24px 20px 56px;
+	}
+	.hm-art {
+		order: -1;
+		max-width: 340px;
+		justify-self: center;
+	}
+	.hm-field {
+		inset: -40px -40px 50% -40px;
+		grid-template-columns: repeat(6, 1fr);
+		mask-image: radial-gradient(
+			ellipse 60% 70% at 50% 50%,
+			#000 10%,
+			transparent 80%
+		);
+	}
+	.hm {
+		background:
+			radial-gradient(
+				ellipse 70% 30% at 50% 22%,
+				rgb(207 95 60 / 0.2),
+				transparent 70%
+			), #111213;
+	}
+}
+@media (max-width: 520px) {
+	.hm-lede {
+		font-size: 16.5px;
+	}
+	.hm-actions .reading-button {
+		width: 100%;
+		justify-content: center;
+	}
+	.hm-prompt {
+		width: 100%;
+	}
+	.hm-prompt-text {
+		flex: 1;
+	}
+}
