@@ -2,14 +2,21 @@ import { ArrowRight, ArrowUpRight } from '@phosphor-icons/react/dist/ssr';
 import Link from 'next/link';
 
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
+import { CodeLine } from '@/components/site/reading/code-line';
 import {
 	CrumbSeparator,
 	ReadingCrumbs,
+	StartPanel,
 } from '@/components/site/reading/reading-frame';
+import { clientPagesFor } from '@/lib/client-pages';
 import type { IntegrationDetailData } from '@/lib/integration-page.types';
 import { withMcp } from '@/lib/integration-seo';
 import { categoryLabel, categoryOf } from '@/lib/plugin-categories';
-import { hubMcpConnectUrl, hubWwwPluginLoginUrl } from '@/lib/site-links';
+import {
+	hubMcpConnectUrl,
+	hubWwwPluginLoginUrl,
+	MCP_URL,
+} from '@/lib/site-links';
 import { vendorDocsLink, vendorLink } from '@/lib/vendor-links';
 
 /**
@@ -91,43 +98,58 @@ export function IntegrationDetailHero({
 					</a>
 				) : null}
 			</p>
-
-			<IntegrationHeroActions id={id} displayName={displayName} />
 		</>
 	);
 }
 
-/** The one action on the page, and the line for people building on the SDK. */
-export function IntegrationHeroActions({
+/**
+ * Start here: connect the app (the page's one rust button), then the address
+ * every client takes, then the full guide for each client.
+ */
+export function IntegrationStartPanel({
 	id,
 	displayName,
 }: {
 	id: string;
 	displayName: string;
 }) {
+	const guides = clientPagesFor(id);
 	return (
-		<>
-			<div className="reading-actions">
-				<a
-					href={hubMcpConnectUrl(id)}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="reading-button"
-					data-variant="primary"
-				>
-					<span>
-						<span>Connect</span> <span translate="no">{displayName}</span>
-					</span>
-					<ArrowRight size={16} weight="bold" aria-hidden />
-				</a>
-				<a href="#connect" className="reading-button" data-variant="outline">
-					Setup steps
-				</a>
-			</div>
-			<p className="reading-note mt-4">
-				Connect <span translate="no">{displayName}</span> once in Corsair, then
-				add one MCP address to your agent. Building your own app on the Corsair
-				SDK?{' '}
+		<StartPanel>
+			<a
+				href={hubMcpConnectUrl(id)}
+				target="_blank"
+				rel="noopener noreferrer"
+				className="reading-button"
+				data-variant="primary"
+			>
+				<span>
+					<span>Connect</span> <span translate="no">{displayName}</span>
+				</span>
+				<ArrowRight size={16} weight="bold" aria-hidden />
+			</a>
+			<p className="reading-start-step">
+				Then add this address to Claude, ChatGPT, Cursor or Codex:
+			</p>
+			<CodeLine code={MCP_URL} />
+			{guides.length ? (
+				<p className="reading-start-step flex flex-wrap gap-x-3 gap-y-1">
+					<span className="text-[var(--read-muted)]">Guide for</span>
+					{guides.map((g) => (
+						<Link key={g.client} href={g.href} className="reading-link">
+							{g.name}
+						</Link>
+					))}
+				</p>
+			) : (
+				<p className="reading-start-step">
+					<a href="#connect" className="reading-link">
+						Setup steps for each client
+					</a>
+				</p>
+			)}
+			<p className="reading-note reading-start-foot">
+				Building your own app on the Corsair SDK?{' '}
 				<a
 					href={hubWwwPluginLoginUrl(id)}
 					target="_blank"
@@ -136,6 +158,6 @@ export function IntegrationHeroActions({
 					Get API keys
 				</a>
 			</p>
-		</>
+		</StartPanel>
 	);
 }

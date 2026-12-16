@@ -10,6 +10,7 @@ import {
 	ReadingCrumbs,
 	ReadingFrame,
 	ReadingSection,
+	StartPanel,
 } from '@/components/site/reading/reading-frame';
 import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
 import type {
@@ -25,7 +26,11 @@ import {
 } from '@/lib/client-pages';
 import type { IntegrationRiskLevel } from '@/lib/integration-page.types';
 import { escapeJsonLd } from '@/lib/integration-seo';
-import { CHATGPT_LISTING_URL, hubMcpConnectUrl } from '@/lib/site-links';
+import {
+	CHATGPT_LISTING_URL,
+	hubMcpConnectUrl,
+	MCP_URL,
+} from '@/lib/site-links';
 
 // The page text holds a little HTML (<b>, <code>, <a>) written and checked
 // with the data; it is ours, not user input.
@@ -222,6 +227,29 @@ export function ClientPage({
 			/>
 			<ReadingFrame
 				toc={toc}
+				start={
+					<StartPanel>
+						<a
+							href={client.cta.href}
+							className="reading-button"
+							data-variant="primary"
+						>
+							{fill(client.cta.label)}
+							<ArrowRight size={16} weight="bold" aria-hidden />
+						</a>
+						<p className="reading-start-step">
+							Or add Corsair by hand with this address, then follow the{' '}
+							<a href="#setup" className="reading-link">
+								setup steps
+							</a>
+							:
+						</p>
+						<CodeLine code={MCP_URL} />
+						<p className="reading-note reading-start-foot">
+							{client.checkedShort}
+						</p>
+					</StartPanel>
+				}
 				head={
 					<>
 						<ReadingCrumbs>
@@ -254,26 +282,6 @@ export function ClientPage({
 							<span>{app.stats.write} write</span>
 							<span>{app.stats.destructive} destructive</span>
 						</p>
-						<div className="reading-actions">
-							<a
-								href={client.cta.href}
-								className="reading-button"
-								data-variant="primary"
-							>
-								{fill(client.cta.label)}
-								<ArrowRight size={16} weight="bold" aria-hidden />
-							</a>
-							<a
-								href="#setup"
-								className="reading-button"
-								data-variant="outline"
-							>
-								Setup steps
-							</a>
-							<span className="reading-actions-note">
-								{client.checkedShort}
-							</span>
-						</div>
 					</>
 				}
 			>
@@ -585,11 +593,6 @@ export function ClientPage({
 							</dd>
 						</div>
 					</dl>
-					<p className="reading-note mt-8">
-						{client.footerChecked} ·{' '}
-						{compare ? 'Comparison' : 'Official options'} checked{' '}
-						{compare ? compare.checked : OPTIONS_CHECKED}
-					</p>
 				</ReadingSection>
 			</ReadingFrame>
 		</main>
