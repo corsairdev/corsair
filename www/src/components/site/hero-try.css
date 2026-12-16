@@ -1,0 +1,233 @@
+/* The landing hero's board: ask it what your agent should do. The board is
+   the brand's departure board (DESIGN.md "Data on the board"), at full size. */
+
+.ht {
+	display: grid;
+	gap: 18px;
+	margin-top: 36px;
+}
+
+/* the question */
+.ht-ask-label {
+	display: block;
+	margin-bottom: 10px;
+	font-family: var(--font-sign);
+	font-size: 11px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--foreground);
+}
+.ht-ask-row {
+	display: flex;
+	gap: 10px;
+}
+.ht-ask-row input {
+	flex: 1;
+	min-width: 0;
+	height: 52px;
+	padding: 0 16px;
+	border: 1px solid var(--foreground);
+	border-radius: 2px;
+	background: var(--background);
+	font-family: var(--font-body);
+	font-size: 17px;
+	color: var(--foreground);
+	outline: none;
+}
+.ht-ask-row input::placeholder {
+	color: color-mix(in srgb, var(--foreground) 55%, var(--background));
+}
+.ht-ask-row input:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: 2px;
+}
+.ht-ask-row button {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	height: 52px;
+	padding: 0 20px;
+	border: 0;
+	border-radius: 2px;
+	background: var(--primary);
+	color: var(--primary-foreground);
+	font-family: var(--font-body);
+	font-size: 15px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 120ms var(--ease-jetway);
+}
+.ht-ask-row button:hover {
+	background: color-mix(in srgb, var(--primary) 86%, var(--foreground));
+}
+.ht-ask-row button:disabled {
+	opacity: 0.7;
+}
+
+/* the board */
+.ht-board {
+	--cell: clamp(15px, 2vw, 24px);
+	padding: 18px 20px 16px;
+	background: var(--board);
+	color: var(--flap-ink);
+	border-radius: 2px;
+}
+.ht-head {
+	display: flex;
+	gap: var(--gap, 14px);
+	padding-bottom: 10px;
+	font-family: var(--font-sign);
+	font-size: 10.5px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: color-mix(in srgb, var(--flap-ink) 62%, transparent);
+}
+.ht-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: grid;
+	gap: 6px;
+}
+.ht-row {
+	display: flex;
+	gap: 14px;
+}
+.ht-cells {
+	display: inline-flex;
+	gap: 2px;
+}
+.ht-cell {
+	position: relative;
+	display: inline-grid;
+	place-items: center;
+	width: calc(var(--cell) - 2px);
+	height: calc(var(--cell) * 1.45);
+	border-radius: 2px;
+	background: linear-gradient(#24262a 0 49%, #1d1f22 51% 100%);
+	font-family: var(--font-code);
+	font-size: calc(var(--cell) * 0.78);
+	line-height: 1;
+	color: var(--flap-ink);
+}
+/* the split across the middle of each flap */
+.ht-cell::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	top: 50%;
+	height: 1px;
+	background: rgb(0 0 0 / 0.55);
+}
+.ht-cells[data-tone="ask"] .ht-cell {
+	color: var(--warning);
+}
+.ht-cells[data-tone="go"] .ht-cell {
+	color: var(--success);
+}
+:root:not(.dark) .ht-cells[data-tone="go"] .ht-cell {
+	/* Bear Run is too dark on the board in light theme */
+	color: #73a6a2;
+}
+:root:not(.dark) .ht-cells[data-tone="ask"] .ht-cell {
+	color: #e3ad4a;
+}
+
+.ht-foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px 18px;
+	margin-top: 16px;
+	padding-top: 14px;
+	border-top: 1px solid color-mix(in srgb, var(--flap-ink) 14%, transparent);
+}
+.ht-mode {
+	display: inline-flex;
+	padding: 2px;
+	border: 1px solid color-mix(in srgb, var(--flap-ink) 22%, transparent);
+	border-radius: 2px;
+}
+.ht-mode button {
+	height: 30px;
+	padding: 0 12px;
+	border: 0;
+	border-radius: 1px;
+	background: transparent;
+	font-family: var(--font-body);
+	font-size: 13px;
+	font-weight: 600;
+	color: color-mix(in srgb, var(--flap-ink) 70%, transparent);
+	cursor: pointer;
+}
+.ht-mode button[aria-checked="true"] {
+	background: var(--flap-ink);
+	color: var(--board);
+}
+.ht-note {
+	font-size: 14px;
+	color: color-mix(in srgb, var(--flap-ink) 78%, transparent);
+}
+
+/* phones: each row on two lines, app and status above the call */
+@media (max-width: 720px) {
+	.ht-board {
+		--cell: 13.5px;
+		padding: 14px 12px;
+	}
+	.ht-head {
+		display: none;
+	}
+	.ht-row {
+		display: grid;
+		grid-template-columns: auto auto;
+		justify-content: space-between;
+		gap: 4px;
+		padding-bottom: 8px;
+		border-bottom: 1px solid
+			color-mix(in srgb, var(--flap-ink) 10%, transparent);
+	}
+	.ht-row > .ht-cells:nth-child(2) {
+		grid-column: 1 / -1;
+		order: 3;
+	}
+	.ht-ask-row {
+		flex-direction: column;
+	}
+	.ht-ask-row input {
+		flex: none;
+		font-size: 16px;
+	}
+	.ht-ask-row button {
+		justify-content: center;
+	}
+}
+@media (max-width: 720px) {
+	/* the call field is 24 cells; give it the row's width */
+	.ht-row .ht-cells:nth-child(2) .ht-cell {
+		width: calc((100vw - 80px) / 24 - 2px);
+	}
+}
+
+/* under the board: the lede on the left, the claim on the right */
+.home-hero .hero-under {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 40px;
+	align-items: center;
+	margin-top: 8px;
+}
+@media (max-width: 900px) {
+	.home-hero .hero-under {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 20px;
+	}
+}
+
+/* phones: an empty row is a full screen line of blank flaps; keep one */
+@media (max-width: 720px) {
+	.ht-row[data-empty] ~ .ht-row[data-empty] {
+		display: none;
+	}
+}

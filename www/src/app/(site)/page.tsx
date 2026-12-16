@@ -9,7 +9,8 @@ import { Mark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
 import { PlayOnView } from '@/components/site/flap';
-import { HeroBoard } from '@/components/site/hero-board';
+import { HeroTry } from '@/components/site/hero-try';
+import '@/components/site/hero-try.css';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
@@ -121,15 +122,13 @@ export default async function Home() {
 					<div className="wrap">
 						<h1 className="hero-title">One MCP URL for every app and agent</h1>
 						<div className="cant" />
-						<div className="hero-main">
-							<div className="hero-copy">
-								<p className="hero-lede">
-									Connect 1,000+ apps to Claude, ChatGPT and Cursor, and give
-									your agent memory in a git repo you own.
-								</p>
-								<ClaimForm />
-							</div>
-							<HeroBoard />
+						<HeroTry />
+						<div className="hero-main hero-under">
+							<p className="hero-lede">
+								Connect 1,000+ apps to Claude, ChatGPT and Cursor, and give your
+								agent memory in a git repo you own.
+							</p>
+							<ClaimForm />
 						</div>
 					</div>
 				</section>
