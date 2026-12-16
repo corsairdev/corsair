@@ -13,7 +13,7 @@ Part of the [Neon API reference](/plugins/neon/api), which lists every operation
 
 `branches.countProjectBranches`
 
-Retrieve number of branches
+Retrieve number of branches. Retrieves the total number of branches in the specified project. Supports an optional `search` parameter to count branches matching a name filter.
 
 **Risk:** `read`
 
@@ -25,32 +25,17 @@ await corsair.neon.api.branches.countProjectBranches({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `search` | `string` | No | Count branches matching the `name` in search query |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| null` | No | Total number of branches in the project. |
+
 
 
 ---
@@ -59,7 +44,7 @@ await corsair.neon.api.branches.countProjectBranches({});
 
 `branches.createProjectBranch`
 
-Create branch
+Create branch. Creates a branch in the specified project. No request body is required, but you can specify one to create a compute endpoint or select a non-default parent branch. By default, the branch is created from the project's default branch with no compute endpoint, and the branch name is auto-generated. To access the branch, add a `read_write` endpoint. Each branch supports one read-write endpoint and multiple read-only endpoints. For related information, see [Manage branches](https://neon.com/docs/manage/branches/).
 
 **Risk:** `write`
 
@@ -71,32 +56,239 @@ await corsair.neon.api.branches.createProjectBranch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `endpoints` | `object[]` | No | Compute endpoints to create together with the branch. If omitted, the branch is created without any compute endpoint. Endpoints can be added to the branch separately after creation. |
+| `branch` | `object` | No | Optional configuration for the new branch, for example `name`, `parent_id` (fork from a branch), `parent_lsn` or `parent_timestamp` (point-in-time branching), and `protected`. |
+| `annotation_value` | `object` | No | A free-form map of string key-value pairs for attaching metadata to a resource (for example, a git commit reference). Maximum 50 entries. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+{
+  type: read_only | read_write,
+  settings?: {
+    pg_settings?: {
+    },
+    preload_libraries?: {
+      use_defaults?: boolean,
+      enabled_libraries?: string[]
+    }
+  },
+  autoscaling_limit_min_cu?: number,
+  autoscaling_limit_max_cu?: number,
+  provisioner?: string,
+  suspend_timeout_seconds?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="branch full type">
+
+```text
+{
+  parent_id?: string,
+  name?: string,
+  parent_lsn?: string,
+  parent_timestamp?: string,
+  protected?: boolean,
+  realtime?: {
+    allowed_origins?: string[]
+  },
+  archived?: boolean,
+  init_source?: string,
+  expires_at?: string
+}
+```
+</Accordion>
+
+<Accordion title="annotation_value full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `endpoints` | `object[] \| null` | No | Compute endpoints in the project. Each includes `id`, `branch_id`, `host`, and `type`. |
+| `operations` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | Roles belonging to the branch. Each role includes fields such as `branch_id`, `name`, `protected`, `created_at`, and `updated_at`. |
+| `databases` | `object[] \| null` | No | Databases on the branch. Each includes `id`, `name`, `owner_name`, and `created_at`. |
+| `connection_uris` | `object[] \| null` | No | Connection URIs for the compute endpoint, including credentials. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    host?: string | null,
+    id?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    region_id?: string | null,
+    type?: read_only | read_write | string | null,
+    current_state?: init | active | idle | string | null,
+    pending_state?: init | active | idle | string | null,
+    settings?: {
+      pg_settings?: {
+      } | null,
+      preload_libraries?: {
+        use_defaults?: boolean | null,
+        enabled_libraries?: (string | null)[] | null
+      } | null
+    } | null,
+    disabled?: boolean | null,
+    passwordless_access?: boolean | null,
+    last_active?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    suspended_at?: string | null,
+    proxy_host?: string | null,
+    suspend_timeout_seconds?: number | null,
+    provisioner?: string | null,
+    compute_release_version?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+(
+  {
+    branch_id?: string | null,
+    name?: string | null,
+    password?: string | null,
+    protected?: boolean | null,
+    authentication_method?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="databases full type">
+
+```text
+(
+  {
+    id?: number | null,
+    branch_id?: string | null,
+    name?: string | null,
+    owner_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="connection_uris full type">
+
+```text
+(
+  {
+    connection_uri?: string | null,
+    connection_parameters?: {
+      database?: string | null,
+      password?: string | null,
+      role?: string | null,
+      host?: string | null,
+      pooler_host?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -105,7 +297,7 @@ await corsair.neon.api.branches.createProjectBranch({});
 
 `branches.createProjectBranchAnonymized`
 
-Create anonymized branch
+Create anonymized branch. Creates a new branch with anonymized data using PostgreSQL Anonymizer for static masking. This allows developers to work with masked production data. Optionally, provide `masking_rules` to set initial masking rules for the branch and `start_anonymization` to automatically start anonymization after creation. This combines functionality of updating masking rules and starting anonymization into the branch creation request. **Note**: This endpoint is currently in Beta.
 
 **Risk:** `write`
 
@@ -117,32 +309,250 @@ await corsair.neon.api.branches.createProjectBranchAnonymized({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `annotation_value` | `object` | No | A free-form map of string key-value pairs for attaching metadata to a resource (for example, a git commit reference). Maximum 50 entries. |
+| `branch_create` | `object` | No | — |
+| `masking_rules` | `object[]` | No | List of masking rules to apply to the branch. |
+| `start_anonymization` | `boolean` | No | If true, automatically start anonymization after the branch is created. Defaults to false. |
+
+<AccordionGroup>
+<Accordion title="annotation_value full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="branch_create full type">
+
+```text
+{
+  endpoints?: {
+    type: read_only | read_write,
+    settings?: {
+      pg_settings?: {
+      },
+      preload_libraries?: {
+        use_defaults?: boolean,
+        enabled_libraries?: string[]
+      }
+    },
+    autoscaling_limit_min_cu?: number,
+    autoscaling_limit_max_cu?: number,
+    provisioner?: string,
+    suspend_timeout_seconds?: number
+  }[],
+  branch?: {
+    parent_id?: string,
+    name?: string,
+    parent_lsn?: string,
+    parent_timestamp?: string,
+    protected?: boolean,
+    realtime?: {
+      allowed_origins?: string[]
+    },
+    archived?: boolean,
+    init_source?: string,
+    expires_at?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="masking_rules full type">
+
+```text
+{
+  database_name: string,
+  schema_name: string,
+  table_name: string,
+  column_name: string,
+  masking_function?: string,
+  masking_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `endpoints` | `object[] \| null` | No | Compute endpoints in the project. Each includes `id`, `branch_id`, `host`, and `type`. |
+| `operations` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | Roles belonging to the branch. Each role includes fields such as `branch_id`, `name`, `protected`, `created_at`, and `updated_at`. |
+| `databases` | `object[] \| null` | No | Databases on the branch. Each includes `id`, `name`, `owner_name`, and `created_at`. |
+| `connection_uris` | `object[] \| null` | No | Connection URIs for the compute endpoint, including credentials. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    host?: string | null,
+    id?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    region_id?: string | null,
+    type?: read_only | read_write | string | null,
+    current_state?: init | active | idle | string | null,
+    pending_state?: init | active | idle | string | null,
+    settings?: {
+      pg_settings?: {
+      } | null,
+      preload_libraries?: {
+        use_defaults?: boolean | null,
+        enabled_libraries?: (string | null)[] | null
+      } | null
+    } | null,
+    disabled?: boolean | null,
+    passwordless_access?: boolean | null,
+    last_active?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    suspended_at?: string | null,
+    proxy_host?: string | null,
+    suspend_timeout_seconds?: number | null,
+    provisioner?: string | null,
+    compute_release_version?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+(
+  {
+    branch_id?: string | null,
+    name?: string | null,
+    password?: string | null,
+    protected?: boolean | null,
+    authentication_method?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="databases full type">
+
+```text
+(
+  {
+    id?: number | null,
+    branch_id?: string | null,
+    name?: string | null,
+    owner_name?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="connection_uris full type">
+
+```text
+(
+  {
+    connection_uri?: string | null,
+    connection_parameters?: {
+      database?: string | null,
+      password?: string | null,
+      role?: string | null,
+      host?: string | null,
+      pooler_host?: string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -151,7 +561,7 @@ await corsair.neon.api.branches.createProjectBranchAnonymized({});
 
 `branches.deleteProjectBranch`
 
-Delete branch
+Delete branch. Deletes the specified branch from a project and places all compute endpoints into an idle state, breaking existing client connections. The deletion completes after all operations finish. You cannot delete a project's root or default branch, or a branch that has a child branch. A project must have at least one branch. For related information, see [Manage branches](https://neon.com/docs/manage/branches/).
 
 **Risk:** `destructive`
 
@@ -163,32 +573,81 @@ await corsair.neon.api.branches.deleteProjectBranch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output:** `object \| any`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  branch?: {
+    id?: string | null,
+    project_id?: string | null,
+    parent_id?: string | null,
+    parent_lsn?: string | null,
+    parent_timestamp?: string | null,
+    name?: string | null,
+    current_state?: string | null,
+    pending_state?: string | null,
+    state_changed_at?: string | null,
+    logical_size?: number | null,
+    creation_source?: string | null,
+    default?: boolean | null,
+    protected?: boolean | null,
+    compute_time_seconds?: number | null,
+    active_time_seconds?: number | null,
+    written_data_bytes?: number | null,
+    data_transfer_bytes?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ttl_interval_seconds?: number | null,
+    expires_at?: string | null,
+    last_reset_at?: string | null,
+    created_by?: {
+      name?: string | null,
+      image?: string | null
+    } | null,
+    init_source?: string | null,
+    restore_status?: string | null,
+    restored_from?: string | null,
+    restored_as?: string | null,
+    restricted_actions?: (
+      {
+        name?: string | null,
+        reason?: string | null
+      } | null
+    )[] | null,
+    recovery?: {
+      deleted_at?: string | null,
+      recoverable_until?: string | null,
+      deletion_method?: user | ttl | string | null
+    } | null
+  } | null,
+  operations?: (
+    {
+      id?: string | null,
+      project_id?: string | null,
+      branch_id?: string | null,
+      endpoint_id?: string | null,
+      action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+      status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+      error?: string | null,
+      failures_count?: number | null,
+      retry_at?: string | null,
+      created_at?: string | null,
+      updated_at?: string | null,
+      total_duration_ms?: number | null
+    } | null
+  )[] | null
+} | any
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -197,7 +656,7 @@ await corsair.neon.api.branches.deleteProjectBranch({});
 
 `branches.finalizeRestoreBranch`
 
-Finalize branch restore from snapshot
+Finalize branch restore from snapshot. Finalize the restore operation for a branch created from a snapshot. This operation updates the branch so it functions as the original branch it replaced. This includes: - Reassigning any computes from the original branch to the restored branch (this will restart the computes) - Renaming the restored branch to the original branch's name - Renaming the original branch so it no longer uses the original name This operation only applies to branches created using the `restoreSnapshot` endpoint with `finalize_restore: false`.
 
 **Risk:** `write`
 
@@ -209,32 +668,42 @@ await corsair.neon.api.branches.finalizeRestoreBranch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `name` | `string` | No | Name for the replaced branch. If omitted, a unique name is generated. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -243,7 +712,7 @@ await corsair.neon.api.branches.finalizeRestoreBranch({});
 
 `branches.getAnonymizedBranchStatus`
 
-Retrieve anonymized branch status
+Retrieve anonymized branch status. Retrieves the current status of an anonymized branch, including its state and progress information. This endpoint allows you to monitor the anonymization process from initialization through completion. Only anonymized branches will have status information available. **Note**: This endpoint is currently in Beta.
 
 **Risk:** `read`
 
@@ -255,32 +724,39 @@ await corsair.neon.api.branches.getAnonymizedBranchStatus({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | The ID of the project this branch belongs to. |
+| `branch_id` | `string \| null` | No | The ID of the anonymized branch. |
+| `state` | `string \| null` | No | The current state of the anonymized branch. `created`: branch record exists but setup has not started. `initialized`: setup is complete and the branch is ready for anonymization. `initialization_error`: an error occurred during setup. `anonymizing`: the anonymization process is currently running. `anonymized`: anonymization completed successfully. `error`: an error occurred during anonymization. |
+| `status_message` | `string \| null` | No | A descriptive message about the current status or any errors |
+| `created_at` | `string \| null` | No | A timestamp indicating when the anonymized branch was created |
+| `updated_at` | `string \| null` | No | A timestamp indicating when the anonymized branch status was last updated |
+| `failed_at` | `string \| null` | No | A timestamp indicating when the anonymized branch operation failed (if applicable) |
+| `last_run` | `object \| null` | No | Metadata about the most recent anonymization attempt for the branch. |
+
+<AccordionGroup>
+<Accordion title="last_run full type">
+
+```text
+{
+  started_at?: string | null,
+  completed_at?: string | null,
+  triggered_by?: string | null,
+  triggered_by_username?: string | null,
+  masked_columns?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -289,7 +765,7 @@ await corsair.neon.api.branches.getAnonymizedBranchStatus({});
 
 `branches.getMaskingRules`
 
-Retrieve masking rules
+Retrieve masking rules. Retrieves the masking rules for the specified anonymized branch. Masking rules define how sensitive data should be anonymized using PostgreSQL Anonymizer. **Note**: This endpoint is currently in Beta.
 
 **Risk:** `read`
 
@@ -301,32 +777,35 @@ await corsair.neon.api.branches.getMaskingRules({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masking_rules` | `object[] \| null` | No | List of masking rules for the branch |
+
+<AccordionGroup>
+<Accordion title="masking_rules full type">
+
+```text
+(
+  {
+    database_name?: string | null,
+    schema_name?: string | null,
+    table_name?: string | null,
+    column_name?: string | null,
+    masking_function?: string | null,
+    masking_value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -335,7 +814,7 @@ await corsair.neon.api.branches.getMaskingRules({});
 
 `branches.getProjectBranch`
 
-Retrieve branch details
+Retrieve branch details. Retrieves information about the specified branch. A `branch_id` value has a `br-` prefix. Each Neon project is initially created with a root and default branch named `main`. A project can contain one or more branches. A parent branch is identified by a `parent_id` value, which is the `id` of the parent branch. For related information, see [Manage branches](https://neon.com/docs/manage/branches/). The usage metrics are not intended for billing or metering. For billing, use `/consumption_history/v2/branches`.
 
 **Risk:** `read`
 
@@ -347,32 +826,85 @@ await corsair.neon.api.branches.getProjectBranch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `annotation` | `object \| null` | No | Annotation data associated with the annotated object. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="annotation full type">
+
+```text
+{
+  object?: {
+    type?: string | null,
+    id?: string | null
+  } | null,
+  value?: {
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -381,7 +913,7 @@ await corsair.neon.api.branches.getProjectBranch({});
 
 `branches.getProjectBranchSchema`
 
-Retrieve database schema
+Retrieve database schema. Retrieves the database schema. Specify `lsn` or `timestamp` (not both) to read at a point in time; omit both to read from the database's head.
 
 **Risk:** `read`
 
@@ -393,32 +925,58 @@ await corsair.neon.api.branches.getProjectBranchSchema({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `db_name` | `string` | Yes | Name of the database for which the schema is retrieved |
+| `lsn` | `string` | No | The Log Sequence Number (LSN) for which the schema is retrieved |
+| `timestamp` | `string` | No | The point in time for which the schema is retrieved |
+| `format` | `string` | No | The format of the schema to retrieve. Possible values: - `sql` (default) - `json` |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sql` | `string \| null` | No | Branch schema expressed as SQL DDL statements. |
+| `json` | `object \| null` | No | Branch schema represented as a structured JSON object, parallel to the SQL DDL in `sql`. |
+
+<AccordionGroup>
+<Accordion title="json full type">
+
+```text
+{
+  tables?: (
+    {
+      schema?: string | null,
+      name?: string | null,
+      columns?: (
+        {
+          name?: string | null,
+          type?: string | null,
+          nullable?: boolean | null,
+          generated?: boolean | null
+        } | null
+      )[] | null,
+      constraints?: (
+        {
+          type?: string | null,
+          columns?: (string | null)[] | null,
+          name?: string | null,
+          referenced_table?: {
+            schema?: string | null,
+            table?: string | null,
+            columns?: (string | null)[] | null
+          } | null
+        } | null
+      )[] | null
+    } | null
+  )[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -427,7 +985,7 @@ await corsair.neon.api.branches.getProjectBranchSchema({});
 
 `branches.getProjectBranchSchemaComparison`
 
-Compare database schema
+Compare database schema. Compares the schema from the specified database with another branch's schema.
 
 **Risk:** `read`
 
@@ -439,32 +997,23 @@ await corsair.neon.api.branches.getProjectBranchSchemaComparison({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `base_branch_id` | `string` | No | The branch ID to compare the schema with |
+| `db_name` | `string` | Yes | Name of the database for which the schema is retrieved |
+| `lsn` | `string` | No | The Log Sequence Number (LSN) for which the schema is retrieved |
+| `timestamp` | `string` | No | The point in time for which the schema is retrieved |
+| `base_lsn` | `string` | No | The Log Sequence Number (LSN) for the base branch schema |
+| `base_timestamp` | `string` | No | The point in time for the base branch schema |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `diff` | `string \| null` | No | Unified diff of the SQL schema changes between the compared branches. |
+
 
 
 ---
@@ -473,7 +1022,7 @@ await corsair.neon.api.branches.getProjectBranchSchemaComparison({});
 
 `branches.listProjectBranchEndpoints`
 
-List compute endpoints for the branch
+List branch endpoints. Retrieves a list of compute endpoints for the specified branch. Neon permits only one read-write compute endpoint per branch. A branch can have multiple read-only compute endpoints.
 
 **Risk:** `read`
 
@@ -485,32 +1034,56 @@ await corsair.neon.api.branches.listProjectBranchEndpoints({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpoints` | `object[] \| null` | No | Compute endpoints in the project. Each includes `id`, `branch_id`, `host`, and `type`. |
+
+<AccordionGroup>
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    host?: string | null,
+    id?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    region_id?: string | null,
+    type?: read_only | read_write | string | null,
+    current_state?: init | active | idle | string | null,
+    pending_state?: init | active | idle | string | null,
+    settings?: {
+      pg_settings?: any | null,
+      preload_libraries?: any | null
+    } | null,
+    disabled?: boolean | null,
+    passwordless_access?: boolean | null,
+    last_active?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    suspended_at?: string | null,
+    proxy_host?: string | null,
+    suspend_timeout_seconds?: number | null,
+    provisioner?: string | null,
+    compute_release_version?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -519,7 +1092,7 @@ await corsair.neon.api.branches.listProjectBranchEndpoints({});
 
 `branches.listProjectBranches`
 
-List branches
+List branches. Retrieves a list of branches for the specified project. Each Neon project has a root branch named `main`. A `branch_id` value has a `br-` prefix. A project may contain child branches that were branched from `main` or from another branch. A parent branch is identified by the `parent_id` value, which is the `id` of the parent branch. For related information, see [Manage branches](https://neon.com/docs/manage/branches/).
 
 **Risk:** `read`
 
@@ -531,32 +1104,96 @@ await corsair.neon.api.branches.listProjectBranches({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `search` | `string` | No | Search by branch `name` or `id`. You can specify partial `name` or `id` values to filter results. |
+| `sort_by` | `name \| created_at \| updated_at` | No | Sort the branches by sort_field. If not provided, branches will be sorted by updated_at descending order |
+| `cursor` | `string` | No | A cursor to use in pagination. A cursor defines your place in the data list. Include `response.pagination.next` in subsequent API calls to fetch next page of the list. |
+| `sort_order` | `asc \| desc` | No | Defines the sorting order of entities. |
+| `limit` | `number` | No | The maximum number of records to be returned in the response |
+| `include_deleted` | `boolean` | No | If true, return recoverable deleted branches too (soft-deleted within the recovery window). If false or not provided, return only active (non-deleted) branches. This parameter is part of the Branch Recovery feature, which is in preview and not available to all users. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branches` | `object[] \| null` | No | Branches in the project. Each includes `id`, `name`, `current_state`, and `created_at`. |
+| `annotations` | `object \| null` | No | Map of annotations keyed by resource identifier, where each value contains the annotation data for that resource. |
+| `pagination` | `object \| null` | No | To paginate the response, issue an initial request with `limit` value. Then, add the value returned in the response `.pagination.next` attribute into the request under the `cursor` query parameter to the subsequent request to retrieve next page in pagination. The contents on cursor `next` are opaque, clients are not expected to make any assumptions on the format of the data inside the cursor. |
+
+<AccordionGroup>
+<Accordion title="branches full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    parent_id?: string | null,
+    parent_lsn?: string | null,
+    parent_timestamp?: string | null,
+    name?: string | null,
+    current_state?: string | null,
+    pending_state?: string | null,
+    state_changed_at?: string | null,
+    logical_size?: number | null,
+    creation_source?: string | null,
+    default?: boolean | null,
+    protected?: boolean | null,
+    compute_time_seconds?: number | null,
+    active_time_seconds?: number | null,
+    written_data_bytes?: number | null,
+    data_transfer_bytes?: number | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    ttl_interval_seconds?: number | null,
+    expires_at?: string | null,
+    last_reset_at?: string | null,
+    created_by?: {
+      name?: string | null,
+      image?: string | null
+    } | null,
+    init_source?: string | null,
+    restore_status?: string | null,
+    restored_from?: string | null,
+    restored_as?: string | null,
+    restricted_actions?: (
+      {
+        name?: string | null,
+        reason?: string | null
+      } | null
+    )[] | null,
+    recovery?: {
+      deleted_at?: string | null,
+      recoverable_until?: string | null,
+      deletion_method?: user | ttl | string | null
+    } | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="annotations full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next?: string | null,
+  sort_by?: string | null,
+  sort_order?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -565,7 +1202,7 @@ await corsair.neon.api.branches.listProjectBranches({});
 
 `branches.restoreProjectBranch`
 
-Restore branch to a historical state
+Restore branch to a historical state. Restores a branch to an earlier state in its own or another branch's history by specifying an LSN or timestamp. Creates a new branch from the historical state.
 
 **Risk:** `write`
 
@@ -577,32 +1214,95 @@ await corsair.neon.api.branches.restoreProjectBranch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `source_branch_id` | `string` | Yes | The `branch_id` of the restore source branch. If `source_timestamp` and `source_lsn` are omitted, the branch will be restored to head. If `source_branch_id` is equal to the branch's id, `source_timestamp` or `source_lsn` is required. |
+| `source_lsn` | `string` | No | A Postgres LSN (for example, `0/1A2B3C4`) on the source branch to restore from. Mutually exclusive with `source_timestamp`. Omit both to restore to head. |
+| `source_timestamp` | `string` | No | A point in time on the source branch to restore from, in RFC 3339 format. When omitted alongside `source_lsn`, the branch is restored to the latest available state of the source branch. |
+| `preserve_under_name` | `string` | No | Name under which to save the current branch state before restoring. Required when the branch has children or when `source_branch_id` equals the branch being restored; in those cases all existing child branches are moved to the newly created branch. If omitted and not required, the previous state is not preserved. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -611,7 +1311,7 @@ await corsair.neon.api.branches.restoreProjectBranch({});
 
 `branches.setDefaultProjectBranch`
 
-Set branch as default
+Set branch as default. Sets the specified branch as the project's default branch. The default designation is automatically removed from the previous default branch. For more information, see [Manage branches](https://neon.com/docs/manage/branches/).
 
 **Risk:** `write`
 
@@ -623,32 +1323,91 @@ await corsair.neon.api.branches.setDefaultProjectBranch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -657,7 +1416,7 @@ await corsair.neon.api.branches.setDefaultProjectBranch({});
 
 `branches.startAnonymization`
 
-Start anonymization
+Start anonymization. Starts the anonymization process for an anonymized branch that is in the initialized, error, or anonymized state. This will apply all defined masking rules to anonymize sensitive data in the branch databases. The branch must be an anonymized branch to start anonymization. **Note**: This endpoint is currently in Beta.
 
 **Risk:** `write`
 
@@ -669,32 +1428,39 @@ await corsair.neon.api.branches.startAnonymization({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| null` | No | The ID of the project this branch belongs to. |
+| `branch_id` | `string \| null` | No | The ID of the anonymized branch. |
+| `state` | `string \| null` | No | The current state of the anonymized branch. `created`: branch record exists but setup has not started. `initialized`: setup is complete and the branch is ready for anonymization. `initialization_error`: an error occurred during setup. `anonymizing`: the anonymization process is currently running. `anonymized`: anonymization completed successfully. `error`: an error occurred during anonymization. |
+| `status_message` | `string \| null` | No | A descriptive message about the current status or any errors |
+| `created_at` | `string \| null` | No | A timestamp indicating when the anonymized branch was created |
+| `updated_at` | `string \| null` | No | A timestamp indicating when the anonymized branch status was last updated |
+| `failed_at` | `string \| null` | No | A timestamp indicating when the anonymized branch operation failed (if applicable) |
+| `last_run` | `object \| null` | No | Metadata about the most recent anonymization attempt for the branch. |
+
+<AccordionGroup>
+<Accordion title="last_run full type">
+
+```text
+{
+  started_at?: string | null,
+  completed_at?: string | null,
+  triggered_by?: string | null,
+  triggered_by_username?: string | null,
+  masked_columns?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -703,7 +1469,7 @@ await corsair.neon.api.branches.startAnonymization({});
 
 `branches.updateMaskingRules`
 
-Update masking rules
+Update masking rules. Updates the masking rules for the specified anonymized branch. Masking rules define how sensitive data should be anonymized using PostgreSQL Anonymizer. **Note**: This endpoint is currently in Beta.
 
 **Risk:** `write`
 
@@ -715,32 +1481,52 @@ await corsair.neon.api.branches.updateMaskingRules({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `masking_rules` | `object[]` | Yes | List of masking rules to apply to the branch. This will replace all existing masking rules for the branch. |
+
+<AccordionGroup>
+<Accordion title="masking_rules full type">
+
+```text
+{
+  database_name: string,
+  schema_name: string,
+  table_name: string,
+  column_name: string,
+  masking_function?: string,
+  masking_value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `masking_rules` | `object[] \| null` | No | List of masking rules for the branch |
+
+<AccordionGroup>
+<Accordion title="masking_rules full type">
+
+```text
+(
+  {
+    database_name?: string | null,
+    schema_name?: string | null,
+    table_name?: string | null,
+    column_name?: string | null,
+    masking_function?: string | null,
+    masking_value?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -749,7 +1535,7 @@ await corsair.neon.api.branches.updateMaskingRules({});
 
 `branches.updateProjectBranch`
 
-Update branch
+Update branch. Updates the specified branch. For more information, see [Manage branches](https://neon.com/docs/manage/branches/).
 
 **Risk:** `write`
 
@@ -761,32 +1547,105 @@ await corsair.neon.api.branches.updateProjectBranch({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `branch` | `object` | Yes | Branch attributes to update. Supply only the fields you want to change, for example `name` or `protected`. |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  name?: string,
+  protected?: boolean,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
