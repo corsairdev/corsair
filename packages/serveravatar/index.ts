@@ -154,10 +154,14 @@ export function serveravatar<const T extends ServeravatarPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: ServeravatarKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (!ctx.hasExplicitAccount && options.key?.trim())
-				return options.key.trim();
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
+			if (
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false &&
+				options.key?.trim()
+			)
+				return options.key.trim();
 			throw new AuthMissingError('serveravatar', 'api_key');
 		},
 	} satisfies InternalServeravatarPlugin;

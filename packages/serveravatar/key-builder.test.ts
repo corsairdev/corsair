@@ -8,8 +8,13 @@ import { serveravatar } from './index';
 const key = 'sa_secret_key';
 
 // The resolver reads only these fields. The SDK supplies the other context services.
-function context(hasExplicitAccount = false, stored?: string) {
+function context(
+	hasExplicitAccount = false,
+	stored?: string,
+	tenantId = 'default',
+) {
 	return {
+		tenantId,
 		hasExplicitAccount,
 		keys: { get_api_key: async () => stored },
 	} as ServeravatarKeyBuilderContext;
@@ -59,5 +64,17 @@ describe('serveravatar key builder', () => {
 		await expect(resolve?.(context(true), 'endpoint')).rejects.toBeInstanceOf(
 			AuthMissingError,
 		);
+	});
+	it('never shares the default key across tenants', async () => {
+		const resolve = serveravatar<ServeravatarPluginOptions>({ key }).keyBuilder;
+		await expect(
+			resolve?.(context(false, undefined, 'other'), 'endpoint'),
+		).rejects.toBeInstanceOf(AuthMissingError);
+		await expect(
+			resolve?.(context(false, 'stored_key', 'other'), 'endpoint'),
+		).resolves.toBe('stored_key');
+		await expect(
+			resolve?.(context(false, 'stored_key'), 'endpoint'),
+		).resolves.toBe('stored_key');
 	});
 });
