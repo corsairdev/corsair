@@ -1,7 +1,7 @@
 ---
 title: "Garmin plugin"
 sidebarTitle: "Overview"
-description: "Read your own Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight, VO2 max and nutrition through the Garmin Connect Personal API (28 operations)."
+description: "Read Garmin Connect activities, sleep, heart rate, HRV, stress, Body Battery, steps, weight, VO2 max and nutrition, with a Personal API key (28 operations) or by signing in with Garmin (data Garmin sends after each sync)."
 ---
 
 Use **Garmin** through Corsair: one client, typed API calls.
@@ -10,11 +10,13 @@ This plugin uses the Garmin Connect Personal API, which gives a Garmin user prog
 
 The key is never sent to the data routes: the plugin trades it for a 24-hour bearer token at the token endpoint, caches it per account, mints a new one an hour before it expires, and once more if a call answers 401. A key that expired or was deleted comes back as a token exchange error with Garmin's reason. Accounts in China use `personal.connectapi.garmin.cn`: set `region: 'china'` for the default tenant, or store `region` on the account.
 
+**Sign in with Garmin (`oauth_2`, `managed`).** The user signs in on Garmin's consent page (OAuth 2.0 with PKCE) and chooses what to share. Garmin doesn't let these accounts read data on demand: it sends each summary to the Corsair Hub after the user's device syncs, and the Hub keeps it for that Garmin user. `summaries.list` reads it by type (`sleeps`, `dailies`, `hrv`, `activities`, `mct` and the rest) and `summaries.status` shows what has arrived. Data starts when the user connects; nothing from before can be fetched. The Personal API operations refuse sign-in accounts and name `summaries.list`; the summaries operations refuse key accounts. Set `storeUrl` to use a Hub other than `https://auth.corsair.dev`. Credit Garmin as the source of this data.
+
 Every operation reads. Date ranges have Garmin's limits (steps and stress up to 28 days, hydration, sleep and Body Battery up to 31, weight up to 364, daily summaries up to a year). When Garmin has nothing for the day or range (HTTP 204, or 200 with an empty body, routine for a wearable), the JSON operations answer `{ noData: true, status }` instead of failing, as Garmin's own client returns `None`; the HRV routes add Garmin's documented `reason` to a 204. `activities.download` is the exception: an empty file is an error. An answer whose body breaks off is an error too, never no data. Dates are `YYYY-MM-DD`, and the day or range each route reads is required. `activities.download` returns the activity's original file (a zip) as a file output. The data is the user's own health data, including women's health data and activity GPS. Other Garmin users' names and photos on likes and comments, sensor serial numbers and expiring image links are left out.
 
 **What you get:**
 
-- 28 typed API operations
+- 30 typed API operations
 
 ## Setup
 
@@ -77,6 +79,32 @@ garmin()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Garmin** — your tenants connect through Hub when they sign in.
+
+```ts
+garmin({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Garmin OAuth app.
+
+```ts
+garmin({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>
