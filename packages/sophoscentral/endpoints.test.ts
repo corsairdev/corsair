@@ -535,3 +535,31 @@ it('rejects setting values JSON would change and endpoint ID lists Sophos would 
 		unit: 'hours',
 	});
 });
+
+it('reports bulk isolation results per endpoint and never hides them behind a bare success', async () => {
+	const accepted = '4f725e46-a174-45a7-a352-49ed15840ab1';
+	const rejected = '5f725e46-a174-45a7-a352-49ed15840ab2';
+	const reply = {
+		items: [{ id: accepted, isolation: { enabled: true } }],
+		errors: [
+			{
+				id: rejected,
+				errorCode: 'notFound',
+				errorMessage: 'Endpoint not found',
+			},
+		],
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(reply, { status: 202 }))
+		.mockResolvedValueOnce(new Response(null, { status: 202 }))
+		.mockResolvedValueOnce(
+			Response.json({ items: 'unexpected' }, { status: 202 }),
+		);
+	const isolate = createSophosCentralOperation('endpoints.updateIsolationMany');
+	const args = { ids: [accepted, rejected], enabled: true };
+	expect(await isolate(ctx, args)).toEqual(reply);
+	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	await expect(isolate(ctx, args)).rejects.toThrow('endpoints.getIsolation');
+	expect(fetcher).toHaveBeenCalledTimes(3);
+});

@@ -115,15 +115,22 @@ export function createSophosCentralOperation<
 			},
 			invalidateSophosCentralToken,
 		);
+		const output =
+			result.body === undefined
+				? undefined
+				: getSophosCentralProviderSchema(operation).safeParse(result.body);
+		if (output?.success) return output.data;
+		if (id === 'endpoints.updateIsolationMany')
+			// The per-endpoint results are the only record of which endpoints Sophos
+			// rejected, so a bare `{ ok: true }` would hide them.
+			throw new Error(
+				`Sophos Central accepted the isolation request (HTTP ${result.status}) but its per-endpoint results could not be read. Check each endpoint with endpoints.getIsolation before sending it again.`,
+			);
 		if (result.body === undefined || operation.response === 'empty')
 			return { ok: true, status: result.status };
-		const output = getSophosCentralProviderSchema(operation).safeParse(
-			result.body,
-		);
-		if (output.success) return output.data;
 		if (operation.method !== 'GET') return { ok: true, status: result.status };
 		throw new Error(
-			`SophosCentral ${id} response did not match its documented schema: ${describeIssues(id, output.error.issues, 'output')}`,
+			`SophosCentral ${id} response did not match its documented schema: ${output ? describeIssues(id, output.error.issues, 'output') : 'no body'}`,
 		);
 	};
 	return endpoint as SophosCentralOperationEndpoint<Id>;
