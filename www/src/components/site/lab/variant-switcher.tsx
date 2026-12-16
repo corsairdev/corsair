@@ -13,10 +13,12 @@ const VARIANTS = [
 		name: 'Drawing',
 		note: 'Modern page, one archival drawing',
 	},
-	{ slug: 'terminal', name: 'Terminal', note: 'The airport for agents' },
-	{ slug: 'poster', name: 'Poster', note: 'Bauhaus 1923 plates' },
 	{ slug: 'concourse', name: 'Concourse', note: 'The product is the picture' },
-	{ slug: 'type', name: 'Type & color', note: 'Fonts and color tests' },
+	{ slug: 'block', name: 'Block', note: 'The mark is the world' },
+	{ slug: 'stack', name: 'Stack', note: 'Agents, Corsair, apps' },
+	{ slug: 'pixel', name: 'Pixel', note: 'Blocks as pixels' },
+	{ slug: 'rust', name: 'Rust', note: 'Rust as the material' },
+	{ slug: 'words', name: 'Words', note: 'Type only' },
 ] as const;
 
 /**
@@ -34,8 +36,7 @@ export function VariantSwitcher() {
 			if (target?.closest('input, textarea, [contenteditable]')) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			let next = -1;
-			if (['1', '2', '3', '4', '5', '6'].includes(event.key))
-				next = Number(event.key) - 1;
+			if (/^[1-8]$/.test(event.key)) next = Number(event.key) - 1;
 			if (event.key === 'ArrowRight') next = (at + 1) % VARIANTS.length;
 			if (event.key === 'ArrowLeft')
 				next = (at - 1 + VARIANTS.length) % VARIANTS.length;

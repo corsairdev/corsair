@@ -20,17 +20,7 @@ const VARIANTS = [
 	{
 		slug: 'drawing',
 		name: 'Drawing',
-		note: 'Modern skeleton, one retro material: the 1962 TWA elevation drawing, with the product over it.',
-	},
-	{
-		slug: 'terminal',
-		name: 'Terminal',
-		note: 'Corsair as the airport for agents: gates, departures, clearance.',
-	},
-	{
-		slug: 'poster',
-		name: 'Poster',
-		note: 'The 1923 Bauhaus exhibition: one numbered poster per idea.',
+		note: 'Modern page, one archival material: the 1962 TWA elevation, with the product over it.',
 	},
 	{
 		slug: 'concourse',
@@ -38,9 +28,29 @@ const VARIANTS = [
 		note: 'Linear-level restraint; the product is the picture.',
 	},
 	{
-		slug: 'type',
-		name: 'Type & color',
-		note: 'The same hero in four type sets and three color strategies.',
+		slug: 'block',
+		name: 'Block',
+		note: 'The mark is the world: the face is the one URL, the depth is every app behind it.',
+	},
+	{
+		slug: 'stack',
+		name: 'Stack',
+		note: 'An isometric stack: your agents on top, Corsair in the middle, apps underneath.',
+	},
+	{
+		slug: 'pixel',
+		name: 'Pixel',
+		note: 'The mark’s square as a pixel: a small block world with rust as the only color.',
+	},
+	{
+		slug: 'rust',
+		name: 'Rust',
+		note: 'Rust as the material, the way boat.dev floods its blue.',
+	},
+	{
+		slug: 'words',
+		name: 'Words',
+		note: 'Type only: the explanation is the design.',
 	},
 ];
 
