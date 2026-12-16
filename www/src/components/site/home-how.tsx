@@ -3,6 +3,8 @@
 import type { ReactNode } from 'react';
 import { useEffect, useRef, useState } from 'react';
 
+import { CURSOR_INSTALL_URL, MCP_URL } from '@/lib/site-links';
+
 /**
  * How it works: one URL, every client. The stage slides through where each
  * client takes an MCP server URL, drawn as that client's own window. Every
@@ -60,17 +62,13 @@ export function HomeHow() {
 	return (
 		<div className="ow">
 			<div className="ow-copy">
-				<h2>
-					One URL, <br />
-					<u>any agent</u>
-				</h2>
+				<p className="hs-sign">SET UP</p>
+				<h2>One URL, any agent</h2>
 				<p className="ow-lede">
-					<span>
-						Paste it into Claude, ChatGPT, Cursor, Codex or any agent that takes
-						MCP.
-					</span>
-					<span>It already knows how to use it.</span>
+					Paste it into Claude, ChatGPT, Cursor, Codex or any agent that takes
+					MCP. It already knows how to use it.
 				</p>
+				<Install />
 			</div>
 
 			<div
@@ -103,6 +101,76 @@ export function HomeHow() {
 					</div>
 				</div>
 			</div>
+		</div>
+	);
+}
+
+/**
+ * The hosted address and the quickest ways in. Claude has no install link, so
+ * its button copies the address and opens Claude's connector settings, where
+ * it is pasted into "Add custom connector".
+ */
+function Install() {
+	const [copied, setCopied] = useState<'url' | 'claude' | null>(null);
+	useEffect(() => {
+		if (!copied) return;
+		const t = setTimeout(() => setCopied(null), 2400);
+		return () => clearTimeout(t);
+	}, [copied]);
+	const copy = async (what: 'url' | 'claude') => {
+		try {
+			await navigator.clipboard.writeText(MCP_URL);
+			setCopied(what);
+		} catch {
+			setCopied(null);
+		}
+	};
+	return (
+		<div className="ow-install">
+			<div className="ow-url">
+				<code translate="no">{MCP_URL}</code>
+				<button
+					type="button"
+					className="btn outline ow-copy-btn"
+					onClick={() => copy('url')}
+				>
+					{copied === 'url' ? 'Copied' : 'Copy URL'}
+				</button>
+			</div>
+			<div className="ow-adds">
+				<a
+					className="btn outline"
+					href="https://claude.ai/settings/connectors"
+					target="_blank"
+					rel="noopener noreferrer"
+					onClick={() => void copy('claude')}
+				>
+					<img src="/clients/claude.svg" alt="" width={16} height={16} />
+					Add to Claude
+				</a>
+				<a
+					className="btn outline"
+					href={CURSOR_INSTALL_URL}
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					<img
+						src="https://hub.corsair.dev/icon/cursor.com"
+						alt=""
+						width={16}
+						height={16}
+					/>
+					Add to Cursor
+				</a>
+				<a className="ow-more" href="/connect">
+					Every other client →
+				</a>
+			</div>
+			<p className="ow-note" aria-live="polite">
+				{copied === 'claude'
+					? 'Copied. In Claude, choose Add custom connector and paste it.'
+					: 'The first time, it opens Corsair so you can sign in and pick which of your URLs it uses.'}
+			</p>
 		</div>
 	);
 }

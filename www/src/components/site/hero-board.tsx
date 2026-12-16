@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 
+import { FlapText, useFlap } from '@/components/site/flap';
+
 /**
  * The hero's live board: one request run through Corsair, start to finish.
  * The prompt types in and each call lands on a departure board, its status
@@ -151,67 +153,6 @@ const SCRIPT: Step[] = [
 const HOLD_AT = SCRIPT.length - 2;
 const RUNS = 3;
 
-const GLYPHS =
-	' ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz.:0123456789';
-
-/**
- * Flap: each character steps through the alphabet to its new value. Characters
- * start 60ms apart and take a few steps each, so a word settles left to right.
- */
-function useFlap(
-	target: string,
-	width: number,
-	still: boolean,
-	stagger = 60,
-): string {
-	const padded = target.padEnd(width, ' ');
-	const [shown, setShown] = useState(padded);
-	const from = useRef(padded);
-
-	useEffect(() => {
-		if (still) {
-			from.current = padded;
-			setShown(padded);
-			return;
-		}
-		const start = from.current;
-		const begun = performance.now();
-		let frame = 0;
-		const tick = (now: number) => {
-			const t = now - begun;
-			let done = true;
-			let out = '';
-			for (let i = 0; i < width; i++) {
-				const want = padded[i] ?? ' ';
-				const was = start[i] ?? ' ';
-				// characters start `stagger` ms apart, then take 4 steps of 40ms each
-				const steps = Math.floor((t - i * stagger) / 40);
-				if (want === was || steps >= 4) {
-					out += want;
-					continue;
-				}
-				done = false;
-				if (steps < 0) {
-					out += was;
-					continue;
-				}
-				const at = Math.max(GLYPHS.indexOf(want), 0);
-				out += GLYPHS[(at - (4 - steps) + GLYPHS.length) % GLYPHS.length];
-			}
-			setShown(out);
-			if (done) from.current = padded;
-			else frame = requestAnimationFrame(tick);
-		};
-		frame = requestAnimationFrame(tick);
-		return () => {
-			cancelAnimationFrame(frame);
-			from.current = padded;
-		};
-	}, [padded, width, still, stagger]);
-
-	return shown;
-}
-
 function StatusCells({ status, still }: { status: Status; still: boolean }) {
 	const shown = useFlap(status, STATUS_WIDTH, still);
 	return (
@@ -223,23 +164,6 @@ function StatusCells({ status, still }: { status: Status; still: boolean }) {
 			))}
 		</span>
 	);
-}
-
-/** A board text field that flaps in when its row lights up and flaps out when the board clears. */
-function FlapText({
-	text,
-	on,
-	still,
-	className,
-}: {
-	text: string;
-	on: boolean;
-	still: boolean;
-	className: string;
-}) {
-	// Names are long, so they start 35ms apart and settle before the status flips.
-	const shown = useFlap(on ? text : '', text.length, still, 35);
-	return <span className={className}>{shown}</span>;
 }
 
 export function HeroBoard() {
