@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
+import { APP_FAQS } from '@/data/app-faqs';
+import { clientPagesFor } from '@/lib/client-pages';
 import type { IntegrationCapabilityGroup } from './integration-page.types';
 import {
 	buildIntegrationJsonLd,
@@ -273,5 +275,23 @@ describe('pageFaqs', () => {
 				'Can I connect more than one Stripe account?',
 			],
 		);
+	});
+});
+
+describe('APP_FAQS', () => {
+	it('keeps every question on the page, under the id of a real app', () => {
+		for (const [id, faqs] of Object.entries(APP_FAQS)) {
+			assert.ok(clientPagesFor(id).length > 0, id);
+			assert.deepEqual(pageFaqs(faqs), faqs);
+			const ids = [
+				...faqs,
+				...integrationMcpFaqs('X', {
+					read: 0,
+					write: 0,
+					destructive: 0,
+				}),
+			].map((f) => f.id);
+			assert.equal(new Set(ids).size, ids.length, id);
+		}
 	});
 });
