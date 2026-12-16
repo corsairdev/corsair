@@ -361,6 +361,7 @@ export const BaseProviders = [
 	'daffy',
 	'daily',
 	'dailybot',
+	'darkeye',
 	'dart',
 	'data247',
 	'databox',
@@ -665,6 +666,7 @@ export const BaseProviders = [
 	'hashnode',
 	'headout',
 	'helixdb',
+	'helpdesk',
 	'helpscout',
 	'helpwise',
 	'here',
@@ -1242,6 +1244,7 @@ export const BaseProviders = [
 	'serply',
 	'serpstack',
 	'serpstat',
+	'serveravatar',
 	'servicem8',
 	'servicenow',
 	'sevdesk',
@@ -1912,6 +1915,7 @@ export const ProviderDisplayNames = {
 	daffy: 'Daffy',
 	daily: 'Daily',
 	dailybot: 'Dailybot',
+	darkeye: 'DarkEye',
 	dart: 'Dart',
 	data247: 'Data247',
 	databox: 'Databox',
@@ -2216,6 +2220,7 @@ export const ProviderDisplayNames = {
 	hashnode: 'Hashnode',
 	headout: 'Headout',
 	helixdb: 'HelixDB',
+	helpdesk: 'HelpDesk',
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
 	here: 'HERE',
@@ -2793,6 +2798,7 @@ export const ProviderDisplayNames = {
 	serply: 'Serply',
 	serpstack: 'Serpstack',
 	serpstat: 'Serpstat',
+	serveravatar: 'ServerAvatar',
 	servicem8: 'ServiceM8',
 	servicenow: 'ServiceNow',
 	sevdesk: 'Sevdesk',
@@ -3470,6 +3476,7 @@ export type AllProviders =
 	| 'daffy'
 	| 'daily'
 	| 'dailybot'
+	| 'darkeye'
 	| 'dart'
 	| 'data247'
 	| 'databox'
@@ -3774,6 +3781,7 @@ export type AllProviders =
 	| 'hashnode'
 	| 'headout'
 	| 'helixdb'
+	| 'helpdesk'
 	| 'helpscout'
 	| 'helpwise'
 	| 'here'
@@ -4351,6 +4359,7 @@ export type AllProviders =
 	| 'serply'
 	| 'serpstack'
 	| 'serpstat'
+	| 'serveravatar'
 	| 'servicem8'
 	| 'servicenow'
 	| 'sevdesk'

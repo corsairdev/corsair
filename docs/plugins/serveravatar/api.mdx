@@ -1,0 +1,746 @@
+---
+title: "ServerAvatar API reference"
+sidebarTitle: "API"
+description: "API reference for the ServerAvatar plugin in Corsair: every `serveravatar.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Applications
+
+### list
+
+`applications.list`
+
+List ServerAvatar applications
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.applications.list({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List application ids and names.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `applications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="applications full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Backups
+
+### archived
+
+`backups.archived`
+
+List archived ServerAvatar backups
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.backups.archived({ organization_id: 5, type: 'application', page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `type` | `filesystem \| database \| application` | Yes | — |
+| `page` | `number` | No | — |
+
+List archived backup ids and status for one archive type.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="backups full type">
+
+```text
+{
+  id: string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### deletedServers
+
+`backups.deletedServers`
+
+List deleted servers that still have ServerAvatar backups
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.backups.deletedServers({ organization_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+
+List deleted servers that still have backups. Addresses are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `servers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="servers full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### destroy
+
+`backups.destroy`
+
+Delete ServerAvatar backups
+
+**Risk:** `destructive`
+
+```ts
+await corsair.serveravatar.api.backups.destroy({
+	organization_id: 5,
+	ids: [10],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `ids` | `number[]` | Yes | — |
+
+Delete backups by id.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### list
+
+`backups.list`
+
+List ServerAvatar backups
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.backups.list({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List backup ids and status.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `backups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="backups full type">
+
+```text
+{
+  id: string,
+  status: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### presets
+
+`backups.presets`
+
+List ServerAvatar backup schedule presets
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.backups.presets({ organization_id: 5, server_id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `server_id` | `number` | Yes | — |
+
+List backup schedule and retention presets.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedules` | `string[]` | Yes | — |
+| `retention` | `string[]` | Yes | — |
+
+
+
+---
+
+## Cronjobs
+
+### presets
+
+`cronjobs.presets`
+
+List ServerAvatar cronjob presets
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.cronjobs.presets({ organization_id: 5, server_id: 15 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `server_id` | `number` | Yes | — |
+
+List cronjob preset ids and labels.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `presets` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="presets full type">
+
+```text
+{
+  id: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Databases
+
+### list
+
+`databases.list`
+
+List ServerAvatar databases
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.databases.list({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List database ids and names. Hosts are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `databases` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="databases full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Languages
+
+### list
+
+`languages.list`
+
+List ServerAvatar WordPress languages
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.languages.list({});
+```
+
+**Input:** _empty object_
+
+List WordPress language codes and English names.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `languages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+{
+  code: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Members
+
+### list
+
+`members.list`
+
+List ServerAvatar organization members
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.members.list({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List member ids and designations. Emails are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id: string,
+  designation: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Organizations
+
+### get
+
+`organizations.get`
+
+Get a ServerAvatar organization
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.organizations.get({ organization_id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+
+Get an organization id and name.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+---
+
+### list
+
+`organizations.list`
+
+List ServerAvatar organizations
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.organizations.list({});
+```
+
+**Input:** _empty object_
+
+List organization ids and names. Member emails are left out.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizations` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="organizations full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Providers
+
+### git
+
+`providers.git`
+
+List ServerAvatar git providers
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.providers.git({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List git provider ids. Account emails are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  id: string,
+  provider: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### servers
+
+`providers.servers`
+
+List ServerAvatar cloud server providers
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.providers.servers({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List cloud server provider ids and names.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  id: string,
+  name: string,
+  provider: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### storage
+
+`providers.storage`
+
+List ServerAvatar cloud storage providers
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.providers.storage({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List cloud storage provider ids. Account emails are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `providers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="providers full type">
+
+```text
+{
+  id: string,
+  provider: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Servers
+
+### list
+
+`servers.list`
+
+List ServerAvatar servers
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.servers.list({ organization_id: 5, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organization_id` | `number` | Yes | — |
+| `page` | `number` | No | — |
+
+List server ids and names. Addresses are left out.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `servers` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="servers full type">
+
+```text
+{
+  id: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Timezones
+
+### list
+
+`timezones.list`
+
+List ServerAvatar timezones
+
+**Risk:** `read`
+
+```ts
+await corsair.serveravatar.api.timezones.list({});
+```
+
+**Input:** _empty object_
+
+List timezone ids and labels.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timezones` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="timezones full type">
+
+```text
+{
+  id: string,
+  label: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
