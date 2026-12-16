@@ -86,8 +86,27 @@
 .hb-you .hb-sign {
 	color: color-mix(in srgb, var(--foreground) 78%, var(--muted));
 }
-.hb-agent {
-	padding: 4px 16px 0;
+/* the chat under the board: the approval link, your go-ahead, the answer */
+.hb-chat {
+	list-style: none;
+	margin: 0;
+	padding: 2px 16px 0;
+	display: grid;
+	gap: 8px;
+}
+.hb-chat .hb-line p {
+	font-size: 14.5px;
+}
+.hb-chat [data-who="YOU"] p {
+	color: var(--muted-foreground);
+}
+/* the approval address reads as the link it is in the agent's chat */
+.hb-link {
+	color: var(--ring);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	overflow-wrap: anywhere;
 }
 /* untyped text keeps its space, so the lines never grow while typing */
 .hb-rest {
@@ -119,6 +138,54 @@
 }
 .hb-title .hb-sign {
 	color: var(--hb-dim);
+	margin-right: auto;
+}
+
+/* Hub's Needs you bell: dim at rest, amber with a count while the invite waits.
+   Its space is fixed, so lighting it moves nothing. */
+.hb-bell {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-right: 14px;
+	color: var(--hb-dim);
+	transition: color 120ms var(--ease-jetway);
+}
+.hb-bell svg {
+	display: block;
+}
+.hb-bell-count {
+	display: inline-grid;
+	place-items: center;
+	width: 16px;
+	height: 16px;
+	margin-left: -10px;
+	margin-top: -12px;
+	border-radius: 50%;
+	background: var(--hb-live);
+	color: var(--board);
+	font-family: var(--font-code);
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1;
+	transform: scale(0);
+	transition: transform 120ms var(--ease-jetway);
+}
+.hb-bell-sign {
+	font-family: var(--font-sign);
+	font-size: 9px;
+	letter-spacing: 0.22em;
+	opacity: 0;
+	transition: opacity 120ms var(--ease-jetway);
+}
+.hb-bell[data-on] {
+	color: var(--hb-live);
+}
+.hb-bell[data-on] .hb-bell-count {
+	transform: scale(1);
+}
+.hb-bell[data-on] .hb-bell-sign {
+	opacity: 1;
 }
 .hb-control {
 	min-height: 32px;
@@ -191,6 +258,16 @@
 .hb-rows .hb-app {
 	letter-spacing: 0.04em;
 }
+/* what memory found, under the call that found it */
+.hb-rows li:has(.hb-note) {
+	padding-block: 11px 10px;
+	row-gap: 4px;
+}
+.hb-rows .hb-note {
+	grid-column: 2 / -1;
+	font-size: 12px;
+	color: var(--hb-live);
+}
 
 /* status: split-flap cells (site.css .flap), colored by what the value means */
 .hb-status {
@@ -210,7 +287,7 @@
 /* before the board goes live it shows its frame only, so the first play never
    starts by wiping a finished board; reduced motion and no-JS keep the finished one */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-	.hb:not([data-live]) :is(.hb-you p, .hb-agent p, .hb-rows li, .hb-rows li *) {
+	.hb:not([data-live]) :is(.hb-you p, .hb-chat p, .hb-rows li, .hb-rows li *) {
 		color: transparent;
 	}
 }
@@ -221,7 +298,7 @@
 	position: absolute;
 	left: 34px;
 	right: -14px;
-	bottom: -64px;
+	top: 42px;
 	z-index: 1;
 	display: grid;
 	gap: 6px;
@@ -358,11 +435,22 @@
 		left: 18px;
 		right: -6px;
 	}
+	.hb-rows .hb-note {
+		grid-column: 1 / -1;
+	}
+	.hb-bell-sign {
+		display: none;
+	}
+	.hb-chat {
+		padding-inline: 0;
+	}
 }
 
 @media (prefers-reduced-motion: reduce) {
 	.hb-ask,
 	.hb-ask *,
+	.hb-bell,
+	.hb-bell *,
 	.hb-control {
 		transition: none;
 	}
