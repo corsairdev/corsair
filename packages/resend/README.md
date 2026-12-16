@@ -27,7 +27,7 @@ pnpm add @corsair-dev/resend
 | `automations.stop` | `resend.api.automations.stop` | `write` | Stop an automation |
 | `automations.update` | `resend.api.automations.update` | `write` | Update an automation |
 | `broadcasts.cancel` | `resend.api.broadcasts.cancel` | `write` | Cancels a broadcast that is queued or scheduled. Canceling a queued broadcast stops it mid-send; emails already sent are not affected, but no further emails will go out. |
-| `broadcasts.create` | `resend.api.broadcasts.create` | `write` | Create a broadcast draft for a segment: sender, subject, html or text, optional topic. Nothing is sent until broadcasts.send. |
+| `broadcasts.create` | `resend.api.broadcasts.create` | `destructive` | Create a broadcast for a segment: sender, subject, html or text, optional topic. With send true it goes out to the whole segment right away (or at scheduled_at); without it, it stays a draft until broadcasts.send. |
 | `broadcasts.delete` | `resend.api.broadcasts.delete` | `destructive` | Remove an existing broadcast that is in the draft status |
 | `broadcasts.duplicate` | `resend.api.broadcasts.duplicate` | `write` | Creates a new draft broadcast with the same segment, topic, sender, subject, reply-to, preview text, and content as the source. The copy is named after the source with " (copy)" appended, truncated to 70 characters. |
 | `broadcasts.get` | `resend.api.broadcasts.get` | `read` | Retrieve a single broadcast |

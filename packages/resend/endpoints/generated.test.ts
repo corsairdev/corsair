@@ -120,6 +120,8 @@ describe('generated catalog', () => {
 			string,
 			{ riskLevel: string; irreversible?: boolean }
 		>;
+		// create with send: true emails the segment right away.
+		expect(meta['broadcasts.create']?.riskLevel).toBe('destructive');
 		expect(meta['broadcasts.send']).toMatchObject({
 			riskLevel: 'destructive',
 			irreversible: true,
@@ -201,6 +203,8 @@ describe('generated requests', () => {
 				if (location === 'path')
 					url = url.replace(`{${wire}}`, encodeURIComponent(String(value)));
 				if (location === 'query') query[wire] = value;
+				if (location === 'csv')
+					query[wire] = Array.isArray(value) ? value.join(',') : value;
 				if (location === 'body') body[wire] = value;
 				if (location === 'header') headers[wire] = String(value);
 				if (location === 'root') root = value;
@@ -234,6 +238,43 @@ describe('generated requests', () => {
 			event: 'signed_up',
 			email: 'person@example.com',
 		});
+	});
+
+	it('sends list filters Resend reads comma-separated as one value, from a list or a string', async () => {
+		await call('inboxes.listThreads', {
+			inbox_id: 'i1',
+			folders: ['inbox', 'sent'],
+		});
+		expect(lastRequest().options.query).toEqual({ folders: 'inbox,sent' });
+		await call('emails.metrics', { metrics: 'sent,delivered' });
+		expect(lastRequest().options.query).toEqual({ metrics: 'sent,delivered' });
+	});
+
+	it('refuses an unknown field inside an input object the spec closes', async () => {
+		const step = (config: Record<string, unknown>) => ({
+			name: 'Welcome',
+			steps: [
+				{
+					key: 'update',
+					type: 'contact_update',
+					config,
+				},
+			],
+		});
+		const closed = inputSchema('automations.create');
+		expect(
+			closed
+				.safeParse(step({ first_name: 'Ana' }))
+				.error?.issues.some((issue) => issue.code === 'unrecognized_keys') ??
+				false,
+		).toBe(false);
+		expect(
+			closed
+				.safeParse(step({ first_name: 'Ana', nickname: 'B' }))
+				.error?.issues.some((issue) =>
+					JSON.stringify(issue).includes('nickname'),
+				),
+		).toBe(true);
 	});
 
 	it('sends contact topics as the bare array Resend takes', async () => {

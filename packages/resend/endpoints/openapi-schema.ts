@@ -112,10 +112,13 @@ function objectSchema(
 	const extra = schema.additionalProperties;
 	if (extra && typeof extra === 'object')
 		return z.object(shape).catchall(fromOpenApi(extra, mode));
-	// Only the operation's own fields are strict, so a misspelt one is caught.
-	// Nested objects keep fields the description leaves out, for Resend to
+	// The operation's own fields are strict, so a misspelt one is caught, and so
+	// is an input object the spec closes (additionalProperties: false). Other
+	// nested objects keep fields the description leaves out, for Resend to
 	// judge: dropping them would change what the caller asked for.
-	const object = strict ? z.strictObject(shape) : z.looseObject(shape);
+	const closed = mode === 'input' && schema.additionalProperties === false;
+	const object =
+		strict || closed ? z.strictObject(shape) : z.looseObject(shape);
 	const minimum = schema.minProperties;
 	return mode === 'output' || minimum === undefined
 		? object

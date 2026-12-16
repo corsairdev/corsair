@@ -1341,11 +1341,11 @@ export const operationData0: Record<string, () => unknown> = {
 			['end_date', 'query', 'end_date'],
 			['timezone', 'query', 'timezone'],
 			['granularity', 'query', 'granularity'],
-			['metrics', 'query', 'metrics'],
-			['dimensions', 'query', 'dimensions'],
-			['domain_id', 'query', 'domain_id'],
-			['email_id', 'query', 'email_id'],
-			['broadcast_id', 'query', 'broadcast_id'],
+			['metrics', 'csv', 'metrics'],
+			['dimensions', 'csv', 'dimensions'],
+			['domain_id', 'csv', 'domain_id'],
+			['email_id', 'csv', 'email_id'],
+			['broadcast_id', 'csv', 'broadcast_id'],
 		],
 		input: {
 			type: 'object',
@@ -1372,61 +1372,77 @@ export const operationData0: Record<string, () => unknown> = {
 						"The bucket size used when `period` is in `dimensions`. The date range can't produce more than 10,000 periods at the chosen granularity.",
 				},
 				metrics: {
-					type: 'array',
-					items: {
-						enum: [
-							'received',
-							'delivered',
-							'complained',
-							'suppressed',
-							'bounced',
-							'bounced_transient',
-							'bounced_permanent',
-							'bounced_undetermined',
-							'opened',
-							'clicked',
-							'unsubscribed',
-							'delivery_delayed',
-							'failed',
-							'sent',
-							'unique_opened',
-							'unique_clicked',
-							'delivery_rate',
-							'open_rate',
-							'click_rate',
-							'bounce_rate',
-							'complaint_rate',
-							'unsubscribe_rate',
-						],
-						type: 'string',
-					},
+					anyOf: [
+						{
+							type: 'array',
+							items: {
+								enum: [
+									'received',
+									'delivered',
+									'complained',
+									'suppressed',
+									'bounced',
+									'bounced_transient',
+									'bounced_permanent',
+									'bounced_undetermined',
+									'opened',
+									'clicked',
+									'unsubscribed',
+									'delivery_delayed',
+									'failed',
+									'sent',
+									'unique_opened',
+									'unique_clicked',
+									'delivery_rate',
+									'open_rate',
+									'click_rate',
+									'bounce_rate',
+									'complaint_rate',
+									'unsubscribe_rate',
+								],
+								type: 'string',
+							},
+						},
+						{ type: 'string' },
+					],
 					description:
 						'List of metrics to include in the response. Defaults to all metrics. Accepts a comma-separated value, the parameter repeated, or a mix of both.',
 				},
 				dimensions: {
-					type: 'array',
-					items: {
-						enum: ['period', 'domain', 'email', 'broadcast'],
-						type: 'string',
-					},
+					anyOf: [
+						{
+							type: 'array',
+							items: {
+								enum: ['period', 'domain', 'email', 'broadcast'],
+								type: 'string',
+							},
+						},
+						{ type: 'string' },
+					],
 					description:
 						'List of dimensions to break the response down by. `email` cannot be combined with `broadcast`. Defaults to `[]`, returning a single `totals` row for the whole range, with no `data`. Accepts a comma-separated value, the parameter repeated, or a mix of both.',
 				},
 				domain_id: {
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'List of sending domain IDs to restrict the response to, up to 100. Accepts a comma-separated value, the parameter repeated, or a mix of both.',
 				},
 				email_id: {
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'List of email IDs to restrict the response to, up to 100. Cannot be combined with the `broadcast` dimension or `broadcast_id`. Accepts a comma-separated value, the parameter repeated, or a mix of both.',
 				},
 				broadcast_id: {
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'List of broadcast IDs to restrict the response to, up to 100. Cannot be combined with the `email` dimension or `email_id`. Accepts a comma-separated value, the parameter repeated, or a mix of both.',
 				},
@@ -2275,8 +2291,8 @@ export const operationData0: Record<string, () => unknown> = {
 		request: 'none',
 		fields: [
 			['inbox_id', 'path', 'inbox_id'],
-			['folders', 'query', 'folders'],
-			['labels', 'query', 'labels'],
+			['folders', 'csv', 'folders'],
+			['labels', 'csv', 'labels'],
 			['read', 'query', 'read'],
 			['limit', 'query', 'limit'],
 			['after', 'query', 'after'],
@@ -2291,18 +2307,24 @@ export const operationData0: Record<string, () => unknown> = {
 						'The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches...',
 				},
 				folders: {
-					type: 'array',
-					items: {
-						enum: ['inbox', 'archive', 'spam', 'sent', 'trash'],
-						type: 'string',
-					},
+					anyOf: [
+						{
+							type: 'array',
+							items: {
+								enum: ['inbox', 'archive', 'spam', 'sent', 'trash'],
+								type: 'string',
+							},
+						},
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated folders to list, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders, so a thread in `inbox` with an email you sent matches both `inbox` and `sent`. Defaults to `inbox`, or to...',
 				},
 				labels: {
-					maxItems: 50,
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ maxItems: 50, type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error.',
 				},
@@ -2457,15 +2479,15 @@ export const operationData0: Record<string, () => unknown> = {
 		fields: [
 			['inbox_id', 'path', 'inbox_id'],
 			['query', 'query', 'query'],
-			['from', 'query', 'from'],
-			['to', 'query', 'to'],
-			['cc', 'query', 'cc'],
-			['bcc', 'query', 'bcc'],
+			['from', 'csv', 'from'],
+			['to', 'csv', 'to'],
+			['cc', 'csv', 'cc'],
+			['bcc', 'csv', 'bcc'],
 			['has_attachment', 'query', 'has_attachment'],
 			['start_date', 'query', 'start_date'],
 			['end_date', 'query', 'end_date'],
-			['folders', 'query', 'folders'],
-			['labels', 'query', 'labels'],
+			['folders', 'csv', 'folders'],
+			['labels', 'csv', 'labels'],
 			['read', 'query', 'read'],
 			['limit', 'query', 'limit'],
 			['after', 'query', 'after'],
@@ -2486,30 +2508,34 @@ export const operationData0: Record<string, () => unknown> = {
 						'Free text to search for in the subject, body, sender, recipients, and attachment names. Every word must match. Wrap words in double quotes to match an exact phrase. Start a word or quoted phrase with `-` to exclude it. Max 256 characters and 32 words.',
 				},
 				from: {
-					maxItems: 20,
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ maxItems: 20, type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						"Comma-separated senders. Each value matches part of the sender's address or name, without case. Returns threads that match any of them. Up to 20 values. Repeating the parameter returns a 422 validation_error.",
 				},
 				to: {
-					maxItems: 20,
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ maxItems: 20, type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error.',
 				},
 				cc: {
-					maxItems: 20,
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ maxItems: 20, type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated CC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error.',
 				},
 				bcc: {
-					maxItems: 20,
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ maxItems: 20, type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated BCC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error.',
 				},
@@ -2529,18 +2555,24 @@ export const operationData0: Record<string, () => unknown> = {
 						'Matches emails sent on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. An empty value returns a...',
 				},
 				folders: {
-					type: 'array',
-					items: {
-						enum: ['inbox', 'archive', 'spam', 'sent', 'trash'],
-						type: 'string',
-					},
+					anyOf: [
+						{
+							type: 'array',
+							items: {
+								enum: ['inbox', 'archive', 'spam', 'sent', 'trash'],
+								type: 'string',
+							},
+						},
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated folders to search, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included...',
 				},
 				labels: {
-					maxItems: 50,
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ maxItems: 50, type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error.',
 				},
@@ -3069,7 +3101,7 @@ export const operationData0: Record<string, () => unknown> = {
 			['limit', 'query', 'limit'],
 			['after', 'query', 'after'],
 			['before', 'query', 'before'],
-			['to', 'query', 'to'],
+			['to', 'csv', 'to'],
 			['start_date', 'query', 'start_date'],
 			['end_date', 'query', 'end_date'],
 		],
@@ -3091,9 +3123,10 @@ export const operationData0: Record<string, () => unknown> = {
 						"Pagination cursor to fetch results before this email ID. Cannot be used with 'after'.",
 				},
 				to: {
-					maxItems: 20,
-					type: 'array',
-					items: { type: 'string' },
+					anyOf: [
+						{ maxItems: 20, type: 'array', items: { type: 'string' } },
+						{ type: 'string' },
+					],
 					description:
 						'Comma-separated recipient addresses. Each value must exactly match the envelope recipient, with case. Returns emails that match any of them. Up to 20 values. Repeating the parameter returns a 422 validation_error.',
 				},

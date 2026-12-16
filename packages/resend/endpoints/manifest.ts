@@ -29,9 +29,17 @@ export type OpenApiSchema = {
 /**
  * `form`: a multipart field; `file` fields are sent as a file part. `header`:
  * a request header (Idempotency-Key). `root`: the whole JSON body, for the
- * routes Resend gives a bare array.
+ * routes Resend gives a bare array. `csv`: a query list Resend reads
+ * comma-separated (it answers 422 to a repeated parameter).
  */
-type FieldLocation = 'path' | 'query' | 'body' | 'form' | 'header' | 'root';
+type FieldLocation =
+	| 'path'
+	| 'query'
+	| 'csv'
+	| 'body'
+	| 'form'
+	| 'header'
+	| 'root';
 
 export type ResendOperation = {
 	id: string;

@@ -151,6 +151,7 @@ export const verify: ResendEndpoints['domainsVerify'] = async (ctx, input) => {
 		ResendEndpointOutputs['domainsVerify']
 	>(`domains/${input.id}/verify`, ctx.key, {
 		method: 'POST',
+		...(input.scope ? { body: { scope: input.scope } } : {}),
 	});
 
 	if (response.id) {

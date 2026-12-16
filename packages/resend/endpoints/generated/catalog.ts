@@ -366,8 +366,8 @@ export const resendGeneratedEndpointMeta = {
 	},
 	'broadcasts.create': {
 		description:
-			'Create a broadcast draft for a segment: sender, subject, html or text, optional topic. Nothing is sent until broadcasts.send.',
-		riskLevel: 'write',
+			'Create a broadcast for a segment: sender, subject, html or text, optional topic. With send true it goes out to the whole segment right away (or at scheduled_at); without it, it stays a draft until broadcasts.send.',
+		riskLevel: 'destructive',
 	},
 	'broadcasts.delete': {
 		description: 'Remove an existing broadcast that is in the draft status',

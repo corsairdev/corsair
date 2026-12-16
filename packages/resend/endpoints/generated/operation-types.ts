@@ -1659,34 +1659,36 @@ export type ResendOperationInputs = {
 		end_date?: string;
 		timezone?: string;
 		granularity?: 'hourly' | 'daily' | 'weekly' | 'monthly';
-		metrics?: Array<
-			| 'received'
-			| 'delivered'
-			| 'complained'
-			| 'suppressed'
-			| 'bounced'
-			| 'bounced_transient'
-			| 'bounced_permanent'
-			| 'bounced_undetermined'
-			| 'opened'
-			| 'clicked'
-			| 'unsubscribed'
-			| 'delivery_delayed'
-			| 'failed'
-			| 'sent'
-			| 'unique_opened'
-			| 'unique_clicked'
-			| 'delivery_rate'
-			| 'open_rate'
-			| 'click_rate'
-			| 'bounce_rate'
-			| 'complaint_rate'
-			| 'unsubscribe_rate'
-		>;
-		dimensions?: Array<'period' | 'domain' | 'email' | 'broadcast'>;
-		domain_id?: Array<string>;
-		email_id?: Array<string>;
-		broadcast_id?: Array<string>;
+		metrics?:
+			| Array<
+					| 'received'
+					| 'delivered'
+					| 'complained'
+					| 'suppressed'
+					| 'bounced'
+					| 'bounced_transient'
+					| 'bounced_permanent'
+					| 'bounced_undetermined'
+					| 'opened'
+					| 'clicked'
+					| 'unsubscribed'
+					| 'delivery_delayed'
+					| 'failed'
+					| 'sent'
+					| 'unique_opened'
+					| 'unique_clicked'
+					| 'delivery_rate'
+					| 'open_rate'
+					| 'click_rate'
+					| 'bounce_rate'
+					| 'complaint_rate'
+					| 'unsubscribe_rate'
+			  >
+			| string;
+		dimensions?: Array<'period' | 'domain' | 'email' | 'broadcast'> | string;
+		domain_id?: Array<string> | string;
+		email_id?: Array<string> | string;
+		broadcast_id?: Array<string> | string;
 	};
 	'emails.share': {
 		email_id: string;
@@ -1818,8 +1820,8 @@ export type ResendOperationInputs = {
 	};
 	'inboxes.listThreads': {
 		inbox_id: string;
-		folders?: Array<'inbox' | 'archive' | 'spam' | 'sent' | 'trash'>;
-		labels?: Array<string>;
+		folders?: Array<'inbox' | 'archive' | 'spam' | 'sent' | 'trash'> | string;
+		labels?: Array<string> | string;
 		read?: boolean;
 		limit?: number;
 		after?: string;
@@ -1847,15 +1849,15 @@ export type ResendOperationInputs = {
 	'inboxes.searchThreads': {
 		inbox_id: string;
 		query?: string;
-		from?: Array<string>;
-		to?: Array<string>;
-		cc?: Array<string>;
-		bcc?: Array<string>;
+		from?: Array<string> | string;
+		to?: Array<string> | string;
+		cc?: Array<string> | string;
+		bcc?: Array<string> | string;
 		has_attachment?: boolean;
 		start_date?: string;
 		end_date?: string;
-		folders?: Array<'inbox' | 'archive' | 'spam' | 'sent' | 'trash'>;
-		labels?: Array<string>;
+		folders?: Array<'inbox' | 'archive' | 'spam' | 'sent' | 'trash'> | string;
+		labels?: Array<string> | string;
 		read?: boolean;
 		limit?: number;
 		after?: string;
@@ -1954,7 +1956,7 @@ export type ResendOperationInputs = {
 		limit?: number;
 		after?: string;
 		before?: string;
-		to?: Array<string>;
+		to?: Array<string> | string;
 		start_date?: string;
 		end_date?: string;
 	};

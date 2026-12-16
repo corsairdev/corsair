@@ -57,6 +57,9 @@ async function requestOptions(
 			case 'query':
 				query[wire] = value;
 				break;
+			case 'csv':
+				query[wire] = Array.isArray(value) ? value.join(',') : value;
+				break;
 			case 'header':
 				headers[wire] = String(value);
 				break;

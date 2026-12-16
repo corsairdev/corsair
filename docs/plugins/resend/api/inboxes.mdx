@@ -846,8 +846,8 @@ await corsair.resend.api.inboxes.listThreads({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches... |
-| `folders` | `(inbox \| archive \| spam \| sent \| trash)[]` | No | Comma-separated folders to list, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders, so a thread in `inbox` with an email you sent matches both `inbox` and `sent`. Defaults to `inbox`, or to... |
-| `labels` | `string[]` | No | Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error. |
+| `folders` | `(inbox \| archive \| spam \| sent \| trash)[] \| string` | No | Comma-separated folders to list, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders, so a thread in `inbox` with an email you sent matches both `inbox` and `sent`. Defaults to `inbox`, or to... |
+| `labels` | `string[] \| string` | No | Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error. |
 | `read` | `boolean` | No | `true` returns threads where every email is read. `false` returns threads with at least one unread email. Only the literal values `true` and `false` are accepted. |
 | `limit` | `number` | No | Number of items to return. |
 | `after` | `string` | No | Return items after this cursor. |
@@ -1036,15 +1036,15 @@ await corsair.resend.api.inboxes.searchThreads({});
 |------|------|----------|-------------|
 | `inbox_id` | `string` | Yes | The Inbox ID or the inbox email address, such as `support@acme.com`. A value that contains `@` must be a valid email address, and any other value must be a UUID, or the request returns a 422. The address match is case-insensitive and never falls back to the inbox `name`. An address that matches... |
 | `query` | `string` | No | Free text to search for in the subject, body, sender, recipients, and attachment names. Every word must match. Wrap words in double quotes to match an exact phrase. Start a word or quoted phrase with `-` to exclude it. Max 256 characters and 32 words. |
-| `from` | `string[]` | No | Comma-separated senders. Each value matches part of the sender's address or name, without case. Returns threads that match any of them. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
-| `to` | `string[]` | No | Comma-separated recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
-| `cc` | `string[]` | No | Comma-separated CC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
-| `bcc` | `string[]` | No | Comma-separated BCC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `from` | `string[] \| string` | No | Comma-separated senders. Each value matches part of the sender's address or name, without case. Returns threads that match any of them. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `to` | `string[] \| string` | No | Comma-separated recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `cc` | `string[] \| string` | No | Comma-separated CC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `bcc` | `string[] \| string` | No | Comma-separated BCC recipients, matched the same way as `from`. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
 | `has_attachment` | `boolean` | No | `true` matches emails with an attachment. `false` matches emails without one. Only the literal values `true` and `false` are accepted. |
 | `start_date` | `string` | No | Matches emails sent on or after this date. Accepts a date like `2026-09-01` or an ISO 8601 timestamp, in UTC unless the timestamp has an offset. An empty value returns a 422. |
 | `end_date` | `string` | No | Matches emails sent on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. An empty value returns a... |
-| `folders` | `(inbox \| archive \| spam \| sent \| trash)[]` | No | Comma-separated folders to search, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included... |
-| `labels` | `string[]` | No | Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error. |
+| `folders` | `(inbox \| archive \| spam \| sent \| trash)[] \| string` | No | Comma-separated folders to search, for example `inbox,sent`. Repeating the parameter returns a 422 validation_error. A thread is returned when any of its emails is in one of the folders. Defaults to `inbox`, or to `inbox,archive,sent` when `labels` is set. `spam` and `trash` are only included... |
+| `labels` | `string[] \| string` | No | Comma-separated label IDs. Returns threads with any of these labels. Up to 50 IDs. An ID that does not exist in the inbox returns a 404. Repeating the parameter returns a 422 validation_error. |
 | `read` | `boolean` | No | `true` returns threads where every email is read. `false` returns threads with at least one unread email. Only the literal values `true` and `false` are accepted. |
 | `limit` | `number` | No | Number of items to return. |
 | `after` | `string` | No | Return items after this cursor. |
