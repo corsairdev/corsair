@@ -84,7 +84,7 @@ export function clientPageParams() {
 /**
  * The pairs Google may index (app/client). Every other page loads for
  * visitors but is noindex and left out of the sitemap. These are the pairs
- * with Search Console demand; add pairs here to open the next group.
+ * with search demand; add pairs here to open the next group.
  */
 export const INDEXABLE_CLIENT_PAGES: ReadonlySet<string> = new Set([
 	'googledrive/claude-code',
@@ -108,6 +108,14 @@ export const INDEXABLE_CLIENT_PAGES: ReadonlySet<string> = new Set([
 	'kibana/claude',
 	'linear/claude',
 	'linear/cursor',
+	// Opened on US search volume ("claude github connector", "claude slack integration"), not on our own demand.
+	'github/claude',
+	'slack/claude',
+	'outlook/claude',
+	'notion/claude',
+	'hubspot/claude',
+	'jira/claude',
+	'googlecalendar/claude',
 ]);
 
 export const isIndexableClientPage = (slug: string, client: string) =>
