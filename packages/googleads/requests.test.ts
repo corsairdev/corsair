@@ -10,7 +10,7 @@ import {
 	jsonResponse,
 	lastCall,
 	makeCtx,
-	makeCtxWithoutDeveloperToken,
+	makeManagedCtx,
 	mockFetch,
 	restoreFetchMock,
 	sentBody,
@@ -41,7 +41,7 @@ describe('request headers', () => {
 		expect(sentHeader('authorization')).toBe('Bearer test-token');
 	});
 
-	it('sends the developer token, which every call needs', async () => {
+	it('sends a stored developer token, which Google now ignores', async () => {
 		mockFetch(jsonResponse({ results: [row] }));
 
 		await endpoints.reporting.search(makeCtx(), {
@@ -52,7 +52,20 @@ describe('request headers', () => {
 		expect(sentHeader('developer-token')).toBe('dev-token');
 	});
 
-	it('sends login-customer-id when the integration stores one', async () => {
+	it('calls without a developer token when none is stored', async () => {
+		// Google stopped requiring the developer token on 2026-09-09.
+		mockFetch(jsonResponse({ results: [row] }));
+
+		await endpoints.reporting.search(makeCtx({ developerToken: null }), {
+			customerId: '1234567890',
+			query: 'SELECT campaign.id FROM campaign',
+		});
+
+		expect(sentHeader('developer-token')).toBeNull();
+		expect(sentHeader('authorization')).toBe('Bearer test-token');
+	});
+
+	it("sends the connection's login customer id", async () => {
 		mockFetch(jsonResponse({ results: [row] }));
 
 		await endpoints.reporting.search(makeCtx(), {
@@ -88,14 +101,106 @@ describe('request headers', () => {
 		expect(sentHeader('login-customer-id')).toBeNull();
 	});
 
-	it('refuses to send a call with no developer token', async () => {
-		await expect(
-			endpoints.reporting.search(makeCtxWithoutDeveloperToken(), {
+	it('falls back to the integration-level login customer id older setups stored', async () => {
+		mockFetch(jsonResponse({ results: [row] }));
+
+		await endpoints.reporting.search(
+			makeCtx({
+				loginCustomerId: null,
+				integrationLoginCustomerId: '888-888-8888',
+			}),
+			{
 				customerId: '1234567890',
 				query: 'SELECT campaign.id FROM campaign',
+			},
+		);
+
+		expect(sentHeader('login-customer-id')).toBe('8888888888');
+	});
+
+	it("prefers the connection's value over the integration-level one", async () => {
+		mockFetch(jsonResponse({ results: [row] }));
+
+		await endpoints.reporting.search(
+			makeCtx({
+				loginCustomerId: '7777777777',
+				integrationLoginCustomerId: '8888888888',
 			}),
-		).rejects.toThrow(/developer token/i);
+			{
+				customerId: '1234567890',
+				query: 'SELECT campaign.id FROM campaign',
+			},
+		);
+
+		expect(sentHeader('login-customer-id')).toBe('7777777777');
+	});
+
+	it("lets a call's loginCustomerId override the stored one", async () => {
+		mockFetch(jsonResponse(mutateResult));
+
+		await endpoints.campaigns.update(makeCtx(), {
+			customerId: '1234567890',
+			loginCustomerId: '555-555-5555',
+			campaignId: '111',
+			campaign: { status: 'PAUSED' },
+			updateMask: 'status',
+		});
+
+		expect(sentHeader('login-customer-id')).toBe('5555555555');
+		// The override is a header, never part of the request body.
+		expect(sentBody()).not.toHaveProperty('loginCustomerId');
+	});
+
+	it("refuses a call's loginCustomerId that is not digits before sending", async () => {
+		await expect(
+			endpoints.reporting.search(makeCtx(), {
+				customerId: '1234567890',
+				loginCustomerId: 'manager',
+				query: 'SELECT campaign.id FROM campaign',
+			}),
+		).rejects.toThrow(/Invalid Google Ads customer ID/);
 		expect(globalThis.fetch).not.toHaveBeenCalled();
+	});
+});
+
+describe('managed connections', () => {
+	it('calls with the managed token and no developer token', async () => {
+		mockFetch(jsonResponse({ results: [row] }));
+
+		await endpoints.reporting.search(makeManagedCtx(), {
+			customerId: '1234567890',
+			query: 'SELECT campaign.id FROM campaign',
+		});
+
+		expect(sentHeader('authorization')).toBe('Bearer managed-token');
+		expect(sentHeader('developer-token')).toBeNull();
+		expect(sentHeader('login-customer-id')).toBeNull();
+	});
+
+	it("sends the connection's login customer id", async () => {
+		mockFetch(jsonResponse({ results: [row] }));
+
+		await endpoints.reporting.search(
+			makeManagedCtx({ loginCustomerId: '999-999-9999' }),
+			{
+				customerId: '1234567890',
+				query: 'SELECT campaign.id FROM campaign',
+			},
+		);
+
+		expect(sentHeader('login-customer-id')).toBe('9999999999');
+	});
+
+	it("takes a call's loginCustomerId when the connection stores none", async () => {
+		mockFetch(jsonResponse([{ results: [row] }]));
+
+		await endpoints.reporting.searchStream(makeManagedCtx(), {
+			customerId: '1234567890',
+			loginCustomerId: '4444444444',
+			query: 'SELECT campaign.id FROM campaign',
+		});
+
+		expect(sentHeader('login-customer-id')).toBe('4444444444');
 	});
 });
 

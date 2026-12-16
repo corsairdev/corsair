@@ -6,44 +6,53 @@ export const VERSION = 'v26';
 export const BASE = `https://googleads.googleapis.com/${VERSION}`;
 
 /**
- * A context the endpoints read: `key` is the OAuth token, and the integration
- * credentials supply the developer token.
+ * A context the endpoints read: `key` is the OAuth token. `loginCustomerId` is
+ * the connection's (account-level) value; `integrationLoginCustomerId` is the
+ * integration-level value an older oauth_2 setup stored; `developerToken` is
+ * the optional integration-level developer token.
  */
 export function makeCtx(
-	options: { loginCustomerId?: string | null } = {},
+	options: {
+		loginCustomerId?: string | null;
+		integrationLoginCustomerId?: string | null;
+		developerToken?: string | null;
+	} = {},
 ): GoogleAdsContext {
 	const loginCustomerId =
 		options.loginCustomerId === undefined
 			? '9999999999'
 			: options.loginCustomerId;
-	// unknown: the endpoints read only `key` and the two integration fields.
+	const developerToken =
+		options.developerToken === undefined ? 'dev-token' : options.developerToken;
+	// unknown: the endpoints read only `key`, the account's login customer id
+	// and the integration fields.
 	return {
 		key: 'test-token',
 		keys: {
+			get_login_customer_id: async () => loginCustomerId,
 			get_integration_credentials: async () => ({
 				client_id: 'client-id',
 				client_secret: 'client-secret',
 				redirect_url: null,
-				developer_token: 'dev-token',
-				login_customer_id: loginCustomerId,
+				developer_token: developerToken,
+				login_customer_id: options.integrationLoginCustomerId ?? null,
 			}),
 		},
 	} as unknown as GoogleAdsContext; // unknown: a partial manager by design.
 }
 
-/** A context with no developer token, to prove the call fails before the request. */
-export function makeCtxWithoutDeveloperToken(): GoogleAdsContext {
-	// unknown: same partial manager, with the one field this test omits.
+/**
+ * A managed connection's context: Corsair holds the OAuth client, so the key
+ * manager has no integration credentials, only account fields.
+ */
+export function makeManagedCtx(
+	options: { loginCustomerId?: string | null } = {},
+): GoogleAdsContext {
+	// unknown: the endpoints read only `key` and the account's login customer id.
 	return {
-		key: 'test-token',
+		key: 'managed-token',
 		keys: {
-			get_integration_credentials: async () => ({
-				client_id: 'client-id',
-				client_secret: 'client-secret',
-				redirect_url: null,
-				developer_token: null,
-				login_customer_id: null,
-			}),
+			get_login_customer_id: async () => options.loginCustomerId ?? null,
 		},
 	} as unknown as GoogleAdsContext; // unknown: a partial manager by design.
 }
