@@ -1,0 +1,407 @@
+{
+  "id": "xero",
+  "name": "Xero",
+  "signin": {
+    "label": "Xero sign-in",
+    "text": "Sign in with Xero and pick the organisation. You can use your own Xero API key instead. Your AI client never sees the token.",
+    "warn": "These are your real books. Payments, invoices and bank transactions you create appear in your ledger. Corsair has no delete operation for Xero, so fix a mistake in Xero."
+  },
+  "compare": {
+    "h2": "Xero's Developer Remote MCP or Corsair",
+    "cols": ["Xero's Remote MCP"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Make a Xero Developer account and an app that uses PKCE, then connect a client to api.xero.com/mcp/v1 and sign in.",
+          "Sign in with Xero in Corsair. No Developer app is needed. Every client then uses the same link."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "Reads and writes accounting data. The page does not list the tools.",
+          "39 Xero operations: invoices, contacts, payments, bank transactions, purchase orders, items, reports and more. 30 read, 9 write, none destructive."
+        ]
+      },
+      {
+        "k": "Limits",
+        "cells": [
+          "Included in paid plans. Data returned counts toward your plan's egress, like API calls.",
+          "Calls go through the Xero API. Xero's own rate limits still apply."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Xero only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Xero Developer Remote MCP overview",
+        "url": "https://developer.xero.com/documentation/guides/remote-mcp/overview"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "payments.create",
+      "label": "Record a payment"
+    }
+  },
+  "stats": {
+    "total": 39,
+    "read": 30,
+    "write": 9,
+    "destructive": 0
+  },
+  "tools": {
+    "invoices.list": {
+      "label": "List invoices",
+      "desc": "Sales invoices and bills, with status and amount due.",
+      "risk": "read"
+    },
+    "reports.getProfitLoss": {
+      "label": "Get the profit and loss report",
+      "desc": "Profit and loss for a date range.",
+      "risk": "read"
+    },
+    "payments.create": {
+      "label": "Record a payment",
+      "desc": "Links an invoice to a bank account. It lands in your ledger at once.",
+      "risk": "write"
+    },
+    "contacts.list": {
+      "label": "List contacts",
+      "desc": "Customers and suppliers.",
+      "risk": "read"
+    },
+    "contacts.create": {
+      "label": "Create a contact",
+      "desc": "A new customer or supplier.",
+      "risk": "write"
+    },
+    "invoices.create": {
+      "label": "Create an invoice",
+      "desc": "A sales invoice or a bill.",
+      "risk": "write"
+    },
+    "reports.getBalanceSheet": {
+      "label": "Get the balance sheet",
+      "desc": "Balance sheet as at a date.",
+      "risk": "read"
+    },
+    "bankTransactions.list": {
+      "label": "List bank transactions",
+      "desc": "Spend and receive transactions.",
+      "risk": "read"
+    },
+    "purchaseOrders.create": {
+      "label": "Create a purchase order",
+      "desc": "A purchase order to a supplier.",
+      "risk": "write"
+    },
+    "taxRates.list": {
+      "label": "List tax rates",
+      "desc": "Tax rates set up in the organisation.",
+      "risk": "read"
+    },
+    "accounts.list": {
+      "label": "List accounts",
+      "desc": "The chart of accounts.",
+      "risk": "read"
+    },
+    "items.list": {
+      "label": "List items",
+      "desc": "Inventory items and products.",
+      "risk": "read"
+    },
+    "items.create": {
+      "label": "Create an item",
+      "desc": "A new inventory item.",
+      "risk": "write"
+    },
+    "connections.get": {
+      "label": "List connected organisations",
+      "desc": "The Xero organisations this connection can reach.",
+      "risk": "read"
+    },
+    "attachments.upload": {
+      "label": "Attach a file",
+      "desc": "Upload a file to an invoice or another record.",
+      "risk": "write"
+    },
+    "contacts.update": {
+      "label": "Update a contact",
+      "desc": "Change a contact's details.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Xero MCP in Claude: chase invoices and explain your profit and loss",
+      "desc": "Connect Xero to the Claude app through Corsair: find overdue invoices, explain the profit and loss report and record payments. Compared with Xero's Remote MCP.",
+      "hero": "Add Corsair to the Claude app and sign in with Xero, and Claude can list overdue invoices, explain your profit and loss in plain words and record a payment you name.",
+      "approvalNote": "Everything risky in Xero is only a write here, because Corsair has no Xero delete. Recording a payment lands in your ledger at once in Cautious mode. Set your link to Strict to approve each payment first.",
+      "prompts": [
+        {
+          "q": "Show unpaid invoices that are more than 30 days late, grouped by customer. Draft a polite chase email for the largest one.",
+          "p": "Claude calls List invoices, groups the late ones in a table, then writes the email text. Xero stays as it is.",
+          "uses": ["invoices.list"]
+        },
+        {
+          "q": "Compare last quarter's profit and loss with the quarter before and explain the three biggest changes in plain words.",
+          "p": "Claude calls Get the profit and loss report twice and writes the comparison.",
+          "uses": ["reports.getProfitLoss"]
+        },
+        {
+          "q": "Record the 270 dollar payment from Larkspur Dental against their open invoice, in the main bank account.",
+          "p": "Claude calls List invoices to find the invoice, then Record a payment. The payment is booked at once in Cautious mode.",
+          "uses": ["invoices.list", "payments.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, in Claude Desktop, Claude Code and other MCP clients, once you have an app.",
+          "Yes, as one custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>A developer with a Xero app, who wants Xero's own hosted server?</b> Use Xero's Remote MCP. It is run by Xero."
+          },
+          {
+            "t": "<b>An owner or bookkeeper who wants to sign in and ask, with Xero beside mail and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude delete an invoice in Xero?",
+          "a": "Not through Corsair. Corsair's Xero has no delete operation. Claude can create and update records, and those are writes."
+        },
+        {
+          "q": "Which organisation does Claude use?",
+          "a": "The one you pick when you sign in. Ask Claude to list the connected organisations if you have more than one."
+        },
+        {
+          "q": "Does Claude see my bank details?",
+          "a": "It sees what the Xero API returns for the calls it makes, such as invoices and bank transactions. It never sees your token."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Xero MCP in Claude Code: import checks and supplier setup from your repo",
+      "desc": "Use Xero from Claude Code through one Corsair link: check an invoice CSV against Xero, create suppliers from JSON and create bills from parsed files.",
+      "hero": "Connect Xero to Claude Code through Corsair and the agent can check an invoice CSV in your repo against Xero, add missing suppliers and create bills from the files your script parsed.",
+      "approvalNote": "Creating a bill or a contact is a write, so Cautious mode runs it unasked, and a script loop can create many. Use Strict while you test an import.",
+      "prompts": [
+        {
+          "q": "Read invoices.csv in this repo and tell me which invoice numbers already exist in Xero.",
+          "p": "Claude Code reads the file, calls List invoices and prints the numbers that match. This call only reads Xero.",
+          "uses": ["invoices.list"]
+        },
+        {
+          "q": "Create a contact for each supplier in suppliers.json that Xero does not have yet.",
+          "p": "Claude Code reads the JSON file, calls List contacts, then Create a contact for each missing supplier.",
+          "uses": ["contacts.list", "contacts.create"]
+        },
+        {
+          "q": "Create a bill from each parsed result in the out folder and write the new invoice IDs to bills.log.",
+          "p": "Claude Code reads the files in the folder, calls Create an invoice once for each bill, then writes the IDs to the log.",
+          "uses": ["invoices.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Xero's page names Claude Code as a client that works with it.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Building a Xero app already, and Claude Code is part of the build?</b> Choose Xero's Remote MCP."
+          },
+          {
+            "t": "<b>An import script that also touches your tracker and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code run an import twice and double my bills?",
+          "a": "Yes, if you ask it to. Creating a bill is a write that Cautious mode runs. Ask it to check List invoices first."
+        },
+        {
+          "q": "Is there a Xero sandbox?",
+          "a": "Xero has a Demo Company. Connect it in Corsair to practise before you touch your real books."
+        },
+        {
+          "q": "How many Xero operations does Claude Code get?",
+          "a": "39. 30 read and 9 write. None is destructive."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Xero MCP in ChatGPT: balance sheet charts and purchase orders",
+      "desc": "Use Xero in ChatGPT through Corsair: chart the balance sheet, group large bank transactions and draft purchase orders.",
+      "hero": "Add Corsair to ChatGPT, sign in with Xero, and ChatGPT can chart your balance sheet, group large bank spend by category and create a purchase order for a supplier.",
+      "approvalNote": "A purchase order is a write, so Cautious mode creates it at once. Xero has no destructive operation here, so the only guard is Strict.",
+      "prompts": [
+        {
+          "q": "Compare the balance sheet today with three months ago in a table, and chart cash and what we owe.",
+          "p": "ChatGPT calls Get the balance sheet for both dates and draws the chart. No Xero data is changed.",
+          "uses": ["reports.getBalanceSheet"]
+        },
+        {
+          "q": "List this month's bank transactions over 1,000 dollars and group the spend by account.",
+          "p": "ChatGPT calls List bank transactions and totals them by account in a table.",
+          "uses": ["bankTransactions.list"]
+        },
+        {
+          "q": "Create a purchase order to Northwind Supplies for 40 chairs at 85 dollars each.",
+          "p": "ChatGPT calls List contacts to find the supplier, then Create a purchase order with the lines.",
+          "uses": ["contacts.list", "purchaseOrders.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Possible on a plan that allows custom servers, with your own Xero app.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>A plan with custom servers and a Xero app of your own?</b> Try Xero's Remote MCP."
+          },
+          {
+            "t": "<b>Add from the plugin directory and sign in with Xero?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does a purchase order go to my supplier?",
+          "a": "Corsair's operation creates the order in Xero. Check it in Xero before you send it on."
+        },
+        {
+          "q": "Will ChatGPT change numbers in my reports?",
+          "a": "No. Reports are reads. It can only change records such as invoices and contacts."
+        },
+        {
+          "q": "Is a free Xero plan enough?",
+          "a": "Corsair calls the Xero API. Xero's own plan rules for API use apply. Check your plan on Xero's side."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Xero MCP in Cursor / Grok Build: tax rates, account codes and SKUs from your code",
+      "desc": "Use Xero in Cursor / Grok Build through Corsair: check tax rates against your billing code, sync account codes and create missing items.",
+      "hero": "Connect Xero to Cursor / Grok Build through Corsair and the agent can check the tax rates in your billing code against Xero, read the account codes and create items for SKUs Xero does not have.",
+      "approvalNote": "Creating an item is a write, so Cautious mode runs it without asking. There is no destructive Xero operation to hold.",
+      "prompts": [
+        {
+          "q": "Compare the tax rates in src/billing/tax.ts with the ones in Xero and list every mismatch.",
+          "p": "Cursor reads the file, calls List tax rates and prints the rows that differ. Xero is not modified.",
+          "uses": ["taxRates.list"]
+        },
+        {
+          "q": "Pull the chart of accounts and update the AccountCode enum in this repo to match.",
+          "p": "Cursor calls List accounts, then edits the enum file in your project and shows the diff.",
+          "uses": ["accounts.list"]
+        },
+        {
+          "q": "Create an inventory item for each SKU in catalog/skus.json that Xero does not have.",
+          "p": "Cursor reads the JSON file, calls List items, then Create an item for each missing SKU.",
+          "uses": ["items.list", "items.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Xero's page names Cursor as a client that works with it.",
+          "Yes, with the Add to Cursor link."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Xero, and you have a Xero app?</b> Go with Xero's Remote MCP."
+          },
+          {
+            "t": "<b>Billing code, tracker and Xero in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent change my tax rates?",
+          "a": "No. Corsair has no Xero operation that writes tax rates. It can only list them."
+        },
+        {
+          "q": "What does List accounts return?",
+          "a": "The chart of accounts with codes and types, which is what an enum in code needs."
+        },
+        {
+          "q": "Can it create items twice?",
+          "a": "If you ask twice, yes. Have it list items first and skip SKUs that exist."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Xero MCP in Codex: attach files, update contacts and pick the right organisation",
+      "desc": "Use Xero in Codex through Corsair: check which organisation a script will hit, attach a PDF to an invoice and update contact emails.",
+      "hero": "Connect Xero to Codex through Corsair and Codex can show which organisations a script would hit, attach a generated PDF to an invoice and update contact emails from a config file.",
+      "approvalNote": "Attaching a file and updating a contact are writes, so Cautious mode runs both unasked. Check the organisation before a script writes.",
+      "prompts": [
+        {
+          "q": "Which Xero organisations can my script reach? Print them before I run the import.",
+          "p": "Codex calls List connected organisations and prints the names in your terminal. Xero is left untouched.",
+          "uses": ["connections.get"]
+        },
+        {
+          "q": "Attach out/report.pdf to the open invoice for Larkspur Dental.",
+          "p": "Codex calls List invoices to find the invoice, then Attach a file with the PDF from your repo.",
+          "uses": ["invoices.list", "attachments.upload"]
+        },
+        {
+          "q": "Update the email of Maple Row Cafe in Xero to the one in config/clients.yaml.",
+          "p": "Codex reads the YAML file, finds the contact with List contacts, then calls Update a contact.",
+          "uses": ["contacts.list", "contacts.update"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server, if you have a Xero app.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Xero, with your own app?</b> Take Xero's Remote MCP."
+          },
+          {
+            "t": "<b>Scripts that mix Xero, Git and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "How do I keep Codex off my real books?",
+          "a": "Connect Xero's Demo Company while you test. Switch to your real organisation only when the script is ready."
+        },
+        {
+          "q": "Does Xero allow many organisations?",
+          "a": "A user can authorise several. Xero's page says each call runs against one organisation, so name the one you mean."
+        },
+        {
+          "q": "What can Codex attach?",
+          "a": "Any file it can read in your repo, uploaded to the record you name. Check the size limit on Xero's side."
+        }
+      ]
+    }
+  }
+}

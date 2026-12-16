@@ -1,0 +1,362 @@
+{
+  "id": "linkup",
+  "name": "Linkup",
+  "signin": {
+    "label": "Linkup key",
+    "text": "Linkup uses an API key, not a sign-in. Paste your Linkup API key in Corsair. Your AI client never sees it.",
+    "warn": "Linkup bills your own account per call. Searches and fetches are reads, so they run in every mode and still cost money: about half a cent for a search, and $0.25 to $2.50 for a research task."
+  },
+  "compare": {
+    "h2": "Linkup's own MCP server or Corsair",
+    "cols": ["Linkup's MCP server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Run one command or use one click, and put your Linkup API key in it. Its page shows Claude Code, Codex, Cursor and VS Code.",
+          "Add Corsair once, then paste your Linkup API key."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Web search and page fetching, as its repository describes it.",
+          "12 tools: search, sourced answers, structured results, page fetch, research tasks, background batches and a credit balance."
+        ]
+      },
+      {
+        "k": "Billing",
+        "cells": [
+          "Your own Linkup key.",
+          "Your own Linkup key. A research task or a batch asks first in Cautious mode."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Linkup only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Linkup MCP docs",
+        "url": "https://docs.linkup.so/pages/integrations/mcp/mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "destructive": {
+      "op": "research.create",
+      "label": "Start a research task"
+    }
+  },
+  "stats": {
+    "total": 12,
+    "read": 9,
+    "write": 0,
+    "destructive": 3
+  },
+  "tools": {
+    "answers.get": {
+      "label": "Get a sourced answer",
+      "desc": "A written answer with its sources.",
+      "risk": "read"
+    },
+    "pages.fetch": {
+      "label": "Fetch a page",
+      "desc": "One web page or PDF as markdown.",
+      "risk": "read"
+    },
+    "research.create": {
+      "label": "Start a research task",
+      "desc": "Costs $0.25 to $2.50 by depth. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "research.get": {
+      "label": "Get a research task",
+      "desc": "Status, and the answer once the task is done.",
+      "risk": "read"
+    },
+    "search.run": {
+      "label": "Search the web",
+      "desc": "Results with their page text. About half a cent a call.",
+      "risk": "read"
+    },
+    "tasks.create": {
+      "label": "Queue background tasks",
+      "desc": "Up to 100 searches, fetches or research calls, each billed as normal. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "credits.get": {
+      "label": "Check the credit balance",
+      "desc": "Credit left on your Linkup account, in dollars.",
+      "risk": "read"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Linkup MCP in Claude: sourced web answers and research",
+      "desc": "Use Linkup in Claude through Corsair: sourced answers, page fetches and research tasks that ask before they spend. Compared with Linkup's own server.",
+      "hero": "Add Corsair to Claude and connect Linkup with your API key. Claude can then answer from live web results with sources, and ask you before it starts a paid research task.",
+      "approvalNote": "Searches and fetches are reads, so they run in every mode and still cost a little on your key. A research task is destructive here, so Cautious mode asks first because it can cost up to $2.50.",
+      "prompts": [
+        {
+          "q": "What did the EU decide about battery passports this year? Give me a sourced answer with the links.",
+          "p": "Claude calls Get a sourced answer and writes the reply with the source links. Nothing in Linkup changes, and the call costs a fraction of a cent.",
+          "uses": ["answers.get"]
+        },
+        {
+          "q": "Fetch the pricing page of Marlow Freight and put its tiers into a table.",
+          "p": "Claude calls Fetch a page and reads the markdown, then builds the table of tiers.",
+          "uses": ["pages.fetch"]
+        },
+        {
+          "q": "Run a deep research task on who competes with Marlow Freight in Ireland, then give me the report.",
+          "p": "Claude calls Start a research task and later Get a research task. In Cautious mode you get the approval link first, because depth sets the price.",
+          "uses": ["research.create", "research.get"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Only Claude Code, Codex, Cursor and VS Code are shown on Linkup's page. Claude on the web is not shown there.",
+          "Yes. Add Corsair as a custom connector, then connect Linkup."
+        ],
+        "picks": [
+          {
+            "t": "<b>Linkup is the only tool you need, in Claude Code, Codex or Cursor?</b> Use Linkup's own server. It is one command with your key."
+          },
+          {
+            "t": "<b>Web search in Claude next to your other apps, with a prompt before paid research?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Do searches cost money?",
+          "a": "Yes. Search is billed on your Linkup key, about half a cent a call and more for deep searches. They are reads, so they run in every mode, even Read."
+        },
+        {
+          "q": "How do I see what I have left?",
+          "a": "Ask Claude to use Check the credit balance. It returns your balance in dollars."
+        },
+        {
+          "q": "Can Claude start many tasks at once?",
+          "a": "Queue background tasks takes up to 100 calls, each billed as normal. Cautious mode asks first, because it is destructive."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Linkup MCP in Claude Code: web research while you code",
+      "desc": "Add Linkup to Claude Code through Corsair: look up docs and changelogs, fetch pages into your repo and batch the rest. Compared with Linkup's own server.",
+      "hero": "Add Corsair to Claude Code and connect Linkup. Claude Code can then search the web and fetch release notes while it works in your repo, and ask before a paid batch.",
+      "approvalNote": "Search and fetch are reads, so they run in every mode and use your Linkup credit. Queuing a batch is destructive, so Cautious mode asks first.",
+      "prompts": [
+        {
+          "q": "Search the web for the breaking changes in the latest quillstream release and check whether <code>package.json</code> in this repo is affected.",
+          "p": "Claude Code calls Search the web, reads <code>package.json</code> in your terminal and tells you which changes apply.",
+          "uses": ["search.run"]
+        },
+        {
+          "q": "Fetch the quillstream migration guide and write the steps into <code>docs/migrate.md</code>.",
+          "p": "Claude Code calls Fetch a page, then writes the steps to that file in your repo.",
+          "uses": ["pages.fetch"]
+        },
+        {
+          "q": "Read the changelog URLs in <code>deps.txt</code> and queue one fetch for each, then summarize them in a commit message draft.",
+          "p": "Claude Code calls Queue background tasks with one fetch per URL. In Cautious mode you approve the batch first, because each call is billed.",
+          "uses": ["tasks.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Linkup shows a <code>claude mcp add --transport http linkup</code> command that takes your key in a header.",
+          "Yes. Two commands add Corsair to Claude Code, and Linkup comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Linkup is your only search tool and you work in Claude Code?</b> Choose Linkup's server. It is a single command and it runs on your key."
+          },
+          {
+            "t": "<b>Linkup beside GitHub, Sentry and other apps in one session, with approval before batches?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude Code run up my bill on a loop?",
+          "a": "Reads run in every mode and each one costs a little. Batches and research tasks are destructive, so Cautious mode asks first. Check the credit balance when a long session ends."
+        },
+        {
+          "q": "Does my repo go to Linkup?",
+          "a": "Only what Claude Code puts in a query or URL. Keep private code out of your prompts for searches."
+        },
+        {
+          "q": "Can I put the key in the command instead?",
+          "a": "Linkup's page shows that for its own server. For Corsair, the key stays in Corsair."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Linkup MCP in ChatGPT: live web answers with sources",
+      "desc": "Use Linkup in ChatGPT through Corsair: sourced answers, page fetches and structured results. Compared with Linkup's own server.",
+      "hero": "Add Corsair to ChatGPT and connect Linkup with your API key. ChatGPT can then answer from live web results with sources, and ask first before a paid research task.",
+      "approvalNote": "Search, answers and fetches are reads, so they run in every mode and still bill your key. Starting a research task is destructive, so Cautious mode asks first.",
+      "prompts": [
+        {
+          "q": "Compare the shipping prices of three Irish couriers and give me a table with a link to each source.",
+          "p": "ChatGPT calls Search the web, then Fetch a page for each courier's price page, and builds the table with the links.",
+          "uses": ["search.run", "pages.fetch"]
+        },
+        {
+          "q": "What is my Linkup balance, and how many deep searches could I still afford?",
+          "p": "ChatGPT calls Check the credit balance and divides it by the deep search price it finds in the tool text.",
+          "uses": ["credits.get"]
+        },
+        {
+          "q": "Research the market for secondhand cargo bikes in Dublin and write a two-page brief.",
+          "p": "ChatGPT calls Start a research task and later Get a research task. Cautious mode shows the approval link before it starts.",
+          "uses": ["research.create", "research.get"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Linkup's page names Claude Code, Codex, Cursor and VS Code. ChatGPT is not named.",
+          "Yes. Install Corsair from ChatGPT's plugin directory, then connect Linkup."
+        ],
+        "picks": [
+          {
+            "t": "<b>You want Linkup only, in a coding client?</b> Pick Linkup's own server there. ChatGPT is not on its list."
+          },
+          {
+            "t": "<b>Sourced web answers in ChatGPT, next to your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Is the answer grounded in real pages?",
+          "a": "Get a sourced answer returns a written answer with its sources, so you can open each one. Check the sources before you rely on a number."
+        },
+        {
+          "q": "Can ChatGPT pull a PDF?",
+          "a": "Yes. Fetch a page reads one web page or PDF as markdown."
+        },
+        {
+          "q": "What does a research task cost?",
+          "a": "Between $0.25 and $2.50, by depth, as the tool text says. Cautious mode asks before it starts."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Linkup MCP in Cursor / Grok Build: live docs inside your editor",
+      "desc": "Use Linkup in Cursor / Grok Build through Corsair: pull fresh docs into your project and cite them. Compared with Linkup's own server.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect Linkup. The agent can then pull fresh docs and release notes into your project and show where each fact came from.",
+      "approvalNote": "Searches and fetches are reads, so they run in every mode and bill your key. A research task is destructive and asks first in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Find the current rate limits for the Brightwell payments API and update the constants in <code>lib/limits.ts</code>.",
+          "p": "The agent calls Get a sourced answer, then edits the file in your project with the limits and the source link in a comment.",
+          "uses": ["answers.get"]
+        },
+        {
+          "q": "Fetch the docs page for the 'inkwell' config format and check my <code>inkwell.config.ts</code> against it.",
+          "p": "The agent calls Fetch a page, reads the config file in your project and lists the keys that do not match.",
+          "uses": ["pages.fetch"]
+        },
+        {
+          "q": "Start a research task on how other teams handle webhook retries, then add a summary to <code>docs/webhooks.md</code>.",
+          "p": "The agent calls Start a research task and Get a research task, then writes the summary into that file. Cautious mode asks before the task starts.",
+          "uses": ["research.create", "research.get"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Linkup offers a one-click install for Cursor, and you add your key to it.",
+          "Yes. A link or an mcp.json entry adds Corsair, and Linkup follows."
+        ],
+        "picks": [
+          {
+            "t": "<b>Linkup only, and you like the one-click install?</b> Go with Linkup's server in Cursor. It is the shorter path."
+          },
+          {
+            "t": "<b>Search in the same agent as your tracker, your alerts and the rest, with a stop before paid tasks?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will the agent search on every question?",
+          "a": "Only when it chooses to call the tool. Each call bills your Linkup key, so ask for a search when you want one."
+        },
+        {
+          "q": "Can I cap the spend?",
+          "a": "Set the link to Strict or Read if you want to control it. Reads still run, so ask the agent to check the credit balance now and then."
+        },
+        {
+          "q": "Does it work in Grok Build too?",
+          "a": "The same Corsair URL is used there. The setup steps list the Grok Build command, and the URL is the same."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Linkup MCP in Codex: fetch docs and research from your repo",
+      "desc": "Add Linkup to Codex through Corsair: search, fetch and research without leaving your session. Compared with Linkup's own server.",
+      "hero": "Add Corsair to Codex and connect Linkup. Codex can then search the web and fetch pages while it edits your repo, and it asks before it queues a paid batch.",
+      "approvalNote": "Search and fetch are reads, so they run in every mode and bill your key. Batches and research tasks are destructive and ask first in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Search for the latest security advisory on the 'tidewater' ORM and say whether the version in <code>pnpm-lock.yaml</code> is affected.",
+          "p": "Codex calls Search the web, reads the lockfile in your repo and says which versions are hit.",
+          "uses": ["search.run"]
+        },
+        {
+          "q": "Fetch the API reference page and generate types into <code>src/types/api.d.ts</code>.",
+          "p": "Codex calls Fetch a page, then writes the type file in your repo from the markdown.",
+          "uses": ["pages.fetch"]
+        },
+        {
+          "q": "Queue a fetch for each vendor status page listed in <code>ops/vendors.txt</code> and report which ones show an incident.",
+          "p": "Codex calls Queue background tasks with one fetch per page. Cautious mode asks first, because every call in the batch is billed.",
+          "uses": ["tasks.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Linkup shows <code>codex mcp add linkup</code> with its npm package, and a remote URL as the other route.",
+          "Yes. Codex takes the add command above, and Linkup comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Linkup alone, in Codex?</b> Take Linkup's server for Codex, since its page gives a command."
+          },
+          {
+            "t": "<b>Linkup with the other apps your repo touches, behind one link and one mode?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex fetch a page behind a login?",
+          "a": "Nothing here says it can. Fetch a page reads one web page or PDF at a URL."
+        },
+        {
+          "q": "How do I check my credit?",
+          "a": "Ask Codex to Check the credit balance. It reads the balance without spending a search."
+        },
+        {
+          "q": "Can I run the batch from CI?",
+          "a": "This page covers a session with you in it. A batch in CI would need a link set to a mode you chose on purpose."
+        }
+      ]
+    }
+  }
+}

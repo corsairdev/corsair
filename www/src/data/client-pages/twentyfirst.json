@@ -1,0 +1,376 @@
+{
+  "id": "twentyfirst",
+  "name": "21st",
+  "signin": {
+    "label": "21st key",
+    "text": "21st uses an API key, not a sign-in. Make one in your 21st settings and paste it in Corsair. Your AI client never sees it.",
+    "warn": "Publish tools can release your work on 21st. Unpublishing sets a component to private. It does not hard-delete it."
+  },
+  "compare": {
+    "h2": "21st's own MCP server or Corsair",
+    "cols": ["21st's MCP server and CLI"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Use <code>https://21st.dev/api/mcp</code> with an API key, or the 21st CLI with <code>21st login</code>. Claude Desktop and Lovable sign in with OAuth.",
+          "Add Corsair once, then paste a 21st API key."
+        ]
+      },
+      {
+        "k": "Covers",
+        "cells": [
+          "Search 12,000+ components and install them. Its page also lists generating UI with 21st AI and publishing your own work.",
+          "33 tools: search and install, drafts, publishing, libraries, themes, templates and your profile."
+        ]
+      },
+      {
+        "k": "Limits",
+        "cells": [
+          "Search is free on every plan. Free accounts install 2 a day across web, MCP and CLI.",
+          "Your 21st plan applies. Get account and quota shows what is left."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "21st only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "21st MCP page",
+        "url": "https://21st.dev/mcp"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "drafts.updateSource",
+      "label": "Update a draft's source"
+    },
+    "destructive": {
+      "op": "components.publish",
+      "label": "Publish a component"
+    }
+  },
+  "stats": {
+    "total": 33,
+    "read": 11,
+    "write": 6,
+    "destructive": 16
+  },
+  "tools": {
+    "components.search": {
+      "label": "Search components",
+      "desc": "Search the 21st catalog or your team library.",
+      "risk": "read"
+    },
+    "components.getInstallPackage": {
+      "label": "Get a component's source",
+      "desc": "Source files and dependency details.",
+      "risk": "read"
+    },
+    "account.get": {
+      "label": "Get account and quota",
+      "desc": "Your identity, plan and remaining request quota.",
+      "risk": "read"
+    },
+    "libraries.list": {
+      "label": "List libraries",
+      "desc": "Every personal and team library you can manage.",
+      "risk": "read"
+    },
+    "drafts.publish": {
+      "label": "Publish a draft",
+      "desc": "Turns a draft into a real component. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "drafts.create": {
+      "label": "Create a draft",
+      "desc": "Starts a new draft and spawns a sandbox. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "drafts.updateSource": {
+      "label": "Update a draft's source",
+      "desc": "Push new source into an existing draft.",
+      "risk": "write"
+    },
+    "drafts.get": {
+      "label": "Get a draft",
+      "desc": "Status of one draft.",
+      "risk": "read"
+    },
+    "components.publish": {
+      "label": "Publish a component",
+      "desc": "Publish a new component or update one. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "21st MCP in Claude: find and compare UI components",
+      "desc": "Use 21st in Claude through Corsair: compare components, check your quota and publish drafts after approval. Compared with 21st's own server.",
+      "hero": "Add Corsair to Claude and connect 21st with an API key. Claude can then find and compare UI components for you, and ask before it publishes a draft.",
+      "approvalNote": "Publishing a draft or a component is destructive in Corsair, so Cautious mode asks first. Updating a draft's source is only a write and runs at once.",
+      "prompts": [
+        {
+          "q": "Find three pricing table components with a monthly and yearly toggle and compare them in a table: style, dependencies and how much code each has.",
+          "p": "Claude calls Search components, then Get a component's source for the best three, and lays out the table.",
+          "uses": ["components.search", "components.getInstallPackage"]
+        },
+        {
+          "q": "How much of my 21st quota is left today, and which libraries can I publish into?",
+          "p": "Claude calls Get account and quota and List libraries and answers in two short lines.",
+          "uses": ["account.get", "libraries.list"]
+        },
+        {
+          "q": "Publish my draft 'timeline-card' as a real component.",
+          "p": "Claude calls Publish a draft. In Cautious mode you get the approval link first, so nothing goes public until you approve.",
+          "uses": ["drafts.publish"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. 21st lists Claude Desktop with an OAuth sign-in, no key needed.",
+          "Yes. Add Corsair as a custom connector, then connect 21st."
+        ],
+        "picks": [
+          {
+            "t": "<b>You only search and install components?</b> Use 21st's own server. Search is free on every plan."
+          },
+          {
+            "t": "<b>Components next to your docs, your tracker and your other apps, with approval before publishing?</b> Use Corsair as your link in Claude.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Is a free account enough?",
+          "a": "On 21st's own page, free accounts install 2 a day across web, MCP and CLI, and search is free. We did not test whether the same limit applies through Corsair."
+        },
+        {
+          "q": "Can Claude publish by mistake?",
+          "a": "No. In Cautious mode publishing is destructive, so Claude gives you an approval link first."
+        },
+        {
+          "q": "Can Claude create a whole component for me?",
+          "a": "It can start a draft with Create a draft. That spawns a sandbox, so Cautious mode asks first."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "21st MCP in Claude Code: install UI components into your repo",
+      "desc": "Add 21st to Claude Code through Corsair: search components, pull their source into your repo and push drafts. Compared with 21st's own CLI.",
+      "hero": "Add Corsair to Claude Code and connect 21st. Claude Code can then find a component, read its source and write it into your repo, and push your own component to a draft.",
+      "approvalNote": "Pushing source into a draft is only a write, so Cautious mode runs it at once. Creating or publishing a draft is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Find a dark pricing component that uses Tailwind and write it into <code>components/ui/pricing.tsx</code>.",
+          "p": "Claude Code calls Search components and Get a component's source, then writes the file in your repo and installs the dependencies it lists.",
+          "uses": ["components.search", "components.getInstallPackage"]
+        },
+        {
+          "q": "Create a draft from <code>components/ui/timeline.tsx</code> so I can try it in 21st.",
+          "p": "Claude Code reads the file in your terminal, then calls Create a draft. Cautious mode asks first, because the call spawns a sandbox.",
+          "uses": ["drafts.create"]
+        },
+        {
+          "q": "I changed <code>timeline.tsx</code> after the draft. Push the new source and check the draft status.",
+          "p": "Claude Code reads the diff, calls Update a draft's source, then Get a draft. Both run in Cautious mode.",
+          "uses": ["drafts.updateSource", "drafts.get"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. 21st gives a setup for Claude Code, and its CLI also installs components.",
+          "Yes. Two commands add Corsair to Claude Code, and 21st comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Components only, and you like a CLI?</b> Choose 21st's own CLI or server. It is the quickest path to install a piece."
+          },
+          {
+            "t": "<b>21st in the same session as GitHub, Linear and the rest, with approval before publishing?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude Code run the 21st CLI?",
+          "a": "No. These tools call 21st's API through Corsair. Claude Code writes the files itself."
+        },
+        {
+          "q": "Will it install dependencies?",
+          "a": "Get a component's source returns dependency details. Claude Code installs them in your terminal when you ask."
+        },
+        {
+          "q": "What if the draft is wrong?",
+          "a": "Push new source with Update a draft's source. Publishing stays a separate, approved step."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "21st MCP in ChatGPT: browse components and manage drafts",
+      "desc": "Use 21st in ChatGPT through Corsair: shortlist components in a table and publish drafts after approval. Compared with 21st's own server.",
+      "hero": "Add Corsair to ChatGPT and connect 21st with an API key. ChatGPT can then shortlist UI components for a design in a table, and ask first before it publishes a draft.",
+      "approvalNote": "Publishing a component is destructive, so Cautious mode asks first. Library and draft updates are only writes and run at once.",
+      "prompts": [
+        {
+          "q": "I need a testimonial carousel for a landing page. Shortlist five components and tell me which one is lightest.",
+          "p": "ChatGPT calls Search components, then Get a component's source for each, and ranks them by amount of code.",
+          "uses": ["components.search", "components.getInstallPackage"]
+        },
+        {
+          "q": "Check my remaining 21st quota and list my team libraries as a table.",
+          "p": "ChatGPT calls Get account and quota and List libraries, then draws the table.",
+          "uses": ["account.get", "libraries.list"]
+        },
+        {
+          "q": "Publish the component from my draft and tell me when it is done.",
+          "p": "ChatGPT calls Publish a component. Cautious mode gives you the approval link first.",
+          "uses": ["components.publish"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. 21st says any client that speaks streamable HTTP can connect with a key.",
+          "Yes. Install Corsair from ChatGPT's plugin directory, then connect 21st."
+        ],
+        "picks": [
+          {
+            "t": "<b>You use 21st only, and ChatGPT allows a custom server on your plan?</b> Go with 21st's own server."
+          },
+          {
+            "t": "<b>Component shortlists in the same ChatGPT as your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT install the component into my project?",
+          "a": "No. ChatGPT cannot reach your files. It can fetch the source and show it for you to copy."
+        },
+        {
+          "q": "Will publishing make it public?",
+          "a": "Publishing is the step that releases it. Read the approval link before you accept."
+        },
+        {
+          "q": "Does the free plan limit this?",
+          "a": "21st's page says free accounts install 2 a day. Search is free. We did not test the limit through Corsair."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "21st MCP in Cursor / Grok Build: components for the project you have open",
+      "desc": "Use 21st in Cursor / Grok Build through Corsair: find components, write them into your project and push drafts. Compared with 21st's own setup.",
+      "hero": "Add Corsair to Cursor / Grok Build and connect 21st. The agent can then find a component, write it into the project you have open and push a draft of your own.",
+      "approvalNote": "Updating a draft is only a write and runs at once. Starting or publishing a draft stops for your approval in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Add a pricing section with a billing toggle from 21st to <code>app/pricing/page.tsx</code> and match my Tailwind tokens.",
+          "p": "The agent calls Search components and Get a component's source, then writes the section into your project and swaps in your tokens.",
+          "uses": ["components.search", "components.getInstallPackage"]
+        },
+        {
+          "q": "Turn <code>components/ui/stat-card.tsx</code> into a draft on 21st.",
+          "p": "The agent reads the file in your project, then calls Create a draft. Cautious mode stops for your OK.",
+          "uses": ["drafts.create"]
+        },
+        {
+          "q": "Push my latest edits in <code>stat-card.tsx</code> to the draft.",
+          "p": "The agent calls Update a draft's source with the file's new contents. Cautious mode lets it run, since it only writes.",
+          "uses": ["drafts.updateSource"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. 21st lists Cursor with its own setup and an API key.",
+          "Yes. A link or an mcp.json entry adds Corsair, and 21st follows."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only components, in Cursor?</b> Go with 21st's own setup. The vendor built it for this."
+          },
+          {
+            "t": "<b>21st with the rest of your stack, behind one link and one approval mode?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does this replace the 21st CLI?",
+          "a": "No. The CLI installs components from your terminal. Corsair gives the agent 21st's API in the same link as your other apps."
+        },
+        {
+          "q": "Can the agent publish my theme?",
+          "a": "There is a Publish a community theme tool. It is destructive, so Cautious mode asks first."
+        },
+        {
+          "q": "Does it work in the Grok Build terminal?",
+          "a": "The URL is the same there, and the steps above give the command."
+        }
+      ]
+    },
+    "codex": {
+      "title": "21st MCP in Codex: components and drafts for your repo",
+      "desc": "Add 21st to Codex through Corsair: pull component source into your repo and push drafts. Compared with 21st's own Codex setup.",
+      "hero": "Add Corsair to Codex and connect 21st. Codex can then search for a component, write its source into your repo and push your own work to a draft, asking before it publishes.",
+      "approvalNote": "A source push to a draft is a write and goes through. A new draft or a publish is destructive, so Cautious mode waits for you.",
+      "prompts": [
+        {
+          "q": "Search for a command-palette component and write it into <code>src/components/palette.tsx</code> with its dependencies noted in <code>NOTES.md</code>.",
+          "p": "Codex calls Search components and Get a component's source, then writes both files in your repo.",
+          "uses": ["components.search", "components.getInstallPackage"]
+        },
+        {
+          "q": "Turn <code>src/components/palette.tsx</code> into a draft and tell me its status.",
+          "p": "Codex reads the file in your terminal, calls Create a draft and then Get a draft. Cautious mode asks before the draft is created.",
+          "uses": ["drafts.create", "drafts.get"]
+        },
+        {
+          "q": "Update the draft with my last commit's version of <code>palette.tsx</code>.",
+          "p": "Codex reads the file at that commit in your repo, then calls Update a draft's source. It runs in Cautious mode.",
+          "uses": ["drafts.updateSource"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. 21st lists Codex with its own setup.",
+          "Yes. Codex takes the add command above, and 21st comes through it."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only components, in Codex?</b> Take 21st's own setup for Codex."
+          },
+          {
+            "t": "<b>21st beside your repo host and tracker in one Codex session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex unpublish a component?",
+          "a": "Yes, with Unpublish a component. 21st sets it to private. It is not hard-deleted, and Cautious mode asks first."
+        },
+        {
+          "q": "Does Codex need my 21st key in the repo?",
+          "a": "No. The key stays in Corsair, not in your repo or in the Codex config."
+        },
+        {
+          "q": "How do I see my quota?",
+          "a": "Ask Codex to use Get account and quota. It returns your plan and what is left."
+        }
+      ]
+    }
+  }
+}

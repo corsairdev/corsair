@@ -1,0 +1,320 @@
+{
+  "id": "excel",
+  "name": "Excel",
+  "signin": {
+    "label": "Excel sign-in",
+    "text": "Sign in with a Microsoft work or school account. Excel here means workbooks in OneDrive for Business or SharePoint, reached through Microsoft Graph. Some organizations need an IT admin to approve Corsair before anyone can sign in. Writes change the real file."
+  },
+  "compare": null,
+  "noneChecked": "Checked 15 Dec 2026. Microsoft's developer blog list of 10 Microsoft MCP servers has no Excel entry, and a web search found only community servers.",
+  "approval": {
+    "write": {
+      "op": "ranges.update",
+      "label": "Write values or formulas into a range"
+    },
+    "destructive": {
+      "op": "worksheets.delete",
+      "label": "Delete a worksheet"
+    }
+  },
+  "stats": {
+    "total": 41,
+    "read": 18,
+    "write": 18,
+    "destructive": 5
+  },
+  "tools": {
+    "files.find": {
+      "label": "Find workbooks",
+      "desc": "Search OneDrive or SharePoint for .xlsx files.",
+      "risk": "read"
+    },
+    "worksheets.list": {
+      "label": "List worksheets",
+      "desc": "The sheets of one workbook, in order.",
+      "risk": "read"
+    },
+    "ranges.get": {
+      "label": "Read a range",
+      "desc": "Values, formulas and formats of a cell range.",
+      "risk": "read"
+    },
+    "tables.listRows": {
+      "label": "List table rows",
+      "desc": "The rows of one Excel table.",
+      "risk": "read"
+    },
+    "ranges.update": {
+      "label": "Write to a range",
+      "desc": "Replaces the cells in the range. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "ranges.usedRange": {
+      "label": "Read the used range",
+      "desc": "The block of a sheet that holds data.",
+      "risk": "read"
+    },
+    "tables.addRows": {
+      "label": "Add table rows",
+      "desc": "Append one or more rows to a table.",
+      "risk": "write"
+    },
+    "functions.calculate": {
+      "label": "Calculate a function",
+      "desc": "Run a worksheet function such as SUM or VLOOKUP.",
+      "risk": "read"
+    },
+    "charts.list": {
+      "label": "List charts",
+      "desc": "The charts on one worksheet.",
+      "risk": "read"
+    },
+    "charts.add": {
+      "label": "Add a chart",
+      "desc": "Make a chart from a cell range.",
+      "risk": "write"
+    },
+    "names.list": {
+      "label": "List named ranges",
+      "desc": "Named ranges in a workbook or sheet.",
+      "risk": "read"
+    },
+    "worksheets.delete": {
+      "label": "Delete a worksheet",
+      "desc": "Removes a whole sheet. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Excel MCP in Claude: read and edit OneDrive workbooks",
+      "desc": "Use Excel workbooks from Claude through Corsair: read ranges, check tables and write cells after your say-so. No official Microsoft Excel MCP server was found.",
+      "hero": "Add Corsair to Claude and sign in with your Microsoft work account. Claude can then read your Excel workbooks in OneDrive or SharePoint, explain what is in them and write cells when you ask.",
+      "approvalNote": "Writing to a range overwrites the cells it covers, and in Cautious mode it runs without a question. Pick Strict if you want to see each write first.",
+      "prompts": [
+        {
+          "q": "Find the Q3 forecast workbook and tell me which months on the Revenue sheet fall under the Aurora Foods target.",
+          "p": "Claude calls Find workbooks, List worksheets and Read a range, then compares the monthly figures with your target. The workbook stays as it is.",
+          "uses": ["files.find", "worksheets.list", "ranges.get"]
+        },
+        {
+          "q": "Summarise the returns table in the Pelham Outdoor workbook by region and point out the two rows that look wrong.",
+          "p": "Claude calls List table rows, adds up each region and lists the odd rows with their row numbers.",
+          "uses": ["tables.listRows"]
+        },
+        {
+          "q": "Write the growth rates I just pasted into D2 to D13 of the Cedar Bay budget plan.",
+          "p": "Claude calls Write to a range with your twelve values. The cells are overwritten at once in Cautious mode.",
+          "uses": ["ranges.update"]
+        }
+      ],
+      "choose": {
+        "none": "No Microsoft-published Excel MCP server turned up on 15 Dec 2026, so in Claude the real choice is Corsair or a community server.",
+        "picks": [
+          {
+            "t": "<b>Excel files in OneDrive for Business or SharePoint, next to your mail and tickets?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude open an Excel file on my laptop?",
+          "a": "No. Corsair reaches workbooks stored in OneDrive for Business or SharePoint. A file that sits only on your disk is out of reach until you upload it."
+        },
+        {
+          "q": "Why does Microsoft refuse my sign-in?",
+          "a": "Work and school accounts often need an IT admin to approve a new app first. Ask your admin to approve Corsair, or use another work or school account."
+        },
+        {
+          "q": "Can Claude delete a worksheet?",
+          "a": "Yes, but it is destructive. In Cautious mode, the default, Corsair asks you first. Strict refuses it, and Open runs it at once."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Excel MCP in Claude Code: read workbook data while you code",
+      "desc": "Give Claude Code your Excel workbooks in OneDrive or SharePoint through Corsair: check a pricing sheet against your code, then write results back. No official Microsoft Excel server found.",
+      "hero": "Two commands add Corsair to Claude Code. After one Microsoft sign-in, Claude Code can read the Excel workbooks your team keeps in OneDrive or SharePoint while it works in your repo.",
+      "approvalNote": "Writing results back into a sheet runs at once in Cautious mode, so a script that loops over many ranges can overwrite a lot quickly. Strict makes it ask for each write.",
+      "prompts": [
+        {
+          "q": "Read the price list on the Plans sheet of the Harbor Lane pricing workbook and check that every price in src/billing/plans.ts matches it.",
+          "p": "Claude Code calls Find workbooks and Read the used range, then opens the file in your repo and lists each mismatch. The workbook is left alone.",
+          "uses": ["files.find", "ranges.usedRange"]
+        },
+        {
+          "q": "Run the test suite, then list the rows in the QA tracker table that still say Open and tell me which ones the failing tests belong to.",
+          "p": "Claude Code runs the tests in your terminal, calls List table rows on the tracker and matches test names to rows.",
+          "uses": ["tables.listRows"]
+        },
+        {
+          "q": "Add one row to the Releases table for the tag I just pushed, with today's date and the commit subject.",
+          "p": "Claude Code reads <code>git log -1</code>, then calls Add table rows. Cautious mode does not hold it back.",
+          "uses": ["tables.addRows"]
+        }
+      ],
+      "choose": {
+        "none": "A search on 15 Dec 2026 found no Excel server from Microsoft, so Claude Code users pick between Corsair and community servers they install themselves.",
+        "picks": [
+          {
+            "t": "<b>Workbooks that already live in OneDrive or SharePoint, and one link for your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude Code need Excel installed?",
+          "a": "No. Corsair reads and writes the workbook in OneDrive or SharePoint through Microsoft Graph, so no Excel program runs on your machine."
+        },
+        {
+          "q": "Can a script in my repo call Excel through Corsair?",
+          "a": "Claude Code makes the calls while it works. Your own scripts do not use the Corsair link unless you send it your API key."
+        },
+        {
+          "q": "What if a sheet has thousands of rows?",
+          "a": "Ask Claude Code to read one range or one table at a time. A narrow range returns less data and is quicker to check."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Excel MCP in ChatGPT: analyse OneDrive workbooks in chat",
+      "desc": "Ask ChatGPT about Excel workbooks in OneDrive or SharePoint through Corsair: read a range, run a formula, add a chart. No official Microsoft Excel MCP server was found.",
+      "hero": "Add Corsair to ChatGPT and sign in with your Microsoft work account. ChatGPT can then read your Excel workbooks in OneDrive or SharePoint, run formulas on them and add charts.",
+      "approvalNote": "Adding a chart and writing cells are writes, so both run at once in Cautious mode. Deleting a sheet is destructive and waits for your approval.",
+      "prompts": [
+        {
+          "q": "What does SUM of column F give on the Orders sheet of the Willow Mill sales book, and what does VLOOKUP find for customer C-1042?",
+          "p": "ChatGPT calls Calculate a function twice and shows both answers. No The workbook data is changed.",
+          "uses": ["functions.calculate"]
+        },
+        {
+          "q": "Which charts does the Marlow Trading dashboard already have on its first sheet, and which ranges do they use?",
+          "p": "ChatGPT calls List worksheets and List charts, then describes each chart.",
+          "uses": ["worksheets.list", "charts.list"]
+        },
+        {
+          "q": "Add a chart of monthly sales from A1 to B13 on the Summary sheet of the Linden Print workbook.",
+          "p": "ChatGPT calls Add a chart for that range. The chart appears in the real file, and Cautious mode does not ask first.",
+          "uses": ["charts.add"]
+        }
+      ],
+      "choose": {
+        "none": "No Excel MCP server from Microsoft was found on 15 Dec 2026, so ChatGPT users choose between Corsair and a community server.",
+        "picks": [
+          {
+            "t": "<b>ChatGPT working on your team's OneDrive workbooks and your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT build a pivot table through Corsair?",
+          "a": "Not as its own tool. Corsair offers tables, ranges, charts, names and worksheet functions. Pivot tables are not in its list."
+        },
+        {
+          "q": "Does ChatGPT see my Microsoft password?",
+          "a": "No. You sign in at Microsoft, and Corsair keeps the token. ChatGPT only gets the results of each call."
+        },
+        {
+          "q": "How do I stop ChatGPT from editing my workbooks?",
+          "a": "Set your Corsair link to Read mode. Reads still work, and every write is refused."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Excel MCP in Cursor / Grok Build: use workbook data in your project",
+      "desc": "Add Excel workbooks from OneDrive or SharePoint to Cursor / Grok Build through Corsair: check data against your files and write results back. No official Microsoft Excel server was found.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in once with Microsoft. The agent can then read Excel workbooks from OneDrive or SharePoint while it edits files in your project.",
+      "approvalNote": "A range write is a write, so Cautious mode runs it without asking. Deleting a table row is destructive and waits for you.",
+      "prompts": [
+        {
+          "q": "Read the Languages sheet in the Orchard Labs translations workbook and generate a JSON file in locales/ for each column.",
+          "p": "The agent calls Find workbooks and Read the used range, then creates the JSON files in your project. The workbook itself is unchanged.",
+          "uses": ["files.find", "ranges.usedRange"]
+        },
+        {
+          "q": "Compare the named ranges in the Dunmore config workbook with the constants in src/config.ts and list any that differ.",
+          "p": "The agent calls List named ranges and then reads your source file to compare values.",
+          "uses": ["names.list"]
+        },
+        {
+          "q": "Write the build times from today's CI log in the project folder into B2 to B8 of the Build Times sheet.",
+          "p": "The agent parses the log file, then calls Write to a range. Cautious mode does not ask before it writes.",
+          "uses": ["ranges.update"]
+        }
+      ],
+      "choose": {
+        "none": "On 15 Dec 2026 no Microsoft-made Excel MCP server was found, so Cursor users pick Corsair or a community server.",
+        "picks": [
+          {
+            "t": "<b>Excel data in OneDrive or SharePoint, plus your other apps behind one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent write to a workbook while someone else has it open?",
+          "a": "Corsair writes through Microsoft Graph, not through the Excel program. Whether a co-author sees the change at once depends on Microsoft, and we did not test it."
+        },
+        {
+          "q": "Which Excel file types work?",
+          "a": "Corsair finds .xlsx files in OneDrive or SharePoint. Older formats are not listed."
+        },
+        {
+          "q": "Why did Excel ask for admin approval?",
+          "a": "Many work and school Microsoft accounts need an IT admin to approve a new app. Ask your admin to approve Corsair, then sign in again."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Excel MCP in Codex: pull workbook data into your repo",
+      "desc": "Connect Excel workbooks in OneDrive or SharePoint to Codex through Corsair: read sheets, load tables and write results. No official Microsoft Excel server was found.",
+      "hero": "Add Corsair to Codex with one command and sign in with Microsoft. Codex can then read the Excel workbooks in your OneDrive or SharePoint and use them while it works on your code.",
+      "approvalNote": "Adding table rows and writing ranges are writes that run at once in Cautious mode. Strict makes Codex wait for each of them.",
+      "prompts": [
+        {
+          "q": "Read the Accounts table in the Kestrel Freight workbook and write a migration script in scripts/ that loads it into our users table.",
+          "p": "Codex calls List table rows, then writes the script in your repo. Excel is not changed.",
+          "uses": ["tables.listRows"]
+        },
+        {
+          "q": "List the sheets in the Foxglove budget workbook and tell me which one my fixtures folder should mirror.",
+          "p": "Codex calls Find workbooks and List worksheets, then looks at your fixtures folder to suggest a match.",
+          "uses": ["files.find", "worksheets.list"]
+        },
+        {
+          "q": "After the test run, append a row to the Test Runs table with the pass count, fail count and today's date.",
+          "p": "Codex runs the tests in the terminal, then calls Add table rows. The write goes straight through in Cautious mode.",
+          "uses": ["tables.addRows"]
+        }
+      ],
+      "choose": {
+        "none": "No Excel MCP server from Microsoft was found on 15 Dec 2026, so for Codex the choice is Corsair or a community server you run yourself.",
+        "picks": [
+          {
+            "t": "<b>Codex reading team workbooks from OneDrive or SharePoint?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex edit a formula?",
+          "a": "Yes. Write to a range accepts values, formulas and number formats. It is a write, so Cautious mode runs it at once."
+        },
+        {
+          "q": "Does Corsair keep a copy of my workbook?",
+          "a": "Each call reads from Microsoft Graph when Codex asks. We did not check whether results are cached, so do not rely on a stored copy."
+        },
+        {
+          "q": "Can Codex delete a table row?",
+          "a": "Yes. It is destructive, so Cautious mode holds it for you, and Strict refuses it."
+        }
+      ]
+    }
+  }
+}
