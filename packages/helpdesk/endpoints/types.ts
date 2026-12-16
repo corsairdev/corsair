@@ -1,9 +1,13 @@
 import { z } from 'zod';
 
-const empty = z.object({});
+export const empty = z.object({});
 const id = z.string().min(1).max(80);
-const name = z.string().max(200);
+const name = z.string();
 const status = z.string().max(40);
+export const cursor = z.object({
+	ID: z.string().uuid(),
+	value: z.iso.datetime({ offset: true }),
+});
 const agent = z.object({ id, name, status });
 const row = z.object({ id, name });
 
@@ -30,6 +34,7 @@ export const EndpointInputSchemas = {
 		priority: z
 			.union([z.literal(-10), z.literal(0), z.literal(10), z.literal(20)])
 			.optional(),
+		next: cursor.optional(),
 		limit: z.number().int().min(1).max(100).optional(),
 	}),
 	'trusted.list': empty,
@@ -63,6 +68,7 @@ export const EndpointOutputSchemas = {
 	}),
 	'teams.list': z.object({ teams: z.array(row) }),
 	'tickets.list': z.object({
+		next: cursor.optional(),
 		tickets: z.array(
 			z.object({
 				id,

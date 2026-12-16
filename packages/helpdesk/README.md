@@ -29,7 +29,7 @@ pnpm add @corsair-dev/helpdesk
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key. Store credentials for each tenant in Corsair or pass `helpdesk({ key })` for the default account. Hub can prompt users to connect. Standalone calls without credentials throw `AuthMissingError`.
 
 ## Webhooks
 

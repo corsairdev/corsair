@@ -1,17 +1,12 @@
+import { createCorsair } from 'corsair/core';
 import type { ApiError } from 'corsair/http';
 import { helpdesk } from './index';
 
 const key = '1001:pat_secret';
 const agentId = 'ff623067-ba81-4613-bfa8-1c558e3a58f0';
 
-function calls() {
-	const built = helpdesk({ key });
-	if (!built.endpoints) throw new Error('plugin is incomplete');
-	return built.endpoints;
-}
-
-function ctx() {
-	return { key, options: { key } } as never;
+function calls(token = key) {
+	return createCorsair({ plugins: [helpdesk({ key: token })] }).helpdesk.api;
 }
 
 function json(body: unknown, status = 200): Response {
@@ -29,8 +24,8 @@ describe('helpdesk endpoints', () => {
 	});
 
 	it('sends accountId:token as basic auth', async () => {
-		global.fetch = jest.fn(async () => json([])) as never;
-		await calls().agents.list({}, ctx());
+		global.fetch = jest.fn(async () => json([]));
+		await calls().agents.list({});
 		const [url, init] = (global.fetch as jest.Mock).mock.calls[0] as [
 			string,
 			RequestInit,
@@ -43,13 +38,8 @@ describe('helpdesk endpoints', () => {
 
 	it('sends an already encoded secret without encoding it again', async () => {
 		const encoded = Buffer.from(key, 'utf8').toString('base64');
-		const built = helpdesk({ key: encoded });
-		if (!built.endpoints) throw new Error('plugin is incomplete');
-		global.fetch = jest.fn(async () => json([])) as never;
-		await built.endpoints.licenses.list({}, {
-			key: encoded,
-			options: { key: encoded },
-		} as never);
+		global.fetch = jest.fn(async () => json([]));
+		await calls(encoded).licenses.list({});
 		const [, init] = (global.fetch as jest.Mock).mock.calls[0] as [
 			string,
 			RequestInit,
@@ -70,8 +60,8 @@ describe('helpdesk endpoints', () => {
 					signature: 'ada@example.com',
 				},
 			]),
-		) as never;
-		const result = await calls().agents.list({}, ctx());
+		);
+		const result = await calls().agents.list({});
 		expect(result).toEqual({
 			agents: [{ id: agentId, name: 'Ada', status: 'accepting' }],
 		});
@@ -83,6 +73,7 @@ describe('helpdesk endpoints', () => {
 			json([
 				{
 					ID: 'cb7a8b56-bc41-4e2a-b88a-6615a2ef45d9',
+					createdAt: '2024-10-15T10:00:00Z',
 					shortID: 'HD-1',
 					status: 'open',
 					priority: 10,
@@ -91,11 +82,8 @@ describe('helpdesk endpoints', () => {
 					events: [{ message: { text: 'secret body' } }],
 				},
 			]),
-		) as never;
-		const result = await calls().tickets.list(
-			{ status: 'open', limit: 20 },
-			ctx(),
 		);
+		const result = await calls().tickets.list({ status: 'open', limit: 20 });
 		const [url] = (global.fetch as jest.Mock).mock.calls[0] as [string];
 		expect(url).toContain('pageSize=20');
 		expect(url).toContain('status=open');
@@ -121,8 +109,8 @@ describe('helpdesk endpoints', () => {
 					url: 'https://hooks.example/secret-token',
 				},
 			]),
-		) as never;
-		const result = await calls().webhooks.list({}, ctx());
+		);
+		const result = await calls().webhooks.list({});
 		expect(result).toEqual({
 			webhooks: [{ id: 'wh_1', name: 'created', event: 'tickets.create' }],
 		});
@@ -130,8 +118,8 @@ describe('helpdesk endpoints', () => {
 	});
 
 	it('redacts the key from an auth error', async () => {
-		global.fetch = jest.fn(async () => json({ error: key }, 401)) as never;
-		const thrown = calls().licenses.list({}, ctx());
+		global.fetch = jest.fn(async () => json({ error: key }, 401));
+		const thrown = calls().licenses.list({});
 		await expect(thrown).rejects.toMatchObject({ status: 401 });
 		try {
 			await thrown;
@@ -144,5 +132,117 @@ describe('helpdesk endpoints', () => {
 			expect(JSON.stringify(api.request)).not.toContain(key);
 			expect(JSON.stringify(api.request)).not.toContain(token);
 		}
+	});
+});
+
+describe('HelpDesk read operations', () => {
+	const original = global.fetch;
+	afterEach(() => {
+		global.fetch = original;
+	});
+	const read = async (
+		path: string,
+		response: unknown,
+		call: () => Promise<unknown>,
+		expected: unknown,
+	) => {
+		const fetch = jest.fn(async (_url: unknown) => json(response));
+		global.fetch = fetch;
+		expect(await call()).toEqual(expected);
+		expect(fetch.mock.calls[0]?.[0]).toBe(
+			'https://api.helpdesk.com/v1/' + path,
+		);
+	};
+	it('projects each provider record and calls its documented path', async () => {
+		const api = calls();
+		const id = agentId,
+			ID = id,
+			name = 'Support',
+			email = 'support@example.test',
+			status = 'active',
+			shortcuts = ['hi'];
+		await read(
+			'agents/' + id,
+			{ ID, name, status },
+			() => api.agents.get({ id }),
+			{ id, name, status },
+		);
+		await read(
+			'cannedResponses',
+			[{ ID, shortcuts }],
+			() => api.responses.list({}),
+			{ responses: [{ id, shortcuts }] },
+		);
+		await read(
+			'customFields',
+			[{ ID, displayName: name, type: 'text', status }],
+			() => api.fields.list({}),
+			{ fields: [{ id, name, type: 'text', status }] },
+		);
+		await read(
+			'emailDomains',
+			[{ ID, name, status }],
+			() => api.domains.list({}),
+			{ domains: [{ id, name, status }] },
+		);
+		await read('licenses', [{ ID: 123 }], () => api.licenses.list({}), {
+			licenses: [{ id: '123' }],
+		});
+		await read(
+			'replyAddresses',
+			[{ ID, email, verified: true }],
+			() => api.addresses.list({}),
+			{ addresses: [{ id, email, verified: true }] },
+		);
+		await read(
+			'rules',
+			[{ ID, name, active: false }],
+			() => api.rules.list({}),
+			{ rules: [{ id, name, active: false }] },
+		);
+		await read(
+			'subscriptions',
+			[{ subscriptionID: ID, state: 'active', planCode: 'team' }],
+			() => api.subscriptions.list({}),
+			{ subscriptions: [{ id, state: 'active', plan: 'team' }] },
+		);
+		await read('teams', [{ ID, name }], () => api.teams.list({}), {
+			teams: [{ id, name }],
+		});
+		await read('trustedEmails', [{ ID, email }], () => api.trusted.list({}), {
+			trusted: [{ id, email }],
+		});
+		await read('views', [{ ID, name }], () => api.views.list({}), {
+			views: [{ id, name }],
+		});
+	});
+	it('preserves full ticket pages and sends the last timestamp and ID', async () => {
+		const value = '2024-10-15T10:00:00Z';
+		const rows = Array.from({ length: 100 }, (_, i) => ({
+			ID: agentId,
+			createdAt: value,
+			shortID: String(i),
+			priority: 0,
+			status: 'open',
+		}));
+		const fetch = jest.fn(async (_url: unknown) => json(rows));
+		global.fetch = fetch;
+		const api = calls();
+		const page = await api.tickets.list({ limit: 100 });
+		expect(page.tickets).toHaveLength(100);
+		expect(page.next).toEqual({ ID: agentId, value });
+		await api.tickets.list({ next: page.next, limit: 100 });
+		const query = new URL(String(fetch.mock.calls[1]?.[0])).searchParams;
+		expect(query.get('next.ID')).toBe(agentId);
+		expect(query.get('next.value')).toBe(value);
+	});
+	it('rejects invalid inputs before HTTP and malformed provider rows', async () => {
+		global.fetch = jest.fn(async () => json([{ name: 'missing ID' }]));
+		await expect(calls().agents.get({ id: 'bad' })).rejects.toThrow();
+		await expect(calls().tickets.list({ limit: 101 })).rejects.toThrow();
+		expect(global.fetch).not.toHaveBeenCalled();
+		await expect(calls().agents.list({})).rejects.toThrow(
+			'Invalid HelpDesk response',
+		);
 	});
 });

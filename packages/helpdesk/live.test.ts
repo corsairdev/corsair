@@ -1,3 +1,4 @@
+import { createCorsair } from 'corsair/core';
 import { helpdesk } from './index';
 
 const key = process.env.HELPDESK_API_KEY;
@@ -8,14 +9,9 @@ describe('helpdesk live', () => {
 	run('lists licenses', async () => {
 		const secret = process.env.HELPDESK_API_KEY;
 		if (!secret) return;
-		const plugin = helpdesk({ key: secret });
-		if (!plugin.endpoints || !plugin.keyBuilder)
-			throw new Error('plugin is incomplete');
-		const built = await plugin.keyBuilder({} as never, 'endpoint');
-		const result = await plugin.endpoints.licenses.list({}, {
-			key: built,
-			options: { key: secret },
-		} as never);
+		const result = await createCorsair({
+			plugins: [helpdesk({ key: secret })],
+		}).helpdesk.api.licenses.list({});
 		expect(Array.isArray(result.licenses)).toBe(true);
 	});
 });

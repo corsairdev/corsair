@@ -1,15 +1,8 @@
-import type { OpenAPIConfig, RateLimitConfig } from 'corsair/http';
+import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 
 const base = 'https://api.helpdesk.com';
 const noDek = /no dek found/i;
-const rateLimit: RateLimitConfig = {
-	enabled: true,
-	maxRetries: 0,
-	initialRetryDelay: 0,
-	backoffMultiplier: 1,
-	headerNames: { retryAfter: 'retry-after' },
-};
 
 export async function tryGetStoredKey(
 	getter: (() => Promise<string | null | undefined>) | undefined,
@@ -57,35 +50,24 @@ export async function helpdeskCall(args: {
 		},
 	};
 	try {
-		return await request(
-			config,
-			{
-				method: args.method,
-				url: args.url,
-				...(args.query ? { query: args.query } : {}),
-			},
-			{ rateLimitConfig: rateLimit },
-		);
+		return await request(config, {
+			method: args.method,
+			url: args.url,
+			...(args.query ? { query: args.query } : {}),
+		});
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
-		const token = key.includes(':')
-			? Buffer.from(key, 'utf8').toString('base64')
-			: key;
-		const url = error.url
-			.split(key)
-			.join('[redacted]')
-			.split(token)
-			.join('[redacted]');
 		throw new ApiError(
 			{ method: args.method, url: '' },
 			{
 				ok: false,
-				url,
+				url: base + args.url,
 				status: error.status,
-				statusText: error.statusText,
+				statusText: '',
 				body: undefined,
 			},
 			`HelpDesk HTTP ${error.status}`,
+			error,
 		);
 	}
 }
