@@ -1,0 +1,369 @@
+/* Home hero: the headline on the spine, the cantilever under it, then the claim
+   on the left and the live board on the right (components/site/hero-board.tsx).
+   Scoped to .home-hero so /mcp-gateway, which shares .hero-main, is untouched. */
+
+.home-hero {
+	/* the board is dark in both themes, so its status colors are the night ones */
+	--hb-ok: #73a6a2;
+	--hb-live: #e3ad4a;
+	--hb-dim: color-mix(in srgb, var(--flap-ink) 58%, var(--board));
+	--hb-rule: color-mix(in srgb, var(--flap-ink) 12%, var(--board));
+}
+
+.home-hero .wrap {
+	padding-block: 56px 72px;
+	gap: 24px;
+}
+.home-hero .hero-title {
+	font-size: clamp(28px, 4.6vw, 60px);
+	line-height: 1.14;
+	letter-spacing: 0.04em;
+	color: var(--foreground);
+}
+.home-hero .hero-main {
+	grid-template-columns: minmax(0, 1fr) minmax(0, 540px);
+	gap: 56px;
+	align-items: start;
+	margin-top: 16px;
+}
+.home-hero .hero-copy {
+	gap: 28px;
+	padding-top: 6px;
+}
+.home-hero .hero-lede {
+	margin: 0;
+	max-width: 36ch;
+	font-size: 18px;
+	line-height: 1.55;
+	color: var(--muted-foreground);
+	text-wrap: pretty;
+}
+/* the field's only instruction is its placeholder, so it gets full secondary contrast */
+.home-hero .claim-field input::placeholder {
+	color: var(--muted-foreground);
+}
+/* the button is always there now; no entrance */
+.home-hero .claim-btn {
+	animation: none;
+}
+
+/* ── the board ─────────────────────────────────────────── */
+
+.hb {
+	margin: 0;
+	display: grid;
+	gap: 14px;
+	min-width: 0;
+}
+
+/* YOU and AGENT: who said what, set like a sign beside the line */
+.hb-line {
+	display: grid;
+	grid-template-columns: 56px minmax(0, 1fr);
+	column-gap: 12px;
+	align-items: baseline;
+}
+.hb-sign {
+	font-family: var(--font-sign);
+	font-size: 10px;
+	letter-spacing: 0.22em;
+	color: var(--muted-foreground);
+	white-space: nowrap;
+}
+.hb-line p {
+	margin: 0;
+	font-size: 15px;
+	line-height: 1.5;
+	text-wrap: pretty;
+}
+/* the prompt sits on a concrete plane under an ink rule (DESIGN: depth by plane) */
+.hb-you {
+	padding: 14px 16px 15px;
+	background: var(--muted);
+	border-top: 2px solid var(--foreground);
+}
+/* on concrete the secondary gray falls under 4.5:1, so the sign takes ink */
+.hb-you .hb-sign {
+	color: color-mix(in srgb, var(--foreground) 78%, var(--muted));
+}
+.hb-agent {
+	padding: 4px 16px 0;
+}
+/* untyped text keeps its space, so the lines never grow while typing */
+.hb-rest {
+	visibility: hidden;
+}
+.hb-caret {
+	display: inline-block;
+	width: 0;
+	height: 1.15em;
+	margin-right: -2px;
+	border-left: 2px solid currentColor;
+	vertical-align: -0.2em;
+}
+
+.hb-board {
+	position: relative;
+	background: var(--board);
+	color: var(--flap-ink);
+	border-radius: 2px;
+	padding: 6px 18px 14px;
+	font-family: var(--font-code);
+	font-size: 13px;
+}
+.hb-title {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 40px;
+}
+.hb-title .hb-sign {
+	color: var(--hb-dim);
+}
+.hb-control {
+	min-height: 32px;
+	padding: 0 12px;
+	border: 1px solid color-mix(in srgb, var(--flap-ink) 28%, transparent);
+	border-radius: var(--radius-md);
+	background: transparent;
+	color: var(--flap-ink);
+	font-family: var(--font-body);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 120ms var(--ease-jetway);
+}
+.hb-control:hover {
+	background: color-mix(in srgb, var(--flap-ink) 10%, transparent);
+}
+.hb:not([data-live]) .hb-control {
+	visibility: hidden;
+}
+
+/* one grid for the head and every row, so the columns line up */
+.hb-table {
+	display: grid;
+	grid-template-columns: auto auto minmax(0, 1fr) auto;
+	column-gap: 16px;
+}
+.hb-head,
+.hb-rows,
+.hb-rows li {
+	grid-column: 1 / -1;
+	display: grid;
+	grid-template-columns: subgrid;
+	align-items: center;
+}
+.hb-call {
+	display: contents;
+}
+.hb-head {
+	padding-bottom: 9px;
+	border-bottom: 1px solid var(--hb-rule);
+	font-family: var(--font-sign);
+	font-size: 9px;
+	letter-spacing: 0.22em;
+	color: var(--hb-dim);
+}
+.hb-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+}
+.hb-rows li {
+	min-height: 40px;
+	border-bottom: 1px solid var(--hb-rule);
+}
+.hb-rows li:last-child {
+	border-bottom: 0;
+}
+.hb-time,
+.hb-app,
+.hb-op {
+	white-space: pre;
+	overflow: hidden;
+	text-overflow: clip;
+}
+.hb-rows .hb-time,
+.hb-rows .hb-app {
+	color: var(--hb-dim);
+}
+.hb-rows .hb-app {
+	letter-spacing: 0.04em;
+}
+
+/* status: split-flap cells (site.css .flap), colored by what the value means */
+.hb-status {
+	display: flex;
+	gap: 2px;
+	font-size: 13px;
+	color: var(--hb-dim);
+}
+.hb-status[data-status="DONE"],
+.hb-status[data-status="SENT"] {
+	color: var(--hb-ok);
+}
+.hb-status[data-status="ASKS YOU"] {
+	color: var(--hb-live);
+}
+
+/* before the board goes live it shows its frame only, so the first play never
+   starts by wiping a finished board; reduced motion and no-JS keep the finished one */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+	.hb:not([data-live]) :is(.hb-you p, .hb-agent p, .hb-rows li, .hb-rows li *) {
+		color: transparent;
+	}
+}
+
+/* ── the ask: a paper plane that Lifts off the board (DESIGN: Lift) ───── */
+
+.hb-ask {
+	position: absolute;
+	left: 34px;
+	right: -14px;
+	bottom: -64px;
+	z-index: 1;
+	display: grid;
+	gap: 6px;
+	padding: 12px 14px 14px;
+	background: var(--background);
+	color: var(--foreground);
+	border: 1px solid var(--foreground);
+	border-radius: 2px;
+	font-family: var(--font-body);
+	/* leaving (Lift in reverse): press flat, then retract into the left edge */
+	clip-path: inset(0 100% 0 0);
+	transform: none;
+	box-shadow: var(--ext-0);
+	transition:
+		transform 120ms var(--ease-jetway),
+		box-shadow 120ms var(--ease-jetway),
+		clip-path 240ms var(--ease-cantilever) 120ms;
+	pointer-events: none;
+}
+/* arriving: extends in from the left flat, then rises onto a 4px extrusion */
+.hb-ask[data-state="open"],
+.hb-ask[data-state="allowed"] {
+	clip-path: inset(-4px -4px -12px -12px);
+	transform: translate(4px, -4px);
+	box-shadow: var(--ext-4);
+	transition:
+		clip-path 240ms var(--ease-jetway),
+		transform 240ms var(--ease-jetway) 220ms,
+		box-shadow 240ms var(--ease-jetway) 220ms;
+}
+.hb-ask p {
+	margin: 0;
+}
+.hb-ask-sign {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-family: var(--font-sign);
+	font-size: 9.5px;
+	letter-spacing: 0.22em;
+	color: var(--muted-foreground);
+}
+.hb-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--warning);
+	transition: background 120ms var(--ease-jetway);
+}
+.hb-ask[data-state="allowed"] .hb-dot {
+	background: var(--success);
+}
+.hb-ask-what {
+	font-size: 14.5px;
+	line-height: 1.4;
+}
+.hb-ask-btns {
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+	margin-top: 2px;
+}
+.hb-btn {
+	display: inline-flex;
+	align-items: center;
+	height: 30px;
+	padding: 0 14px;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-md);
+	font-size: 13px;
+	font-weight: 600;
+	transition:
+		background 120ms var(--ease-jetway),
+		border-color 120ms var(--ease-jetway),
+		transform 120ms var(--ease-jetway);
+}
+.hb-allow {
+	background: var(--foreground);
+	border-color: var(--foreground);
+	color: var(--background);
+}
+/* the press: the button goes down, then reads as done */
+.hb-ask[data-state="allowed"] .hb-allow {
+	background: var(--success);
+	border-color: var(--success);
+	transform: translateY(1px);
+}
+
+/* ── small screens ─────────────────────────────────────── */
+
+@media (max-width: 900px) {
+	.home-hero .hero-main {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 40px;
+	}
+	.home-hero .hero-lede {
+		max-width: 48ch;
+	}
+}
+@media (max-width: 520px) {
+	.home-hero .wrap {
+		padding-block: 32px 72px;
+	}
+	.home-hero .hero-lede {
+		font-size: 16.5px;
+	}
+	.hb-line {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 6px;
+	}
+	.hb-board {
+		padding-inline: 14px;
+	}
+	/* no time column; the app sits over its call */
+	.hb-table {
+		grid-template-columns: minmax(0, 1fr) auto;
+		column-gap: 12px;
+	}
+	.hb-time {
+		display: none;
+	}
+	.hb-call {
+		display: grid;
+		gap: 1px;
+		padding-block: 6px;
+	}
+	.hb-head .hb-app {
+		display: none;
+	}
+	.hb-rows .hb-app {
+		font-size: 10.5px;
+	}
+	.hb-ask {
+		left: 18px;
+		right: -6px;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.hb-ask,
+	.hb-ask *,
+	.hb-control {
+		transition: none;
+	}
+}

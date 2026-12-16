@@ -1,15 +1,17 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-import { Mark, Wordmark } from '@/components/site/brand';
+import './home-hero.css';
+
+import { Mark } from '@/components/site/brand';
 import { SkillCard } from '@/components/site/catalog/skill-card';
 import { ClaimForm } from '@/components/site/claim-form';
+import { HeroBoard } from '@/components/site/hero-board';
 import { HomeEngineering } from '@/components/site/home-engineering';
 import { HomeHow } from '@/components/site/home-how';
 import { HomeMetrics } from '@/components/site/home-metrics';
 import { HomeQol } from '@/components/site/home-qol';
 import { StatusScreen } from '@/components/site/hub-visuals';
-import { PosterBlocks } from '@/components/site/patterns';
 import { Pricing } from '@/components/site/pricing';
 import { SiteFooter } from '@/components/site/site-footer';
 import { SiteHeader } from '@/components/site/site-header';
@@ -111,21 +113,19 @@ export default async function Home() {
 			<SiteHeader />
 
 			<main>
-				<section className="hero">
+				<section className="hero home-hero">
 					<div className="wrap">
-						<p className="wordmark">
-							<Wordmark />
-						</p>
-						<div>
-							<div className="cant" />
-							<div className="cant red" />
-						</div>
+						<h1 className="hero-title">One MCP URL for every app and agent</h1>
+						<div className="cant" />
 						<div className="hero-main">
 							<div className="hero-copy">
-								<h1 className="subhead">One MCP URL for every app and agent</h1>
+								<p className="hero-lede">
+									Connect 1,000+ apps to Claude, ChatGPT and Cursor, and give
+									your agent memory in a git repo you own.
+								</p>
 								<ClaimForm />
 							</div>
-							<PosterBlocks />
+							<HeroBoard />
 						</div>
 					</div>
 				</section>

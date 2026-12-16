@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { analyticsDistinctId } from '@/lib/claim-analytics';
 import { currentCampaign } from '@/lib/claim-campaign';
@@ -111,9 +111,8 @@ export function ClaimForm({
 		!handle ||
 		!!handleProblem(handle) ||
 		(state.status === 'ready' && !state.available);
-	// Only the URL until it's a valid one; then the button appears. The hub re-checks after sign-in.
-	const showClaim = !blocked;
 	const status = statusLine(handle, state);
+	const field = useRef<HTMLInputElement>(null);
 
 	return (
 		<form
@@ -121,7 +120,11 @@ export function ClaimForm({
 			className="claim"
 			onSubmit={(e) => {
 				e.preventDefault();
-				if (blocked) return;
+				// The button is always there; with no usable name yet it sends you to the field.
+				if (blocked) {
+					field.current?.focus();
+					return;
+				}
 				window.location.href = claimUrl(
 					{ handle, apps, clients: [], skill },
 					analyticsDistinctId(),
@@ -133,6 +136,7 @@ export function ClaimForm({
 				<label className="claim-field">
 					<span className="sr-only">Your handle</span>
 					<input
+						ref={field}
 						value={handle}
 						onChange={(e) =>
 							setHandle(tidyTyped(e.target.value).slice(0, HANDLE_MAX_LENGTH))
@@ -144,18 +148,16 @@ export function ClaimForm({
 					/>
 					<span className="suffix">.lug.dev</span>
 				</label>
-				{showClaim && (
-					<button type="submit" className="btn primary claim-btn">
-						Claim
-					</button>
-				)}
+				<button type="submit" className="btn primary claim-btn">
+					Claim
+				</button>
 			</div>
 			<p
 				className="claim-status"
 				data-tone={status.tone || undefined}
 				aria-live="polite"
 			>
-				{handle ? status.text : '\u00a0'}
+				{status.text}
 			</p>
 		</form>
 	);
