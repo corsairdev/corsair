@@ -5,6 +5,7 @@ import { highlevelOperations } from './endpoints/manifest';
 import { errorHandlers } from './error-handlers';
 import {
 	HIGHLEVEL_AGENCY_ONLY_SCOPES,
+	HIGHLEVEL_SENSITIVE_SCOPES,
 	HIGHLEVEL_SUB_ACCOUNT_SCOPES,
 	highlevel,
 } from './index';
@@ -127,11 +128,18 @@ describe('highlevel plugin', () => {
 		it('requests only scopes a sub-account token can use', () => {
 			const requested = highlevel().oauthConfig?.scopes ?? [];
 			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).toEqual(
-				requested.filter((s) => !HIGHLEVEL_AGENCY_ONLY_SCOPES.includes(s)),
+				requested.filter(
+					(s) =>
+						!HIGHLEVEL_AGENCY_ONLY_SCOPES.includes(s) &&
+						!HIGHLEVEL_SENSITIVE_SCOPES.includes(s),
+				),
 			);
 			expect(requested.length - HIGHLEVEL_SUB_ACCOUNT_SCOPES.length).toBe(
-				HIGHLEVEL_AGENCY_ONLY_SCOPES.length,
+				HIGHLEVEL_AGENCY_ONLY_SCOPES.length + HIGHLEVEL_SENSITIVE_SCOPES.length,
 			);
+			// Your own app still asks for the sensitive scope; the managed app can't hold it.
+			expect(requested).toContain('users.write');
+			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).not.toContain('users.write');
 			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).toContain('contacts.write');
 			expect(HIGHLEVEL_SUB_ACCOUNT_SCOPES).not.toContain('locations.write');
 		});
