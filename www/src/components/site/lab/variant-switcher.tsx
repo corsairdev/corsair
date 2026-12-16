@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import './variant-switcher.css';
 
 const VARIANTS = [
+	{ slug: 'blueprint', name: 'Blueprint', note: 'The drawing set, full page' },
 	{ slug: 'refs', name: 'References', note: 'Sites to pick from' },
 	{
 		slug: 'drawing',
