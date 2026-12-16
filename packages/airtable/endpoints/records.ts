@@ -143,20 +143,21 @@ export const search: AirtableEndpoints['recordsSearch'] = async (
 	ctx,
 	input,
 ) => {
+	const { baseId, tableIdOrName, fields, sort, ...rest } = input;
 	const response = await makeAirtableRequest<
 		AirtableEndpointOutputs['recordsSearch']
-	>(tablePath(input), ctx.key, {
+	>(tablePath({ baseId, tableIdOrName }), ctx.key, {
 		method: 'GET',
 		query: {
-			...input,
-			sort: input.sort
-				?.map((sort) => `${sort.field}:${sort.direction}`)
-				.join(','),
-			fields: input.fields?.join(','),
+			...rest,
+			'fields[]': fields,
+			// Index-keyed so the query serializer emits sort[0][field]=...
+			sort: sort && Object.fromEntries(sort.entries()),
 		},
 	});
 
-	if (response.records && ctx.db.records) {
+	// Upserts replace the stored record, so only cache complete rows.
+	if (!fields?.length && response.records && ctx.db.records) {
 		try {
 			for (const record of response.records) {
 				await ctx.db.records.upsertByEntityId(record.id, {
