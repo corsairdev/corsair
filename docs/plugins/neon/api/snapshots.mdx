@@ -1,7 +1,7 @@
 ---
 title: "Neon API: Snapshots"
 sidebarTitle: "Snapshots"
-description: "Neon API reference for Snapshots: 6 `neon.api.*` operations with input and output types."
+description: "Neon API reference for Snapshots: 7 `neon.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -13,7 +13,7 @@ Part of the [Neon API reference](/plugins/neon/api), which lists every operation
 
 `snapshots.createSnapshot`
 
-Create snapshot
+Create snapshot. Creates a snapshot from the specified branch. This operation may initiate an asynchronous process.
 
 **Risk:** `write`
 
@@ -25,32 +25,64 @@ await corsair.neon.api.snapshots.createSnapshot({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `lsn` | `string` | No | The target Log Sequence Number (LSN) to take the snapshot from. Must fall within the restore window. Cannot be used with `timestamp` |
+| `timestamp` | `string` | No | The target timestamp for the snapshot. Must fall within the restore window. RFC 3339 format. Cannot be used with `lsn`. |
+| `name` | `string` | No | A name for the snapshot. |
+| `expires_at` | `string` | No | The time at which the snapshot will be automatically deleted. RFC 3339 format. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot` | `object \| null` | No | — |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  lsn?: string | null,
+  timestamp?: string | null,
+  source_branch_id?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  manual?: boolean | null,
+  full_size?: number | null,
+  diff_size?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -59,7 +91,7 @@ await corsair.neon.api.snapshots.createSnapshot({});
 
 `snapshots.deleteSnapshot`
 
-Delete snapshot
+Delete snapshot. Deletes the specified snapshot.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -71,32 +103,41 @@ await corsair.neon.api.snapshots.deleteSnapshot({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | Yes | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `snapshot_id` | `string` | Yes | The snapshot ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -105,7 +146,7 @@ await corsair.neon.api.snapshots.deleteSnapshot({});
 
 `snapshots.getSnapshotSchedule`
 
-Retrieve backup schedule
+Retrieve backup schedule. Returns the backup schedule for the specified branch, including the configured snapshot frequencies.
 
 **Risk:** `read`
 
@@ -117,32 +158,34 @@ await corsair.neon.api.snapshots.getSnapshotSchedule({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | Yes | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `object[] \| null` | No | List of schedule entries defining the backup frequency. At least one entry is required. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+(
+  {
+    frequency?: string | null,
+    hour?: number | null,
+    day?: number | null,
+    month?: number | null,
+    retention_seconds?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -151,7 +194,7 @@ await corsair.neon.api.snapshots.getSnapshotSchedule({});
 
 `snapshots.listSnapshots`
 
-List project snapshots
+List project snapshots. Lists the snapshots for the specified project. Each snapshot represents a point-in-time backup of the project data.
 
 **Risk:** `read`
 
@@ -163,32 +206,38 @@ await corsair.neon.api.snapshots.listSnapshots({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshots` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshots full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    lsn?: string | null,
+    timestamp?: string | null,
+    source_branch_id?: string | null,
+    created_at?: string | null,
+    expires_at?: string | null,
+    manual?: boolean | null,
+    full_size?: number | null,
+    diff_size?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -197,7 +246,7 @@ await corsair.neon.api.snapshots.listSnapshots({});
 
 `snapshots.restoreSnapshot`
 
-Restore snapshot
+Restore snapshot. Restores the specified snapshot to a new branch, and optionally finalizes the restore operation to replace the original branch.
 
 **Risk:** `write`
 
@@ -209,32 +258,179 @@ await corsair.neon.api.snapshots.restoreSnapshot({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | Yes | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `snapshot_id` | `string` | Yes | The snapshot ID |
+| `name` | `string` | No | Deprecated. Use the `name` field in the request body instead. Removal scheduled for November 29, 2025. A name for the newly restored branch. If omitted, a default name will be generated. |
+| `body_name` | `string` | No | A name for the newly restored branch. If not provided, the server generates a unique name for the branch automatically. |
+| `target_branch_id` | `string` | No | ID of the branch to restore the snapshot into. Defaults to the snapshot's source branch (`snapshot.source_branch_id`); fails if that cannot be determined. |
+| `finalize_restore` | `boolean` | No | Set to `true` to finalize the restore operation immediately. This will complete the restore and move any associated computes to the new branch, similar to the `finalizeRestoreBranch` operation. Defaults to `false` to allow previewing the restored snapshot data first. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | Branch returned by the request. |
+| `endpoints` | `object[] \| null` | No | Compute endpoints associated with the project. |
+| `operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | null,
+  project_id?: string | null,
+  parent_id?: string | null,
+  parent_lsn?: string | null,
+  parent_timestamp?: string | null,
+  name?: string | null,
+  current_state?: string | null,
+  pending_state?: string | null,
+  state_changed_at?: string | null,
+  logical_size?: number | null,
+  creation_source?: string | null,
+  default?: boolean | null,
+  protected?: boolean | null,
+  compute_time_seconds?: number | null,
+  active_time_seconds?: number | null,
+  written_data_bytes?: number | null,
+  data_transfer_bytes?: number | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  ttl_interval_seconds?: number | null,
+  expires_at?: string | null,
+  last_reset_at?: string | null,
+  created_by?: {
+    name?: string | null,
+    image?: string | null
+  } | null,
+  init_source?: string | null,
+  restore_status?: string | null,
+  restored_from?: string | null,
+  restored_as?: string | null,
+  restricted_actions?: (
+    {
+      name?: string | null,
+      reason?: string | null
+    } | null
+  )[] | null,
+  recovery?: {
+    deleted_at?: string | null,
+    recoverable_until?: string | null,
+    deletion_method?: user | ttl | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="endpoints full type">
+
+```text
+(
+  {
+    host?: string | null,
+    id?: string | null,
+    name?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    autoscaling_limit_min_cu?: number | null,
+    autoscaling_limit_max_cu?: number | null,
+    region_id?: string | null,
+    type?: read_only | read_write | string | null,
+    current_state?: init | active | idle | string | null,
+    pending_state?: init | active | idle | string | null,
+    settings?: {
+      pg_settings?: {
+      } | null,
+      preload_libraries?: {
+        use_defaults?: boolean | null,
+        enabled_libraries?: (string | null)[] | null
+      } | null
+    } | null,
+    disabled?: boolean | null,
+    passwordless_access?: boolean | null,
+    last_active?: string | null,
+    creation_source?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    started_at?: string | null,
+    suspended_at?: string | null,
+    proxy_host?: string | null,
+    suspend_timeout_seconds?: number | null,
+    provisioner?: string | null,
+    compute_release_version?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="operations full type">
+
+```text
+(
+  {
+    id?: string | null,
+    project_id?: string | null,
+    branch_id?: string | null,
+    endpoint_id?: string | null,
+    action?: create_compute | create_timeline | start_compute | suspend_compute | apply_config | check_availability | delete_timeline | create_branch | import_data | tenant_ignore | tenant_attach | tenant_detach | tenant_detach_safekeepers | tenant_attach_safekeepers | tenant_reattach | replace_safekeeper | disable_maintenance | apply_storage_config | prepare_secondary_pageserver | switch_pageserver | detach_parent_branch | timeline_archive | timeline_unarchive | start_reserved_compute | sync_dbs_and_roles_from_compute | apply_schema_from_branch | timeline_mark_invisible | timeline_update_protected_config | prewarm_replica | promote_replica | set_storage_non_dirty | swap_binding_id | finalize_migration | mark_migration_prepared | update_catalog | epc_sync | epc_endpoint_intent | string | null,
+    status?: scheduling | running | finished | failed | error | cancelling | cancelled | skipped | string | null,
+    error?: string | null,
+    failures_count?: number | null,
+    retry_at?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    total_duration_ms?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSnapshotSchedule
+
+`snapshots.setSnapshotSchedule`
+
+Update backup schedule. Updates the backup schedule for the specified branch. The schedule defines how often automatic snapshots are created (for example, `daily` or `weekly`). Requires a paid plan.
+
+**Risk:** `write`
+
+```ts
+await corsair.neon.api.snapshots.setSnapshotSchedule({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | Yes | The Neon project ID |
+| `branch_id` | `string` | Yes | The branch ID |
+| `schedule` | `object[]` | Yes | List of schedule entries defining the backup frequency. At least one entry is required. |
+
+<AccordionGroup>
+<Accordion title="schedule full type">
+
+```text
+{
+  frequency: string,
+  hour?: number,
+  day?: number,
+  month?: number,
+  retention_seconds?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** _empty object_
 
 
 ---
@@ -243,7 +439,7 @@ await corsair.neon.api.snapshots.restoreSnapshot({});
 
 `snapshots.updateSnapshot`
 
-Update snapshot
+Update snapshot. Updates the specified snapshot.
 
 **Risk:** `write`
 
@@ -255,32 +451,50 @@ await corsair.neon.api.snapshots.updateSnapshot({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | Yes | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | Yes | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `project_id` | `string` | Yes | The Neon project ID |
+| `snapshot_id` | `string` | Yes | The snapshot ID |
+| `snapshot` | `object` | Yes | Fields to update on the snapshot. Updatable fields include `name` and `expires_at`. |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  name?: string,
+  expires_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `snapshot` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="snapshot full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  lsn?: string | null,
+  timestamp?: string | null,
+  source_branch_id?: string | null,
+  created_at?: string | null,
+  expires_at?: string | null,
+  manual?: boolean | null,
+  full_size?: number | null,
+  diff_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

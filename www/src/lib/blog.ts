@@ -6,6 +6,7 @@ import {
 	allPostSlugsQuery,
 	allPostsQuery,
 	postBySlugQuery,
+	relatedPostsQuery,
 } from '@/lib/sanity/queries';
 import { sanityProjectId } from '../../sanity/env';
 
@@ -105,6 +106,27 @@ export async function getAllPosts(): Promise<BlogPostMeta[]> {
 	return records
 		.map(toPostMeta)
 		.filter((post): post is BlogPostMeta => post !== null);
+}
+
+/**
+ * Three recent posts other than `slug`, without their bodies. Never throws:
+ * a post renders without "Keep reading" rather than failing.
+ */
+export async function getRelatedPosts(slug: string): Promise<BlogPostMeta[]> {
+	const sanityClient = getSanityClient();
+	if (!sanityProjectId || !sanityClient) return [];
+	try {
+		const records = await sanityClient.fetch<SanityPostRecord[]>(
+			relatedPostsQuery,
+			{ slug },
+			fetchOptions,
+		);
+		return records
+			.map(toPostMeta)
+			.filter((post): post is BlogPostMeta => post !== null);
+	} catch {
+		return [];
+	}
 }
 
 /** Every post with its body, newest first (for /llms-full.txt). */
