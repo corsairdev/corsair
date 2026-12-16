@@ -52,6 +52,7 @@ const SEND_ONCE: { rateLimitConfig: RateLimitConfig } = {
 	},
 };
 const RATE_LIMIT_RETRIES = 3;
+const MAX_RETRY_WAIT_MS = 60_000;
 
 async function resendRequest<T>(
 	config: OpenAPIConfig,
@@ -68,10 +69,11 @@ async function resendRequest<T>(
 				attempt >= RATE_LIMIT_RETRIES
 			)
 				throw error;
+			// Never retry before Retry-After. A wait longer than a minute would hold
+			// the caller's call open, so the 429 goes back with retryAfter instead.
 			const wait = error.retryAfter ?? 1000 * 2 ** attempt;
-			await new Promise((resolve) =>
-				setTimeout(resolve, Math.min(wait, 60_000)),
-			);
+			if (wait > MAX_RETRY_WAIT_MS) throw error;
+			await new Promise((resolve) => setTimeout(resolve, wait));
 		}
 	}
 }

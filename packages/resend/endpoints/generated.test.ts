@@ -427,6 +427,15 @@ describe('generated validation, errors and logs', () => {
 			.mockResolvedValueOnce({ object: 'draft', id: 'd1' });
 		await call('inboxes.sendDraft', { inbox_id: 'i1', draft_id: 'd1' });
 		expect(transport).toHaveBeenCalledTimes(3);
+		// A Retry-After longer than a minute goes back to the caller instead of a wait.
+		transport.mockReset();
+		const later = tooMany('rate_limit_exceeded');
+		Object.assign(later, { retryAfter: 300_000 });
+		transport.mockRejectedValueOnce(later);
+		await expect(
+			call('inboxes.sendDraft', { inbox_id: 'i1', draft_id: 'd1' }),
+		).rejects.toMatchObject({ status: 429, retryAfter: 300_000 });
+		expect(transport).toHaveBeenCalledTimes(1);
 		// Core sends once each time and leaves the retrying to the plugin.
 		expect(transport.mock.calls[0]?.[2]).toMatchObject({
 			rateLimitConfig: { maxRetries: 0 },
