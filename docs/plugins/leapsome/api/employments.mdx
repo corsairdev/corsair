@@ -1,0 +1,79 @@
+---
+title: "Leapsome API: Employments"
+sidebarTitle: "Employments"
+description: "Leapsome API reference for Employments: 1 `leapsome.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Leapsome API reference](/plugins/leapsome/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`employments.list`
+
+Get a paginated list of effective-dated employments. An employment is a snapshot of an employee's position; a new record is returned each time that position changes (title, employment type, base salary, currency, salary frequency, or FLSA code), anchored at the employee's start date. Records are reconstructed from the employee's change history. Pagination counts employment records (not employees), so a single employee may span multiple records across pages. Field-level visibility follows the read-access configuration of the underlying attribute for the calling token. Access is evaluated from the access roles assigned to the API key (e.g. the Super Admin or Admin system roles, or unrestricted custom roles) plus the organisation-wide ("everyone") read defaults. Relationship-based roles (e.g. Manager) and user-scoped custom roles never apply, because a token is not tied to a user. The compensation object and FLSA code are only populated when one of the applicable roles can read those attributes; segmentation likewise only splits on changes the token is allowed to see. The anchor record's effectiveAt is the employee's hiring date and is returned as null (with an id suffixed "-start") when the token cannot read the hiring date attribute.
+
+**Risk:** `read`
+
+```ts
+await corsair.leapsome.api.employments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string` | No | Filter to employments for a single Leapsome user ID. |
+| `orderBy` | `effectiveAt \| -effectiveAt` | No | Sort by effective date, ascending or descending. |
+| `page` | `number` | No | Page number for pagination (starts at 1) |
+| `pageSize` | `number` | No | Number of results per page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  employee?: string | null,
+  title?: string | null | null,
+  employmentType?: string | null | null,
+  flsaCode?: string | null | null,
+  compensation?: {
+    salary?: number | null | null,
+    currency?: string | null | null,
+    frequency?: string | null | null
+  } | null | null,
+  effectiveAt?: string | null | null,
+  effectiveUntil?: string | null | null,
+  createdAt?: string | null | null,
+  updatedAt?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  pageSize?: number | null,
+  totalCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

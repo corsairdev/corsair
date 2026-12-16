@@ -112,16 +112,33 @@ export function integrationMcpFaqs(
 				? `None of the ${displayName} operations are destructive, so the default Cautious mode runs them all without asking.`
 				: `Every ${displayName} operation only reads data, so there are no changes to approve today.`;
 
+	const total = risk.read + risk.write + risk.destructive;
+
 	return [
 		{
+			id: 'mcp-exists',
+			question: `Is there a ${withMcp(displayName)} server I can use with Claude or Cursor?`,
+			answer: `Yes. Corsair runs a hosted ${withMcp(displayName)} server with ${plural(total, `${displayName} operation`, `${displayName} operations`)}: ${plural(risk.read, 'read', 'reads')}, ${plural(risk.write, 'write', 'writes')} and ${plural(risk.destructive, 'destructive operation', 'destructive operations')}. Connect ${displayName} once in Corsair, add \`${MCP_URL}\` to Claude, Cursor, ChatGPT, Codex or any client that supports remote MCP servers, and ask in plain words.`,
+		},
+		{
 			id: 'mcp-clients',
-			question: `Does the ${withMcp(displayName)} server work with Claude, ChatGPT and Cursor?`,
-			answer: `Yes. Add \`${MCP_URL}\` as a custom connector or MCP server in Claude, ChatGPT, Cursor, VS Code, Claude Code, Codex or any client that supports remote MCP servers with OAuth sign-in, then sign in to Corsair. On ChatGPT personal plans, custom servers currently get read tools only.`,
+			question: `How do I connect ${displayName} to Claude, ChatGPT or Cursor?`,
+			answer: `Connect ${displayName} once in Corsair, then add \`${MCP_URL}\` to your client and sign in to Corsair. In Claude, open Plugins or Customize > Connectors, choose Add > Add custom connector and paste the address. In ChatGPT, install Corsair from the plugin directory, or add a custom MCP server on the web (OpenAI lists custom servers for Business, Enterprise and Edu). Cursor / Grok Build, VS Code, Claude Code, Codex and any other client that supports remote MCP servers with OAuth sign-in take the same address.`,
 		},
 		{
 			id: 'mcp-approval',
 			question: `Can I make the agent ask before it changes anything in ${displayName}?`,
 			answer: `Yes. Put ${displayName} on a link in Strict mode and every write waits for your approval, while destructive actions are refused. ${destructive} You can change a link's mode at hub.corsair.dev/me.`,
+		},
+		{
+			id: 'mcp-duet',
+			question: `Can I use ${displayName} in Claude Duet?`,
+			answer: `Yes. Claude Duet uses the connectors on your Claude account. Add \`${MCP_URL}\` once as a custom connector under Plugins or Customize > Connectors in Claude, sign in to Corsair and connect ${displayName}. It is then there when you ask Duet in a chat. On Team plans, an owner adds the connector first.`,
+		},
+		{
+			id: 'mcp-accounts',
+			question: `Can I connect more than one ${displayName} account?`,
+			answer: `Yes. You can connect up to five ${displayName} accounts, for example a work one and a personal one.`,
 		},
 	];
 }
@@ -177,4 +194,24 @@ export function escapeJsonLd(json: string) {
 		.replace(/&/g, '\\u0026')
 		.replace(/</g, '\\u003c')
 		.replace(/>/g, '\\u003e');
+}
+
+// Questions the page already answers in a section of its own (setup, tools,
+// works with), and ones we cannot stand behind; the rest stay, on the page and
+// in its FAQPage data alike.
+const FAQS_ANSWERED_ELSEWHERE = [
+	/^How do I set up the .+ integration\?$/,
+	/^How do I connect .+ to Claude, ChatGPT or Cursor\?$/,
+	/^Can I use .+ with other apps in the same workflow\?$/,
+	/^What can an agent do with .+ through Corsair\?$/,
+	/^What if the .+ API changes\?$/,
+	/ in Claude Duet\?$/,
+];
+
+/** The app page's questions, without the ones another section answers. */
+export function pageFaqs<T extends { question: string }>(faqs: T[]): T[] {
+	return faqs.filter(
+		(faq) =>
+			!FAQS_ANSWERED_ELSEWHERE.some((pattern) => pattern.test(faq.question)),
+	);
 }

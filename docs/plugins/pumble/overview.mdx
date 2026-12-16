@@ -1,0 +1,135 @@
+---
+title: "Pumble plugin"
+sidebarTitle: "Overview"
+description: "Send, search and manage Pumble messages, scheduled messages, reactions, channels and users (26 operations)."
+---
+
+Use **Pumble** through Corsair: one client, typed API calls.
+
+Pumble's API runs through its [API Keys addon](https://pumble.com/help/integrations/automation-workflow-integrations/api-keys-integration/). Install the addon in the workspace, generate a key with `/api-keys generate` in any message box (or **Add API key** in the addon's app) and store it as `api_key` (or pass `key`); every request sends it in the `ApiKey` header to `pumble-api-keys.addons.marketplace.cake.com`. A key acts as the user who generated it: messages, reactions and edits appear under that user's name (`messages.send` and `messages.reply` can post as the addon bot with `asBot`). Pumble: the addon is "available on all plans", free included. It allows 1,000 requests a minute per user.
+
+Ids are 24-character hex strings. Channels can be named by `channelId` or by `channel` (the name); send one of them. `messages.sendDirect` takes `userId` or `email`, `messages.sendGroupDirect` takes `userIds` or `emails`, and `messages.search` needs at least one of `text`, `from` or `in` (Pumble never answers a search with none, so the plugin refuses it before sending). Times such as `sendAt` are epoch milliseconds.
+
+The addon answers every error from Pumble as HTTP 403 with `{message, localizedMessage, code}`, where `code` carries the real status (`404100` not found, `400000` bad request, `403000` forbidden), and its own body checks as 403 `{error: "Invalid request ..."}`. The plugin reports those by the real status, so a missing message is a not-found error and a bad body a bad request, not a sign-in problem. A wrong or revoked key answers 403 `Invalid key`.
+
+The API has no route to delete or archive a channel, to clear a custom status apart from setting one that expires (`users.setCustomStatus` needs `expiresAt`), or to upload files. There are no webhooks.
+
+**What you get:**
+
+- 26 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/pumble better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/pumble better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/pumble better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/pumble better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { pumble } from '@corsair-dev/pumble';
+
+export const corsair = createCorsair({
+	plugins: [
+		pumble(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Pumble API key before the first call: `pnpm corsair setup --plugin=pumble --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+pumble()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'pumble',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List channel messages**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pumble.api.messages.list({ channelId: '68c90291898b4634d41a852c', limit: 20 });
+```
+
+
+**Send a message**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.pumble.api.messages.send({ channelId: '68c90291898b4634d41a852c', text: 'Release 2.4.0 is out.' });
+```
+
+
+See the full list on the [API](/plugins/pumble/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/pumble/api">
+    Every `pumble.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

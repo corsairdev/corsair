@@ -1,0 +1,842 @@
+---
+title: "Fuse AI API: Prospects"
+sidebarTitle: "Prospects"
+description: "Fuse AI API reference for Prospects: 5 `fuseai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## autocompleteProspectSearchField
+
+`prospects.autocompleteProspectSearchField`
+
+Suggest values for a free-text search field.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.prospects.autocompleteProspectSearchField({ field: 'company', q: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `company \| website \| location \| region \| title \| school \| skill` | Yes | — |
+| `q` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `string \| null` | No | — |
+| `suggestions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  name?: string | null,
+  domain?: string | null,
+  liOrgId?: string | null,
+  countries?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProspectFilterOptions
+
+`prospects.getProspectFilterOptions`
+
+Get the accepted prospect-search filter values.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.prospects.getProspectFilterOptions({ field: 'industry' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field` | `industry \| job_title_levels \| job_title_role \| job_company_size \| job_company_inferred_revenue \| job_company_industry \| job_company_location_country \| job_company_location_region \| experience.title.levels \| experience.title.role \| languages.name \| location_country \| location_region \| education.degrees \| job_company_name \| job_company_website \| linkedin_url \| experience.company.name \| full_name \| first_name \| last_name \| work_email \| personal_emails \| mobile_phone \| job_title \| job_company_location_name \| location_name \| education.school.name \| experience.title.name \| experience.company.website \| job_start_date \| skills \| certifications.name` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterOptions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="filterOptions full type">
+
+```text
+{
+  fields?: Record<string, {
+    valueShape?: string | null,
+    autocomplete?: string | null,
+    values?: any[] | null
+  }> | null,
+  jobTitleRoleToSubRole?: Record<string, string[]> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## savePeopleToList
+
+`prospects.savePeopleToList`
+
+Save hand-picked people to a contact list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.prospects.savePeopleToList({
+	body: {
+		people: [{}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  people: {
+    linkedinUrl?: string,
+    fullName?: string,
+    firstName?: string,
+    lastName?: string,
+    title?: string,
+    companyName?: string,
+    companyDomain?: string,
+    email?: string
+  }[],
+  listId?: string,
+  listName?: string,
+  saveUnmatchedAsCustom?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  list?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  saved?: {
+    index?: number | null,
+    contactId?: string | null,
+    fullName?: string | null,
+    title?: any | null,
+    company?: any | null,
+    linkedinUrl?: any | null,
+    kind?: string | null
+  }[] | null,
+  notFound?: {
+    index?: number | null,
+    query?: string | null,
+    reason?: string | null
+  }[] | null,
+  creditsCharged?: number | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveProspectSearchToList
+
+`prospects.saveProspectSearchToList`
+
+Save people-search results into a list. Run the search server-side and save up to `limit` matches into a contact list. The filter source is exactly one of `filters`, a saved search (`savedSearchId` / `savedSearchName`), or a natural-language `query` — the same contract as POST /prospects/search. The destination is exactly one of `listId` or `listName`; `listName` is create-or-reuse by exact name (case-insensitive), a name shared by two lists is a 409, and system list names are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.prospects.saveProspectSearchToList({
+	body: { limit: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    industry?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_title_levels?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_title_role?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_size?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_inferred_revenue?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_industry?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_location_country?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_location_region?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.title.levels?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.title.role?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    languages.name?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    location_country?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    location_region?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    education.degrees?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_name?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_website?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    linkedin_url?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.company.name?: string | (string | {
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string,
+      status: include
+    })[],
+    full_name?: string | number | boolean | string[],
+    first_name?: string | number | boolean | string[],
+    last_name?: string | number | boolean | string[],
+    work_email?: string | string[],
+    personal_emails?: string | string[],
+    mobile_phone?: string | string[],
+    job_title?: string | number | boolean | string[],
+    job_company_location_name?: string | number | boolean | string[],
+    location_name?: string | number | boolean | string[],
+    education.school.name?: string | number | boolean | string[],
+    experience.title.name?: string | number | boolean | string[],
+    experience.company.website?: string | number | boolean | string[],
+    job_start_date?: string | number | boolean | string[],
+    skills?: string | number | boolean | string[],
+    certifications.name?: string | number | boolean | string[],
+    keywords?: string[],
+    excludedKeywords?: string[],
+    is_open_to_work?: true,
+    is_unemployed?: true,
+    rangeInputs?: {
+      job_company_employee_count?: {
+        min?: number,
+        max?: number
+      },
+      inferred_years_experience?: {
+        min?: number,
+        max?: number
+      },
+      job_company_total_funding_raised?: {
+        min?: number,
+        max?: number
+      }
+    },
+    company_filters?: {
+      status?: {
+        label: string,
+        status: include | exclude,
+        value: active | acquired | closed
+      }[],
+      tags?: {
+        label: string,
+        status: include | exclude,
+        value: venture-backed-startup | is-school | is-government | raised-from-top-vc
+      }[],
+      acceleratorsV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      stage?: {
+        label: string,
+        status: include | exclude,
+        value: no_funding_yet | pre_seed | seed | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | series_i | series_j | private_equity | venture_other | public | acquired | closed | unknown
+      }[],
+      investors?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      technologies?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      industriesV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      linkedinIndustries?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      crunchbaseCategories?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      naicsCodes?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      officeLocationsV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      fortuneRankings?: {
+        label: string,
+        value: fortune-500 | forbes-global-2000,
+        status: include
+      }[],
+      keywords?: string[],
+      crunchbaseCategoryGroups?: string[],
+      linkedinSlugs?: string[],
+      lastFundingUSD?: {
+        min?: number,
+        max?: number
+      },
+      foundedOn?: {
+        start?: string,
+        end?: string
+      },
+      lastFundedOn?: {
+        start?: string,
+        end?: string
+      }
+    }
+  },
+  savedSearchId?: string,
+  savedSearchName?: string,
+  query?: string,
+  limit: number,
+  listId?: string,
+  listName?: string,
+  enrich?: none | email | phone | phone_and_email,
+  campaignId?: string,
+  campaignName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  listIds?: string[] | null,
+  enrich?: string | null,
+  totalContacts?: number | null,
+  estimatedMinutes?: number | null,
+  jobId?: string | null,
+  status?: string | null,
+  campaign?: {
+    id?: string | null,
+    attached?: boolean | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## searchProspects
+
+`prospects.searchProspects`
+
+Run a people search.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fuseai.api.prospects.searchProspects({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filters?: {
+    industry?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_title_levels?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_title_role?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_size?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_inferred_revenue?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_industry?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_location_country?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_location_region?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.title.levels?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.title.role?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    languages.name?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    location_country?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    location_region?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    education.degrees?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_name?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    job_company_website?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    linkedin_url?: string | (string | {
+      status: include | exclude,
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string
+    })[],
+    experience.company.name?: string | (string | {
+      value: string,
+      label?: string,
+      liOrgId?: string,
+      domain?: string,
+      status: include
+    })[],
+    full_name?: string | number | boolean | string[],
+    first_name?: string | number | boolean | string[],
+    last_name?: string | number | boolean | string[],
+    work_email?: string | string[],
+    personal_emails?: string | string[],
+    mobile_phone?: string | string[],
+    job_title?: string | number | boolean | string[],
+    job_company_location_name?: string | number | boolean | string[],
+    location_name?: string | number | boolean | string[],
+    education.school.name?: string | number | boolean | string[],
+    experience.title.name?: string | number | boolean | string[],
+    experience.company.website?: string | number | boolean | string[],
+    job_start_date?: string | number | boolean | string[],
+    skills?: string | number | boolean | string[],
+    certifications.name?: string | number | boolean | string[],
+    keywords?: string[],
+    excludedKeywords?: string[],
+    is_open_to_work?: true,
+    is_unemployed?: true,
+    rangeInputs?: {
+      job_company_employee_count?: {
+        min?: number,
+        max?: number
+      },
+      inferred_years_experience?: {
+        min?: number,
+        max?: number
+      },
+      job_company_total_funding_raised?: {
+        min?: number,
+        max?: number
+      }
+    },
+    company_filters?: {
+      status?: {
+        label: string,
+        status: include | exclude,
+        value: active | acquired | closed
+      }[],
+      tags?: {
+        label: string,
+        status: include | exclude,
+        value: venture-backed-startup | is-school | is-government | raised-from-top-vc
+      }[],
+      acceleratorsV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      stage?: {
+        label: string,
+        status: include | exclude,
+        value: no_funding_yet | pre_seed | seed | series_a | series_b | series_c | series_d | series_e | series_f | series_g | series_h | series_i | series_j | private_equity | venture_other | public | acquired | closed | unknown
+      }[],
+      investors?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      technologies?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      industriesV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      linkedinIndustries?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      crunchbaseCategories?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      naicsCodes?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      officeLocationsV2?: {
+        value: string,
+        label: string,
+        status: include | exclude
+      }[],
+      fortuneRankings?: {
+        label: string,
+        value: fortune-500 | forbes-global-2000,
+        status: include
+      }[],
+      keywords?: string[],
+      crunchbaseCategoryGroups?: string[],
+      linkedinSlugs?: string[],
+      lastFundingUSD?: {
+        min?: number,
+        max?: number
+      },
+      foundedOn?: {
+        start?: string,
+        end?: string
+      },
+      lastFundedOn?: {
+        start?: string,
+        end?: string
+      }
+    }
+  },
+  savedSearchId?: string,
+  savedSearchName?: string,
+  query?: string,
+  size?: number,
+  scrollToken?: string,
+  linkedinUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  profiles?: {
+    linkedinMemberId?: string | null,
+    linkedin_url?: string | null,
+    full_name?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    profile_picture_url?: string | null,
+    job_title?: string | null,
+    job_title_levels?: string[] | null,
+    job_title_role?: string | null,
+    job_title_sub_role?: string | null,
+    industry?: string | null,
+    job_company_name?: string | null,
+    job_company_website?: string | null,
+    job_company_linkedin_url?: string | null,
+    job_company_industry?: string | null,
+    job_company_employee_count?: number | null,
+    job_end_date?: string | null,
+    is_open_to_work?: boolean | null,
+    location_name?: string | null,
+    summary?: string | null,
+    experience?: {
+      company?: any | null,
+      title?: any | null,
+      start_date?: any | null,
+      end_date?: any | null,
+      summary?: any | null
+    }[] | null,
+    savedProfile?: boolean | null,
+    savedBy?: any | null,
+    linkedinConnectedAccountIds?: string[] | null,
+    linkedinInvitationSentAccountIds?: string[] | null
+  }[] | null,
+  scrollToken?: string | null | null,
+  total?: number | null | null,
+  filters?: Record<string, JsonValue> | null,
+  ignoredFilterKeys?: string[] | null,
+  unresolvedCriteria?: string[] | null,
+  closestCompanyMatches?: {
+    requestedName?: string | null,
+    name?: string | null,
+    domain?: string | null
+  }[] | null,
+  unappliedCompanyNames?: {
+    field?: string | null,
+    unappliedCount?: number | null,
+    pendingLookupCount?: number | null,
+    totalCount?: number | null
+  }[] | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

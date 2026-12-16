@@ -1,0 +1,375 @@
+---
+title: "7shifts API: Reports"
+sidebarTitle: "Reports"
+description: "7shifts API reference for Reports: 3 `sevenshifts.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDailySalesAndLabor
+
+`reports.getDailySalesAndLabor`
+
+Retrieve Daily Sales and Labor using the connected account. Minimum plan: The Works.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.reports.getDailySalesAndLabor({ start_date: '2025-06-01', end_date: '2025-06-01', location_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Starting date for which you want the daily sales and labor data for. |
+| `end_date` | `string` | Yes | Ending date for which you want the daily sales and labor data for. |
+| `location_id` | `number` | Yes | Location ID |
+| `department_id` | `number` | No | Department ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  actual_sales?: number | null,
+  projected_sales?: number | null,
+  projected_sales_override?: number | null | null,
+  actual_labor_cost?: number | null,
+  projected_labor_cost?: number | null,
+  sales_per_labor_hour?: number | null,
+  projected_sales_per_labor_hour?: number | null,
+  items_per_labor_hour?: number | null,
+  projected_items_per_labor_hour?: number | null,
+  labor_percent?: number | null,
+  id?: number | null | null,
+  location_id?: number | null,
+  department_id?: number | null | null,
+  actual_items?: number | null,
+  projected_items?: number | null,
+  projected_items_override?: number | null | null,
+  labor_target?: number | null,
+  actual_labor_minutes?: number | null,
+  projected_labor_minutes?: number | null,
+  actual_ot_minutes?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDailyStats
+
+`reports.getDailyStats`
+
+Retrieve Daily Stats for the specified company. Minimum plan: The Works.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.reports.getDailyStats({ company_id: 1, location_id: 1, date: '2025-06-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | Company ID |
+| `location_id` | `number` | Yes | Location ID |
+| `department_id` | `number` | No | Department ID |
+| `date` | `string` | Yes | Date |
+| `include_future` | `boolean` | No | include future |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `object` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  summary?: {
+    current_actual_sales?: number | null,
+    current_projected_sales?: number | null,
+    past_actual_sales?: number | null,
+    past_projected_sales?: number | null,
+    current_actual_labor?: number | null,
+    current_projected_labor?: number | null,
+    past_actual_labor?: number | null,
+    current_labor_ratio?: number | null,
+    current_labor_target?: number | null,
+    past_labor_ratio?: number | null,
+    current_spmh?: number | null,
+    past_spmh?: number | null
+  } | null,
+  intervals?: {
+    day?: string | null,
+    start?: string | null,
+    end?: string | null,
+    actual_sales?: number | null,
+    projected_sales?: number | null,
+    past_actual_sales?: number | null,
+    past_projected_sales?: number | null,
+    actual_labor?: number | null,
+    projected_labor?: number | null,
+    projected_labor_minutes?: number | null,
+    labor_ratio?: number | null,
+    projected_labor_ratio?: number | null,
+    actual_spmh?: number | null,
+    projected_spmh?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHoursAndWages
+
+`reports.getHoursAndWages`
+
+Retrieve Worked Hours and Wages using the connected account. Minimum plan: The Works.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.reports.getHoursAndWages({
+	punches: true,
+	company_id: 1,
+	from: '2025-06-01',
+	to: '2025-06-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `punches` | `boolean` | Yes | Whether or not to use the punch labour source |
+| `company_id` | `number` | Yes | The company id to pull the report for. |
+| `from` | `string` | Yes | Starting date for which you want the report to start. |
+| `to` | `string` | Yes | Ending date for which you want the report to end. |
+| `location_id` | `number` | No | The location id for which you want the report for. |
+| `department_id` | `number` | No | The department id for the report. |
+| `role_id` | `number` | No | The role id for the report |
+| `user_id` | `number` | No | The user id the report should be fetched for - internal use only |
+| `include_tips` | `boolean \| null` | No | When true (default) tips data is included in the response. When false tips are not included in the response. |
+| `include_qualified_ot` | `boolean \| null` | No | When true (default) qualified overtime data is included in the response. When false qualified overtime is not included in the response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | Report data for each employee |
+| `show_exception_costs` | `boolean \| null` | No | Whether compliance exceptions and their costs should be shown |
+| `tip_tracking_enabled` | `boolean \| null` | No | Whether tips from integrations should be shown |
+| `show_tips` | `boolean \| null` | No | Whether we should render the tips column |
+| `total` | `object \| null` | No | Hours and pay info for a shift or group of shifts |
+| `start` | `string \| null` | No | Start date of report date range |
+| `end` | `string \| null` | No | End date of report date range |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  user?: {
+    id?: number | null,
+    employee_id?: string | null,
+    first_name?: string | null,
+    last_name?: string | null
+  } | null,
+  weeks?: {
+    week?: string | null,
+    salaried?: boolean | null,
+    shifts?: {
+      user_id?: number | null,
+      date?: string | null,
+      week_label?: string | null,
+      day_label?: string | null,
+      label?: string | null,
+      breaks?: string[] | null,
+      location_id?: number | null,
+      location_label?: string | null,
+      role_id?: number | null,
+      role_label?: string | null,
+      wage?: number | null,
+      status?: number | null,
+      salaried?: boolean | null,
+      compliance_exceptions?: {
+        date?: string | null,
+        violation_type?: string | null,
+        cost?: number | null
+      }[] | null,
+      total?: {
+        regular_hours?: number | null,
+        regular_pay?: number | null,
+        overtime_hours?: number | null,
+        premium_overtime_hours?: number | null,
+        non_premium_overtime_hours?: number | null,
+        overtime_pay?: number | null,
+        premium_overtime_pay?: number | null,
+        non_premium_overtime_pay?: number | null,
+        holiday_hours?: number | null,
+        holiday_pay?: number | null,
+        compliance_exceptions_pay?: number | null,
+        total_hours?: number | null,
+        qualified_ot_premium?: string | null,
+        total_pay?: number | null,
+        total_tips?: number | null,
+        cash_tips?: number | null,
+        credit_card_tips?: number | null,
+        total_payment_tips?: number | null,
+        declared_tips?: number | null,
+        pos_declared_tips?: number | null,
+        auto_gratuity?: number | null,
+        withheld_cc_amount?: number | null,
+        tip_in?: number | null,
+        tip_out?: number | null,
+        earned_tips?: number | null,
+        tips_paid?: number | null,
+        tips_paid_on_shift?: number | null,
+        tips_paid_on_payouts?: number | null | null,
+        tips_to_be_paid?: number | null
+      } | null
+    }[] | null,
+    lone_compliance_exceptions?: {
+    }[] | null
+  }[] | null,
+  roles?: {
+    role_id?: number | null,
+    role_label?: string | null,
+    total?: {
+      regular_hours?: number | null,
+      regular_pay?: number | null,
+      overtime_hours?: number | null,
+      premium_overtime_hours?: number | null,
+      non_premium_overtime_hours?: number | null,
+      overtime_pay?: number | null,
+      premium_overtime_pay?: number | null,
+      non_premium_overtime_pay?: number | null,
+      holiday_hours?: number | null,
+      holiday_pay?: number | null,
+      compliance_exceptions_pay?: number | null,
+      total_hours?: number | null,
+      total_pay?: number | null,
+      qualified_ot_premium?: string | null,
+      total_tips?: number | null,
+      cash_tips?: number | null,
+      credit_card_tips?: number | null,
+      total_payment_tips?: number | null,
+      declared_tips?: number | null,
+      pos_declared_tips?: number | null,
+      auto_gratuity?: number | null,
+      withheld_cc_amount?: number | null,
+      tip_in?: number | null,
+      tip_out?: number | null,
+      earned_tips?: number | null,
+      tips_paid?: number | null,
+      tips_paid_on_shift?: number | null,
+      tips_paid_on_payouts?: number | null | null,
+      tips_to_be_paid?: number | null
+    } | null,
+    location_label?: string | null
+  }[] | null,
+  total?: {
+    regular_hours?: number | null,
+    regular_pay?: number | null,
+    overtime_hours?: number | null,
+    premium_overtime_hours?: number | null,
+    non_premium_overtime_hours?: number | null,
+    overtime_pay?: number | null,
+    premium_overtime_pay?: number | null,
+    non_premium_overtime_pay?: number | null,
+    holiday_hours?: number | null,
+    holiday_pay?: number | null,
+    compliance_exceptions_pay?: number | null,
+    total_hours?: number | null,
+    total_pay?: number | null,
+    total_tips?: number | null,
+    cash_tips?: number | null,
+    credit_card_tips?: number | null,
+    total_payment_tips?: number | null,
+    declared_tips?: number | null,
+    pos_declared_tips?: number | null,
+    auto_gratuity?: number | null,
+    withheld_cc_amount?: number | null,
+    tip_in?: number | null,
+    tip_out?: number | null,
+    earned_tips?: number | null,
+    tips_paid?: number | null,
+    tips_paid_on_shift?: number | null,
+    tips_paid_on_payouts?: number | null | null,
+    tips_to_be_paid?: number | null
+  } | null,
+  salaried?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="total full type">
+
+```text
+{
+  regular_hours?: number | null,
+  regular_pay?: number | null,
+  overtime_hours?: number | null,
+  premium_overtime_hours?: number | null,
+  non_premium_overtime_hours?: number | null,
+  overtime_pay?: number | null,
+  premium_overtime_pay?: number | null,
+  non_premium_overtime_pay?: number | null,
+  holiday_hours?: number | null,
+  holiday_pay?: number | null,
+  compliance_exceptions_pay?: number | null,
+  total_hours?: number | null,
+  total_pay?: number | null,
+  total_tips?: number | null,
+  cash_tips?: number | null,
+  credit_card_tips?: number | null,
+  total_payment_tips?: number | null,
+  declared_tips?: number | null,
+  pos_declared_tips?: number | null,
+  auto_gratuity?: number | null,
+  withheld_cc_amount?: number | null,
+  tip_in?: number | null,
+  tip_out?: number | null,
+  earned_tips?: number | null,
+  tips_paid?: number | null,
+  tips_paid_on_shift?: number | null,
+  tips_paid_on_payouts?: number | null | null,
+  tips_to_be_paid?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

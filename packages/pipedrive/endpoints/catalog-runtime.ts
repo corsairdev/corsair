@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import {
 	makePipedriveBinaryRequest,
 	makePipedriveRequest,
+	pipedriveAuthScheme,
 	withOAuthRetry,
 } from '../client';
 import type { PipedriveContext } from '../index';
@@ -218,7 +219,7 @@ export function createPipedriveCatalogEndpoint<
 			response = await makePipedriveBinaryRequest(
 				path,
 				ctx.key,
-				ctx.options.authType === 'oauth_2' ? 'oauth_2' : 'api_key',
+				pipedriveAuthScheme(ctx.options.authType),
 				{ method: route.method, query, headers, apiVersion: route.version },
 			);
 		} else {
@@ -232,7 +233,7 @@ export function createPipedriveCatalogEndpoint<
 			response = await makePipedriveRequest(
 				path,
 				ctx.key,
-				ctx.options.authType === 'oauth_2' ? 'oauth_2' : 'api_key',
+				pipedriveAuthScheme(ctx.options.authType),
 				{
 					method: route.method,
 					query,

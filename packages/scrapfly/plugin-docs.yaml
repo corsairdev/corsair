@@ -1,0 +1,119 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Scrapfly’s API reference;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Scrapfly
+domain: scrapfly.io
+description: "Scrape pages, take screenshots, extract structured data, and crawl, search and query whole websites with the Scrapfly API."
+recommendedAuth: api_key
+overviewNote: |
+  Scrapes, screenshots, extractions, classify, crawl search and crawl prompts spend Scrapfly API credits; each of those answers carries apiCost and remainingApiCredit, and account.get shows the balance for free. Crawls run in the background: crawls.create returns a crawler_uuid to poll with crawls.getStatus and read with crawls.getContents. Schedules need a paid plan. Webhook deliveries are checked with a secret apart from the API key: each Scrapfly webhook has its own secret (shown on the webhook in the dashboard), and an alert signs with its hmac_key. Store it as the account's webhook_signature, or pass webhookSecret to the plugin: one secret, or a JSON map of webhook name (or alert uuid) to secret. Without one, deliveries are refused.
+examples:
+  read:
+    path: account.get
+    title: Check the Scrapfly account and remaining credits
+    args: {}
+  write:
+    path: crawls.create
+    title: Crawl three pages of a site as Markdown
+    args: {"url": "https://web-scraping.dev/products", "page_limit": 3, "content_formats": ["markdown"]}
+apiExamples:
+  account.get:
+    args: {}
+  alerts.get:
+    args: {"alert_uuid": "01HXYZ123456789ABCDEF01234"}
+  alerts.listMetricFamilies:
+    args: {}
+  alerts.test:
+    args: {"alert_uuid": "01HXYZ123456789ABCDEF01234"}
+  crawlSchedules.cancel:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  crawlSchedules.create:
+    args: {"crawler_config": {"url": "https://web-scraping.dev/products"}, "webhook_name": "my-webhook", "recurrence": {"cron": "0 */6 * * *"}}
+  crawlSchedules.execute:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  crawlSchedules.get:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  crawlSchedules.list:
+    args: {}
+  crawlSchedules.pause:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  crawlSchedules.resume:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  crawlSchedules.update:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224", "max_retries": 1}
+  crawls.cancel:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000"}
+  crawls.create:
+    args: {"url": "https://web-scraping.dev/products", "page_limit": 3, "content_formats": ["markdown"]}
+  crawls.extract:
+    args: {"prompt": "Extract the products with their prices.", "crawl_ids": ["550e8400-e29b-41d4-a716-446655440000"], "search": {"limit": 5}, "schema": {"type": "object", "properties": {"products": {"type": "array", "items": {"type": "object", "properties": {"name": {"type": "string"}, "price": {"type": "number"}}}}}}}
+  crawls.getArtifact:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000", "type": "warc"}
+  crawls.getContents:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000", "formats": ["markdown"], "limit": 2}
+  crawls.getStatus:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000"}
+  crawls.listRefreshHistory:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000"}
+  crawls.listUrls:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000"}
+  crawls.prompt:
+    args: {"prompt": "Name two products and their prices.", "crawl_ids": ["550e8400-e29b-41d4-a716-446655440000"], "search": {"limit": 5}}
+  crawls.promptOne:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000", "prompt": "Name two products and their prices.", "search": {"limit": 5}}
+  crawls.refresh:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000"}
+  crawls.search:
+    args: {"query": "product price", "crawl_ids": ["550e8400-e29b-41d4-a716-446655440000"], "limit": 2}
+  crawls.searchOne:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000", "q": "product price", "limit": 2}
+  crawls.updateRefresh:
+    args: {"crawler_uuid": "550e8400-e29b-41d4-a716-446655440000", "refresh": false}
+  extraction.extract:
+    args: {"content_type": "text/html", "extraction_model": "product", "url": "https://web-scraping.dev/product/1", "body": "<html><body><h1>Box of Chocolate Candy</h1><span class=\"price\">$9.99</span></body></html>"}
+  schedules.list:
+    args: {}
+  scrape.classify:
+    args: {"url": "https://web-scraping.dev/classify-test/blocked", "status_code": 403, "headers": {"server": "cloudflare", "cf-mitigated": "challenge"}, "body": "<!DOCTYPE html><html><head><title>Just a moment...</title></head></html>"}
+  scrape.get:
+    args: {"url": "https://web-scraping.dev/product/1", "format": "markdown"}
+  scrape.patch:
+    args: {"url": "https://httpbin.dev/anything", "body": "foo=bar"}
+  scrape.post:
+    args: {"url": "https://httpbin.dev/anything", "body": "foo=bar"}
+  scrape.put:
+    args: {"url": "https://httpbin.dev/anything", "body": "foo=bar"}
+  scrapeSchedules.cancel:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  scrapeSchedules.create:
+    args: {"scrape_config": {"url": "https://web-scraping.dev/products"}, "webhook_name": "my-webhook", "recurrence": {"cron": "0 */6 * * *"}}
+  scrapeSchedules.execute:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  scrapeSchedules.get:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  scrapeSchedules.list:
+    args: {}
+  scrapeSchedules.pause:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  scrapeSchedules.resume:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  scrapeSchedules.update:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224", "max_retries": 1}
+  screenshotSchedules.cancel:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  screenshotSchedules.create:
+    args: {"screenshot_config": {"url": "https://web-scraping.dev/products"}, "webhook_name": "my-webhook", "recurrence": {"cron": "0 */6 * * *"}}
+  screenshotSchedules.execute:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  screenshotSchedules.get:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  screenshotSchedules.list:
+    args: {}
+  screenshotSchedules.pause:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  screenshotSchedules.resume:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224"}
+  screenshotSchedules.update:
+    args: {"id": "4e7f7470-923d-4193-8b87-4503a0ccd224", "max_retries": 1}
+  screenshots.capture:
+    args: {"url": "https://web-scraping.dev/product/1", "format": "png"}

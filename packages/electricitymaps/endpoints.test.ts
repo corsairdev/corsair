@@ -1,0 +1,203 @@
+import { AuthMissingError, createCorsair } from 'corsair/core';
+import { createIntegrationAndAccount, createTestDatabase } from 'corsair/tests';
+import { electricitymaps } from './index';
+import { smoke } from './smoke';
+
+const key = 'stored+/?&';
+const fixture = {
+	zone: 'DK-DK2',
+	unit: 'gCO\u2082eq/kWh',
+	temporalGranularity: 'hourly',
+	data: {
+		datetime: '2026-10-29T08:00:00.000Z',
+		value: 129.47,
+		source: 'Electricity Maps',
+		isEstimated: false,
+	},
+};
+const api = createCorsair({ plugins: [electricitymaps({ key })] })
+	.electricitymaps.api;
+it('runs the stored-account smoke path', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture));
+	expect(await smoke(key)).toMatchObject(fixture);
+	const [target, init] = wire.mock.calls[0]!;
+	const url = new URL(String(target));
+	expect(init?.redirect).toBe('manual');
+	expect(url.protocol).toBe('https:');
+	expect(new Headers(init?.headers).get('auth-token')).toBe(key);
+});
+it.each([false, true])(
+	'isolates selected accounts with storage %s',
+	async (storage) => {
+		const db = storage ? createTestDatabase() : undefined;
+		try {
+			if (db) await createIntegrationAndAccount(db.db, 'electricitymaps');
+			const plugin = electricitymaps({ key: 'configured' });
+			const client = createCorsair({
+				plugins: [plugin],
+				multiTenancy: true,
+				multiAccount: true,
+				...(db
+					? { database: db.db, kek: Buffer.alloc(32, 7).toString('base64') }
+					: {}),
+			});
+			const wire = jest
+				.spyOn(globalThis, 'fetch')
+				.mockResolvedValueOnce(Response.json(fixture));
+			const account = client.withTenant('default', {
+				accounts: { electricitymaps: 'electricitymaps-account' },
+				connectLinks: false,
+			}).electricitymaps;
+			const api = account.api;
+			if (db) await account.keys.issue_new_dek();
+			await expect(
+				api.carbonIntensity.getLatest({ zone: 'DK-DK2' }),
+			).rejects.toBeInstanceOf(AuthMissingError);
+			expect(wire).not.toHaveBeenCalled();
+			if (db) {
+				await account.keys.set_api_key(key);
+				await expect(
+					api.carbonIntensity.getLatest({ zone: 'DK-DK2' }),
+				).resolves.toMatchObject(fixture);
+				const [target, init] = wire.mock.calls[0]!;
+				const url = new URL(String(target));
+				expect(init?.redirect).toBe('manual');
+				expect(url.protocol).toBe('https:');
+				expect(new Headers(init?.headers).get('auth-token')).toBe(key);
+			}
+		} finally {
+			db?.cleanup();
+		}
+	},
+);
+it.each([undefined, { get_api_key: async () => '' }])(
+	'fails closed on older SDKs and other tenants',
+	async (keys) => {
+		// These fixtures deliberately omit SDK state to test missing storage and legacy account selection.
+		const build = electricitymaps({ key }).keyBuilder!;
+		type Context = Parameters<typeof build>[0];
+		const scope = { tenantId: 'default', keys };
+		for (const ctx of [
+			scope,
+			{ ...scope, hasExplicitAccount: true },
+			{ ...scope, hasExplicitAccount: false, tenantId: 'other' },
+		]) {
+			await expect(
+				build(ctx as unknown as Context, 'endpoint'),
+			).rejects.toBeInstanceOf(AuthMissingError);
+		}
+		await expect(
+			build(
+				{ ...scope, hasExplicitAccount: false } as unknown as Context,
+				'endpoint',
+			),
+		).resolves.toBe(key);
+	},
+);
+it.each(['123', '!?%', 'secret+/?&'])(
+	'keeps status and Retry-After without echoing the URL or location (%#)',
+	async (secret) => {
+		const api = createCorsair({ plugins: [electricitymaps({ key: secret })] })
+			.electricitymaps.api;
+		const echo =
+			secret + ' ' + encodeURIComponent(secret) + ' 40.71281,-74.00602';
+		const wire = jest
+			.spyOn(globalThis, 'fetch')
+			.mockResolvedValueOnce(
+				Response.json(
+					{ error: echo, message: echo },
+					{ status: 429, headers: { 'Retry-After': '17' } },
+				),
+			);
+		const error = await api.carbonIntensity
+			.getLatest({ zone: 'DK-DK2' })
+			.catch((e: unknown) => e);
+		expect(error).toMatchObject({ status: 429, retryAfter: 17000 });
+		for (const value of [
+			secret,
+			encodeURIComponent(secret),
+			'40.71281',
+			'-74.00602',
+		])
+			expect(String(error) + JSON.stringify(error)).not.toContain(value);
+		expect(wire).toHaveBeenCalledTimes(1);
+	},
+);
+it('preserves a documented reason alongside empty fields', async () => {
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(
+			Response.json(
+				{ key: '', note: '', status: 'error', message: 'Bad Request' },
+				{ status: 400 },
+			),
+		);
+	await expect(
+		api.carbonIntensity.getLatest({ zone: 'DK-DK2' }),
+	).rejects.toThrow('Bad Request');
+});
+it('rejects empty and malformed successful responses', async () => {
+	for (const body of [null, '', '{}', '{', '{"error":"sensitive"}']) {
+		jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(new Response(body));
+		await expect(
+			api.carbonIntensity.getLatest({ zone: 'DK-DK2' }),
+		).rejects.toThrow(/response/);
+	}
+});
+it('bounds diagnostics and hides transport exceptions', async () => {
+	const wire = jest
+		.spyOn(globalThis, 'fetch')
+		.mockRejectedValueOnce(new Error(key))
+		.mockResolvedValueOnce(new Response('x'.repeat(80000), { status: 400 }));
+	await expect(
+		api.carbonIntensity.getLatest({ zone: 'DK-DK2' }),
+	).rejects.toThrow('connection failed');
+	const start = performance.now();
+	await expect(
+		api.carbonIntensity.getLatest({ zone: 'DK-DK2' }),
+	).rejects.toThrow('Invalid request');
+	expect(performance.now() - start).toBeLessThan(process.env.CI ? 10000 : 100);
+});
+it('rejects invalid fields before sending requests', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(api.carbonIntensity.getLatest({ lat: 41.877 })).rejects.toThrow(
+		/Invalid/,
+	);
+	expect(wire).not.toHaveBeenCalled();
+});
+
+it('rejects ambiguous locations and oversized hourly ranges', async () => {
+	const wire = jest.spyOn(globalThis, 'fetch');
+	await expect(
+		api.carbonIntensity.getLatest({ zone: 'FR', lat: 0, lon: 0 }),
+	).rejects.toThrow('zone');
+	await expect(
+		api.carbonIntensity.getRange({
+			zone: 'FR',
+			start: '2026-01-01T00:00:00Z',
+			end: '2026-01-12T00:00:00Z',
+		}),
+	).rejects.toThrow('window');
+	expect(wire).not.toHaveBeenCalled();
+});
+it('preserves numeric intensity with a matching key and hides coordinates on errors', async () => {
+	const client = createCorsair({
+		plugins: [electricitymaps({ key: '129.47' })],
+	});
+	const loc = { lat: 41.877, lon: -88.0703 };
+	jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(fixture))
+		.mockResolvedValueOnce(Response.json(loc, { status: 400 }));
+	expect(
+		(await client.electricitymaps.api.carbonIntensity.getLatest(loc)).data
+			?.value,
+	).toBe(129.47);
+	const error = await api.carbonIntensity
+		.getLatest(loc)
+		.catch((e: unknown) => e);
+	expect(error).toMatchObject({ status: 400 });
+	expect(JSON.stringify(error)).not.toMatch(/41.877|88.0703/);
+});

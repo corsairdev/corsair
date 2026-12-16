@@ -1,0 +1,61 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Wufoo's API documentation page;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Wufoo
+domain: wufoo.com
+description: "Read Wufoo forms, fields, entries, comments, reports and users, submit entries, and receive new entries by webhook (17 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Each account needs two values: the API key and `subdomain`, its Wufoo account name (the `fishbowl` of `fishbowl.wufoo.com`). The factory `key` and `subdomain` options apply to the default tenant only and go together: the `key` option is refused without the `subdomain` option, so it is never sent to a subdomain stored for another account. A tenant made with `withTenant` uses only what its account stores, so store both: `pnpm corsair setup --plugin=wufoo --tenant=acme 'api_key=<key>' subdomain=acme`. A key typed on a command line can stay in the shell history, so prefer a secret store or Hub's connect page for it.
+
+  Find the key in Wufoo under **Form Manager > More > API Information** on any form (Wufoo: "a 16 digit code"); the same page lists each field's API id and the form's hash. The plugin sends it as the HTTP Basic user name, with Wufoo's sample password `footastic` (Wufoo ignores it). The key reads what its user may open; `users.list` shows the account's users. Wufoo has no OAuth: its Login route, which trades a user's email and password for their key, is for approved partners only, so it is left out.
+
+  Forms and reports are named by their hash (permanent) or their URL slug. Entries use API field ids (`Field1`, `Field105`...) from `forms.listFields`; checkbox, name, address and likert fields have one id per part. `entries.list` takes the Entry Manager's filters (`filters: [{ field, operator, value }]`, `match`), `sort` and `pageStart`/`pageSize` (at most 100).
+
+  Limits (wufoo.github.io/docs, "Restrictions" and "HTTP Status Codes"): "We currently restrict API usage per key, per day"; per Wufoo's pricing page a Free plan gets 100 requests a day, Starter 10,000, Professional 25,000, Advanced 50,000 and Ultimate 100,000. Past it Wufoo answers 421 "You have exceeded your daily API usage". Entry submissions are also limited to "50 submissions per Wufoo User in a 5 minute sliding window" (429 "Slow Down ... Try again in a few minutes"). Neither clears within seconds, so the plugin doesn't retry them and the error says which limit was hit.
+
+  Webhooks: `webhooks.add` points a form's new entries at a URL; webhooks need a paid plan (Wufoo: "PAID FEATURE: Integrations are only available on paid plans"; a free account gets 402). Wufoo signs nothing: each delivery carries the webhook's handshake key as the `HandshakeKey` form field. Store a handshake key on the account first as the webhook secret (`webhook_signature`; several, comma-separated, for an account with several webhooks), or pass `webhookSecret` for the default tenant. `webhooks.add` sends the first stored key as the new webhook's `handshakeKey` (the secret never passes through the agent) and refuses to run when none is stored. The destination receives that key, so point `webhooks.add` only at this tenant's own Corsair webhook URL. The plugin refuses a delivery whose `HandshakeKey` matches none of the stored keys. Deliveries name no account (without `metadata` not even the form), so give each tenant its own URL with `?tenantId=<tenant>`. Give each tenant handshake keys that no other tenant stores: a destination that receives tenant A's key could post entries to tenant B's URL if B stored the same key, and separate URLs don't stop that. This works with processWebhook (self-hosted); Hub delivery needs Hub support.
+examples:
+  read:
+    path: entries.list
+    title: Recent entries of a form
+    args: {"identifier": "s1afea8b1vk0jf7", "sort": "EntryId", "sortDirection": "DESC", "pageSize": 10}
+  write:
+    path: entries.submit
+    title: Submit an entry
+    args: {"identifier": "s1afea8b1vk0jf7", "fields": {"Field1": "Wufoo", "Field2": "Test", "Field105": "API-Test", "Field106": "42"}}
+apiExamples:
+  entries.count:
+    args: {"identifier": "s1afea8b1vk0jf7", "filters": [{"field": "EntryId", "operator": "Is_greater_than", "value": 1}, {"field": "EntryId", "operator": "Is_less_than", "value": 5}], "match": "AND"}
+  entries.list:
+    args: {"identifier": "wufoo-api-example", "sort": "EntryId", "sortDirection": "DESC"}
+  entries.submit:
+    args: {"identifier": "s1afea8b1vk0jf7", "fields": {"Field1": "Wufoo", "Field2": "Test", "Field105": "API-Test", "Field106": "42"}}
+  forms.countComments:
+    args: {"identifier": "s1afea8b1vk0jf7"}
+  forms.get:
+    args: {"identifier": "s1afea8b1vk0jf7", "includeTodayCount": true}
+  forms.list:
+    args: {"limit": 3, "page": 1}
+  forms.listComments:
+    args: {"identifier": "s1afea8b1vk0jf7", "entryId": 1}
+  forms.listFields:
+    args: {"identifier": "s1afea8b1vk0jf7"}
+  reports.countEntries:
+    args: {"identifier": "qa4d98l1ib9or7"}
+  reports.get:
+    args: {"identifier": "qa4d98l1ib9or7"}
+  reports.list:
+    args: {}
+  reports.listEntries:
+    args: {"identifier": "qa4d98l1ib9or7"}
+  reports.listFields:
+    args: {"identifier": "qa4d98l1ib9or7"}
+  reports.listWidgets:
+    args: {"identifier": "qa4d98l1ib9or7"}
+  users.list:
+    args: {}
+  webhooks.add:
+    args: {"identifier": "s1afea8b1vk0jf7", "url": "https://your-app.example.com/api/webhook?tenantId=acme", "metadata": true}
+  webhooks.delete:
+    args: {"identifier": "s1afea8b1vk0jf7", "webhookHash": "h1elg2i41wauer1"}

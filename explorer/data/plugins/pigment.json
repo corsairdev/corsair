@@ -1,0 +1,976 @@
+{
+  "id": "pigment",
+  "displayName": "Pigment",
+  "description": "Discover financial planning models, run configured imports and Data Flows, and exchange CSV exports and Application files.",
+  "npmPackageName": "@corsair-dev/pigment",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 19,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "finance",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "data_flows_key",
+        "export_key",
+        "files_key",
+        "import_key"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "pigment.api.dataFlows.getStatus",
+      "shortPath": "dataFlows.getStatus",
+      "description": "Check the state of a Data Flow execution by execution ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataFlowExecutionId",
+            "optional": false,
+            "type": "string",
+            "description": "The execution ID returned by the trigger Data Flow endpoint"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataFlowExecutionId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dataFlowId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completedAt",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "steps",
+            "optional": true,
+            "type": "{ executionOrder?: number | null, status?: string | null, configurationId?: string | null | null, executionId?: string | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.dataFlows.list",
+      "shortPath": "dataFlows.list",
+      "description": "List Data Flows in an Application using a Data Flows API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string",
+            "description": "The application whose Data Flows are listed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ dataFlowId?: string | null, name?: string | null, description?: string | null | null, applicationId?: string | null, steps?: { executionOrder?: number | null, configurationId?: string | null | null }[] | null }[]"
+      }
+    },
+    {
+      "path": "pigment.api.dataFlows.trigger",
+      "shortPath": "dataFlows.trigger",
+      "description": "Run a configured Data Flow and return its execution ID for polling.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataFlowId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the Data Flow to trigger"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataFlowExecutionId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.exports.downloadList",
+      "shortPath": "exports.downloadList",
+      "description": "Download a List Block in CSV format with the supplied export options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the list to export"
+          },
+          {
+            "key": "propertyTechnicalNames",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of the property technical to be exported. The properties will be exported in that order. If null, all properties of the list will be exported ordered by their technical name."
+          },
+          {
+            "key": "listFilter",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "List of modalities of the list to filter in. Empty or null means all."
+          },
+          {
+            "key": "propertyFilters",
+            "optional": true,
+            "type": "{ propertyTechnicalName: string, modalityIds: string[] }[] | null",
+            "description": "List of property filters."
+          },
+          {
+            "key": "friendlyHeaders",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, the exported CSV header will display list and properties friendly names. If null or false, it will display technical names."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "Legacy | Iso8601 | null",
+            "description": "Defines how Date values in the response should be formatted. In the /v1/ endpoints will default to Iso8601 if not provided."
+          },
+          {
+            "key": "fieldDelimiter",
+            "optional": true,
+            "type": "Semicolon | Comma | null",
+            "description": "Field separator, defaults to semicolon (;)"
+          },
+          {
+            "key": "decimalSeparator",
+            "optional": true,
+            "type": "Comma | Dot | null",
+            "description": "The decimal separator to use in the csv export. Defaults to dot (.)."
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "Utf8WithBom | Utf8WithoutBom | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.exports.downloadMetric",
+      "shortPath": "exports.downloadMetric",
+      "description": "Download a Metric Block in CSV format with the supplied export options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "metricId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the metric to export"
+          },
+          {
+            "key": "scenarios",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "IDs of scenarios to be exported. If null or empty, only the default scenario will be exported and the export won\"t have a scenario column."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ dimensionId: string, modalityIds: string[] }[] | null",
+            "description": "Deprecated - use the ExportFilter field instead. If both this and ExportFilter are not null, they are combined with an implicit AND. Empty filters are treated as including all values."
+          },
+          {
+            "key": "exportFilter",
+            "optional": true,
+            "type": "{ type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null } | null",
+            "description": "Recursive filter object which supports combining dimension and value filters"
+          },
+          {
+            "key": "friendlyHeaders",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, the exported CSV header will display metric friendly names. If null or not provided, it will display technical names."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "Legacy | Iso8601 | null",
+            "description": "Defines how Date values in the response should be formatted. In legacy endpoints, defaults to Legacy if not provided. In the /v1/ endpoints defaults to Iso8601 if not provided."
+          },
+          {
+            "key": "fieldDelimiter",
+            "optional": true,
+            "type": "Semicolon | Comma | null",
+            "description": "The field delimiter to use in the csv export. Defaults to semicolon (;)."
+          },
+          {
+            "key": "decimalSeparator",
+            "optional": true,
+            "type": "Comma | Dot | null",
+            "description": "The decimal separator to use in the csv export. Defaults to dot (.)."
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "Utf8WithBom | Utf8WithoutBom | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.exports.downloadTable",
+      "shortPath": "exports.downloadTable",
+      "description": "Download a Table Block in CSV format with the supplied export options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tableId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the table to export"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "scenarios",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "IDs of scenarios to be exported. If null or empty, only the default scenario will be exported and the export won't have a scenario column."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{ dimensionId: string, modalityIds: string[] }[] | null",
+            "description": "Deprecated - use the ExportFilter field instead. If both this and ExportFilter are not null, they are combined with an implicit AND. Empty filters are treated as including all values."
+          },
+          {
+            "key": "exportFilter",
+            "optional": true,
+            "type": "{ type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: { type: And | Or | Dimension | Value, and?: { type: And | Or | Dimension | Value, and?: (recursive)[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, or?: (recursive)[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null }[] | null, dimension?: { dimensionId: string, modalityIds: string[] } | null, value?: { metricId: string, condition: { type: LessThan | LessThanOrEqual | Equal | NotEqual | GreaterThan | GreaterThanOrEqual | IsNotBlank | In | NotIn, value?: string | number | number | boolean, values?: (string | number | number | boolean)[] | null } } | null } | null",
+            "description": "Recursive filter object which supports combining dimension and value filters"
+          },
+          {
+            "key": "friendlyHeaders",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "If true, the exported CSV header will display metric friendly names. If null or not provided, it will display technical names."
+          },
+          {
+            "key": "dateFormat",
+            "optional": true,
+            "type": "Legacy | Iso8601 | null",
+            "description": "Defines how Date values in the response should be formatted. In legacy endpoints, defaults to Legacy if not provided. In the /v1/ endpoints defaults to Iso8601 if not provided."
+          },
+          {
+            "key": "fieldDelimiter",
+            "optional": true,
+            "type": "Semicolon | Comma | null",
+            "description": "The field delimiter to use in the csv export. Defaults to semicolon (;)."
+          },
+          {
+            "key": "decimalSeparator",
+            "optional": true,
+            "type": "Comma | Dot | null",
+            "description": "The decimal separator to use in the csv export. Defaults to dot (.)."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ sourceId: string | null, type: DimensionField | ScenarioField | ValueField, displayName?: string | null, displayPropertyTechnicalName?: string | null }[] | null",
+            "description": "List of fields to be included in the output csv, each as a single column. When not provided, one column for each metric and one column for each metric dimension is generated, in a fixed order."
+          },
+          {
+            "key": "encoding",
+            "optional": true,
+            "type": "Utf8WithBom | Utf8WithoutBom | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.exports.downloadView",
+      "shortPath": "exports.downloadView",
+      "description": "Download the CSV for a saved View with an optional field delimiter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "viewId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the view to export"
+          },
+          {
+            "key": "fieldDelimiter",
+            "optional": true,
+            "type": "Semicolon | Comma",
+            "description": "The field delimiter to use in csv exports. Defaults to semicolon (;)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download the original content of a file in the selected Application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the file on Pigment to download."
+          },
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the Pigment application where the file is located."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.files.list",
+      "shortPath": "files.list",
+      "description": "List files in an Application and use the returned cursor to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the application to list files from."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The cursor used to retrieve the next page of file metadata."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ organizationId?: string | null, applicationId?: string | null, id?: string | null, displayFilename?: string | null, contentType?: string | null | null, mimeType?: string | null | null, sizeBytes?: number | null, uploadedBy?: string | null, uploadedAt?: string | null }[] | null"
+          },
+          {
+            "key": "nextCursor",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "hasMore",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload a file to an Application and return the newly created file metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the Pigment application the file should be uploaded to"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "organizationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "applicationId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "displayFilename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contentType",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "sizeBytes",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "uploadedBy",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uploadedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.imports.getStatus",
+      "shortPath": "imports.getStatus",
+      "description": "Check an import execution and optionally request the detailed import report.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "importId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the import, list data copy or metric data copy pipeline"
+          },
+          {
+            "key": "includedDetailedReport",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include detailed report with summary statistics (inserted, updated, deleted, skipped counts) and block type information. Defaults to false for performance reasons."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "importId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "completedAt",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "importStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorsDetails",
+            "optional": true,
+            "type": "{ name?: string | null, description?: string | null }[] | null | null"
+          },
+          {
+            "key": "detailedReport",
+            "optional": true,
+            "type": "{ blockType?: string | null, summary?: { insertedCount?: number | null, updatedCount?: number | null, deletedCount?: number | null, skippedCount?: number | null } | null, impactedBlocks?: { blockId?: string | null, scenarioId?: string | null | null, insertedCount?: number | null, updatedCount?: number | null, skippedData?: { count?: number | null, reason?: string | null, sourceColumnName?: string | null | null, samples?: string[] | null }[] | null, deletedCount?: number | null }[] | null, autoCreatedDimensionModalities?: { blockId?: string | null, count?: number | null }[] | null } | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.imports.trigger",
+      "shortPath": "imports.trigger",
+      "description": "Start a saved integration or Pigment Metric or List import and return the import ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configurationId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the import configuration to trigger"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "importId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.imports.triggerLooker",
+      "shortPath": "imports.triggerLooker",
+      "description": "Run an existing Looker import configuration and return the import ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configurationId",
+            "optional": false,
+            "type": "string",
+            "description": "The import configuration ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "importId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.imports.uploadCsv",
+      "shortPath": "imports.uploadCsv",
+      "description": "Send raw CSV bytes to a saved upload configuration and return the import ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "configurationId",
+            "optional": false,
+            "type": "string",
+            "description": "The import configuration ID"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file to upload."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "importId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pigment.api.metadata.listApplications",
+      "shortPath": "metadata.listApplications",
+      "description": "List Applications visible to the owner of the Modeling Metadata API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "pigment.api.metadata.listBlocks",
+      "shortPath": "metadata.listBlocks",
+      "description": "List Blocks available in the specified Application of the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the application ID to retrieve from.Í"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, type?: string | null }[]"
+      }
+    },
+    {
+      "path": "pigment.api.metadata.listImportConfigurations",
+      "shortPath": "metadata.listImportConfigurations",
+      "description": "Find saved import configurations attached to a Block by its Application and Block IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blockId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null }[]"
+      }
+    },
+    {
+      "path": "pigment.api.metadata.listSnapshots",
+      "shortPath": "metadata.listSnapshots",
+      "description": "List Application snapshots visible to the owner of the Modeling Metadata API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, status?: string | null, date?: string | null, applications?: { seedApplicationId?: string | null, cloneApplicationId?: string | null | null, name?: string | null }[] | null, dependencyApplications?: { seedApplicationId?: string | null | null, cloneApplicationId?: string | null, name?: string | null | null }[] | null, description?: string | null | null }[]"
+      }
+    },
+    {
+      "path": "pigment.api.metadata.listViews",
+      "shortPath": "metadata.listViews",
+      "description": "List saved Views in the specified Block of an Application.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "applicationId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blockId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, name?: string | null, type?: string | null }[]"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

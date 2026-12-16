@@ -1,0 +1,396 @@
+{
+  "id": "hubspot",
+  "name": "HubSpot",
+  "signin": {
+    "label": "HubSpot sign-in",
+    "text": "Sign in with HubSpot and pick the account. Your AI client works on your live CRM. An update changes a real contact, company or deal, and a delete is permanent. Your AI client never sees the token."
+  },
+  "compare": {
+    "h2": "HubSpot's own connector or Corsair",
+    "cols": ["HubSpot's connector"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Claude, ChatGPT, Gemini and Microsoft Copilot have a built-in HubSpot connector with no custom setup. For other clients, make a custom MCP connector in HubSpot and use its OAuth credentials with <code>https://mcp.hubspot.com</code>.",
+          "Add Corsair once, then sign in with HubSpot."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "CRM records, activities, content, conversations and marketing data, with read and write. It acts as you and follows your HubSpot permissions.",
+          "Contacts, companies, deals, tickets, engagements and static lists: search, read, create, update. Permanent delete is there too."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "HubSpot only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "HubSpot's remote MCP server docs",
+        "url": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/integrate-with-the-remote-hubspot-mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "deals.update",
+      "label": "Update a deal"
+    },
+    "destructive": {
+      "op": "contacts.delete",
+      "label": "Delete a contact permanently"
+    }
+  },
+  "stats": {
+    "total": 35,
+    "read": 19,
+    "write": 11,
+    "destructive": 5
+  },
+  "tools": {
+    "deals.search": {
+      "label": "Search deals",
+      "desc": "Find deals by text or filters.",
+      "risk": "read"
+    },
+    "deals.getMany": {
+      "label": "List deals",
+      "desc": "Deals in id order.",
+      "risk": "read"
+    },
+    "companies.searchByDomain": {
+      "label": "Find a company by domain",
+      "desc": "Exact match on the domain.",
+      "risk": "read"
+    },
+    "contacts.search": {
+      "label": "Search contacts",
+      "desc": "Find contacts by text or filters.",
+      "risk": "read"
+    },
+    "deals.update": {
+      "label": "Update a deal",
+      "desc": "Change a stage, an amount or a date. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "engagements.create": {
+      "label": "Log an engagement",
+      "desc": "Add an engagement to a contact, company or deal.",
+      "risk": "write"
+    },
+    "contacts.get": {
+      "label": "Get a contact",
+      "desc": "One contact with the properties you ask for.",
+      "risk": "read"
+    },
+    "tickets.create": {
+      "label": "Create a ticket",
+      "desc": "Open a new support ticket.",
+      "risk": "write"
+    },
+    "companies.get": {
+      "label": "Get a company",
+      "desc": "One company record.",
+      "risk": "read"
+    },
+    "contacts.create": {
+      "label": "Create a contact",
+      "desc": "Add a new contact.",
+      "risk": "write"
+    },
+    "contacts.getRecentlyCreated": {
+      "label": "List new contacts",
+      "desc": "Newest contacts first.",
+      "risk": "read"
+    },
+    "tickets.getMany": {
+      "label": "List tickets",
+      "desc": "Support tickets in id order.",
+      "risk": "read"
+    },
+    "contacts.delete": {
+      "label": "Delete a contact permanently",
+      "desc": "No undo. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "HubSpot MCP in Claude: when to use HubSpot's connector or Corsair",
+      "desc": "Use HubSpot in Claude through Corsair: summarise deals, find contacts, log notes. Compared with HubSpot's built-in Claude connector.",
+      "hero": "Add Corsair to Claude, sign in with HubSpot, and Claude can search your contacts and deals, summarise your pipeline and log engagements. If you only use HubSpot, HubSpot's own Claude connector is the simpler start.",
+      "approvalNote": "Updating a deal is only a write, so Claude changes it at once in Cautious mode. A permanent contact delete asks first. Use Strict to approve every deal change.",
+      "prompts": [
+        {
+          "q": "List the open deals closing this month, grouped by owner, and flag the ones with no activity for two weeks.",
+          "p": "Claude calls Search deals and List deals, then groups the result in a table. HubSpot stays as it is.",
+          "uses": ["deals.search", "deals.getMany"]
+        },
+        {
+          "q": "Find the company with the domain brightwater.example and summarise its contacts and open deals.",
+          "p": "Claude calls Find a company by domain, then Search contacts and Search deals for that company, and writes a short brief.",
+          "uses": [
+            "companies.searchByDomain",
+            "contacts.search",
+            "deals.search"
+          ]
+        },
+        {
+          "q": "Move the Kestrel renewal deal to 'Contract sent' and note that Dana Holt asked for a 5 percent discount.",
+          "p": "Claude calls Update a deal for the stage, then Log an engagement with the note. Cautious mode runs both without a pause.",
+          "uses": ["deals.update", "engagements.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "A built-in Claude connector. No custom setup.",
+          "Add Corsair as a custom connector, then sign in with HubSpot."
+        ],
+        "picks": [
+          {
+            "t": "<b>HubSpot is the only app you want in Claude?</b> Start with HubSpot's connector. It is built by HubSpot and needs no custom setup."
+          },
+          {
+            "t": "<b>HubSpot next to Gmail, Slack and Linear in one Claude chat, or approval before a deal change?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude change deals through Corsair?",
+          "a": "Yes. Create a deal and Update a deal are writes. They run in Cautious mode and need your approval in Strict mode."
+        },
+        {
+          "q": "Do I need Corsair if Claude already has a HubSpot connector?",
+          "a": "Not for HubSpot alone. HubSpot makes the connector in Claude's directory, and it reads and updates CRM records. Corsair is for HubSpot next to your other apps, behind one link with approval modes."
+        },
+        {
+          "q": "Can Claude delete HubSpot records?",
+          "a": "It can attempt one. Deleting a contact, company, deal, ticket or engagement is destructive and permanent. Cautious mode gives you an approval link first."
+        },
+        {
+          "q": "Does Claude see contacts I cannot see?",
+          "a": "No. Corsair calls HubSpot as the account you signed in with, so HubSpot's own permissions still apply."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "HubSpot MCP for Claude Code: add it in 2 commands",
+      "desc": "Add HubSpot to Claude Code through Corsair: check CRM data while you build an integration, log a deal note from the terminal. Compared with HubSpot's own MCP server.",
+      "hero": "Run two commands and sign in with HubSpot once. Claude Code can then read your CRM records while it builds against them in your repo.",
+      "approvalNote": "Creating a deal and updating a deal run in Cautious mode. Use Strict if Claude Code should ask before it touches your live CRM.",
+      "prompts": [
+        {
+          "q": "Get one real contact record and check that the TypeScript type in this repo covers every property it returns.",
+          "p": "Claude Code calls Search contacts and Get a contact, then compares the fields with your type file and fixes the type.",
+          "uses": ["contacts.search", "contacts.get"]
+        },
+        {
+          "q": "List the last ten deals created and write a test fixture with that shape in the test folder.",
+          "p": "Claude Code calls List deals and writes the fixture file in your terminal session. Names in the fixture are made up.",
+          "uses": ["deals.getMany"]
+        },
+        {
+          "q": "Update the 'Brightwater pilot' deal to 'Closed won' after the deploy to production succeeds.",
+          "p": "Claude Code runs your deploy script, then calls Update a deal. In Cautious mode the update runs at once.",
+          "uses": ["deals.update"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Make a custom connector in HubSpot, then add its OAuth credentials to Claude Code.",
+          "Two commands, then sign in with HubSpot."
+        ],
+        "picks": [
+          {
+            "t": "<b>You build only on HubSpot and can make a custom connector?</b> Go with HubSpot's server."
+          },
+          {
+            "t": "<b>HubSpot data next to GitHub, Sentry and Linear in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code read my whole CRM?",
+          "a": "It can search and page through contacts, companies, deals and tickets. Ask for the properties you need, because only default properties come back otherwise."
+        },
+        {
+          "q": "Is it safe to test against my live account?",
+          "a": "Reads are safe. Writes change real records, so use Strict or Read mode while you test."
+        },
+        {
+          "q": "Can Claude Code delete a test contact?",
+          "a": "It can attempt the call. The delete is permanent, and Cautious mode waits for your approval."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "HubSpot MCP in ChatGPT: HubSpot's connector or Corsair",
+      "desc": "Use HubSpot in ChatGPT through Corsair: pipeline reviews, contact lookups, ticket triage. Compared with HubSpot's built-in ChatGPT connector.",
+      "hero": "Add Corsair to ChatGPT, sign in with HubSpot, and ChatGPT can review your pipeline, look up contacts and open support tickets. For HubSpot alone, HubSpot's own ChatGPT connector is the easier start.",
+      "approvalNote": "Creating a ticket is a write and runs at once in Cautious mode. Strict holds the ticket until you approve it.",
+      "prompts": [
+        {
+          "q": "Show me the deals created in the last 30 days as a table with amount, stage and owner, then chart the amount by stage.",
+          "p": "ChatGPT calls Search deals, then draws a chart of the amounts by stage from the rows.",
+          "uses": ["deals.search"]
+        },
+        {
+          "q": "Who is the contact at northwind.example, and what is the latest activity with them?",
+          "p": "ChatGPT calls Find a company by domain and Search contacts, then summarises what the records show.",
+          "uses": ["companies.searchByDomain", "contacts.search"]
+        },
+        {
+          "q": "Open a support ticket for Salma Idris about a failed invoice export, high priority.",
+          "p": "ChatGPT calls Create a ticket. In Cautious mode the ticket appears in HubSpot at once.",
+          "uses": ["tickets.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "A built-in ChatGPT connector.",
+          "Add Corsair from ChatGPT's plugin directory, then sign in with HubSpot."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only HubSpot, in ChatGPT?</b> Pick HubSpot's connector. HubSpot builds it and keeps it up to date."
+          },
+          {
+            "t": "<b>HubSpot, your mail and your calendar in one ChatGPT chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will ChatGPT create HubSpot records without asking?",
+          "a": "It does so in Cautious mode. Creating is a write and writes run. Strict puts an approval link in front of each create."
+        },
+        {
+          "q": "Can ChatGPT chart my pipeline?",
+          "a": "Yes. Corsair returns the deal rows and ChatGPT draws the chart from them. Ask for the properties you want in the chart."
+        },
+        {
+          "q": "Does ChatGPT see support conversations?",
+          "a": "Corsair's HubSpot tools cover tickets, contacts, companies, deals and engagements. They are not a search over conversation threads."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "HubSpot MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add HubSpot to Cursor / Grok Build through Corsair: test an integration against real records, log notes from the editor. Compared with HubSpot's own MCP server.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with HubSpot. The agent can read real CRM records while it writes code for your sales tools.",
+      "approvalNote": "Updating a company is a write, so it runs in Cautious mode. Switch to Strict if the agent should ask before it edits CRM data.",
+      "prompts": [
+        {
+          "q": "Fetch one company by domain and use its fields to write the mapper in src/crm for our sync job.",
+          "p": "The agent calls Find a company by domain and Get a company, then writes the mapper file in your project.",
+          "uses": ["companies.searchByDomain", "companies.get"]
+        },
+        {
+          "q": "Create a test contact named Ivo Marsh and check that our webhook handler in this repo receives it.",
+          "p": "The agent calls Create a contact, then reads your handler logs from the terminal.",
+          "uses": ["contacts.create"]
+        },
+        {
+          "q": "List the newest contacts and flag any whose email domain our validation file would reject.",
+          "p": "The agent calls List new contacts and checks each domain against the rules in your validation file.",
+          "uses": ["contacts.getRecentlyCreated"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Make a custom connector in HubSpot and give its OAuth credentials to the client.",
+          "One link, then sign in with HubSpot."
+        ],
+        "picks": [
+          {
+            "t": "<b>HubSpot only, and you are happy to set up a custom connector?</b> Take HubSpot's server."
+          },
+          {
+            "t": "<b>HubSpot, GitHub and Linear for one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the test contact stay in HubSpot?",
+          "a": "Yes, until you remove it. Deleting it is a permanent, destructive call that asks first in Cautious mode."
+        },
+        {
+          "q": "Can I stop the agent from writing to HubSpot?",
+          "a": "Switch the link to Read. Writes and deletes are then refused and the agent can only read."
+        },
+        {
+          "q": "Does it work with a private app token?",
+          "a": "HubSpot supports sign-in and an API key in Corsair. Sign-in is the path these pages describe."
+        }
+      ]
+    },
+    "codex": {
+      "title": "HubSpot MCP for Codex: add it in 2 commands",
+      "desc": "Add HubSpot to Codex through Corsair: pull real CRM records into your tests, check a sync job. Compared with HubSpot's own MCP server.",
+      "hero": "Run one command, sign in with HubSpot, and Codex can read your contacts, companies and deals while it works on your CRM code from the terminal or the Codex app.",
+      "approvalNote": "Adding a contact to a list is a write and runs in Cautious mode. Strict holds each add until you approve.",
+      "prompts": [
+        {
+          "q": "Search HubSpot for deals over 50,000 that closed last quarter and check our revenue report script gives the same total.",
+          "p": "Codex calls Search deals, sums the amounts, and runs your report script in the terminal to compare.",
+          "uses": ["deals.search"]
+        },
+        {
+          "q": "Pull ten tickets and write a unit test for the ticket parser in this repo using that shape.",
+          "p": "Codex calls List tickets and writes the test file, then runs the test command.",
+          "uses": ["tickets.getMany"]
+        },
+        {
+          "q": "Log a note on the Ashgrove deal that the integration passed all tests on the main branch.",
+          "p": "Codex calls Log an engagement on the deal after your test run is green.",
+          "uses": ["engagements.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Make a custom connector in HubSpot, then add the server to Codex's config.",
+          "One command, then sign in with HubSpot."
+        ],
+        "picks": [
+          {
+            "t": "<b>You only need HubSpot and will make the custom connector?</b> Pick HubSpot's server."
+          },
+          {
+            "t": "<b>HubSpot together with GitHub and your error tracker in Codex?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "How many records can Codex read at once?",
+          "a": "Search returns up to 200 per page. Codex pages through the rest with the cursor the tool returns."
+        },
+        {
+          "q": "Which HubSpot account does Codex use?",
+          "a": "The account you signed in with. If you connected two HubSpot accounts in Corsair, name the one you mean in your prompt."
+        },
+        {
+          "q": "What happens on a delete request?",
+          "a": "In Cautious mode an approval link comes first. Strict and Read turn the call down, and Open lets it run."
+        }
+      ]
+    }
+  }
+}

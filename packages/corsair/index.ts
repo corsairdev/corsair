@@ -92,6 +92,10 @@ export {
 	readBodyRecord,
 	toExternalId,
 } from './core/webhooks/tenant-match-utils';
+export type {
+	EncryptedSearchOptions,
+	EncryptedSearchPrefilter,
+} from './db/kysely/orm';
 export {
 	type AnyCorsairInstance,
 	type FormFieldSchema,

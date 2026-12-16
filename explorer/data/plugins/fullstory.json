@@ -1,0 +1,3405 @@
+{
+  "id": "fullstory",
+  "displayName": "Fullstory",
+  "description": "Read user and session analytics, import events, manage privacy settings, and receive signed Fullstory webhooks.",
+  "npmPackageName": "@corsair-dev/fullstory",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 70,
+    "webhooks": 1,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "fullstory.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the account associated with the API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orgId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Org Id corresponding to the authenticated API key"
+          },
+          {
+            "key": "embedPartnerId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Embed Partner Id corresponding to the authenticated API key"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The email corresponding to the authenticated seat. This will be blank if the request used the legacy org key instead of a per-user key."
+          },
+          {
+            "key": "clientId",
+            "optional": true,
+            "type": "string | null",
+            "description": "The email corresponding to the authenticated seat. This will be blank if the request used the legacy org key instead of a per-user key."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Role associated with the api key"
+          },
+          {
+            "key": "scopes",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Scopes associated with the access token"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.annotations.create",
+      "shortPath": "annotations.create",
+      "description": "Create Annotation (POST /v2/annotations).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The annotation's text."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. The annotation's start time represented in ISO 8601 format. If not provided, the current Fullstory server time will be used."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. The annotation's end time represented in ISO 8601 format. If not provided, it will be set to the annotation's start_time. If provided, must be after start_time."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. A string representing the source or creator of this annotation, which will be displayed on the annotation's visualization."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string | null",
+            "description": "The annotation's text."
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null",
+            "description": "The annotation's start time represented in ISO 8601 format. If this was not set in the request, it will be set to Fullstory's server time."
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null",
+            "description": "The annotation's end time represented in ISO 8601 format. If this was not set in the request, it will be set the start_time field."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null",
+            "description": "The annotation's provided 'source' field."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "List Datasets (GET /v2beta/datasets).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "datasets",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.elementBlockRules.create",
+      "shortPath": "elementBlockRules.create",
+      "description": "Create Element Block Rule.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional header for making the request idempotent"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Human-readable name for the rule."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Administrator notes about this rule."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ selector: string, exception_selectors?: string[] }",
+            "description": "Defines what DOM elements the rule targets. The backup_selector field is output-only and ignored on input."
+          },
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "{ action: EXCLUDE | MASK | UNMASK, consent?: boolean, scope: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY }",
+            "description": "Defines what action the rule performs on matched elements."
+          },
+          {
+            "key": "platforms",
+            "optional": false,
+            "type": "(WEB | ANDROID | IOS)[]",
+            "description": "Which capture platforms this rule applies to. At least one platform must be specified."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server-generated unique identifier."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable name for the rule."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Administrator notes about this rule."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ selector?: string | null, exception_selectors?: string[] | null, backup_selector?: string | null } | null",
+            "description": "Defines which elements the rule targets using CSS selectors. For web, this matches DOM elements. For mobile platforms, this matches elements in the Fullstory mobile SDK's view hierarchy."
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "{ action?: string | null, consent?: boolean | null, scope?: string | null } | null",
+            "description": "Defines what action the rule performs on matched elements."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Which capture platforms this rule applies to."
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. Indicates which fields can be modified when updating this rule. EDITABLE_ANY: all fields can be changed (custom rules). EDITABLE_DESCRIPTION_ONLY: only the description can be changed. EDITABLE_DESCRIPTION_SCOPE_AND_EXCEPTIONS: the description, scope, and exception selectors can be changed."
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Output only. Identifies which built-in rule group this rule belongs to, if any. A value of 0 indicates a custom (user-created) rule. Non-zero values identify built-in rule groups such as Form Privacy or Mobile Unmask Rules."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. When this rule was created."
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. When this rule was last updated."
+          },
+          {
+            "key": "last_updated_by",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. The user who last updated this rule."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.elementBlockRules.delete",
+      "shortPath": "elementBlockRules.delete",
+      "description": "Delete Element Block Rule.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the element block rule to delete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "fullstory.api.elementBlockRules.get",
+      "shortPath": "elementBlockRules.get",
+      "description": "Get Element Block Rule.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the element block rule to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server-generated unique identifier."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable name for the rule."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Administrator notes about this rule."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ selector?: string | null, exception_selectors?: string[] | null, backup_selector?: string | null } | null",
+            "description": "Defines which elements the rule targets using CSS selectors. For web, this matches DOM elements. For mobile platforms, this matches elements in the Fullstory mobile SDK's view hierarchy."
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "{ action?: string | null, consent?: boolean | null, scope?: string | null } | null",
+            "description": "Defines what action the rule performs on matched elements."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Which capture platforms this rule applies to."
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. Indicates which fields can be modified when updating this rule. EDITABLE_ANY: all fields can be changed (custom rules). EDITABLE_DESCRIPTION_ONLY: only the description can be changed. EDITABLE_DESCRIPTION_SCOPE_AND_EXCEPTIONS: the description, scope, and exception selectors can be changed."
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Output only. Identifies which built-in rule group this rule belongs to, if any. A value of 0 indicates a custom (user-created) rule. Non-zero values identify built-in rule groups such as Form Privacy or Mobile Unmask Rules."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. When this rule was created."
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. When this rule was last updated."
+          },
+          {
+            "key": "last_updated_by",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. The user who last updated this rule."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.elementBlockRules.list",
+      "shortPath": "elementBlockRules.list",
+      "description": "List Element Block Rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination token returned from a previous list request. Omit for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, source?: { selector?: string | null, exception_selectors?: string[] | null, backup_selector?: string | null } | null, operation?: { action?: string | null, consent?: boolean | null, scope?: string | null } | null, platforms?: string[] | null, editable?: string | null, group_id?: number | null, created_at?: string | null, last_updated?: string | null, last_updated_by?: string | null }[] | null",
+            "description": "The list of element block rules."
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "string | null",
+            "description": "The total number of element block rules across all pages."
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "Pagination token for the next page of results. Null when there are no more results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.elementBlockRules.update",
+      "shortPath": "elementBlockRules.update",
+      "description": "Update Element Block Rule.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the element block rule to update."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Human-readable name for the rule."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Administrator notes about this rule."
+          },
+          {
+            "key": "source",
+            "optional": false,
+            "type": "{ selector: string, exception_selectors?: string[] }",
+            "description": "Defines what DOM elements the rule targets. The backup_selector field is output-only and ignored on input."
+          },
+          {
+            "key": "operation",
+            "optional": false,
+            "type": "{ action: EXCLUDE | MASK | UNMASK, consent?: boolean, scope: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY }",
+            "description": "Defines what action the rule performs on matched elements."
+          },
+          {
+            "key": "platforms",
+            "optional": false,
+            "type": "(WEB | ANDROID | IOS)[]",
+            "description": "Which capture platforms this rule applies to. At least one platform must be specified."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Server-generated unique identifier."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "Human-readable name for the rule."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Administrator notes about this rule."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ selector?: string | null, exception_selectors?: string[] | null, backup_selector?: string | null } | null",
+            "description": "Defines which elements the rule targets using CSS selectors. For web, this matches DOM elements. For mobile platforms, this matches elements in the Fullstory mobile SDK's view hierarchy."
+          },
+          {
+            "key": "operation",
+            "optional": true,
+            "type": "{ action?: string | null, consent?: boolean | null, scope?: string | null } | null",
+            "description": "Defines what action the rule performs on matched elements."
+          },
+          {
+            "key": "platforms",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Which capture platforms this rule applies to."
+          },
+          {
+            "key": "editable",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. Indicates which fields can be modified when updating this rule. EDITABLE_ANY: all fields can be changed (custom rules). EDITABLE_DESCRIPTION_ONLY: only the description can be changed. EDITABLE_DESCRIPTION_SCOPE_AND_EXCEPTIONS: the description, scope, and exception selectors can be changed."
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "number | null",
+            "description": "Output only. Identifies which built-in rule group this rule belongs to, if any. A value of 0 indicates a custom (user-created) rule. Non-zero values identify built-in rule groups such as Form Privacy or Mobile Unmask Rules."
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. When this rule was created."
+          },
+          {
+            "key": "last_updated",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. When this rule was last updated."
+          },
+          {
+            "key": "last_updated_by",
+            "optional": true,
+            "type": "string | null",
+            "description": "Output only. The user who last updated this rule."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create Event (POST /v2/events).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional header for making the request idempotent"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ uid?: string, id?: string }",
+            "description": "The user identifier. If `session.id` is provided, the `session.id` is enough to identify a session for which to create the event, and `user` will not be accepted. If `session.use_most_recent` is set to `true`, one and only one`user` field is required."
+          },
+          {
+            "key": "session",
+            "optional": true,
+            "type": "{ id?: string, use_most_recent?: boolean, uid?: string }",
+            "description": "The session identifier. If `use_most_recent` is specified to `true` then the most recent session within 30 minutes will be used. If no recent session is found or `use_most_recent` is `false` or not specified, then a session with the provided `id` would be used. If that session is not found or the `id` is not provided, then the events will be created without a session. Fullstory groups a session's events into a bounded number of internal \"pages\" as they're recorded. A session that has recorded an unusually large volume of activity can exhaust that internal limit; when that happens, `id`/`uid` targeting is rejected with `code: session_page_limit_exceeded` (send later events to a new session instead), while `use_most_recent` instead starts a new session for you automatically, with no error returned."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ browser?: { url?: string, user_agent?: string, initial_referrer?: string }, mobile?: { app_id?: string, app_version?: string, app_name?: string, build_variant?: string }, device?: { manufacturer?: string, model?: string, screen_width?: number, screen_height?: number, viewport_width?: number, viewport_height?: number }, location?: { country?: string, region?: string, city?: string, latitude?: number, longitude?: number, ip_address?: string } }",
+            "description": "The context in which the events are attached to."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "The event's name."
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. The event's timestamp represented in ISO 8601 format. If not provided, the current Fullstory server time will be used. It is recommended to always set the timestamp."
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{}",
+            "description": "Optional. The custom event's payload."
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ properties?: {} }",
+            "description": "Optional. Schema declaration, to define the structure of the data, the schema will override Fullstory's default type inference."
+          },
+          {
+            "key": "page_properties",
+            "optional": true,
+            "type": "{}",
+            "description": "Optional. Page-scoped properties that get denormalized onto all events on the page, enabling search and filtering by page-level metadata."
+          },
+          {
+            "key": "page_properties_schema",
+            "optional": true,
+            "type": "{ properties?: {} }",
+            "description": "Optional. Schema declaration for page_properties, to define the structure of the data. The schema will override Fullstory's default type inference."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "fullstory.api.events.createBatchEventsImportJob",
+      "shortPath": "events.createBatchEventsImportJob",
+      "description": "Create Events Batch Import.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional header for marking the request to be idempotent"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ user?: { uid?: string, id?: string }, session?: { id?: string, use_most_recent?: boolean, uid?: string }, context?: { browser?: { url?: string, user_agent?: string, initial_referrer?: string }, mobile?: { app_id?: string, app_version?: string, app_name?: string, build_variant?: string }, device?: { manufacturer?: string, model?: string, screen_width?: number, screen_height?: number, viewport_width?: number, viewport_height?: number }, location?: { country?: string, region?: string, city?: string, latitude?: number, longitude?: number, ip_address?: string } }, name: string, timestamp?: string, properties?: {}, schema?: { properties?: {} }, page_properties?: {}, page_properties_schema?: { properties?: {} } }[]",
+            "description": "The list of event requests that should be imported"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "{ context?: { browser?: { url?: string, user_agent?: string, initial_referrer?: string }, mobile?: { app_id?: string, app_version?: string, app_name?: string, build_variant?: string }, device?: { manufacturer?: string, model?: string, screen_width?: number, screen_height?: number, viewport_width?: number, viewport_height?: number }, location?: { country?: string, region?: string, city?: string, latitude?: number, longitude?: number, ip_address?: string } }, user?: { uid?: string, id?: string }, session?: { id?: string, use_most_recent?: boolean, uid?: string }, page_properties?: {}, page_properties_schema?: { properties?: {} } }",
+            "description": "If there is any `shared` data from the original import request that may have caused conflict with data from within this event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, created?: string | null, finished?: string | null } | null",
+            "description": "Information about the job that was initiated to import the list of events submitted."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.events.getBatchEventsImportErrors",
+      "shortPath": "events.getBatchEventsImportErrors",
+      "description": "Get Batch Import Errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID that can be used to check the status and retrieve results for the batch import"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "The token that can be used in a request to fetch the next page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results?: { message?: string | null, code?: string | null, event?: { user?: { uid?: string | null, id?: string | null } | null, session?: { id?: string | null, use_most_recent?: boolean | null, uid?: string | null } | null, context?: { browser?: { url?: string | null, user_agent?: string | null, initial_referrer?: string | null } | null, mobile?: { app_id?: string | null, app_version?: string | null, app_name?: string | null, build_variant?: string | null } | null, device?: { manufacturer?: string | null, model?: string | null, screen_width?: number | null, screen_height?: number | null, viewport_width?: number | null, viewport_height?: number | null } | null, location?: { country?: string | null, region?: string | null, city?: string | null, latitude?: number | null, longitude?: number | null, ip_address?: string | null } | null } | null, name?: string | null, timestamp?: string | null, properties?: {} | null, schema?: { properties?: {} | null } | null, page_properties?: {} | null, page_properties_schema?: { properties?: {} | null } | null } | null, shared?: { context?: { browser?: { url?: string | null, user_agent?: string | null, initial_referrer?: string | null } | null, mobile?: { app_id?: string | null, app_version?: string | null, app_name?: string | null, build_variant?: string | null } | null, device?: { manufacturer?: string | null, model?: string | null, screen_width?: number | null, screen_height?: number | null, viewport_width?: number | null, viewport_height?: number | null } | null, location?: { country?: string | null, region?: string | null, city?: string | null, latitude?: number | null, longitude?: number | null, ip_address?: string | null } | null } | null, user?: { uid?: string | null, id?: string | null } | null, session?: { id?: string | null, use_most_recent?: boolean | null, uid?: string | null } | null, page_properties?: {} | null, page_properties_schema?: { properties?: {} | null } | null } | null }[] | null, total_records?: string | null, next_page_token?: string | null } | any"
+      }
+    },
+    {
+      "path": "fullstory.api.events.getBatchEventsImports",
+      "shortPath": "events.getBatchEventsImports",
+      "description": "Get Batch Imported Events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID that can be used to check the status and retrieve results for the batch import"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "The token that can be used in a request to fetch the next page of results"
+          },
+          {
+            "key": "include_schema",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include the schema in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results?: { user?: { id?: string | null, uid?: string | null } | null, session?: { id?: string | null, uid?: string | null } | null, context?: { browser?: { url?: string | null, user_agent?: string | null, initial_referrer?: string | null } | null, mobile?: { app_id?: string | null, app_version?: string | null, app_name?: string | null, build_variant?: string | null } | null, device?: { manufacturer?: string | null, model?: string | null, screen_width?: number | null, screen_height?: number | null, viewport_width?: number | null, viewport_height?: number | null } | null, location?: { country?: string | null, region?: string | null, city?: string | null, latitude?: number | null, longitude?: number | null, ip_address?: string | null } | null } | null, name?: string | null, timestamp?: string | null, properties?: {} | null, schema?: { properties?: {} | null } | null }[] | null, total_records?: string | null, next_page_token?: string | null } | any"
+      }
+    },
+    {
+      "path": "fullstory.api.events.getBatchEventsImportStatus",
+      "shortPath": "events.getBatchEventsImportStatus",
+      "description": "Get Batch Import Job Details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID that can be used to check the status and retrieve results for the batch import"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imports",
+            "optional": true,
+            "type": "number | null",
+            "description": "The stats on the number of items imported successfully"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "number | null",
+            "description": "Only included for failed imports. The stats on the number of items that failed to be imported"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, created?: string | null, finished?: string | null } | null",
+            "description": "Information about the current state of the job"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.exports.getUserEvents",
+      "shortPath": "exports.getUserEvents",
+      "description": "Get User Events (GET /api/v1/export/userEvents).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string",
+            "description": "The application-specific ID you've given to the user. You will have passed that ID through the [FS.identify](/browser/identification/identify-users) Browser API function."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.exports.getUserPages",
+      "shortPath": "exports.getUserPages",
+      "description": "Get User Pages (GET /api/v1/export/userPages).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string",
+            "description": "The application-specific ID you've given to the user. You will have passed that ID through the [FS.identify](/browser/identification/identify-users/) Browser API function."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.extractionRules.archive",
+      "shortPath": "extractionRules.archive",
+      "description": "Archive Extraction Rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the rule to archive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, source?: { element?: { selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null, match_any_selector?: {} | null, named_element_id?: string | null, any_child?: {} | null, child_named_element_id?: string | null, child_selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null } | null, url?: { any?: boolean | null } | null, network?: { filters?: { request_url?: { regex?: { expression?: string | null } | null } | null, status?: { equals?: number | null, range?: { min?: number | null, max?: number | null } | null } | null, method?: { equals?: string | null, any_of?: { methods?: string[] | null } | null } | null }[] | null } | null } | null, mappings?: { element_value?: { attribute?: { attribute?: string | null, include_ancestors?: boolean | null } | null, inner_text?: boolean | null } | null, url_value?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, static_value?: { value?: string | null } | null, network_value?: { method?: boolean | null, url?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, duration_ms?: boolean | null, status?: boolean | null, request_body_size?: boolean | null, response_body_size?: boolean | null, request_header?: { name?: string | null } | null, response_header?: { name?: string | null } | null, request_body?: { path?: string[] | null } | null, response_body?: { path?: string[] | null } | null } | null, target?: { api_name?: boolean | null, uid?: boolean | null, email?: boolean | null, display_name?: boolean | null, property?: { name?: string | null, data_type?: string | null } | null } | null, operation?: { regex?: { expression?: string | null, format?: string | null } | null } | null }[] | null, created_at?: string | null, updated_at?: string | null, archived?: boolean | null, etag?: string | null, scope?: string | null } | null",
+            "description": "ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample."
+          },
+          {
+            "key": "active_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "active_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.extractionRules.create",
+      "shortPath": "extractionRules.create",
+      "description": "Create Extraction Rule.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": false,
+            "type": "{ name: string, description?: string, source: { element?: { selectors?: { selectors?: { platform: (UNSPECIFIED | WEB | IOS | ANDROID)[], selector: string }[] }, match_any_selector?: {}, named_element_id?: string, any_child?: {}, child_named_element_id?: string, child_selectors?: { selectors?: { platform: (UNSPECIFIED | WEB | IOS | ANDROID)[], selector: string }[] } }, url?: { any?: boolean }, network?: { filters?: { request_url?: { regex?: { expression: string } }, status?: { equals?: number, range?: { min: number, max: number } }, method?: { equals?: UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE, any_of?: { methods?: (UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE)[] } } }[] } }, mappings: { element_value?: { attribute?: { attribute: string, include_ancestors?: boolean }, inner_text?: boolean }, url_value?: { full?: boolean, path?: boolean, host?: boolean, query?: string, fragment?: boolean }, static_value?: { value: string }, network_value?: { method?: boolean, url?: { full?: boolean, path?: boolean, host?: boolean, query?: string, fragment?: boolean }, duration_ms?: boolean, status?: boolean, request_body_size?: boolean, response_body_size?: boolean, request_header?: { name: string }, response_header?: { name: string }, request_body?: { path: string[] }, response_body?: { path: string[] } }, target: { api_name?: boolean, uid?: boolean, email?: boolean, display_name?: boolean, property?: { name: string, data_type: UNSPECIFIED | BOOLEAN | DATE | INTEGER | FLOAT | STRING | BOOLEANS | DATES | INTEGERS | FLOATS | STRINGS } }, operation?: { regex?: { expression: string, format?: string } } }[], scope: UNSPECIFIED | PAGE | USER | ELEMENT | REQUEST | EVENT }",
+            "description": "ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, source?: { element?: { selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null, match_any_selector?: {} | null, named_element_id?: string | null, any_child?: {} | null, child_named_element_id?: string | null, child_selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null } | null, url?: { any?: boolean | null } | null, network?: { filters?: { request_url?: { regex?: { expression?: string | null } | null } | null, status?: { equals?: number | null, range?: { min?: number | null, max?: number | null } | null } | null, method?: { equals?: string | null, any_of?: { methods?: string[] | null } | null } | null }[] | null } | null } | null, mappings?: { element_value?: { attribute?: { attribute?: string | null, include_ancestors?: boolean | null } | null, inner_text?: boolean | null } | null, url_value?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, static_value?: { value?: string | null } | null, network_value?: { method?: boolean | null, url?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, duration_ms?: boolean | null, status?: boolean | null, request_body_size?: boolean | null, response_body_size?: boolean | null, request_header?: { name?: string | null } | null, response_header?: { name?: string | null } | null, request_body?: { path?: string[] | null } | null, response_body?: { path?: string[] | null } | null } | null, target?: { api_name?: boolean | null, uid?: boolean | null, email?: boolean | null, display_name?: boolean | null, property?: { name?: string | null, data_type?: string | null } | null } | null, operation?: { regex?: { expression?: string | null, format?: string | null } | null } | null }[] | null, created_at?: string | null, updated_at?: string | null, archived?: boolean | null, etag?: string | null, scope?: string | null } | null",
+            "description": "ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample."
+          },
+          {
+            "key": "active_limit",
+            "optional": true,
+            "type": "number | null",
+            "description": "The maximum number of active (non-archived) rules allowed for this organization."
+          },
+          {
+            "key": "active_count",
+            "optional": true,
+            "type": "number | null",
+            "description": "The current number of active (non-archived) rules after this operation."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.extractionRules.get",
+      "shortPath": "extractionRules.get",
+      "description": "Get Extraction Rule (GET /v2beta/extraction/rules/{id}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the rule to retrieve."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, source?: { element?: { selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null, match_any_selector?: {} | null, named_element_id?: string | null, any_child?: {} | null, child_named_element_id?: string | null, child_selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null } | null, url?: { any?: boolean | null } | null, network?: { filters?: { request_url?: { regex?: { expression?: string | null } | null } | null, status?: { equals?: number | null, range?: { min?: number | null, max?: number | null } | null } | null, method?: { equals?: string | null, any_of?: { methods?: string[] | null } | null } | null }[] | null } | null } | null, mappings?: { element_value?: { attribute?: { attribute?: string | null, include_ancestors?: boolean | null } | null, inner_text?: boolean | null } | null, url_value?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, static_value?: { value?: string | null } | null, network_value?: { method?: boolean | null, url?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, duration_ms?: boolean | null, status?: boolean | null, request_body_size?: boolean | null, response_body_size?: boolean | null, request_header?: { name?: string | null } | null, response_header?: { name?: string | null } | null, request_body?: { path?: string[] | null } | null, response_body?: { path?: string[] | null } | null } | null, target?: { api_name?: boolean | null, uid?: boolean | null, email?: boolean | null, display_name?: boolean | null, property?: { name?: string | null, data_type?: string | null } | null } | null, operation?: { regex?: { expression?: string | null, format?: string | null } | null } | null }[] | null, created_at?: string | null, updated_at?: string | null, archived?: boolean | null, etag?: string | null, scope?: string | null } | null",
+            "description": "ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.extractionRules.list",
+      "shortPath": "extractionRules.list",
+      "description": "List Extraction Rules.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "property_name",
+            "optional": true,
+            "type": "string",
+            "description": "Filter to rules that target the specified property name."
+          },
+          {
+            "key": "include_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, include archived rules in the results. Defaults to false."
+          },
+          {
+            "key": "scope",
+            "optional": false,
+            "type": "UNSPECIFIED | PAGE | USER | ELEMENT | REQUEST | EVENT",
+            "description": "Required. PAGE and USER list property extraction rules; ELEMENT lists element property rules only. - PAGE: Write to page-scoped properties. - USER: Write to user-scoped properties. - ELEMENT: Write to element-scoped properties. - REQUEST: Write to request-scoped properties, captured on the network request event. Only valid with a network source. - EVENT: Emit a custom event built from the extracted values. Exactly one mapping must target api_name (the event name); remaining mappings become event properties. Only valid with a network source today."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rules",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, source?: { element?: { selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null, match_any_selector?: {} | null, named_element_id?: string | null, any_child?: {} | null, child_named_element_id?: string | null, child_selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null } | null, url?: { any?: boolean | null } | null, network?: { filters?: { request_url?: { regex?: { expression?: string | null } | null } | null, status?: { equals?: number | null, range?: { min?: number | null, max?: number | null } | null } | null, method?: { equals?: string | null, any_of?: { methods?: string[] | null } | null } | null }[] | null } | null } | null, mappings?: { element_value?: { attribute?: { attribute?: string | null, include_ancestors?: boolean | null } | null, inner_text?: boolean | null } | null, url_value?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, static_value?: { value?: string | null } | null, network_value?: { method?: boolean | null, url?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, duration_ms?: boolean | null, status?: boolean | null, request_body_size?: boolean | null, response_body_size?: boolean | null, request_header?: { name?: string | null } | null, response_header?: { name?: string | null } | null, request_body?: { path?: string[] | null } | null, response_body?: { path?: string[] | null } | null } | null, target?: { api_name?: boolean | null, uid?: boolean | null, email?: boolean | null, display_name?: boolean | null, property?: { name?: string | null, data_type?: string | null } | null } | null, operation?: { regex?: { expression?: string | null, format?: string | null } | null } | null }[] | null, created_at?: string | null, updated_at?: string | null, archived?: boolean | null, etag?: string | null, scope?: string | null }[] | null",
+            "description": "The rules matching the request filters."
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "number | null",
+            "description": "The total number of rules matching the request filters."
+          },
+          {
+            "key": "usage_by_scope",
+            "optional": true,
+            "type": "{ scope?: string | null, active_limit?: number | null, active_count?: number | null, unrepresented_count?: number | null }[] | null",
+            "description": "Per storage scope: org-wide active limits and counts, plus how many rules returned for this list are unrepresentable in the public API for that scope."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.extractionRules.unarchive",
+      "shortPath": "extractionRules.unarchive",
+      "description": "Unarchive Extraction Rule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the rule to unarchive."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, source?: { element?: { selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null, match_any_selector?: {} | null, named_element_id?: string | null, any_child?: {} | null, child_named_element_id?: string | null, child_selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null } | null, url?: { any?: boolean | null } | null, network?: { filters?: { request_url?: { regex?: { expression?: string | null } | null } | null, status?: { equals?: number | null, range?: { min?: number | null, max?: number | null } | null } | null, method?: { equals?: string | null, any_of?: { methods?: string[] | null } | null } | null }[] | null } | null } | null, mappings?: { element_value?: { attribute?: { attribute?: string | null, include_ancestors?: boolean | null } | null, inner_text?: boolean | null } | null, url_value?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, static_value?: { value?: string | null } | null, network_value?: { method?: boolean | null, url?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, duration_ms?: boolean | null, status?: boolean | null, request_body_size?: boolean | null, response_body_size?: boolean | null, request_header?: { name?: string | null } | null, response_header?: { name?: string | null } | null, request_body?: { path?: string[] | null } | null, response_body?: { path?: string[] | null } | null } | null, target?: { api_name?: boolean | null, uid?: boolean | null, email?: boolean | null, display_name?: boolean | null, property?: { name?: string | null, data_type?: string | null } | null } | null, operation?: { regex?: { expression?: string | null, format?: string | null } | null } | null }[] | null, created_at?: string | null, updated_at?: string | null, archived?: boolean | null, etag?: string | null, scope?: string | null } | null",
+            "description": "ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample."
+          },
+          {
+            "key": "active_limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "active_count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.extractionRules.update",
+      "shortPath": "extractionRules.update",
+      "description": "Update Extraction Rule.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the rule to update (also encoded in the URL path)."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "Deprecated. Ignored by the server; concurrent writes are last-write-wins."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New display name. Omit this field entirely to leave the name unchanged."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. Omit to leave unchanged; set value to \"\" to clear."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "{ element?: { selectors?: { selectors?: { platform: (UNSPECIFIED | WEB | IOS | ANDROID)[], selector: string }[] }, match_any_selector?: {}, named_element_id?: string, any_child?: {}, child_named_element_id?: string, child_selectors?: { selectors?: { platform: (UNSPECIFIED | WEB | IOS | ANDROID)[], selector: string }[] } }, url?: { any?: boolean }, network?: { filters?: { request_url?: { regex?: { expression: string } }, status?: { equals?: number, range?: { min: number, max: number } }, method?: { equals?: UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE, any_of?: { methods?: (UNSPECIFIED | GET | HEAD | POST | PUT | PATCH | DELETE | CONNECT | OPTIONS | TRACE)[] } } }[] } }",
+            "description": "When set, replaces the rule source (element selectors or URL settings) entirely."
+          },
+          {
+            "key": "mappings",
+            "optional": true,
+            "type": "{ mappings?: { element_value?: { attribute?: { attribute: string, include_ancestors?: boolean }, inner_text?: boolean }, url_value?: { full?: boolean, path?: boolean, host?: boolean, query?: string, fragment?: boolean }, static_value?: { value: string }, network_value?: { method?: boolean, url?: { full?: boolean, path?: boolean, host?: boolean, query?: string, fragment?: boolean }, duration_ms?: boolean, status?: boolean, request_body_size?: boolean, response_body_size?: boolean, request_header?: { name: string }, response_header?: { name: string }, request_body?: { path: string[] }, response_body?: { path: string[] } }, target: { api_name?: boolean, uid?: boolean, email?: boolean, display_name?: boolean, property?: { name: string, data_type: UNSPECIFIED | BOOLEAN | DATE | INTEGER | FLOAT | STRING | BOOLEANS | DATES | INTEGERS | FLOATS | STRINGS } }, operation?: { regex?: { expression: string, format?: string } } }[] }",
+            "description": "When set, replaces the mappings list entirely (not field-by-field / not merge-by-element)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rule",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, description?: string | null, source?: { element?: { selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null, match_any_selector?: {} | null, named_element_id?: string | null, any_child?: {} | null, child_named_element_id?: string | null, child_selectors?: { selectors?: { platform?: string[] | null, selector?: string | null }[] | null } | null } | null, url?: { any?: boolean | null } | null, network?: { filters?: { request_url?: { regex?: { expression?: string | null } | null } | null, status?: { equals?: number | null, range?: { min?: number | null, max?: number | null } | null } | null, method?: { equals?: string | null, any_of?: { methods?: string[] | null } | null } | null }[] | null } | null } | null, mappings?: { element_value?: { attribute?: { attribute?: string | null, include_ancestors?: boolean | null } | null, inner_text?: boolean | null } | null, url_value?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, static_value?: { value?: string | null } | null, network_value?: { method?: boolean | null, url?: { full?: boolean | null, path?: boolean | null, host?: boolean | null, query?: string | null, fragment?: boolean | null } | null, duration_ms?: boolean | null, status?: boolean | null, request_body_size?: boolean | null, response_body_size?: boolean | null, request_header?: { name?: string | null } | null, response_header?: { name?: string | null } | null, request_body?: { path?: string[] | null } | null, response_body?: { path?: string[] | null } | null } | null, target?: { api_name?: boolean | null, uid?: boolean | null, email?: boolean | null, display_name?: boolean | null, property?: { name?: string | null, data_type?: string | null } | null } | null, operation?: { regex?: { expression?: string | null, format?: string | null } | null } | null }[] | null, created_at?: string | null, updated_at?: string | null, archived?: boolean | null, etag?: string | null, scope?: string | null } | null",
+            "description": "ExtractionRule defines a rule for capturing structured data from page elements or URLs into named properties. Each rule has a source (where to look), a scope (where to write), and one or more mappings (what to extract). OpenAPI note: field-level examples on oneof arms are merged into a single invalid sample by protoc-gen-openapiv2. Keep this schema example as one coherent, valid element-source rule. Network / URL shapes belong in intro worked examples, not in this composite sample."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.operations.cancel",
+      "shortPath": "operations.cancel",
+      "description": "Cancel Operation (POST /operations/v1/{id}/cancel).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the initiated operation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "fullstory.api.operations.getOperationStatus",
+      "shortPath": "operations.getOperationStatus",
+      "description": "Get Operation (GET /operations/v1/{id}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the initiated operation"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The id of the operation."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null",
+            "description": "The type of the operation."
+          },
+          {
+            "key": "details",
+            "optional": true,
+            "type": "{} | null",
+            "description": "May contain additional information about the operation. See [Operation Results and Details](../operation-results-and-details) for operation specific information."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{} | null",
+            "description": "If the operation produces results and the operation completed successfully, this will contain information relevant to the type of operation. See [Operation Results and Details](../operation-results-and-details) for operation specific information."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null",
+            "description": "The current state of the operation."
+          },
+          {
+            "key": "errorDetails",
+            "optional": true,
+            "type": "string | null",
+            "description": "If the state is `FAILED`, this will contain a message describing why the operation failed."
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "UTC RFC 3339 timestamp for when the operation was scheduled."
+          },
+          {
+            "key": "finishedAt",
+            "optional": true,
+            "type": "string | null",
+            "description": "UTC RFC 3339 timestamp for when the operation finished, either successfully or with an error."
+          },
+          {
+            "key": "estimatePctComplete",
+            "optional": true,
+            "type": "number | null",
+            "description": "A number from 0 to 100 that indicates an estimation of how much progress has been made on a pending operation."
+          },
+          {
+            "key": "step",
+            "optional": true,
+            "type": "string | null",
+            "description": "Indicator of the operation's current step which can provide non-quantitative information about an operation's progress."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.operations.list",
+      "shortPath": "operations.list",
+      "description": "List Operation (GET /operations/v1).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Optional pagination token for retrieving further results from a known state. List params should not change between consecutive paginated requests (limit is an exception)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optional limit to the number of operations returned. If not specified, the max (100) operations are returned."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "PENDING | COMPLETED | FAILED",
+            "description": "If set, filters the returned operations to include only those in the given state."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "DELETE_USER | SEARCH_EXPORT | DELETE_SESSION | DELETE_SEGMENT_SESSIONS | DELETE_SEGMENT_USERS",
+            "description": "If set, filters the returned operations to include only those with the given type."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operations",
+            "optional": true,
+            "type": "{ id?: string | null, type?: string | null, details?: {} | null, results?: {} | null, state?: string | null, errorDetails?: string | null, createdAt?: string | null, finishedAt?: string | null, estimatePctComplete?: number | null, step?: string | null }[] | null",
+            "description": "The list of matching operations up to the limit. If empty, no operations matched."
+          },
+          {
+            "key": "nextPaginationToken",
+            "optional": true,
+            "type": "string | null",
+            "description": "If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.organization.getQuotas",
+      "shortPath": "organization.getQuotas",
+      "description": "Get Quota (GET /v2/organization/quotas).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_quota",
+            "optional": true,
+            "type": "{ usage?: string | null, limit?: string | null, period_start?: string | null, period_end?: string | null } | null",
+            "description": "Session quota usage for the current billing cycle"
+          },
+          {
+            "key": "server_event_quota",
+            "optional": true,
+            "type": "{ usage?: string | null, limit?: string | null, period_start?: string | null, period_end?: string | null } | null",
+            "description": "Server-side event quota usage for the current billing cycle"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.search.getSearchExportResults",
+      "shortPath": "search.getSearchExportResults",
+      "description": "Get Export Results (GET /search/v1/exports/{id}/results).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Unique identifier of the search export. This ID is typically retrieved as a result of a SEARCH_EXPORT operation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null",
+            "description": "Location provides a URI pointing to the export file. The URI is only valid until expires time."
+          },
+          {
+            "key": "expires",
+            "optional": true,
+            "type": "string | null",
+            "description": "The UTC time at which the location link expires."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.segments.createSegmentExport",
+      "shortPath": "segments.createSegmentExport",
+      "description": "Create Export (POST /segments/v1/exports).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segmentId",
+            "optional": false,
+            "type": "string",
+            "description": "An Id for a segment as returned from the [list segments](../list-segments) API endpoint or found in the url path of the segment. This can include built-in segment Ids such as the \"everyone\" segment."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "TYPE_EVENT | TYPE_INDIVIDUAL",
+            "description": "Which kind of data to export. `TYPE_EVENT` will export the event data for the corresponding segment and `TYPE_INDIVIDUAL` will export individuals in the segment."
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "FORMAT_NDJSON | FORMAT_CSV | FORMAT_JSON",
+            "description": "Determines the data format of the export. Options are `FORMAT_JSON`, `FORMAT_CSV`, and `FORMAT_NDJSON`. **Note**: If using CSV format, it is highly recommended that `fields` are also explicitly provided. Since new fields will be added as Fullstory adds more features, providing explicit fields will result in deterministic headers. For a single version of the API, fields will never be removed or renamed."
+          },
+          {
+            "key": "timeRange",
+            "optional": false,
+            "type": "{ start?: string, end?: string }",
+            "description": "Restricts the exported data to the provided time range. For `TYPE_EVENT` exports, this is based on the `EventStart` time. For `TYPE_INDIVIDUAL`, only users that performed events within the provided time range are exported. **Note**: this does not have any effect on the underlying segment's time range."
+          },
+          {
+            "key": "segmentTimeRange",
+            "optional": true,
+            "type": "{ start?: string, end?: string }",
+            "description": "If provided, this time range overrides the time range for the provided segment."
+          },
+          {
+            "key": "now",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone will be used for calculating relative dates (defaults to UTC). If provided, it must be a valid IANA timezone."
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string[]",
+            "description": "Restricts the set of fields that are included in the export. If unspecified, all fields will be exported. Custom variables (such as user and custom event properties) can also be specified. These should be specified like `user_MyUserVar_str` or `evt_MyEventVar_int`. You can also get all of these by specifying them as like: `user_*` or `evt_*`. **Note**: This is not a general glob pattern, just a special value. If unspecified or empty, the default set of fields and all custom variables will be exported."
+          },
+          {
+            "key": "eventDetails",
+            "optional": true,
+            "type": "{ scope?: SCOPE_EVENTS | SCOPE_INDIVIDUALS | SCOPE_SESSIONS | SCOPE_PAGES }",
+            "description": "If the export type is `TYPE_EVENT` the `scope` field specifies \"scope\" of the events to be exported relative to the events matching the segment’s event filters."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "operationId",
+            "optional": true,
+            "type": "string | null",
+            "description": "OperationId can be used with the [operations API](../../operations/get-operation-status) to track the status of the export."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.segments.get",
+      "shortPath": "segments.get",
+      "description": "Get Segment (GET /segments/v1/{id}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The ID of the segment to be retrieved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique identifier for the segment."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The display name of the segment."
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string | null",
+            "description": "The email associated with the Fullstory user who created the segment."
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "UTC RFC 3339 timestamp for when the segment was created. Will not be present for built-in segments."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "URL for the corresponding segment in the Fullstory app."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.segments.list",
+      "shortPath": "segments.list",
+      "description": "List Segments (GET /segments/v1).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optionally limit the number of segments returned. Defaults to 20. The max limit for a single page is 100."
+          },
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Optional pagination token for retrieving more results. List params should not change between consecutive paginated requests (limit is an exception)."
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "string",
+            "description": "If set, filters the returned segments by the provided creator. This should be an email associated with a Fullstory account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "segments",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, creator?: string | null, created?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "nextPaginationToken",
+            "optional": true,
+            "type": "string | null",
+            "description": "If present, then there are more results which can be retrieved by making another request with this token as the `pagination_token`."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.createProfile",
+      "shortPath": "sessions.createProfile",
+      "description": "Create Profile (POST /v2/visit_profile).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slice",
+            "optional": true,
+            "type": "{ mode?: UNSPECIFIED | FIRST | LAST, event_limit?: number, duration_limit_ms?: string, start_timestamp?: string, end_timestamp?: string }"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[], exclude_org_context?: boolean, exclude_user_context?: boolean, exclude_location?: boolean, exclude_device?: boolean, exclude_descriptions?: boolean }"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ exclude_types?: string[], include_types?: string[], exclude_defined_events?: boolean, exclude_api_events?: boolean, exclude_event_timestamps?: boolean, exclude_selectors?: boolean, include_selector_tags?: boolean, trim_to_last_n_selectors?: number, include_tab_index?: boolean, include_descriptions?: boolean }"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ enable_event_cache?: boolean }"
+          },
+          {
+            "key": "llm",
+            "optional": true,
+            "type": "{ pre_prompt?: string, post_prompt?: string, temperature?: number, response_schema?: { type?: OPENAPI_TYPE_UNSPECIFIED | STRING | NUMBER | INTEGER | BOOLEAN | ARRAY | OBJECT, title?: string, description?: string, items?: {}, properties?: Record<string, {}>, required?: string[], nullable?: boolean, enum?: string[], format?: string } }",
+            "description": "Configuration used to select the LLM model and related prompt and inference options."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The display name of the profile."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "Delete Profile (DELETE /v2/visit_profile/{id}).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.generateContext",
+      "shortPath": "sessions.generateContext",
+      "description": "Generate Context (POST /v2/sessions/{session_id}/context).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API)."
+          },
+          {
+            "key": "slice",
+            "optional": true,
+            "type": "{ mode?: UNSPECIFIED | FIRST | LAST, event_limit?: number, duration_limit_ms?: string, start_timestamp?: string, end_timestamp?: string }"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[], exclude_org_context?: boolean, exclude_user_context?: boolean, exclude_location?: boolean, exclude_device?: boolean, exclude_descriptions?: boolean }"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ exclude_types?: string[], include_types?: string[], exclude_defined_events?: boolean, exclude_api_events?: boolean, exclude_event_timestamps?: boolean, exclude_selectors?: boolean, include_selector_tags?: boolean, trim_to_last_n_selectors?: number, include_tab_index?: boolean, include_descriptions?: boolean }"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ enable_event_cache?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "context_data",
+            "optional": true,
+            "type": "{ context?: { session_id?: string | null, session_url?: string | null, org_context?: { org_id?: string | null, name?: string | null, industry?: string | null, domain?: string | null, country?: string | null } | null, user_context?: { user_uid?: string | null, display_name?: string | null, email?: string | null, properties?: Record<string, string> | null } | null, location_context?: { country?: string | null, region?: string | null, city?: string | null } | null, device_context?: { browser?: string | null, operating_system?: string | null, screen_size?: { height_pixels?: number | null, width_pixels?: number | null } | null, viewport_size?: { height_pixels?: number | null, width_pixels?: number | null } | null } | null, session_created_at?: string | null } | null, pages?: { url?: string | null, title?: string | null, events?: { type?: string | null, description?: string | null, timestamp?: string | null, screenshot_url?: string | null, content?: string | null, properties?: {} | null }[] | null, tab?: number | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.generateSummary",
+      "shortPath": "sessions.generateSummary",
+      "description": "Generate Summary (GET /v2/sessions/{session_id}/summary).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API)."
+          },
+          {
+            "key": "config_profile",
+            "optional": true,
+            "type": "string",
+            "description": "The `id` value returned from [Create Profile](/server/sessions/create-profile/). If no `config_profile` is provided, a simple synopsis of the user's experience will be returned."
+          },
+          {
+            "key": "end_timestamp",
+            "optional": true,
+            "type": "string",
+            "description": "If specified, only events before this timestamp will be included in the context."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "The structured LLM response as key-value pairs, populated when a response_schema is configured. Each key corresponds to a property defined in the schema, and values conform to the schema's type constraints."
+          },
+          {
+            "key": "response_schema",
+            "optional": true,
+            "type": "{ type?: string | null, title?: string | null, description?: string | null, items?: {} | null, properties?: Record<string, {}> | null, required?: string[] | null, nullable?: boolean | null, enum?: string[] | null, format?: string | null } | null",
+            "description": "Echoes the structured response schema used, enabling clients to validate/interpret the dynamic response map."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.generateSummaryWithOverrides",
+      "shortPath": "sessions.generateSummaryWithOverrides",
+      "description": "Generate Summary With Overrides.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API)."
+          },
+          {
+            "key": "config_profile",
+            "optional": true,
+            "type": "string",
+            "description": "The `id` value returned from [Create Profile](/server/sessions/create-profile/). If no `config_profile` is provided, a simple synopsis of the user's experience will be returned."
+          },
+          {
+            "key": "slice",
+            "optional": true,
+            "type": "{ mode?: UNSPECIFIED | FIRST | LAST, event_limit?: number, duration_limit_ms?: string, start_timestamp?: string, end_timestamp?: string }",
+            "description": "Optional override for session event slicing. Fields set here are merged on top of the existing profile's slice configuration."
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[], exclude_org_context?: boolean, exclude_user_context?: boolean, exclude_location?: boolean, exclude_device?: boolean, exclude_descriptions?: boolean }",
+            "description": "Optional override for session context inclusion/exclusion. Fields set here are merged on top of the existing profile's context configuration."
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ exclude_types?: string[], include_types?: string[], exclude_defined_events?: boolean, exclude_api_events?: boolean, exclude_event_timestamps?: boolean, exclude_selectors?: boolean, include_selector_tags?: boolean, trim_to_last_n_selectors?: number, include_tab_index?: boolean, include_descriptions?: boolean }",
+            "description": "Optional override for event type filtering. Fields set here are merged on top of the existing profile's events configuration."
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ enable_event_cache?: boolean }",
+            "description": "Optional override for event caching behavior. Fields set here are merged on top of the existing profile's cache configuration."
+          },
+          {
+            "key": "llm",
+            "optional": true,
+            "type": "{ pre_prompt?: string, post_prompt?: string, temperature?: number, response_schema?: { type?: OPENAPI_TYPE_UNSPECIFIED | STRING | NUMBER | INTEGER | BOOLEAN | ARRAY | OBJECT, title?: string, description?: string, items?: {}, properties?: Record<string, {}>, required?: string[], nullable?: boolean, enum?: string[], format?: string } }",
+            "description": "Optional override for LLM model selection, prompts, temperature, and response schema. Fields set here are merged on top of the existing profile's LLM configuration."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "response",
+            "optional": true,
+            "type": "Record<string, any> | null",
+            "description": "The structured LLM response as key-value pairs, populated when a response_schema is configured. Each key corresponds to a property defined in the schema, and values conform to the schema's type constraints."
+          },
+          {
+            "key": "response_schema",
+            "optional": true,
+            "type": "{ type?: string | null, title?: string | null, description?: string | null, items?: {} | null, properties?: Record<string, {}> | null, required?: string[] | null, nullable?: boolean | null, enum?: string[] | null, format?: string | null } | null",
+            "description": "Echoes the structured response schema used, enabling clients to validate/interpret the dynamic response map."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Get Profile (GET /v2/visit_profile/{id}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The profile's display name"
+          },
+          {
+            "key": "configuration",
+            "optional": true,
+            "type": "{ slice?: { mode?: string | null, event_limit?: number | null, duration_limit_ms?: string | null, start_timestamp?: string | null, end_timestamp?: string | null } | null, context?: { include?: string[] | null, exclude?: string[] | null, exclude_org_context?: boolean | null, exclude_user_context?: boolean | null, exclude_location?: boolean | null, exclude_device?: boolean | null, exclude_descriptions?: boolean | null } | null, events?: { exclude_types?: string[] | null, include_types?: string[] | null, exclude_defined_events?: boolean | null, exclude_api_events?: boolean | null, exclude_event_timestamps?: boolean | null, exclude_selectors?: boolean | null, include_selector_tags?: boolean | null, trim_to_last_n_selectors?: number | null, include_tab_index?: boolean | null, include_descriptions?: boolean | null } | null, cache?: { enable_event_cache?: boolean | null } | null } | null",
+            "description": "Configuration used to customize session context presented to Generative AI for analysis."
+          },
+          {
+            "key": "llm",
+            "optional": true,
+            "type": "{ pre_prompt?: string | null, post_prompt?: string | null, temperature?: number | null, response_schema?: { type?: string | null, title?: string | null, description?: string | null, items?: {} | null, properties?: Record<string, {}> | null, required?: string[] | null, nullable?: boolean | null, enum?: string[] | null, format?: string | null } | null } | null",
+            "description": "Configuration used to select the LLM model and related prompt and inference options."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "List Sessions (GET /v2/sessions).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "The application-specific ID you have assigned to the user (the value passed to `FS('setIdentity')`). Required if neither `email` nor `session_uid` is provided."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address associated with the user. Required if neither `uid` nor `session_uid` is provided."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "string",
+            "description": "The maximum number of sessions to return. Defaults to 20 when unset."
+          },
+          {
+            "key": "session_uid",
+            "optional": true,
+            "type": "string",
+            "description": "A customer-defined session identifier (the value passed as `uid` when starting a session via the Fullstory SDK or server API). Returns a single matching session. Mutually exclusive with `uid` and `email`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, app_url?: string | null, created_time?: string | null }[] | null",
+            "description": "The list of sessions that match the input filter criteria, ordered from most recent to oldest."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.listEvents",
+      "shortPath": "sessions.listEvents",
+      "description": "Get Session Events (GET /v2/sessions/{session_id}/events).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "The UTF-8 encoded ID of the session for which to generate context data. To retrieve the Session ID you may use the appropriate Get Session Details API for [Web](/browser/get-session-details/), [iOS](/mobile/ios/get-session-details/), or [Android](/mobile/android/get-session-details/). As Session IDs include `:` separators the ID must be URL encoded using the `%3A` substitution. [Learn more](https://help.fullstory.com/hc/en-us/articles/34050890025111-Working-with-session-ID-values-for-use-with-the-server-API)."
+          },
+          {
+            "key": "enable_event_cache",
+            "optional": true,
+            "type": "boolean",
+            "description": "Deprecated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "any"
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.listProfiles",
+      "shortPath": "sessions.listProfiles",
+      "description": "List Profiles (GET /v2/visit_profile).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optionally limit the number of profiles returned. Defaults to 20. The max limit for a single request is 100."
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "The token indicating the page of profiles to fetch. This value should not be specified when requesting the first page of profiles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "profiles",
+            "optional": true,
+            "type": "{ id?: string | null, name?: string | null, configuration?: { slice?: { mode?: string | null, event_limit?: number | null, duration_limit_ms?: string | null, start_timestamp?: string | null, end_timestamp?: string | null } | null, context?: { include?: string[] | null, exclude?: string[] | null, exclude_org_context?: boolean | null, exclude_user_context?: boolean | null, exclude_location?: boolean | null, exclude_device?: boolean | null, exclude_descriptions?: boolean | null } | null, events?: { exclude_types?: string[] | null, include_types?: string[] | null, exclude_defined_events?: boolean | null, exclude_api_events?: boolean | null, exclude_event_timestamps?: boolean | null, exclude_selectors?: boolean | null, include_selector_tags?: boolean | null, trim_to_last_n_selectors?: number | null, include_tab_index?: boolean | null, include_descriptions?: boolean | null } | null, cache?: { enable_event_cache?: boolean | null } | null } | null, llm?: { pre_prompt?: string | null, post_prompt?: string | null, temperature?: number | null, response_schema?: { type?: string | null, title?: string | null, description?: string | null, items?: {} | null, properties?: Record<string, {}> | null, required?: string[] | null, nullable?: boolean | null, enum?: string[] | null, format?: string | null } | null } | null }[] | null",
+            "description": "List of profile objects."
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "The token that can be used in a subsequent request to fetch the next page of profiles. An empty value indicates that no more pages are available."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.sessions.update",
+      "shortPath": "sessions.update",
+      "description": "Update Profile (POST /v2/visit_profile/{id}).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis."
+          },
+          {
+            "key": "slice",
+            "optional": true,
+            "type": "{ mode?: UNSPECIFIED | FIRST | LAST, event_limit?: number, duration_limit_ms?: string, start_timestamp?: string, end_timestamp?: string }"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "{ include?: string[], exclude?: string[], exclude_org_context?: boolean, exclude_user_context?: boolean, exclude_location?: boolean, exclude_device?: boolean, exclude_descriptions?: boolean }"
+          },
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ exclude_types?: string[], include_types?: string[], exclude_defined_events?: boolean, exclude_api_events?: boolean, exclude_event_timestamps?: boolean, exclude_selectors?: boolean, include_selector_tags?: boolean, trim_to_last_n_selectors?: number, include_tab_index?: boolean, include_descriptions?: boolean }"
+          },
+          {
+            "key": "cache",
+            "optional": true,
+            "type": "{ enable_event_cache?: boolean }"
+          },
+          {
+            "key": "llm",
+            "optional": true,
+            "type": "{ pre_prompt?: string, post_prompt?: string, temperature?: number, response_schema?: { type?: OPENAPI_TYPE_UNSPECIFIED | STRING | NUMBER | INTEGER | BOOLEAN | ARRAY | OBJECT, title?: string, description?: string, items?: {}, properties?: Record<string, {}>, required?: string[], nullable?: boolean, enum?: string[], format?: string } }",
+            "description": "Configuration used to select the LLM model and related prompt and inference options."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "The display name of the profile."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Client defined ID representing this profile to be used in profile management API calls and to specify when performing session analysis."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getDomain",
+      "shortPath": "settings.getDomain",
+      "description": "Get Domain Settings (GET /settings/recording/v1/domain).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string",
+            "description": "Determines which platform to show settings from - `web` or `mobile`. Defaults to `web`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "onlyRecordKnownDomains",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{ disabled?: boolean | null, domain?: string | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getDomainSettingsHistory",
+      "shortPath": "settings.getDomainSettingsHistory",
+      "description": "Get Domain Settings History.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "The token to start the page at. The default is the most recent version of settings."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The max number of returned versions. The default is 20 and the max is 100."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string",
+            "description": "Determines which platform to show settings from - `web` or `mobile`. Defaults to `web`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ onlyRecordKnownDomains?: boolean | null, domains?: { disabled?: boolean | null, domain?: string | null }[] | null, metadata?: { lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null }[] | null"
+          },
+          {
+            "key": "nextPaginationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getGeo",
+      "shortPath": "settings.getGeo",
+      "description": "Get Geo Settings (GET /settings/recording/v1/geo).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "recordGeoMode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "recordGeoZones",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getGeoSettingsHistory",
+      "shortPath": "settings.getGeoSettingsHistory",
+      "description": "Get Geo Settings History.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "The token to start the page at. The default is the most recent version of settings."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The max number of returned versions. The default is 20 and the max is 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ recordGeoMode?: string | null, recordGeoZones?: string[] | null, metadata?: { lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null }[] | null"
+          },
+          {
+            "key": "nextPaginationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getPrivacy",
+      "shortPath": "settings.getPrivacy",
+      "description": "Get Privacy Settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementBlocks",
+            "optional": true,
+            "type": "{ selector?: string | null, consent?: boolean | null, notes?: string | null, type?: string | null, scope?: string | null, lastUpdated?: string | null, label?: string | null, targetingConditions?: { privacyTargetingConditions?: { attr?: string | null, op?: string | null, values?: { strVal?: string | null, intVal?: string | null, versionVal?: { major?: string | null, minor?: string | null, build?: string | null, revision?: string | null } | null }[] | null, joinPrevious?: string | null }[] | null } | null, editable?: string | null, exceptionSelectors?: string[] | null, groupId?: number | null }[] | null",
+            "description": "This field contains the raw element blocks set by the customer as part of their recording configuration. Don't use it directly for recording; instead, call EvalElementBlocks() to get the final set of element blocks that the recording script/plugins should see."
+          },
+          {
+            "key": "ajaxWatches",
+            "optional": true,
+            "type": "{ urlRegex?: string | null, recordReq?: string | null, recordRsp?: string | null, whitelistReq?: string | null, whitelistRsp?: string | null }[] | null"
+          },
+          {
+            "key": "discardIpAddresses",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null"
+          },
+          {
+            "key": "defaultPrivacyMode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "elementRuleGroups",
+            "optional": true,
+            "type": "Record<string, { groupId?: number | null, templateId?: string | null, note?: string | null, overrides?: { scope?: string | null, editable?: string | null } | null }> | null",
+            "description": "Element Privacy rule groups for this org."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getRecordingBlockRules",
+      "shortPath": "settings.getRecordingBlockRules",
+      "description": "Get Block Rules (GET /settings/recording/v1/blocking).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blockedIps",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "blockedUas",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "blockedAppIds",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getRecordingBlockRulesHistory",
+      "shortPath": "settings.getRecordingBlockRulesHistory",
+      "description": "Get Block Rules History.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "The token to start the page at. The default is the most recent version of settings."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The max number of returned versions. The default is 20 and the max is 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ blockedIps?: string[] | null, blockedUas?: string[] | null, blockedAppIds?: string[] | null, metadata?: { lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null }[] | null"
+          },
+          {
+            "key": "nextPaginationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getRecordingFeatures",
+      "shortPath": "settings.getRecordingFeatures",
+      "description": "Get Recording Features.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string",
+            "description": "Determines which platform to show settings from - `web` or `mobile`. Defaults to `web`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "whether recording is enabled at all"
+          },
+          {
+            "key": "consoleWatcher",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ajaxWatcher",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "resourceUploading",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "recordingShutoff",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates if all recording has been shut off by FS personnel, usually via admin pages"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null"
+          },
+          {
+            "key": "clientSideRageClick",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates that client side events should or should not be emitted"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getRecordingFeaturesHistory",
+      "shortPath": "settings.getRecordingFeaturesHistory",
+      "description": "Get Recording Features History.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "The token to start the page at. The default is the most recent version of settings."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The max number of returned versions. The default is 20 and the max is 100."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string",
+            "description": "Determines which platform to show settings from - `web` or `mobile`. Defaults to `web`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, consoleWatcher?: boolean | null, ajaxWatcher?: boolean | null, resourceUploading?: boolean | null, recordingShutoff?: boolean | null, metadata?: { lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null, clientSideRageClick?: boolean | null }[] | null"
+          },
+          {
+            "key": "nextPaginationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getTargeting",
+      "shortPath": "settings.getTargeting",
+      "description": "Get Target Rules (GET /settings/recording/v1/targeting).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sessionTargetingRules",
+            "optional": true,
+            "type": "{ id?: string | null, notes?: string | null, scope?: string | null, conditions?: { attr?: string | null, op?: string | null, values?: { strVal?: string | null, intVal?: string | null, versionVal?: { major?: string | null, minor?: string | null, build?: string | null, revision?: string | null } | null }[] | null, joinPrevious?: string | null }[] | null, children?: { id?: string | null, joinPrevious?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{ lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.getTargetingSettingsHistory",
+      "shortPath": "settings.getTargetingSettingsHistory",
+      "description": "Get Target Rules History.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "The token to start the page at. The default is the most recent version of settings."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The max number of returned versions. The default is 20 and the max is 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": true,
+            "type": "{ sessionTargetingRules?: { id?: string | null, notes?: string | null, scope?: string | null, conditions?: { attr?: string | null, op?: string | null, values?: { strVal?: string | null, intVal?: string | null, versionVal?: { major?: string | null, minor?: string | null, build?: string | null, revision?: string | null } | null }[] | null, joinPrevious?: string | null }[] | null, children?: { id?: string | null, joinPrevious?: string | null }[] | null }[] | null, metadata?: { lastUpdated?: string | null, lastUpdatedBy?: string | null, created?: string | null, createdBy?: string | null } | null }[] | null"
+          },
+          {
+            "key": "nextPaginationToken",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.settings.updateElementBlockRules",
+      "shortPath": "settings.updateElementBlockRules",
+      "description": "Update Element Block Rules (Deprecated).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addElementBlocks",
+            "optional": true,
+            "type": "{ selector?: string, groupId?: number, consentControlled?: boolean, notes?: string, type?: BLOCK_EXCLUDE | BLOCK_MASK | BLOCK_UNMASK, scope?: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY, ruleExceptions?: { selector?: string }[] }[]"
+          },
+          {
+            "key": "updateElementBlocks",
+            "optional": true,
+            "type": "{ key?: { selector?: string, groupId?: number }, update?: { selector?: string, consentControlled?: boolean, notes?: string, type?: BLOCK_EXCLUDE | BLOCK_MASK | BLOCK_UNMASK, scope?: ALL_SESSIONS | NO_SESSIONS | PREVIEW_SESSIONS_ONLY | LIVE_SESSIONS_ONLY, ruleExceptions?: {}[], groupId?: number } }[]"
+          },
+          {
+            "key": "removeElementBlocks",
+            "optional": true,
+            "type": "{ selector?: string, groupId?: number }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "elementBlocks",
+            "optional": true,
+            "type": "{ selector?: string | null, consent?: boolean | null, notes?: string | null, type?: string | null, scope?: string | null, lastUpdated?: string | null, label?: string | null, targetingConditions?: { privacyTargetingConditions?: { attr?: string | null, op?: string | null, values?: { strVal?: string | null, intVal?: string | null, versionVal?: { major?: string | null, minor?: string | null, build?: string | null, revision?: string | null } | null }[] | null, joinPrevious?: string | null }[] | null } | null, editable?: string | null, exceptionSelectors?: string[] | null, groupId?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.createBatchUserImportJob",
+      "shortPath": "users.createBatchUserImportJob",
+      "description": "Create Batch Import (POST /v2/users/batch).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional header for making the request idempotent"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ id?: string, uid?: string, display_name?: string, email?: string, properties?: {}, schema?: { properties?: {} } }[]",
+            "description": "The list of users and their information that should be imported in this batch request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, created?: string | null, finished?: string | null } | null",
+            "description": "Information about the job that was initiated to import the list of users submitted"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.createUserStream",
+      "shortPath": "users.createUserStream",
+      "description": "Create Stream Import.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional header for making the request idempotent"
+          },
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "The application-specific ID you've given to the user"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string",
+            "description": "The nice-looking name for this user"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address associated with this user"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{}",
+            "description": "Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores (\"_\"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected."
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ properties?: {} }",
+            "description": "Optional schema declaration, to define the structure of the data and override Fullstory's default type inference."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The request ID for this asynchronous operation that can be used to query for status of this operation."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete User (DELETE /v2/users/{id}).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Fullstory-generated id for the user - not required if `uid` is passed as a query parameter (the Fullstory-generated id differs from the customer-provided uid)."
+          },
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "The customer-provided id for a user - required if the `id` parameter isn't included in the URL path"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "fullstory.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get User (GET /v2/users/{id}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Fullstory assigned user ID"
+          },
+          {
+            "key": "include_schema",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include the schema in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Fullstory assigned user ID"
+          },
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string | null",
+            "description": "The application-specific ID you've given to the user"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string | null",
+            "description": "The nice-looking name for this user"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The email address associated with this user"
+          },
+          {
+            "key": "is_being_deleted",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Indicates whether or not this user is in the process of being removed"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{} | null",
+            "description": "Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores (\"_\"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected."
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ properties?: {} | null } | null",
+            "description": "A mapping from fields to their types, whether inferred automatically or declared in the request."
+          },
+          {
+            "key": "type_conflicts",
+            "optional": true,
+            "type": "{ properties?: {} | null } | null",
+            "description": "Any fields that are associated with multiple types."
+          },
+          {
+            "key": "app_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A link to the Fullstory app segments page, focused on this user."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.getBatchUserImportErrors",
+      "shortPath": "users.getBatchUserImportErrors",
+      "description": "Get Batch Import Errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID that can be used to check the status and retrieve results for the batch import"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "The token that can be used in a request to fetch the next page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results?: { message?: string | null, code?: string | null, user?: { id?: string | null, uid?: string | null, display_name?: string | null, email?: string | null, properties?: {} | null, schema?: { properties?: {} | null } | null } | null }[] | null, total_records?: string | null, next_page_token?: string | null } | any"
+      }
+    },
+    {
+      "path": "fullstory.api.users.getBatchUserImports",
+      "shortPath": "users.getBatchUserImports",
+      "description": "Get Batch Imported Users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID that can be used to check the status and retrieve results for the batch import"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "The token that can be used in a request to fetch the next page of results"
+          },
+          {
+            "key": "include_schema",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include schemas in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ results?: { id?: string | null, uid?: string | null, display_name?: string | null, email?: string | null, properties?: {} | null, schema?: { properties?: {} | null } | null, type_conflicts?: { properties?: {} | null } | null }[] | null, total_records?: string | null, next_page_token?: string | null } | any"
+      }
+    },
+    {
+      "path": "fullstory.api.users.getBatchUserImportStatus",
+      "shortPath": "users.getBatchUserImportStatus",
+      "description": "Get Batch Import Job Details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "job_id",
+            "optional": false,
+            "type": "string",
+            "description": "ID that can be used to check the status and retrieve results for the batch import"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imports",
+            "optional": true,
+            "type": "number | null",
+            "description": "The stats on the number of items imported successfully"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "number | null",
+            "description": "Only included for failed imports. The stats on the number of items that failed to be imported"
+          },
+          {
+            "key": "job",
+            "optional": true,
+            "type": "{ id?: string | null, status?: string | null, created?: string | null, finished?: string | null } | null",
+            "description": "Information about the current state of the job"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.getCreateUserStreamStatus",
+      "shortPath": "users.getCreateUserStreamStatus",
+      "description": "Get Stream Import Request Details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "request_id",
+            "optional": false,
+            "type": "string",
+            "description": "The request ID for this asynchronous operation that can be used to query for status of this operation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Fullstory assigned user ID"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.list",
+      "shortPath": "users.list",
+      "description": "List Users (GET /v2/users).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "The application-specific ID you've given to a user"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address associated with a user"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string",
+            "description": "The nice-looking name for a user"
+          },
+          {
+            "key": "is_identified",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether or not a user is anonymous or identified"
+          },
+          {
+            "key": "page_token",
+            "optional": true,
+            "type": "string",
+            "description": "The token indicating the page of users to fetch. The same filter criteria should be supplied. This value should not be specified when requesting the first page of users."
+          },
+          {
+            "key": "include_schema",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether to include schemas in the response."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | null, uid?: string | null, display_name?: string | null, email?: string | null, is_being_deleted?: boolean | null, properties?: {} | null, schema?: { properties?: {} | null } | null, type_conflicts?: { properties?: {} | null } | null, app_url?: string | null }[] | null",
+            "description": "The list of users that match the input filter criteria"
+          },
+          {
+            "key": "total_records",
+            "optional": true,
+            "type": "string | null",
+            "description": "The total number of users that matched the filter criteria"
+          },
+          {
+            "key": "next_page_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "The token that can be used in a subsequent request with the same filter criteria to fetch the next page of users"
+          },
+          {
+            "key": "app_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A link to an anonymous segment in the Fullstory app containing these users."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.update",
+      "shortPath": "users.update",
+      "description": "Update User (POST /v2/users/{id}).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The Fullstory assigned user ID"
+          },
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "The application-specific ID you've given to the user"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string",
+            "description": "The nice-looking name for this user"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address associated with this user"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{}",
+            "description": "Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores (\"_\"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected."
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ properties?: {} }",
+            "description": "Optional schema declaration, to define the structure of the data and override Fullstory's default type inference."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Fullstory assigned user ID"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.users.upsert",
+      "shortPath": "users.upsert",
+      "description": "Create User (POST /v2/users).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotencyKey",
+            "optional": true,
+            "type": "string",
+            "description": "Optional header for making the request idempotent"
+          },
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "The application-specific ID you've given to the user"
+          },
+          {
+            "key": "display_name",
+            "optional": true,
+            "type": "string",
+            "description": "The nice-looking name for this user"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "The email address associated with this user"
+          },
+          {
+            "key": "properties",
+            "optional": true,
+            "type": "{}",
+            "description": "Properties that provide additional information about your user. - Up to 500 unique properties are allowed. - Property names must be a sequence of alphanumeric characters A-Z, a-z, or 0-9 and underscores (\"_\"). - Property names must start with an alphabetic character (A-Z or a-z). - The maximum property name length is 512 characters. - Property values may also contain nested objects. Properties within nested objects must still conform to the naming requirements. For nested objects, the property name including the dotted concatenation of all its parent properties must still be under the length limit of 512 characters. - Property values have a maximum size of 8192 bytes. If the value for the property is larger than this limit, the property will be rejected."
+          },
+          {
+            "key": "schema",
+            "optional": true,
+            "type": "{ properties?: {} }",
+            "description": "Optional schema declaration, to define the structure of the data and override Fullstory's default type inference."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The Fullstory assigned user ID"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Create Endpoint (POST /webhooks/v1/endpoints).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The URL that will receive the webhook events."
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "{ event_name?: string, subcategory?: string }[]",
+            "description": "The types of events that this endpoint should receive. This is an array of objects; each object has an `eventName` property indicating the kind of event. The object may also have a `subcategory` property: some kinds of events require a subcategory."
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string",
+            "description": "The shared secret that will be used to sign the events, so that the endpoint can [authenticate Fullstory](/overview#authentication-with-the-shared-secret)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique ID for the endpoint"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time when the endpoint was created"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time when the endpoint was last modified"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether or not this endpoint is active"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The destination URL of this endpoint"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "{ event_name?: string | null, subcategory?: string | null }[] | null",
+            "description": "A list of the event types that are currently configured to be sent to this endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete Endpoint (DELETE /webhooks/v1/endpoints/{id}).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the endpoint, as returned by the [Create Endpoint](../create-endpoint) or [List Endpoints](../list-endpoints) APIs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get Endpoint (GET /webhooks/v1/endpoints/{id}).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the endpoint, as returned by the [Create Endpoint](../create-endpoint) or [List Endpoints](../list-endpoints) APIs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique ID for the endpoint"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time when the endpoint was created"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time when the endpoint was last modified"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether or not this endpoint is active"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The destination URL of this endpoint"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "{ event_name?: string | null, subcategory?: string | null }[] | null",
+            "description": "A list of the event types that are currently configured to be sent to this endpoint"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.getSampleData",
+      "shortPath": "webhooks.getSampleData",
+      "description": "Get Sample Data (GET /webhooks/v1/event-types/{event_name}/sample).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subcategory",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List Endpoints (GET /webhooks/v1/endpoints).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string",
+            "description": "Optional pagination token, for retrieving further results after a previous page request."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optional limit to the number of endpoints returned. If not specified, the max (100) endpoints are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "endpoints",
+            "optional": true,
+            "type": "{ id?: string | null, created?: string | null, modified?: string | null, enabled?: boolean | null, url?: string | null, event_types?: { event_name?: string | null, subcategory?: string | null }[] | null }[] | null",
+            "description": "The list of endpoints, up to the limit."
+          },
+          {
+            "key": "next_pagination_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.listEventSubcategories",
+      "shortPath": "webhooks.listEventSubcategories",
+      "description": "List Event Subcategories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_name",
+            "optional": false,
+            "type": "string",
+            "description": "The name of an event type that has subcategories, as returned by the [List Event Types](../list-event-types) API."
+          },
+          {
+            "key": "pagination_token",
+            "optional": true,
+            "type": "string",
+            "description": "Optional pagination token, for retrieving further results after a previous page request."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optional limit to the number of values returned. If not specified, the max (1000) values are returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subcategory_defs",
+            "optional": true,
+            "type": "{ subcategory?: string | null, display_name?: string | null }[] | null",
+            "description": "The list of subcategory definitions, up to the requested limit."
+          },
+          {
+            "key": "next_pagination_token",
+            "optional": true,
+            "type": "string | null",
+            "description": "If present, this pagination token can be supplied in a subsequent request to get the next batch of results. If not present, there are no further results."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.listEventTypes",
+      "shortPath": "webhooks.listEventTypes",
+      "description": "List Event Types (GET /webhooks/v1/event-types).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_defs",
+            "optional": true,
+            "type": "{ event_name?: string | null, display_name?: string | null, has_subcategories?: boolean | null }[] | null",
+            "description": "The list of event type definitions, up to the requested limit."
+          }
+        ]
+      }
+    },
+    {
+      "path": "fullstory.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Update Endpoint (POST /webhooks/v1/endpoints/{id}).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the endpoint that is returned by the [Create Endpoint](../create-endpoint) or the [List Endpoints](../list-endpoints) API."
+          },
+          {
+            "key": "disabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "If present and true, the given endpoint will be disabled and stop receiving events. Otherwise, the given endpoint will be enabled."
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "{ event_name?: string, subcategory?: string }[]",
+            "description": "The new set of event types that the endpoint should receive. If absent or an empty list, the set of events will not be changed."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string",
+            "description": "The new URL for the endpoint. Note that changing the URL also changes the ID of the endpoint. See the `id` property in the response for the endpoint's new ID. If absent or an empty string, the URL will not be changed."
+          },
+          {
+            "key": "secret",
+            "optional": true,
+            "type": "string",
+            "description": "The new secret for the endpoint used for signing payloads. If absent or an empty string, the secret will not be changed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "A unique ID for the endpoint"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time when the endpoint was created"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "string | null",
+            "description": "The time when the endpoint was last modified"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Whether or not this endpoint is active"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The destination URL of this endpoint"
+          },
+          {
+            "key": "event_types",
+            "optional": true,
+            "type": "{ event_name?: string | null, subcategory?: string | null }[] | null",
+            "description": "A list of the event types that are currently configured to be sent to this endpoint"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "fullstory.webhooks.events.delivery",
+      "shortPath": "events.delivery",
+      "description": "Verified Fullstory notifications with the complete event data.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "metric.alert | nativemobile.event.crash | note.created | segment.created | segment.trend.alert"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, any>"
+          }
+        ]
+      },
+      "usageExample": "fullstory({\n    webhookHooks: {\n        events: {\n            delivery: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "analytics"
+}

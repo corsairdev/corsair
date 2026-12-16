@@ -1,0 +1,2130 @@
+{
+  "id": "raindrop",
+  "displayName": "Raindrop.io",
+  "description": "Save, search and organize Raindrop.io bookmarks: collections, highlights, tags, sharing, import, export and backups (49 operations).",
+  "npmPackageName": "@corsair-dev/raindrop",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 49,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "raindrop.api.backups.create",
+      "shortPath": "backups.create",
+      "description": "Starts a new backup; it takes some time and then appears in backups.list. Raindrop also emails the account owner the HTML export when it is ready. The docs show a text answer (\"We will send you email with html export file when it's ready!\"); live it answered JSON, `result: true` with that text in `message`. The output is either. Needs approval because it sends an email (R8); the backup can't be deleted through the API.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string | { result?: boolean | null, message?: string | null }"
+      }
+    },
+    {
+      "path": "raindrop.api.backups.download",
+      "shortPath": "backups.download",
+      "description": "Downloads one backup as an HTML or CSV file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The backup id, from backups.list."
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "html | csv",
+            "description": "`html` or `csv`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.backups.list",
+      "shortPath": "backups.list",
+      "description": "Returns the account's backups, newest first, each with its `_id` and `created` date (use the id with backups.download).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: string | null, created?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.acceptInvitation",
+      "shortPath": "collections.acceptInvitation",
+      "description": "Joins a shared collection with the secret token from the invitation email. Returns the `role` given. Needs approval because it joins the account to another person's collection (an access change).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          },
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string",
+            "description": "The secret token from the invitation email."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Creates a private collection, at the root or under `parent`. Returns it in `item`. Make it public with collections.update.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the collection."
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "list | simple | grid | masonry",
+            "description": "`list` (default), `simple`, `grid` or `masonry` (a Pinterest-like grid)."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "number",
+            "description": "Position among the collections with the same parent (descending)."
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "{ $id: number }",
+            "description": "The parent, as `{ \"$id\": collectionId }`; leave it out for a root collection."
+          },
+          {
+            "key": "cover",
+            "optional": true,
+            "type": "string[]",
+            "description": "Cover URL, as a one-item list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, access?: {} | null, collaborators?: {} | null, color?: string | null, count?: number | null, cover?: string[] | null, created?: string | null, expanded?: boolean | null, lastUpdate?: string | null, parent?: { $id?: number | null } | null, public?: boolean | null, sort?: number | null, title?: string | null, user?: { $id?: number | null } | null, view?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.delete",
+      "shortPath": "collections.delete",
+      "description": "Deletes one collection and all its descendants; their raindrops move to Trash.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.deleteMany",
+      "shortPath": "collections.deleteMany",
+      "description": "Deletes several collections at once; their raindrops move to Trash. Nested collections are not included: list their ids too.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The collection ids."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.emptyTrash",
+      "shortPath": "collections.emptyTrash",
+      "description": "Permanently deletes every raindrop in Trash.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Returns one collection: title, raindrop `count`, cover, parent, view, whether it is public or shared, and access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, access?: {} | null, collaborators?: {} | null, color?: string | null, count?: number | null, cover?: string[] | null, created?: string | null, expanded?: boolean | null, lastUpdate?: string | null, parent?: { $id?: number | null } | null, public?: boolean | null, sort?: number | null, title?: string | null, user?: { $id?: number | null } | null, view?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.getSystemCounts",
+      "shortPath": "collections.getSystemCounts",
+      "description": "Returns the raindrop count of each system collection (`0` all, `-1` Unsorted, `-99` Trash) in `items`, and in `meta` whether the user is Pro, when bookmarks last changed and how many duplicates and broken links there are.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: number | null, count?: number | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{} | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.listChildren",
+      "shortPath": "collections.listChildren",
+      "description": "Returns all nested collections (the ones with a parent, `parent.$id`), ordered among siblings by `sort`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: number | null, access?: {} | null, collaborators?: {} | null, color?: string | null, count?: number | null, cover?: string[] | null, created?: string | null, expanded?: boolean | null, lastUpdate?: string | null, parent?: { $id?: number | null } | null, public?: boolean | null, sort?: number | null, title?: string | null, user?: { $id?: number | null } | null, view?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.listCollaborators",
+      "shortPath": "collections.listCollaborators",
+      "description": "Returns the people a collection is shared with: user id, name, email (empty for a read-only caller) and role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: number | null, email?: string | null, email_MD5?: string | null, fullName?: string | null, registered?: string | null, role?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.listFeaturedCovers",
+      "shortPath": "collections.listFeaturedCovers",
+      "description": "Returns Raindrop's featured cover icon sets, each with PNG URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ title?: string | null, icons?: { png?: string | null, svg?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.listRoot",
+      "shortPath": "collections.listRoot",
+      "description": "Returns all root collections (no parent). Their order in the sidebar is in the user's `groups` (user.get).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: number | null, access?: {} | null, collaborators?: {} | null, color?: string | null, count?: number | null, cover?: string[] | null, created?: string | null, expanded?: boolean | null, lastUpdate?: string | null, parent?: { $id?: number | null } | null, public?: boolean | null, sort?: number | null, title?: string | null, user?: { $id?: number | null } | null, view?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.merge",
+      "shortPath": "collections.merge",
+      "description": "Merges the collections `ids` into the collection `to`: their raindrops move there and the merged collections are removed.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "to",
+            "optional": false,
+            "type": "number",
+            "description": "The collection to merge into."
+          },
+          {
+            "key": "ids",
+            "optional": false,
+            "type": "number[]",
+            "description": "The collections to merge."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.removeCollaborator",
+      "shortPath": "collections.removeCollaborator",
+      "description": "Removes one person from a shared collection.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "User id of the collaborator."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.removeEmpty",
+      "shortPath": "collections.removeEmpty",
+      "description": "Deletes every collection that holds no raindrops and returns how many were removed (`count`).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.searchCovers",
+      "shortPath": "collections.searchCovers",
+      "description": "Searches Raindrop's 10,000+ icons for collection covers by word (such as \"pokemon\"), grouped by source. Returns PNG (and sometimes SVG) URLs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "text",
+            "optional": false,
+            "type": "string",
+            "description": "The word to search for."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ title?: string | null, icons?: { png?: string | null, svg?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.share",
+      "shortPath": "collections.share",
+      "description": "Invites people to a collection: Raindrop emails each address a link to join it with `role`. Ten addresses per call; Raindrop refuses more than 100 pending invitations (\"you will be banned if you continue send more\").",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "member | viewer",
+            "description": "`member`: write access, can invite more people; `viewer`: read only."
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]",
+            "description": "The email addresses to invite, 10 at most."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.unshare",
+      "shortPath": "collections.unshare",
+      "description": "For the owner, stops sharing the collection and removes every collaborator. For a member or viewer, removes the signed-in user from the collaborators (leaves the collection).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.update",
+      "shortPath": "collections.update",
+      "description": "Changes the given fields of one collection: rename, move under another parent, change the view or cover, expand or collapse it, or make it public (`public: true`: the collection and its raindrops are \"accessible without authentication by public link\"). Returns it in `item`. Needs approval because `public: true` publishes the collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the collection."
+          },
+          {
+            "key": "view",
+            "optional": true,
+            "type": "list | simple | grid | masonry",
+            "description": "`list` (default), `simple`, `grid` or `masonry` (a Pinterest-like grid)."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "number",
+            "description": "Position among the collections with the same parent (descending)."
+          },
+          {
+            "key": "parent",
+            "optional": true,
+            "type": "{ $id: number }",
+            "description": "The parent, as `{ \"$id\": collectionId }`; leave it out for a root collection."
+          },
+          {
+            "key": "cover",
+            "optional": true,
+            "type": "string[]",
+            "description": "Cover URL, as a one-item list."
+          },
+          {
+            "key": "expanded",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether its sub-collections are expanded."
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean",
+            "description": "Make the collection and its raindrops readable by anyone with the link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, access?: {} | null, collaborators?: {} | null, color?: string | null, count?: number | null, cover?: string[] | null, created?: string | null, expanded?: boolean | null, lastUpdate?: string | null, parent?: { $id?: number | null } | null, public?: boolean | null, sort?: number | null, title?: string | null, user?: { $id?: number | null } | null, view?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.updateAll",
+      "shortPath": "collections.updateAll",
+      "description": "Changes every collection at once: `sort` reorders them all (`title` A to Z, `-title` Z to A, `-count` by number of raindrops), `expanded` expands (`true`) or collapses (`false`) them all.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "title | -title | -count",
+            "description": "New order of all collections."
+          },
+          {
+            "key": "expanded",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` expands all, `false` collapses all."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.updateCollaboratorRole",
+      "shortPath": "collections.updateCollaboratorRole",
+      "description": "Changes a collaborator's access to a shared collection to `member` (write, can invite) or `viewer` (read only).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number",
+            "description": "User id of the collaborator."
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "member | viewer",
+            "description": "`member`: write access, can invite more people; `viewer`: read only."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.collections.uploadCover",
+      "shortPath": "collections.uploadCover",
+      "description": "Uploads a PNG, GIF or JPEG as the cover of one collection and returns the collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          },
+          {
+            "key": "cover",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The image (PNG, GIF or JPEG)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, access?: {} | null, collaborators?: {} | null, color?: string | null, count?: number | null, cover?: string[] | null, created?: string | null, expanded?: boolean | null, lastUpdate?: string | null, parent?: { $id?: number | null } | null, public?: boolean | null, sort?: number | null, title?: string | null, user?: { $id?: number | null } | null, view?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.filters.get",
+      "shortPath": "filters.get",
+      "description": "Returns counts to filter a collection by (`0` for all): broken links, duplicates, favorites (`important`), raindrops without tags (`notag`), and each tag, type, domain and creation month with its count. A count of zero is left out (seen live).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id, or `0` for all."
+          },
+          {
+            "key": "tagsSort",
+            "optional": true,
+            "type": "-count | _id",
+            "description": "Sort tags by count (`-count`, default) or by name (`_id`)."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "broken",
+            "optional": true,
+            "type": "{ count?: number | null } | null"
+          },
+          {
+            "key": "duplicates",
+            "optional": true,
+            "type": "{ count?: number | null } | null"
+          },
+          {
+            "key": "important",
+            "optional": true,
+            "type": "{ count?: number | null } | null"
+          },
+          {
+            "key": "notag",
+            "optional": true,
+            "type": "{ count?: number | null } | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "{ _id?: string | null, count?: number | null }[] | null"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "{ _id?: string | null, count?: number | null }[] | null"
+          },
+          {
+            "key": "domains",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.highlights.list",
+      "shortPath": "highlights.list",
+      "description": "Returns the highlights of every raindrop, each with its text, color, note, tags and the raindrop's title, link and id (`raindropRef`). Add, change or remove highlights with raindrops.update.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number: 0, 1, 2, ..."
+          },
+          {
+            "key": "perpage",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 50 at most (25 by default)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.highlights.listInCollection",
+      "shortPath": "highlights.listInCollection",
+      "description": "Returns the highlights of the raindrops in one collection, each with its text, color, note, tags and the raindrop's title, link and id (`raindropRef`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number: 0, 1, 2, ..."
+          },
+          {
+            "key": "perpage",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 50 at most (25 by default)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.import.checkUrls",
+      "shortPath": "import.checkUrls",
+      "description": "Tells whether the given URLs are already saved: `ids` lists the raindrops found (empty, with `result: false`, when none are).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]",
+            "description": "The URLs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.import.parseFile",
+      "shortPath": "import.parseFile",
+      "description": "Converts an HTML bookmarks file (Netscape, Pocket or Instapaper format) to JSON folders and bookmarks. Saves nothing: create the raindrops with raindrops.createMany. The docs show `items`, nested folders with their bookmarks. Live (2026-12-08) it answered another shape: an import `_id`, `count` (bookmarks, duplicates, folders, tags, highlights) and `folders` as a flat list, each with its `_id`, `parent` (`null` at the top) and `count`, without the bookmarks. The output accepts both.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "import",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The HTML bookmarks file."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ title?: string | null, folders?: { title?: string | null, folders?: (recursive)[] | null, bookmarks?: { link?: string | null, title?: string | null, excerpt?: string | null, note?: string | null, tags?: string[] | null, lastUpdate?: string | null }[] | null }[] | null, bookmarks?: { link?: string | null, title?: string | null, excerpt?: string | null, note?: string | null, tags?: string[] | null, lastUpdate?: string | null }[] | null }[] | null",
+            "description": "The documented answer: the top folders."
+          },
+          {
+            "key": "_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The import id (seen live)."
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "{ bookmarks?: number | null, duplicates?: number | null, folders?: number | null, tags?: number | null, highlights?: number | null } | null",
+            "description": "What the file holds (seen live)."
+          },
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "{ _id?: number | null, parent?: number | null | null, title?: string | null, count?: number | null, type?: string | null, created?: string | null, lastUpdate?: string | null }[] | null",
+            "description": "Every folder of the file, flat (seen live)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.import.parseUrl",
+      "shortPath": "import.parseUrl",
+      "description": "Fetches a URL and returns what Raindrop reads from it: title, excerpt, cover media, type and meta (canonical URL, site name, tags). For a URL that fails, `error` and `errorMessage` (such as `url_status_404`) come with a fallback item.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "The URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "errorMessage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{} | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.create",
+      "shortPath": "raindrops.create",
+      "description": "Saves a new raindrop (bookmark) for `link`. Without `collection` it goes to Unsorted. Send `pleaseParse: {}` to have Raindrop fetch the page's title, description and cover in the background. Returns the new raindrop in `item`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link",
+            "optional": false,
+            "type": "string",
+            "description": "URL."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title (at most 1,000 characters)."
+          },
+          {
+            "key": "excerpt",
+            "optional": true,
+            "type": "string",
+            "description": "Description (at most 10,000 characters)."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Note (at most 10,000 characters)."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags."
+          },
+          {
+            "key": "important",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark as favorite."
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "{ $id: number }",
+            "description": "The collection, as `{ \"$id\": collectionId }` (`-1` is Unsorted)."
+          },
+          {
+            "key": "cover",
+            "optional": true,
+            "type": "string",
+            "description": "Cover URL."
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ link: string }[]",
+            "description": "Covers, as `[{ \"link\": \"url\" }]`."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "link | article | image | video | document | audio"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string",
+            "description": "Creation date (ISO 8601)."
+          },
+          {
+            "key": "lastUpdate",
+            "optional": true,
+            "type": "string",
+            "description": "Update date (ISO 8601)."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number",
+            "description": "Sort order (ascending): `0` moves the raindrop to the first place."
+          },
+          {
+            "key": "pleaseParse",
+            "optional": true,
+            "type": "{}",
+            "description": "`{}` to parse the link's metadata (cover, description, html) in the background."
+          },
+          {
+            "key": "highlights",
+            "optional": true,
+            "type": "{ text: string, color?: blue | brown | cyan | gray | green | indigo | orange | pink | purple | red | teal | yellow, note?: string }[]",
+            "description": "Highlights to add."
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "{ data: string }",
+            "description": "A reminder for the raindrop."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, collection?: { $id?: number | null } | null, collectionId?: number | null, cover?: string | null, created?: string | null, domain?: string | null, excerpt?: string | null, note?: string | null, lastUpdate?: string | null, link?: string | null, media?: { link?: string | null, type?: string | null }[] | null, tags?: string[] | null, title?: string | null, type?: string | null, user?: { $id?: number | null } | null, broken?: boolean | null, cache?: {} | null, creatorRef?: {} | number | null, file?: {} | null, important?: boolean | null, highlights?: { _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null, reminder?: {} | null } | null",
+            "description": "A bookmark (\"raindrop\")."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.createMany",
+      "shortPath": "raindrops.createMany",
+      "description": "Saves up to 100 raindrops (bookmarks) at once; each item takes the fields of raindrops.create (`link` required). Returns the new raindrops in `items`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ link: string, title?: string, excerpt?: string, note?: string, tags?: string[], important?: boolean, collection?: { $id: number }, cover?: string, media?: { link: string }[], type?: link | article | image | video | document | audio, created?: string, lastUpdate?: string, order?: number, pleaseParse?: {}, highlights?: { text: string, color?: blue | brown | cyan | gray | green | indigo | orange | pink | purple | red | teal | yellow, note?: string }[], reminder?: { data: string } }[]",
+            "description": "The raindrops to create, 100 at most."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: number | null, collection?: { $id?: number | null } | null, collectionId?: number | null, cover?: string | null, created?: string | null, domain?: string | null, excerpt?: string | null, note?: string | null, lastUpdate?: string | null, link?: string | null, media?: { link?: string | null, type?: string | null }[] | null, tags?: string[] | null, title?: string | null, type?: string | null, user?: { $id?: number | null } | null, broken?: boolean | null, cache?: {} | null, creatorRef?: {} | number | null, file?: {} | null, important?: boolean | null, highlights?: { _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null, reminder?: {} | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.delete",
+      "shortPath": "raindrops.delete",
+      "description": "Moves one raindrop (bookmark) to Trash; a raindrop already in Trash is deleted permanently.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The raindrop id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.deleteMany",
+      "shortPath": "raindrops.deleteMany",
+      "description": "Moves every raindrop of a collection that matches `ids` and/or `search` (all of them when both are left out) to Trash. With collection `-99` (Trash) they are deleted permanently. Returns how many were `modified`. With neither `ids` nor `search` it moves every raindrop in the collection.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number | -1 | -99",
+            "description": "The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: \"update or remove methods not support `0` yet\"."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search)."
+          },
+          {
+            "key": "nested",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the raindrops of nested collections."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these raindrops."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.export",
+      "shortPath": "raindrops.export",
+      "description": "Exports the raindrops of a collection (`0` for all) as a CSV, HTML (Netscape bookmarks) or ZIP file, optionally sorted and filtered with `sort` and `search`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id, or a system collection: `0` all (except Trash), `-1` Unsorted, `-99` Trash."
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "csv | html | zip",
+            "description": "`csv`, `html` or `zip`."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "-created | created | score | -sort | title | -title | domain | -domain",
+            "description": "`-created` newest first (default), `created`, `score` by relevance (with `search`), `-sort` by order, `title`, `-title`, `domain`, `-domain`."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.get",
+      "shortPath": "raindrops.get",
+      "description": "Returns one raindrop (bookmark), with its highlights in `item.highlights`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The raindrop id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, collection?: { $id?: number | null } | null, collectionId?: number | null, cover?: string | null, created?: string | null, domain?: string | null, excerpt?: string | null, note?: string | null, lastUpdate?: string | null, link?: string | null, media?: { link?: string | null, type?: string | null }[] | null, tags?: string[] | null, title?: string | null, type?: string | null, user?: { $id?: number | null } | null, broken?: boolean | null, cache?: {} | null, creatorRef?: {} | number | null, file?: {} | null, important?: boolean | null, highlights?: { _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null, reminder?: {} | null } | null",
+            "description": "A bookmark (\"raindrop\")."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.list",
+      "shortPath": "raindrops.list",
+      "description": "Returns the raindrops (bookmarks) of a collection, newest first unless `sort` says otherwise, 50 per page at most. Use collection `0` for every raindrop except Trash, `-1` for Unsorted and `-99` for Trash, and `search` to filter. The answer carries `items`, the total `count` and `collectionId`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number",
+            "description": "The collection id, or a system collection: `0` all (except Trash), `-1` Unsorted, `-99` Trash."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "-created | created | score | -sort | title | -title | domain | -domain",
+            "description": "`-created` newest first (default), `created`, `score` by relevance (with `search`), `-sort` by order, `title`, `-title`, `domain`, `-domain`."
+          },
+          {
+            "key": "perpage",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page, 50 at most."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number: 0, 1, 2, ..."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search)."
+          },
+          {
+            "key": "nested",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the raindrops of nested collections."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: number | null, collection?: { $id?: number | null } | null, collectionId?: number | null, cover?: string | null, created?: string | null, domain?: string | null, excerpt?: string | null, note?: string | null, lastUpdate?: string | null, link?: string | null, media?: { link?: string | null, type?: string | null }[] | null, tags?: string[] | null, title?: string | null, type?: string | null, user?: { $id?: number | null } | null, broken?: boolean | null, cache?: {} | null, creatorRef?: {} | number | null, file?: {} | null, important?: boolean | null, highlights?: { _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null, reminder?: {} | null }[] | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.suggest",
+      "shortPath": "raindrops.suggest",
+      "description": "Suggests collections (`item.collections`, as `{ \"$id\" }`) and `item.tags` for a saved raindrop. Pro plan only: a free account gets 403 \"pro only\" (seen live).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The raindrop id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ collections?: { $id?: number | null }[] | null, tags?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.suggestForLink",
+      "shortPath": "raindrops.suggestForLink",
+      "description": "Suggests collections (`item.collections`, as `{ \"$id\" }`) and `item.tags` for a link that is not saved yet. Saves nothing. Pro plan only: a free account gets 403 \"pro only\" (seen live).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "link",
+            "optional": false,
+            "type": "string",
+            "description": "The URL."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ collections?: { $id?: number | null }[] | null, tags?: string[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.update",
+      "shortPath": "raindrops.update",
+      "description": "Changes the given fields of one raindrop (bookmark) and returns it in `item`. Highlights go through this call too: add one with `{ \"highlights\": [{ \"text\": \"Some quote\", \"color\": \"red\", \"note\": \"Some note\" }] }`, change one with its `_id` and the new fields, and remove one with its `_id` and `\"text\": \"\"`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The raindrop id."
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string",
+            "description": "URL."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Title (at most 1,000 characters)."
+          },
+          {
+            "key": "excerpt",
+            "optional": true,
+            "type": "string",
+            "description": "Description (at most 10,000 characters)."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Note (at most 10,000 characters)."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags."
+          },
+          {
+            "key": "important",
+            "optional": true,
+            "type": "boolean",
+            "description": "Mark as favorite."
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "{ $id: number }",
+            "description": "The collection, as `{ \"$id\": collectionId }` (`-1` is Unsorted)."
+          },
+          {
+            "key": "cover",
+            "optional": true,
+            "type": "string",
+            "description": "Cover URL."
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ link: string }[]",
+            "description": "Covers, as `[{ \"link\": \"url\" }]`."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "link | article | image | video | document | audio"
+          },
+          {
+            "key": "created",
+            "optional": true,
+            "type": "string",
+            "description": "Creation date (ISO 8601)."
+          },
+          {
+            "key": "lastUpdate",
+            "optional": true,
+            "type": "string",
+            "description": "Update date (ISO 8601)."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "number",
+            "description": "Sort order (ascending): `0` moves the raindrop to the first place."
+          },
+          {
+            "key": "pleaseParse",
+            "optional": true,
+            "type": "{}",
+            "description": "`{}` to parse the link's metadata (cover, type, html) again in the background."
+          },
+          {
+            "key": "highlights",
+            "optional": true,
+            "type": "{ _id?: string, text?: string, color?: blue | brown | cyan | gray | green | indigo | orange | pink | purple | red | teal | yellow, note?: string }[]",
+            "description": "Highlights to add, change or remove; the ones left out stay as they are."
+          },
+          {
+            "key": "reminder",
+            "optional": true,
+            "type": "{ data: string }",
+            "description": "A reminder for the raindrop."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, collection?: { $id?: number | null } | null, collectionId?: number | null, cover?: string | null, created?: string | null, domain?: string | null, excerpt?: string | null, note?: string | null, lastUpdate?: string | null, link?: string | null, media?: { link?: string | null, type?: string | null }[] | null, tags?: string[] | null, title?: string | null, type?: string | null, user?: { $id?: number | null } | null, broken?: boolean | null, cache?: {} | null, creatorRef?: {} | number | null, file?: {} | null, important?: boolean | null, highlights?: { _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null, reminder?: {} | null } | null",
+            "description": "A bookmark (\"raindrop\")."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.updateMany",
+      "shortPath": "raindrops.updateMany",
+      "description": "Changes every raindrop of a collection that matches `ids` and/or `search` (all of them when both are left out): mark or unmark as favorite, append tags or media (`[]` removes all), set the cover (`<screenshot>` for screenshots), or move them with `collection: { \"$id\": collectionId }`. Returns how many were `modified`. With neither `ids` nor `search` it changes every raindrop in the collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number | -1 | -99",
+            "description": "The collection id, `-1` (Unsorted) or `-99` (Trash). Not `0`: \"update or remove methods not support `0` yet\"."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "A search, written as in the Raindrop app's search field (operators such as `#tag`, `type:article`, `created:2026-01`; see help.raindrop.io/using-search)."
+          },
+          {
+            "key": "nested",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the raindrops of nested collections."
+          },
+          {
+            "key": "ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "Only these raindrops."
+          },
+          {
+            "key": "important",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true` marks as favorite, `false` unmarks."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags to append; `[]` removes every tag from the raindrops."
+          },
+          {
+            "key": "media",
+            "optional": true,
+            "type": "{ link: string }[]",
+            "description": "Media items to append, as `[{ \"link\": \"url\" }]`; `[]` removes all media."
+          },
+          {
+            "key": "cover",
+            "optional": true,
+            "type": "string",
+            "description": "Cover URL; `<screenshot>` sets screenshots."
+          },
+          {
+            "key": "collection",
+            "optional": true,
+            "type": "{ $id: number }",
+            "description": "Move the raindrops to this collection."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "modified",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.uploadCover",
+      "shortPath": "raindrops.uploadCover",
+      "description": "Uploads a PNG, GIF or JPEG as the cover of one raindrop and returns it with the new `cover` and `media`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The raindrop id."
+          },
+          {
+            "key": "cover",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The image (PNG, GIF or JPEG)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, collection?: { $id?: number | null } | null, collectionId?: number | null, cover?: string | null, created?: string | null, domain?: string | null, excerpt?: string | null, note?: string | null, lastUpdate?: string | null, link?: string | null, media?: { link?: string | null, type?: string | null }[] | null, tags?: string[] | null, title?: string | null, type?: string | null, user?: { $id?: number | null } | null, broken?: boolean | null, cache?: {} | null, creatorRef?: {} | number | null, file?: {} | null, important?: boolean | null, highlights?: { _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null, reminder?: {} | null } | null",
+            "description": "A bookmark (\"raindrop\")."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.raindrops.uploadFile",
+      "shortPath": "raindrops.uploadFile",
+      "description": "Uploads a file (an image, PDF or other supported format) as a new raindrop, in `collectionId` or Unsorted. Raindrop answers 400 `file_invalid` for an unsupported format and `file_size_limit` past the account's upload space (see `files` on user.get). The plugin sends `collectionId` ahead of the file: Raindrop ignores fields after it (seen live).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "The file."
+          },
+          {
+            "key": "collectionId",
+            "optional": true,
+            "type": "string",
+            "description": "The collection to put it in."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "item",
+            "optional": true,
+            "type": "{ _id?: number | null, collection?: { $id?: number | null } | null, collectionId?: number | null, cover?: string | null, created?: string | null, domain?: string | null, excerpt?: string | null, note?: string | null, lastUpdate?: string | null, link?: string | null, media?: { link?: string | null, type?: string | null }[] | null, tags?: string[] | null, title?: string | null, type?: string | null, user?: { $id?: number | null } | null, broken?: boolean | null, cache?: {} | null, creatorRef?: {} | number | null, file?: {} | null, important?: boolean | null, highlights?: { _id?: string | null, text?: string | null, title?: string | null, color?: string | null, note?: string | null, created?: string | null, lastUpdate?: string | null, tags?: string[] | null, link?: string | null, raindropRef?: number | null }[] | null, reminder?: {} | null } | null",
+            "description": "A bookmark (\"raindrop\")."
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.tags.deleteMany",
+      "shortPath": "tags.deleteMany",
+      "description": "Removes the given tags from every raindrop, or only in one collection.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number",
+            "description": "A collection id, or `0` for every collection."
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "The tags to remove."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "Returns the tags used in a collection, or in every collection with `0`, each with its raindrop count (`{ \"_id\": \"tag name\", \"count\": 1 }`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number",
+            "description": "A collection id, or `0` for every collection."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ _id?: string | null, count?: number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.tags.rename",
+      "shortPath": "tags.rename",
+      "description": "Renames tags on every raindrop: one tag in `tags` is renamed to `replace`; several are merged into `replace`. Use a collection id to change only that collection, or `0` for all. Merging into an existing tag cannot be undone.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionId",
+            "optional": false,
+            "type": "number",
+            "description": "A collection id, or `0` for every collection."
+          },
+          {
+            "key": "replace",
+            "optional": false,
+            "type": "string",
+            "description": "The new name."
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "The tag to rename, or the tags to merge."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.user.get",
+      "shortPath": "user.get",
+      "description": "Returns the signed-in user: name, email, Pro status and expiry, upload space used this month, settings (`config`) and the sidebar `groups`, which list the root collection ids in order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ _id?: number | null, config?: {} | null, email?: string | null, email_MD5?: string | null, files?: {} | null, fullName?: string | null, groups?: {}[] | null, password?: boolean | null, pro?: boolean | null, proExpire?: string | null, registered?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.user.getById",
+      "shortPath": "user.getById",
+      "description": "Returns the public details of a Raindrop user: id, full name, username (`name`), avatar, Pro status and registration date. The docs call the path value a name; it is the numeric user id (seen live: `/user/32` answers, a username answers 404), as in `creatorRef._id` or a collaborator's `_id`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "The user id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ _id?: number | null, config?: {} | null, email?: string | null, email_MD5?: string | null, files?: {} | null, fullName?: string | null, groups?: {}[] | null, password?: boolean | null, pro?: boolean | null, proExpire?: string | null, registered?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "raindrop.api.user.update",
+      "shortPath": "user.update",
+      "description": "Changes the signed-in user's name, settings (`config`) or sidebar `groups`, and returns the user. `groups` replaces the whole list: send every group, each with its collection ids in order.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string",
+            "description": "Full name (1,000 characters at most)."
+          },
+          {
+            "key": "config",
+            "optional": true,
+            "type": "{ broken_level?: basic | default | strict | off, font_color?: sunset | night | \"\", font_size?: number, lang?: string, last_collection?: number, raindrops_sort?: title | -title | -sort | domain | -domain | +lastUpdate | -lastUpdate, raindrops_view?: grid | list | simple | masonry }",
+            "description": "Settings to change."
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ title: string, hidden?: boolean, sort?: number, collections: number[] }[]",
+            "description": "The sidebar groups, in full."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ _id?: number | null, config?: {} | null, email?: string | null, email_MD5?: string | null, files?: {} | null, fullName?: string | null, groups?: {}[] | null, password?: boolean | null, pro?: boolean | null, proExpire?: string | null, registered?: string | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "docs"
+}

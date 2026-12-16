@@ -1,0 +1,921 @@
+---
+title: "Kroger API reference"
+sidebarTitle: "API"
+description: "API reference for the Kroger plugin in Corsair: every `kroger.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Cart
+
+### add
+
+`cart.add`
+
+Add products to the authenticated shopper’s cart.
+
+**Risk:** `write`
+
+```ts
+await corsair.kroger.api.cart.add({
+	items: [{ upc: '0001111040101', quantity: 1 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  upc: string,
+  quantity: number,
+  modality?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+## Chains
+
+### exists
+
+`chains.exists`
+
+Check if the specified Kroger chain exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.chains.exists({ name: 'Kroger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`chains.get`
+
+Read details for a Kroger chain.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.chains.get({ name: 'Kroger' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  divisionNumbers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`chains.list`
+
+List chains owned by The Kroger Co.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.chains.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | null,
+  divisionNumbers?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    start?: number | null,
+    limit?: number | null
+  } | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Departments
+
+### exists
+
+`departments.exists`
+
+Check if the specified Kroger department exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.departments.exists({ departmentId: 'pharmacy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`departments.get`
+
+Read the details of a Kroger department.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.departments.get({ departmentId: 'pharmacy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  departmentId?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`departments.list`
+
+List departments across Kroger chains.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.departments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  departmentId?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    start?: number | null,
+    limit?: number | null
+  } | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Identity
+
+### getProfile
+
+`identity.getProfile`
+
+Read the profile ID for the authenticated shopper.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.identity.getProfile({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    start?: number | null,
+    limit?: number | null
+  } | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Locations
+
+### exists
+
+`locations.exists`
+
+Check if the specified Kroger location exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.locations.exists({ locationId: '01400751' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exists` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`locations.get`
+
+Read the details of a Kroger location.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.locations.get({ locationId: '01400751' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locationId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    county?: string | null,
+    state?: string | null,
+    zipCode?: string | null
+  } | null,
+  chain?: string | null,
+  phone?: string | null,
+  departments?: {
+    departmentId?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    hours?: {
+      Open24?: boolean | null,
+      monday?: {
+        open?: string | null,
+        close?: string | null,
+        open24?: boolean | null
+      } | null,
+      tuesday?: {
+        open?: string | null,
+        close?: string | null,
+        open24?: boolean | null
+      } | null,
+      wednesday?: {
+        open?: string | null,
+        close?: string | null,
+        open24?: boolean | null
+      } | null,
+      thursday?: {
+        open?: string | null,
+        close?: string | null,
+        open24?: boolean | null
+      } | null,
+      friday?: {
+        open?: string | null,
+        close?: string | null,
+        open24?: boolean | null
+      } | null,
+      saturday?: {
+        open?: string | null,
+        close?: string | null,
+        open24?: boolean | null
+      } | null,
+      sunday?: {
+        open?: string | null,
+        close?: string | null,
+        open24?: boolean | null
+      } | null
+    } | null
+  }[] | null,
+  geolocation?: {
+    latLng?: string | null,
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  hours?: {
+    Open24?: boolean | null,
+    gmtOffset?: string | null,
+    timezone?: string | null,
+    friday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    monday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    saturday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    sunday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    thursday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    tuesday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    wednesday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null
+  } | null,
+  locationId?: string | null,
+  storeNumber?: string | null,
+  divisionNumber?: string | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    start?: number | null,
+    limit?: number | null
+  } | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`locations.list`
+
+Find Kroger locations using a ZIP code, coordinates, chain, or departments.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.locations.list({ zipCode: '45202', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `zipCode` | `string` | No | — |
+| `coordinates` | `[number, number]` | No | — |
+| `latitude` | `number` | No | — |
+| `longitude` | `number` | No | — |
+| `radiusInMiles` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `chain` | `string` | No | — |
+| `departments` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  address?: {
+    addressLine1?: string | null,
+    addressLine2?: string | null,
+    city?: string | null,
+    county?: string | null,
+    state?: string | null,
+    zipCode?: string | null
+  } | null,
+  chain?: string | null,
+  phone?: string | null,
+  departments?: {
+    departmentId?: string | null,
+    name?: string | null,
+    phone?: string | null,
+    hours?: {
+      Open24?: boolean | null,
+      monday?: {
+      } | null,
+      tuesday?: {
+      } | null,
+      wednesday?: {
+      } | null,
+      thursday?: {
+      } | null,
+      friday?: {
+      } | null,
+      saturday?: {
+      } | null,
+      sunday?: {
+      } | null
+    } | null
+  }[] | null,
+  geolocation?: {
+    latLng?: string | null,
+    latitude?: number | null,
+    longitude?: number | null
+  } | null,
+  hours?: {
+    Open24?: boolean | null,
+    gmtOffset?: string | null,
+    timezone?: string | null,
+    friday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    monday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    saturday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    sunday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    thursday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    tuesday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null,
+    wednesday?: {
+      open?: string | null,
+      close?: string | null,
+      open24?: boolean | null
+    } | null
+  } | null,
+  locationId?: string | null,
+  storeNumber?: string | null,
+  divisionNumber?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    start?: number | null,
+    limit?: number | null
+  } | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Products
+
+### get
+
+`products.get`
+
+Read Kroger product details using its product ID or UPC.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.products.get({ productId: '0001111040101', locationId: '01400751' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | — |
+| `locationId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  productId?: string | null,
+  aisleLocations?: {
+    bayNumber?: string | null,
+    description?: string | null,
+    number?: string | null,
+    numberOfFacings?: string | null,
+    sequenceNumber?: string | null,
+    side?: string | null,
+    shelfNumber?: string | null,
+    shelfPositionInBay?: string | null
+  }[] | null,
+  brand?: string | null,
+  categories?: string[] | null,
+  countryOrigin?: string | null,
+  description?: string | null,
+  items?: {
+    itemId?: string | null,
+    inventory?: {
+      stockLevel?: string | null
+    } | null,
+    favorite?: boolean | null,
+    fulfillment?: {
+      curbside?: boolean | null,
+      delivery?: boolean | null
+    } | null,
+    price?: {
+      regular?: number | null,
+      promo?: number | null
+    } | null,
+    size?: string | null
+  }[] | null,
+  itemInformation?: {
+    depth?: string | null,
+    height?: string | null,
+    width?: string | null
+  } | null,
+  temperature?: {
+    indicator?: string | null,
+    heatSensitive?: boolean | null
+  } | null,
+  images?: {
+    type?: string | null,
+    default?: boolean | null
+  }[] | null,
+  upc?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    start?: number | null,
+    limit?: number | null
+  } | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`products.list`
+
+Search Kroger products and return prices and availability when a store is supplied.
+
+**Risk:** `read`
+
+```ts
+await corsair.kroger.api.products.list({ term: 'milk', locationId: '01400751', limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | No | — |
+| `locationId` | `string` | No | — |
+| `productIds` | `string[]` | No | — |
+| `brands` | `string[]` | No | — |
+| `fulfillment` | `(ais \| csp \| dth \| sth)[]` | No | — |
+| `start` | `number` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  productId?: string | null,
+  aisleLocations?: {
+    bayNumber?: string | null,
+    description?: string | null,
+    number?: string | null,
+    numberOfFacings?: string | null,
+    sequenceNumber?: string | null,
+    side?: string | null,
+    shelfNumber?: string | null,
+    shelfPositionInBay?: string | null
+  }[] | null,
+  brand?: string | null,
+  categories?: string[] | null,
+  countryOrigin?: string | null,
+  description?: string | null,
+  items?: {
+    itemId?: string | null,
+    inventory?: {
+      stockLevel?: string | null
+    } | null,
+    favorite?: boolean | null,
+    fulfillment?: {
+      curbside?: boolean | null,
+      delivery?: boolean | null
+    } | null,
+    price?: {
+      regular?: number | null,
+      promo?: number | null
+    } | null,
+    size?: string | null
+  }[] | null,
+  itemInformation?: {
+    depth?: string | null,
+    height?: string | null,
+    width?: string | null
+  } | null,
+  temperature?: {
+    indicator?: string | null,
+    heatSensitive?: boolean | null
+  } | null,
+  images?: {
+    type?: string | null,
+    default?: boolean | null
+  }[] | null,
+  upc?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | null,
+    start?: number | null,
+    limit?: number | null
+  } | null,
+  warnings?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

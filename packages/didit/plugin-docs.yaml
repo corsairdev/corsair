@@ -1,0 +1,131 @@
+displayName: Didit
+description: "Manage Didit verification sessions, workflows, case reviews, lists, user and business records and signed event destinations."
+category: security
+domain: didit.me
+recommendedAuth: api_key
+overviewNote: |
+  Create a named, scoped key under Developers → API Keys in the Business Console. Grant permissions for each resource and workflow you need. Start with the [session API](https://docs.didit.me/sessions-api/overview). List calls use limit and offset. Use the next link to determine the next offset, since session counts can be capped.
+  Use [sessions.get](https://docs.didit.me/sessions-api/retrieve-session) with `include` set to `events`, `resubmissions` or `events,resubmissions`. Only user sessions return a timeline. Both user and business sessions can return earlier results in chronological order.
+  Verification and notification operations can incur charges. Where supported, supply a unique idempotencyKey for each new write and reuse that value only for an identical retry. For deletions, select the specific records to remove. Keep session tokens, decision details, verification URLs and list entries private.
+  Create a v3 HTTPS destination with webhooks.createDestination or use the console. Copy its signing key from the console to the account with set_webhook_signature. Preserve the raw body, X-Timestamp and X-Signature-V2 or X-Signature. The plugin checks the signed timestamp within five minutes and accepts the previous signature during rotation. Deduplicate by event_id. The [event guide](https://docs.didit.me/integration/webhooks) explains the types. Handlers return event identifiers and status without private decision reports. The unsigned registry callback and envelope-only signatures are unsupported.
+  Store each API key on its account. The key option only applies when the SDK confirms the default tenant has no explicit account. Use readonly mode to block changes. For a held operation, share the confirmation URL with an approver and wait for a decision before continuing.
+examples:
+  read:
+    path: sessions.list
+    args: {"limit": 10, "offset": 0}
+  write:
+    path: sessions.create
+    args: {"workflow_id": "aa000000-0000-4000-9000-000000000001", "vendor_data": "customer-1"}
+apiExamples:
+  sessions.list:
+    args: {"limit": 10, "offset": 0}
+  sessions.create:
+    args: {"workflow_id": "aa000000-0000-4000-9000-000000000001", "vendor_data": "customer-1"}
+  sessions.get:
+    args: {"sessionId": "aa000000-0000-4000-9000-000000000001", "include": "events,resubmissions"}
+  sessions.updateStatus:
+    args: {"new_status": "Approved", "comment": "Reviewed", "sessionId": "aa000000-0000-4000-9000-000000000001"}
+  sessions.delete:
+    args: {"retain_face_embeddings": false, "sessionId": "aa000000-0000-4000-9000-000000000001"}
+  billing.balance:
+    args: {}
+  users.list:
+    args: {"limit": 10}
+  users.get:
+    args: {"vendor_data": "customer-1"}
+  users.create:
+    args: {"vendor_data": "customer-1", "display_name": "Sample"}
+  users.update:
+    args: {"vendor_data": "customer-1", "display_name": "Updated"}
+  users.changeStatus:
+    args: {"vendor_data": "customer-1", "status": "ACTIVE"}
+  users.delete:
+    args: {"vendor_data_list": ["customer-1"]}
+  businesses.list:
+    args: {"limit": 10}
+  businesses.get:
+    args: {"vendor_data": "customer-1"}
+  businesses.create:
+    args: {"vendor_data": "customer-1", "display_name": "Sample"}
+  businesses.update:
+    args: {"vendor_data": "customer-1", "display_name": "Updated"}
+  businesses.changeStatus:
+    args: {"vendor_data": "customer-1", "status": "ACTIVE"}
+  businesses.delete:
+    args: {"vendor_data_list": ["customer-1"]}
+  users.lookup:
+    args: {"identifiers": ["customer-1"]}
+  workflows.list:
+    args: {"limit": 10}
+  workflows.get:
+    args: {"settings_uuid": "aa000000-0000-4000-9000-000000000001"}
+  workflows.create:
+    args: {"workflow_label": "Onboarding", "status": "draft", "features": [{"feature": "OCR"}]}
+  workflows.update:
+    args: {"workflow_label": "Review", "settings_uuid": "aa000000-0000-4000-9000-000000000001"}
+  workflows.delete:
+    args: {"settings_uuid": "aa000000-0000-4000-9000-000000000001"}
+  lists.list:
+    args: {"limit": 10}
+  lists.get:
+    args: {"list_uuid": "aa000000-0000-4000-9000-000000000001"}
+  lists.create:
+    args: {"name": "Review", "list_type": "custom", "entry_type": "email"}
+  lists.update:
+    args: {"name": "Reviewed", "description": "Manual review", "list_uuid": "aa000000-0000-4000-9000-000000000001"}
+  lists.delete:
+    args: {"list_uuid": "aa000000-0000-4000-9000-000000000001"}
+  lists.entries:
+    args: {"limit": 10, "list_uuid": "aa000000-0000-4000-9000-000000000001"}
+  lists.addEntry:
+    args: {"value": "sample@example.org", "list_uuid": "aa000000-0000-4000-9000-000000000001"}
+  lists.deleteEntry:
+    args: {"list_uuid": "aa000000-0000-4000-9000-000000000001", "entry_uuid": "aa000000-0000-4000-9000-000000000001"}
+  blocklist.list:
+    args: {"limit": 10}
+  blocklist.add:
+    args: {"session_id": "aa000000-0000-4000-9000-000000000001", "blocklist_email": true}
+  blocklist.remove:
+    args: {"session_id": "aa000000-0000-4000-9000-000000000001", "unblock_email": true}
+  cases.create:
+    args: {"title": "Review", "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001"}
+  cases.get:
+    args: {"organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  cases.update:
+    args: {"priority": "HIGH", "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  cases.resolve:
+    args: {"resolution": "INCONCLUSIVE", "note": "Needs evidence", "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  cases.transfer:
+    args: {"target_blueprint": "aa000000-0000-4000-9000-000000000001", "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  cases.requestInfo:
+    args: {"organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  cases.list:
+    args: {"limit": 10, "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001"}
+  cases.statistics:
+    args: {"organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001"}
+  cases.delete:
+    args: {"organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  cases.notes:
+    args: {"limit": 10, "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  cases.addNote:
+    args: {"comment": "Review requested", "is_internal": true, "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "case_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.listDestinations:
+    args: {}
+  webhooks.getDestination:
+    args: {"destination_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.createDestination:
+    args: {"label": "Review", "url": "https://example.org/events", "webhook_version": "v3", "subscribed_events": ["status.updated"]}
+  webhooks.updateDestination:
+    args: {"enabled": true, "destination_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.deleteDestination:
+    args: {"destination_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.listDeliveries:
+    args: {"limit": 10, "destination_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.getDelivery:
+    args: {"destination_uuid": "aa000000-0000-4000-9000-000000000001", "delivery_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.resend:
+    args: {"destination_uuid": "aa000000-0000-4000-9000-000000000001", "delivery_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.analytics:
+    args: {"destination_uuid": "aa000000-0000-4000-9000-000000000001"}
+  webhooks.activity:
+    args: {"limit": 10, "organization_id": "aa000000-0000-4000-9000-000000000001", "application_id": "aa000000-0000-4000-9000-000000000001", "destination_uuid": "aa000000-0000-4000-9000-000000000001"}

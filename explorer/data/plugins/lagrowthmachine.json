@@ -1,0 +1,2724 @@
+{
+  "id": "lagrowthmachine",
+  "displayName": "La Growth Machine",
+  "description": "Manage La Growth Machine audiences, leads, campaigns, conversations, and outreach.",
+  "npmPackageName": "@corsair-dev/lagrowthmachine",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 61,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "workspace_id",
+        "inbox_webhook_token"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "lagrowthmachine.api.audiences.create",
+      "shortPath": "audiences.create",
+      "description": "Creates an empty audience (type `CLASSIC`). Add leads to it with `POST /flow/leads`. To create an audience from a LinkedIn URL (search or post), use `POST /flow/audiences` instead.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Audience name. Must be unique in the workspace."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, audience?: { id?: string | null, name?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.audiences.get",
+      "shortPath": "audiences.get",
+      "description": "Returns detailed information about a specific audience. Use it to follow an import started with `POST /flow/audiences`: `importStatus` reports how many leads were screened.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceId",
+            "optional": false,
+            "type": "string",
+            "description": "The audience ID (24-char hex ObjectId)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, name?: string | null, description?: string | null, size?: number | null, type?: string | null, createdAt?: string | null, modifiedAt?: string | null, importStatus?: { leadsScreened?: number | null, totalLeadToScreen?: number | null, leadsScreenedPercent?: number | null, excludedLeadsCount?: number | null, lastAutoImportLeadCount?: number | null } | string | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.audiences.importFromLinkedIn",
+      "shortPath": "audiences.importFromLinkedIn",
+      "description": "Import leads into your LGM audiences by providing a LinkedIn Regular search URL, a Sales Navigator search or list URL, a LinkedIn post URL, a company followers URL or a LinkedIn event URL. You must also provide the identity to impersonate for the search query and specify the name of the audience to populate. If no audience matches `audience` (by name, then by ID), a new one is created, with the `type` of the URL: `CLASSIC` (Regular search), `SALES_NAV` (Sales Navigator search), `LIST_SALES_NAV` (Sales Navigator list), `LIKE_POST` or `COMMENT_POST` (post), `FOLLOW_MY_COMPANY` (followers) or `ATTEND_AN_EVENT` (event). The import runs asynchronously on the identity's LinkedIn account: the response only confirms that it was queued, and the audience shows `importationPending: true` from then on. Follow its progress with `GET /flow/audiences/{audienceId}/detail`. - The identity's LinkedIn account must be connected and the LGM extension (widget) open while the import runs. - For a post URL, set `linkedinPostCategory` to import the people who liked (`like`) or commented (`comment`) the post. - For an event URL, only an identity registered to the event can see its attendees; any other identity imports 0 leads. - `autoImport` is only available for Sales Navigator, post, followers and event URLs, not for a Regular search URL, and needs a plan that includes automatic import (`403` otherwise). More information: https://www.youtube.com/watch?v=nt54qlEbZJM (https://www.youtube.com/watch?v=nt54qlEbZJM).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience",
+            "optional": false,
+            "type": "string",
+            "description": "Name (or ID) of the audience to populate. Created if it does not exist."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS LinkedIn URL. Global \"All results\" search URLs are rejected; use a \"People\" search."
+          },
+          {
+            "key": "identityId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the identity whose LinkedIn account runs the import (see `GET /flow/identities`)."
+          },
+          {
+            "key": "linkedinPostCategory",
+            "optional": true,
+            "type": "like | comment",
+            "description": "For a post URL, which engagement to import."
+          },
+          {
+            "key": "excludeContactedLeads",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip leads already contacted in one of your campaigns."
+          },
+          {
+            "key": "autoImport",
+            "optional": true,
+            "type": "boolean",
+            "description": "Keep importing new matching leads into the audience over time."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.audiences.list",
+      "shortPath": "audiences.list",
+      "description": "Returns all audiences of the authenticated workspace (deleted audiences excluded). No parameter needed. Each audience carries its `id`, `name`, `type`, `size` (number of leads) and import state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, audiences?: { id?: string | null, name?: string | null, description?: string | null, userId?: string | null, type?: string | null, size?: number | null, sourceUrl?: string | null | null, createdAt?: number | null, modifiedAt?: number | null | null, importationPending?: boolean | null, importStatus?: { leadsScreened?: number | null, totalLeadToScreen?: number | null, leadsScreenedPercent?: number | null, excludedLeadsCount?: number | null, lastAutoImportLeadCount?: number | null } | null | null, excludeContactedLeads?: boolean | null, hasAutoImport?: boolean | null, signals?: {}[] | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.audiences.listLeads",
+      "shortPath": "audiences.listLeads",
+      "description": "Returns a paginated list of leads belonging to a specific audience, with the full lead record. Use `skip` and `limit` to page through the audience; `total` is the number of leads in the audience. Every field is always present in the response. Values depend on the lead's enrichment level: a lead that was never enriched returns empty strings (and `null` for `relationsCount`, `emailStatus`, `emailFoundBy`). The example response is truncated to `customAttribute1`–`customAttribute3` for readability; all 20 are always returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audienceId",
+            "optional": false,
+            "type": "string",
+            "description": "The audience ID (24-char hex ObjectId)."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of leads to skip."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max leads to return."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, firstname?: string | null, lastname?: string | null, companyName?: string | null, companyUrl?: string | null, jobTitle?: string | null, location?: string | null, industry?: string | null, shortBio?: string | null, gender?: string | null, linkedinUrl?: string | null, twitter?: string | null, relationsCount?: number | null | null, proEmail?: string | null, persoEmail?: string | null, phone?: string | null, emailStatus?: string | null | null, emailFoundBy?: string | null | null, enrichStatus?: string | null | null, signal?: string | null, crm_id?: string | null, audiences?: string[] | null, status?: string | null }[] | null, total?: number | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.duplicate",
+      "shortPath": "campaigns.duplicate",
+      "description": "Creates a new draft copy of a campaign: its sequence and every step's message (with new message IDs). The copy is created with status `READY` and is not launched. Works with: - your own campaigns (IDs from `GET /campaigns`): the copy keeps the source identity, audience and language; - public catalog templates (IDs from `GET /campaigns/public`): the copy uses the last identity you used, your last language for that identity and no audience. In a workspace with auto-enrichment, the copy of a campaign that only used the legacy *Enrich Leads* setting gets auto-enrichment of LinkedIn data and verified emails instead (see `preEnrich` in `GET /campaigns/{campaignId}`). The copy is named after the source campaign followed by a number (for example `Acme outbound Q4 12`). Duplicating a campaign with a custom sequence requires a plan that includes custom sequences. Typical flow: duplicate the campaign, read its messages with `GET /campaigns/{campaignId}/messages`, then rewrite them with `POST /campaigns/{campaignId}/messages/{templateId}`, set the audience and identity with `POST /campaigns/{campaignId}/settings`, then launch it with `POST /campaigns/{campaignId}/launch`. This endpoint takes no request body. Unknown query parameters are rejected with a `400`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign to duplicate (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, name?: string | null, status?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.duplicateShared",
+      "shortPath": "campaigns.duplicateShared",
+      "description": "Copies a campaign shared with an access code into your workspace, as a new draft campaign (status `READY`, not launched, no audience). The copy uses the last identity you used and your last language for that identity. Your workspace needs at least one identity. Then edit its messages like any of your campaigns. This endpoint takes no request body.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "The access code received from the campaign owner."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, name?: string | null, status?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Use this endpoint to get one campaign: its status, audience, sending identity and settings. This endpoint takes no query parameter: any query parameter is rejected with a `404` error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign ID (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, campaign?: { id?: string | null, name?: string | null, description?: string | null | null, language?: string | null, createdAt?: number | null, modifiedAt?: number | null | null, launchedAt?: number | null | null, userId?: string | null, status?: string | null, audienceName?: string | null, audienceSize?: number | null, channels?: string[] | null, identityId?: string | null, identityFirstname?: string | null, identityLastname?: string | null, launchedByMemberId?: string | null | null, converted?: number | null, activated?: number | null, hubspot?: boolean | null, pipedrive?: boolean | null, enrich?: boolean | null, preEnrichActivated?: boolean | null, preEnrich?: { linkedinEnrich?: boolean | null, emailEnrich?: boolean | null, phoneEnrich?: boolean | null } | null, autoRescheduleOutOfOffice?: boolean | null, ignoreEmojiOnlyReply?: boolean | null, objective?: string | null | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.getShared",
+      "shortPath": "campaigns.getShared",
+      "description": "Returns a preview of a campaign shared with an access code: name, description, language, the inventory of sequence actions and the content of its messages. Use it to review a shared campaign before copying it with `POST /campaigns/duplicate/accessible/{code}`. Leading and trailing spaces in the code are ignored.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string",
+            "description": "The access code received from the campaign owner."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { name?: string | null, description?: string | null | null, language?: string | null, stepCount?: number | null, actions?: { type?: string | null, channel?: string | null | null, count?: number | null }[] | null, messages?: { type?: string | null, channel?: string | null, subjectHtml?: string | null, contentHtml?: string | null, subjectNewHtml?: string | null, newHtml?: string | null }[] | null, callScriptCount?: number | null, voiceMessageCount?: number | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.getStats",
+      "shortPath": "campaigns.getStats",
+      "description": "Use this endpoint to get the stats of one campaign: audience, replies, LinkedIn relations, per-channel metrics, lead statuses and per-message (template) metrics. All `...Percent` fields are integers between 0 and 100. If your plan does not include lead qualification, the detailed `status.won` and `status.lost` counters and percentages are returned as `0` (only their `total` is kept). This endpoint takes no query parameter: any query parameter is rejected with a `404` error.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign ID (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, engagementStats?: { campaignId?: string | null, objective?: string | null | null, audienceSize?: number | null, notActivated?: number | null, converted?: number | null, completed?: number | null, started?: number | null, skipped?: number | null, skippedPercent?: number | null, replies?: { contacted?: number | null, replied?: number | null, linkedinContacted?: number | null, emailContacted?: number | null, linkedinReplied?: number | null, emailReplied?: number | null, contactedPercent?: number | null, totalReplyPercent?: number | null, contactedReplyPercent?: number | null, linkedinContactedReplyPercent?: number | null, emailContactedReplyPercent?: number | null } | null, relations?: { activated?: boolean | null, requestSent?: number | null, relations?: number | null, newRelations?: number | null, alreadyConnected?: number | null, requestSentPercent?: number | null, relationsPercent?: number | null, totalRelationsPercent?: number | null, newRelationsPercent?: number | null, alreadyConnectedPercent?: number | null } | null, channel?: { email?: { activated?: boolean | null, sent?: number | null, received?: number | null, opened?: number | null, replied?: number | null, clicked?: number | null, bounced?: number | null, won?: number | null, sentPercent?: number | null, receivedPercent?: number | null, openedPercent?: number | null, repliedPercent?: number | null, clickedPercent?: number | null, bouncedPercent?: number | null, wonPercent?: number | null } | null, linkedin?: { activated?: boolean | null, contactRequest?: { activated?: boolean | null, sent?: number | null, newRelations?: number | null, alreadyContact?: number | null, sentPercent?: number | null, newRelationsPercent?: number | null, alreadyContactPercent?: number | null } | null, message?: { sent?: number | null, replied?: number | null, won?: number | null, sentPercent?: number | null, repliedPercent?: number | null, wonPercent?: number | null } | null } | null, twitter?: { activated?: boolean | null, sent?: number | null, retweet?: number | null, favorited?: number | null, followed?: number | null, followBack?: number | null, followedPercent?: number | null, followBackPercent?: number | null } | null, enrich?: { activated?: boolean | null, proUpgrade?: boolean | null, businessUpgrade?: boolean | null, enriched?: number | null, enrichedPercent?: number | null, found?: { profile?: number | null, profileSearch?: number | null, website?: number | null, proEmail?: number | null, persoEmail?: number | null, phone?: number | null, companyPhone?: number | null, twitter?: number | null, profilePercent?: number | null, profileSearchPercent?: number | null, profileOnProfileSearchPercent?: number | null, websitePercent?: number | null, proEmailPercent?: number | null, persoEmailPercent?: number | null, phonePercent?: number | null, companyPhonePercent?: number | null | null, twitterPercent?: number | null } | null } | null, call?: { activated?: boolean | null, contacted?: number | null, decisive?: number | null, unreachable?: number | null, won?: number | null, decisivePercent?: number | null, unreachablePercent?: number | null } | null } | null, status?: { activated?: { total?: number | null, activated?: number | null, enriched?: number | null, contacted?: number | null, completed?: number | null, outOfOffice?: number | null, notActivated?: number | null, activatedPercent?: number | null, enrichedPercent?: number | null, contactedPercent?: number | null, completedPercent?: number | null, audiencePercent?: number | null, contactedAudiencePercent?: number | null, outOfOfficePercent?: number | null, notActivatedPercent?: number | null } | null, replied?: { total?: number | null, toQualify?: number | null, wrongTiming?: number | null, toReview?: number | null, toCall?: number | null, inviteNote?: number | null, customMessage?: number | null, toQualifyPercent?: number | null, wrongTimingPercent?: number | null, audiencePercent?: number | null, activatedPercent?: number | null, contactedPercent?: number | null, toReviewPercent?: number | null, inviteNotePercent?: number | null, customMessagePercent?: number | null } | null, won?: { total?: number | null, interested?: number | null, callBooked?: number | null, negotiating?: number | null, readyToBuy?: number | null, converted?: number | null, interestedPercent?: number | null, callBookedPercent?: number | null, negotiatingPercent?: number | null, readyToBuyPercent?: number | null, convertedPercent?: number | null, audiencePercent?: number | null, repliedPercent?: number | null } | null, lost?: { total?: number | null, wrongTarget?: number | null, notInterested?: number | null, alreadyEquipped?: number | null, unsubscribed?: number | null, wrongTargetPercent?: number | null, notInterestedPercent?: number | null, alreadyEquippedPercent?: number | null, unsubscribedPercent?: number | null, audiencePercent?: number | null, repliedPercent?: number | null } | null } | null, templates?: { templateId?: string | null | null, name?: string | null, type?: string | null | null, channel?: string | null | null, createdAt?: number | null | null, position?: number | null, newHtml?: string | null, subjectNewHtml?: string | null, note?: string | null, isCustomMessage?: boolean | null, sent?: number | null, opened?: number | null, clicked?: number | null, replied?: number | null, bounced?: number | null, won?: number | null, openedPercent?: number | null, clickedPercent?: number | null, repliedPercent?: number | null, bouncedPercent?: number | null, alternatives?: {}[] | null, alternativeWinner?: any | null }[] | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.launch",
+      "shortPath": "campaigns.launch",
+      "description": "Use this endpoint to launch a campaign that has never been launched (status `READY`), for example a copy made with _Duplicate Campaign_ once its audience, identity and messages are set. The campaign switches to `RUNNING` and the leads of its audience are started in the background. To pause or resume a campaign afterwards, use _Update Campaign Status_. The call is not idempotent: launching a campaign that is not `READY` returns a `400` error (`CAMPAIGN_ALREADY_LAUNCHED`, with its current `status`) and nothing is changed. Any request body is ignored. ### Before the launch The campaign is checked first, and every problem found is returned at once in `errors`, each with its code: * `AUDIENCE_MISSING`: no audience is selected (set one with _Update Campaign_, `audienceId`). * `AUDIENCE_EMPTY`: the audience has no lead and no import in progress. * `SEQUENCE_START_NOT_CONNECTED`: the Start block of the sequence leads to no step. * `STEPS_WITHOUT_CONTENT`: some steps have no message, voice recording or call script yet; `stepIds` lists them (see _Get Campaign Steps_). * `NO_SENDER_EMAIL_ADDRESS`: the sequence has email steps but the campaign has no sender email address. * `SENDER_EMAIL_ADDRESS_DISCONNECTED`: a sender email address of the campaign is disconnected. * `IDENTITY_NOT_CONNECTED_TO_LINKEDIN`: the campaign uses LinkedIn (LinkedIn steps or the legacy `enrich` setting) but its identity is not connected to LinkedIn, or must be reconnected in the app. * `LINKEDIN_INVITE_NOTE_NOT_AVAILABLE`: the sequence sends connection requests with a note, which a LinkedIn Basic account cannot send. Then the rules of your plan apply, one refusal at a time: `IDENTITY_PAYMENT_ISSUE`, `CRM_NOT_AVAILABLE`, `CUSTOM_CAMPAIGN_NOT_AVAILABLE`, `CUSTOM_MESSAGES_NOT_AVAILABLE`, `AB_TESTING_NOT_AVAILABLE` (an A/B step counts only when both its versions are active). Last, `IDENTITY_WITHOUT_CLONED_VOICE` refuses a campaign with AI voice messages whose identity has no cloned voice (`stepIds` lists those steps). Rely on the codes rather than on the messages, which can change. The response returns the id, name, new status and launch date of the campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign ID (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, name?: string | null, status?: string | null, launchedAt?: number | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.leadMessages.delete",
+      "shortPath": "campaigns.leadMessages.delete",
+      "description": "Beta. Deletes the version written for one lead on one step: the lead gets the step's shared message again. Only a version still to send (`TO_SEND`) can be deleted. A version already handed over, unused, being sent right now, or whose task waits in the inbox is refused with the reason. To replace the text instead, write it again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign (24-character hex string)."
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the step, the `stepId` returned by _Get Campaign Steps_."
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the lead (24-character hex string). The lead must be in the campaign's audience."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { campaignId?: string | null, stepId?: string | null, leadId?: string | null, deleted?: boolean | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.leadMessages.get",
+      "shortPath": "campaigns.leadMessages.get",
+      "description": "Beta. Reads the version written for one lead on one step: its text and what became of it. When the version is `SENT`, `sentMessage` and `sentSubject` hold the text handed over, variables filled. A version `SENT` or `UNUSED` stays readable 10 days after `endedAt`, then the call returns `404`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign (24-character hex string)."
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the step, the `stepId` returned by _Get Campaign Steps_."
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the lead (24-character hex string). The lead must be in the campaign's audience."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { campaignId?: string | null, stepId?: string | null, leadId?: string | null, stepType?: string | null, status?: string | null, newHtml?: string | null, subjectNewHtml?: string | null | null, writtenAt?: string | null, endedAt?: string | null | null, sentMessage?: string | null | null, sentSubject?: string | null | null, abTest?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.leadMessages.list",
+      "shortPath": "campaigns.leadMessages.list",
+      "description": "Beta. Lists the leads that have their own version of a step's message, oldest written first, with the state of each version. The text is not returned: read one version with _Get a lead's message on a step_. - `TO_SEND`: the version will be sent to the lead instead of the step's shared message. - `SENT`: the version has been handed over: sent by the step, or used to pre-fill the lead's task when the step is in manual validation. - `UNUSED`: the step passed for the lead without the version (A/B step, invitation without a note, feature no longer available on the workspace, step type changed, or step ended without sending). Versions that are `SENT` or `UNUSED` stay listed for 10 days after `endedAt`, then disappear. Rewriting a version moves it to the end of the list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign (24-character hex string)."
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the step, the `stepId` returned by _Get Campaign Steps_."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, from 1 to 500."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "The `nextCursor` of the previous page. Omit it for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { leadId?: string | null, status?: string | null, writtenAt?: string | null, endedAt?: string | null | null, abTest?: boolean | null }[] | null, total?: number | null, nextCursor?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.leadMessages.upsert",
+      "shortPath": "campaigns.leadMessages.upsert",
+      "description": "Beta. Requires the custom messages feature, included in the Pro and Ultimate plans: without it, the call is refused with `400`. Writes, or rewrites, the version of one step's message for one lead. When the step runs for this lead, this text is sent instead of the step's shared message; every other lead keeps the shared message. Works on email steps, LinkedIn message steps and LinkedIn invitations that carry a note. The `stepId` comes from _Get Campaign Steps_. - Format. `newHtml` uses the same format as the edit message endpoint. Its variables (`<var name=\"firstname\"/>`…) are filled for the lead when the step runs. - Subject. On an email step, `subjectNewHtml` replaces the shared subject for this lead. A follow-up sent in the same thread keeps its `Re:` subject and refuses a subject. - Manual validation. If the step waits for a manual validation, nothing is sent automatically: the lead's task in the inbox is pre-filled with this version. - Invitation note. The note must fit the sender identity's note length limit once filled for the lead. - Until when. A version can be rewritten until it is handed over. It is refused once its text has been sent or has pre-filled a task, once the step has passed for the lead, and while a task waits for the lead on this step in the inbox. If the workspace later loses the feature, versions still to send are not sent: the lead gets the shared message and the version becomes `UNUSED`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign (24-character hex string)."
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the step, the `stepId` returned by _Get Campaign Steps_."
+          },
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the lead (24-character hex string). The lead must be in the campaign's audience."
+          },
+          {
+            "key": "newHtml",
+            "optional": false,
+            "type": "string",
+            "description": "The lead's version of the message body, in the `newHtml` format."
+          },
+          {
+            "key": "subjectNewHtml",
+            "optional": true,
+            "type": "string",
+            "description": "Email steps only, optional: the lead's version of the subject, as a single `<p>…</p>`. Omit it to keep the shared subject."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { campaignId?: string | null, stepId?: string | null, leadId?: string | null, stepType?: string | null, status?: string | null, newHtml?: string | null, subjectNewHtml?: string | null | null, writtenAt?: string | null, endedAt?: string | null | null, sentMessage?: string | null | null, sentSubject?: string | null | null, abTest?: boolean | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.leadMessages.upsertMany",
+      "shortPath": "campaigns.leadMessages.upsertMany",
+      "description": "Beta. Requires the custom messages feature, included in the Pro and Ultimate plans: without it, the whole call is refused with `400`. Writes, or rewrites, up to 100 versions on one campaign in one call: any mix of leads and steps, one version per lead and step. Each version is decided exactly as by _Write a lead's own message on a step_: same rules, same refusal texts. To write a version for every lead of a campaign, prefer this endpoint: a call carries 100 versions where the single endpoint carries one, and each call counts as one against the rate limit, whatever the number of versions. - One row per version. `data` lists the versions in the order of the call. A written row carries the version as stored; a refused row carries the reason and the status code the single endpoint would have answered (`400` or `404`). The call answers `200` even when every row is refused: read `refused` and each row's `error`. - Refused as a whole. Nothing is written and the call answers `400` when the campaign is stopped, when the workspace does not have the feature, or when the body is invalid: no version, more than 100, the same lead twice on the same step, or a row with a missing, malformed or unknown field. The error names the first invalid row (`\"messages[1].leadId\" …`). - Retry. If the versions could not be saved, the call answers `500` and can be sent again as is: a version still to send is replaced, never duplicated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign (24-character hex string)."
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ stepId: string, leadId: string, newHtml: string, subjectNewHtml?: string }[]",
+            "description": "The versions to write, at most one per lead and step."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { stepId?: string | null, leadId?: string | null, written?: boolean | null, version?: { campaignId?: string | null, stepId?: string | null, leadId?: string | null, stepType?: string | null, status?: string | null, newHtml?: string | null, subjectNewHtml?: string | null | null, writtenAt?: string | null, endedAt?: string | null | null, sentMessage?: string | null | null, sentSubject?: string | null | null, abTest?: boolean | null } | null | null, error?: string | null | null, errorStatusCode?: number | null | null }[] | null, written?: number | null, refused?: number | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "Use this endpoint to retrieve all your campaigns, with their status, audience, sending identity and a few key metrics. ### Pagination This endpoint supports pagination using the `skip` and `limit` query parameters: * `limit` → number of items to return (required, 25 maximum) * `skip` → number of items to skip (used to navigate pages) Examples: * Page 1 → `?skip=0&limit=25` * Page 2 → `?skip=25&limit=25` * Page 3 → `?skip=50&limit=25` You can adjust these values depending on your pagination logic. `total` in the response is the number of campaigns matching your filters, use it to know when to stop. ### Sorting Campaigns are returned prioritised campaigns first, then by status (`RUNNING`, `PAUSED`, `READY`, `CANCELED`), then most recently launched first. When you filter on `status=READY` only, they are sorted by last modification date instead. ### Filtering * `status`: one or several statuses, comma-separated (`?status=RUNNING,PAUSED`). * `search`: case-insensitive match on the campaign name. Any other query parameter is rejected with a `404` error. Each item contains the fields documented below. Other internal fields may be present: they are not part of the contract and can change without notice. To read the settings of one campaign (`autoRescheduleOutOfOffice`, `ignoreEmojiOnlyReply`…), use _Get Campaign_.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number",
+            "description": "Number of campaigns to return (25 max)."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of campaigns to skip (0 minimum)."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of statuses to keep, among `RUNNING`, `READY`, `PAUSED`, `CANCELED`. Values are not validated, an unknown status simply matches nothing."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive search on the campaign name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, total?: number | null, campaigns?: { id?: string | null, name?: string | null, description?: string | null | null, objective?: string | null | null, language?: string | null, status?: string | null, createdAt?: number | null, modifiedAt?: number | null | null, launchedAt?: number | null | null, launchedByMemberId?: string | null | null, userId?: string | null, channels?: string[] | null, audience?: { id?: string | null, name?: string | null, size?: number | null, description?: string | null | null } | null | null, identity?: { id?: string | null, firstname?: string | null, lastname?: string | null, gender?: string | null | null, jobTitle?: string | null | null, profilePicture?: string | null | null } | null, hubspot?: boolean | null, pipedrive?: boolean | null, enrich?: boolean | null, isPrioritised?: boolean | null, lastActivity?: { date?: number | null, leadName?: string | null, logMessage?: string | null } | null | null, leadsCount?: number | null, replyRatePercent?: number | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.listLeadStats",
+      "shortPath": "campaigns.listLeadStats",
+      "description": "Use this endpoint to get the stats of every lead of one campaign: status in the campaign, LinkedIn relation, counts of emails, LinkedIn messages and tweets, and the lead tag. ### Pagination Each request returns 25 leads maximum, most recently added leads first. * To get the first 25 leads, do not specify any query parameter. * To get the 25 next leads, use `getLeadsAfter` with the `id` of the last lead of the previous page (`?getLeadsAfter=<lastLead.id>`). * `hasMore` tells whether more leads follow, `hasLess` whether leads precede the first one returned. `count` is the total number of leads in the campaign audience. `getLeadsAfter` and `getLeadsBefore` are the only accepted query parameters: any other one is rejected with a `404` error. If the campaign does not exist in your workspace or has no audience, the response is an empty list (`count: 0`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign ID (24-character hex string)."
+          },
+          {
+            "key": "getLeadsAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Lead ID. Returns the leads that come after this one (next page)."
+          },
+          {
+            "key": "getLeadsBefore",
+            "optional": true,
+            "type": "string",
+            "description": "Lead ID. Returns leads that come before this one, starting from the first lead of the campaign (see the known issue in the description of `hasLess`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, count?: number | null, hasMore?: boolean | null, hasLess?: boolean | null, leads?: { id?: string | null, firstname?: string | null | null, lastname?: string | null | null, companyName?: string | null | null, companyUrl?: string | null | null, phone?: string | null | null, companyPhone?: string | null | null, jobTitle?: string | null | null, profilePicture?: string | null | null, note?: string | null | null, email?: string | null | null, linkedinUrl?: string | null | null, gender?: string | null | null, industry?: string | null | null, status?: string | null, unsubscribed?: boolean | null | null, unsubscribedAt?: number | null | null, relationStatus?: string | null, acceptationDate?: number | null | null, replied?: number | null, action_todo?: string | null | null, email_sent?: number | null, email_opened?: number | null, email_clicked?: number | null, email_replied?: number | null, linkedin_visit?: number | null, linkedin_dm_sent?: number | null, linkedin_audio_sent?: number | null, linkedin_replied?: number | null, linkedin_relation_status?: string | null, twitter_tweeted?: number | null, twitter_retweeted?: number | null, twitter_favourited?: number | null, twitter_followed?: number | null, twitter_unfollowed?: number | null, twitter_dm_sent?: number | null, tweet_sent?: number | null, tag?: string | null | null, outOfOfficeReturnDate?: string | null | null, outOfOfficeNextActionDate?: string | null | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.listMessages",
+      "shortPath": "campaigns.listMessages",
+      "description": "Returns the text messages (templates) configured in a campaign's sequence: emails, LinkedIn messages and tweets. Audio and call steps are not returned. Each message has two representations: * `contentHtml` / `subjectHtml`: rendered output, read-only. * `newHtml` / `subjectNewHtml`: editable source in the LGM editor format. Send these back to _Edit Campaign Message_ to change a message. Messages come in the order of the sequence: by the `position` of their step (the same `position` as in _Get Campaign Steps_), then in the order of the steps in the sequence. `order` is the index of the message in this list. The two versions of an A/B step share the same `stepId`. A message that no step of the sequence carries any more comes last, with `stepId` and `position` set to `null` (all messages are in that case if the sequence was deleted). `sameThread: true` marks an email follow-up sent as a reply in the thread of an earlier email: it has no subject of its own, and _Edit Campaign Message_ refuses a new subject on it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "The campaign ID (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, total?: number | null, data?: { id?: string | null, stepId?: string | null | null, position?: number | null | null, type?: string | null, channel?: string | null, contentHtml?: string | null, subjectHtml?: string | null, newHtml?: string | null, subjectNewHtml?: string | null, sameThread?: boolean | null, order?: number | null, active?: boolean | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.listPublic",
+      "shortPath": "campaigns.listPublic",
+      "description": "Lists the ready-made campaigns anyone can copy with _Duplicate Campaign_. The copy has no audience and uses the last identity you used: set them with _Update Campaign_ (`audienceId`, `identityId`), then launch it with _Launch Campaign_. Each item has an `origin`: * `catalog`: official LGM strategy templates (sequence architectures such as \"LinkedIn > Email - 3 Follow-ups\"). * `creators`: use-case templates shared by LGM or by other LGM users. They only appear with `type=public`. Use `type` to choose the set: * `public` (default): the full list, catalog then creators. * `recommended`: a short curated catalog shortlist, the usual starting point. * `featured`: catalog campaigns flagged as featured. The list is not paginated. `channels` includes passive steps (a LinkedIn profile visit on an email sequence, for instance), so it does not tell which channel the sequence messages through; the `description` and `name` do.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "public | recommended | featured",
+            "description": "Which set of campaigns to return."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, campaigns?: { id?: string | null, name?: string | null, description?: string | null | null, channels?: string[] | null, tags?: string[] | null, order?: number | null, origin?: string | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.listSteps",
+      "shortPath": "campaigns.listSteps",
+      "description": "Lists the steps of a campaign sequence that carry a message (email, LinkedIn message, LinkedIn invitation whose note is written, tweet, Twitter DM), in sequence order. Use it to find a step's `stepId` and to spot empty steps (`hasMessage: false`), then fill them with _Add Campaign Step Message_. A step that already has a message is edited with _Edit Campaign Message_, using the step's `templateId`. The same `stepId` is the one the lead message endpoints take, to write one lead's own version of a step (beta). Each step also names the message steps just before it (`previousSteps`) and just after it (`nextSteps`), so you can write messages that follow each other. Each entry has: * `stepId`: the neighbouring message step, or `START` for the start of the sequence (in `previousSteps` only). A step in a loop can name itself. * `conditions`: the conditions drawn on the arrows of the path, each once, in the order met. `type` is the type of the arrow (`IF_AFTER_DELAY`, `DURING_DELAY`, `IF_BOUNCED`, `LGM_HAS_ATTRIBUTE`, `LGM_HAS_NOT_ATTRIBUTE`, `LINKEDIN_IS_ACTIVE`, `LINKEDIN_IS_NOT_ACTIVE`…), `condition` what is checked (for example `LINKEDIN_HAS_NOT_REPLY`, or several checks joined by `-AND-`), `null` when it only repeats `type`, and `delayMinutes` the delay of `IF_AFTER_DELAY` and `DURING_DELAY`, otherwise `null`. A plain _And then_ arrow brings no condition. A step reached by paths with different conditions is listed once per set of conditions. * `via`: the types of the blocks crossed on the way that are not message steps (profile visit, wait, check…), in order. In a sequence saved before the visual editor, links carry no condition: waits and checks are blocks and appear in `via`. `position` is the distance of the step from the start of the sequence (`2` for a step right after the start): two steps of different branches can share a position. `sameThread: true` marks an email follow-up sent in the same thread as an earlier email (an A/B step too, when its versions are): it has no subject of its own.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "The campaign ID (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, total?: number | null, data?: { stepId?: string | null, type?: string | null, channel?: string | null, position?: number | null, hasMessage?: boolean | null, templateId?: string | null | null, templateName?: string | null | null, sameThread?: boolean | null, previousSteps?: { stepId?: string | null, conditions?: { type?: string | null, condition?: string | null | null, delayMinutes?: number | null | null }[] | null, via?: string[] | null }[] | null, nextSteps?: { stepId?: string | null, conditions?: { type?: string | null, condition?: string | null | null, delayMinutes?: number | null | null }[] | null, via?: string[] | null }[] | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.messages.update",
+      "shortPath": "campaigns.messages.update",
+      "description": "Replaces the content of an existing message of a campaign step. Get the `campaignId` and the `templateId` (the `id` of each message) from `GET /campaigns/{campaignId}/messages`. To fill a step that has no message yet, use `POST /campaigns/{campaignId}/steps/{stepId}/message` instead. The content is validated server-side; a malformed message is rejected with a `400` and nothing is saved. An email follow-up sent in the same thread as an earlier email (`sameThread: true` in `GET /campaigns/{campaignId}/messages`) has no subject of its own: a new `subjectNewHtml` is rejected with a `400`. Sending the subject read from that endpoint, an empty subject or no subject is accepted. Not retroactive. On a campaign that has already started (`RUNNING` or `PAUSED`), leads who already received this step keep the message they got; the new content only applies to actions still pending. ### The `newHtml` format - The body is a sequence of block tags (`<p>…</p>`, `<ul><li>…</li></ul>`, `<h2>…</h2>`); wrap all text in blocks. - Send the whole string on a single line, with no whitespace between top-level blocks (`</p><p>`, never `</p> <p>`). - Personalization variables only as `<var name=\"firstname\"/>`, optionally with a fallback: `<var name=\"firstname\" default=\"there\"/>`. `{{…}}`, `{…}`, `%…%` or `[…]` are not variables. - Inline tags: `<b>`, `<i>`, `<u>`, `<s>`, `<br/>` (line break inside a paragraph), `<a href=\"https://…\" track=\"true\">text</a>`, `<spin>Hi|Hello</spin>` (text only), `<signature/>` (emails). - Escape `<` as `&lt;` and `&` as `&amp;`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign the message belongs to (24-character hex string)."
+          },
+          {
+            "key": "templateId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the message to edit (24-character hex string), the `id` returned by `GET /campaigns/{campaignId}/messages`."
+          },
+          {
+            "key": "newHtml",
+            "optional": false,
+            "type": "string",
+            "description": "The new message body, in the `newHtml` format described above."
+          },
+          {
+            "key": "subjectNewHtml",
+            "optional": true,
+            "type": "string",
+            "description": "Email steps only: the subject, as a single `<p>…</p>` containing text, `<var/>` or `<spin>` (no lists, images, headings or signature). Omit it for LinkedIn and Twitter steps. An empty string is accepted. Not accepted on a same-thread follow-up, except its current value or an empty string."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, channel?: string | null, contentHtml?: string | null, subjectHtml?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.share",
+      "shortPath": "campaigns.share",
+      "description": "Generates an access code for one of your campaigns. Anyone with an LGM account and the code can preview the campaign (`GET /campaigns/accessible/{code}`) and copy it into their own workspace (`POST /campaigns/duplicate/accessible/{code}`). The preview exposes the sequence and its messages only; leads and stats are never shared. The code is made of 24 random hex characters, a `-`, then a compact form of the campaign name. Idempotent: if the campaign is already shared, the existing code is returned. Requires a plan that includes campaign sharing. This endpoint takes no request body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign to share (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { campaignId?: string | null, code?: string | null | null, shared?: boolean | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.steps.addMessage",
+      "shortPath": "campaigns.steps.addMessage",
+      "description": "Creates a new message and links it to a campaign step that has no message yet (a step returned by `GET /campaigns/{campaignId}/steps` with `hasMessage: false`). The channel is inferred from the step. If the step already has a message, the call is rejected: edit it with `POST /campaigns/{campaignId}/messages/{templateId}` instead. The content is validated server-side with the same rules as the edit endpoint (see the `newHtml` format described on `POST /campaigns/{campaignId}/messages/{templateId}`). Not retroactive. On a campaign that has already started (`RUNNING` or `PAUSED`), leads who already passed this step are not sent the new message; it only applies to actions still pending.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign the step belongs to (24-character hex string)."
+          },
+          {
+            "key": "stepId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the step, the `stepId` returned by `GET /campaigns/{campaignId}/steps`."
+          },
+          {
+            "key": "newHtml",
+            "optional": false,
+            "type": "string",
+            "description": "The message body, in the `newHtml` format."
+          },
+          {
+            "key": "subjectNewHtml",
+            "optional": true,
+            "type": "string",
+            "description": "Email steps only: the subject, as a single `<p>…</p>` containing text, `<var/>` or `<spin>`. Ignored for LinkedIn and Twitter steps."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, stepId?: string | null, channel?: string | null, contentHtml?: string | null, subjectHtml?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.stopSharing",
+      "shortPath": "campaigns.stopSharing",
+      "description": "Revokes the access code of a campaign. The code stops working immediately; copies already made by other accounts are not affected. Idempotent: calling it on a campaign that is not shared returns the same response. This endpoint takes no request body.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the campaign (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { campaignId?: string | null, code?: string | null | null, shared?: boolean | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.updateSettings",
+      "shortPath": "campaigns.updateSettings",
+      "description": "Use this endpoint to update the settings of one campaign. Send only the settings you want to change. At least one of `name`, `audienceId`, `identityId`, `enrich`, `autoRescheduleOutOfOffice`, `hubspot`, `pipedrive`, `skipAlreadyContacted`, `ignoreEmojiOnlyReply` is required. The other settings of the campaign are left unchanged. Any other field is rejected with a `400` error. Some settings depend on the campaign status: * `name`: must not be used by another campaign of your workspace. * `audienceId`: can only be changed while the campaign has not been started yet (status `READY`). Replacing the audience deletes the lead messages written for leads that are not in the new audience. * `identityId`: can only be changed while the campaign is `READY`. The campaign then sends from every connected email address of the new identity (`senderEmailAddressesCount` in the response, `0` if it has none); the addresses of the previous identity are removed. * `hubspot` / `pipedrive`: cannot be changed while the campaign is `RUNNING` (pause it first), and enabling them requires the CRM sync in your plan. * `skipAlreadyContacted`: can only be changed while the campaign is `READY` or `PAUSED`. * `ignoreEmojiOnlyReply`: can only be changed while the campaign is `READY` or `PAUSED`. * `enrich`: the legacy *Enrich Leads* setting. It can no longer be turned on, and it can only be turned off while the campaign is `READY`. Auto-enrichment (`preEnrichActivated` / `preEnrich` in the response) is set in the app. * `autoRescheduleOutOfOffice` can be changed in any status. Sending a setting with its current value is accepted in any status. A refused call changes nothing. Turning `enrich` on, changing `audienceId` or `identityId` or turning `enrich` off once the campaign is started, and a missing campaign, sequence, audience or identity come with an `errors` list of reason codes: `CAMPAIGN_ALREADY_LAUNCHED` (with the current `status`), `ENRICH_LEADS_NO_LONGER_AVAILABLE`, `CAMPAIGN_NOT_FOUND`, `SEQUENCE_NOT_FOUND`, `AUDIENCE_NOT_FOUND`, `IDENTITY_NOT_FOUND`. Rely on the codes rather than on the messages. The other refusals, including the `403` locks on `hubspot`, `pipedrive`, `skipAlreadyContacted` and `ignoreEmojiOnlyReply`, only have `error`. The response returns the updated settings of the campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign ID (24-character hex string)."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New campaign name, unique in your workspace."
+          },
+          {
+            "key": "audienceId",
+            "optional": true,
+            "type": "string",
+            "description": "Audience to attach (campaign `READY` only)."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "Sending identity to use, from _List identities_ (campaign `READY` only)."
+          },
+          {
+            "key": "enrich",
+            "optional": true,
+            "type": "boolean",
+            "description": "Legacy *Enrich Leads* setting. Only `false` is accepted, and only while the campaign is `READY`."
+          },
+          {
+            "key": "autoRescheduleOutOfOffice",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reschedule actions when a lead is detected out of office."
+          },
+          {
+            "key": "hubspot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sync the campaign with HubSpot."
+          },
+          {
+            "key": "pipedrive",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sync the campaign with Pipedrive."
+          },
+          {
+            "key": "skipAlreadyContacted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip leads you have already contacted in another campaign."
+          },
+          {
+            "key": "ignoreEmojiOnlyReply",
+            "optional": true,
+            "type": "boolean",
+            "description": "A reply made only of emojis (e.g. 👍) does not stop the sequence."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, name?: string | null, audience?: { id?: string | null, name?: string | null, size?: number | null } | null | null, identityId?: string | null, identityFirstname?: string | null | null, identityLastname?: string | null | null, senderEmailAddressesCount?: number | null, enrich?: boolean | null, preEnrichActivated?: boolean | null, preEnrich?: { linkedinEnrich?: boolean | null, emailEnrich?: boolean | null, phoneEnrich?: boolean | null } | null, autoRescheduleOutOfOffice?: boolean | null, hubspot?: boolean | null, pipedrive?: boolean | null, skipAlreadyContacted?: boolean | null, ignoreEmojiOnlyReply?: boolean | null, status?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.campaigns.updateStatus",
+      "shortPath": "campaigns.updateStatus",
+      "description": "Use this endpoint to pause or resume one campaign. Send the target `status`: * `PAUSED`: pauses the campaign. Only a `RUNNING` campaign can be paused. Scheduled actions of the campaign leads are put on hold. * `RUNNING`: resumes the campaign. Only a `PAUSED` campaign can be resumed. Actions of the campaign leads are scheduled again. The same plan rules as in the app apply (identity subscription, CRM / custom campaign / custom messages / A/B testing permissions; an A/B step counts only when both its versions are active), and an identity without a cloned voice cannot resume a campaign with AI voice messages. The launch checks of _Launch Campaign_ are not applied again. This endpoint does not launch a campaign for the first time: launch a `READY` campaign with _Launch Campaign_. Refusals come with an `errors` list of reason codes (see the examples), except the validation of `status`. Rely on the codes rather than on the messages. The call is not idempotent: pausing an already paused campaign, or resuming an already running campaign, returns a `400` error and nothing is changed. Pausing a campaign synced with your CRM can take a few seconds (one timeline event is created per lead already contacted). If your client times out, check the campaign status with _Get Campaign_ instead of retrying. Edits made while the campaign is paused are not retroactive: they only apply to the actions still pending once the campaign is resumed. The response returns the id, name and new status of the campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string",
+            "description": "Campaign ID (24-character hex string)."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "PAUSED | RUNNING",
+            "description": "Target status."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, name?: string | null, status?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.conversations.listMessages",
+      "shortPath": "conversations.listMessages",
+      "description": "Returns the 25 most recent messages of a conversation, sorted chronologically (oldest first). Besides LinkedIn and email messages, the list can hold inbox system entries (`channel` `LGM`, `COMMENT`, `MANUAL_TASK`...). For these, and for messages with status `INFO` or `SEND_FAILED`, `direction` is `received`: rely on `status` to know who wrote a message. ### Without the Inbox in your plan The endpoint still answers, but only with your own messages with status `SENT` sent before the lead's first reply (all of them when the lead has not replied). When the lead has replied, `restricted` tells that the replies are hidden. With `x-lgm-workspace` on another of your workspaces, your role there must give access to the inbox, and the conversation must belong to an identity assigned to you: otherwise the request fails with `403`, even when the conversation does not exist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": false,
+            "type": "string",
+            "description": "The conversation ID (24-char hex ObjectId)."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Accepted (integer, 0 or more) but currently has no effect: the 25 most recent messages are always returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, channel?: string | null, status?: string | null, content?: string | null, sender?: string | null, createdAt?: string | null, direction?: string | null, attachments?: { name?: string | null, url?: string | null }[] | null, isUnsafe?: boolean | null, unsafeReason?: string | null, sentByReplyManager?: boolean | null }[] | null, total?: number | null, restricted?: { code?: string | null, message?: string | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.conversations.search",
+      "shortPath": "conversations.search",
+      "description": "Searches and filters the inbox conversations of your workspace: free text, lead, identity, campaign, audience, channel, direction of the last message, dates and flags. Filters combine with AND. Returns conversation IDs and metadata only, no lead names or message text: get the messages with *Get conversation messages*. ### Pagination Results are sorted by `lastMessageAt`, newest first, by default. Each page holds up to `limit` conversations (25 by default, 100 max). When `hasMore` is `true`, pass `nextToken` as `searchAfter`, with the same filters and sort, to get the next page. `total` is only computed on the first page (it is `null` on the next ones). List filters (`identityIds`, `leadIds`, `status`...) take comma-separated values, e.g. `status=OPEN,SNOOZED`. `favourite` and `read` apply to the member behind the call: by default the oldest admin of the workspace; with `x-lgm-workspace` on another of your workspaces, your own member there. With a role limited to some identities, the conversations of the other identities are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": true,
+            "type": "string",
+            "description": "Full-text search on leads (name, company...). Only conversations of the matching leads are returned."
+          },
+          {
+            "key": "identityIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Identity IDs, comma-separated."
+          },
+          {
+            "key": "leadIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Lead IDs, comma-separated."
+          },
+          {
+            "key": "audienceIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Audience IDs, comma-separated."
+          },
+          {
+            "key": "campaignIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Campaign IDs, comma-separated. A campaign filters on its audience and its identity; ignored for each of these when `audienceIds` or `identityIds` is also set."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "(OPEN | SNOOZED | ARCHIVED)[]",
+            "description": "Conversation status, comma-separated."
+          },
+          {
+            "key": "lastMessageStatus",
+            "optional": true,
+            "type": "(RECEIVED | SENDING | SENT | SEND_FAILED | INFO)[]",
+            "description": "Status of the last message, comma-separated. `RECEIVED` = the lead spoke last, `SENT` = you spoke last."
+          },
+          {
+            "key": "lastMessageType",
+            "optional": true,
+            "type": "(LINKEDIN | EMAIL | INFO_TEMPLATE_SNOOZE | LGM | COMMENT | MANUAL_TASK | AUTO_QUALIFY)[]",
+            "description": "Channel of the last message, comma-separated. `EMAIL` and `LINKEDIN` are the useful values."
+          },
+          {
+            "key": "lastMessageAtFrom",
+            "optional": true,
+            "type": "number",
+            "description": "Last message at or after this date (Unix timestamp in milliseconds)."
+          },
+          {
+            "key": "lastMessageAtTo",
+            "optional": true,
+            "type": "number",
+            "description": "Last message at or before this date (Unix timestamp in milliseconds)."
+          },
+          {
+            "key": "callCompletedAtFrom",
+            "optional": true,
+            "type": "number",
+            "description": "Call task completed at or after this date (Unix timestamp in milliseconds)."
+          },
+          {
+            "key": "callCompletedAtTo",
+            "optional": true,
+            "type": "number",
+            "description": "Call task completed at or before this date (Unix timestamp in milliseconds)."
+          },
+          {
+            "key": "leadReplied",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only conversations where the lead has replied (`true`) or not (`false`)."
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter on unsubscribed leads."
+          },
+          {
+            "key": "favourite",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true`: only the conversations starred by the member. `false` has no effect."
+          },
+          {
+            "key": "read",
+            "optional": true,
+            "type": "boolean",
+            "description": "`false`: unread conversations only; `true`: read ones only."
+          },
+          {
+            "key": "perseverance",
+            "optional": true,
+            "type": "PERSEVERED | TO_PERSEVERE",
+            "description": "Reply manager follow-up filter. `PERSEVERED` = conversations already followed up; `TO_PERSEVERE` = open or curious replies still to follow up."
+          },
+          {
+            "key": "closedByReplyManager",
+            "optional": true,
+            "type": "boolean",
+            "description": "`true`: only the conversations the reply manager closed (goodbye, closed door, silence), even if a human took them over afterwards. `false`: only the ones it never closed."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size."
+          },
+          {
+            "key": "searchAfter",
+            "optional": true,
+            "type": "string",
+            "description": "Pagination cursor, the `nextToken` of the previous page. Not a conversation ID."
+          },
+          {
+            "key": "sortField",
+            "optional": true,
+            "type": "lastMessageAt | callCompletedAt | snoozeUntil",
+            "description": "Sort field."
+          },
+          {
+            "key": "sortDirection",
+            "optional": true,
+            "type": "1 | -1",
+            "description": "`-1` descending (newest first), `1` ascending."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, leadId?: string | null, identityId?: string | null, lastMessageAt?: number | null, lastMessageStatus?: string | null, lastMessageType?: string | null, status?: string | null }[] | null, total?: number | null | null, hasMore?: boolean | null, nextToken?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.credits.get",
+      "shortPath": "credits.get",
+      "description": "Returns the credit balance for the authenticated workspace, and whether it has CRM and extension access. - `credits.total` — total credits available. - `credits.perishable` — credits that expire soon (already included in `total`). Credits are spent by `POST /flow/leads/enrich` (up to 1, 5 or 20 credits depending on `enrichType`) and `POST /flow/posts/enrich` (1 credit).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, credits?: { total?: number | null, perishable?: number | null } | null, permissions?: { crmAccess?: boolean | null, extensionAccess?: boolean | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.crm.search",
+      "shortPath": "crm.search",
+      "description": "Looks up a contact in the CRM connected to the workspace (HubSpot or Pipedrive). ### Body — at least one of the following is required - `email` | `proEmail` | `persoEmail` (email) - OR `firstname` (+ `lastname` to narrow down) - OR `hubspotId` / `pipedriveId` (direct lookup by CRM contact id) ### Additional optional fields - `lastname`, `companyName` (string, max 255) - `linkedinUrl` (string, max 500), `linkedinLongPublicId` — used when the LinkedIn URL is mapped to a CRM field. ### Matching order 1. CRM contact id. 2. LinkedIn URL, when mapped to a CRM field. 3. Emails. 4. `firstname` + `lastname`. Returns one entry per CRM connected to the workspace (empty array when none). When a search matches several contacts, the entry has `found: false` and `tooManyResults: true`: refine the search. A matched contact comes with its deals, lifecycle stage, owner and recent activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "proEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "persoEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedinLongPublicId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "hubspotId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "pipedriveId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, results?: { crm?: string | null, found?: boolean | null, tooManyResults?: boolean | null, contact?: { id?: string | null, firstname?: string | null, lastname?: string | null, email?: string | null, phone?: string | null, company?: string | null, jobTitle?: string | null, lifecycleStage?: string | null, leadStatus?: string | string[] | null | null, owner?: string | null, deals?: { name?: string | null, amount?: string | null, currency?: string | null, closeDate?: string | null, stage?: string | null, pipeline?: string | null, owner?: string | null }[] | null, activities?: { type?: string | null, subject?: string | null, date?: string | null, done?: boolean | null }[] | null, createdAt?: string | null, city?: string | null, industry?: string | null, lists?: string[] | null, companyInfo?: { name?: string | null, industry?: string | null, owner?: string | null, lifecycleStage?: string | null } | null } | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.identities.list",
+      "shortPath": "identities.list",
+      "description": "Lists the identities (the LinkedIn and email accounts that send your campaigns) connected to the workspace. Use an identity `id` wherever an `identityId` is required, for example to create an audience from a LinkedIn URL or to send a message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, identities?: { id?: string | null, name?: string | null, linkedinConnected?: boolean | null, isSalesNav?: boolean | null, linkedinReconnectRequired?: boolean | null, linkedinLoginState?: string | null | null, companyName?: string | null | null, companyUrl?: string | null | null, location?: string | null | null, jobTitle?: string | null | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.identities.preferences.delete",
+      "shortPath": "identities.preferences.delete",
+      "description": "Deletes one preference of an identity. Get the `preferenceId` from `GET /identities/{identityId}/preferences`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identityId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the identity (24-character hex string)."
+          },
+          {
+            "key": "preferenceId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the preference to delete (24-character hex string)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { success?: boolean | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.identities.preferences.list",
+      "shortPath": "identities.preferences.list",
+      "description": "Lists the preferences saved for an identity, sorted by category then key (by key only when filtered on a category). Preferences are key-value pairs, grouped by category, used to personalize the AI-generated content of this identity (tone, language, signature…).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identityId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the identity (24-character hex string)."
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string",
+            "description": "Only return the preferences of this category."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, category?: string | null, key?: string | null, value?: string | null, channel?: string | null | null, createdAt?: string | null, updatedAt?: string | null }[] | null, total?: number | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.identities.preferences.save",
+      "shortPath": "identities.preferences.save",
+      "description": "Creates or updates a preference of an identity. A preference is identified by its `category`, `key` and `channel`: saving the same triple again replaces its value. An identity holds at most 50 preferences. The response does not return the preference ID; list the preferences to get it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identityId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the identity (24-character hex string)."
+          },
+          {
+            "key": "category",
+            "optional": false,
+            "type": "string",
+            "description": "Preference category, for example `tone`, `language` or `style`."
+          },
+          {
+            "key": "key",
+            "optional": false,
+            "type": "string",
+            "description": "Preference key within the category."
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string",
+            "description": "Preference value."
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string",
+            "description": "Optional channel scope, for example `linkedin` or `email`. Omit it for a preference that applies to every channel."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { success?: boolean | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inbox.archive",
+      "shortPath": "inbox.archive",
+      "description": "Archives a conversation, removing it from the active inbox. Reversible with *Unarchive conversation*. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the conversation (from *Search conversations*)."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this identity."
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this campaign's identity."
+          },
+          {
+            "key": "campaignName",
+            "optional": true,
+            "type": "string",
+            "description": "Same as `campaignId`, by campaign name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, data?: { conversationId?: string | null, leadId?: string | null, archived?: boolean | null, timestamp?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inbox.sendEmail",
+      "shortPath": "inbox.sendEmail",
+      "description": "Sends an email to a lead from one of your connected email identities, as a reply in an existing email thread. ### Important rules * You must provide at least one of `leadId` or `leadEmail`. * You must provide `replyInLastThread: true` or a `replyToMessageId`: * `replyInLastThread: true` replies in the most recent email thread of the conversation. The subject is set to `Re: <subject of that thread>`, whatever `subject` you send. * `replyToMessageId` replies to a specific message (an `id` from *Get conversation messages*). * Sending a brand new email (only a `subject`, no thread to reply to) is not supported through the API: the request fails with `email or replyMessageId parameter needed`. ### Notes * `identityId` must match a connected email identity in your account. * The lead is looked up by `leadId`, or by `leadEmail` among your existing leads. * A conversation between this lead and this identity must already exist. With `replyInLastThread`, it must also already contain an email. * The email is sent on behalf of the oldest admin of your workspace (with `x-lgm-workspace` on another of your workspaces: your own member there). `memberId` is not accepted on this endpoint. * Your plan must include the Inbox, otherwise the request fails with `403`. > ⚠️ Warning: Be Responsible with Your API Usage > > Please ensure that your scripts are properly controlled and not unintentionally looping over this endpoint. > Uncontrolled or excessive calls may affect your experience and platform stability. > La Growth Machine is not responsible for accidental or abusive usage caused by misconfigured automations or scripts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ html: string, text: string }"
+          },
+          {
+            "key": "identityId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the email identity that sends the message."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the target lead. Required if `leadEmail` is not provided."
+          },
+          {
+            "key": "leadEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Email address of an existing lead. Required if `leadId` is not provided."
+          },
+          {
+            "key": "replyInLastThread",
+            "optional": true,
+            "type": "boolean",
+            "description": "Reply in the most recent email thread of the conversation."
+          },
+          {
+            "key": "replyToMessageId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the message to reply to."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Email subject. Ignored when `replyInLastThread` finds a thread (the subject becomes `Re:` + the thread subject)."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of CC recipients."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of BCC recipients."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "api | make | n8n | zapier",
+            "description": "Optional source identifier, used to tag the call in your API logs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, lead?: { id?: string | null, firstname?: string | null, lastname?: string | null, gender?: string | null, shortBio?: string | null, jobTitle?: string | null, companyName?: string | null, companyUrl?: string | null, industry?: string | null, location?: string | null, linkedinUrl?: string | null, salesNavUrl?: string | null, proEmail?: string | null, persoEmail?: string | null, twitter?: string | null | null, phone?: string | null | null, companyPhone?: string | null | null, note?: string | null | null, userId?: string | null, audiences?: string[] | null, involvedCampaigns?: { _id?: string | null, name?: string | null, status?: string | null, launchedAt?: number | null, tag?: string | null }[] | null, tags?: { campaignId?: string | null, tag?: string | null, status?: string | null }[] | null, reply?: { repliedAt?: number | null, content?: string | null, identityId?: string | null, channel?: string | null } | null, lastMessageSentAt?: number | null, createdAt?: number | null, modifiedAt?: number | null, customAttribute1?: string | null | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inbox.sendLinkedIn",
+      "shortPath": "inbox.sendLinkedIn",
+      "description": "Sends a LinkedIn text or voice message to a lead from one of your connected LinkedIn identities. You must provide either a `leadId` or a `linkedinUrl`, along with the `identityId` and the `memberId` performing the action. ### Important rules * You must provide at least one of: `leadId` or `linkedinUrl`. * You must provide at least one of: `message` or `audioUrl`. When `audioUrl` is set, a voice message is sent. * `identityId` and `memberId` are always required. ### Notes * `memberId` must be retrieved with *List members*. It must belong to your workspace. When `x-lgm-workspace` targets another of your workspaces, it is ignored: the message is sent as your own member there. * `identityId` must match a connected LinkedIn identity in your account (see *List identities*). * Your plan must include the Inbox, otherwise the request fails with `403`. * `attachments` are downloaded before sending. If one of them cannot be attached, the request fails with `400` and nothing is sent. * The lead is looked up by `leadId`, or by `linkedinUrl` among your existing leads. The lead is not created if it does not exist. * A conversation between this lead and this identity must already exist, otherwise the request fails with `Conversation not found`. * A `200` means the message has been queued for sending, not that LinkedIn has delivered it. If delivery fails, the message shows up with status `SEND_FAILED` in *Get conversation messages*. * Identities running through the browser extension (not LinkedIn cloud) need the extension to be connected, otherwise the request fails with `Widget running identity ... need to be connected`. > ⚠️ Warning: Be Responsible with Your API Usage > > Please ensure that your scripts are properly controlled and not unintentionally looping over this endpoint. > Uncontrolled or excessive calls may affect your experience and platform stability. > La Growth Machine is not responsible for accidental or abusive usage caused by misconfigured automations or scripts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "identityId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the LinkedIn identity that sends the message."
+          },
+          {
+            "key": "memberId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the member performing the action, used for attribution. Ignored when `x-lgm-workspace` targets another of your workspaces."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the lead to message. Required if `linkedinUrl` is not provided."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL of an existing lead. Required if `leadId` is not provided."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text message to send. Required if `audioUrl` is not provided."
+          },
+          {
+            "key": "audioUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public URL of a hosted voice message (MP3). Required if `message` is not provided. When set, a voice message is sent."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "string[]",
+            "description": "Public URLs of files to attach (direct download links, `http` or `https`). Each file is downloaded before sending: 10 MB max per file, 25 MB max in total, 15 seconds max per download. A link to an HTML page (sharing page, login page) is refused: provide a direct download link. If a file cannot be attached, the request fails with `400` and nothing is sent."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "api | make | n8n | zapier",
+            "description": "Optional source identifier, used to tag the call in your API logs. Any other value is rejected."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, lead?: { id?: string | null, firstname?: string | null, lastname?: string | null, gender?: string | null, shortBio?: string | null, jobTitle?: string | null, companyName?: string | null, companyUrl?: string | null, industry?: string | null, location?: string | null, linkedinUrl?: string | null, salesNavUrl?: string | null, proEmail?: string | null, persoEmail?: string | null, twitter?: string | null | null, phone?: string | null | null, companyPhone?: string | null | null, note?: string | null | null, userId?: string | null, audiences?: string[] | null, involvedCampaigns?: { _id?: string | null, name?: string | null, status?: string | null, launchedAt?: number | null, tag?: string | null }[] | null, tags?: { campaignId?: string | null, tag?: string | null, status?: string | null }[] | null, reply?: { repliedAt?: number | null, content?: string | null, identityId?: string | null, channel?: string | null } | null, lastMessageSentAt?: number | null, createdAt?: number | null, modifiedAt?: number | null, customAttribute1?: string | null | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inbox.snooze",
+      "shortPath": "inbox.snooze",
+      "description": "Snoozes a conversation until `snoozeUntil`: it leaves the active inbox and comes back at that date. Reversible with *Unsnooze conversation*. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`. A conversation that is already snoozed cannot be snoozed again: unsnooze it first.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the conversation (from *Search conversations*)."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this identity."
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this campaign's identity."
+          },
+          {
+            "key": "campaignName",
+            "optional": true,
+            "type": "string",
+            "description": "Same as `campaignId`, by campaign name."
+          },
+          {
+            "key": "snoozeUntil",
+            "optional": false,
+            "type": "string",
+            "description": "ISO 8601 date, in the future, until which the conversation stays snoozed."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, data?: { conversationId?: string | null, leadId?: string | null, snoozed?: boolean | null, snoozeUntil?: string | null | null, timestamp?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inbox.unarchive",
+      "shortPath": "inbox.unarchive",
+      "description": "Moves an archived conversation back to the active inbox. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the conversation (from *Search conversations*)."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this identity."
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this campaign's identity."
+          },
+          {
+            "key": "campaignName",
+            "optional": true,
+            "type": "string",
+            "description": "Same as `campaignId`, by campaign name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, data?: { conversationId?: string | null, leadId?: string | null, archived?: boolean | null, timestamp?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inbox.unsnooze",
+      "shortPath": "inbox.unsnooze",
+      "description": "Brings a snoozed conversation back to the active inbox right away. Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When the lead has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the conversation (from *Search conversations*)."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this identity."
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this campaign's identity."
+          },
+          {
+            "key": "campaignName",
+            "optional": true,
+            "type": "string",
+            "description": "Same as `campaignId`, by campaign name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, data?: { conversationId?: string | null, leadId?: string | null, snoozed?: boolean | null, snoozeUntil?: string | null | null, timestamp?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inbox.updateNote",
+      "shortPath": "inbox.updateNote",
+      "description": "Writes the note (post-it) attached to an inbox conversation. ### Finding the conversation Provide `conversationId`, or identify the lead with `leadId`, `email` or `linkedinUrl`. When you identify the lead and it has several conversations (one per identity), narrow it down with `identityId`, `campaignId` or `campaignName` (the campaign's identity is used), otherwise the request fails with `Multiple conversations found ... Be more specific.` ### Modes * `replace` (default): the note becomes `note`. An empty string clears the note. * `append`: `note` is added after the existing note, separated by a line `-- YYYY-MM-DD HH:mm --` (UTC). A note is limited to 1,500 characters. In `append` mode, when the result is longer, the oldest characters are dropped and `truncated` is `true`.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversationId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the conversation (from *Search conversations*)."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of the lead, alternative to `conversationId`."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string",
+            "description": "LinkedIn profile URL of the lead (must contain `linkedin.com`), alternative to `conversationId`."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this identity."
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "string",
+            "description": "When the lead is identified without `conversationId`, picks the conversation with this campaign's identity."
+          },
+          {
+            "key": "campaignName",
+            "optional": true,
+            "type": "string",
+            "description": "Same as `campaignId`, by campaign name."
+          },
+          {
+            "key": "note",
+            "optional": false,
+            "type": "string",
+            "description": "Note content. An empty string clears the note in `replace` mode."
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "replace | append",
+            "description": "Replace the existing note or append to it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null, data?: { conversationId?: string | null, leadId?: string | null, note?: string | null, mode?: string | null, truncated?: boolean | null, noteLength?: number | null, timestamp?: string | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inboxWebhooks.create",
+      "shortPath": "inboxWebhooks.create",
+      "description": "Registers a webhook that receives real-time inbox events: every new LinkedIn or email message, sent or received, in the conversations of your workspace. url must be publicly accessible and respond to POST requests with a 200 OK. If campaigns is omitted, the webhook receives messages from all campaigns (`[\"all\"]`). To filter, pass the IDs of the campaigns to follow: an event is sent when the lead is in at least one of them. Do not send an empty array: a webhook with `campaigns: []` never fires. ### Payload sent to your URL LGM sends a `POST` with a JSON body about one minute after a new message (LinkedIn or email, sent or received) is recorded. If several messages arrive for the same lead within that delay, a single call is made, for the latest one. The request carries an `Authorization: Bearer <token>` header with a token generated for the webhook. The body contains the latest message at the root, the lead in `lead`, and the lead's 20 latest LinkedIn and email messages (all identities, newest first) in `messages`: ```json { \"messageChannel\": \"LINKEDIN\", \"messageBody\": \"Thanks for reaching out, let's talk next week.\", \"messageId\": \"6650a1b2c3d4e5f6a7b8c950\", \"conversationId\": \"6650a1b2c3d4e5f6a7b8c940\", \"externalConversationId\": \"2-ZmFrZS10aHJlYWQtaWQ=\", \"leadId\": \"6650a1b2c3d4e5f6a7b8c903\", \"identityId\": \"6650a1b2c3d4e5f6a7b8c901\", \"userId\": \"6650a1b2c3d4e5f6a7b8c900\", \"createdAt\": 1720000000000, \"sent\": false, \"received\": true, \"campaignId\": \"6650a1b2c3d4e5f6a7b8c920\", \"campaignName\": \"Q3 outreach\", \"lead\": { \"id\": \"6650a1b2c3d4e5f6a7b8c903\", \"firstName\": \"John\", \"lastName\": \"Doe\", \"jobTitle\": \"Head of Sales\", \"gender\": \"man\", \"shortBio\": \"Head of Sales at Acme\", \"dateOfBirth\": null, \"email\": \"john.doe@acme.com\", \"persoEmail\": null, \"picture\": null, \"note\": null, \"companyName\": \"Acme\", \"companyWebsite\": \"https://acme.com\", \"industry\": \"Software\", \"linkedin\": \"https://www.linkedin.com/in/john-doe-acme\", \"twitter\": null, \"phone\": null, \"location\": \"Paris, France\", \"customAttribute1\": null, \"customAttribute20\": null, \"crmId\": null }, \"messages\": [ { \"messageChannel\": \"LINKEDIN\", \"messageBody\": \"Thanks for reaching out, let's talk next week.\", \"messageId\": \"6650a1b2c3d4e5f6a7b8c950\", \"conversationId\": \"6650a1b2c3d4e5f6a7b8c940\", \"createdAt\": 1720000000000, \"sent\": false, \"received\": true } ] } ``` * `messageChannel`: `LINKEDIN` or `EMAIL`. `messageSubject` is only present for emails. * Fields without a value are omitted: `messageSubject` on LinkedIn, `attachments` when there is none, `campaignId` and `campaignName` outside campaigns. * `sent` / `received`: direction of the message. Both are `false` while an outgoing message is still being sent or failed. * `createdAt`: Unix timestamp in milliseconds. * `lead` holds `customAttribute1` to `customAttribute20` (shortened above) and `crmId` (HubSpot or Pipedrive ID). * Each item of `messages` has the same message fields as the root (without `lead`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "URL that receives the events. Must be a valid, publicly accessible URL accepting POST."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the webhook, returned as `key`."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Accepted but not stored."
+          },
+          {
+            "key": "campaigns",
+            "optional": true,
+            "type": "string[]",
+            "description": "IDs of the campaigns to follow. Omit it to receive every campaign (`[\"all\"]`). An empty array disables the webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, key?: string | null, type?: string | null, campaigns?: string[] | null, audiences?: string[] | null, tags?: string[] | null, createdAt?: string | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inboxWebhooks.delete",
+      "shortPath": "inboxWebhooks.delete",
+      "description": "Deletes an inbox webhook by its `webhookId`. Once deleted, no more inbox events are sent to its URL. The response is `{\"success\": true}` even when no webhook has this ID: check with *List inbox webhooks* if needed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhookId",
+            "optional": false,
+            "type": "string",
+            "description": "Webhook `id` returned at creation or by the list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.inboxWebhooks.list",
+      "shortPath": "inboxWebhooks.list",
+      "description": "Lists the inbox webhooks configured in your workspace, with their IDs, names, target URLs and campaign filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, url?: string | null, key?: string | null, type?: string | null, campaigns?: string[] | null, createdAt?: string | null }[] | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.enrich",
+      "shortPath": "leads.enrich",
+      "description": "Starts enrichment, which can cost up to 20 credits for a phone number, 5 for an email or full enrichment, or 1 for a LinkedIn profile. Poll leads.getEnrichment using the request ID. Sync waits up to 60 seconds. Webhook mode sends the result to the supplied HTTPS URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of an existing lead."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string | null",
+            "description": "HTTPS LinkedIn profile URL."
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string",
+            "description": "Requires `lastname`."
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "enrichType",
+            "optional": true,
+            "type": "EMAIL_ENRICH | LINKEDIN_ENRICH | FULL_ENRICH | PHONE_ENRICH"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "polling | sync | webhook"
+          },
+          {
+            "key": "webhookUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public HTTPS URL. Required when `mode` is `webhook`."
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "api | extension"
+          },
+          {
+            "key": "keepExistingPhone",
+            "optional": true,
+            "type": "boolean",
+            "description": "With `PHONE_ENRICH` and a `leadId`, keep the lead's current phone number. Set to `false` to search a new one and replace it with the number found."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, enrichRequestId?: string | null, status?: string | null, email?: string | null, emailStatus?: string | null, phone?: string | null, linkedinProfile?: { firstname?: string | null, lastname?: string | null, linkedinPublicId?: string | null, linkedinLongPublicId?: string | null, linkedinId?: string | null, jobTitle?: string | null, companyName?: string | null, companyUrl?: string | null, industry?: string | null, location?: string | null, shortBio?: string | null, profilePicture?: string | null, relationsCount?: number | null } | null, provider?: string | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.getEnrichment",
+      "shortPath": "leads.getEnrichment",
+      "description": "Get the result for an enrichment request within 24 hours. A late email result after an expired synchronous request can consume up to 5 credits when retrieved.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enrichRequestId",
+            "optional": false,
+            "type": "string",
+            "description": "ID returned by `POST /flow/leads/enrich`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, status?: string | null, email?: string | null, emailStatus?: string | null, phone?: string | null, linkedinProfile?: {} | null, provider?: string | null, enrichedAt?: number | null, message?: string | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.importVisitor",
+      "shortPath": "leads.importVisitor",
+      "description": "Native webhook for website visitor identification tools (RB2B, Warmly, Vector). Copy this URL into the tool's dashboard (for RB2B: Integration > La Growth Machine): ``` https://apiv2.lagrowthmachine.com/flow/leads/visitors/{provider}/{audience}?apikey=YOUR_API_KEY ``` Each visitor identified by the tool is created (or updated) as a lead and added to the audience. Make sure to replace YOUR_API_KEY with your actual API key. The key is in the URL because these tools only accept a URL; the `Authorization` and `x-api-key` headers also work. ### The audience The last segment is the name of the audience (or its ID). If no audience has this name or ID, an audience with this name is created. Defaults used in the tools' setup: `RB2B_Website_Visitor`, `Warmly_Website_Visitors`, `Vector_Website_Visitors`. Spaces are allowed, URL-encoded: `High%20Intent%20Visitors`. ### Mapping to lead fields The body is the tool's own payload. Fields are mapped as below; other fields are ignored. The visitor must have at least a LinkedIn URL or an email, or a first name, last name and company (name or website). Once mapped, the lead must weigh at most 66 KB; fields that are not mapped do not count. The request body itself is limited to 1 MB. RB2B ```json { \"LinkedIn URL\": \"linkedinUrl\", \"First Name\": \"firstname\", \"Last Name\": \"lastname\", \"Title\": \"jobTitle\", \"Company Name\": \"companyName\", \"Business Email\": \"proEmail\", \"Website\": \"companyUrl\", \"Industry\": \"industry\", \"Employee Count\": \"customAttribute1\", \"Estimate Revenue\": \"customAttribute2\", \"City\": \"location\", \"State\": \"customAttribute3\", \"Zipcode\": \"customAttribute4\", \"Seen At\": \"customAttribute5\", \"Referrer\": \"customAttribute6\", \"Captured URL\": \"customAttribute7\", \"Tags\": \"customAttribute8\" } ``` Warmly ```json { \"LinkedIn URL\": \"linkedinUrl\", \"Business Email\": \"proEmail\", \"First Name\": \"firstname\", \"Last Name\": \"lastname\", \"Title\": \"jobTitle\", \"City\": \"location\", \"State\": \"customAttribute3\", \"Country\": \"customAttribute4\", \"Company Name\": \"companyName\", \"Seen At\": \"customAttribute5\", \"Website\": \"companyUrl\", \"Industry\": \"industry\", \"Employee Count\": \"customAttribute1\", \"Estimate Revenue\": \"customAttribute2\", \"Referrer\": \"customAttribute6\", \"Session Identification Confidence\": \"customAttribute8\", \"Pages Viewed\": \"customAttribute7\" } ``` Vector ```json { \"contact.first_name\": \"firstname\", \"contact.last_name\": \"lastname\", \"contact.email\": \"proEmail\", \"contact.title\": \"jobTitle\", \"contact.company\": \"companyName\", \"contact.linkedin_url\": \"linkedinUrl\", \"segment.id\": \"customAttribute1\", \"segment.name\": \"customAttribute2\" } ``` All values are stored as strings.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "provider",
+            "optional": false,
+            "type": "rb2b | warmly | vector",
+            "description": "The visitor identification tool."
+          },
+          {
+            "key": "audienceId",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the audience (matched first) or its ID. Created with this name if it does not exist. Pass the name with spaces as written."
+          },
+          {
+            "key": "LinkedIn URL",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "First Name",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Last Name",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Title",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Company Name",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Business Email",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Website",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Industry",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Employee Count",
+            "optional": true,
+            "type": "string | number",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Estimate Revenue",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "City",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "State",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Zipcode",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B."
+          },
+          {
+            "key": "Country",
+            "optional": true,
+            "type": "string",
+            "description": "Warmly."
+          },
+          {
+            "key": "Seen At",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Referrer",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B, Warmly."
+          },
+          {
+            "key": "Captured URL",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B."
+          },
+          {
+            "key": "Tags",
+            "optional": true,
+            "type": "string",
+            "description": "RB2B."
+          },
+          {
+            "key": "Session Identification Confidence",
+            "optional": true,
+            "type": "string",
+            "description": "Warmly."
+          },
+          {
+            "key": "Pages Viewed",
+            "optional": true,
+            "type": "string | number",
+            "description": "Warmly."
+          },
+          {
+            "key": "contact",
+            "optional": true,
+            "type": "{ first_name?: string, last_name?: string, email?: string, title?: string, company?: string, linkedin_url?: string }",
+            "description": "Vector."
+          },
+          {
+            "key": "segment",
+            "optional": true,
+            "type": "{ id?: string, name?: string }",
+            "description": "Vector."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ leadId?: string | null, status?: string | null, isNewLead?: boolean | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.listConversations",
+      "shortPath": "leads.listConversations",
+      "description": "Returns all inbox conversations associated with a specific lead. Read the messages of a conversation with `GET /flow/conversations/{conversationId}/messages`. If your plan does not include the Inbox, `lastMessagePreview` only gives the number of messages (e.g. `3 messages`), and `restricted` says why when the lead has replied in at least one conversation. When your key targets another of your workspaces with `x-lgm-workspace`, only the conversations of identities your role there can read are returned.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string",
+            "description": "The lead ID (24-char hex ObjectId)."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter conversations by identity ID (24-char hex ObjectId)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, identityId?: string | null, status?: string | null, lastMessageAt?: string | null, lastMessagePreview?: string | null, leadReplied?: boolean | null, channel?: string | null }[] | null, total?: number | null, restricted?: { code?: string | null, message?: string | null } | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.listLogs",
+      "shortPath": "leads.listLogs",
+      "description": "Returns a paginated list of activity logs for a specific lead, most recent first. `total` is the number of logs before pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadId",
+            "optional": false,
+            "type": "string",
+            "description": "The lead ID (24-char hex ObjectId)."
+          },
+          {
+            "key": "identityId",
+            "optional": true,
+            "type": "string",
+            "description": "Filter logs by identity ID (24-char hex ObjectId)."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of logs to skip."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max logs to return."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { id?: string | null, type?: string | null, status?: string | null, channel?: string | null, message?: string | null, createdAt?: string | null, campaignId?: string | null, stepId?: string | null, templateId?: string | null, reply?: boolean | null, personalizedMessage?: boolean | null }[] | null, total?: number | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.removeFromAudiences",
+      "shortPath": "leads.removeFromAudiences",
+      "description": "Removes a lead from one or more audiences. ### Body - `audience` (required) — `\"all\"`, an audience name or ID, or an array of names or IDs. - At least one lead identifier: `crm_id`, `proEmail`, `persoEmail`, `linkedinUrl`, `twitter`, or `firstname` + `lastname` + (`companyName` or `companyUrl`). `leadId` is not accepted here. If the lead is not present in the audience, the operation is silently ignored. A single audience name that does not exist returns 404; unknown names in an array are ignored. Removing the lead ends the running or paused campaigns that use these audiences for it, and deletes its own message versions in every campaign that uses them (see lead messages). The request body may not exceed 1 MB (`413`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "`all`, an audience name or ID, or an array of them."
+          },
+          {
+            "key": "crm_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "persoEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "proEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.search",
+      "shortPath": "leads.search",
+      "description": "Searches for a lead in the authenticated workspace and returns the first match, with the campaigns it is involved in and its most recent activity. ### Query params — at least one criterion required - `leadId` — direct lookup by id - `crmId` — direct lookup by external CRM id - `linkedinUrl` / `linkedinId` / `linkedinPublicId` / `linkedinLongPublicId` — LinkedIn lookup - `email` — lookup by email (pro or perso) - `firstname` + `lastname` + (`companyName` or `companyUrl`) — first and last name alone do not match ### Matching priority 1. `leadId` 2. `crmId` 3. Any of the other criteria: the first lead matching at least one of them is returned. ### Response - `lead` — the matched lead, with `involvedCampaigns`: running, paused or canceled campaigns whose audience contains the lead. - `recentLogs` — the most recent successful action per campaign (up to 20 campaigns). - `lead.reply` — the lead's last reply. When your key targets another of your workspaces with `x-lgm-workspace`, its `content` is empty if your role there cannot read the replies of that identity. Returns 404 when no lead matches.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "Lead id (24 chars)."
+          },
+          {
+            "key": "crmId",
+            "optional": true,
+            "type": "string",
+            "description": "Contact id in the connected CRM."
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string",
+            "description": "Lead firstname (with `lastname` and `companyName` or `companyUrl`)."
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string",
+            "description": "Lead lastname."
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string",
+            "description": "Lead company name."
+          },
+          {
+            "key": "companyUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Lead company URL."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Lead LinkedIn profile URL (with or without trailing slash)."
+          },
+          {
+            "key": "linkedinId",
+            "optional": true,
+            "type": "string",
+            "description": "Lead LinkedIn numeric id."
+          },
+          {
+            "key": "linkedinPublicId",
+            "optional": true,
+            "type": "string",
+            "description": "Lead LinkedIn public id (slug)."
+          },
+          {
+            "key": "linkedinLongPublicId",
+            "optional": true,
+            "type": "string",
+            "description": "Lead LinkedIn long public id."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Lead email (pro or perso)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, lead?: { id?: string | null, firstname?: string | null | null, lastname?: string | null | null, gender?: string | null | null, companyName?: string | null | null, companyUrl?: string | null | null, jobTitle?: string | null | null, location?: string | null | null, industry?: string | null | null, shortBio?: string | null | null, linkedinUrl?: string | null | null, linkedinId?: number | null | null, linkedinLongPublicId?: string | null | null, salesNavUrl?: string | null | null, profilePicture?: string | null | null, twitter?: string | null | null, proEmail?: string | null | null, persoEmail?: string | null | null, phone?: string | null | null, relationsCount?: number | null | null, note?: string | null | null, reply?: { repliedAt?: number | null, content?: string | null, identityId?: string | null, channel?: string | null } | null, audiences?: string[] | null, involvedCampaigns?: { _id?: string | null, name?: string | null, status?: string | null, launchedAt?: number | null, tag?: string | null }[] | null, enrichStatus?: string | null | null, createdAt?: number | null, modifiedAt?: number | null | null } | null, recentLogs?: { type?: string | null, status?: string | null, date?: number | null, channel?: string | null, campaignId?: string | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.updateStatus",
+      "shortPath": "leads.updateStatus",
+      "description": "Use this endpoint for updating lead status in campaign. You need to specify at least one Lead field (persoEmail, proEmail, linkedinUrl, twitter, crm_id) or firstname + lastname + (companyUrl or companyName), or you can specify its ID in the body with the param `leadId`. ### Campaigns `campaign` is a campaign name or ID, an array of them, or `\"all\"` for every non-stopped campaign whose audience contains the lead. Campaigns that are stopped or do not contain the lead are skipped; when none matches, `logs` is empty. ### Statuses - `PAUSED`, `RESUME` — pause or resume the lead in the campaign. - `STOPPED` — end the campaign for the lead. - `CONVERTED` — mark the lead as converted and end the campaign. - `SUBSCRIBED` — resubscribe a lead that was unsubscribed. - A lead tag: `NOT_ACTIVATED`, `SKIPPED`, `ACTIVATED`, `ENRICHED`, `CONTACTED`, `COMPLETED_WITHOUT_REPLY`, `TO_QUALIFY`, `OUT_OF_OFFICE`, `WRONG_TIMING`, `INTERESTED`, `NOT_INTERESTED`, `CALL_BOOKED`, `NEGOTIATING`, `READY_TO_BUY`, `CONVERTED`, `UNSUBSCRIBED`, `WRONG_TARGET`, `ALREADY_EQUIPPED`. Tagging the lead `INTERESTED`, `CALL_BOOKED`, `NEGOTIATING`, `READY_TO_BUY` or `CONVERTED` also converts it; `TO_QUALIFY`, `WRONG_TIMING`, `UNSUBSCRIBED`, `WRONG_TARGET`, `NOT_INTERESTED` or `ALREADY_EQUIPPED` also ends the campaign for it. - Aliases: `COMPLETED_NO_REPLY` (= `COMPLETED_WITHOUT_REPLY`), `REPLIED` (= `TO_QUALIFY`), `CANNOT_CONTACT` (= `UNSUBSCRIBED`). The qualification statuses `INTERESTED`, `CALL_BOOKED`, `NEGOTIATING`, `READY_TO_BUY`, `WRONG_TARGET`, `NOT_INTERESTED` and `ALREADY_EQUIPPED` need a plan that includes lead qualification; otherwise the call is refused with a `403`. `CONVERTED` and `UNSUBSCRIBED` are always accepted. Every status that ends the campaign for the lead (`STOPPED`, `CONVERTED` and the tags above that convert it or end the campaign) also deletes the lead's own message versions in that campaign (see lead messages). The request body may not exceed 1 MB (`413`). `memberEmail` picks the member on whose behalf a `SUBSCRIBED` change is made (default: the workspace owner); `from` (`lead` or `member`) records who asked for it. More information: https://www.youtube.com/watch?v=s4jevOQR4aY (https://www.youtube.com/watch?v=s4jevOQR4aY).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign",
+            "optional": false,
+            "type": "string | string[]",
+            "description": "Campaign name or ID, array of them, or `all`."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "RESUME | PAUSED | STOPPED | CONVERTED | SUBSCRIBED | COMPLETED_NO_REPLY | REPLIED | CANNOT_CONTACT | NOT_ACTIVATED | SKIPPED | ACTIVATED | ENRICHED | CONTACTED | COMPLETED_WITHOUT_REPLY | TO_QUALIFY | UNSUBSCRIBED | OUT_OF_OFFICE | WRONG_TIMING | INTERESTED | NOT_INTERESTED | CALL_BOOKED | NEGOTIATING | READY_TO_BUY | WRONG_TARGET | ALREADY_EQUIPPED"
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crm_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "persoEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "proEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "memberEmail",
+            "optional": true,
+            "type": "string",
+            "description": "Member on whose behalf a `SUBSCRIBED` change is made."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "lead | member"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, logs?: { campaign?: string | null, leadUpdated?: boolean | null, leadStatus?: string | null, reason?: string | null }[] | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.leads.upsert",
+      "shortPath": "leads.upsert",
+      "description": "Creates a lead (or updates it when it already exists). ### Identifying the lead At least one of the following is required: `leadId`, `proEmail`, `persoEmail`, `linkedinUrl`, `twitter`, `crm_id`, OR `firstname` + `lastname` + (`companyName` or `companyUrl`). - With `leadId`, that exact lead is updated (404 if it does not exist). - Otherwise the lead is matched against existing leads on these identifiers. A duplicate is merged or ignored depending on the workspace's \"merge duplicate leads\" setting; the response `message` says which. ### Audience `audience` (optional) is the name (or ID) of the target audience. If no audience matches, a new one is created. If omitted, the lead is created with no audience. ### Profile fields All optional, max 255 characters unless specified: `firstname`, `lastname`, `gender` (`man`|`woman`), `bio` (max 5000), `companyName`, `companyUrl`, `jobTitle`, `profilePicture`, `linkedinUrl`, `twitter`, `proEmail`, `persoEmail`, `industry`, `phone`, `crm_id`, `location`, `relationsCount` (integer). `crm_id` links the lead to a contact of the CRM connected to the workspace (HubSpot or Pipedrive). ### Custom fields `customAttribute1`…`customAttribute20` (string, max 2500). ### Note `note` (string, max 1500) — free-text note displayed on the lead profile. Providing it replaces the existing note; omitting it keeps it. ### Options - `excludeContactedLeads` (boolean, default `false`) — when `true`, a lead already contacted in one of your campaigns is ignored (nothing is created nor updated). - `enrichData` (object) — enrichment data already available on the caller side, keyed by field name. - `enrichStatus` (string). Empty values (`\"\"`, `null`, `0`, `false`) are ignored. ### Size A lead may weigh at most 68,124 characters once serialized as JSON, empty values excluded (about 66 KB; a newline or a quote inside a value counts as 2 characters). A heavier lead is refused with a `400` before its fields are checked. The request body itself may not exceed 1 MB (`413`).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "audience",
+            "optional": true,
+            "type": "string",
+            "description": "Name (or ID) of the target audience, created if it does not exist."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "ID of an existing lead to update."
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "gender",
+            "optional": true,
+            "type": "man | woman"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Free-text note shown on the lead profile. Replaces the existing note."
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "companyUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "jobTitle",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "profilePicture",
+            "optional": true,
+            "type": "string",
+            "description": "URL of the profile picture."
+          },
+          {
+            "key": "linkedinUrl",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "twitter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "proEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "persoEmail",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "crm_id",
+            "optional": true,
+            "type": "string",
+            "description": "Contact ID in the connected CRM."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "relationsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "excludeContactedLeads",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "enrichData",
+            "optional": true,
+            "type": "Record<string, { status: string, found?: string | number | null, provider?: string, date?: number, errorDataMessage?: string, errorStatus?: string }>",
+            "description": "Enrichment data keyed by field name."
+          },
+          {
+            "key": "enrichStatus",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "customAttribute1",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 1."
+          },
+          {
+            "key": "customAttribute2",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 2."
+          },
+          {
+            "key": "customAttribute3",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 3."
+          },
+          {
+            "key": "customAttribute4",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 4."
+          },
+          {
+            "key": "customAttribute5",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 5."
+          },
+          {
+            "key": "customAttribute6",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 6."
+          },
+          {
+            "key": "customAttribute7",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 7."
+          },
+          {
+            "key": "customAttribute8",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 8."
+          },
+          {
+            "key": "customAttribute9",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 9."
+          },
+          {
+            "key": "customAttribute10",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 10."
+          },
+          {
+            "key": "customAttribute11",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 11."
+          },
+          {
+            "key": "customAttribute12",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 12."
+          },
+          {
+            "key": "customAttribute13",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 13."
+          },
+          {
+            "key": "customAttribute14",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 14."
+          },
+          {
+            "key": "customAttribute15",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 15."
+          },
+          {
+            "key": "customAttribute16",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 16."
+          },
+          {
+            "key": "customAttribute17",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 17."
+          },
+          {
+            "key": "customAttribute18",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 18."
+          },
+          {
+            "key": "customAttribute19",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 19."
+          },
+          {
+            "key": "customAttribute20",
+            "optional": true,
+            "type": "string",
+            "description": "Lead custom attribute 20."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, message?: string | null, leadId?: string | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.manualTasks.completeCall",
+      "shortPath": "manualTasks.completeCall",
+      "description": "Completes a call manual task of a campaign, as when you log the call outcome in the inbox. The task is marked as done and leaves the call inbox. The outcome (`callStatus`, and `tag` if given) is then applied to the lead asynchronously. The task must still be open: completing it twice fails with `This call task is already completed`. List the open tasks with *List manual tasks*. Your plan must include call tasks, otherwise the request fails with `403`. The task is completed as the member behind the call: by default the oldest admin of the workspace; with `x-lgm-workspace` on another of your workspaces, your own member there. There, your role must allow replying in the inbox, and editing leads when `tag` is sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "manualTaskId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the call manual task."
+          },
+          {
+            "key": "callStatus",
+            "optional": false,
+            "type": "DECISIVE | UNREACHABLE",
+            "description": "`DECISIVE` if you reached the lead, `UNREACHABLE` otherwise."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "NOT_ACTIVATED | SKIPPED | ACTIVATED | ENRICHED | CONTACTED | COMPLETED_WITHOUT_REPLY | TO_QUALIFY | UNSUBSCRIBED | OUT_OF_OFFICE | WRONG_TIMING | INTERESTED | NOT_INTERESTED | CALL_BOOKED | NEGOTIATING | READY_TO_BUY | CONVERTED | WRONG_TARGET | ALREADY_EQUIPPED",
+            "description": "Status to give the lead in the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ manualTaskId?: string | null, callStatus?: string | null, tag?: string | null, status?: string | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.manualTasks.completeMessage",
+      "shortPath": "manualTasks.completeMessage",
+      "description": "Completes a custom message manual task: you provide the message that the campaign step will send to the lead. The message is stored on the pending campaign action, which is then released and sent by the campaign. The channel comes from the campaign step: * LinkedIn: `message` is the text sent. `subject`, `cc`, `bcc` and `attachments` are ignored. * Email: `message` is the HTML body, `subject` the subject; `cc`, `bcc` and `attachments` are optional. Other custom message tasks of the same lead for the same campaign step are removed. When the task is a LinkedIn invitation note (`inviteNote: true` in *List manual tasks*), `message` is the note and cannot exceed `inviteNoteMaxLength` characters (the limit of the identity's LinkedIn account, for example 300): a longer note fails with `400`. Your plan must include personalized messages, otherwise the request fails with `403`. The task is completed as the member behind the call: by default the oldest admin of the workspace; with `x-lgm-workspace` on another of your workspaces, your own member there, whose role must allow replying in the inbox.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "manualTaskId",
+            "optional": false,
+            "type": "string",
+            "description": "ID of the custom message manual task."
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string",
+            "description": "Message to send. Plain text for LinkedIn, HTML for email."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Email subject (email steps only)."
+          },
+          {
+            "key": "cc",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated CC recipients (email steps only)."
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated BCC recipients (email steps only)."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "{ name: string, size: number, status: string, url: string }[]",
+            "description": "Files attached to the email (email steps only)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ manualTaskId?: string | null, status?: string | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.manualTasks.list",
+      "shortPath": "manualTasks.list",
+      "description": "Lists the open manual tasks of your running campaigns, oldest first: the call tasks and the custom message tasks waiting for you. Complete them with *Complete call manual task* and *Complete message manual task*, using `manualTaskId`. Snoozed tasks, tasks of paused or finished campaigns and tasks already completed are not listed. ### Your plan Call tasks need call tasks in your plan, custom message tasks need personalized messages. Without `type`, the types your plan does not include are left out; asking for one of them with `type` fails with `403`. ### Custom message tasks `channel` tells whether the message is sent on LinkedIn or by email. When `inviteNote` is `true`, the task is a LinkedIn invitation note: the message you send cannot exceed `inviteNoteMaxLength` characters. ### Pagination Up to `limit` tasks per page (25 by default, 100 max), from `skip`. `total` is the number of matching tasks. With `x-lgm-workspace` on another of your workspaces, your role there must give access to the inbox, and only the tasks of the identities assigned to you are listed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "CALL | CUSTOM_MESSAGE",
+            "description": "Only this type of task."
+          },
+          {
+            "key": "leadId",
+            "optional": true,
+            "type": "string",
+            "description": "Only the tasks of this lead."
+          },
+          {
+            "key": "campaignId",
+            "optional": true,
+            "type": "string",
+            "description": "Only the tasks of this campaign. A campaign that is not running returns no task."
+          },
+          {
+            "key": "skip",
+            "optional": true,
+            "type": "number",
+            "description": "Number of tasks to skip."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, data?: { manualTaskId?: string | null, type?: string | null, channel?: string | null | null, inviteNote?: boolean | null, inviteNoteMaxLength?: number | null | null, createdAt?: string | null, leadId?: string | null, campaignId?: string | null, campaignName?: string | null, identityId?: string | null, conversationId?: string | null, lead?: { firstname?: string | null, lastname?: string | null, companyName?: string | null, jobTitle?: string | null, phone?: string | null, companyPhone?: string | null, proEmail?: string | null, linkedinUrl?: string | null } | null | null }[] | null, total?: number | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.members.list",
+      "shortPath": "members.list",
+      "description": "Lists the members (users) of the workspace. Use a member `id` as the `memberId` required by some endpoints, such as sending a LinkedIn message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, members?: { id?: string | null, name?: string | null, label?: string | null }[] | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.posts.enrich",
+      "shortPath": "posts.enrich",
+      "description": "Fetches the content and engagement of a public LinkedIn post from its URL: text, author, reaction counts, comments and reposts, posting date and URN. Costs 1 credit per successful call. The balance is checked first (`400` when it is too low) and the credit is only charged when the post is fetched. Requires a plan with enrichment; during a trial it requires the external enrichment option. The result is returned synchronously. No campaign or identity is needed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "postUrl",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL of the LinkedIn post (must contain `linkedin.com`). Query parameters such as `utm_source` are tolerated."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ statusCode?: number | null, post?: { text?: string | null, isBrandPartnership?: boolean | null, totalReactionCount?: number | null, likeCount?: number | null, appreciationCount?: number | null, empathyCount?: number | null, interestCount?: number | null, praiseCount?: number | null, funnyCount?: number | null, commentsCount?: number | null, repostsCount?: number | null, shareUrl?: string | null, postUrl?: string | null, postedAt?: string | null, postedDate?: string | null, postedDateTimestamp?: number | null, urn?: string | null, shareUrn?: string | null, author?: { firstname?: string | null, lastname?: string | null, headline?: string | null, url?: string | null, avatar?: string | null } | null, image?: { url?: string | null, width?: number | null, height?: number | null }[] | null } | null } | { success: true } | { success: true, unconfirmedResponse: true, rawResponse?: any }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.profile.get",
+      "shortPath": "profile.get",
+      "description": "Returns the member (the person) behind the credentials used for the call: their member ID and email. This is the person, not the workspace: in a workspace shared by several members, each member gets their own answer. With a standard API key, the member is the owner of the workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null, email?: string | null } | { success: true }"
+      }
+    },
+    {
+      "path": "lagrowthmachine.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "Lists the workspaces the authenticated person can act in: their own workspace and the sub-workspaces (clones) of the same account. Most accounts have a single workspace, in which case `multiWorkspace` is `false` and nothing else is needed. ### Acting in another workspace By default every call acts in the workspace of your API key. On a multi-workspace account, add the header `X-LGM-Workspace: <workspaceId>` (a `workspaceId` from this list) to any endpoint of the API to act in that workspace instead. The workspace must belong to the same account as your key; otherwise the call is rejected with a `403` (`You are not a member of the targeted workspace`). On this endpoint, `isCurrent` marks the workspace the call acted in (the one from the header, or the default one).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ multiWorkspace?: boolean | null, workspaces?: { workspaceId?: string | null, name?: string | null, companyName?: string | null, slug?: string | null, plan?: string | null, identitiesCount?: number | null, logo?: string | null, isCurrent?: boolean | null }[] | null } | { success: true }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "lagrowthmachine.webhooks.inbox.message",
+      "shortPath": "inbox.message",
+      "payload": {
+        "kind": "inline",
+        "type": "unknown"
+      },
+      "responseType": "{ messageChannel: LINKEDIN | EMAIL, createdAt: number, sent: boolean, received: boolean, lead?: { id?: string, _id?: string } | null, messages: { messageChannel: LINKEDIN | EMAIL, createdAt: number, sent: boolean, received: boolean }[] }",
+      "usageExample": "lagrowthmachine({\n    webhookHooks: {\n        inbox: {\n            message: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -23,6 +23,19 @@ export const PIPEDRIVE_RATE_LIMIT_CONFIG: RateLimitConfig = {
 };
 
 type PipedriveAuthType = 'api_key' | 'oauth_2';
+
+/**
+ * How a call signs in. An OAuth token, from the account's own app (oauth_2)
+ * or through Corsair's app (managed), goes in a bearer header; an API token
+ * goes in x-api-token.
+ */
+export function pipedriveAuthScheme(
+	authType: string | undefined,
+): PipedriveAuthType {
+	return authType === 'oauth_2' || authType === 'managed'
+		? 'oauth_2'
+		: 'api_key';
+}
 const REDACTED_ERROR_VALUE = '[REDACTED]';
 const SENSITIVE_ERROR_FIELDS = new Set([
 	'accesskeyid',

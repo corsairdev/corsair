@@ -1,9 +1,7 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import { useId, useState } from 'react';
-
-import { cn } from '@/lib/utils';
 
 /**
  * One tab per MCP client. Every panel stays in the page (inactive ones are
@@ -17,13 +15,32 @@ export function ClientSetupTabs({
 	const baseId = useId();
 	const [active, setActive] = useState(0);
 
+	// The ARIA tabs pattern: one Tab stop, arrows move between clients.
+	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+		const last = clients.length - 1;
+		const next =
+			event.key === 'ArrowRight'
+				? active === last
+					? 0
+					: active + 1
+				: event.key === 'ArrowLeft'
+					? active === 0
+						? last
+						: active - 1
+					: event.key === 'Home'
+						? 0
+						: event.key === 'End'
+							? last
+							: null;
+		if (next === null) return;
+		event.preventDefault();
+		setActive(next);
+		document.getElementById(`${baseId}-tab-${next}`)?.focus();
+	};
+
 	return (
-		<div className="mt-4 rounded-md border border-[#1c1c1c]/10 bg-white">
-			<div
-				role="tablist"
-				aria-label="MCP clients"
-				className="flex gap-1 overflow-x-auto border-b border-[#1c1c1c]/8 px-2 pt-2"
-			>
+		<div className="reading-tabs mt-6">
+			<div role="tablist" aria-label="MCP clients" onKeyDown={onKeyDown}>
 				{clients.map((client, index) => (
 					<button
 						key={client.name}
@@ -32,13 +49,9 @@ export function ClientSetupTabs({
 						id={`${baseId}-tab-${index}`}
 						aria-selected={active === index}
 						aria-controls={`${baseId}-panel-${index}`}
+						tabIndex={active === index ? 0 : -1}
 						onClick={() => setActive(index)}
-						className={cn(
-							'-mb-px shrink-0 border-b-2 px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4a38f5]',
-							active === index
-								? 'border-[#1c1c1c] text-[#1c1c1c]'
-								: 'border-transparent text-[#1c1c1c99] hover:text-[#1c1c1c]',
-						)}
+						translate="no"
 					>
 						{client.name}
 					</button>
@@ -51,7 +64,7 @@ export function ClientSetupTabs({
 					id={`${baseId}-panel-${index}`}
 					aria-labelledby={`${baseId}-tab-${index}`}
 					hidden={active !== index}
-					className="px-4 py-4 text-sm leading-relaxed text-[#1c1c1c99]"
+					className="reading-copy"
 				>
 					{client.body}
 				</div>

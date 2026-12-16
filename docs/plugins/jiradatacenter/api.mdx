@@ -1,0 +1,1551 @@
+---
+title: "Jira Data Center API reference"
+sidebarTitle: "API"
+description: "API reference for Jira Data Center: every `jiradatacenter.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Comments
+
+### create
+
+`comments.create`
+
+Add a plain-text or Jira wiki markup comment. Jira can notify watchers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.comments.create({ issue: 'DEMO-15', body: 'The sample release notes are ready.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+| `visibility` | `object` | No | — |
+| `expand` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="visibility full type">
+
+```text
+{
+  type: group | role,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  body: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`comments.delete`
+
+Permanently delete an issue comment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.comments.delete({ issue: 'DEMO-15', commentId: '10000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `commentId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`comments.get`
+
+Get a comment by issue and comment IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.comments.get({ issue: 'DEMO-15', commentId: '10000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `commentId` | `string` | Yes | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  body: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`comments.list`
+
+List issue comments along with the current page and total count.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.comments.list({ issue: 'DEMO-15', startAt: 0, maxResults: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `startAt` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+| `expand` | `string` | No | — |
+| `orderBy` | `created \| -created \| +created` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startAt: number,
+  maxResults: number,
+  total: number,
+  comments: {
+    id: string,
+    body: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`comments.update`
+
+Replace a comment’s text and optionally set its role or group visibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.comments.update({ issue: 'DEMO-15', commentId: '10000', body: 'The updated sample release notes are ready.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `commentId` | `string` | Yes | — |
+| `body` | `string` | Yes | — |
+| `visibility` | `object` | No | — |
+| `expand` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="visibility full type">
+
+```text
+{
+  type: group | role,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  body: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Instance
+
+### getCurrentUser
+
+`instance.getCurrentUser`
+
+Get the PAT owner’s Jira username and profile metadata.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.instance.getCurrentUser({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name: string,
+  active: boolean
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getServerInfo
+
+`instance.getServerInfo`
+
+Read the Jira version and instance information.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.instance.getServerInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  version: string,
+  baseUrl: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Issues
+
+### assign
+
+`issues.assign`
+
+Assign an issue by Jira username. Use null to unassign it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.issues.assign({ issue: 'DEMO-15', name: 'example-user' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`issues.create`
+
+Create an issue with project, issue type, summary, and any required instance-specific fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.issues.create({
+	fields: {
+		project: { key: 'DEMO' },
+		issuetype: { name: 'Task' },
+		summary: 'Write sample release notes',
+		description: 'Draft the release notes.',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  project: {
+    key: string
+  } | {
+    id: string
+  },
+  issuetype: {
+    id: string
+  } | {
+    name: string
+  },
+  summary: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  key: string,
+  fields?: Record<string, any>
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`issues.delete`
+
+Permanently delete an issue. Optionally delete its subtasks too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.issues.delete({ issue: 'DEMO-15', deleteSubtasks: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `deleteSubtasks` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`issues.get`
+
+Get an issue’s visible fields by issue key or ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.issues.get({ issue: 'DEMO-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `fields` | `string[]` | No | — |
+| `expand` | `string` | No | — |
+| `properties` | `string[]` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  key: string,
+  fields?: Record<string, any>
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getEditMetadata
+
+`issues.getEditMetadata`
+
+Get fields and allowed values for the current issue and user.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.issues.getEditMetadata({ issue: 'DEMO-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  fields: Record<string, any>
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listTransitions
+
+`issues.listTransitions`
+
+List applicable workflow transitions for the issue.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.issues.listTransitions({ issue: 'DEMO-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `transitionId` | `string` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transitions: {
+    id: string | number,
+    name: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### search
+
+`issues.search`
+
+Search Jira issues with JQL and return the page counters and issue list.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.issues.search({
+	jql: 'project = DEMO ORDER BY created DESC',
+	startAt: 0,
+	maxResults: 20,
+	fields: ['summary', 'status'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jql` | `string` | Yes | — |
+| `fields` | `string[]` | No | — |
+| `expand` | `string[]` | No | — |
+| `validateQuery` | `boolean` | No | — |
+| `startAt` | `number` | No | — |
+| `maxResults` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startAt: number,
+  maxResults: number,
+  total: number,
+  issues: {
+    id: string,
+    key: string,
+    fields?: Record<string, any>
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### transition
+
+`issues.transition`
+
+Apply a workflow transition and supply any required fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.issues.transition({ issue: 'DEMO-15', transitionId: '31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `transitionId` | `string` | Yes | — |
+| `fields` | `Record<string, any>` | No | — |
+| `update` | `Record<string, Record<string, any>[]>` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`issues.update`
+
+Update issue fields or apply Jira field operations. Jira can send notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.issues.update({
+	issue: 'DEMO-15',
+	changes: {
+		fields: { summary: 'Update sample release notes' },
+	},
+	notifyUsers: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `changes` | `object` | Yes | — |
+| `notifyUsers` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="changes full type">
+
+```text
+{
+  fields?: Record<string, any>,
+  update?: Record<string, Record<string, any>[]>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Links
+
+### create
+
+`links.create`
+
+Link two issues with a configured Jira relationship type.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.links.create({ inwardKey: 'DEMO-15', outwardKey: 'DEMO-21', type: 'Blocks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inwardKey` | `string` | Yes | — |
+| `outwardKey` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`links.delete`
+
+Remove an issue relationship by link ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.links.delete({ linkId: '10000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`links.get`
+
+Get a relationship between Jira issues by link ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.links.get({ linkId: '10000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `linkId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  type: {
+    name: string
+  }
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Metadata
+
+### listFields
+
+`metadata.listFields`
+
+List Jira fields visible to the authenticated app.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.metadata.listFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listIssueTypes
+
+`metadata.listIssueTypes`
+
+List Jira issuetypes visible to the authenticated app.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.metadata.listIssueTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listLinkTypes
+
+`metadata.listLinkTypes`
+
+List Jira linktypes visible to the authenticated app.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.metadata.listLinkTypes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  issueLinkTypes: {
+    id: string | number,
+    name: string
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listPriorities
+
+`metadata.listPriorities`
+
+List Jira priorities visible to the authenticated app.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.metadata.listPriorities({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listStatuses
+
+`metadata.listStatuses`
+
+List Jira statuses visible to the authenticated app.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.metadata.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Projects
+
+### get
+
+`projects.get`
+
+Get one project by key or numeric ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.projects.get({ project: 'DEMO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  key: string,
+  name: string
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects visible to the current Jira account.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.projects.list({ includeArchived: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeArchived` | `boolean` | No | — |
+| `recent` | `number` | No | — |
+| `expand` | `string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  key: string,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listComponents
+
+`projects.listComponents`
+
+List a project’s components.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.projects.listComponents({ project: 'DEMO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listStatuses
+
+`projects.listStatuses`
+
+List a project’s statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.projects.listStatuses({ project: 'DEMO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  statuses: {
+    id: string | number,
+    name: string
+  }[]
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listVersions
+
+`projects.listVersions`
+
+List a project’s versions.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.projects.listVersions({ project: 'DEMO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project` | `string` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name: string
+}[] | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Worklogs
+
+### create
+
+`worklogs.create`
+
+Record time spent and apply the selected Jira estimate adjustment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.worklogs.create({ issue: 'DEMO-15', timeSpentSeconds: 1800, adjustEstimate: 'leave' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `timeSpentSeconds` | `number` | Yes | — |
+| `started` | `string` | No | — |
+| `comment` | `string` | No | — |
+| `visibility` | `object` | No | — |
+| `adjustEstimate` | `auto \| leave \| new \| manual` | No | — |
+| `newEstimate` | `string` | No | — |
+| `reduceBy` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="visibility full type">
+
+```text
+{
+  type: group | role,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  timeSpentSeconds: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`worklogs.delete`
+
+Permanently delete a worklog and leave the issue estimate unchanged.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.jiradatacenter.api.worklogs.delete({ issue: 'DEMO-15', worklogId: '10100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `worklogId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`worklogs.get`
+
+Get a single worklog by issue and worklog IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.worklogs.get({ issue: 'DEMO-15', worklogId: '10100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+| `worklogId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  timeSpentSeconds: number
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`worklogs.list`
+
+Get worklogs associated with an issue and its returned page counters.
+
+**Risk:** `read`
+
+```ts
+await corsair.jiradatacenter.api.worklogs.list({ issue: 'DEMO-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `issue` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startAt: number,
+  maxResults: number,
+  total: number,
+  worklogs: {
+    id: string,
+    timeSpentSeconds: number
+  }[]
+} | {
+  ok: true,
+  status: number,
+  responseVerified?: false,
+  response?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

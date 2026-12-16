@@ -1,5 +1,5 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePipedriveRequest } from '../client';
+import { makePipedriveRequest, pipedriveAuthScheme } from '../client';
 import type { PipedriveEndpoints } from '../index';
 import {
 	PipedriveEndpointInputSchemas,
@@ -20,7 +20,7 @@ function toQuery(
 }
 
 function authType(ctx: Parameters<PipedriveEndpoints['personList']>[0]) {
-	return ctx.options.authType === 'oauth_2' ? 'oauth_2' : 'api_key';
+	return pipedriveAuthScheme(ctx.options.authType);
 }
 
 export const listPersons: PipedriveEndpoints['personList'] = async (

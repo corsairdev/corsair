@@ -1,0 +1,460 @@
+---
+title: "Sophos Central API: Endpoints"
+sidebarTitle: "Endpoints"
+description: "Sophos Central API reference for Endpoints: 8 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`endpoints.get`
+
+Get operating system, group membership and health metadata for one managed endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.endpoints.get({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | Endpoint ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  type?: string | null,
+  hostname?: string | null,
+  health?: {
+    overall?: string | null
+  } | null,
+  os?: {
+    platform?: string | null,
+    name?: string | null,
+    majorVersion?: number | null,
+    minorVersion?: number | null,
+    build?: number | null
+  } | null,
+  group?: {
+    name?: string | null,
+    id?: string | null
+  } | null,
+  tamperProtectionSupported?: boolean | null,
+  tamperProtectionEnabled?: boolean | null,
+  lastSeenAt?: string | null,
+  lastOsUpdateAt?: string | null,
+  tags?: {
+  }[] | null,
+  online?: boolean | null,
+  lastAgentUpdateAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAdaptiveProtection
+
+`endpoints.getAdaptiveProtection`
+
+Read the actual and desired states of Adaptive Attack Protection for one endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.endpoints.getAdaptiveProtection({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | Endpoint ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  desiredState?: {
+    enabled?: boolean | null
+  } | null,
+  actualState?: {
+    enabled?: boolean | null,
+    expiresAt?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getIsolation
+
+`endpoints.getIsolation`
+
+Read whether isolation is requested for an endpoint (enabled is the desired state, not proof the endpoint is cut off) and when it was last turned on or off.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.endpoints.getIsolation({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | Endpoint ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  enabled?: boolean | null,
+  lastEnabledAt?: string | null,
+  lastEnabledBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  lastDisabledAt?: string | null,
+  lastDisabledBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`endpoints.list`
+
+List managed endpoint inventory and health. Use pages.nextKey as pageFromKey for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.endpoints.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageFromKey` | `string` | No | The key of the item from where to fetch a page. |
+| `pageSize` | `number` | No | The size of the page requested. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+| `lastSeenBefore` | `string` | No | Find endpoints that were last seen before the given date and time (UTC) or a duration relative to the current date and time (exclusive). |
+| `lastSeenAfter` | `string` | No | Find endpoints that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive). |
+| `online` | `boolean` | No | Find endpoints currently online. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    type?: string | null,
+    hostname?: string | null,
+    health?: {
+      overall?: string | null
+    } | null,
+    os?: {
+      platform?: string | null,
+      name?: string | null,
+      majorVersion?: number | null,
+      minorVersion?: number | null,
+      build?: number | null
+    } | null,
+    group?: {
+      name?: string | null,
+      id?: string | null
+    } | null,
+    tamperProtectionSupported?: boolean | null,
+    tamperProtectionEnabled?: boolean | null,
+    lastSeenAt?: string | null,
+    lastOsUpdateAt?: string | null,
+    tags?: {
+    }[] | null,
+    online?: boolean | null,
+    lastAgentUpdateAt?: string | null
+  }[] | null,
+  pages?: {
+    fromKey?: string | null,
+    nextKey?: string | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## requestUpdateCheck
+
+`endpoints.requestUpdateCheck`
+
+Ask an endpoint to check for current protection data and agent updates.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.endpoints.requestUpdateCheck({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | Endpoint ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  status?: string | null,
+  requestedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## scan
+
+`endpoints.scan`
+
+Request an endpoint protection scan and return the request status.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.endpoints.scan({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | Endpoint ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  status?: string | null,
+  requestedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateIsolation
+
+`endpoints.updateIsolation`
+
+Request isolation of one endpoint from the network, or its end. The reply is the requested state; the endpoint applies it when it next checks in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.endpoints.updateIsolation({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4', enabled: false, comment: 'Cleaned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `endpointId` | `string` | Yes | Endpoint ID. |
+| `enabled` | `boolean` | Yes | Whether the endpoint should be isolated or not. |
+| `comment` | `string` | No | Reason endpoint should be isolated or not. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  enabled?: boolean | null,
+  lastEnabledAt?: string | null,
+  lastEnabledBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  lastDisabledAt?: string | null,
+  lastDisabledBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateIsolationMany
+
+`endpoints.updateIsolationMany`
+
+Request isolation of up to 500 endpoints from the network, or its end, in one call. Isolation exclusions still pass. Check per-endpoint errors in the reply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.endpoints.updateIsolationMany({
+	ids: ['e6a03d34-a943-45b7-8de3-deaf38864be4'],
+	enabled: true,
+	comment: 'Suspected compromise',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | Yes | Whether the endpoints should be isolated or not. |
+| `comment` | `string` | No | Reason the endpoints should be isolated or not. |
+| `ids` | `string[]` | Yes | List of endpoints IDs. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    isolation?: {
+      enabled?: boolean | null,
+      lastEnabledAt?: string | null,
+      lastEnabledBy?: {
+        id?: string | null,
+        type?: string | null,
+        accountType?: string | null,
+        accountId?: string | null
+      } | null,
+      lastDisabledAt?: string | null,
+      lastDisabledBy?: {
+        id?: string | null,
+        type?: string | null,
+        accountType?: string | null,
+        accountId?: string | null
+      } | null,
+      comment?: string | null
+    } | null
+  }[] | null,
+  errors?: {
+    id?: string | null,
+    errorCode?: string | null,
+    endpointErrorCode?: string | null,
+    errorMessage?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

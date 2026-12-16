@@ -1,0 +1,474 @@
+---
+title: "Sequenzy API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "Sequenzy API reference for Webhooks: 8 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create outbound webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.webhooks.create({
+	body: { name: 'Weekly updates', url: 'https://example.com/hook' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  url: string,
+  events?: (email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  url?: string | null,
+  status?: enabled | disabled | null,
+  events?: (email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented)[] | null,
+  consecutiveFailures?: number | null,
+  circuitOpenedAt?: string | null,
+  circuitOpenUntil?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  failingSince?: string | null,
+  autoDisabledAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete outbound webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.webhooks.delete({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  url?: string | null,
+  status?: enabled | disabled | null,
+  events?: (email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented)[] | null,
+  consecutiveFailures?: number | null,
+  circuitOpenedAt?: string | null,
+  circuitOpenUntil?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  failingSince?: string | null,
+  autoDisabledAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List outbound webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `webhooks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  url?: string | null,
+  status?: enabled | disabled | null,
+  events?: (email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented)[] | null,
+  consecutiveFailures?: number | null,
+  circuitOpenedAt?: string | null,
+  circuitOpenUntil?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  failingSince?: string | null,
+  autoDisabledAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhookDeliveries
+
+`webhooks.listWebhookDeliveries`
+
+List outbound webhook deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.webhooks.listWebhookDeliveries({ id: 'example', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `deliveries` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deliveries full type">
+
+```text
+{
+  id: string,
+  eventId?: string | null,
+  eventType?: email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented | null,
+  status?: pending | delivering | succeeded | failed | skipped | null,
+  attempts?: number | null,
+  queuedAt?: string | null,
+  lastStatusCode?: number | null,
+  lastError?: string | null,
+  lastResponseBody?: string | null,
+  nextAttemptAt?: string | null,
+  lastAttemptAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWebhookDeliveryAttempts
+
+`webhooks.listWebhookDeliveryAttempts`
+
+List outbound webhook delivery attempts.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.webhooks.listWebhookDeliveryAttempts({ id: 'example', deliveryId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `attempts` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attempts full type">
+
+```text
+{
+  id: string,
+  attemptNumber?: number | null,
+  status?: succeeded | failed | null,
+  statusCode?: number | null,
+  error?: string | null,
+  responseBody?: string | null,
+  durationMs?: number | null,
+  createdAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replayWebhookDelivery
+
+`webhooks.replayWebhookDelivery`
+
+Replay outbound webhook delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.webhooks.replayWebhookDelivery({ id: 'example', deliveryId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `delivery` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id: string,
+  eventId?: string | null,
+  eventType?: email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented | null,
+  status?: pending | delivering | succeeded | failed | skipped | null,
+  attempts?: number | null,
+  queuedAt?: string | null,
+  lastStatusCode?: number | null,
+  lastError?: string | null,
+  lastResponseBody?: string | null,
+  nextAttemptAt?: string | null,
+  lastAttemptAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`webhooks.test`
+
+Send test outbound webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.webhooks.test({ id: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `eventId` | `string \| null` | No | — |
+| `queuedDeliveries` | `number \| null` | No | — |
+| `delivery` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="delivery full type">
+
+```text
+{
+  id: string,
+  eventId?: string | null,
+  eventType?: email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented | null,
+  status?: pending | delivering | succeeded | failed | skipped | null,
+  attempts?: number | null,
+  queuedAt?: string | null,
+  lastStatusCode?: number | null,
+  lastError?: string | null,
+  lastResponseBody?: string | null,
+  nextAttemptAt?: string | null,
+  lastAttemptAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`webhooks.update`
+
+Update outbound webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.webhooks.update({
+	id: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  url?: string,
+  status?: enabled | disabled,
+  events?: (email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `webhook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="webhook full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  url?: string | null,
+  status?: enabled | disabled | null,
+  events?: (email.sent | email.delivered | email.delivery_delayed | email.bounced | email.failed | email.complained | email.opened | email.clicked | email.replied | email.received | email.unsubscribed | campaign.sent | sms.sent | sms.delivered | sms.failed | sms.opted_out | subscriber.invalid | subscriber.created | subscriber.updated | subscriber.unsubscribed | subscriber.list_subscribed | subscriber.list_unsubscribed | subscriber_import.completed | sequence.finished | sequence.failed | poll.answered | poll.commented)[] | null,
+  consecutiveFailures?: number | null,
+  circuitOpenedAt?: string | null,
+  circuitOpenUntil?: string | null,
+  lastSuccessAt?: string | null,
+  lastFailureAt?: string | null,
+  failingSince?: string | null,
+  autoDisabledAt?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

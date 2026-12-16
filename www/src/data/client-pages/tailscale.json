@@ -1,0 +1,386 @@
+{
+  "id": "tailscale",
+  "name": "Tailscale",
+  "signin": {
+    "label": "Tailscale key",
+    "text": "Tailscale takes one key in a single field: an API access token (starts with tskey-api, expires after at most 90 days) or an OAuth client secret (starts with tskey-client, does not expire and carries only the scopes you give it). Make either one in the Tailscale admin console under Settings, Keys or Trust credentials. Your AI client never sees the key.",
+    "warn": "Corsair calls your live tailnet. A removed device loses access at once, and a replaced policy file changes who can reach what for everyone."
+  },
+  "compare": {
+    "h2": "Tailscale's docs server or Corsair",
+    "cols": ["Tailscale's docs server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add its URL as a custom connector or a remote MCP server.",
+          "Add Corsair once, then paste a Tailscale API token or OAuth client secret."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "Searches the Tailscale documentation and returns the matching passages with their source URLs.",
+          "Calls Tailscale's API for devices, users, keys, DNS, the policy file and logs: 93 operations."
+        ]
+      },
+      {
+        "k": "Your tailnet",
+        "cells": [
+          "The page describes documentation search only.",
+          "Lists devices, reads logs and, with your approval rules, changes devices, keys and policy."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Tailscale only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Tailscale: Develop with AI",
+        "url": "https://tailscale.com/docs/develop-with-ai"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "devices.authorize",
+      "label": "Approve a device"
+    },
+    "destructive": {
+      "op": "devices.delete",
+      "label": "Remove a device"
+    }
+  },
+  "stats": {
+    "total": 93,
+    "read": 38,
+    "write": 33,
+    "destructive": 22
+  },
+  "tools": {
+    "devices.list": {
+      "label": "List devices",
+      "desc": "Name, owner, OS, tags, last seen and key expiry for each device.",
+      "risk": "read"
+    },
+    "logging.configurationLogs.list": {
+      "label": "Read the configuration log",
+      "desc": "Who changed the policy, devices, keys and settings, with old and new values.",
+      "risk": "read"
+    },
+    "devices.authorize": {
+      "label": "Approve a device",
+      "desc": "Let a waiting device in, or revoke its approval.",
+      "risk": "write"
+    },
+    "policyFile.validate": {
+      "label": "Check a policy draft",
+      "desc": "Parse a draft and run its tests without saving it.",
+      "risk": "read"
+    },
+    "devices.setTags": {
+      "label": "Set a device's tags",
+      "desc": "Replace the ACL tags on one device. Tags decide what it may reach.",
+      "risk": "write"
+    },
+    "users.list": {
+      "label": "List users",
+      "desc": "Role, status, device count and last seen for each person.",
+      "risk": "read"
+    },
+    "dns.configuration.get": {
+      "label": "Get the DNS configuration",
+      "desc": "Nameservers, split DNS and search paths in one object.",
+      "risk": "read"
+    },
+    "tailnetSettings.get": {
+      "label": "Get tailnet settings",
+      "desc": "Device approval, key expiry days and other tailnet-wide settings.",
+      "risk": "read"
+    },
+    "devices.delete": {
+      "label": "Remove a device",
+      "desc": "The device loses access at once. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "policyFile.preview": {
+      "label": "Preview the policy",
+      "desc": "Show which rules apply to a user or an address, without saving.",
+      "risk": "read"
+    },
+    "keys.create": {
+      "label": "Create a key",
+      "desc": "Make an auth key or trust credential. The secret is shown once.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Tailscale MCP in Claude: audit your tailnet in chat",
+      "desc": "Connect Tailscale to Claude through Corsair: list devices, read the audit log and approve devices. Compared with Tailscale's docs server.",
+      "hero": "Connect Tailscale to Claude with a key and ask about your tailnet in plain words. Claude lists devices, reads who changed what and, if you allow it, lets new devices in.",
+      "approvalNote": "Approving a device only counts as a write, so it runs at once in Cautious mode. Set your link to Strict if you want Claude to ask before it lets any device in.",
+      "prompts": [
+        {
+          "q": "List every device that has not checked in for 30 days, with its owner and OS, as a table I can send to the IT team.",
+          "p": "Claude calls List devices, keeps the stale ones and lays them out in a table. Your tailnet stays as it is.",
+          "uses": ["devices.list"]
+        },
+        {
+          "q": "Read last week's configuration log and tell me who changed the policy file or removed a device.",
+          "p": "Claude calls Read the configuration log, then writes a short account of who did what, and when.",
+          "uses": ["logging.configurationLogs.list"]
+        },
+        {
+          "q": "The laptop Marlow-14 is waiting for approval. Let it in.",
+          "p": "Claude calls List devices to find Marlow-14, then Approve a device. The laptop joins your tailnet at once.",
+          "uses": ["devices.list", "devices.authorize"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add its URL as a custom connector in Claude.",
+          "Add Corsair as a custom connector, then connect with a Tailscale key."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only questions about how Tailscale works, such as ACL syntax?</b> Use Tailscale's docs server. It answers from the documentation."
+          },
+          {
+            "t": "<b>Questions about your own tailnet, or changes to it, asked in chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude edit my Tailscale access rules?",
+          "a": "Yes. Replacing the policy file changes who can reach what, so Corsair marks it destructive. In Cautious mode Claude asks first. It can test a draft with Check a policy draft before that."
+        },
+        {
+          "q": "Which Tailscale key should I paste for Claude?",
+          "a": "Use an OAuth client secret with only the scopes you need. It does not expire. An API token works too, and it expires after at most 90 days."
+        },
+        {
+          "q": "Does my computer need to run Tailscale for this to work?",
+          "a": "No. Corsair calls the Tailscale API for you, so Claude never joins your tailnet."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Tailscale MCP for Claude Code: check devices and policy from your repo",
+      "desc": "Add Tailscale to Claude Code with Corsair: match devices to your deploy scripts, test a policy draft and set tags. Compared with Tailscale's docs server.",
+      "hero": "Add Tailscale to Claude Code and let it check devices, test policy drafts from your repo and tag new machines, all behind one link.",
+      "approvalNote": "Setting tags is a write and tags drive your access rules, so it runs at once in Cautious mode. Use Strict if Claude Code should ask before every tag change.",
+      "prompts": [
+        {
+          "q": "List the devices tagged tag:ci and tell me which of them scripts/deploy.sh in this repo still points to.",
+          "p": "Claude Code calls List devices with a tag filter, then searches scripts/deploy.sh for each hostname. Your tailnet is not touched.",
+          "uses": ["devices.list"]
+        },
+        {
+          "q": "I edited the access rules in infra/tailscale.hujson. Check the draft against the tailnet's tests before I commit.",
+          "p": "Claude Code reads the file in your repo and calls Check a policy draft. The draft is parsed and tested, never saved.",
+          "uses": ["policyFile.validate"]
+        },
+        {
+          "q": "Tag the new runner ci-runner-7 with tag:ci and write the commit message for the inventory change.",
+          "p": "Claude Code calls List devices to find the runner, then Set a device's tags, and writes the commit message in your terminal.",
+          "uses": ["devices.list", "devices.setTags"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add its URL with claude mcp add as a remote server.",
+          "Two commands, then connect with a Tailscale key."
+        ],
+        "picks": [
+          {
+            "t": "<b>Claude Code needs Tailscale reference material only?</b> Choose Tailscale's docs server, or its skill for coding agents, which the page says works with Claude Code."
+          },
+          {
+            "t": "<b>Claude Code should read and change your real tailnet from the terminal?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code push my policy file from the repo?",
+          "a": "It can, through Replace the policy file. That call is destructive: Cautious asks first and Strict refuses. Run Check a policy draft first."
+        },
+        {
+          "q": "Can Claude Code make an auth key for a CI job?",
+          "a": "Yes. Create a key is destructive in Corsair, so Cautious asks first. Tailscale shows the secret once, so keep it out of files in your repo."
+        },
+        {
+          "q": "Does Tailscale's own skill do the same job?",
+          "a": "No. The skill gives an agent reference material about Tailscale. Corsair lets it call your tailnet's API."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Tailscale MCP in ChatGPT: manage your tailnet with approval",
+      "desc": "Use Tailscale in ChatGPT through Corsair: review users and settings, and remove devices after your approval. Compared with Tailscale's docs server.",
+      "hero": "Add Corsair to ChatGPT and paste a Tailscale key. ChatGPT can then review your users and settings, and remove a device only after you approve it.",
+      "approvalNote": "Removing a device waits for you in Cautious mode. Letting a device in is only a write and runs at once, so use Strict if ChatGPT should ask about both.",
+      "prompts": [
+        {
+          "q": "Which of our users are suspended or waiting for approval? Give me a table with role and device count.",
+          "p": "ChatGPT calls List users and builds the table from each person's status, role and device count.",
+          "uses": ["users.list"]
+        },
+        {
+          "q": "Review our DNS and tailnet settings and list anything that looks risky for a company of 40 people.",
+          "p": "ChatGPT calls Get the DNS configuration and Get tailnet settings, then writes a short review. Nothing changes.",
+          "uses": ["dns.configuration.get", "tailnetSettings.get"]
+        },
+        {
+          "q": "Remove the old device oak-test-3. It left with a contractor.",
+          "p": "ChatGPT calls List devices to find oak-test-3, then Remove a device. In Cautious mode you get an approval link first, and nothing is removed until you approve.",
+          "uses": ["devices.list", "devices.delete"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add its URL as a custom MCP server where your plan allows it.",
+          "Add Corsair from ChatGPT's plugin directory, then connect with a Tailscale key."
+        ],
+        "picks": [
+          {
+            "t": "<b>You only want answers about Tailscale features?</b> Take Tailscale's docs server. It searches the documentation."
+          },
+          {
+            "t": "<b>ChatGPT should check your tailnet and remove stale devices after you approve?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "What goes in the Tailscale key field?",
+          "a": "Paste an API token or an OAuth client secret. Corsair stores it encrypted and adds it when it calls Tailscale. ChatGPT only gets the results."
+        },
+        {
+          "q": "Can ChatGPT see who changed the policy?",
+          "a": "Yes. Read the configuration log returns each change with the actor and the old and new values, and you can filter it by person."
+        },
+        {
+          "q": "Can ChatGPT change tailnet settings?",
+          "a": "Yes. Settings changes are writes, so they run at once in Cautious mode. Set your link to Strict to approve each one first."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Tailscale MCP in Cursor / Grok Build: policy and devices beside your code",
+      "desc": "Add Tailscale to Cursor / Grok Build with Corsair: preview policy rules, read the audit log and look up devices while you edit infra code.",
+      "hero": "Add Tailscale to Cursor / Grok Build and check devices, preview who a draft rule covers and read the audit log without leaving your editor.",
+      "approvalNote": "Every prompt here only reads. The same link can also approve devices, and that is a write, so it runs at once in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Which devices does tag:staging cover? I am about to rename the hosts in this repo's Ansible inventory.",
+          "p": "Cursor calls List devices with a tag filter, then compares the hostnames with the inventory files in your workspace.",
+          "uses": ["devices.list"]
+        },
+        {
+          "q": "Preview which rules in my draft ACL file apply to alex@example.test and flag anything broader than I meant.",
+          "p": "Cursor reads the draft from your project and calls Preview the policy for that user. Nothing is saved.",
+          "uses": ["policyFile.preview"]
+        },
+        {
+          "q": "Show the last 24 hours of the configuration log and match each change to a commit in this repo.",
+          "p": "Cursor calls Read the configuration log, then runs git log in the terminal to pair each change with a commit.",
+          "uses": ["logging.configurationLogs.list"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add its URL in Cursor's MCP settings.",
+          "Add Corsair with Add to Cursor / Grok Build or mcp.json, then connect with a Tailscale key."
+        ],
+        "picks": [
+          {
+            "t": "<b>Just need Tailscale answers while you code?</b> Go with Tailscale's docs server or its skill for coding agents. The page lists Cursor among the agents the skill supports."
+          },
+          {
+            "t": "<b>The agent should look at your real devices, policy preview and logs?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Cursor change my policy file for me?",
+          "a": "Yes, through Replace the policy file. It is destructive, so Cautious asks first and Strict refuses. Preview a draft before you ask."
+        },
+        {
+          "q": "How do I stop the agent from touching production tags?",
+          "a": "Set your link to Read mode so every write is refused, or to Strict to approve each one."
+        },
+        {
+          "q": "Where do I make the Tailscale token?",
+          "a": "In the Tailscale admin console under Settings, Keys. An OAuth client secret from Trust credentials also works."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Tailscale MCP in Codex: tailnet checks from the terminal",
+      "desc": "Add Tailscale to Codex with Corsair: list devices by client version, mint a tagged auth key and test policy drafts. Compared with Tailscale's docs server.",
+      "hero": "Add Tailscale to Codex and run tailnet checks from the terminal: stale client versions, new auth keys and policy tests, all through one link.",
+      "approvalNote": "Creating a key is destructive, so Cautious mode asks first. Approving a device is only a write and runs at once.",
+      "prompts": [
+        {
+          "q": "Print a table of tailnet devices whose client version is older than the one in this repo's tools/versions.txt.",
+          "p": "Codex reads tools/versions.txt, calls List devices and prints the devices that are behind. Nothing is written to your tailnet.",
+          "uses": ["devices.list"]
+        },
+        {
+          "q": "Make a tagged, ephemeral auth key for the build agent in this repo and tell me which command to run on that machine.",
+          "p": "Codex calls Create a key, then writes the join command for your terminal. You approve the call first in Cautious mode.",
+          "uses": ["keys.create"]
+        },
+        {
+          "q": "Run the tests in infra/policy-tests.json against the live policy and show which ones fail.",
+          "p": "Codex calls Check a policy draft with those tests and prints each failing test. The policy is not saved.",
+          "uses": ["policyFile.validate"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add its URL with codex mcp add.",
+          "One command, then connect with a Tailscale key."
+        ],
+        "picks": [
+          {
+            "t": "<b>You want Codex to know Tailscale syntax?</b> Take Tailscale's docs server, or its skill, which the page says supports OpenAI Codex."
+          },
+          {
+            "t": "<b>Codex should act on your tailnet, with approval on risky calls?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex join a machine to my tailnet?",
+          "a": "Codex can make the auth key. Someone still has to run the join command on the machine."
+        },
+        {
+          "q": "Does Codex see the key it creates?",
+          "a": "Yes, once. Tailscale returns the secret in the call result, so do not commit it."
+        },
+        {
+          "q": "Can I use the same Tailscale key in Codex and my other clients?",
+          "a": "Yes. The key lives in Corsair, not in Codex. Each client signs in to the same link."
+        }
+      ]
+    }
+  }
+}

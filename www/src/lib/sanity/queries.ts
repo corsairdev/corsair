@@ -31,6 +31,18 @@ export const postBySlugQuery = defineQuery(/* groq */ `
   }
 `);
 
+/** Titles for "Keep reading": no bodies, the current post left out. */
+export const relatedPostsQuery = defineQuery(/* groq */ `
+  *[_type == "post" && defined(slug.current) && slug.current != $slug]
+    | order(publishedAt desc)[0...3] {
+    title,
+    "slug": slug.current,
+    description,
+    author,
+    publishedAt
+  }
+`);
+
 export const allPostSlugsQuery = defineQuery(/* groq */ `
   *[_type == "post" && defined(slug.current)] {
     "slug": slug.current

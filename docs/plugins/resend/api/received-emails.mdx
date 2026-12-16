@@ -1,0 +1,268 @@
+---
+title: "Resend API: Received Emails"
+sidebarTitle: "Received Emails"
+description: "Resend API reference for Received Emails: 4 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`receivedEmails.get`
+
+Retrieve a single received email
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.receivedEmails.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The ID of the received email. |
+| `html_format` | `data_uri \| cid` | No | How inline images appear in `html`. `data_uri` embeds them as base64 `data:` URIs. `cid` keeps the `cid:` references, which match the `content_id` of the attachments. Check `html_format` in the response for the form the API returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the received email. |
+| `to` | `(string \| null)[] \| null` | No | The recipient email addresses. |
+| `from` | `string \| null` | No | The sender email address. |
+| `subject` | `string \| null` | No | The email subject. |
+| `message_id` | `string \| null` | No | The unique message ID from the email headers. |
+| `bcc` | `(string \| null)[] \| null \| null` | No | The BCC recipients. |
+| `cc` | `(string \| null)[] \| null \| null` | No | The CC recipients. |
+| `reply_to` | `(string \| null)[] \| null \| null` | No | The reply-to addresses. |
+| `received_for` | `(string \| null)[] \| null` | No | The recipient addresses the email was forwarded for, taken from the `for` clause of the message's `Received` headers. |
+| `authentication` | `object \| null` | No | The SPF, DKIM and DMARC verdicts for the email, or null for emails received before verdicts were recorded. |
+| `raw` | `object \| null` | No | A signed link to download the raw message, or null when the raw message is not available. |
+| `html` | `string \| null \| null` | No | The HTML content of the email. |
+| `html_format` | `data_uri \| cid \| string \| null` | No | How inline images appear in `html`, as base64 `data:` URIs or as `cid:` references. |
+| `text` | `string \| null \| null` | No | The plain text content of the email. |
+| `headers` | `object \| null` | No | The email headers, keyed by lowercase header name. |
+| `created_at` | `string \| null` | No | Timestamp when the email was received. |
+| `attachments` | `object[] \| null` | No | Array of attachments. |
+
+<AccordionGroup>
+<Accordion title="authentication full type">
+
+```text
+{
+  spf?: pass | fail | gray | processing_failed | disabled | unknown | string | null,
+  dkim?: pass | fail | gray | processing_failed | disabled | unknown | string | null,
+  dmarc?: pass | fail | gray | processing_failed | disabled | unknown | string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="raw full type">
+
+```text
+{
+  download_url?: string | null,
+  expires_at?: string | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="headers full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(
+  {
+    id?: string | null,
+    filename?: string | null | null,
+    content_type?: string | null,
+    content_id?: string | null | null,
+    content_disposition?: inline | attachment | null | null | null,
+    size?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAttachment
+
+`receivedEmails.getAttachment`
+
+One attachment of a received email, with a signed download_url.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.receivedEmails.getAttachment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The ID of the received email. |
+| `attachment_id` | `string` | Yes | The ID of the attachment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the attachment. |
+| `filename` | `string \| null \| null` | No | The filename of the attachment. |
+| `content_type` | `string \| null` | No | The MIME type of the attachment. |
+| `content_id` | `string \| null` | No | The content ID for inline attachments. |
+| `content_disposition` | `inline \| attachment \| null \| null \| null` | No | How the attachment should be displayed. |
+| `download_url` | `string \| null` | No | Signed URL to download the attachment content. |
+| `expires_at` | `string \| null` | No | Timestamp when the download URL expires. |
+| `size` | `number \| null` | No | Size of the attachment in bytes. |
+
+
+
+---
+
+## list
+
+`receivedEmails.list`
+
+Emails Resend received on your receiving domains. Filter by to and a date range; page with after or before.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.receivedEmails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Maximum number of received emails to return. |
+| `after` | `string` | No | Pagination cursor to fetch results after this email ID. Cannot be used with 'before'. |
+| `before` | `string` | No | Pagination cursor to fetch results before this email ID. Cannot be used with 'after'. |
+| `to` | `string[] \| string` | No | Comma-separated recipient addresses. Each value must exactly match the envelope recipient, with case. Returns emails that match any of them. Up to 20 values. Repeating the parameter returns a 422 validation_error. |
+| `start_date` | `string` | No | Matches emails received on or after this date. Accepts a date like `2026-09-01` or an ISO 8601 timestamp, in UTC unless the timestamp has an offset. |
+| `end_date` | `string` | No | Matches emails received on or before this date. Same formats as `start_date`. A date covers that whole day, so `start_date=2026-09-01&end_date=2026-09-30` covers all of September. A timestamp is used as given. An `end_date` before `start_date` returns a 422 validation_error. A range entirely outside your data retention also returns a 422. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing received email information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    to?: (string | null)[] | null,
+    from?: string | null,
+    subject?: string | null,
+    message_id?: string | null,
+    bcc?: (string | null)[] | null | null,
+    cc?: (string | null)[] | null | null,
+    reply_to?: (string | null)[] | null | null,
+    created_at?: string | null,
+    attachments?: (
+      {
+        id?: string | null,
+        filename?: string | null | null,
+        content_type?: string | null,
+        content_id?: string | null | null,
+        content_disposition?: inline | attachment | null | null | null,
+        size?: number | null | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAttachments
+
+`receivedEmails.listAttachments`
+
+The attachments of a received email, each with a signed download_url.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.receivedEmails.listAttachments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email_id` | `string` | Yes | The ID of the received email. |
+| `limit` | `number` | No | Maximum number of attachments to return. |
+| `after` | `string` | No | Pagination cursor to fetch results after this attachment ID. Cannot be used with 'before'. |
+| `before` | `string` | No | Pagination cursor to fetch results before this attachment ID. Cannot be used with 'after'. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | Type of the response object. |
+| `has_more` | `boolean \| null` | No | Indicates if there are more results available. |
+| `data` | `object[] \| null` | No | Array containing attachment information. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+(
+  {
+    id?: string | null,
+    filename?: string | null | null,
+    content_type?: string | null,
+    content_id?: string | null,
+    content_disposition?: inline | attachment | null | null | null,
+    download_url?: string | null,
+    expires_at?: string | null,
+    size?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

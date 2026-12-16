@@ -1,0 +1,967 @@
+---
+title: "Humaans API: People"
+sidebarTitle: "People"
+description: "Humaans API reference for People: 5 `humaans.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Humaans API reference](/plugins/humaans/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`people.create`
+
+People can be created in 2 ways - with status active or newHire . By default, when not specified otherwise, employees get created with active status. In this case, all of the required fields as specified below must be provided. It is possible to create people with status set to newHire . This is typically done in Applicant Tracking System (ATS) integrations. When creating a person as a new hire only one of email or personalEmail is required and all of the other fields are optional. When creating new hires, you can make use of the source and sourceId fields to specify extra metadata about where the new hire was imported from. New hires are only visible to Owner and Admin roles. Their full profiles can not be opened until their status is updated to active . To do so, use the patch method, set the status to active and provide any of the missing required fields that were not provided when creating the new hire.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.people.create({
+	firstName: 'Kelsey',
+	lastName: 'Wicks',
+	email: 'kelsey@acme.com',
+	jobRole: { jobTitle: 'Software Engineer', department: 'Engineering', reportingTo: 'OfcRvv174ir3Y6mNA5bPXqeY' },
+	employmentStartDate: '2018-03-10',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | First name. |
+| `middleName` | `string \| null` | No | Middle name. |
+| `lastName` | `string` | Yes | Last name. |
+| `preferredName` | `string \| null` | No | Preferred first name that the person goes by. This will be shown in Humaans instead of the first name if set. |
+| `pronouns` | `string \| null` | No | Preferred pronouns that the person goes by |
+| `email` | `string` | Yes | The work email of the person. The email they use to log in. |
+| `personalEmail` | `string \| null` | No | Personal email of the person. |
+| `phoneNumber` | `string \| null` | No | Work phone number of the person. |
+| `personalPhoneNumber` | `string \| null` | No | Personal phone number of the person. |
+| `gender` | `string \| null` | No | Person’s gender. It’s a free form field, any value is allowed. |
+| `birthday` | `string \| null` | No | Person’s date of birth. Only disclosed to users with owner , admin and finance roles. |
+| `isBirthdayHidden` | `boolean` | No | Whether this person has opted out from birthday announcements. |
+| `profilePhotoId` | `string \| null` | No | ID of the profile picture file. |
+| `nationality` | `string \| null` | No | Nationality. |
+| `nationalities` | `string[] \| null` | No | Nationalities. |
+| `spokenLanguages` | `string[] \| null` | No | Spoken languages. |
+| `dietaryPreference` | `string \| null` | No | Dietary preference. One of: No preference, Pescetarian, Vegetarian, Vegan, Halal, Jain, Kosher, Diabetic. |
+| `foodAllergies` | `string[]` | No | A list of food allergies. |
+| `address` | `string \| null` | No | Street address component of the person’s home address. |
+| `city` | `string \| null` | No | City component of the persons home address. |
+| `state` | `string \| null` | No | Optional state component of the persons home address. |
+| `postcode` | `string \| null` | No | Postcode component of the persons home address. |
+| `countryCode` | `string \| null` | No | Country code in in ISO 3166-2 format, e.g. GB for United Kingdom. |
+| `bio` | `string \| null` | No | An optional description about the person. |
+| `linkedIn` | `string \| null` | No | LinkedIn handle |
+| `twitter` | `string \| null` | No | Twitter handle |
+| `github` | `string \| null` | No | GitHub handle |
+| `employmentStartDate` | `string` | Yes | Employment start date. |
+| `firstWorkingDay` | `string` | No | The first day at work. Defaults to employmentStartDate if not specified. |
+| `employmentEndDate` | `string \| null` | No | Employment end date. If this date is in the past, this employee is considered to be offboarded and inactive. |
+| `lastWorkingDay` | `string \| null` | No | The last day at work. Defaults to employmentEndDate if not specified. |
+| `probationEndDate` | `string \| null` | No | Probation end date. |
+| `workingDays` | `object[] \| null` | No | A list of days worked by the employee. |
+| `turnoverImpact` | `string \| null` | No | Turnover impact set for offboarded people. One of regrettable, non-regrettable or “not applicable”. |
+| `leavingReason` | `string \| null` | No | Leaving reason set for offboarded people. The key of a built-in leaving reason , one of dismissed, resigned, redundancy, contractEnded or other, or the label of one the company added. |
+| `leavingReasonId` | `string \| null` | No | The id of the person’s leaving reason . Set either this or leavingReason . |
+| `leavingNote` | `string \| null` | No | Leaving note set for offboarded people. |
+| `leavingFileId` | `string \| null` | No | Leaving file id attached to offboarded people. |
+| `contractType` | `string \| null` | No | The label of the contract type in the employment terms in effect today. Commonly set to Full time, Part time, Contractor or Internship, but can be set to any value, which creates a contract type if none has that label. Writing it records new terms that take effect today, or on the employment start date for people who have not started yet. |
+| `payrollProvider` | `string \| null` | No | The label or identifier of the payroll provider used to process payroll for this employee. |
+| `employeeId` | `string \| null` | No | Employee ID as used by the company. |
+| `taxId` | `string \| null` | No | The local tax ID frequently used for payroll purposes. For example, National Insurance Number in UK or Social Security Number in US. |
+| `taxCode` | `string \| null` | No | The local tax code / tax number frequently used for payroll purposes. |
+| `locationId` | `string \| null` | No | The ID of the location this person works at. It can be either the ID of a location or the string literal remote , in which case it indicates this person works remotely and the working location can be found in the remoteCity , remoteRegionCode and remoteCountryCode fields. This and the remote* fields show the employment terms in effect today. Writing them records new terms that take effect today, or on the employment start date for people who have not started yet. |
+| `remoteCity` | `string \| null` | No | When locationId is set to remote, this indicates the city that this person works in. Shows the employment terms in effect today. |
+| `remoteCountryCode` | `string \| null` | No | When locationId is set to remote, this indicates the country that this person works in. Country code in in ISO 3166-2 format, e.g. GB for United Kingdom. Shows the employment terms in effect today. |
+| `timeAwayApprovalFlowId` | `string \| null` | No | The Id of the time away approval flow this person works under. |
+| `spaceId` | `string` | No | ID of the Space this person belongs to. |
+| `teams` | `object[]` | No | A list of teams. Often used for noting the cross functional team(s) the person is part of. Maximum of 12 items. |
+| `status` | `string` | No | One of active , offboarded or newHire . |
+| `isWorkEmailHidden` | `boolean` | No | If true, work email of this person will be visible to admins and their managers. |
+| `calendarFeedToken` | `reset` | No | The calendar feed access token used in Calendar Feed URL. Only available to requesting user’s account. Set to reset to reset the value of the token. |
+| `publicHolidayCalendarId` | `string \| null` | No | The ID of the public holiday calendar this person uses, can be a country code, a country-region code or a regular id. |
+| `jobRole` | `object` | Yes | The job role details of this person. |
+| `customValues` | `object[]` | No | — |
+| `timeAwayAllocation` | `object` | No | The time away policy for this person. |
+
+<AccordionGroup>
+<Accordion title="workingDays full type">
+
+```text
+{
+  day?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+
+<Accordion title="jobRole full type">
+
+```text
+{
+  jobTitle: string,
+  jobLibraryProfileId?: string | null,
+  department?: string | null,
+  reportingTo?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="customValues full type">
+
+```text
+{
+  customFieldId: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="timeAwayAllocation full type">
+
+```text
+{
+  timeAwayPolicyId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `spaceId` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `middleName` | `any \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `preferredName` | `any \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `remoteCity` | `any \| null` | No | — |
+| `remoteRegionCode` | `any \| null` | No | — |
+| `remoteCountryCode` | `any \| null` | No | — |
+| `remoteTimezone` | `any \| null` | No | — |
+| `personalEmail` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `formattedPhoneNumber` | `string \| null` | No | — |
+| `personalPhoneNumber` | `any \| null` | No | — |
+| `formattedPersonalPhoneNumber` | `any \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `shortBirthday` | `string \| null` | No | — |
+| `profilePhotoId` | `string \| null` | No | — |
+| `profilePhoto` | `object \| null` | No | — |
+| `nationality` | `string \| null` | No | — |
+| `nationalities` | `string[] \| null` | No | — |
+| `spokenLanguages` | `string[] \| null` | No | — |
+| `dietaryPreference` | `string \| null` | No | — |
+| `foodAllergies` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `any \| null` | No | — |
+| `postcode` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `linkedIn` | `any \| null` | No | — |
+| `twitter` | `any \| null` | No | — |
+| `github` | `any \| null` | No | — |
+| `employmentStartDate` | `string \| null` | No | — |
+| `firstWorkingDay` | `string \| null` | No | — |
+| `employmentEndDate` | `any \| null` | No | — |
+| `lastWorkingDay` | `string \| null` | No | — |
+| `probationEndDate` | `any \| null` | No | — |
+| `turnoverImpact` | `any \| null` | No | — |
+| `isManager` | `boolean \| null` | No | — |
+| `workingDays` | `object[] \| null` | No | — |
+| `publicHolidayCalendarId` | `string \| null` | No | — |
+| `leavingReason` | `any \| null` | No | — |
+| `leavingReasonId` | `any \| null` | No | — |
+| `leavingNote` | `any \| null` | No | — |
+| `leavingFileId` | `any \| null` | No | — |
+| `contractType` | `string \| null` | No | — |
+| `employeeId` | `any \| null` | No | — |
+| `taxCode` | `string \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `isWorkEmailHidden` | `boolean \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `sourceId` | `any \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `payrollProvider` | `any \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profilePhoto full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  variants?: {
+    64?: string | null,
+    96?: string | null,
+    104?: string | null,
+    136?: string | null,
+    156?: string | null,
+    204?: string | null,
+    320?: string | null,
+    480?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workingDays full type">
+
+```text
+{
+  day?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`people.delete`
+
+Permanently deletes a person. It cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.people.delete({ id: 'VMB1yzL5uL8VvNNCJc9rykJz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## get
+
+`people.get`
+
+Retrieves the person with the given ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.people.get({ id: 'VMB1yzL5uL8VvNNCJc9rykJz' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `spaceId` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `middleName` | `any \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `preferredName` | `any \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `remoteCity` | `any \| null` | No | — |
+| `remoteRegionCode` | `any \| null` | No | — |
+| `remoteCountryCode` | `any \| null` | No | — |
+| `remoteTimezone` | `any \| null` | No | — |
+| `personalEmail` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `formattedPhoneNumber` | `string \| null` | No | — |
+| `personalPhoneNumber` | `any \| null` | No | — |
+| `formattedPersonalPhoneNumber` | `any \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `shortBirthday` | `string \| null` | No | — |
+| `profilePhotoId` | `string \| null` | No | — |
+| `profilePhoto` | `object \| null` | No | — |
+| `nationality` | `string \| null` | No | — |
+| `nationalities` | `string[] \| null` | No | — |
+| `spokenLanguages` | `string[] \| null` | No | — |
+| `dietaryPreference` | `string \| null` | No | — |
+| `foodAllergies` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `any \| null` | No | — |
+| `postcode` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `linkedIn` | `any \| null` | No | — |
+| `twitter` | `any \| null` | No | — |
+| `github` | `any \| null` | No | — |
+| `employmentStartDate` | `string \| null` | No | — |
+| `firstWorkingDay` | `string \| null` | No | — |
+| `employmentEndDate` | `any \| null` | No | — |
+| `lastWorkingDay` | `string \| null` | No | — |
+| `probationEndDate` | `any \| null` | No | — |
+| `turnoverImpact` | `any \| null` | No | — |
+| `isManager` | `boolean \| null` | No | — |
+| `workingDays` | `object[] \| null` | No | — |
+| `publicHolidayCalendarId` | `string \| null` | No | — |
+| `leavingReason` | `any \| null` | No | — |
+| `leavingReasonId` | `any \| null` | No | — |
+| `leavingNote` | `any \| null` | No | — |
+| `leavingFileId` | `any \| null` | No | — |
+| `contractType` | `string \| null` | No | — |
+| `employeeId` | `any \| null` | No | — |
+| `taxCode` | `string \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `isWorkEmailHidden` | `boolean \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `sourceId` | `any \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `payrollProvider` | `any \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profilePhoto full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  variants?: {
+    64?: string | null,
+    96?: string | null,
+    104?: string | null,
+    136?: string | null,
+    156?: string | null,
+    204?: string | null,
+    320?: string | null,
+    480?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workingDays full type">
+
+```text
+{
+  day?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`people.list`
+
+Returns a list of people. By default, only people with status active are returned. These are people that are actively employed at the company. Note that people that have already started and people that have the employment start date in the future are considered to be active. If the last working day is set and is in the past, the status changes to offboarded . Fetch only offboarded people with ?status=offboarded . People that are imported from Applicant Tracking Systems (ATS) have the status of newHire . New hires is a way to add people into the system with limited data (e.g. without work email or place of work). Once the missing data is available and is populated, the new hires can be promoted to active status. Fetch only new hires with ?status=newHire . To fetch all people at once, use ?status=all . Note: be cautious when fetching all people, as new statuses might get introduced in the future. It is also possible to fetch multiple statuses at once, e.g. ?status[$in]=active&status[$in]=offboarded .
+
+**Risk:** `read`
+
+```ts
+await corsair.humaans.api.people.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Filter people by work email address. |
+| `employmentEndDate` | `string \| object` | No | Filter people by employment end date. |
+| `employmentStartDate` | `string \| object` | No | Filter people by employment start date. |
+| `firstName` | `string \| object` | No | Filter people by first name. Supports $ilike for case-insensitive matching. |
+| `firstWorkingDay` | `string \| object` | No | Filter people by first working day. |
+| `gender` | `string \| object` | No | Filter people by gender (free-form value). Pass a string for an exact match, &#123; “$in”: […] &#125; for several values, or &#123; “$ilike”: “…” &#125; for case-insensitive matching. |
+| `include` | `string[]` | No | Additional fields to include, not provided as part of the default payload. Supported values are: isManager . |
+| `lastName` | `string \| object` | No | Filter people by last name. Supports $ilike for case-insensitive matching. |
+| `lastWorkingDay` | `string \| object` | No | Filter people by last working day. |
+| `payrollProvider` | `string \| object` | No | Filter people by payroll provider. |
+| `personalEmail` | `string` | No | Filter people by personal email address. |
+| `preferredName` | `string \| object` | No | Filter people by preferred name. Supports $ilike for case-insensitive matching. |
+| `probationEndDate` | `string \| object` | No | Filter people by probation end date. |
+| `spaceId` | `string \| object` | No | Filter people by the ID of the Space they belong to. |
+| `status` | `string \| object` | No | Filter people by status, one of all , newHire , active , offboarded . Default: active . |
+| `teams` | `string \| object` | No | Filter people by team. |
+| `createdAt` | `string \| object` | No | Filter people by created at date. |
+| `updatedAt` | `string \| object` | No | Filter by update time. With $includeDeleted=true, deleted records are matched at their deletion time. |
+| `$includeDeleted` | `boolean` | No | Include records deleted in the last 30 days as minimal tombstones. |
+| `$or` | `object[]` | No | Filter by multiple conditions using OR logic. Supports firstName, lastName, preferredName. |
+| `$sort` | `object` | No | — |
+| `$limit` | `number` | No | Limit number of results. |
+| `$skip` | `number` | No | Skip the specified number of results. |
+
+<AccordionGroup>
+<Accordion title="employmentEndDate full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="employmentStartDate full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="firstName full type">
+
+```text
+string | {
+  $ilike?: string
+}
+```
+</Accordion>
+
+<Accordion title="firstWorkingDay full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="gender full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[],
+  $ilike?: string
+}
+```
+</Accordion>
+
+<Accordion title="lastName full type">
+
+```text
+string | {
+  $ilike?: string
+}
+```
+</Accordion>
+
+<Accordion title="lastWorkingDay full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="payrollProvider full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="preferredName full type">
+
+```text
+string | {
+  $ilike?: string
+}
+```
+</Accordion>
+
+<Accordion title="probationEndDate full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="spaceId full type">
+
+```text
+string | {
+  $eq?: string,
+  $ne?: string,
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+string | {
+  $in?: string[],
+  $nin?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+string | {
+  $any?: string[],
+  $not?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="createdAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="updatedAt full type">
+
+```text
+string | string | {
+  $gt?: string | string,
+  $gte?: string | string,
+  $lt?: string | string,
+  $lte?: string | string
+}
+```
+</Accordion>
+
+<Accordion title="$or full type">
+
+```text
+{
+  firstName?: string | {
+    $ilike?: string
+  },
+  lastName?: string | {
+    $ilike?: string
+  },
+  preferredName?: string | {
+    $ilike?: string
+  }
+}[]
+```
+</Accordion>
+
+<Accordion title="$sort full type">
+
+```text
+{
+  updatedAt?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `skip` | `number \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  companyId?: string | null,
+  spaceId?: string | null,
+  firstName?: string | null,
+  middleName?: any | null,
+  lastName?: string | null,
+  preferredName?: any | null,
+  email?: string | null,
+  locationId?: string | null,
+  remoteCity?: any | null,
+  remoteRegionCode?: any | null,
+  remoteCountryCode?: any | null,
+  remoteTimezone?: any | null,
+  personalEmail?: string | null,
+  phoneNumber?: string | null,
+  formattedPhoneNumber?: string | null,
+  personalPhoneNumber?: any | null,
+  formattedPersonalPhoneNumber?: any | null,
+  gender?: string | null,
+  birthday?: string | null,
+  shortBirthday?: string | null,
+  profilePhotoId?: string | null,
+  profilePhoto?: {
+    id?: string | null,
+    filename?: string | null,
+    variants?: {
+      64?: string | null,
+      96?: string | null,
+      104?: string | null,
+      136?: string | null,
+      156?: string | null,
+      204?: string | null,
+      320?: string | null,
+      480?: string | null
+    } | null
+  } | null,
+  nationality?: string | null,
+  nationalities?: string[] | null,
+  spokenLanguages?: string[] | null,
+  dietaryPreference?: string | null,
+  foodAllergies?: string[] | null,
+  address?: string | null,
+  city?: string | null,
+  state?: any | null,
+  postcode?: string | null,
+  countryCode?: string | null,
+  country?: string | null,
+  bio?: string | null,
+  linkedIn?: any | null,
+  twitter?: any | null,
+  github?: any | null,
+  employmentStartDate?: string | null,
+  firstWorkingDay?: string | null,
+  employmentEndDate?: any | null,
+  lastWorkingDay?: string | null,
+  probationEndDate?: any | null,
+  turnoverImpact?: any | null,
+  isManager?: boolean | null,
+  workingDays?: {
+    day?: string | null
+  }[] | null,
+  publicHolidayCalendarId?: string | null,
+  leavingReason?: any | null,
+  leavingReasonId?: any | null,
+  leavingNote?: any | null,
+  leavingFileId?: any | null,
+  contractType?: string | null,
+  employeeId?: any | null,
+  taxCode?: string | null,
+  teams?: {
+    name?: string | null
+  }[] | null,
+  status?: string | null,
+  isVerified?: boolean | null,
+  isWorkEmailHidden?: boolean | null,
+  source?: any | null,
+  sourceId?: any | null,
+  timezone?: string | null,
+  payrollProvider?: any | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`people.update`
+
+To offboard a person, set the employmentEndDate (and if relevant lastWorkingDay ) to some past or future date. Once that date is in the past (with respect to the UTC timezone), the employee is considered to be offboarded, and their status field will switch to offboarded .
+
+**Risk:** `destructive`
+
+```ts
+await corsair.humaans.api.people.update({ id: 'VMB1yzL5uL8VvNNCJc9rykJz', preferredName: 'Kelsey' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `firstName` | `string` | No | First name. |
+| `middleName` | `string \| null` | No | Middle name. |
+| `lastName` | `string` | No | Last name. |
+| `preferredName` | `string \| null` | No | Preferred first name that the person goes by. This will be shown in Humaans instead of the first name if set. |
+| `pronouns` | `string \| null` | No | Preferred pronouns that the person goes by |
+| `email` | `string \| null` | No | The work email of the person. The email they use to log in. |
+| `personalEmail` | `string \| null` | No | Personal email of the person. |
+| `phoneNumber` | `string \| null` | No | Work phone number of the person. |
+| `personalPhoneNumber` | `string \| null` | No | Personal phone number of the person. |
+| `gender` | `string \| null` | No | Person’s gender. It’s a free form field, any value is allowed. |
+| `birthday` | `string \| null` | No | Person’s date of birth. Only disclosed to users with owner , admin and finance roles. |
+| `isBirthdayHidden` | `boolean` | No | Whether this person has opted out from birthday announcements. |
+| `profilePhotoId` | `string \| null` | No | ID of the profile picture file. |
+| `nationality` | `string \| null` | No | Nationality. |
+| `nationalities` | `string[] \| null` | No | Nationalities. |
+| `spokenLanguages` | `string[] \| null` | No | Spoken languages. |
+| `dietaryPreference` | `string \| null` | No | Dietary preference. One of: No preference, Pescetarian, Vegetarian, Vegan, Halal, Jain, Kosher, Diabetic. |
+| `foodAllergies` | `string[]` | No | A list of food allergies. |
+| `address` | `string \| null` | No | Street address component of the person’s home address. |
+| `city` | `string \| null` | No | City component of the persons home address. |
+| `state` | `string \| null` | No | Optional state component of the persons home address. |
+| `postcode` | `string \| null` | No | Postcode component of the persons home address. |
+| `countryCode` | `string \| null` | No | Country code in in ISO 3166-2 format, e.g. GB for United Kingdom. |
+| `bio` | `string \| null` | No | An optional description about the person. |
+| `linkedIn` | `string \| null` | No | LinkedIn handle |
+| `twitter` | `string \| null` | No | Twitter handle |
+| `github` | `string \| null` | No | GitHub handle |
+| `employmentStartDate` | `string` | No | Employment start date. |
+| `firstWorkingDay` | `string` | No | The first day at work. Defaults to employmentStartDate if not specified. |
+| `employmentEndDate` | `string \| null` | No | Employment end date. If this date is in the past, this employee is considered to be offboarded and inactive. |
+| `lastWorkingDay` | `string \| null` | No | The last day at work. Defaults to employmentEndDate if not specified. |
+| `probationEndDate` | `string \| null` | No | Probation end date. |
+| `workingDays` | `object[] \| null` | No | A list of days worked by the employee. |
+| `turnoverImpact` | `string \| null` | No | Turnover impact set for offboarded people. One of regrettable, non-regrettable or “not applicable”. |
+| `leavingReason` | `string \| null` | No | Leaving reason set for offboarded people. The key of a built-in leaving reason , one of dismissed, resigned, redundancy, contractEnded or other, or the label of one the company added. |
+| `leavingReasonId` | `string \| null` | No | The id of the person’s leaving reason . Set either this or leavingReason . |
+| `leavingNote` | `string \| null` | No | Leaving note set for offboarded people. |
+| `leavingFileId` | `string \| null` | No | Leaving file id attached to offboarded people. |
+| `contractType` | `string \| null` | No | The label of the contract type in the employment terms in effect today. Commonly set to Full time, Part time, Contractor or Internship, but can be set to any value, which creates a contract type if none has that label. Writing it records new terms that take effect today, or on the employment start date for people who have not started yet. |
+| `payrollProvider` | `string \| null` | No | The label or identifier of the payroll provider used to process payroll for this employee. |
+| `employeeId` | `string \| null` | No | Employee ID as used by the company. |
+| `taxId` | `string \| null` | No | The local tax ID frequently used for payroll purposes. For example, National Insurance Number in UK or Social Security Number in US. |
+| `taxCode` | `string \| null` | No | The local tax code / tax number frequently used for payroll purposes. |
+| `locationId` | `string \| null` | No | The ID of the location this person works at. It can be either the ID of a location or the string literal remote , in which case it indicates this person works remotely and the working location can be found in the remoteCity , remoteRegionCode and remoteCountryCode fields. This and the remote* fields show the employment terms in effect today. Writing them records new terms that take effect today, or on the employment start date for people who have not started yet. |
+| `remoteCity` | `string \| null` | No | When locationId is set to remote, this indicates the city that this person works in. Shows the employment terms in effect today. |
+| `remoteCountryCode` | `string \| null` | No | When locationId is set to remote, this indicates the country that this person works in. Country code in in ISO 3166-2 format, e.g. GB for United Kingdom. Shows the employment terms in effect today. |
+| `timeAwayApprovalFlowId` | `string \| null` | No | The Id of the time away approval flow this person works under. |
+| `spaceId` | `string` | No | ID of the Space this person belongs to. |
+| `teams` | `object[]` | No | A list of teams. Often used for noting the cross functional team(s) the person is part of. Maximum of 12 items. |
+| `status` | `string` | No | One of active , offboarded or newHire . |
+| `isWorkEmailHidden` | `boolean` | No | If true, work email of this person will be visible to admins and their managers. |
+| `calendarFeedToken` | `reset` | No | The calendar feed access token used in Calendar Feed URL. Only available to requesting user’s account. Set to reset to reset the value of the token. |
+| `publicHolidayCalendarId` | `string \| null` | No | The ID of the public holiday calendar this person uses, can be a country code, a country-region code or a regular id. |
+
+<AccordionGroup>
+<Accordion title="workingDays full type">
+
+```text
+{
+  day?: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `companyId` | `string \| null` | No | — |
+| `spaceId` | `string \| null` | No | — |
+| `firstName` | `string \| null` | No | — |
+| `middleName` | `any \| null` | No | — |
+| `lastName` | `string \| null` | No | — |
+| `preferredName` | `any \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `locationId` | `string \| null` | No | — |
+| `remoteCity` | `any \| null` | No | — |
+| `remoteRegionCode` | `any \| null` | No | — |
+| `remoteCountryCode` | `any \| null` | No | — |
+| `remoteTimezone` | `any \| null` | No | — |
+| `personalEmail` | `string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `formattedPhoneNumber` | `string \| null` | No | — |
+| `personalPhoneNumber` | `any \| null` | No | — |
+| `formattedPersonalPhoneNumber` | `any \| null` | No | — |
+| `gender` | `string \| null` | No | — |
+| `birthday` | `string \| null` | No | — |
+| `shortBirthday` | `string \| null` | No | — |
+| `profilePhotoId` | `string \| null` | No | — |
+| `profilePhoto` | `object \| null` | No | — |
+| `nationality` | `string \| null` | No | — |
+| `nationalities` | `string[] \| null` | No | — |
+| `spokenLanguages` | `string[] \| null` | No | — |
+| `dietaryPreference` | `string \| null` | No | — |
+| `foodAllergies` | `string[] \| null` | No | — |
+| `address` | `string \| null` | No | — |
+| `city` | `string \| null` | No | — |
+| `state` | `any \| null` | No | — |
+| `postcode` | `string \| null` | No | — |
+| `countryCode` | `string \| null` | No | — |
+| `country` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `linkedIn` | `any \| null` | No | — |
+| `twitter` | `any \| null` | No | — |
+| `github` | `any \| null` | No | — |
+| `employmentStartDate` | `string \| null` | No | — |
+| `firstWorkingDay` | `string \| null` | No | — |
+| `employmentEndDate` | `any \| null` | No | — |
+| `lastWorkingDay` | `string \| null` | No | — |
+| `probationEndDate` | `any \| null` | No | — |
+| `turnoverImpact` | `any \| null` | No | — |
+| `isManager` | `boolean \| null` | No | — |
+| `workingDays` | `object[] \| null` | No | — |
+| `publicHolidayCalendarId` | `string \| null` | No | — |
+| `leavingReason` | `any \| null` | No | — |
+| `leavingReasonId` | `any \| null` | No | — |
+| `leavingNote` | `any \| null` | No | — |
+| `leavingFileId` | `any \| null` | No | — |
+| `contractType` | `string \| null` | No | — |
+| `employeeId` | `any \| null` | No | — |
+| `taxCode` | `string \| null` | No | — |
+| `teams` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isVerified` | `boolean \| null` | No | — |
+| `isWorkEmailHidden` | `boolean \| null` | No | — |
+| `source` | `any \| null` | No | — |
+| `sourceId` | `any \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `payrollProvider` | `any \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="profilePhoto full type">
+
+```text
+{
+  id?: string | null,
+  filename?: string | null,
+  variants?: {
+    64?: string | null,
+    96?: string | null,
+    104?: string | null,
+    136?: string | null,
+    156?: string | null,
+    204?: string | null,
+    320?: string | null,
+    480?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workingDays full type">
+
+```text
+{
+  day?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="teams full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

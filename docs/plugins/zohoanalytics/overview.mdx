@@ -1,0 +1,161 @@
+---
+title: "Zoho Analytics plugin"
+sidebarTitle: "Overview"
+description: "Manage Zoho Analytics workspaces, reports, dashboards, rows, data jobs, access, and alerts."
+---
+
+Use **Zoho Analytics** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use organizations.list to find an organization ID. Supply organization_id on operations that require the ZANALYTICS-ORGID header. CONFIG is sent as JSON in the query or form field specified by the operation.
+
+To receive alerts, connect the Zoho Analytics account first. Save the webhook secret with `corsair.withTenant(tenantId, { accounts: { zohoanalytics: accountRef } }).zohoanalytics.keys.set_webhook_signature(secret)`. In a single-account tenant, the account selector can be omitted.
+
+Register the alert ID with `setWebhookTenantLink` from `corsair`. Pass the SDK database and encryption key, plugin ID `zohoanalytics`, tenant ID, linked account ID, and `link: { linkType: 'webhook_id', externalId: alertId }`. In Zoho's webhook, send that ID as `X-Corsair-Analytics-Webhook-Id` and the stored value as `X-Corsair-Analytics-Secret`. Choose the JSON alert fields you want Corsair to return.
+
+When reordering columns, pass every non-system column ID for the table, in the requested order.
+
+**What you get:**
+
+- 204 typed API operations
+- 1 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/zohoanalytics better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/zohoanalytics better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/zohoanalytics better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/zohoanalytics better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { zohoanalytics } from '@corsair-dev/zohoanalytics';
+
+export const corsair = createCorsair({
+	plugins: [
+		zohoanalytics(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Zoho Analytics OAuth app.
+
+```ts
+zohoanalytics()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Zoho Analytics** — your tenants connect through Hub when they sign in.
+
+```ts
+zohoanalytics({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'zohoanalytics',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List organizations**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohoanalytics.api.organizations.list({});
+```
+
+
+**Create a workspace**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.zohoanalytics.api.workspaces.create({
+	organization_id: '55522777',
+	CONFIG: { workspaceName: 'Monthly sales', workspaceDesc: 'Regional reports' },
+});
+```
+
+
+See the full list on the [API](/plugins/zohoanalytics/api) page.
+
+## Webhooks
+
+This plugin registers **1** webhook event type. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/zohoanalytics/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/zohoanalytics/api">
+    Every `zohoanalytics.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/zohoanalytics/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

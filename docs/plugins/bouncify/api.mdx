@@ -1,0 +1,297 @@
+---
+title: "Bouncify API reference"
+sidebarTitle: "API"
+description: "API reference for the Bouncify plugin in Corsair: every `bouncify.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getBalance
+
+`account.getBalance`
+
+Read remaining verification credits
+
+**Risk:** `read`
+
+```ts
+await corsair.bouncify.api.account.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `credits_info` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="credits_info full type">
+
+```text
+{
+  credits_remaining: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Email
+
+### verify
+
+`email.verify`
+
+Verify one address for a credit with a timeout in milliseconds
+
+**Risk:** `read`
+
+```ts
+await corsair.bouncify.api.email.verify({ email: 'reader@example.org', timeout: 60000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `timeout` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `result` | `accept all \| deliverable \| undeliverable \| unknown` | Yes | — |
+| `message` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `user` | `string` | Yes | — |
+| `domain` | `string` | Yes | — |
+| `accept_all` | `0 \| 1 \| 2` | Yes | — |
+| `role` | `0 \| 1` | Yes | — |
+| `free_email` | `0 \| 1` | Yes | — |
+| `disposable` | `0 \| 1` | Yes | — |
+| `spamtrap` | `0 \| 1` | Yes | — |
+
+
+
+---
+
+## Lists
+
+### delete
+
+`lists.delete`
+
+Permanently delete a list and its results
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bouncify.api.lists.delete({ job_id: 'batch123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `job_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+### download
+
+`lists.download`
+
+Download verified rows as CSV with optional result filters
+
+**Risk:** `read`
+
+```ts
+await corsair.bouncify.api.lists.download({
+	jobId: 'batch123',
+	filterResult: ['deliverable'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `filterResult` | `(deliverable \| undeliverable \| accept_all \| unknown)[]` | No | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+### getStatus
+
+`lists.getStatus`
+
+Check progress and delivery counts for a job
+
+**Risk:** `read`
+
+```ts
+await corsair.bouncify.api.lists.getStatus({ job_id: 'batch123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id: string,
+  success: true,
+  status: string,
+  created_at?: string,
+  total?: number,
+  verified?: number,
+  pending?: number,
+  analysis?: {
+    disposable: number,
+    role_based: number,
+    spamtrap: number,
+    syntax_error: number,
+    common_isp: number
+  },
+  results?: {
+    deliverable: number,
+    undeliverable: number,
+    accept_all: number,
+    unknown: number
+  },
+  message?: string
+} | {
+  job_id: string,
+  success: false,
+  status: ready,
+  credit_error: string,
+  created_at?: string,
+  total?: number,
+  message?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### start
+
+`lists.start`
+
+Start irreversible bulk verification and spend credits
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bouncify.api.lists.start({ job_id: 'batch123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `job_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---
+
+### upload
+
+`lists.upload`
+
+Upload email rows and optionally spend credits immediately on automatic verification
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bouncify.api.lists.upload({
+	auto_verify: 'true',
+	emails: [{ email: 'reader@example.org', firstname: 'River' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `auto_verify` | `true \| false` | No | — |
+| `emails` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  email: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `job_id` | `string` | Yes | — |
+| `message` | `string` | Yes | — |
+
+
+
+---

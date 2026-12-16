@@ -240,9 +240,9 @@ export const CONNECTION_STATUS_COLORS: Record<
 	ConnectionStatus,
 	{ dot: string; text: string }
 > = {
-	connected: { dot: '#10b981', text: '#1c1c1c' },
-	missing_credentials: { dot: '#f59e0b', text: '#1c1c1c' },
-	not_connected: { dot: '#ef4444', text: '#1c1c1c' },
+	connected: { dot: '#10b981', text: 'var(--mock-text)' },
+	missing_credentials: { dot: '#f59e0b', text: 'var(--mock-text)' },
+	not_connected: { dot: '#ef4444', text: 'var(--mock-text)' },
 };
 
 export type PermissionMode = 'open' | 'cautious' | 'strict' | 'readonly';

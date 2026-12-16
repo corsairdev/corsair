@@ -3,10 +3,10 @@
   "displayName": "Trello",
   "description": "Kanban board tool for organizing tasks, cards, lists, and lightweight project management.",
   "npmPackageName": "@corsair-dev/trello",
-  "authTypes": ["api_key"],
+  "authTypes": ["api_key", "oauth_2"],
   "defaultAuthType": "api_key",
   "counts": {
-    "api": 25,
+    "api": 27,
     "webhooks": 6,
     "db": 5
   },
@@ -15,7 +15,24 @@
     {
       "authType": "api_key",
       "integrationFields": [],
-      "accountFields": ["api_key", "webhook_signature", "idModel"]
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "trello_token",
+        "idModel"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "idModel"
+      ]
     }
   ],
   "api": [
@@ -889,13 +906,58 @@
     {
       "path": "trello.api.cards.list",
       "shortPath": "cards.list",
-      "description": "List cards in a list",
+      "description": "List the cards in one list by list id. For every card on a board, use cards.listOnBoard.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
         "fields": [
           {
             "key": "listId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "all | closed | none | open | visible"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "since",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, badges?: { votes?: number, viewingMemberVoted?: boolean, subscribed?: boolean, fogbugz?: string, checkItems?: number, checkItemsChecked?: number, comments?: number, attachments?: number, description?: boolean, due?: string | null, dueComplete?: boolean }, checkItemStates?: any[] | null, closed?: boolean, dateLastActivity?: string, desc?: string, descData?: any | null, due?: string | null, dueComplete?: boolean, dueReminder?: number | null, email?: string | null, idBoard?: string, idChecklists?: string[], idLabels?: string[], idList?: string, idMembers?: string[], idMembersVoted?: string[], idShort?: number, idAttachmentCover?: string | null, labels?: { id: string, idBoard?: string, name?: string, color?: string | null }[], manualCoverAttachment?: boolean, name?: string, pos?: number, shortLink?: string, shortUrl?: string, start?: string | null, subscribed?: boolean, url?: string, cover?: any | null }[]"
+      }
+    },
+    {
+      "path": "trello.api.cards.listOnBoard",
+      "shortPath": "cards.listOnBoard",
+      "description": "List the cards on a whole board by board id, across all its lists (each card's idList says which list). Defaults to visible cards; up to 1000 per call, page with before/since.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
             "optional": false,
             "type": "string"
           },
@@ -1850,7 +1912,7 @@
     {
       "path": "trello.api.lists.list",
       "shortPath": "lists.list",
-      "description": "List all lists on a board",
+      "description": "List a board's lists (its columns) by board id. Use it to find a list id before creating or moving a card. For the cards themselves, use cards.listOnBoard or cards.list.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -1864,12 +1926,17 @@
             "key": "filter",
             "optional": true,
             "type": "all | closed | none | open"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "string"
           }
         ]
       },
       "output": {
         "kind": "inline",
-        "type": "{ id: string, name?: string, closed?: boolean, idBoard?: string, pos?: number, subscribed?: boolean, softLimit?: any | null }[]"
+        "type": "{ id: string, name?: string, closed?: boolean, idBoard?: string, pos?: number, subscribed?: boolean, softLimit?: any | null, cards?: { id: string, badges?: { votes?: number, viewingMemberVoted?: boolean, subscribed?: boolean, fogbugz?: string, checkItems?: number, checkItemsChecked?: number, comments?: number, attachments?: number, description?: boolean, due?: string | null, dueComplete?: boolean }, checkItemStates?: any[] | null, closed?: boolean, dateLastActivity?: string, desc?: string, descData?: any | null, due?: string | null, dueComplete?: boolean, dueReminder?: number | null, email?: string | null, idBoard?: string, idChecklists?: string[], idLabels?: string[], idList?: string, idMembers?: string[], idMembersVoted?: string[], idShort?: number, idAttachmentCover?: string | null, labels?: { id: string, idBoard?: string, name?: string, color?: string | null }[], manualCoverAttachment?: boolean, name?: string, pos?: number, shortLink?: string, shortUrl?: string, start?: string | null, subscribed?: boolean, url?: string, cover?: any | null }[] }[]"
       }
     },
     {
@@ -2092,6 +2159,72 @@
       "output": {
         "kind": "inline",
         "type": "{ id: string, activityBlocked?: boolean, avatarHash?: string | null, avatarUrl?: string | null, bio?: string, confirmed?: boolean, email?: string | null, fullName?: string, idEnterprise?: string | null, idMemberReferrer?: string | null, idOrganizations?: string[], initials?: string, memberType?: string, nonPublic?: any, nonPublicAvailable?: boolean, products?: number[], url?: string, username?: string }[]"
+      }
+    },
+    {
+      "path": "trello.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send future Trello events for a model to a callback URL",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idModel",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callbackURL",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idModel",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "callbackURL",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "active",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "consecutiveFailures",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "firstConsecutiveFailDate",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
       }
     }
   ],
@@ -2470,5 +2603,6 @@
         }
       ]
     }
-  ]
+  ],
+  "category": "projects"
 }

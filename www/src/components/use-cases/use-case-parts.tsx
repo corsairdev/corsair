@@ -33,7 +33,7 @@ export function UseCaseAppIcons({
 
 export function UseCaseRuns({ runs }: { runs: string }) {
 	return (
-		<span className="inline-flex items-center rounded-full border border-[#4a38f5]/20 bg-[#4a38f5]/[0.06] px-2.5 py-0.5 text-[12px] font-medium text-[#3d2ee0]">
+		<span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/[0.06] px-2.5 py-0.5 text-[12px] font-medium text-primary/85">
 			Runs on its own: {runs.charAt(0).toLowerCase()}
 			{runs.slice(1)}
 		</span>
@@ -51,18 +51,18 @@ export function UseCasePromptBox({
 	return (
 		<div
 			className={cn(
-				'rounded-lg border border-[#1c1c1c]/10 bg-white shadow-[0_8px_32px_rgba(28,28,28,0.05)]',
+				'rounded-lg border border-foreground/10 bg-card shadow-[0_8px_32px_rgba(28,28,28,0.05)]',
 				className,
 			)}
 		>
-			<p className="px-5 pt-5 text-[16px] leading-relaxed text-[#1c1c1c] sm:px-6 sm:pt-6">
+			<p className="px-5 pt-5 text-[16px] leading-relaxed text-foreground sm:px-6 sm:pt-6">
 				{useCase.prompt}
 			</p>
-			<div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#1c1c1c]/8 px-5 py-3 sm:px-6">
+			<div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-foreground/8 px-5 py-3 sm:px-6">
 				{useCase.runs ? (
 					<UseCaseRuns runs={useCase.runs} />
 				) : (
-					<span className="text-[12px] text-[#1c1c1c99]">
+					<span className="text-[12px] text-muted-foreground">
 						Runs once, when you ask
 					</span>
 				)}
@@ -81,38 +81,38 @@ export function UseCaseCard({
 	showPrompt?: boolean;
 }) {
 	return (
-		<article className="flex h-full min-w-0 flex-col rounded-md border border-[#1c1c1c]/10 bg-white transition-colors hover:border-[#1c1c1c]/22">
+		<article className="flex h-full min-w-0 flex-col rounded-md border border-foreground/10 bg-card transition-colors hover:border-foreground/22">
 			<div className="flex flex-1 flex-col px-4 pt-4 pb-3 sm:px-5">
 				<div className="flex items-center justify-between gap-3">
 					<UseCaseAppIcons apps={useCase.apps} />
 					{useCase.runs ? (
-						<span className="text-right text-[12px] leading-snug text-[#1c1c1c66]">
+						<span className="text-right text-[12px] leading-snug text-foreground/40">
 							{useCase.runs}
 						</span>
 					) : null}
 				</div>
-				<h3 className="mt-3 text-[15px] font-semibold leading-snug text-[#1c1c1c]">
+				<h3 className="mt-3 text-[15px] font-semibold leading-snug text-foreground">
 					<Link
 						href={`/use-cases/${useCase.slug}`}
-						className="text-[#1c1c1c] no-underline hover:text-[#4a38f5]"
+						className="text-foreground no-underline hover:text-primary"
 					>
 						{useCase.name}
 					</Link>
 				</h3>
 				{showPrompt ? (
-					<p className="mt-2 line-clamp-4 text-[14px] leading-relaxed text-[#1c1c1c99]">
+					<p className="mt-2 line-clamp-4 text-[14px] leading-relaxed text-muted-foreground">
 						&ldquo;{useCase.prompt}&rdquo;
 					</p>
 				) : (
-					<p className="mt-1.5 text-[13px] leading-relaxed text-[#1c1c1c99]">
+					<p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
 						{useCase.summary}
 					</p>
 				)}
 			</div>
-			<div className="flex items-center justify-between gap-3 border-t border-[#1c1c1c]/8 px-4 py-2.5 sm:px-5">
+			<div className="flex items-center justify-between gap-3 border-t border-foreground/8 px-4 py-2.5 sm:px-5">
 				<Link
 					href={`/use-cases/${useCase.slug}`}
-					className="text-[13px] font-medium text-[#4a38f5] no-underline hover:underline"
+					className="text-[13px] font-medium text-primary no-underline hover:underline"
 				>
 					How it works
 				</Link>

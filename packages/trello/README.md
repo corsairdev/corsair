@@ -8,6 +8,11 @@ Trello plugin for Corsair.
 pnpm add @corsair-dev/trello
 ```
 
+## Authentication
+
+Use `trello({ authType: 'managed' })` with Hub or `trello({ authType: 'oauth_2' })` with your own [Trello OAuth client](https://trello.com/apps/admin).
+The default `api_key` mode uses the account fields `api_key` (app key) and `trello_token` (member token). Existing `trello({ trelloApiKey, key })` setups still work.
+
 ## Endpoints
 
 | Operation | Operation ID | Risk | Description |
@@ -20,7 +25,8 @@ pnpm add @corsair-dev/trello
 | `cards.create` | `trello.api.cards.create` | `write` | Create a new card |
 | `cards.delete` | `trello.api.cards.delete` | `destructive` | Delete a card [DESTRUCTIVE] |
 | `cards.get` | `trello.api.cards.get` | `read` | Get a card by ID |
-| `cards.list` | `trello.api.cards.list` | `read` | List cards in a list |
+| `cards.list` | `trello.api.cards.list` | `read` | List the cards in one list by list id |
+| `cards.listOnBoard` | `trello.api.cards.listOnBoard` | `read` | List the cards on a whole board, across its lists |
 | `cards.move` | `trello.api.cards.move` | `write` | Move a card to a different list or board |
 | `cards.update` | `trello.api.cards.update` | `write` | Update a card |
 | `checklists.create` | `trello.api.checklists.create` | `write` | Create a checklist on a card |
@@ -33,10 +39,11 @@ pnpm add @corsair-dev/trello
 | `lists.archive` | `trello.api.lists.archive` | `write` | Archive (close) a list |
 | `lists.create` | `trello.api.lists.create` | `write` | Create a new list on a board |
 | `lists.get` | `trello.api.lists.get` | `read` | Get a list by ID |
-| `lists.list` | `trello.api.lists.list` | `read` | List all lists on a board |
+| `lists.list` | `trello.api.lists.list` | `read` | List a board's lists (columns) by board id |
 | `lists.update` | `trello.api.lists.update` | `write` | Update a list |
 | `members.get` | `trello.api.members.get` | `read` | Get a member by ID or username |
 | `members.list` | `trello.api.members.list` | `read` | List members of a board |
+| `webhooks.create` | `trello.api.webhooks.create` | `destructive` | Send future Trello events for a model to a callback URL |
 
 ## Auth
 

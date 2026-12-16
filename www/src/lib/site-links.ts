@@ -6,6 +6,14 @@ export const APP_URL = 'https://hub.corsair.dev';
 /** The one hosted MCP address every client adds (docs/cloud/mcp.mdx). */
 export const MCP_URL = 'https://mcp.corsair.dev/mcp';
 export const MCP_DOCS_URL = `${DOCS_URL}/cloud/mcp`;
+/** Corsair's MCP connector listing on Glama. */
+export const GLAMA_URL = 'https://glama.ai/mcp/connectors/dev.corsair/mcp';
+
+/** An app's SDK docs (docs/plugins/<id>/overview.mdx): every operation, auth and webhooks. */
+export function pluginDocsUrl(pluginId: string): string {
+	return `${DOCS_URL}/plugins/${pluginId}/overview`;
+}
+
 /** The agent onboarding file (www/public/skill.md). */
 export const SKILL_URL = 'https://corsair.dev/skill.md';
 /**

@@ -1,0 +1,165 @@
+---
+title: "Podio plugin"
+sidebarTitle: "Overview"
+description: "Create, filter and update Podio items, manage apps, tasks, comments, conversations, files, spaces and members, and set up hooks (420 operations)."
+---
+
+Use **Podio** through Corsair: one client, typed API calls.
+
+Podio API keys (a client id and secret) come from podio.com/settings/api. The plugin supports two of Podio's sign-ins:
+
+- **App authentication** (`api_key`, the default): store the app's **app token** (the app's **Developer** settings in Podio) as `api_key`, with the app's `app_id` and your API key's `client_id` and `client_secret`. The plugin exchanges them at `https://api.podio.com/oauth/token` (`grant_type=app`) and keeps the token until shortly before it expires (8 hours). The token only reaches that one app: operations marked "Works with app authentication" are the ones Podio allows; others answer 403.
+- **OAuth 2.0** (`oauth_2`): users sign in on Podio's page (`https://podio.com/oauth/authorize`) with your API key; the plugin refreshes the token (8 hours) with the refresh token (28 days). `scopes` narrows the grant (`global:all` by default).
+
+Rate limits are per user and API key, over a rolling hour: Limit A (250 calls an hour) on operations marked "Rate limit: Limit A", Limit B (1,000) on the rest. Above it Podio answers 420 for every call; the plugin doesn't wait (Podio gives no reset time) and returns Podio's message.
+
+Booleans in query strings go to Podio as `1`/`0` (its convention for GET parameters); dates are `YYYY-MM-DD` and date-times `YYYY-MM-DD HH:MM:SS` in UTC, except item date fields, which are local.
+
+Calls that reach people need approval: conversations, comments, status posts, questions, tasks assigned to someone, space invitations, sharing (grants), webforms and App Market shares, hooks, automations (flows) and app changes that affect every item. Deleting items, apps, spaces and files can't be undone.
+
+Hooks: `hooks.create` registers a URL for app or space events; Podio then calls it with `type=hook.verify` and a `code`, which you confirm with `hooks.validateVerification`. Podio signs nothing, so this plugin has no webhook handlers: point hooks at your own endpoint.
+
+**What you get:**
+
+- 420 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/podio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/podio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/podio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/podio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { podio } from '@corsair-dev/podio';
+
+export const corsair = createCorsair({
+	plugins: [
+		podio(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Podio API key before the first call: `pnpm corsair setup --plugin=podio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+podio()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Podio OAuth app.
+
+```ts
+podio({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'podio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Filter the open deals in an app**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.podio.api.items.filter({
+	app_id: 26394110,
+	filters: {
+		stage: [2],
+	},
+	sort_by: 'created_on',
+	sort_desc: true,
+	limit: 20,
+});
+```
+
+
+**Create an item**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.podio.api.items.create({
+	app_id: 26394110,
+	external_id: 'CRM-1042',
+	fields: { title: 'Acme renewal', stage: 2 },
+});
+```
+
+
+See the full list on the [API](/plugins/podio/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/podio/api">
+    Every `podio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

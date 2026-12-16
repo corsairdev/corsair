@@ -1,0 +1,259 @@
+[
+  {
+    "id": "organization.getBalance",
+    "args": {},
+    "method": "GET",
+    "path": "/organization/balance",
+    "status": 200,
+    "response": {
+      "org_id": "example-organization",
+      "total_balance": 12.34
+    }
+  },
+  {
+    "id": "pages.getCleanMarkdown",
+    "args": {
+      "url": "https://example.com/"
+    },
+    "method": "POST",
+    "path": "/markdown",
+    "status": 200,
+    "response": {
+      "success": true,
+      "markdown": "# Example Domain"
+    },
+    "body": {
+      "url": "https://example.com/"
+    }
+  },
+  {
+    "id": "pages.scrape",
+    "args": {
+      "url": "https://example.com/",
+      "output_formats": ["markdown", "html", "links"]
+    },
+    "method": "POST",
+    "path": "/v2/scrape",
+    "status": 200,
+    "response": {
+      "success": true,
+      "status": "done",
+      "markdown": "# Example Domain",
+      "raw_content": "<h1>Example Domain</h1>",
+      "links": ["https://www.iana.org/domains/example"],
+      "page_status_code": 200,
+      "page_title": "Example Domain"
+    },
+    "body": {
+      "url": "https://example.com/",
+      "output_formats": ["markdown", "html", "links"],
+      "respect_robots_txt": true
+    }
+  },
+  {
+    "id": "pages.start",
+    "args": {
+      "url": "https://example.com/",
+      "output_formats": ["markdown", "html", "links"]
+    },
+    "method": "POST",
+    "path": "/v2/scrape?async=true",
+    "status": 200,
+    "response": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "body": {
+      "url": "https://example.com/",
+      "output_formats": ["markdown", "html", "links"],
+      "respect_robots_txt": true
+    }
+  },
+  {
+    "id": "pages.get",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "GET",
+    "path": "/v2/scrape/6c391693-e566-4b99-97ca-5fa00032e281",
+    "status": 200,
+    "response": {
+      "status": "in_progress",
+      "recommended_pull_delay_ms": 1500
+    }
+  },
+  {
+    "id": "jobs.start",
+    "args": {
+      "url": "https://example.com/",
+      "items_limit": 10,
+      "output_formats": ["markdown"],
+      "max_depth": 2
+    },
+    "method": "POST",
+    "path": "/v1/crawl",
+    "status": 200,
+    "response": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "body": {
+      "url": "https://example.com/",
+      "items_limit": 10,
+      "output_formats": ["markdown"],
+      "max_depth": 2,
+      "respect_robots_txt": true
+    }
+  },
+  {
+    "id": "jobs.get",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "GET",
+    "path": "/v1/job/6c391693-e566-4b99-97ca-5fa00032e281",
+    "status": 200,
+    "response": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281",
+      "url": "https://example.com/",
+      "status": "done",
+      "output_formats": ["markdown"],
+      "job_items": [
+        {
+          "id": "a46f3117-f97a-4ca2-a434-6cfdcd022b72",
+          "original_url": "https://example.com/",
+          "status": "done",
+          "page_status_code": 200
+        }
+      ]
+    }
+  },
+  {
+    "id": "jobs.listUrls",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "GET",
+    "path": "/v1/job/6c391693-e566-4b99-97ca-5fa00032e281/urls",
+    "status": 200,
+    "response": {
+      "clusters": [
+        {
+          "path": "/docs",
+          "size": 1
+        }
+      ],
+      "urls": ["https://example.com/docs"]
+    }
+  },
+  {
+    "id": "jobs.getMarkdownLink",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "GET",
+    "path": "/v1/job/6c391693-e566-4b99-97ca-5fa00032e281/markdown",
+    "status": 200,
+    "response": {
+      "content_url": "https://data.webcrawlerapi.com/content/example.md"
+    }
+  },
+  {
+    "id": "jobs.downloadMarkdown",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "GET",
+    "path": "/v1/job/6c391693-e566-4b99-97ca-5fa00032e281/markdown/content",
+    "status": 200,
+    "headers": {
+      "Content-Type": "text/markdown; charset=utf-8"
+    },
+    "raw": "IyBFeGFtcGxlIERvbWFpbgo=",
+    "expected": "# Example Domain\n"
+  },
+  {
+    "id": "jobs.cancel",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "PUT",
+    "path": "/v1/job/6c391693-e566-4b99-97ca-5fa00032e281/cancel",
+    "status": 200,
+    "response": {
+      "message": "Job cancelled"
+    }
+  },
+  {
+    "id": "batches.start",
+    "args": {
+      "urls": ["https://example.com/", "https://example.com/docs"],
+      "output_formats": ["markdown"],
+      "max_concurrency": 2
+    },
+    "method": "POST",
+    "path": "/v2/batch/scrape",
+    "status": 200,
+    "response": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281",
+      "status_url": "https://api.webcrawlerapi.com/v2/batch/scrape/6c391693-e566-4b99-97ca-5fa00032e281",
+      "invalid_urls": []
+    },
+    "body": {
+      "urls": ["https://example.com/", "https://example.com/docs"],
+      "output_formats": ["markdown"],
+      "max_concurrency": 2,
+      "respect_robots_txt": true
+    }
+  },
+  {
+    "id": "batches.get",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281",
+      "limit": 1,
+      "cursor": "next-page"
+    },
+    "method": "GET",
+    "path": "/v2/batch/scrape/6c391693-e566-4b99-97ca-5fa00032e281?limit=1&cursor=next-page",
+    "status": 200,
+    "response": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281",
+      "status": "completed",
+      "total": 2,
+      "completed": 2,
+      "failed": 0,
+      "canceled": 0,
+      "data": [
+        {
+          "url": "https://example.com/",
+          "status": "done",
+          "title": "Example Domain"
+        }
+      ],
+      "next": ""
+    }
+  },
+  {
+    "id": "batches.listErrors",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "GET",
+    "path": "/v2/batch/scrape/6c391693-e566-4b99-97ca-5fa00032e281/errors",
+    "status": 200,
+    "response": {
+      "errors": [],
+      "robots_blocked": []
+    }
+  },
+  {
+    "id": "batches.cancel",
+    "args": {
+      "id": "6c391693-e566-4b99-97ca-5fa00032e281"
+    },
+    "method": "DELETE",
+    "path": "/v2/batch/scrape/6c391693-e566-4b99-97ca-5fa00032e281",
+    "status": 200,
+    "response": {
+      "status": "canceled"
+    }
+  }
+]

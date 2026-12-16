@@ -1,0 +1,105 @@
+displayName: Instatus
+description: Track status pages, uptime and maintenance, publish incident updates and verify page notifications.
+category: developer
+domain: instatus.com
+recommendedAuth: api_key
+overviewNote: "Create a key in Dashboard \u2192 Developer. Choose shouldPublish and notify explicitly when creating an incident. Updates may be public. Store page_id and link it for tenant routing. Direct callbacks require hook_secret on the same account. For deliveries already verified by Corsair Hub, the SDK still checks page_id but does not require the original signature. Never set hubVerified from an incoming header or payload. Use a distinct secret per page. Handle verified events in webhookHooks.pages.changed.after. Pre-verification callbacks are disabled. The signature authenticates content but does not prevent replay. Store the API key on the account. The key option only applies when the SDK confirms the default tenant with no account selected."
+examples:
+  read:
+    path: pages.list
+    title: List status pages
+    args:
+      page: 1
+      per_page: 5
+  write:
+    path: incidents.create
+    title: Create an incident with explicit publishing and notification choices
+    args:
+      pageId: p1
+      message: Investigating delays
+      status: INVESTIGATING
+      started: '2026-09-12T03:38:47.998Z'
+      notify: false
+      components: &id001
+      - c1
+      name: Delay
+      shouldPublish: false
+apiExamples:
+  pages.list:
+    args:
+      page: 1
+      per_page: 5
+  components.list:
+    args:
+      pageId: p1
+      page: 1
+      per_page: 5
+  components.get:
+    args:
+      pageId: p1
+      componentId: c1
+  maintenances.list:
+    args:
+      pageId: p1
+      page: 1
+      per_page: 5
+  maintenances.get:
+    args:
+      pageId: p1
+      maintenanceId: m1
+  incidents.list:
+    args:
+      pageId: p1
+      page: 1
+      per_page: 5
+  incidents.get:
+    args:
+      pageId: p1
+      incidentId: i1
+  pages.uptime:
+    args:
+      pageId: p1
+  incidents.create:
+    args:
+      pageId: p1
+      message: Investigating delays
+      status: INVESTIGATING
+      started: '2026-09-12T03:38:47.998Z'
+      notify: false
+      components: *id001
+      name: Delay
+      shouldPublish: false
+  updates.get:
+    args:
+      pageId: p1
+      incidentId: i1
+      updateId: u1
+  updates.create:
+    args:
+      pageId: p1
+      incidentId: i1
+      message: Investigating delays
+      status: INVESTIGATING
+      started: '2026-09-12T03:38:47.998Z'
+      notify: false
+      components: *id001
+      statuses:
+        - id: c1
+          status: DEGRADEDPERFORMANCE
+  updates.delete:
+    args:
+      pageId: p1
+      updateId: u1
+      incidentId: i1
+  incidents.delete:
+    args:
+      pageId: p1
+      incidentId: i1
+  maintenances.delete:
+    args:
+      pageId: p1
+      maintenanceId: m1
+  components.delete:
+    args:
+      pageId: p1
+      componentId: c1

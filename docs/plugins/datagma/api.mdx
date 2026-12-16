@@ -1,0 +1,1384 @@
+---
+title: "Datagma API reference"
+sidebarTitle: "API"
+description: "API reference for the Datagma plugin in Corsair: every `datagma.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Companies
+
+### findSiren
+
+`companies.findSiren`
+
+Find the French SIREN company identifier using its domain, name or LinkedIn identifier. Datagma does not document a fixed price for this lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.companies.findSiren({ domain: 'septodont.fr' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | No | — |
+| `companyName` | `string` | No | — |
+| `companyLinkedinUrl` | `string` | No | — |
+| `companyLinkedinSalesNavUrl` | `string` | No | — |
+| `companyLinkedinId` | `string` | No | — |
+| `companyLinkedinSalesNavId` | `string` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getFunding
+
+`companies.getFunding`
+
+Look up funding data for one company domain. Datagma does not document a fixed price for this lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.companies.getFunding({ domain: 'salesforce.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTechStack
+
+`companies.getTechStack`
+
+Look up the technologies used by one domain. Datagma does not document a fixed price for this lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.companies.getTechStack({ domain: 'ldlc.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getTraffic
+
+`companies.getTraffic`
+
+Look up website traffic data for one domain. Datagma does not document a fixed price for this lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.companies.getTraffic({ domain: 'salesforce.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain` | `string` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+} | {
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Credits
+
+### get
+
+`credits.get`
+
+Read the account’s credit balance and plan. This lookup is free. The API credential returned by the provider is removed.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.credits.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `currentCredit` | `number \| string \| null` | No | — |
+| `plan` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Emails
+
+### findWork
+
+`emails.findWork`
+
+Find a professional email from the person’s name and company name, domain, or LinkedIn company URL. A verified email costs 1 credit. Unverified catch-all addresses are free.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.emails.findWork({ fullName: 'Emilio Turco', company: 'Algolia' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | No | First Name |
+| `lastName` | `string` | No | Last Name |
+| `fullName` | `string` | No | Instead of input firstname, lastname. You can input full name here |
+| `company` | `string` | No | Domain name or Company name |
+| `linkedInSlug` | `string` | No | Linkedin Company Slug URL. If you do not have the domain, Datagma extracts it. (Can be inputed on this format https://www.linkedin.com/company/10625816 or on this format https://www.linkedin.com/company/livestorm/ or on this format https://www.linkedin.com/sales/company/10625816) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string \| null` | No | — |
+| `emailDomain` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `patterns` | `string[] \| null` | No | — |
+| `mxfound` | `boolean \| null` | No | — |
+| `smtpCheck` | `boolean \| null` | No | — |
+| `cachAll` | `boolean \| null` | No | — |
+
+
+
+---
+
+### resolve
+
+`emails.resolve`
+
+Resolve a personal email address outside the EU. For a work email, use profiles.enrich. The price of this reverse lookup is not documented.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.emails.resolve({ email: 'jane.doe@outlook.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address. Can be personnal or profesionnal. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personalInformation` | `object \| null` | No | — |
+| `schools` | `object \| null` | No | — |
+| `positions` | `object \| null` | No | — |
+| `networkingHighlights` | `object \| null` | No | — |
+| `skillsAndEndorsements` | `object \| null` | No | — |
+| `userGeneratedContents` | `object \| null` | No | — |
+| `miscellaneous` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="personalInformation full type">
+
+```text
+{
+  displayName?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  emails?: string[] | null,
+  phoneNumbers?: string[] | null,
+  headline?: string | null,
+  companyName?: string | null,
+  location?: string | null,
+  photoUrl?: string | null,
+  linkedInUrl?: string | null,
+  locale?: {
+    country?: string | null,
+    language?: string | null
+  } | null,
+  skills?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schools full type">
+
+```text
+{
+  educationsCount?: number | null,
+  educationHistory?: {
+    institutionName?: string | null,
+    location?: string | null,
+    fieldOfStudy?: string | null,
+    duration?: string | null,
+    degree?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="positions full type">
+
+```text
+{
+  positionsCount?: number | null,
+  positionHistory?: {
+    title?: string | null,
+    company?: string | null,
+    location?: string | null,
+    duration?: string | null,
+    description?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="networkingHighlights full type">
+
+```text
+{
+  birthdayCelebratedOn?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="skillsAndEndorsements full type">
+
+```text
+{
+  skillEndorsementsCount?: number | null,
+  skillEndorsements?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="userGeneratedContents full type">
+
+```text
+{
+  userGeneratedContentCount?: number | null,
+  userGeneratedContents?: {
+    url?: string | null,
+    creationDate?: string | null,
+    mediaCategory?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="miscellaneous full type">
+
+```text
+{
+  isPublic?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## People
+
+### checkJobChange
+
+`people.checkJobChange`
+
+Check whether one person still works at the last known company. This beta works mainly in France, Spain, Italy, and Germany. Job title can disambiguate people with the same name. Datagma returns the credits charged in creditBurn.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.people.checkJobChange({ fullName: 'Raphael Azot', companyName: 'Datagma', jobTitle: 'CEO' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | No | The first name of the person whose status you want to check |
+| `lastName` | `string` | No | The last name of the person whose status you want to check |
+| `fullName` | `string` | No | Instead of input firstname, lastname. You can input full name here |
+| `companyName` | `string` | Yes | The last known company for this person |
+| `jobTitle` | `string` | No | If you think that more than one person may have the same name in this company, please do not hesitate to provide the last known job title so Datagma can choose the right person. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `companyScore` | `number \| null` | No | — |
+| `creditBurn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  firstName?: string | null,
+  lastName?: string | null,
+  name?: string | null,
+  linkedIn?: string | null,
+  currentCompany?: string | null,
+  title?: string | null,
+  experiences?: {
+    company?: string | null,
+    jobTitle?: string | null,
+    duration?: string | null
+  }[] | null,
+  ableToGetPastExperience?: boolean | null,
+  ableToFindCompanyInputInProfile?: boolean | null,
+  from?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`people.search`
+
+Find up to 10 people at one company and filter by role. A matching page costs 10 credits. A page without matches costs 1 credit.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.people.search({ currentJobTitle: 'chief OR CEO', domain: 'algolia.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currentJobTitle` | `string` | No | Current Job Title - You can separate different job titles using 'OR' (e.g., head of OR chief OR CEO). |
+| `linkedinId` | `string` | No | Enter the company's LinkedIn ID if available (e.g., 1441, 2728700…). It is the most accurate input you can use. |
+| `domain` | `string` | No | Enter the domain name if available (e.g., algolia.com, ubisoft.com…). It is less accurate than the LinkedIn ID, but more accurate than the company name |
+| `currentCompanies` | `string` | No | Enter the company name (e.g., Algolia, Ubisoft…). This is less accurate compared to using the domain or LinkedIn ID |
+| `countries` | `string` | No | Country. Please use the country name in minimal letters (e.g., united states, france, germany...) |
+| `fuzzy` | `boolean` | No | When set to true, the endpoint performs a fuzzy search, which broadens the scope of the results by allowing approximate matches. This is useful for finding results that may not exactly match the search criteria. However, enabling this parameter can reduce precision, potentially returning more irrelevant results. Default is false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transferData` | `object[] \| null` | No | — |
+| `listOfInvalidDataInput` | `string[] \| null` | No | — |
+| `listOfValidLinkedInId` | `string[] \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transferData full type">
+
+```text
+{
+  key?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  name?: string | null,
+  firstname?: string | null,
+  lastName?: string | null,
+  location?: string | null,
+  jobTitle?: string | null,
+  company?: string | null,
+  linkedInUrl?: string | null,
+  extractedRole?: string | null,
+  extractedSeniority?: string | null,
+  extractedGender?: string | null,
+  person_confidence_score?: number | null,
+  employee_jobScore?: number | null,
+  employee_companyScore?: number | null,
+  email?: {
+    email?: string | null,
+    status?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Phones
+
+### find
+
+`phones.find`
+
+Find a verified mobile phone by profile URL or email. Each verified phone found costs 30 credits. No match is free. Datagma can also check whether the number is on WhatsApp.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.phones.find({ email: 'raphael@datagma.com', username: 'https://linkedin.com/in/example-handle', minimumMatch: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Email address. You can use the same time, Username & email address to improve the found rate. |
+| `username` | `string` | No | Can be a Social Media Url. You can't use Sales Navigator URL. You can use the same time, Username & email address to improve the found rate. If you do not have the social URL or the email, please use the Full Enrich endpoint. |
+| `minimumMatch` | `number` | No | Minimum match. Datagma recommends 1. You can lower the value if you want more results, but less accurate. Defaults to 1. |
+| `whatsapp_check` | `boolean` | No | Datagma can check whether the mobile number is linked to WhatsApp account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `httpStatusCode` | `number \| null` | No | — |
+| `visibleSources` | `number \| null` | No | — |
+| `availableSources` | `number \| null` | No | — |
+| `personsCount` | `number \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `query` | `object \| null` | No | — |
+| `availableData` | `object \| null` | No | — |
+| `person` | `object \| null` | No | — |
+| `possible_persons` | `object[] \| null` | No | — |
+| `creditBurn` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="query full type">
+
+```text
+{
+  names?: {
+    first?: string | null,
+    middle?: string | null,
+    last?: string | null,
+    display?: string | null
+  }[] | null,
+  usernames?: {
+    content?: string | null
+  }[] | null,
+  emails?: {
+    address?: string | null,
+    address_md5?: string | null
+  }[] | null,
+  phones?: {
+    country_code?: number | null,
+    number?: number | null,
+    display?: string | null,
+    displayInternational?: string | null
+  }[] | null,
+  dob?: {
+    date_range?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    display?: string | null
+  } | null,
+  addresses?: {
+    country?: string | null,
+    state?: string | null,
+    display?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="availableData full type">
+
+```text
+{
+  premium?: {
+    relationships?: number | null,
+    usernames?: number | null,
+    jobs?: number | null,
+    addresses?: number | null,
+    ethnicities?: number | null,
+    phones?: number | null,
+    mobile_phones?: number | null,
+    landline_phones?: number | null,
+    educations?: number | null,
+    languages?: number | null,
+    user_ids?: number | null,
+    social_profiles?: number | null,
+    names?: number | null,
+    dobs?: number | null,
+    images?: number | null,
+    genders?: number | null,
+    emails?: number | null,
+    origin_countries?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  match?: number | null,
+  names?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    first?: string | null,
+    last?: string | null,
+    display?: string | null
+  }[] | null,
+  phones?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    type?: string | null,
+    country_code?: number | null,
+    number?: number | null,
+    display?: string | null,
+    display_international?: string | null,
+    linkedWhatsapp?: boolean | null
+  }[] | null,
+  languages?: {
+    region?: string | null,
+    inferred?: boolean | null,
+    language?: string | null,
+    display?: string | null
+  }[] | null,
+  addresses?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    type?: string | null,
+    country?: string | null,
+    city?: string | null,
+    display?: string | null
+  }[] | null,
+  emails?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    type?: string | null,
+    email_provider?: boolean | null,
+    address?: string | null,
+    address_md5?: string | null
+  }[] | null,
+  origin_countries?: {
+    country?: string | null
+  }[] | null,
+  jobs?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    title?: string | null,
+    organization?: string | null,
+    industry?: string | null,
+    display?: string | null,
+    date_range?: {
+      start?: string | null,
+      end?: string | null
+    } | null
+  }[] | null,
+  user_ids?: {
+    valid_since?: string | null,
+    content?: string | null
+  }[] | null,
+  urls?: {
+    source_id?: string | null,
+    domain?: string | null,
+    name?: string | null,
+    category?: string | null,
+    url?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="possible_persons full type">
+
+```text
+{
+  match?: number | null,
+  names?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    first?: string | null,
+    last?: string | null,
+    display?: string | null
+  }[] | null,
+  phones?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    type?: string | null,
+    country_code?: number | null,
+    number?: number | null,
+    display?: string | null,
+    display_international?: string | null,
+    linkedWhatsapp?: boolean | null
+  }[] | null,
+  languages?: {
+    region?: string | null,
+    inferred?: boolean | null,
+    language?: string | null,
+    display?: string | null
+  }[] | null,
+  addresses?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    type?: string | null,
+    country?: string | null,
+    city?: string | null,
+    display?: string | null
+  }[] | null,
+  emails?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    type?: string | null,
+    email_provider?: boolean | null,
+    address?: string | null,
+    address_md5?: string | null
+  }[] | null,
+  origin_countries?: {
+    country?: string | null
+  }[] | null,
+  jobs?: {
+    valid_since?: string | null,
+    last_seen?: string | null,
+    title?: string | null,
+    organization?: string | null,
+    industry?: string | null,
+    display?: string | null,
+    date_range?: {
+      start?: string | null,
+      end?: string | null
+    } | null
+  }[] | null,
+  user_ids?: {
+    valid_since?: string | null,
+    content?: string | null
+  }[] | null,
+  urls?: {
+    source_id?: string | null,
+    domain?: string | null,
+    name?: string | null,
+    category?: string | null,
+    url?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findByName
+
+`phones.findByName`
+
+Find a verified mobile by full name and company name. A verified match costs 30 credits at the advertised rate. No match is free. The vendor does not provide mobile numbers for people based in France. The public guide does not specify the response fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.phones.findByName({ fullName: 'John Smith', companyName: 'Acme' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fullName` | `string` | Yes | — |
+| `companyName` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### resolve
+
+`phones.resolve`
+
+Look up one phone number using its country calling code and national number. The price of this reverse lookup is not documented.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.phones.resolve({ code: '+33', number: '612345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | country code with + sign (ex:+33) |
+| `number` | `string` | Yes | phone number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `facebookID` | `string \| null` | No | — |
+| `linkedinPubProfileUrl` | `string \| null` | No | — |
+
+
+
+---
+
+## Profiles
+
+### enrich
+
+`profiles.enrich`
+
+Enrich one person or company from a profile URL, work email, company website, company name, or SIREN. For a name-based person lookup, put the company name or domain in data and send fullName or both firstName and lastName. A successful person match costs 2 credits, or 32 with one verified phone via phoneFull. Datagma does not publish charges for personFull, companyFull, companyPremium, or deepTraffic.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.profiles.enrich({ data: 'salesforce.com', companyPremium: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string` | Yes | Required lookup identifier. For a name-based person lookup, put the company name or domain here and send fullName or both firstName and lastName. |
+| `companyKeyword` | `string` | No | When you are looking for company informations using the data parameter. If you think several companies with the same name exist, you can provide a keyword (like a part of the address, the name of the founder, or the industry), and Datagma picks the most probable company. |
+| `countryCode` | `string` | No | Allow you to have accurate results. Indicate to Datagma crawler exactly where to search to reduce the risk of giving a namesake. |
+| `firstName` | `string` | No | Name hint. Send lastName too and put the company in data. |
+| `lastName` | `string` | No | Name hint. Send firstName too and put the company in data. |
+| `fullName` | `string` | No | Instead of input firstname, lastname. You can input full name here |
+| `companyPremium` | `boolean` | No | To get the LinkedIn information about the enriched person's company. Defaults to false. |
+| `companyFull` | `boolean` | No | To get financial information about the company of the enriched person. Defaults to false. |
+| `companyFrench` | `boolean` | No | To get the information of the SIREN directory if the company is French. Defaults to false. |
+| `personFull` | `boolean` | No | To get the full profile of the person(education, past experiences...). |
+| `phoneFull` | `boolean` | No | Cell phone number. Please use this endpoint to find phones only if you do not have your prospect's social profile or email. If you have them, please use the Search endpoint instead. |
+| `deepTraffic` | `boolean` | No | Give you information about the website's traffic, (Traffic by country, similar websites, traffic by sources... ) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `object \| null` | No | — |
+| `email` | `object \| null` | No | — |
+| `person` | `object \| null` | No | — |
+| `company` | `object \| null` | No | — |
+| `emailV2` | `object \| null` | No | — |
+| `creditBurn` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="phone full type">
+
+```text
+{
+  workPhones?: {
+    value?: string | null
+  }[] | null,
+  mobiles?: {
+    value?: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="email full type">
+
+```text
+{
+  status?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="person full type">
+
+```text
+{
+  basic?: {
+    name?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    location?: string | null,
+    jobTitle?: string | null,
+    company?: string | null,
+    linkedInUrl?: string | null,
+    extractedRole?: string | null,
+    extractedSeniority?: string | null,
+    extractedGender?: string | null,
+    dateDeNaissanceFormate?: string | null,
+    age?: string | null,
+    personConfidenceScore?: number | null,
+    employeeJobScore?: number | null,
+    employeeCompanyScore?: number | null
+  } | null,
+  data?: {
+    name?: string | null,
+    position?: string | null,
+    currentCompany?: {
+      name?: string | null,
+      link?: string | null
+    } | null,
+    avatar?: string | null,
+    about?: string | null,
+    city?: string | null,
+    educationsDetails?: string | null,
+    posts?: {
+      image?: string | null,
+      title?: string | null,
+      attribuion?: string | null
+    }[] | null,
+    experience?: {
+      company?: string | null,
+      duration?: string | null,
+      positions?: {
+        title?: string | null,
+        meta?: string | null
+      }[] | null,
+      title?: string | null,
+      subtitle?: string | null,
+      location?: string | null,
+      description?: string | null
+    }[] | null,
+    education?: {
+      title?: string | null,
+      subtitle?: string | null,
+      meta?: string | null
+    }[] | null,
+    certifications?: {
+      title?: string | null,
+      subtitle?: string | null,
+      meta?: string | null
+    }[] | null,
+    courses?: {
+      title?: string | null,
+      subtitle?: string | null,
+      meta?: string | null
+    }[] | null,
+    languages?: {
+      title?: string | null,
+      subtitle?: string | null,
+      meta?: string | null
+    }[] | null,
+    groups?: {
+      title?: string | null,
+      subtitle?: string | null,
+      meta?: string | null,
+      img?: string | null
+    }[] | null,
+    input?: {
+      url?: string | null
+    } | null,
+    from?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="company full type">
+
+```text
+{
+  basic?: {
+    name?: string | null,
+    website?: string | null,
+    yearFounded?: string | null,
+    industry?: string | null,
+    size?: number | null,
+    locality?: string | null,
+    region?: string | null,
+    country?: string | null,
+    linkedUrl?: string | null
+  } | null,
+  french?: {
+    siren?: string | null,
+    nomEntreprise?: string | null,
+    codeNaf?: string | null,
+    libelleCodeNaf?: string | null,
+    domaineActivite?: string | null,
+    objetSocial?: string | null,
+    dateCreationFormate?: string | null,
+    entrepriseCessee?: boolean | null,
+    effectif?: string | null,
+    numeroTvaIntracommunautaire?: string | null,
+    siege?: {
+      siret?: string | null,
+      adresseLigne1?: string | null,
+      codePostal?: string | null,
+      ville?: string | null
+    } | null,
+    representants?: {
+      nomComplet?: string | null,
+      dateDeNaissanceFormate?: string | null,
+      age?: string | null,
+      type?: string | null,
+      qualite?: string | null
+    }[] | null,
+    finances?: {
+      annee?: string | null,
+      chiffreAffaires?: string | null,
+      chiffreAffairesPrettier?: string | null,
+      resultat?: string | null,
+      resultatPrettier?: string | null,
+      effectif?: string | null,
+      effectifPrettier?: string | null,
+      tauxCroissanceChiffreAffaires?: number | null,
+      tauxCroissanceChiffreAffairesPrettier?: string | null,
+      effectifGrowthRate?: number | null,
+      effectifGrowthRatePrettier?: string | null,
+      effectifEvolution?: string | null,
+      effectifEvolutionPrettier?: string | null
+    }[] | null
+  } | null,
+  full?: {
+    properties?: {
+      revenueRange?: string | null,
+      title?: string | null,
+      shortDescription?: string | null,
+      identifier?: {
+        permalink?: string | null
+      } | null
+    } | null,
+    cards?: {
+      fundingRoundsSummary?: {
+        fundingTotal?: {
+          valueUsd?: number | null,
+          valueUsdPretty?: string | null,
+          valueUsdRoundup?: string | null
+        } | null,
+        lastFundingType?: string | null,
+        lastFundingAt?: string | null,
+        numFundingRounds?: string | null
+      } | null,
+      trafficRankHeadline?: {
+        visitsLatestMonth?: string | null,
+        visitsLastestMonthPrettier?: string | null,
+        visitsMomPct?: number | null
+      } | null,
+      spentSummary?: {
+        siteItSpend?: {
+          valueUsd?: number | null
+        } | null
+      } | null,
+      overviewCompanyFields?: {
+        companyType?: string | null
+      } | null,
+      overviewFields?: {
+        revenueRange?: number | null,
+        numEmployeesEnum?: string | null,
+        numEmployee?: string | null,
+        lastFundingType?: string | null,
+        operatingStatus?: string | null,
+        foundedOn?: {
+          value?: string | null
+        } | null,
+        categories?: {
+          value?: string | null
+        }[] | null,
+        legalName?: string | null,
+        fundingStage?: string | null,
+        locationGroupIdentifiers?: {
+          value?: string | null
+        }[] | null
+      } | null,
+      overviewFields2?: {
+        website?: {
+          value?: string | null
+        } | null,
+        linkedin?: {
+          value?: string | null
+        } | null,
+        twitter?: {
+          value?: string | null
+        } | null,
+        contactEmail?: string | null,
+        facebook?: {
+          value?: string | null
+        } | null
+      } | null,
+      fundingRoundsList?: {
+        moneyRaised?: {
+          value?: string | null,
+          currency?: string | null,
+          valueUsd?: string | null,
+          valueUsdPretty?: string | null,
+          valueUsdRoundup?: string | null
+        } | null
+      }[] | null,
+      trafficSummary?: {
+        globalRank?: string | null,
+        globalRankPrettier?: string | null,
+        visitsLatestMonth?: string | null,
+        visitsLatestMonthPrettier?: string | null
+      } | null,
+      ipoSummary?: {
+        stockLink?: {
+          label?: string | null
+        } | null,
+        wentPublicOn?: string | null
+      } | null
+    } | null,
+    fullConfidenceScore?: number | null
+  } | null,
+  premium?: {
+    url?: string | null,
+    name?: string | null,
+    sphere?: string | null,
+    employeesAmountInLinkedin?: string | null,
+    about?: string | null,
+    headquaterAddr?: string | null,
+    headquaterAddrStreet?: string | null,
+    headquaterAddrPostalCode?: string | null,
+    headquaterAddrLocality?: string | null,
+    headquaterAddrRegion?: string | null,
+    headquaterAddrCountry?: string | null,
+    subsidiary?: {
+      subsidiary?: string | null,
+      firstPart?: string | null,
+      secondpart?: string | null
+    }[] | null,
+    numberOfLocation?: string | null,
+    website?: string | null,
+    industries?: string | null,
+    companySize?: string | null,
+    headquarters?: string | null,
+    type?: string | null,
+    founded?: string | null,
+    specialties?: string | null,
+    specialtiesArr?: {
+      value?: string | null
+    }[] | null,
+    input?: {
+      url?: string | null
+    } | null,
+    companyId?: string | null,
+    locations?: string[] | null,
+    premiumConfidenceScore?: number | null
+  } | null,
+  phone?: {
+    formattedPhoneNumber?: string | null,
+    formattedAddress?: string | null,
+    geometry?: {
+      location?: {
+        lat?: number | null,
+        lng?: number | null
+      } | null,
+      viewport?: {
+        northeast?: {
+          lat?: number | null,
+          lng?: number | null
+        } | null,
+        southwest?: {
+          lat?: number | null,
+          lng?: number | null
+        } | null
+      } | null
+    } | null,
+    vicinity?: string | null,
+    score?: number | null
+  } | null,
+  technologies?: string[] | null,
+  technologiesCategories?: string[] | null,
+  deepTraffic?: {
+    addNetworks?: {
+      count?: string | null,
+      data?: {
+        item?: string[] | null
+      }[] | null
+    } | null,
+    trafficSources?: {
+      direct?: number | null,
+      referrals?: number | null,
+      search?: number | null,
+      social?: number | null,
+      mail?: number | null,
+      paidReferrals?: number | null
+    } | null,
+    category?: string | null,
+    similarSites?: {
+      site?: string | null,
+      altImage?: string | null,
+      imageUrl?: string | null,
+      iconUrl?: string | null,
+      ellipsiseName?: string | null,
+      rank?: string | null,
+      isBlackListed?: boolean | null
+    }[] | null,
+    topCountryShares?: {
+      item?: number[] | null
+    }[] | null
+  } | null,
+  employees?: {
+    name?: string | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    location?: string | null,
+    jobTitle?: string | null,
+    company?: string | null,
+    linkedInUrl?: string | null,
+    extractedRole?: string | null,
+    extractedSeniority?: string | null,
+    extractedGender?: string | null,
+    dateDeNaissanceFormate?: string | null,
+    age?: string | null,
+    personConfidenceScore?: number | null,
+    employeeJobScore?: number | null,
+    employeeCompanyScore?: number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="emailV2 full type">
+
+```text
+{
+  email?: string | null,
+  emailDomain?: string | null,
+  status?: string | null,
+  patterns?: string[] | null,
+  mxfound?: boolean | null,
+  smtpCheck?: boolean | null,
+  cachAll?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Social
+
+### resolveByEmail
+
+`social.resolveByEmail`
+
+Find a social profile on X or Twitter from an email address. Datagma does not document a fixed price for this lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.social.resolveByEmail({ email: 'raphael@datagma.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `twitter` | `object \| null` | No | — |
+| `other` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="twitter full type">
+
+```text
+{
+  email?: string | null,
+  username?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="other full type">
+
+```text
+{
+  fullName?: string | null,
+  linkedinUrl?: string | null,
+  linkedinId?: string | null,
+  facebookUrl?: string | null,
+  facebookUsername?: string | null,
+  facebookId?: string | null,
+  githubUrl?: string | null,
+  githubUsername?: string | null,
+  industry?: string | null,
+  skills?: string[] | null,
+  interests?: string[] | null,
+  locationName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### resolveByUsername
+
+`social.resolveByUsername`
+
+Look up one X or Twitter profile by its case-sensitive user name. Datagma does not publish a fixed price for this lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.datagma.api.social.resolveByUsername({ username: 'example-handle' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `twitter` | `object \| null` | No | — |
+| `other` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="twitter full type">
+
+```text
+{
+  email?: string | null,
+  username?: string | null,
+  user?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="other full type">
+
+```text
+{
+  fullName?: string | null,
+  linkedinUrl?: string | null,
+  linkedinId?: string | null,
+  facebookUrl?: string | null,
+  facebookUsername?: string | null,
+  facebookId?: string | null,
+  githubUrl?: string | null,
+  githubUsername?: string | null,
+  industry?: string | null,
+  skills?: string[] | null,
+  interests?: string[] | null,
+  locationName?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

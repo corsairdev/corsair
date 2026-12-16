@@ -1,0 +1,139 @@
+---
+title: "Vimeo plugin"
+sidebarTitle: "Overview"
+description: "Manage Vimeo videos, folders, showcases, users, and app webhooks across 323 API operations."
+---
+
+Use **Vimeo** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Generate a personal access token in Vimeo My Apps. For private videos, enable the private scope. Upload creation can use Vimeo pull uploads by URL or return an upload link for a client to complete through tus. Vimeo must enable upload access on the app. Set a signing secret when you create app webhooks. Give the app token the webhooks scope to manage subscriptions. Use a tenant-specific callback URL so each subscription resolves to its own signing secret. Set the secret from Vimeo in `vimeo({ webhookSecret })`, or store it for the receiving tenant with `corsair.vimeo.keys.set_webhook_signature(secret)` on that tenant's Corsair instance.
+
+**What you get:**
+
+- 323 typed API operations
+- 20 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/vimeo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/vimeo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/vimeo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/vimeo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { vimeo } from '@corsair-dev/vimeo';
+
+export const corsair = createCorsair({
+	plugins: [
+		vimeo(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Vimeo API key before the first call: `pnpm corsair setup --plugin=vimeo --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+vimeo()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'vimeo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Get video details**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vimeo.api.videos.get({ video_id: 258684937 });
+```
+
+
+**Change a video title**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vimeo.api.videos.update({ video_id: 258684937, name: 'Studio update' });
+```
+
+
+See the full list on the [API](/plugins/vimeo/api) page.
+
+## Webhooks
+
+This plugin registers **20** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/vimeo/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/vimeo/api">
+    Every `vimeo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/vimeo/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

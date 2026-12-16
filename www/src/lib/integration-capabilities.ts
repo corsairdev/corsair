@@ -15,6 +15,7 @@ const LATE_RESOURCES = new Set([
 	'composite',
 	'jobs',
 	'metadata',
+	'testhelpers',
 	'uiapi',
 ]);
 
@@ -65,6 +66,33 @@ export function orderCapabilityGroups(
 		}));
 }
 
+export function countActions(groups: IntegrationCapabilityGroup[]): number {
+	return groups.reduce((n, group) => n + group.actions.length, 0);
+}
+
+/**
+ * The first `limit` actions in page order, dropping groups left empty. Every
+ * action is rendered into the HTML and sent again as client props, so a few
+ * apps with thousands of operations (Cloudflare, AWS) would otherwise ship
+ * megabytes and push their setup steps past what crawlers read.
+ */
+export function limitCapabilityGroups(
+	groups: IntegrationCapabilityGroup[],
+	limit: number,
+): IntegrationCapabilityGroup[] {
+	let left = limit;
+	const limited: IntegrationCapabilityGroup[] = [];
+	for (const group of groups) {
+		if (left <= 0) break;
+		const actions = group.actions.slice(0, left);
+		left -= actions.length;
+		limited.push(
+			actions.length === group.actions.length ? group : { ...group, actions },
+		);
+	}
+	return limited;
+}
+
 // "Messages" -> "Message", "Activities" -> "Activity", "Branches" -> "Branch",
 // "Addresses" -> "Address"; leaves "Status", "Address" and "Analysis" alone.
 function singular(word: string): string {
@@ -113,10 +141,85 @@ export function flattenCapabilityGroups(
 export function matchesCapabilityQuery(
 	card: CapabilityCard,
 	query: string,
+	/** The name the row shows, when it differs from the catalog label. */
+	shownLabel = '',
 ): boolean {
 	const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 	if (words.length === 0) return true;
 	const haystack =
-		`${card.label} ${card.description ?? ''} ${card.id} ${card.resourceLabel}`.toLowerCase();
+		`${card.label} ${shownLabel} ${card.description ?? ''} ${card.id} ${card.resourceLabel}`.toLowerCase();
 	return words.every((word) => haystack.includes(word));
+}
+
+// Verbs that act on many records keep the plural ("List credit reversals");
+// the rest act on one ("Create credit reversal", "Fund customer cash balance").
+const MANY_RECORD_VERBS = new Set([
+	'batch',
+	'bulk',
+	'count',
+	'export',
+	'find',
+	'list',
+	'query',
+	'search',
+	'sync',
+]);
+
+// Plurals the trigger-label singular() gets wrong, and words that are the
+// same in both numbers.
+const NOUN_SINGULAR: Record<string, string> = {
+	cookies: 'cookie',
+	movies: 'movie',
+	zombies: 'zombie',
+};
+const SAME_IN_BOTH = new Set([
+	'analytics',
+	'data',
+	'details',
+	'metadata',
+	'news',
+	'series',
+	'settings',
+	'species',
+	'status',
+]);
+
+function singularNoun(word: string): string {
+	const lower = word.toLowerCase();
+	if (SAME_IN_BOTH.has(lower)) return word;
+	if (NOUN_SINGULAR[lower]) return NOUN_SINGULAR[lower];
+	return singular(word);
+}
+
+/**
+ * A catalog tool label as a sentence-case verb phrase, the way the client
+ * pages name tools: "Credit Reversals.Create" -> "Create credit reversal",
+ * "Add Tag" -> "Add tag". Words that are names keep their case: the app's
+ * own name, acronyms and mixed-case words such as GitHub.
+ */
+export function toolDisplayLabel(label: string, appName: string): string {
+	const name = appName.toLowerCase();
+	const appWords = new Set([...name.split(/\s+/), ...name.split(/[\s.]+/)]);
+	let words = label.trim().split(/\s+/);
+	// Only "Resource.Verb" dots: a dot between two words with a capital after
+	// it. "Node.js" and "Cal.com" are names, not separators.
+	const parts = label.trim().split(/(?<=\S)\.(?=[A-Z])/);
+	if (parts.length > 1) {
+		const noun = parts.slice(0, -1).join(' ').split(/\s+/);
+		const [verb = '', ...rest] = (parts.at(-1) ?? '').trim().split(/\s+/);
+		if (!MANY_RECORD_VERBS.has(verb.toLowerCase()) && noun.length > 0) {
+			noun[noun.length - 1] = singularNoun(noun[noun.length - 1]);
+		}
+		words = [verb, ...noun, ...rest].filter(Boolean);
+	}
+	const keepsCase = (word: string) =>
+		/[A-Z].*[A-Z]/.test(word) ||
+		/\d/.test(word) ||
+		appWords.has(word.toLowerCase());
+	return words
+		.map((word, index) => {
+			if (index === 0) return word.charAt(0).toUpperCase() + word.slice(1);
+			return keepsCase(word) ? word : word.toLowerCase();
+		})
+		.join(' ');
 }

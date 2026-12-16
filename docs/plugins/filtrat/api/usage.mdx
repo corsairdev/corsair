@@ -1,0 +1,77 @@
+---
+title: "Filtrat API: Usage"
+sidebarTitle: "Usage"
+description: "Filtrat API reference for Usage: 1 `filtrat.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listHistory
+
+`usage.listHistory`
+
+Everything that used credits this calendar month, newest first: one line per action, or per run for per-item charges (post engagers, company matching and enrichment, AI columns, ICP scoring), each with its `event_type`, a `label` and the credits it cost. Refunds and top-ups are in `GET /billing/ledger`. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.usage.listHistory({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Entries to skip. |
+| `limit` | `number` | No | Entries per page, 1 to 200 (default 50). |
+| `page` | `number \| null` | No | Page number, starting at 1; overrides `offset`. |
+| `event_type` | `string` | No | Comma-separated event types to filter |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Usage events for the current billing month (most recent first) |
+| `total` | `number \| null` | No | Total usage events this month |
+| `total_credits` | `number \| null` | No | Sum of credits consumed this month |
+| `month_label` | `string \| null` | No | Human-readable month label, e.g., `June 2026` |
+| `page` | `number \| null \| null` | No | Current page (1-based) |
+| `per_page` | `number \| null \| null` | No | Items per page |
+| `total_pages` | `number \| null \| null` | No | Total pages |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  event_type?: string | null,
+  label?: string | null | null,
+  description?: string | null,
+  status?: string | null | null,
+  total?: number | null | null,
+  verified?: number | null | null,
+  catchall?: number | null | null,
+  invalid?: number | null | null,
+  unknown?: number | null | null,
+  email_count?: number | null | null,
+  job_id?: string | null | null,
+  sn_list_id?: string | null | null,
+  credits?: number | null,
+  created_at?: string | null,
+  catchall_only?: boolean | null | null,
+  client_reference?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,0 +1,387 @@
+# Display copy for the generated docs and the catalog, plus one call example
+# per operation. Generated with the plugin from Microsoft's Azure REST API specs
+# for Microsoft.SecurityInsights (github.com/Azure/azure-rest-api-specs); each
+# example is the first of Microsoft's own examples for that operation.
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Microsoft Sentinel
+domain: azure.microsoft.com
+category: security
+description: "Work with Microsoft Sentinel through Azure Resource Manager: incidents with their alerts, entities, comments, tasks and relations, analytics and automation rules, watchlists, threat intelligence indicators, hunts and bookmarks, entity insights and timelines, data connectors, Content hub packages and templates, source control, workspace manager and workspace settings (174 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  The plugin covers the Microsoft Sentinel REST API (`Microsoft.SecurityInsights`, an Azure Resource Manager provider at `https://management.azure.com`) as Microsoft publishes it in github.com/Azure/azure-rest-api-specs: every route of the stable 2025-09-01 version, and the routes only the 2025-10-01-preview version has (marked "preview"). Each call sends its version's `api-version`.
+
+  Every route runs on one Sentinel workspace: an Azure subscription, a resource group and the Log Analytics workspace name. Store them on the account as `subscription_id`, `resource_group` and `workspace_name`; a call can pass `subscriptionId`, `resourceGroupName` and `workspaceName` to use another workspace.
+
+  Sign-in is through Microsoft Entra ID, in one of two ways:
+
+  - **Service principal** (`api_key`, the default): register an app in Microsoft Entra ID and create a client secret. Store the secret as `api_key`, the app's `client_id`, and your Entra tenant id as `directory_id`. Give the service principal an Azure role on the workspace or its resource group: Microsoft Sentinel Reader for reads, Responder to work incidents, Contributor for rules, watchlists and connectors (playbooks also need Microsoft Sentinel Automation Contributor on their resource group). The plugin requests tokens with the client credentials grant (scope `https://management.azure.com/.default`) and keeps each until five minutes before it expires.
+  - **Delegated** (`oauth_2`): a user signs in with Azure Resource Manager's `user_impersonation` scope; what they can do is set by their own Azure roles.
+
+  Updates are Azure Resource Manager `PUT`s (`createOrUpdate`): they replace the resource, so read it first and send back every field to keep, with its `etag` to avoid overwriting someone else's change. Lists page with `nextLink`: pass the `nextLink` of the previous answer to read the next page. A few calls run in the background and answer `{ status: "Running", location, retryAfterSeconds }` when ARM answers 202 (watchlists.delete, fileImports.delete, alertRules.triggerRun); their descriptions say how to follow them, and a 200 from the same calls is the finished result. A write ARM answered with 2xx is never reported as an error: when the answer isn't the documented shape (a body on a route documented without one, HTML, another shape), the plugin returns `{ success: true, status, note, body }`. fileImports.create uploads the file itself, and fileImports.downloadErrorFile fetches an import's error file; the signed storage links behind them are never returned.
+
+  Answers never carry credentials: connector secrets (API keys, passwords, client secrets, authorization codes and the header or query maps under a connector's `auth`), a source control's access token and its webhook URL come back as `[REDACTED]`.
+
+  Approval: deletes, analytics and automation rules and their actions, running rules and playbooks, incidents (an update can close one), watchlists and watchlist items (rules read them as allow lists), indicator replacements, data connectors and their definitions, Content hub installs and removals, source control, turning Sentinel on, ML analytics and workspace settings, recommendations and every workspace manager write need approval.
+
+  Rate limits: Azure Resource Manager throttles per subscription and principal. A 429 carries `Retry-After` in seconds; the plugin waits and tries again up to three times while the waits add up to a minute or less, and otherwise returns the 429 with its `retryAfter` at once. A 5xx is retried twice for GET only. Errors keep ARM's error code, message, target and details.
+
+  Microsoft Sentinel sends no webhooks of its own (alerts and incidents reach other systems through automation rules and Logic Apps playbooks), so the plugin has none. Incidents also show in the Microsoft Defender portal and its Graph security API (the microsoftdefender plugin) once the workspace is onboarded there.
+examples:
+  read:
+    path: incidents.list
+    title: List the newest incidents
+    args: {"orderBy": "properties/createdTimeUtc desc", "top": 10}
+  write:
+    path: incidentComments.createOrUpdate
+    title: Comment on an incident
+    args: {"incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "incidentCommentId": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "properties": {"message": "Checked the sign-in logs: the travel was expected."}}
+apiExamples:
+  alertRuleActions.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "ruleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "actionId": "912bec42-cb66-4c03-ac63-1761b6898c3e", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"triggerUri": "https://prod-31.northcentralus.logic.azure.com:443/workflows/cd3765391efd48549fd7681ded1d48d7/triggers/manual/paths/invoke?api-version=2016-10-01&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=signature", "logicAppResourceId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.Logic/workflows/MyAlerts"}}
+  alertRuleActions.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "ruleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "actionId": "912bec42-cb66-4c03-ac63-1761b6898c3e"}
+  alertRuleActions.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "ruleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "actionId": "912bec42-cb66-4c03-ac63-1761b6898c3e"}
+  alertRuleActions.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "ruleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  alertRuleRuns.get:
+    args: {"resourceGroupName": "myRg", "ruleRunId": "65360bb0-8986-4ade-a89d-af3cf44d28aa", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  alertRuleRuns.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  alertRuleTemplates.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "alertRuleTemplateId": "65360bb0-8986-4ade-a89d-af3cf44d28aa"}
+  alertRuleTemplates.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  alertRules.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "ruleId": "myFirstFusionRule", "kind": "Fusion", "etag": "3d00c3ca-0000-0100-0000-5d42d5010000", "properties": {"enabled": true, "alertRuleTemplateName": "f71aba3d-28fb-450b-b192-4e76a83015c8"}}
+  alertRules.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "ruleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  alertRules.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "ruleId": "myFirstFusionRule"}
+  alertRules.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  alertRules.triggerRun:
+    args: {"properties": {"executionTimeUtc": "2022-12-22T15:37:03.074Z"}, "resourceGroupName": "myRg", "ruleId": "65360bb0-8986-4ade-a89d-af3cf44d28aa", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  automationRules.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "automationRuleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "id": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/automationRules/73e01a99-5cd7-4139-a149-9f2736ff2ab5", "name": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "type": "Microsoft.SecurityInsights/automationRules", "properties": {"displayName": "Suspicious user sign-in events", "order": 1, "triggeringLogic": {"isEnabled": true, "triggersOn": "Incidents", "triggersWhen": "Created", "conditions": [{"conditionType": "Property", "conditionProperties": {"propertyName": "IncidentRelatedAnalyticRuleIds", "operator": "Contains", "propertyValues": ["/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/alertRules/fab3d2d4-747f-46a7-8ef0-9c0be8112bf7", "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/alertRules/8deb8303-e94d-46ff-96e0-5fd94b33df1a"]}}]}, "actions": [{"order": 1, "actionType": "AddIncidentTask", "actionConfiguration": {"title": "Reset user passwords", "description": "Reset passwords for compromised users."}}], "lastModifiedTimeUtc": "2019-01-01T13:00:30Z", "createdTimeUtc": "2019-01-01T13:00:00Z", "lastModifiedBy": {"objectId": "2046feea-040d-4a46-9e2b-91c2941bfa70", "email": "john.doe@contoso.com", "name": "john doe", "userPrincipalName": "john@contoso.com"}, "createdBy": {"objectId": "2046feea-040d-4a46-9e2b-91c2941bfa70", "email": "john.doe@contoso.com", "name": "john doe", "userPrincipalName": "john@contoso.com"}}}
+  automationRules.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "automationRuleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  automationRules.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "automationRuleId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  automationRules.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  billingStatistics.get:
+    args: {"billingStatisticName": "sapSolutionUsage", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  billingStatistics.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  bookmarkRelations.createOrUpdate:
+    args: {"bookmarkId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "properties": {"relatedResourceId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/incidents/afbd324f-6c48-459c-8710-8d1e1cd03812"}, "relationName": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  bookmarkRelations.delete:
+    args: {"bookmarkId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "relationName": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  bookmarkRelations.get:
+    args: {"bookmarkId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "relationName": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  bookmarkRelations.list:
+    args: {"bookmarkId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  bookmarks.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "bookmarkId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"displayName": "My bookmark", "createdBy": {"objectId": "2046feea-040d-4a46-9e2b-91c2941bfa70"}, "updatedBy": {"objectId": "2046feea-040d-4a46-9e2b-91c2941bfa70"}, "updated": "2019-01-01T13:15:30Z", "created": "2019-01-01T13:15:30Z", "notes": "Found a suspicious activity", "labels": ["Tag1", "Tag2"], "query": "SecurityEvent | where TimeGenerated > ago(1d) and TimeGenerated < ago(2d)", "queryResult": "Security Event query result"}}
+  bookmarks.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "bookmarkId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  bookmarks.expand:
+    args: {"bookmarkId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "endTime": "2020-01-24T17:21:00.000Z", "expansionId": "27f76e63-c41b-480f-bb18-12ad2e011d49", "startTime": "2019-12-25T17:21:00.000Z", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  bookmarks.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "bookmarkId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  bookmarks.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  contentPackages.get:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "packageId": "str.azure-sentinel-solution-str"}
+  contentPackages.install:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "packageId": "str.azure-sentinel-solution-str", "properties": {"contentId": "str.azure-sentinel-solution-str", "contentProductId": "str.azure-sentinel-solution-str-sl-igl6jawr4gwmu", "contentKind": "Solution", "version": "2.0.0", "displayName": "str"}, "tags": {"tag1": "str"}}
+  contentPackages.list:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  contentPackages.uninstall:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "packageId": "str.azure-sentinel-solution-str"}
+  contentTemplates.delete:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "templateId": "8365ebfe-a381-45b7-ad08-7d818070e11f"}
+  contentTemplates.get:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "templateId": "8365ebfe-a381-45b7-ad08-7d818070e11f"}
+  contentTemplates.install:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "templateId": "str.azure-sentinel-solution-str", "properties": {"contentId": "8365ebfe-a381-45b7-ad08-7d818070e11f", "contentProductId": "str.azure-sentinel-solution-str-ar-cbfe4fndz66bi", "displayName": "API Protection workbook template", "contentKind": "AnalyticsRule", "version": "1.0.1", "packageVersion": "1.0.0", "packageId": "str.azure-sentinel-solution-str", "packageName": "str", "packageKind": "Solution", "source": {"kind": "Solution", "name": "str", "sourceId": "str.azure-sentinel-solution-str"}, "author": {"name": "Microsoft", "email": "support@microsoft.com"}, "support": {"tier": "Microsoft", "name": "Microsoft Corporation", "email": "support@microsoft.com", "link": "https://support.microsoft.com/"}, "mainTemplate": {"$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#", "contentVersion": "1.0.1", "resources": [{"type": "Microsoft.SecurityInsights/AlertRuleTemplates", "name": "8365ebfe-a381-45b7-ad08-7d818070e11f", "apiVersion": "2022-04-01-preview", "kind": "Scheduled", "location": "[parameters('workspace-location')]", "properties": {"description": "Creates an incident when a large number of Critical/High severity CrowdStrike Falcon sensor detections is triggered by a single user", "displayName": "Critical or High Severity Detections by User", "enabled": false, "query": "...", "queryFrequency": "PT1H", "queryPeriod": "PT1H", "severity": "High", "suppressionDuration": "PT1H", "suppressionEnabled": false, "triggerOperator": "GreaterThan", "triggerThreshold": 0, "status": "Available"}}, {"type": "Microsoft.OperationalInsights/workspaces/providers/metadata", "apiVersion": "2022-01-01-preview", "name": "[concat(parameters('workspace'),'/Microsoft.SecurityInsights/',concat('AnalyticsRule-', last(split([resourceId('Microsoft.SecurityInsights/AlertRuleTemplates', 8365ebfe-a381-45b7-ad08-7d818070e11f)],'/'))))]", "properties": {"description": "CrowdStrike Falcon Endpoint Protection Analytics Rule 1", "parentId": "[resourceId('Microsoft.SecurityInsights/AlertRuleTemplates', 8365ebfe-a381-45b7-ad08-7d818070e11f)]", "contentId": "4465ebde-b381-45f7-ad08-7d818070a11c", "kind": "AnalyticsRule", "version": "1.0.0", "source": {"kind": "Solution", "name": "str", "sourceId": "str.azure-sentinel-solution-str"}, "author": {"name": "Microsoft", "email": "support@microsoft.com"}, "support": {"tier": "Microsoft", "name": "Microsoft Corporation", "email": "support@microsoft.com", "link": "https://support.microsoft.com/"}}}]}}, "tags": {"tag1": "str"}}
+  contentTemplates.list:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  dataConnectorDefinitions.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "dataConnectorDefinitionName": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "kind": "Customizable", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"connectorUiConfig": {"title": "GitHub Enterprise Audit Log", "publisher": "GitHub", "descriptionMarkdown": "The GitHub audit log connector provides the capability to ingest GitHub logs into Azure Sentinel. By connecting GitHub audit logs into Azure Sentinel, you can view this data in workbooks, use it to create custom alerts, and improve your investigation process.", "graphQueries": [{"metricName": "Total events received", "legend": "GitHub audit log events", "baseQuery": "GitHubAuditLogPolling_CL"}], "dataTypes": [{"name": "GitHubAuditLogPolling_CL", "lastDataReceivedQuery": "GitHubAuditLogPolling_CL \n            | summarize Time = max(TimeGenerated)\n            | where isnotempty(Time)"}], "connectivityCriteria": [{"type": "IsConnectedQuery", "value": ["GitHubAuditLogPolling_CL \n | summarize LastLogReceived = max(TimeGenerated)\n | project IsConnected = LastLogReceived > ago(30d)"]}], "availability": {"status": 1, "isPreview": false}, "permissions": {"resourceProvider": [{"provider": "Microsoft.OperationalInsights/workspaces", "permissionsDisplayText": "read and write permissions are required.", "providerDisplayName": "Workspace", "scope": "Workspace", "requiredPermissions": {"write": true, "read": false, "delete": false, "action": false}}], "customs": [{"name": "GitHub API personal token Key", "description": "You need access to GitHub personal token, the key should have 'admin:org' scope"}]}, "instructionSteps": [{"title": "Connect GitHub Enterprise Audit Log to Azure Sentinel", "description": "Enable GitHub audit Logs. \n Follow [this](https://docs.github.com/en/github/authenticating-to-github/keeping-your-account-and-data-secure/creating-a-personal-access-token) to create or find your personal key", "instructions": [{"type": "OAuthForm", "parameters": {"clientIdLabel": "Client ID", "clientSecretLabel": "Client Secret", "connectButtonLabel": "Connect", "disconnectButtonLabel": "Disconnect"}}]}]}}}
+  dataConnectorDefinitions.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "dataConnectorDefinitionName": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  dataConnectorDefinitions.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "dataConnectorDefinitionName": "763f9fa1-c2d3-4fa2-93e9-bccd4899aa12"}
+  dataConnectorDefinitions.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  dataConnectors.checkRequirements:
+    args: {"kind": "AzureActiveDirectory", "properties": {"tenantId": "2070ecc9-b4d5-4ae4-adaa-936fa1954fa8"}, "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  dataConnectors.connect:
+    args: {"apiKey": "123456789", "dataCollectionEndpoint": "https://test.eastus.ingest.monitor.azure.com", "dataCollectionRuleImmutableId": "dcr-34adsj9o7d6f9de204478b9cgb43b631", "kind": "APIKey", "outputStream": "Custom-MyTableRawData", "requestConfigUserInputValues": [{"displayText": "Organization Name", "placeHolderName": "{{placeHolder1}}", "placeHolderValue": "somePlaceHolderValue", "requestObjectKey": "apiEndpoint"}], "dataConnectorId": "316ec55e-7138-4d63-ab18-90c8a60fd1c8", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  dataConnectors.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "dataConnectorId": "c345bf40-8509-4ed2-b947-50cb773aaf04", "kind": "MicrosoftThreatIntelligence", "properties": {"tenantId": "06b3ccb8-1384-4bcc-aec7-852f6d57161b", "dataTypes": {"microsoftEmergingThreatFeed": {"state": "Enabled", "lookbackPeriod": "2024-11-01T00:00:00Z"}}}}
+  dataConnectors.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "dataConnectorId": "c345bf40-8509-4ed2-b947-50cb773aaf04"}
+  dataConnectors.disconnect:
+    args: {"dataConnectorId": "316ec55e-7138-4d63-ab18-90c8a60fd1c8", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  dataConnectors.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "dataConnectorId": "763f9fa1-c2d3-4fa2-93e9-bccd4899aa12"}
+  dataConnectors.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  enrichment.getDomainWhois:
+    args: {"domain": "microsoft.com", "enrichmentType": "main", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  enrichment.getIpGeodata:
+    args: {"enrichmentType": "main", "ipAddress": "1.2.3.4", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  entities.expand:
+    args: {"entityId": "e1d3d618-e11f-478b-98e3-bb381539a8e1", "endTime": "2019-05-26T00:00:00.000Z", "expansionId": "a77992f3-25e9-4d01-99a4-5ff606cc410a", "startTime": "2019-04-25T00:00:00.000Z", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entities.get:
+    args: {"entityId": "e1d3d618-e11f-478b-98e3-bb381539a8e1", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entities.getInsights:
+    args: {"entityId": "e1d3d618-e11f-478b-98e3-bb381539a8e1", "addDefaultExtendedTimeRange": false, "endTime": "2021-10-01T00:00:00.000Z", "insightQueryIds": ["cae8d0aa-aa45-4d53-8d88-17dd64ffd4e4"], "startTime": "2021-09-01T00:00:00.000Z", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entities.getTimeline:
+    args: {"entityId": "e1d3d618-e11f-478b-98e3-bb381539a8e1", "endTime": "2021-10-01T00:00:00.000Z", "numberOfBucket": 4, "startTime": "2021-09-01T00:00:00.000Z", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entities.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entities.listQueries:
+    args: {"entityId": "e1d3d618-e11f-478b-98e3-bb381539a8e1", "kind": "Insight", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entities.runPlaybook:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "entityIdentifier": "72e01a22-5cd2-4139-a149-9f2736ff2ar2", "logicAppsResourceId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.Logic/workflows/my-playbook-name", "tenantId": "2070ecc9-b4d5-4ae4-adaa-936fa1954fa8", "incidentArmId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/incidents/73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  entityQueries.createOrUpdate:
+    args: {"etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "kind": "Activity", "properties": {"description": "Account deleted on host", "content": "On '{{Computer}}' the account '{{TargetAccount}}' was deleted by '{{AddedBy}}'", "enabled": true, "entitiesFilter": {"Host_OsFamily": ["Windows"]}, "inputEntityType": "Host", "queryDefinitions": {"query": "let GetAccountActions = (v_Host_Name:string, v_Host_NTDomain:string, v_Host_DnsDomain:string, v_Host_AzureID:string, v_Host_OMSAgentID:string){\nSecurityEvent\n| where EventID in (4725, 4726, 4767, 4720, 4722, 4723, 4724)\n// parsing for Host to handle variety of conventions coming from data\n| extend Host_HostName = case(\nComputer has '@', tostring(split(Computer, '@')[0]),\nComputer has '\\\\', tostring(split(Computer, '\\\\')[1]),\nComputer has '.', tostring(split(Computer, '.')[0]),\nComputer\n)\n| extend Host_NTDomain = case(\nComputer has '\\\\', tostring(split(Computer, '\\\\')[0]), \nComputer has '.', tostring(split(Computer, '.')[-2]), \nComputer\n)\n| extend Host_DnsDomain = case(\nComputer has '\\\\', tostring(split(Computer, '\\\\')[0]), \nComputer has '.', strcat_array(array_slice(split(Computer,'.'),-2,-1),'.'), \nComputer\n)\n| where (Host_HostName =~ v_Host_Name and Host_NTDomain =~ v_Host_NTDomain) \nor (Host_HostName =~ v_Host_Name and Host_DnsDomain =~ v_Host_DnsDomain) \nor v_Host_AzureID =~ _ResourceId \nor v_Host_OMSAgentID == SourceComputerId\n| project TimeGenerated, EventID, Activity, Computer, TargetAccount, TargetUserName, TargetDomainName, TargetSid, SubjectUserName, SubjectUserSid, _ResourceId, SourceComputerId\n| extend AddedBy = SubjectUserName\n// Future support for Activities\n| extend timestamp = TimeGenerated, HostCustomEntity = Computer, AccountCustomEntity = TargetAccount\n};\nGetAccountActions('{{Host_HostName}}', '{{Host_NTDomain}}', '{{Host_DnsDomain}}', '{{Host_AzureID}}', '{{Host_OMSAgentID}}')\n \n| where EventID == 4726 "}, "requiredInputFieldsSets": [["Host_HostName", "Host_NTDomain"], ["Host_HostName", "Host_DnsDomain"], ["Host_AzureID"], ["Host_OMSAgentID"]], "templateName": null, "title": "An account was deleted on this host"}, "entityQueryId": "07da3cc8-c8ad-4710-a44e-334cdcb7882b", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entityQueries.delete:
+    args: {"entityQueryId": "07da3cc8-c8ad-4710-a44e-334cdcb7882b", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entityQueries.get:
+    args: {"entityQueryId": "07da3cc8-c8ad-4710-a44e-334cdcb7882b", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entityQueries.list:
+    args: {"kind": "Expansion", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entityQueryTemplates.get:
+    args: {"entityQueryTemplateId": "07da3cc8-c8ad-4710-a44e-334cdcb7882b", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entityQueryTemplates.list:
+    args: {"kind": "Activity", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entityRelations.get:
+    args: {"entityId": "afbd324f-6c48-459c-8710-8d1e1cd03812", "relationName": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  entityRelations.list:
+    args: {"entityId": "afbd324f-6c48-459c-8710-8d1e1cd03812", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  fileImports.create:
+    args: {"fileImportId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "properties": {"contentType": "StixIndicator", "importFile": {"fileFormat": "JSON", "fileName": "indicators.json"}, "ingestionMode": "IngestAnyValidRecords", "source": "Partner feed"}, "file": {"url": "https://example.com/feeds/indicators.json"}}
+  fileImports.delete:
+    args: {"fileImportId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  fileImports.downloadErrorFile:
+    args: {"fileImportId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  fileImports.get:
+    args: {"fileImportId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  fileImports.list:
+    args: {"orderBy": "properties/createdTimeUtc desc", "top": 1, "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  huntComments.createOrUpdate:
+    args: {"properties": {"message": "This is a test comment."}, "huntCommentId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  huntComments.delete:
+    args: {"huntCommentId": "2216d0e1-91e3-4902-89fd-d2df8c123456", "huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  huntComments.get:
+    args: {"huntCommentId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  huntComments.list:
+    args: {"huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  huntRelations.createOrUpdate:
+    args: {"huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "properties": {"labels": ["Test Label"], "relatedResourceId": "/subscriptions/bd794837-4d29-4647-9105-6339bfdb4e6a/resourceGroups/mms-eus/providers/Microsoft.OperationalInsights/workspaces/avdvirint/providers/Microsoft.SecurityInsights/Bookmarks/2216d0e1-91e3-4902-89fd-d2df8c535096"}, "huntRelationId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  huntRelations.delete:
+    args: {"huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "huntRelationId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  huntRelations.get:
+    args: {"huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "huntRelationId": "2216d0e1-91e3-4902-89fd-d2df8c535096", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  huntRelations.list:
+    args: {"huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  hunts.createOrUpdate:
+    args: {"properties": {"description": "Log4J Hunt Description", "attackTactics": ["Reconnaissance"], "attackTechniques": ["T1595"], "displayName": "Log4J new hunt", "hypothesisStatus": "Unknown", "labels": ["Label1", "Label2"], "owner": {"objectId": "873b5263-5d34-4149-b356-ad341b01e123"}, "status": "New"}, "huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  hunts.delete:
+    args: {"huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  hunts.get:
+    args: {"huntId": "163e7b2a-a2ec-4041-aaba-d878a38f265f", "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  hunts.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "workspaceName": "myWorkspace"}
+  incidentComments.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "incidentCommentId": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "properties": {"message": "Some message"}}
+  incidentComments.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "incidentCommentId": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014"}
+  incidentComments.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "incidentCommentId": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014"}
+  incidentComments.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  incidentRelations.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "afbd324f-6c48-459c-8710-8d1e1cd03812", "relationName": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "properties": {"relatedResourceId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/bookmarks/2216d0e1-91e3-4902-89fd-d2df8c535096"}}
+  incidentRelations.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "afbd324f-6c48-459c-8710-8d1e1cd03812", "relationName": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014"}
+  incidentRelations.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "afbd324f-6c48-459c-8710-8d1e1cd03812", "relationName": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014"}
+  incidentRelations.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "afbd324f-6c48-459c-8710-8d1e1cd03812"}
+  incidentTasks.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "incidentTaskId": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014", "properties": {"title": "Task title", "description": "Task description", "status": "New"}}
+  incidentTasks.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "incidentTaskId": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014"}
+  incidentTasks.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "incidentTaskId": "4bb36b7b-26ff-4d1c-9cbe-0d8ab3da0014"}
+  incidentTasks.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  incidents.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"lastActivityTimeUtc": "2019-01-01T13:05:30Z", "firstActivityTimeUtc": "2019-01-01T13:00:30Z", "description": "This is a demo incident", "title": "My incident", "owner": {"objectId": "2046feea-040d-4a46-9e2b-91c2941bfa70"}, "severity": "High", "classification": "FalsePositive", "classificationComment": "Not a malicious activity", "classificationReason": "IncorrectAlertLogic", "status": "Closed"}}
+  incidents.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  incidents.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "73e01a99-5cd7-4139-a149-9f2736ff2ab5"}
+  incidents.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "orderBy": "properties/createdTimeUtc desc", "top": 1}
+  incidents.listAlerts:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "afbd324f-6c48-459c-8710-8d1e1cd03812"}
+  incidents.listBookmarks:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "afbd324f-6c48-459c-8710-8d1e1cd03812"}
+  incidents.listEntities:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentId": "afbd324f-6c48-459c-8710-8d1e1cd03812"}
+  incidents.runPlaybook:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "incidentIdentifier": "73e01a99-5cd7-4139-a149-9f2736ff2ar4", "logicAppsResourceId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.Logic/workflows/my-playbook-name", "tenantId": "2070ecc9-b4d5-4ae4-adaa-936fa1954fa8"}
+  metadata.create:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "metadataName": "metadataName", "properties": {"contentId": "c00ee137-7475-47c8-9cce-ec6f0f1bedd0", "version": "1.0.0.0", "kind": "AnalyticsRule", "parentId": "/subscriptions/2e1dc338-d04d-4443-b721-037eff4fdcac/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspaces/myWorkspace/providers/Microsoft.SecurityInsights/alertRules/ruleName", "source": {"kind": "Solution", "name": "Contoso Solution 1.0", "sourceId": "b688a130-76f4-4a07-bf57-762222a3cadf"}, "author": {"name": "User Name", "email": "email@microsoft.com"}, "support": {"name": "Microsoft", "email": "support@microsoft.com", "link": "https://support.microsoft.com/", "tier": "Partner"}, "dependencies": {"operator": "AND", "criteria": [{"operator": "OR", "criteria": [{"contentId": "045d06d0-ee72-4794-aba4-cf5646e4c756", "kind": "DataConnector", "name": "Microsoft Defender for Endpoint"}, {"contentId": "dbfcb2cc-d782-40ef-8d94-fe7af58a6f2d", "kind": "DataConnector"}, {"contentId": "de4dca9b-eb37-47d6-a56f-b8b06b261593", "kind": "DataConnector", "version": "2.0"}]}, {"kind": "Playbook", "contentId": "31ee11cc-9989-4de8-b176-5e0ef5c4dbab", "version": "1.0"}, {"kind": "Parser", "contentId": "21ba424a-9438-4444-953a-7059539a7a1b"}]}, "categories": {"domains": ["Application", "Security – Insider Threat"], "verticals": ["Healthcare"]}, "providers": ["Amazon", "Microsoft"], "firstPublishDate": "2021-05-18", "lastPublishDate": "2021-05-18", "previewImages": ["firstImage.png", "secondImage.jpeg"], "previewImagesDark": ["firstImageDark.png", "secondImageDark.jpeg"], "contentSchemaVersion": "2.0", "customVersion": "1.0", "threatAnalysisTactics": ["reconnaissance", "commandandcontrol"], "threatAnalysisTechniques": ["T1548", "T1548.001"]}}
+  metadata.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "metadataName": "metadataName"}
+  metadata.get:
+    args: {"subscriptionId": "2e1dc338-d04d-4443-b721-037eff4fdcac", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "metadataName": "metadataName"}
+  metadata.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  metadata.update:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "metadataName": "metadataName", "properties": {"author": {"name": "User Name", "email": "email@microsoft.com"}}}
+  mlAnalyticsSettings.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "settingsResourceName": "f209187f-1d17-4431-94af-c141bf5f23db", "kind": "Anomaly", "etag": "\"260090e2-0000-0d00-0000-5d6fb8670000\"", "properties": {"displayName": "Login from unusual region", "description": "When account logs from a source region that has rarely been logged in from during the last 14 days, an anomaly is triggered.", "enabled": true, "requiredDataConnectors": [{"connectorId": "AWS", "dataTypes": ["AWSCloudTrail"]}], "tactics": ["Exfiltration", "CommandAndControl"], "techniques": ["T1037", "T1021"], "anomalyVersion": "1.0.5", "customizableObservations": {"multiSelectObservations": null, "singleSelectObservations": [{"supportedValues": ["Palo Alto Networks", "Fortinet", "Check Point"], "value": ["Palo Alto Networks"], "supportedValuesKql": null, "valuesKql": null, "name": "Device vendor", "description": "Select device vendor of network connection logs from CommonSecurityLog", "sequenceNumber": 1, "rerun": "RerunAlways"}], "prioritizeExcludeObservations": null, "thresholdObservations": [{"minimum": "1", "maximum": "100", "value": "25", "name": "Daily data transfer threshold in MB", "description": "Suppress anomalies when daily data transfered (in MB) per hour is less than the chosen value", "sequenceNumber": 1, "rerun": "RerunAlways"}, {"minimum": "2", "maximum": "10", "value": "3", "name": "Number of standard deviations", "description": "Triggers anomalies when number of standard deviations is greater than the chosen value", "sequenceNumber": 2, "rerun": "RerunAlways"}], "singleValueObservations": null}, "frequency": "PT1H", "settingsStatus": "Production", "isDefaultSettings": true, "anomalySettingsVersion": 0, "settingsDefinitionId": "f209187f-1d17-4431-94af-c141bf5f23db"}}
+  mlAnalyticsSettings.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "settingsResourceName": "f209187f-1d17-4431-94af-c141bf5f23db"}
+  mlAnalyticsSettings.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "settingsResourceName": "myFirstAnomalySettings"}
+  mlAnalyticsSettings.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  officeConsents.delete:
+    args: {"consentId": "04e5fd05-ff86-4b97-b8d2-1c20933cb46c", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  officeConsents.get:
+    args: {"consentId": "04e5fd05-ff86-4b97-b8d2-1c20933cb46c", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  officeConsents.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  onboardingStates.create:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "sentinelOnboardingStateName": "default", "properties": {"customerManagedKey": false}}
+  onboardingStates.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "sentinelOnboardingStateName": "default"}
+  onboardingStates.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "sentinelOnboardingStateName": "default"}
+  onboardingStates.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  operations.list:
+    args: {}
+  productPackages.get:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "packageId": "str.azure-sentinel-solution-str"}
+  productPackages.list:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "search": "midnight blizzard"}
+  productTemplates.get:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "templateId": "8365ebfe-a381-45b7-ad08-7d818070e11f"}
+  productTemplates.list:
+    args: {"subscriptionId": "d0cfeab2-9ae0-4464-9919-dccaee2e48f0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  recommendations.get:
+    args: {"recommendationId": "6d4b54eb-8684-4aa3-a156-3aa37b8014bc", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  recommendations.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  recommendations.reevaluate:
+    args: {"recommendationId": "6d4b54eb-8684-4aa3-a156-3aa37b8014bc", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  recommendations.update:
+    args: {"recommendationId": "6d4b54eb-8684-4aa3-a156-3aa37b8014bc", "properties": {"state": "Active"}, "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  settings.delete:
+    args: {"resourceGroupName": "myRg", "settingsName": "EyesOn", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  settings.get:
+    args: {"resourceGroupName": "myRg", "settingsName": "EyesOn", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  settings.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  settings.update:
+    args: {"settingsName": "Ueba", "kind": "Ueba", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"dataSources": ["AuditLogs", "AzureActivity", "SecurityEvent", "SigninLogs"]}}
+  sourceControls.create:
+    args: {"subscriptionId": "b28fbe4a-0bb1-4593-960b-061c8655a550", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "sourceControlId": "789e0c1f-4a3d-43ad-809c-e713b677b04a", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"displayName": "My Source Control", "description": "This is a source control", "repoType": "Github", "contentTypes": ["AnalyticsRule", "Workbook"], "repository": {"url": "https://github.com/user/repo", "branch": "master", "displayUrl": "https://github.com/user/repo"}, "repositoryAccess": {"kind": "OAuth", "code": "939fd7c6caf754f4f41f", "state": "state", "clientId": "54b3c2c0-1f48-4a1c-af9f-6399c3240b73"}}}
+  sourceControls.delete:
+    args: {"subscriptionId": "b28fbe4a-0bb1-4593-960b-061c8655a550", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "sourceControlId": "789e0c1f-4a3d-43ad-809c-e713b677b04a", "properties": {"repositoryAccess": {"kind": "OAuth", "code": "939fd7c6caf754f4f41f", "state": "state", "clientId": "54b3c2c0-1f48-4a1c-af9f-6399c3240b73"}}}
+  sourceControls.get:
+    args: {"subscriptionId": "b28fbe4a-0bb1-4593-960b-061c8655a550", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "sourceControlId": "789e0c1f-4a3d-43ad-809c-e713b677b04a"}
+  sourceControls.list:
+    args: {"subscriptionId": "b28fbe4a-0bb1-4593-960b-061c8655a550", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  sourceControls.listRepositories:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"repositoryAccess": {"kind": "OAuth", "code": "939fd7c6caf754f4f41f", "state": "state", "clientId": "54b3c2c0-1f48-4a1c-af9f-6399c3240b73"}}}
+  threatIndicators.appendTags:
+    args: {"subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "name": "d9cd6f0b-96b9-3984-17cd-a779d1e15a93", "threatIntelligenceTags": ["tag1", "tag2"]}
+  threatIndicators.createNew:
+    args: {"body": {"kind": "indicator", "properties": {"source": "Microsoft Sentinel", "displayName": "Phishing landing page", "description": "Credential phishing page from the 12-08 campaign", "pattern": "[url:value = 'https://contoso-login.example/signin']", "patternType": "url", "threatTypes": ["phishing"], "threatIntelligenceTags": ["campaign-1208"], "confidence": 80, "validFrom": "2026-12-08T00:00:00Z"}}}
+  threatIndicators.createOrUpdate:
+    args: {"name": "d9cd6f0b-96b9-3984-17cd-a779d1e15a93", "body": {"kind": "indicator", "etag": "\"0000262c-0000-0800-0000-5e9767060000\"", "properties": {"source": "Microsoft Sentinel", "displayName": "Phishing landing page", "pattern": "[url:value = 'https://contoso-login.example/signin']", "patternType": "url", "threatTypes": ["phishing"], "threatIntelligenceTags": ["campaign-1208", "confirmed"], "confidence": 90, "validFrom": "2026-12-08T00:00:00Z"}}}
+  threatIndicators.delete:
+    args: {"subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "name": "d9cd6f0b-96b9-3984-17cd-a779d1e15a93"}
+  threatIndicators.get:
+    args: {"subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "name": "e16ef847-962e-d7b6-9c8b-a33e4bd30e47"}
+  threatIndicators.list:
+    args: {"subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  threatIndicators.listMetrics:
+    args: {"subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  threatIndicators.query:
+    args: {"subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "pageSize": 100, "minConfidence": 25, "maxConfidence": 80, "minValidUntil": "2020-04-05T17:44:00.114052Z", "maxValidUntil": "2020-04-25T17:44:00.114052Z", "sources": ["Azure Sentinel"], "sortBy": [{"itemKey": "lastUpdatedTimeUtc", "sortOrder": "descending"}]}
+  threatIndicators.replaceTags:
+    args: {"subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "name": "d9cd6f0b-96b9-3984-17cd-a779d1e15a93", "body": {"etag": "\"0000262c-0000-0800-0000-5e9767060000\"", "kind": "indicator", "properties": {"threatIntelligenceTags": ["patching tags"]}}}
+  threatIntelligence.count:
+    args: {"condition": {"clauses": [{"field": "lastUpdatedTimeUtc", "operator": "OnOrBeforeAbsolute", "values": ["2024-02-09T23:59:59.999Z"]}], "conditionConnective": null}, "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "tiType": "main", "workspaceName": "myWorkspace"}
+  threatIntelligence.query:
+    args: {"condition": {"clauses": [{"field": "lastUpdatedTimeUtc", "operator": "OnOrBeforeAbsolute", "values": ["2024-02-09T23:59:59.999Z"]}], "conditionConnective": null, "stixObjectType": "attack-pattern"}, "maxPageSize": 100, "minPageSize": 100, "sortBy": {"direction": "DESC", "field": "lastUpdatedTimeUtc"}, "resourceGroupName": "myRg", "subscriptionId": "bd794837-4d29-4647-9105-6339bfdb4e6a", "tiType": "main", "workspaceName": "myWorkspace"}
+  watchlistItems.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "watchlistAlias": "highValueAsset", "watchlistItemId": "82ba292c-dc97-4dfc-969d-d4dd9e666842", "etag": "0300bf09-0000-0000-0000-5c37296e0000", "properties": {"itemsKeyValue": {"Gateway subnet": "10.0.255.224/27", "Web Tier": "10.0.1.0/24", "Business tier": "10.0.2.0/24", "Data tier": "10.0.2.0/24", "Private DMZ in": "10.0.0.0/27", "Public DMZ out": "10.0.0.96/27"}}}
+  watchlistItems.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "watchlistAlias": "highValueAsset", "watchlistItemId": "4008512e-1d30-48b2-9ee2-d3612ed9d3ea"}
+  watchlistItems.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "watchlistAlias": "highValueAsset", "watchlistItemId": "3f8901fe-63d9-4875-9ad5-9fb3b8105797"}
+  watchlistItems.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "watchlistAlias": "highValueAsset"}
+  watchlists.createOrUpdate:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "watchlistAlias": "highValueAsset", "etag": "\"0300bf09-0000-0000-0000-5c37296e0000\"", "properties": {"displayName": "High Value Assets Watchlist", "source": "watchlist.csv", "sourceType": "Local", "provider": "Microsoft", "description": "Watchlist from CSV content", "numberOfLinesToSkip": 1, "rawContent": "This line will be skipped\nheader1,header2\nvalue1,value2", "itemsSearchKey": "header1", "contentType": "text/csv"}}
+  watchlists.delete:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "watchlistAlias": "highValueAsset"}
+  watchlists.get:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace", "watchlistAlias": "highValueAsset"}
+  watchlists.list:
+    args: {"subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "resourceGroupName": "myRg", "workspaceName": "myWorkspace"}
+  workspaceManagerAssignments.createOrUpdate:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "properties": {"items": [{"resourceId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspac-es/myWorkspace/providers/Microsoft.SecurityInsights/alertRules/microsoftSecurityIncidentCreationRuleExampleOne"}, {"resourceId": "/subscriptions/d0cfe6b2-9ac0-4464-9919-dccaee2e48c0/resourceGroups/myRg/providers/Microsoft.OperationalInsights/workspac-es/myWorkspace/providers/Microsoft.SecurityInsights/alertRules/microsoftSecurityIncidentCreationRuleExampleTwo"}], "targetResourceName": "37207a7a-3b8a-438f-a559-c7df400e1b96"}, "workspaceManagerAssignmentName": "47cdc5f5-37c4-47b5-bd5f-83c84b8bdd58", "workspaceName": "myWorkspace"}
+  workspaceManagerAssignments.delete:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerAssignmentName": "47cdc5f5-37c4-47b5-bd5f-83c84b8bdd58", "workspaceName": "myWorkspace"}
+  workspaceManagerAssignments.get:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerAssignmentName": "47cdc5f5-37c4-47b5-bd5f-83c84b8bdd58", "workspaceName": "myWorkspace"}
+  workspaceManagerAssignments.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  workspaceManagerConfigurations.createOrUpdate:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "properties": {"mode": "Enabled"}, "workspaceManagerConfigurationName": "default", "workspaceName": "myWorkspace"}
+  workspaceManagerConfigurations.delete:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerConfigurationName": "default", "workspaceName": "myWorkspace"}
+  workspaceManagerConfigurations.get:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerConfigurationName": "default", "workspaceName": "myWorkspace"}
+  workspaceManagerConfigurations.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  workspaceManagerGroups.createOrUpdate:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "properties": {"description": "Group of all financial and banking institutions", "displayName": "Banks", "memberResourceNames": ["afbd324f-6c48-459c-8710-8d1e1cd03812", "f5fa104e-c0e3-4747-9182-d342dc048a9e"]}, "workspaceManagerGroupName": "37207a7a-3b8a-438f-a559-c7df400e1b96", "workspaceName": "myWorkspace"}
+  workspaceManagerGroups.delete:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerGroupName": "37207a7a-3b8a-438f-a559-c7df400e1b96", "workspaceName": "myWorkspace"}
+  workspaceManagerGroups.get:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerGroupName": "37207a7a-3b8a-438f-a559-c7df400e1b96", "workspaceName": "myWorkspace"}
+  workspaceManagerGroups.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}
+  workspaceManagerJobs.create:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerAssignmentName": "47cdc5f5-37c4-47b5-bd5f-83c84b8bdd58", "workspaceName": "myWorkspace"}
+  workspaceManagerJobs.delete:
+    args: {"jobName": "cfbe1338-8276-4d5d-8b96-931117f9fa0e", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerAssignmentName": "47cdc5f5-37c4-47b5-bd5f-83c84b8bdd58", "workspaceName": "myWorkspace"}
+  workspaceManagerJobs.get:
+    args: {"jobName": "cfbe1338-8276-4d5d-8b96-931117f9fa0e", "resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerAssignmentName": "47cdc5f5-37c4-47b5-bd5f-83c84b8bdd58", "workspaceName": "myWorkspace"}
+  workspaceManagerJobs.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerAssignmentName": "47cdc5f5-37c4-47b5-bd5f-83c84b8bdd58", "workspaceName": "myWorkspace"}
+  workspaceManagerMembers.createOrUpdate:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "properties": {"targetWorkspaceResourceId": "/subscriptions/7aef9d48-814f-45ad-b644-b0343316e174/resourceGroups/otherRg/providers/Microsoft.OperationalInsights/workspaces/Example_Workspace", "targetWorkspaceTenantId": "f676d436-8d16-42db-81b7-ab578e110ccd"}, "workspaceManagerMemberName": "afbd324f-6c48-459c-8710-8d1e1cd03812", "workspaceName": "myWorkspace"}
+  workspaceManagerMembers.delete:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerMemberName": "afbd324f-6c48-459c-8710-8d1e1cd03812", "workspaceName": "myWorkspace"}
+  workspaceManagerMembers.get:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceManagerMemberName": "afbd324f-6c48-459c-8710-8d1e1cd03812", "workspaceName": "myWorkspace"}
+  workspaceManagerMembers.list:
+    args: {"resourceGroupName": "myRg", "subscriptionId": "d0cfe6b2-9ac0-4464-9919-dccaee2e48c0", "workspaceName": "myWorkspace"}

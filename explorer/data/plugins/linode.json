@@ -1,0 +1,635 @@
+{
+  "id": "linode",
+  "displayName": "Akamai Cloud Computing (Linode)",
+  "description": "Inspect Akamai Cloud instances, regions, plans, images and account events, and manage Block Storage volumes.",
+  "npmPackageName": "@corsair-dev/linode",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 24,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "cloud",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "linode.api.disks.get",
+      "shortPath": "disks.get",
+      "description": "Read the capacity, filesystem and state of one instance disk.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linodeId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the Linode to look up."
+          },
+          {
+            "key": "diskId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the Disk to look up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | null, size?: number | null, label?: string | null, status?: string | null, filesystem?: string | null, created?: string | null, updated?: string | null }"
+      }
+    },
+    {
+      "path": "linode.api.disks.list",
+      "shortPath": "disks.list",
+      "description": "List an instance’s disks, including filesystem, status and capacity.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linodeId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the Linode to look up."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { id?: number | null, size?: number | null, label?: string | null, status?: string | null, filesystem?: string | null, created?: string | null, updated?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.events.get",
+      "shortPath": "events.get",
+      "description": "Read one account event by ID and check its current state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "number",
+            "description": "The ID of the Event."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { action?: string | null, created?: string | null, status?: string | null, time_remaining?: string | null, id?: number | null, percent_complete?: number | null, entity?: { id?: number | string | null, type?: string | null, label?: string | null } | null, secondary_entity?: { id?: string | null, type?: string | null, label?: string | null } | null }"
+      }
+    },
+    {
+      "path": "linode.api.events.list",
+      "shortPath": "events.list",
+      "description": "List account event states and their resource identifiers. Page and page_size select additional records.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { action?: string | null, created?: string | null, status?: string | null, time_remaining?: string | null, id?: number | null, percent_complete?: number | null, entity?: { id?: number | string | null, type?: string | null, label?: string | null } | null, secondary_entity?: { id?: string | null, type?: string | null, label?: string | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.images.get",
+      "shortPath": "images.get",
+      "description": "Read one image’s metadata, status and size using its namespaced ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imageId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier assigned to the image after creation."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, label?: string | null, description?: string | null, type?: string | null, vendor?: string | null, status?: string | null, created?: string | null, updated?: string | null, eol?: string | null, expiry?: string | null, size?: number | null, total_size?: number | null, is_public?: boolean | null, is_shared?: boolean | none | null, deprecated?: boolean | null, tags?: string[] | null, capabilities?: string[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.images.list",
+      "shortPath": "images.list",
+      "description": "List images available to this account. The result is paginated.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { id?: string | null, label?: string | null, description?: string | null, type?: string | null, vendor?: string | null, status?: string | null, created?: string | null, updated?: string | null, eol?: string | null, expiry?: string | null, size?: number | null, total_size?: number | null, is_public?: boolean | null, is_shared?: boolean | none | null, deprecated?: boolean | null, tags?: string[] | null, capabilities?: string[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.instances.delete",
+      "shortPath": "instances.delete",
+      "description": "Permanently delete a compute instance and its attached disks and configurations.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linodeId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the Linode to look up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "linode.api.instances.get",
+      "shortPath": "instances.get",
+      "description": "Get one compute instance and its status, region, plan and resource specifications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linodeId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the Linode to look up."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { label?: string | null, status?: string | null, type?: string | null, region?: string | null, image?: string | null, created?: string | null, updated?: string | null, hypervisor?: string | null, interface_generation?: string | null, site_type?: string | null, disk_encryption?: string | null, id?: number | null, lke_cluster_id?: number | null, tags?: string[] | null, specs?: { disk?: number | null, memory?: number | null, vcpus?: number | null, transfer?: number | null } | null, has_user_data?: boolean | null }"
+      }
+    },
+    {
+      "path": "linode.api.instances.list",
+      "shortPath": "instances.list",
+      "description": "List compute instances in the account with plan, state and region. Fetch additional rows with page and page_size.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { label?: string | null, status?: string | null, type?: string | null, region?: string | null, image?: string | null, created?: string | null, updated?: string | null, hypervisor?: string | null, interface_generation?: string | null, site_type?: string | null, disk_encryption?: string | null, id?: number | null, lke_cluster_id?: number | null, tags?: string[] | null, specs?: { disk?: number | null, memory?: number | null, vcpus?: number | null, transfer?: number | null } | null, has_user_data?: boolean | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.instances.listVolumes",
+      "shortPath": "instances.listVolumes",
+      "description": "List Block Storage volumes attached to one instance.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linodeId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the Linode to look up."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { label?: string | null, status?: string | null, region?: string | null, created?: string | null, updated?: string | null, encryption?: string | null, id?: number | null, size?: number | null, linode_id?: number | null, tags?: string[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.instances.rename",
+      "shortPath": "instances.rename",
+      "description": "Change the display label of one compute instance.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linodeId",
+            "optional": false,
+            "type": "number",
+            "description": "ID of the Linode to look up."
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "__Filterable__ Provides a name for the Linode. If not provided, the API generates one for it. A Linode label has some constraints: Provides a name for the Linode. If not provided, the API generates one for it. A Linode label has some constraints: - It needs to begin and end with an alphanumeric character. - It can only consist of alphanumeric characters, hyphens (`-`), underscores (`_`), or periods (`.`). - It can't contain two consecutive hyphens (`--`), underscores (`__`) or periods (`..`)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { label?: string | null, status?: string | null, type?: string | null, region?: string | null, image?: string | null, created?: string | null, updated?: string | null, hypervisor?: string | null, interface_generation?: string | null, site_type?: string | null, disk_encryption?: string | null, id?: number | null, lke_cluster_id?: number | null, tags?: string[] | null, specs?: { disk?: number | null, memory?: number | null, vcpus?: number | null, transfer?: number | null } | null, has_user_data?: boolean | null }"
+      }
+    },
+    {
+      "path": "linode.api.plans.get",
+      "shortPath": "plans.get",
+      "description": "Get a compute plan specification and its current prices.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "typeId",
+            "optional": false,
+            "type": "string",
+            "description": "The unique `id` for the Linode type to look up. Run the [List types](https://techdocs.akamai.com/linode-api/reference/get-linode-types) operation to see each Linode type `class` available on your account, and store its associated `id`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, label?: string | null, class?: string | null, disk?: number | null, memory?: number | null, transfer?: number | null, vcpus?: number | null, network_out?: number | null, price?: { hourly?: number | null, monthly?: number | null } | null }"
+      }
+    },
+    {
+      "path": "linode.api.plans.list",
+      "shortPath": "plans.list",
+      "description": "List plan specifications and current pricing. Use page and page_size for pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { id?: string | null, label?: string | null, class?: string | null, disk?: number | null, memory?: number | null, transfer?: number | null, vcpus?: number | null, network_out?: number | null, price?: { hourly?: number | null, monthly?: number | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.regions.get",
+      "shortPath": "regions.get",
+      "description": "Get one compute region and its supported cloud services.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "regionId",
+            "optional": false,
+            "type": "string",
+            "description": "The abbreviated value (\"slug\") for the applicable data center. Run the [List regions](https://techdocs.akamai.com/linode-api/reference/get-regions) operation to view the slug for each data center."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, label?: string | null, country?: string | null, status?: string | null, site_type?: string | null, capabilities?: string[] | null, resolvers?: { ipv4?: string | null, ipv6?: string | null } | null }"
+      }
+    },
+    {
+      "path": "linode.api.regions.list",
+      "shortPath": "regions.list",
+      "description": "List compute regions and their available service capabilities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { id?: string | null, label?: string | null, country?: string | null, status?: string | null, site_type?: string | null, capabilities?: string[] | null, resolvers?: { ipv4?: string | null, ipv6?: string | null } | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Remove a tag from the account and all resources that use it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagLabel",
+            "optional": false,
+            "type": "string",
+            "description": "The `label` of the tag to access."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "linode.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tag labels associated with resources in the current account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { label?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.volumes.attach",
+      "shortPath": "volumes.attach",
+      "description": "Attach a volume to a Linode. Choose a boot configuration or use the device’s last configuration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumeId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`."
+          },
+          {
+            "key": "config_id",
+            "optional": true,
+            "type": "number",
+            "description": "The unique identifier assigned to the Linode configuration where you want to include this volume. Run the [List configuration profiles](https://techdocs.akamai.com/linode-api/reference/get-linode-configs) operation and store the `id` for the target configuration. > 📘 > > - The configuration needs to belong to the Linode referenced by `linode_id`. > > - If you don't include this value, the API uses the last booted configuration."
+          },
+          {
+            "key": "linode_id",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier assigned to the Linode where you want to attach the volume. Run the [List Linodes](https://techdocs.akamai.com/linode-api/reference/get-linode-instances) operation and store the `id` for the target Linode."
+          },
+          {
+            "key": "persist_across_boots",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set to `false`, the volume won't be attached to the Linode configuration. In this case, more than eight volumes may be attached to a Linode if a Linode has 16GB of RAM or more. The number of volumes you can attach is equal to the number of GB of RAM that the Linode has, up to a maximum of 64. If you set this to `false`, you can't include a `config_id` and only the `linode_id` should be passed. > 📘 > > To use this object, the target `linode_id` needs to have a status of `running`. Run the [List Linodes](https://techdocs.akamai.com/linode-api/reference/get-linode-instances) operation to check the `status` of each Linode."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { label?: string | null, status?: string | null, region?: string | null, created?: string | null, updated?: string | null, encryption?: string | null, id?: number | null, size?: number | null, linode_id?: number | null, tags?: string[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.volumes.delete",
+      "shortPath": "volumes.delete",
+      "description": "Permanently delete an existing Block Storage volume and its contents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumeId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "linode.api.volumes.detach",
+      "shortPath": "volumes.detach",
+      "description": "Detach a volume from its Linode. Applications using the volume can lose access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumeId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    },
+    {
+      "path": "linode.api.volumes.get",
+      "shortPath": "volumes.get",
+      "description": "Read a volume’s size, region, label, attachment and status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumeId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { label?: string | null, status?: string | null, region?: string | null, created?: string | null, updated?: string | null, encryption?: string | null, id?: number | null, size?: number | null, linode_id?: number | null, tags?: string[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.volumes.list",
+      "shortPath": "volumes.list",
+      "description": "List Block Storage volumes with page and page_size pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page of a collection to return."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "The number of items to return per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { page?: number | null, pages?: number | null, results?: number | null, data?: { label?: string | null, status?: string | null, region?: string | null, created?: string | null, updated?: string | null, encryption?: string | null, id?: number | null, size?: number | null, linode_id?: number | null, tags?: string[] | null }[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.volumes.rename",
+      "shortPath": "volumes.rename",
+      "description": "Change the display label for an existing Block Storage volume.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumeId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`."
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "The name of the volume. A `label` can be up to 32 characters long and contain alphanumeric characters, dashes, and underscores. This value is also used in the volume's `filesystem_path`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { label?: string | null, status?: string | null, region?: string | null, created?: string | null, updated?: string | null, encryption?: string | null, id?: number | null, size?: number | null, linode_id?: number | null, tags?: string[] | null }"
+      }
+    },
+    {
+      "path": "linode.api.volumes.resize",
+      "shortPath": "volumes.resize",
+      "description": "Grow a volume to the requested size in GiB. A larger volume changes storage charges.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "volumeId",
+            "optional": false,
+            "type": "number",
+            "description": "The unique identifier for the target volume. Run the [List volumes](https://techdocs.akamai.com/linode-api/reference/get-volumes) operation and store the `id` for the target volume as your `volumeId`."
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "number",
+            "description": "__Filterable__ The volume's size, in gigabytes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | {}"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

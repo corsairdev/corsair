@@ -44,7 +44,7 @@ function prose(text: string): string {
 function pillarExtra(id: (typeof PILLARS)[number]['id']): string[] {
 	if (id === 'connect') {
 		return [
-			`Some of the apps: ${CONNECT_APPS.map((app) => app.name).join(', ')}, and 700+ more.`,
+			`Some of the apps: ${CONNECT_APPS.map((app) => app.name).join(', ')}, and 1,000+ more.`,
 		];
 	}
 	if (id === 'control') {
@@ -171,7 +171,7 @@ export function buildHomeMarkdown(): string {
 		`- Agent skill: ${SKILL_URL}`,
 		`- Agent signup: ${AGENT_SIGNUP_URL}`,
 		`- Agent index: ${SITE}/llms.txt`,
-		`- MCP gateway: ${SITE}/mcp-gateway`,
+		`- How it works: ${SITE}/#how-it-works`,
 		`- Connect a client: ${SITE}/connect`,
 		`- Skills: ${SITE}/skills`,
 		`- Pricing: ${SITE}/pricing`,

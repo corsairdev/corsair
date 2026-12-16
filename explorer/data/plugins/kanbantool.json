@@ -1,0 +1,500 @@
+{
+  "id": "kanbantool",
+  "displayName": "Kanban Tool",
+  "description": "Find Kanban Tool boards, inspect tasks and changes, create cards and post comments.",
+  "npmPackageName": "@corsair-dev/kanbantool",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "subdomain"]
+    }
+  ],
+  "api": [
+    {
+      "path": "kanbantool.api.boards.get",
+      "shortPath": "boards.get",
+      "description": "Read board settings and workflow stages without tasks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "last_activity_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workflow_stages",
+            "optional": true,
+            "type": "{ id: number, name?: string | null }[] | null"
+          },
+          {
+            "key": "swimlanes",
+            "optional": true,
+            "type": "{ id: number, name?: string | null }[] | null"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ id: number, board_id: number, name?: string | null, workflow_stage_id?: number | null, swimlane_id?: number | null, description?: string | null, tags?: string | null, priority?: number | null, archived_at?: string | null, updated_at?: string | null, comments?: { id: number, user_id?: number | null, content: string, created_at?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kanbantool.api.boards.getDetails",
+      "shortPath": "boards.getDetails",
+      "description": "Load a board with its current tasks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "last_activity_on",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workflow_stages",
+            "optional": true,
+            "type": "{ id: number, name?: string | null }[] | null"
+          },
+          {
+            "key": "swimlanes",
+            "optional": true,
+            "type": "{ id: number, name?: string | null }[] | null"
+          },
+          {
+            "key": "tasks",
+            "optional": true,
+            "type": "{ id: number, board_id: number, name?: string | null, workflow_stage_id?: number | null, swimlane_id?: number | null, description?: string | null, tags?: string | null, priority?: number | null, archived_at?: string | null, updated_at?: string | null, comments?: { id: number, user_id?: number | null, content: string, created_at?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kanbantool.api.boards.listChanges",
+      "shortPath": "boards.listChanges",
+      "description": "List changes by changelog ID. Supply at least one of before or after.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "boardId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, board_id: number, what: string, description?: string | null, created_at?: string | null, changed_object_id?: number | null }[]"
+      }
+    },
+    {
+      "path": "kanbantool.api.comments.create",
+      "shortPath": "comments.create",
+      "description": "Post a comment on a task.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "{ id: number, user_id?: number | null, content: string, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kanbantool.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Create a card on a board.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "board_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "workflow_stage_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "swimlane_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "board_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workflow_stage_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "swimlane_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id: number, user_id?: number | null, content: string, created_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kanbantool.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Get a task with comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "board_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workflow_stage_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "swimlane_id",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "archived_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comments",
+            "optional": true,
+            "type": "{ id: number, user_id?: number | null, content: string, created_at?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kanbantool.api.tasks.search",
+      "shortPath": "tasks.search",
+      "description": "Search tasks by query and comma-separated board IDs. Pass page for pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "board_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: number, board_id: number, name?: string | null, workflow_stage_id?: number | null, swimlane_id?: number | null, description?: string | null, tags?: string | null, priority?: number | null, archived_at?: string | null, updated_at?: string | null, comments?: { id: number, user_id?: number | null, content: string, created_at?: string | null }[] | null }[] | { results: { id: number, board_id: number, name?: string | null, workflow_stage_id?: number | null, swimlane_id?: number | null, description?: string | null, tags?: string | null, priority?: number | null, archived_at?: string | null, updated_at?: string | null, comments?: { id: number, user_id?: number | null, content: string, created_at?: string | null }[] | null }[], pagination: { results_count: number, page: number, pages_count: number } }"
+      }
+    },
+    {
+      "path": "kanbantool.api.users.current",
+      "shortPath": "users.current",
+      "description": "Identify the connected user and list accessible boards.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "initials",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "boards",
+            "optional": true,
+            "type": "{ id: number, name: string, permissions?: string[] | null, last_activity_on?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "kanbantool.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get a collaborator by ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "initials",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "boards",
+            "optional": true,
+            "type": "{ id: number, name: string, permissions?: string[] | null, last_activity_on?: string | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

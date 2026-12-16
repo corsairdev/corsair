@@ -1,0 +1,43 @@
+displayName: COROS
+domain: coros.com
+category: other
+description: "Read COROS training data, sync structured workouts, and upload routes or activities."
+recommendedAuth: oauth_2
+overviewNote: |
+  COROS issues OAuth client credentials to approved developers. Choose production or the COROS test environment when starting authorization. Store the access token, refresh token, expiry and COROS openId returned during authorization. The open ID identifies the linked COROS user. The default connection can also use a COROS access token and openId already issued to that app.
+
+  Workout and daily queries use yyyyMMdd date strings and cover up to 30 days per request. Signed activity file links are filtered from list responses. Use workout and route uploads for FIT and GPX or KML files. Schedule deletion requires destructive permission. COROS documents a quota of 1,000 requests per minute.
+
+  Workout and daily callbacks are application-level batches. Use a dedicated Corsair tenant per COROS application callback client ID. Configure each callback client ID, secret and agreed signing token there, and use a self-hosted receiver with processWebhook. The callback returns event identifiers or dates and omits raw fitness data and signed file URLs. Hub delivery needs Hub support.
+examples:
+  read:
+    path: workouts.list
+    title: List workouts in a date range
+    args: {"startDate": "20261101", "endDate": "20261107"}
+  write:
+    path: training.pushWorkout
+    title: Upload a structured workout
+    args: {"data": {"LastModifiedDate": "2026-12-14T07:15:00", "Title": "Easy run", "Id": "10001", "WorkoutType": "run", "Structure": [{"IntensityClass": "Active", "Name": "Run", "Description": "", "Length": {"Unit": "Second", "Value": 900}, "Rest": {"Unit": "EndManually"}, "IntensityTarget": {"Unit": "PercentOfThresholdHr", "Value": 115}, "Type": "Step"}]}}
+apiExamples:
+  account.getBinding:
+    args: {}
+  account.getProfile:
+    args: {}
+  daily.list:
+    args: {"startDate": "20261101", "endDate": "20261107"}
+  routes.upload:
+    args: {"openUserId": "runner-1", "routeId": 3100, "routeFile": {"base64": "PEdQWD48L0dQWD4=", "filename": "training.gpx", "contentType": "application/gpx+xml"}, "routeFileType": 0, "type": 2, "name": "Park loop", "distance": 3500, "timestamp": 1797222000, "language": "en-US"}
+  training.deleteScheduleWorkouts:
+    args: {"workoutIds": [10001, 10002]}
+  training.pushSchedule:
+    args: {"data": {"AthleteId": "1001", "StartDate": "2026-12-14", "EndDate": "2026-12-21", "Workouts": [{"LastModifiedDate": "2026-12-14T07:15:00", "Title": "Easy run", "Id": "10001", "WorkoutType": "run", "Structure": [{"IntensityClass": "Active", "Name": "Run", "Description": "", "Length": {"Unit": "Second", "Value": 900}, "Rest": {"Unit": "EndManually"}, "IntensityTarget": {"Unit": "PercentOfThresholdHr", "Value": 115}, "Type": "Step"}], "WorkoutDay": "2026-12-15"}]}}
+  training.pushWorkout:
+    args: {"data": {"LastModifiedDate": "2026-12-14T07:15:00", "Title": "Easy run", "Id": "10001", "WorkoutType": "run", "Structure": [{"IntensityClass": "Active", "Name": "Run", "Description": "", "Length": {"Unit": "Second", "Value": 900}, "Rest": {"Unit": "EndManually"}, "IntensityTarget": {"Unit": "PercentOfThresholdHr", "Value": 115}, "Type": "Step"}]}}
+  workouts.getUpload:
+    args: {"uploadId": "20001"}
+  workouts.list:
+    args: {"startDate": "20261101", "endDate": "20261107"}
+  workouts.startUpload:
+    args: {"fileType": 4, "sportFile": {"base64": "LkZJVA==", "filename": "activity.fit", "contentType": "application/octet-stream"}}
+  workouts.upload:
+    args: {"fileType": 4, "sportFile": {"base64": "LkZJVA==", "filename": "activity.fit", "contentType": "application/octet-stream"}}

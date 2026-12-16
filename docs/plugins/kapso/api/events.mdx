@@ -1,0 +1,418 @@
+---
+title: "Kapso API: Events"
+sidebarTitle: "Events"
+description: "Kapso API reference for Events: 7 `kapso.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kapso API reference](/plugins/kapso/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createProjectEvent
+
+`events.createProjectEvent`
+
+Emit a project event.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.events.createProjectEvent({
+	body: { name: 'order.ready' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  occurred_at?: string,
+  conversation_id?: string,
+  properties?: Record<string, string | number | boolean | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  occurred_at: string,
+  conversation_id: string | null,
+  properties: Record<string, string | number | boolean | null>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createProjectEventDefinition
+
+`events.createProjectEventDefinition`
+
+Create or update a project event definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.events.createProjectEventDefinition({
+	body: { name: 'order.ready' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  property_schema?: Record<string, {
+    type: string | number | boolean
+  }>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  property_schema: Record<string, {
+    type: string | number | boolean
+  }>,
+  last_seen_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  archived_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteProjectEventDefinition
+
+`events.deleteProjectEventDefinition`
+
+Delete a project event definition and its events.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.events.deleteProjectEventDefinition({ id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `202` | Yes | — |
+
+
+
+---
+
+## getProjectEventDefinition
+
+`events.getProjectEventDefinition`
+
+Retrieve a project event definition.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.events.getProjectEventDefinition({ id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  property_schema: Record<string, {
+    type: string | number | boolean
+  }>,
+  last_seen_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  archived_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectEventDefinitions
+
+`events.listProjectEventDefinitions`
+
+List project event definitions.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.events.listProjectEventDefinitions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_archived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  property_schema: Record<string, {
+    type: string | number | boolean
+  }>,
+  last_seen_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  archived_at: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProjectEvents
+
+`events.listProjectEvents`
+
+List project events.
+
+**Risk:** `read`
+
+```ts
+await corsair.kapso.api.events.listProjectEvents({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `conversation_id` | `string` | No | — |
+| `occurred_after` | `string` | No | — |
+| `occurred_before` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `before` | `string` | No | — |
+| `after` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  occurred_at: string,
+  conversation_id: string | null,
+  properties: Record<string, string | number | boolean | null>
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  page?: number | null,
+  per_page: number,
+  total_pages: number,
+  total_count: number,
+  current_page?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  cursors?: {
+    before?: string | null,
+    after?: string | null
+  } | null,
+  next?: string | null,
+  previous?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateProjectEventDefinition
+
+`events.updateProjectEventDefinition`
+
+Update a project event definition.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kapso.api.events.updateProjectEventDefinition({
+	id: 'e85fe415-70f1-4aab-84b7-387ffa301ffa',
+	body: { name: 'order.ready' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string | null,
+  property_schema?: Record<string, {
+    type: string | number | boolean
+  }>,
+  archived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  property_schema: Record<string, {
+    type: string | number | boolean
+  }>,
+  last_seen_at?: string | null,
+  created_at: string,
+  updated_at: string,
+  archived_at: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

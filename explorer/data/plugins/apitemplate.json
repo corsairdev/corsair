@@ -1,0 +1,542 @@
+{
+  "id": "apitemplate",
+  "displayName": "APITemplate",
+  "description": "Check APITemplate.io quota, find templates, generate images and PDFs, merge PDFs and inspect output history.",
+  "npmPackageName": "@corsair-dev/apitemplate",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 9,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "apitemplate.api.account.get",
+      "shortPath": "account.get",
+      "description": "Check plan and remaining generation quota.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "api_quota",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "api_remaining",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "api_used",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscription_product",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "template_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "template_quota",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "template_remaining",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.images.generate",
+      "shortPath": "images.generate",
+      "description": "Render named image layers and return JPEG and PNG links.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expiration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "overrides",
+            "optional": false,
+            "type": "{ name: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transaction_ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "download_url_png",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.objects.list",
+      "shortPath": "objects.list",
+      "description": "Find generated objects by transaction reference or page through recent results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transaction_ref",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "transaction_type",
+            "optional": true,
+            "type": "PDF | JPEG | MERGE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "objects",
+            "optional": false,
+            "type": "{ transaction_ref: string, transaction_type?: string | null, primary_url?: string | null, secondary_url?: string | null, deletion_status?: number | null, deleted_at?: string | null, created_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.pdf.fromHtml",
+      "shortPath": "pdf.fromHtml",
+      "description": "Render HTML and optional CSS into a PDF.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expiration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "css",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transaction_ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "download_url_png",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.pdf.fromMarkdown",
+      "shortPath": "pdf.fromMarkdown",
+      "description": "Render Markdown with optional data and CSS.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expiration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "css",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transaction_ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "download_url_png",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.pdf.fromTemplate",
+      "shortPath": "pdf.fromTemplate",
+      "description": "Render template variables into a PDF with an expiring link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "template_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expiration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "Record<string, JsonValue>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transaction_ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "download_url_png",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.pdf.fromUrl",
+      "shortPath": "pdf.fromUrl",
+      "description": "Render a public HTTPS page as a PDF.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "expiration",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "download_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transaction_ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "download_url_png",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.pdf.merge",
+      "shortPath": "pdf.merge",
+      "description": "Join two or more HTTPS PDFs in the supplied order.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "expiration",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "primary_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "transaction_ref",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "total_pages",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "apitemplate.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "Page through templates by group, format or template ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "format",
+            "optional": true,
+            "type": "JPEG | PDF"
+          },
+          {
+            "key": "group_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "templates",
+            "optional": false,
+            "type": "{ template_id: string, name: string, format: string, status?: string | null, group_name?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,576 @@
+---
+title: "MeetGeek API reference"
+sidebarTitle: "API"
+description: "API reference for the MeetGeek plugin in Corsair: every `meetgeek.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Meetings
+
+### delete
+
+`meetings.delete`
+
+Deletes a meeting given a meeting id
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meetgeek.api.meetings.delete({ meetingId: '7e0f1953-b2ce-45b8-97b2-03c09da3a602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | — |
+
+
+
+**Output:** `never \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+never | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### downloadRecording
+
+`meetings.downloadRecording`
+
+Download meeting media as a file. The plugin fetches the temporary URL internally. The file must fit within 25 MiB.
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.meetings.downloadRecording({ meetingId: '7e0f1953-b2ce-45b8-97b2-03c09da3a602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### get
+
+`meetings.get`
+
+Get meeting details given a meeting id
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.meetings.get({ meetingId: '7e0f1953-b2ce-45b8-97b2-03c09da3a602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `host_email` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `meeting_id` | `string \| null` | No | — |
+| `participant_emails` | `string[] \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `join_link` | `string \| null` | No | — |
+| `timestamp_end_utc` | `string \| null` | No | — |
+| `timestamp_start_utc` | `string \| null` | No | — |
+| `timezone` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `template` | `object \| null` | No | — |
+| `team_ids` | `number[] \| null` | No | — |
+| `event_id` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="template full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getHighlights
+
+`meetings.getHighlights`
+
+Get all highlights by meeting id
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.meetings.getHighlights({ meetingId: '7e0f1953-b2ce-45b8-97b2-03c09da3a602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | — |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string \| null` | No | — |
+| `highlights` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```text
+{
+  highlightText?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getInsights
+
+`meetings.getInsights`
+
+Get all insights by meeting id
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.meetings.getInsights({ meetingId: '7e0f1953-b2ce-45b8-97b2-03c09da3a602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  kpi_meeting?: {
+    meeting_id?: string | null,
+    title?: string | null,
+    score?: number | null,
+    interpretation?: string | null,
+    details?: {
+      name?: any | null,
+      talk_time?: any | null,
+      words_min?: any | null,
+      longest_talk?: any | null
+    }[] | null,
+    type?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  kpi_popular_themes?: {
+    id?: number | null,
+    meeting_id?: string | null,
+    popular_list?: {
+      id?: number | null,
+      name?: string | null,
+      times?: number | null
+    }[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  kpi_improvement?: {
+    id?: number | null,
+    meeting_id?: string | null,
+    keep_doing?: {
+      id?: number | null,
+      text?: string | null,
+      title?: string | null
+    }[] | null,
+    top_suggestions?: {
+      id?: number | null,
+      text?: string | null,
+      title?: string | null
+    }[] | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  } | null,
+  old_view?: boolean | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getSummary
+
+`meetings.getSummary`
+
+Get summary given the meeting id
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.meetings.getSummary({ meetingId: '7e0f1953-b2ce-45b8-97b2-03c09da3a602' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string \| null` | No | — |
+| `ai_insights` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+
+
+
+---
+
+### getTranscript
+
+`meetings.getTranscript`
+
+Get all transcript sentences by meeting id
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.meetings.getTranscript({ meetingId: '7e0f1953-b2ce-45b8-97b2-03c09da3a602', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetingId` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `sentences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sentences full type">
+
+```text
+{
+  id?: number | null,
+  speaker?: string | null,
+  timestamp?: string | null,
+  transcript?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`meetings.list`
+
+Retrieves paginated past meetings of a user
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.meetings.list({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetings` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meetings full type">
+
+```text
+{
+  meeting_id?: string | null,
+  timestamp_end_utc?: string | null,
+  timestamp_start_utc?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Recordings
+
+### submit
+
+`recordings.submit`
+
+Submit a publicly downloadable recording for analysis. MeetGeek acknowledges submission and sends the result later via a webhook.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meetgeek.api.recordings.submit({
+	body: { download_url: 'https://my-bucket.s3.us-west-2.amazonaws.com/photos/2023-08-23/meeting.mp4', language_code: 'en-US', template_name: 'General meeting' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  download_url: string,
+  language_code?: string,
+  template_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  message?: string | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Teams
+
+### list
+
+`teams.list`
+
+Get teams of user
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.teams.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `share_access` | `object[] \| null` | No | — |
+| `view_access` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="share_access full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="view_access full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listMeetings
+
+`teams.listMeetings`
+
+Retrieves paginated past meetings of a user
+
+**Risk:** `read`
+
+```ts
+await corsair.meetgeek.api.teams.listMeetings({ teamId: 101437, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `teamId` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetings` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meetings full type">
+
+```text
+{
+  meeting_id?: string | null,
+  timestamp_end_utc?: string | null,
+  timestamp_start_utc?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | null,
+  previous_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

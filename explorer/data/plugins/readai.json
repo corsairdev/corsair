@@ -1,0 +1,592 @@
+{
+  "id": "readai",
+  "displayName": "Read AI",
+  "description": "Read Read AI meeting reports, summaries, action items and transcripts, follow live transcripts, and receive signed webhooks (3 operations).",
+  "npmPackageName": "@corsair-dev/readai",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 3,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "readai.api.meetings.get",
+      "shortPath": "meetings.get",
+      "description": "Returns one meeting by its ULID: title, start and end (Unix milliseconds), scheduled times, participants, owner, platform and platform meeting id, folders, report URL, `live_enabled` and your `access_level`. `expand` adds the summary, chapter summaries, action items, key questions, topics, the transcript (speakers, timed turns and the whole text) and metrics (Read Score, sentiment, engagement); those are made after the meeting ends. For a live-enabled meeting still in progress, use meetings.getLive. An id you can't open answers 404. `metrics` came back on a 0-100 scale live (Read Score 88.8), while the article's example shows fractions (0.9); `action_items`, `key_questions` and `topics` came back as plain strings, while the webhook payload sends `{ text }` objects. Both shapes are accepted. `recording_download` (a pre-signed link to the recording file, with its own AWS security token) is not offered, and the plugin removes it from any answer that carries it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The meeting's ULID."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(summary | chapter_summaries | action_items | key_questions | topics | transcript | metrics)[]",
+            "description": "Fields to add to the answer (`expand[]`), any of `summary`, `chapter_summaries`, `action_items`, `key_questions`, `topics`, `transcript`, `metrics`."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The meeting's ULID."
+          },
+          {
+            "key": "start_time_ms",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Start, in Unix milliseconds."
+          },
+          {
+            "key": "end_time_ms",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "End, in Unix milliseconds; missing or null while the meeting is in progress."
+          },
+          {
+            "key": "scheduled_start_time_ms",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "scheduled_end_time_ms",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ name?: string | null | null, email?: string | null | null, invited?: boolean | null, attended?: boolean | null }[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ name?: string | null | null, email?: string | null | null } | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "report_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The meeting report in the Read AI web app."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Where it was recorded, such as `zoom`, `meet` or `teams`."
+          },
+          {
+            "key": "platform_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The meeting's id on that platform."
+          },
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Names of the folders the meeting is in."
+          },
+          {
+            "key": "live_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Live data (transcript, chapter summaries) is captured while the meeting runs."
+          },
+          {
+            "key": "access_level",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your access to the report, such as `viewer_full` (seen live on single meetings; not in the article)."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Expandable: the meeting summary."
+          },
+          {
+            "key": "chapter_summaries",
+            "optional": true,
+            "type": "{ title?: string | null, description?: string | null, topics?: (string | { text?: string | null })[] | null }[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "action_items",
+            "optional": true,
+            "type": "(string | { text?: string | null })[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "key_questions",
+            "optional": true,
+            "type": "(string | { text?: string | null })[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "(string | { text?: string | null })[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speakers?: { name?: string | null | null }[] | null, turns?: { speaker?: { name?: string | null | null } | null, text?: string | null, start_time_ms?: number | null, end_time_ms?: number | null | null }[] | null, text?: string | null } | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ read_score?: number | null | null, sentiment?: number | null | null, engagement?: number | null | null } | null",
+            "description": "Read Score, sentiment and engagement. The article's example shows fractions (0.9); live answers are on a 0-100 scale (88.77)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "readai.api.meetings.getLive",
+      "shortPath": "meetings.getLive",
+      "description": "Returns a meeting while it runs, with its live transcript and chapter summaries so far (`expand`: `transcript`, `chapter_summaries`; the other fields are refused here). Pass `start_time_ms_gt` or `start_time_ms_gte` to get only what was said after a moment, for polling. Live data exists only when the meeting is live-enabled: turn on Live Transcription in Read AI's account settings, or someone must have the live meeting dashboard open. Live (2026-12-08): an ended live-enabled meeting answers too, with its final transcript; a meeting that isn't live-enabled answers 404 (`Meeting <id> not a live meeting`).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The meeting's ULID."
+          },
+          {
+            "key": "start_time_ms_gt",
+            "optional": true,
+            "type": "number",
+            "description": "Return live data where start_time_ms is greater than this value."
+          },
+          {
+            "key": "start_time_ms_gte",
+            "optional": true,
+            "type": "number",
+            "description": "Return live data where start_time_ms is greater than or equal to this value."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(transcript | chapter_summaries)[]",
+            "description": "Fields to add to the answer (`expand[]`), any of `transcript`, `chapter_summaries`. Only these two are available for live meetings."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null",
+            "description": "The meeting's ULID."
+          },
+          {
+            "key": "start_time_ms",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "Start, in Unix milliseconds."
+          },
+          {
+            "key": "end_time_ms",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "End, in Unix milliseconds; missing or null while the meeting is in progress."
+          },
+          {
+            "key": "scheduled_start_time_ms",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "scheduled_end_time_ms",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ name?: string | null | null, email?: string | null | null, invited?: boolean | null, attended?: boolean | null }[] | null"
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ name?: string | null | null, email?: string | null | null } | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "report_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The meeting report in the Read AI web app."
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Where it was recorded, such as `zoom`, `meet` or `teams`."
+          },
+          {
+            "key": "platform_id",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "The meeting's id on that platform."
+          },
+          {
+            "key": "folders",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Names of the folders the meeting is in."
+          },
+          {
+            "key": "live_enabled",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "Live data (transcript, chapter summaries) is captured while the meeting runs."
+          },
+          {
+            "key": "access_level",
+            "optional": true,
+            "type": "string | null",
+            "description": "Your access to the report, such as `viewer_full` (seen live on single meetings; not in the article)."
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Expandable: the meeting summary."
+          },
+          {
+            "key": "chapter_summaries",
+            "optional": true,
+            "type": "{ title?: string | null, description?: string | null, topics?: (string | { text?: string | null })[] | null }[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "action_items",
+            "optional": true,
+            "type": "(string | { text?: string | null })[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "key_questions",
+            "optional": true,
+            "type": "(string | { text?: string | null })[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "(string | { text?: string | null })[] | null",
+            "description": "Expandable."
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speakers?: { name?: string | null | null }[] | null, turns?: { speaker?: { name?: string | null | null } | null, text?: string | null, start_time_ms?: number | null, end_time_ms?: number | null | null }[] | null, text?: string | null } | null"
+          },
+          {
+            "key": "metrics",
+            "optional": true,
+            "type": "{ read_score?: number | null | null, sentiment?: number | null | null, engagement?: number | null | null } | null",
+            "description": "Read Score, sentiment and engagement. The article's example shows fractions (0.9); live answers are on a 0-100 scale (88.77)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "readai.api.meetings.list",
+      "shortPath": "meetings.list",
+      "description": "Lists the meetings whose reports you can open in Read AI, newest first, 10 per page at most (`limit`, 10 by default). For the next page pass the `id` of the last meeting as `cursor`, until `has_more` is false. Filter by start time in Unix milliseconds with `start_time_ms_gt`, `_gte`, `_lt` and `_lte`. Each meeting has its title, start and end, participants (name, email, invited, attended), owner, platform, folders, report URL and `live_enabled`; a meeting still in progress has no `end_time_ms`. `expand` adds `summary`, `chapter_summaries`, `action_items`, `key_questions`, `topics`, `transcript` or `metrics` to every meeting on the page, which makes the call noticeably slower. Admins see every report in the workspace only with Global Report Access on. Live (2026-12-08): a new account lists the five sample reports Read AI adds, in no time order; with a `cursor`, or any `start_time_ms_*` filter other than `start_time_ms_gt: 0`, the same account answered an empty page, even for bounds around the start times of the reports. `recording_download` (a pre-signed link to the recording file, with its own AWS security token) is not offered, and the plugin removes it from any answer that carries it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results to return. Default 10, max 10."
+          },
+          {
+            "key": "start_time_ms_gt",
+            "optional": true,
+            "type": "number",
+            "description": "Return meetings where start_time_ms is greater than this value."
+          },
+          {
+            "key": "start_time_ms_gte",
+            "optional": true,
+            "type": "number",
+            "description": "Return meetings where start_time_ms is greater than or equal to this value."
+          },
+          {
+            "key": "start_time_ms_lt",
+            "optional": true,
+            "type": "number",
+            "description": "Return meetings where start_time_ms is less than this value."
+          },
+          {
+            "key": "start_time_ms_lte",
+            "optional": true,
+            "type": "number",
+            "description": "Return meetings where start_time_ms is less than or equal to this value."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "Cursor for pagination; use the ID of the last object from the previous page."
+          },
+          {
+            "key": "expand",
+            "optional": true,
+            "type": "(summary | chapter_summaries | action_items | key_questions | topics | transcript | metrics)[]",
+            "description": "Fields to add to the answer (`expand[]`), any of `summary`, `chapter_summaries`, `action_items`, `key_questions`, `topics`, `transcript`, `metrics`. Expanding several fields, or expanding on a list, makes the answer noticeably slower."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "object",
+            "optional": true,
+            "type": "string | null",
+            "description": "Typically `list`."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The request path."
+          },
+          {
+            "key": "has_more",
+            "optional": true,
+            "type": "boolean | null",
+            "description": "More pages exist."
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, start_time_ms?: number | null | null, end_time_ms?: number | null | null, scheduled_start_time_ms?: number | null | null, scheduled_end_time_ms?: number | null | null, participants?: { name?: string | null | null, email?: string | null | null, invited?: boolean | null, attended?: boolean | null }[] | null, owner?: { name?: string | null | null, email?: string | null | null } | null, title?: string | null | null, report_url?: string | null | null, platform?: string | null | null, platform_id?: string | null | null, folders?: string[] | null, live_enabled?: boolean | null, access_level?: string | null, summary?: string | null | null, chapter_summaries?: { title?: string | null, description?: string | null, topics?: (string | { text?: string | null })[] | null }[] | null, action_items?: (string | { text?: string | null })[] | null, key_questions?: (string | { text?: string | null })[] | null, topics?: (string | { text?: string | null })[] | null, transcript?: { speakers?: { name?: string | null | null }[] | null, turns?: { speaker?: { name?: string | null | null } | null, text?: string | null, start_time_ms?: number | null, end_time_ms?: number | null | null }[] | null, text?: string | null } | null, metrics?: { read_score?: number | null | null, sentiment?: number | null | null, engagement?: number | null | null } | null }[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "readai.webhooks.meetings.ended",
+      "shortPath": "meetings.ended",
+      "description": "A meeting report is ready (`trigger: meeting_end`), sent once per report to user and workspace webhooks, or again when someone pushes a report to the webhook from its page (`trigger_source: manual`). It carries the meeting id (`session_id`), title, start and end, owner, participants, the summary, action items, key questions, topics, chapter summaries, the transcript as speaker blocks, the platform and the report URL. Webhooks fire only for reports the webhook's user could open directly when the report was made, and not for reports made from uploaded files. Read AI retries a non-2xx answer up to 5 times and stops the webhook after 25 failures in a row. Webhooks need a Pro, Enterprise or Enterprise+ plan.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "The meeting id. Read it with meetings.get."
+          },
+          {
+            "key": "trigger_source",
+            "optional": true,
+            "type": "string | null",
+            "description": "`manual` on a test call or a push from a report (seen live; not documented)."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601, UTC."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ name?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where the meeting was recorded, such as `zoom` or `meet`."
+          },
+          {
+            "key": "platform_meeting_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique per delivery: drop a delivery whose id you have seen."
+          },
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "meeting_end"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601, UTC."
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ name?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null }[] | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "action_items",
+            "optional": true,
+            "type": "(string | { text: string })[] | null"
+          },
+          {
+            "key": "key_questions",
+            "optional": true,
+            "type": "(string | { text: string })[] | null"
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "(string | { text: string })[] | null"
+          },
+          {
+            "key": "report_url",
+            "optional": true,
+            "type": "string | null",
+            "description": "The meeting report in the Read AI web app."
+          },
+          {
+            "key": "chapter_summaries",
+            "optional": true,
+            "type": "{ title?: string | null, description?: string | null, topics?: (string | { text: string })[] | null }[] | null"
+          },
+          {
+            "key": "transcript",
+            "optional": true,
+            "type": "{ speaker_blocks?: { start_time?: string | number | null, end_time?: string | number | null, speaker?: { name?: string | null } | null, words?: string | null }[] | null, speakers?: { name?: string | null }[] | null } | null"
+          }
+        ]
+      },
+      "responseType": "{ session_id: string, trigger_source?: string | null, title?: string | null, start_time?: string | null, owner?: { name?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null } | null, platform?: string | null, platform_meeting_id?: string | null, request_id?: string | null, trigger: meeting_end, end_time?: string | null, participants?: { name?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null }[] | null, summary?: string | null, action_items?: (string | { text: string })[] | null, key_questions?: (string | { text: string })[] | null, topics?: (string | { text: string })[] | null, report_url?: string | null, chapter_summaries?: { title?: string | null, description?: string | null, topics?: (string | { text: string })[] | null }[] | null, transcript?: { speaker_blocks?: { start_time?: string | number | null, end_time?: string | number | null, speaker?: { name?: string | null } | null, words?: string | null }[] | null, speakers?: { name?: string | null }[] | null } | null }",
+      "usageExample": "readai({\n    webhookHooks: {\n        meetings: {\n            ended: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "readai.webhooks.meetings.started",
+      "shortPath": "meetings.started",
+      "description": "A meeting started (`trigger: meeting_start`), sent to workspace webhooks that chose this trigger. No report exists yet, so it carries only the meeting id (`session_id`), title, start time, owner, platform, platform meeting id and `request_id`.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "The meeting id. Read it with meetings.get."
+          },
+          {
+            "key": "trigger_source",
+            "optional": true,
+            "type": "string | null",
+            "description": "`manual` on a test call or a push from a report (seen live; not documented)."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string | null",
+            "description": "ISO 8601, UTC."
+          },
+          {
+            "key": "owner",
+            "optional": true,
+            "type": "{ name?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null } | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null",
+            "description": "Where the meeting was recorded, such as `zoom` or `meet`."
+          },
+          {
+            "key": "platform_meeting_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "request_id",
+            "optional": true,
+            "type": "string | null",
+            "description": "Unique per delivery: drop a delivery whose id you have seen."
+          },
+          {
+            "key": "trigger",
+            "optional": false,
+            "type": "meeting_start"
+          }
+        ]
+      },
+      "responseType": "{ session_id: string, trigger_source?: string | null, title?: string | null, start_time?: string | null, owner?: { name?: string | null, first_name?: string | null, last_name?: string | null, email?: string | null } | null, platform?: string | null, platform_meeting_id?: string | null, request_id?: string | null, trigger: meeting_start }",
+      "usageExample": "readai({\n    webhookHooks: {\n        meetings: {\n            started: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "calendar"
+}

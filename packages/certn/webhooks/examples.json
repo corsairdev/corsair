@@ -1,0 +1,94 @@
+[
+  {
+    "created": "2024-06-27T12:00:00Z",
+    "event_id": "e50b8c4f-9a95-40a0-886a-37aa21ea078e",
+    "event_type": "CASE_STATUS_CHANGED",
+    "object_id": "2f64d134-1c54-4028-8e8b-9cfa7bd8011c",
+    "object_type": "CASE",
+    "case_status": "IN_PROGRESS"
+  },
+  {
+    "created": "2024-06-27T12:00:00Z",
+    "event_id": "e50b8c4f-9a95-40a0-886a-37aa21ea078e",
+    "event_type": "CHECK_STATUS_CHANGED",
+    "object_id": "2f64d134-1c54-4028-8e8b-9cfa7bd8011c",
+    "object_type": "CASE",
+    "case_status": "CLIENT_ACTION_REQUIRED",
+    "triggered_check": {
+      "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+      "type": "UK_MANUAL_IDENTITY_VERIFICATION_1",
+      "status": "CLIENT_ACTION_REQUIRED",
+      "action_required_resolution": {
+        "summary": "Complete UK Manual Identity Verification: record who verified the applicant's identity and how verification was performed for the paired Enhanced DBS check. Upload the required identity documents and submit them with your response.",
+        "step_count": 2,
+        "steps": [
+          {
+            "step": 1,
+            "instruction": "Upload each required identity document",
+            "id": "upload_file",
+            "http_method": "POST",
+            "path": "/api/public/files/upload/",
+            "description": "Call this endpoint once per document. Use each returned file key as documents[].file_key in step 2."
+          },
+          {
+            "step": 2,
+            "instruction": "Submit verification details to resolve the check",
+            "id": "respond",
+            "http_method": "POST",
+            "path": "/api/public/cases/2f64d134-1c54-4028-8e8b-9cfa7bd8011c/checks/a1b2c3d4-e5f6-7890-abcd-ef1234567890/respond/",
+            "description": "POST a JSON object with the UK_MANUAL_IDENTITY_VERIFICATION_1 property. Set that property to an object containing the fields in body_schema_requirements.",
+            "body_schema_key": "UK_MANUAL_IDENTITY_VERIFICATION_1",
+            "body_schema_requirements": [
+              {
+                "field": "identity_manually_verified",
+                "type": "boolean",
+                "description": "Confirm the applicant's identity was manually verified.",
+                "required": true
+              },
+              {
+                "field": "name_of_verifier",
+                "type": "string",
+                "description": "Full name of the person who performed the manual identity verification.",
+                "required": true
+              },
+              {
+                "field": "manual_idv_route_used",
+                "type": "string",
+                "description": "DBS identity checking route used for this verification.",
+                "required": true
+              },
+              {
+                "field": "manual_idv_document_review_method",
+                "type": "string",
+                "description": "How identity documents were reviewed with the applicant.",
+                "required": true
+              },
+              {
+                "field": "documents",
+                "type": "array",
+                "description": "Identity documents collected during manual verification.",
+                "required": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "created": "2024-06-27T12:00:00Z",
+    "event_id": "3c2f1a9d-7b54-4e21-9f0c-5d6a8b3e21fa",
+    "event_type": "CASE_REPORT_READY",
+    "object_id": "2f64d134-1c54-4028-8e8b-9cfa7bd8011c",
+    "object_type": "CASE",
+    "case_status": "COMPLETE"
+  },
+  {
+    "created": "2024-06-27T12:00:00Z",
+    "event_id": "9f0c5d6a-8b3e-21fa-3c2f-1a9d7b544e21",
+    "event_type": "CASE_INPUT_CLAIMS_AUTOMATICALLY_GENERATED",
+    "object_id": "2f64d134-1c54-4028-8e8b-9cfa7bd8011c",
+    "object_type": "CASE",
+    "case_status": "IN_PROGRESS"
+  }
+]

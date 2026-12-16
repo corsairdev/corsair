@@ -1,0 +1,152 @@
+---
+title: "BILL plugin"
+sidebarTitle: "Overview"
+description: "Pay bills, send invoices and manage vendors, customers, payments, BILL Network connections, Spend & Expense cards and budgets, and webhook subscriptions through the BILL v3 API (314 operations)."
+---
+
+Use **BILL** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Create a developer app in BILL (profile icon &gt; **Connected apps** &gt; **Create app**) and store its client ID as `client_id` and its client secret as the API key, with `environment` set to `sandbox` or `production` (production when left out). The plugin exchanges them at BILL's token endpoint for an access token (one hour), keeps it per tenant and mints a new one before it expires. The app's scope decides what works: **Accounting data access** leaves out payments and funding-account changes, **Full access** needs MFA when the app is created.
+
+BILL's webhooks API does not take OAuth client credentials. AP/AR event subscriptions take a developer-key sign-in: store `dev_key`, `username`, `password` and `organization_id`. Spend & Expense event subscriptions take the Spend & Expense API token (`spend_api_token`). `webhookSubscriptions.create` and `replace` pick the credential from the event types in the body (all `spend.*` or none); the other `webhookSubscriptions.*` and `webhookEvents.*` operations take `product: "ap_ar"` or `"spend"` (left out: the sign-in when one is stored, else the token). `session.get` and `session.listOrganizations` read the sign-in session too; every other route, `session.listEnterpriseOrganizations` included, takes OAuth, and the two health checks take no credential. The plugin signs in with `POST /v3/login` only when a route needs it, keeps the session and signs in again when BILL ends it.
+
+Lists take `max` (1-100) and return `nextPage`; pass it back as `page` for the next page (filters and sorting: https://developer.bill.com/docs/search-op-with-lists). Bank account and routing numbers and tax IDs come back masked to their last 4 characters, in event payloads too; the company owner's date of birth is masked whole. Payments, charges, invoice emails, connection requests, customer contact sign-ins, card and budget changes, and user access changes need approval. `attachments.download` and `documents.download` fetch a file's `downloadLink` with the account's credential and return the file.
+
+Limits: 20,000 calls per developer key per hour, 200 sign-ins per hour, 3 concurrent calls per developer key per organization, and 60 Spend & Expense calls per token per minute. The plugin retries a 429 and a fourth concurrent call for up to 60 seconds in all; the hourly limit is never retried.
+
+Webhook notifications are signed with each subscription's `securityKey` (HMAC-SHA256, base64, `x-bill-sha-signature`); `webhookSubscriptions.create` and `rotateSecurityKey` store it on the connected account and answer `securityKeyStored`. Notifications reach the account whose `organization_id` (AP/AR events) or `spend_company_id` (Spend & Expense events) they name. BILL retries any answer but a 200 four times (2 to 16 seconds apart), then disables the subscription: a notification that arrives before a key is stored gets a 503 so BILL retries it, and one whose signature matches no stored key gets a 401. Store `spend_company_id` on the account by hand (the Spend & Expense company ID); the plugin does not learn it.
+
+**What you get:**
+
+- 314 typed API operations
+- 27 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/billcom better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/billcom better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/billcom better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/billcom better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { billcom } from '@corsair-dev/billcom';
+
+export const corsair = createCorsair({
+	plugins: [
+		billcom(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the BILL API key before the first call: `pnpm corsair setup --plugin=billcom --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+billcom()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'billcom',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List bills**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.billcom.api.bills.list({ max: 20 });
+```
+
+
+**Create a vendor credit**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.billcom.api.vendorCredits.create({
+	vendorId: '00901ZTKAMYJXLRP3gd4',
+	referenceNumber: 'VC-1042',
+	creditDate: '2026-12-01',
+	vendorCreditLineItems: [{ amount: 125.5, description: 'Returned toner cartridges' }],
+});
+```
+
+
+See the full list on the [API](/plugins/billcom/api) page.
+
+## Webhooks
+
+This plugin registers **27** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/billcom/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/billcom/api">
+    Every `billcom.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/billcom/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

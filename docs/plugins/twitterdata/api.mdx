@@ -1,0 +1,1010 @@
+---
+title: "TwitterData API reference"
+sidebarTitle: "API"
+description: "API reference for the TwitterData plugin in Corsair: every `twitterdata.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### getCredits
+
+`account.getCredits`
+
+Returns the credits currently available to the account that owns the API key. This request costs 0 credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitterdata.api.account.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  credit_balance?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Analytics
+
+### getMindshare
+
+`analytics.getMindshare`
+
+Get mindshare time series for an X user. Category breakdown costs 5 credits per returned item (category points). Mindshare costs 100 base credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.analytics.getMindshare({
+	username: 'openai',
+	interval: '1d',
+	from: '2026-07-01',
+	to: '2026-07-07',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | X username, with or without @. Provide exactly one user selector. |
+| `user_id` | `string` | No | X user ID. Provide exactly one user selector. |
+| `interval` | `5m \| 1h \| 1d \| 7d` | Yes | Time-series interval. |
+| `from` | `number \| string` | No | Inclusive start time as Unix seconds or YYYY-MM-DD. |
+| `to` | `number \| string` | No | Exclusive end time as Unix seconds or YYYY-MM-DD. |
+| `include_category_breakdown` | `boolean` | No | Include per-category mindshare series. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category_breakdown` | `object[] \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category_breakdown full type">
+
+```text
+{
+  category?: string | null,
+  points?: {
+    percent?: number | null,
+    timestamp?: number | null
+  }[] | null,
+  rank?: number | null,
+  share_ratio?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  timestamp?: number | null,
+  value?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getOverview
+
+`analytics.getOverview`
+
+Get analytics overview for an X user. Account resolution costs 100 base credits. Follower geo costs 100 base credits. Sentiment costs 100 base credits. Smart followers costs 100 base credits plus 10 credits per returned item (smart followers).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.analytics.getOverview({
+	username: 'openai',
+	fields: ['sentiment', 'follower_geo'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | X username, with or without @. Provide exactly one user selector. |
+| `user_id` | `string` | No | X user ID. Provide exactly one user selector. |
+| `fields` | `(sentiment \| follower_geo \| smart_followers)[]` | No | Detail sections to include. Defaults to all sections. |
+| `time_range` | `24h \| 48h \| 7d \| 30d \| 3m \| 6m \| 1y` | No | Analytics time range. |
+| `geo_limit` | `number` | No | Maximum follower geography rows. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  follower_geo?: {
+    locations?: {
+      follower_count?: number | null,
+      location?: string | null,
+      percentage?: number | null
+    }[] | null,
+    total_follower_count?: number | null
+  } | null,
+  sentiment?: {
+    insufficient_social_data?: boolean | null,
+    score?: number | null | null,
+    time_range?: string | null
+  } | null,
+  smart_followers?: {
+    count?: number | null,
+    followers?: {
+      avatar?: string | null,
+      category?: string | null,
+      description?: string | null,
+      followers_count?: number | null,
+      name?: string | null,
+      rank?: number | null,
+      score?: number | null,
+      user_id?: string | null,
+      username?: string | null
+    }[] | null
+  } | null,
+  user?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getSentiment
+
+`analytics.getSentiment`
+
+Get aggregate sentiment for an X user. Sentiment costs 100 base credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitterdata.api.analytics.getSentiment({ username: 'openai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | X username, with or without @. Provide exactly one user selector. |
+| `user_id` | `string` | No | X user ID. Provide exactly one user selector. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  insufficient_social_data?: boolean | null,
+  sentiment_score?: number | null,
+  symbol?: string | null,
+  user?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRankings
+
+`analytics.listRankings`
+
+Rank X users by analytics signals. Ranked users costs 100 base credits plus 20 credits per returned item (ranked users). Up to 2100 credits for a page of 100.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.analytics.listRankings({
+	category: 'data',
+	time_range: '7d',
+	limit: 20,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `l1 \| l2 \| dex \| derivatives \| cex \| gamefi \| nft \| oracle \| prediction \| rwa \| yield \| data \| devtool \| compliance \| meme` | No | Optional account category. |
+| `time_range` | `24h \| 48h \| 7d \| 30d` | No | Ranking time range. |
+| `sentiment` | `positive \| negative` | No | Optional sentiment filter. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `offset` | `number` | No | Zero-based result offset. Offset plus limit cannot exceed 10000. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  categories?: string[] | null,
+  rank?: number | null,
+  sentiment?: string | null,
+  sentiment_score?: number | null,
+  token?: {
+    image?: string | null,
+    name?: string | null,
+    symbol?: string | null
+  } | null,
+  user?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  offset?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Posts
+
+### getMany
+
+`posts.getMany`
+
+Get tweets by ID. Tweets costs 5 credits per requested item (tweet ids) plus 10 credits per returned item (tweets) plus 15 credit minimum. Up to 1,500 credits for 100 requested IDs if all are returned.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.posts.getMany({
+	tweet_ids: ['1815432109876543210', '1815432109876543211'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tweet_ids` | `string[]` | Yes | Comma-separated tweet IDs. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null,
+  cover_image_url?: string | null,
+  created_at?: number | null,
+  lang?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null,
+  stats?: {
+    likes?: number | null,
+    replies?: number | null,
+    reposts?: number | null,
+    views?: number | null
+  } | null,
+  text?: string | null,
+  title?: string | null,
+  tweet_id?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  limit?: number | null,
+  offset?: number | null,
+  total?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listReplies
+
+`posts.listReplies`
+
+Get replies to a tweet. Tweets costs 100 base credits plus 15 credits per returned item (tweets). Up to 1600 credits for a page of 100.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.posts.listReplies({ tweet_id: '1815432109876543210', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tweet_id` | `string` | Yes | Tweet ID. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `cursor` | `string` | No | Opaque value from meta.next_cursor. Valid for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null,
+  cover_image_url?: string | null,
+  created_at?: number | null,
+  lang?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null,
+  stats?: {
+    likes?: number | null,
+    replies?: number | null,
+    reposts?: number | null,
+    views?: number | null
+  } | null,
+  text?: string | null,
+  title?: string | null,
+  tweet_id?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`posts.search`
+
+Search tweets. Tweets costs 100 base credits. Up to 100 credits for a page of 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitterdata.api.posts.search({ query: 'from:openai', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Tweet search query. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `cursor` | `string` | No | Opaque value from meta.next_cursor. Valid for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null,
+  cover_image_url?: string | null,
+  created_at?: number | null,
+  lang?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null,
+  stats?: {
+    likes?: number | null,
+    replies?: number | null,
+    reposts?: number | null,
+    views?: number | null
+  } | null,
+  text?: string | null,
+  title?: string | null,
+  tweet_id?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Users
+
+### get
+
+`users.get`
+
+Get an X user profile. Profile costs 100 base credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.twitterdata.api.users.get({ username: 'openai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | X username, with or without @. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar?: string | null,
+  bio?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  name?: string | null,
+  user_id?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFollowers
+
+`users.listFollowers`
+
+Get followers of an X user. Users costs 100 base credits plus 3 credits per returned item (users). Up to 400 credits for a page of 100.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.users.listFollowers({ username: 'openai', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | X username, with or without @. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `cursor` | `string` | No | Opaque value from meta.next_cursor. Valid for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar?: string | null,
+  bio?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  name?: string | null,
+  user_id?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listFollowing
+
+`users.listFollowing`
+
+Get users followed by an X user. Users costs 100 base credits plus 3 credits per returned item (users). Up to 400 credits for a page of 100.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.users.listFollowing({ username: 'openai', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | X username, with or without @. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `cursor` | `string` | No | Opaque value from meta.next_cursor. Valid for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar?: string | null,
+  bio?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  name?: string | null,
+  user_id?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listPosts
+
+`users.listPosts`
+
+Get tweets published by an X user. Tweets costs 100 base credits plus 15 credits per returned item (tweets). Up to 1600 credits for a page of 100.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.users.listPosts({ username: 'openai', filter: 'original', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | X username, with or without @. |
+| `filter` | `all \| original` | No | Select all tweets or original tweets only. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `cursor` | `string` | No | Opaque value from meta.next_cursor. Valid for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null,
+  cover_image_url?: string | null,
+  created_at?: number | null,
+  lang?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null,
+  stats?: {
+    likes?: number | null,
+    replies?: number | null,
+    reposts?: number | null,
+    views?: number | null
+  } | null,
+  text?: string | null,
+  title?: string | null,
+  tweet_id?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listReplies
+
+`users.listReplies`
+
+Get replies published by an X user. Tweets costs 100 base credits plus 15 credits per returned item (tweets). Up to 1600 credits for a page of 100.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.users.listReplies({ username: 'openai', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | X username, with or without @. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `cursor` | `string` | No | Opaque value from meta.next_cursor. Valid for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  author?: {
+    avatar?: string | null,
+    name?: string | null,
+    user_id?: string | null,
+    username?: string | null
+  } | null,
+  cover_image_url?: string | null,
+  created_at?: number | null,
+  lang?: string | null,
+  media?: {
+    type?: string | null,
+    url?: string | null
+  }[] | null,
+  stats?: {
+    likes?: number | null,
+    replies?: number | null,
+    reposts?: number | null,
+    views?: number | null
+  } | null,
+  text?: string | null,
+  title?: string | null,
+  tweet_id?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`users.search`
+
+Search X users. Users costs 100 base credits plus 18 credits per returned item (users). Up to 1900 credits for a page of 100.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.twitterdata.api.users.search({ query: 'openai', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | User name or username query. |
+| `limit` | `number` | No | Maximum number of records to return. |
+| `cursor` | `string` | No | Opaque value from meta.next_cursor. Valid for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  avatar?: string | null,
+  bio?: string | null,
+  followers_count?: number | null,
+  following_count?: number | null,
+  name?: string | null,
+  user_id?: string | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  credits_used?: number | null,
+  has_more?: boolean | null,
+  limit?: number | null,
+  next_cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

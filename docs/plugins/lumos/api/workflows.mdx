@@ -1,0 +1,302 @@
+---
+title: "Lumos API: Workflows"
+sidebarTitle: "Workflows"
+description: "Lumos API reference for Workflows: 5 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createWorkflow
+
+`workflows.createWorkflow`
+
+Create a workflow definition. Build the `steps` from `GET /v1/workflow-steps?app_id={app_id}&type={workflow type}`, which lists the steps available for an app together with the input schema each one accepts. Pass the `type` you are creating here; without it, only the steps every workflow type accepts are listed. Creating a workflow does not put it to work. Bind it to an app or an entitlement through their workflow endpoints, for example `PUT /v1/apps/{app_id}/default-provisioning-workflow`. `type` and `app_id` are fixed once set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.workflows.createWorkflow({
+	name: 'Service Desk Access',
+	type: 'approval',
+	steps: [{ step: '85786053-5d8f-4caf-afc4-97f02f1532d3' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A name for this Workflow. |
+| `description` | `string \| null` | No | A description of this Workflow. |
+| `type` | `approval \| approval-chain \| entitlement-provisioning \| entitlement-deprovisioning \| account-provisioning \| account-deprovisioning` | Yes | The kind of workflow. |
+| `app_id` | `string \| null` | No | UUID of the app this Workflow belongs to. May be null for a shared, not-yet-associated Workflow. Immutable on update: a PUT whose app_id differs from the Workflow's current app is rejected with a 400 (workflow.app_reassignment_not_allowed). |
+| `steps` | `object[]` | Yes | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step: string,
+  inputs?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteWorkflow
+
+`workflows.deleteWorkflow`
+
+Delete a workflow definition by ID. These return 409: - `workflow.bound_delete_not_allowed`: the workflow is still an app's approval workflow, or an entitlement's approval, provisioning or deprovisioning workflow. Unbind it first. - `workflow.default_delete_not_allowed`: the workflow is an app's default workflow. An approval workflow override that was turned off doesn't block the delete. The workflow is removed from that entitlement too, so turning its override back on doesn't bring the workflow back. An approval chain can't be deleted on its own, so deleting one returns 422 `workflow.approval_chain_delete_not_supported`. Edit the approval workflow that uses it instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.workflows.deleteWorkflow({ workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | The workflow's ID, which `GET /v1/workflows` returns as `id`. The workflow fields on an app or entitlement carry the same `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getWorkflow
+
+`workflows.getWorkflow`
+
+Get a workflow definition by ID, including its steps. Returns 404 when the workflow contains steps this API cannot represent, which is the case for some workflows Lumos builds for you.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.workflows.getWorkflow({ workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | The workflow's ID, which `GET /v1/workflows` returns as `id`. The workflow fields on an app or entitlement carry the same `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | A UUID identifying this Workflow. |
+| `name` | `string \| null \| null` | No | A name for this Workflow. |
+| `description` | `string \| null \| null` | No | A description of this Workflow. |
+| `type` | `string \| null` | No | The kind of workflow. |
+| `app_id` | `string \| null \| null` | No | UUID of the app this Workflow belongs to, if associated. |
+| `steps` | `object[] \| null` | No | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step?: string | null,
+  name?: string | null | null,
+  inputs?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflows
+
+`workflows.listWorkflows`
+
+List workflow definitions. Filter by type and/or app. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter. When `next_page_token` is `null`, the current page is the last one. Workflows with no public representation are omitted, so a page may hold fewer than `page_size` items while more results remain. Treat an absent `next_page_token` — not a short page — as the end of the results.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.workflows.listWorkflows({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| null` | No | Filter by workflow type. |
+| `app_id` | `string \| null` | No | Filter by app UUID. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `workflows` | `object[] \| null` | No | Workflows returned in this page. |
+
+<AccordionGroup>
+<Accordion title="workflows full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateWorkflow
+
+`workflows.updateWorkflow`
+
+Update a workflow definition by ID. `type` and `app_id` are fixed at creation, so a change to `type` returns 400 `workflow.type_change_not_allowed` and a change to `app_id` returns 400 `workflow.app_reassignment_not_allowed`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.workflows.updateWorkflow({
+	workflow_id: '85786053-5d8f-4caf-afc4-97f02f1532d3',
+	name: 'Service Desk Access',
+	type: 'approval',
+	steps: [{ step: '85786053-5d8f-4caf-afc4-97f02f1532d3' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workflow_id` | `string` | Yes | The workflow's ID, which `GET /v1/workflows` returns as `id`. The workflow fields on an app or entitlement carry the same `id`. |
+| `name` | `string` | Yes | A name for this Workflow. |
+| `description` | `string \| null` | No | A description of this Workflow. |
+| `type` | `approval \| approval-chain \| entitlement-provisioning \| entitlement-deprovisioning \| account-provisioning \| account-deprovisioning` | Yes | The kind of workflow. |
+| `app_id` | `string \| null` | No | UUID of the app this Workflow belongs to. May be null for a shared, not-yet-associated Workflow. Immutable on update: a PUT whose app_id differs from the Workflow's current app is rejected with a 400 (workflow.app_reassignment_not_allowed). |
+| `steps` | `object[]` | Yes | The ordered steps of the workflow. |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  step: string,
+  inputs?: {
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  name?: string | null | null,
+  description?: string | null | null,
+  type?: string | null,
+  app_id?: string | null | null,
+  steps?: {
+    step?: string | null,
+    name?: string | null | null,
+    inputs?: {
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

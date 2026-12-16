@@ -1,0 +1,72 @@
+displayName: Hireflix
+description: "Manage video interview positions, invite candidates, review results and configure signed Hireflix webhooks."
+category: hr
+domain: hireflix.com
+recommendedAuth: api_key
+overviewNote: |
+  An administrator can create a key under Account → API Keys. The [GraphQL API](https://docs.hireflix.com/tech/quickstart) gives that key access to the whole account. Treat interview links, transcripts and candidate details as private.
+  Use interviews.list with a position ID. Start with an empty lastCursor and keep passing back lastCursor until results is empty. Set disableNotifications to true to invite without sending a message.
+  Register an HTTPS destination in Profile → Webhooks or via webhooks.create. Store the company signing secret with set_webhook_signature. Preserve the exact JSON bytes and X-Hireflix-Signature. [Verify every delivery](https://docs.hireflix.com/tech/webhooks/validate-webhook-events) and deduplicate retries. The six receivers expose interview IDs and stages and strip candidate details.
+  Store each API key on its account. The key option only applies when the SDK confirms the default tenant has no explicit account. Use readonly mode to block changes. For a held operation, share the confirmation URL with an approver and wait for a decision before continuing.
+examples:
+  read:
+    path: account.get
+    args: {}
+  write:
+    path: positions.create
+    args: {"input": {"name": "Designer", "steps": [{"QA": {"title": "Describe a recent project", "answerFormat": {"video": {}}}}]}}
+apiExamples:
+  account.get:
+    args: {}
+  positions.list:
+    args: {}
+  positions.get:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  positions.create:
+    args: {"input": {"name": "Designer", "steps": [{"QA": {"title": "Describe a recent project", "answerFormat": {"video": {}}}}]}}
+  positions.update:
+    args: {"positionId": "aaaaaaaaaaaaaaaaaaaaaaaa", "name": "Designer", "tags": ["design"]}
+  positions.archive:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  positions.delete:
+    args: {"positionId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  interviews.list:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa", "lastCursor": "", "limit": 20}
+  interviews.get:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  interviews.tracking:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  interviews.invite:
+    args: {"positionId": "aaaaaaaaaaaaaaaaaaaaaaaa", "email": "candidate@example.org", "firstName": "Sam", "disableNotifications": true}
+  interviews.shortlist:
+    args: {"interviewId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  interviews.discard:
+    args: {"interviewId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  interviews.score:
+    args: {"interviewId": "aaaaaaaaaaaaaaaaaaaaaaaa", "score": 4.5}
+  interviews.comment:
+    args: {"interviewId": "aaaaaaaaaaaaaaaaaaaaaaaa", "comment": "Review sample work."}
+  interviews.share:
+    args: {"interviewId": "aaaaaaaaaaaaaaaaaaaaaaaa", "durationInDays": 7}
+  interviews.delete:
+    args: {"interviewId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  templates.list:
+    args: {}
+  templates.get:
+    args: {"templateId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  templates.clone:
+    args: {"templateId": "aaaaaaaaaaaaaaaaaaaaaaaa", "name": "Welcome"}
+  templates.update:
+    args: {"input": {"id": "aaaaaaaaaaaaaaaaaaaaaaaa", "name": "Welcome", "subject": {"blocks": [], "entityMap": {}}, "body": {"blocks": [], "entityMap": {}}}}
+  webhooks.list:
+    args: {}
+  webhooks.get:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  webhooks.logs:
+    args: {"webhookId": "aaaaaaaaaaaaaaaaaaaaaaaa"}
+  webhooks.create:
+    args: {"url": "https://example.org/events", "events": ["INTERVIEW_FINISH"]}
+  webhooks.update:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa", "url": "https://example.org/events", "events": ["INTERVIEW_FINISH"], "active": true}
+  webhooks.delete:
+    args: {"id": "aaaaaaaaaaaaaaaaaaaaaaaa"}

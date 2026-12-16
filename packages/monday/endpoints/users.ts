@@ -16,7 +16,7 @@ export const list: MondayEndpoints['usersList'] = async (ctx, input) => {
 				is_guest
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			limit: input.limit,
 			page: input.page,
@@ -46,7 +46,7 @@ export const get: MondayEndpoints['usersGet'] = async (ctx, input) => {
 				is_guest
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ userId: input.user_id },
 	);
 

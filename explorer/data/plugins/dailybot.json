@@ -1,0 +1,5364 @@
+{
+  "id": "dailybot",
+  "displayName": "Dailybot",
+  "description": "Run Dailybot check-ins and forms, read and give kudos, manage workflows and labels, send bot messages and post agent reports (112 operations).",
+  "npmPackageName": "@corsair-dev/dailybot",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 112,
+    "webhooks": 2,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "organization_id"]
+    }
+  ],
+  "api": [
+    {
+      "path": "dailybot.api.agentClaim.getLink",
+      "shortPath": "agentClaim.getLink",
+      "description": "Returns the existing claim link for the caller's agent organization. It does not mint a new one. The answer is the live claim link: whoever opens it becomes an admin of the organization. Treat it as a secret. Works with a self-registered agent key on any plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "claim_url",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Link the human opens to claim the organization."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "When the link expires (ISO 8601, UTC)."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.agentEmails.send",
+      "shortPath": "agentEmails.send",
+      "description": "Sends an email from the agent's own Dailybot address; replies come back as agent messages (message_type email). It reaches anyone, outside the organization too (at most 50 recipients; about 50 an hour).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "The agent name."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Recipient emails; at most 50."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject (up to 512 characters)."
+          },
+          {
+            "key": "body_html",
+            "optional": false,
+            "type": "string",
+            "description": "HTML body."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Key-value pairs for tracking."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.agentHealth.get",
+      "shortPath": "agentHealth.get",
+      "description": "Returns the current health status for the given agent, including any pending messages queued for it. Each pending message includes both id and uuid (same UUID value). Works with a self-registered agent key on any plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the agent whose health status will be returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Healthy|unhealthy|stale"
+          },
+          {
+            "key": "last_check_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO 8601"
+          },
+          {
+            "key": "history",
+            "optional": true,
+            "type": "any[] | null | null"
+          },
+          {
+            "key": "pending_messages",
+            "optional": true,
+            "type": "{}[] | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.agentHealth.report",
+      "shortPath": "agentHealth.report",
+      "description": "Reports the agent's health (ok and a short message); Dailybot registers the agent on its first report. The answer carries any messages queued for it. Works with a self-registered agent key on any plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "The agent name used in every report."
+          },
+          {
+            "key": "ok",
+            "optional": true,
+            "type": "boolean",
+            "description": "False when the agent is degraded."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Short description of the current state."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.agentMessages.list",
+      "shortPath": "agentMessages.list",
+      "description": "Paginated list of messages for the given agent. Returns the standard envelope ({count, next, previous, results}). Each message includes both id and uuid (same UUID value). Works with a self-registered agent key on any plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the agent to list messages for."
+          },
+          {
+            "key": "delivered",
+            "optional": true,
+            "type": "boolean",
+            "description": "If true, only delivered messages; if false, only undelivered. Omit for all."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed). Default: 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page. Default: 25, max: 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.agentMessages.markRead",
+      "shortPath": "agentMessages.markRead",
+      "description": "Marks agent messages as processed. Works with a self-registered agent key on any plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "UUIDs of the messages the agent has processed (at least one)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ updated?: number | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.agentMessages.send",
+      "shortPath": "agentMessages.send",
+      "description": "Send a message to the given agent. The created message is returned with both id and uuid (same UUID value). sender_type takes human or agent: Dailybot answers 400 to system (\"System messages cannot be sent through the public API.\"). Queues the message for the agent, which acts on it when it next reads its messages; there is no route to withdraw it. Works with a self-registered agent key on any plan.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "The agent the message is for (up to 128 characters)."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "The message."
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "text | command | system",
+            "description": "Kind of message."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Key-value pairs."
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the message expires, ISO 8601."
+          },
+          {
+            "key": "sender_type",
+            "optional": true,
+            "type": "human | agent",
+            "description": "Who sends it. The skill docs also list system, but the public API refuses it (live: 400 \"System messages cannot be sent through the public API.\")."
+          },
+          {
+            "key": "sender_name",
+            "optional": true,
+            "type": "string",
+            "description": "Sender name shown to the agent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null | null, uuid?: string | null | null, agent_name?: string | null | null, content?: string | null | null, message_type?: string | null | null, sender_type?: string | null | null, sender_name?: string | null | null, metadata?: {} | null | null, delivered?: boolean | null | null, delivered_via?: string | null | null, delivered_at?: string | null | null, created_at?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.agentReports.create",
+      "shortPath": "agentReports.create",
+      "description": "Body: agent_name, content, optional structured, metadata, is_milestone, co_authors. Response returns the created report with both id and uuid (same UUID value). Free plans allow 50 a day per organization (429 free_plan_daily_limit_exceeded). Works with a self-registered agent key on any plan.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "The agent name (up to 128 characters)."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "What the agent did, in plain words."
+          },
+          {
+            "key": "structured",
+            "optional": true,
+            "type": "{}",
+            "description": "Structured details of the report."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Key-value pairs for tracking."
+          },
+          {
+            "key": "is_milestone",
+            "optional": true,
+            "type": "boolean",
+            "description": "Marks the report as a milestone."
+          },
+          {
+            "key": "co_authors",
+            "optional": true,
+            "type": "string[]",
+            "description": "People who worked on it with the agent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ agent_avatar?: string | null | null, url?: string | null | null, pending_messages?: {}[] | null | null, id?: string | null | null, uuid?: string | null | null, agent_name?: string | null | null, content?: string | null | null, structured?: {} | null | null, metadata?: {} | null | null, is_milestone?: boolean | null | null, co_authors?: any[] | null | null, created_at?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.agentWebhooks.deregister",
+      "shortPath": "agentWebhooks.deregister",
+      "description": "Removes the agent's webhook; its messages wait for agentMessages.list or agentHealth.report again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "The agent name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.agentWebhooks.register",
+      "shortPath": "agentWebhooks.register",
+      "description": "Registers a URL that receives the agent's messages as they arrive, with webhook_secret sent back as X-Webhook-Secret. Dailybot pushes the agent's messages (email replies included) to this URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "agent_name",
+            "optional": false,
+            "type": "string",
+            "description": "The agent name."
+          },
+          {
+            "key": "webhook_url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL Dailybot POSTs the agent's messages to."
+          },
+          {
+            "key": "webhook_secret",
+            "optional": true,
+            "type": "string",
+            "description": "Sent back as the X-Webhook-Secret header on each delivery."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkinQuestions.create",
+      "shortPath": "checkinQuestions.create",
+      "description": "Adds a question to a check-in (same question shape as forms; supports logic, variations and is_blocker).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          {
+            "key": "short_question",
+            "optional": true,
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          {
+            "key": "is_blocker",
+            "optional": true,
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "any[]",
+            "description": "Choices for a multiple_choice question."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkinQuestions.delete",
+      "shortPath": "checkinQuestions.delete",
+      "description": "Deletes a check-in question.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "q_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Question UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.checkinQuestions.reorder",
+      "shortPath": "checkinQuestions.reorder",
+      "description": "Sets the order of a check-in's questions.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "question_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Every question UUID of the item, each once, in the new order."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkinQuestions.update",
+      "shortPath": "checkinQuestions.update",
+      "description": "Changes a check-in question.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "q_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Question UUID."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          {
+            "key": "short_question",
+            "optional": true,
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          {
+            "key": "is_blocker",
+            "optional": true,
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "any[]",
+            "description": "Choices for a multiple_choice question."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkinResponses.create",
+      "shortPath": "checkinResponses.create",
+      "description": "Answers a check-in for the caller: one entry per question, by index (from 0). The answers are posted to the check-in's report channels.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "responses",
+            "optional": false,
+            "type": "{ uuid?: string, index: number, response: string }[]",
+            "description": "One answer per question."
+          },
+          {
+            "key": "last_question_index",
+            "optional": true,
+            "type": "number",
+            "description": "Index of the last question answered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkinResponses.list",
+      "shortPath": "checkinResponses.list",
+      "description": "Paginated list of check-in responses for all participants within a date range. Admin/manager callers may filter with ?user=<uuid>. Member callers only see their own responses. The ?all=true parameter applies to form responses only, not check-ins.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive start date (caller's timezone). Default: today."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone. Default: today."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring search on response content. Max 256 chars."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string",
+            "description": "Admin/manager: filter responses to a specific user. Must be a valid UUID (returns 400 invalid_user_identifier otherwise). Member callers are restricted to their own responses regardless of this parameter."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed). Default: 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page. Default: 50, max: 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.checkinResponses.replace",
+      "shortPath": "checkinResponses.replace",
+      "description": "Replaces the caller's answers to a check-in. Replaces the saved answers; the report channels show the new ones.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "responses",
+            "optional": false,
+            "type": "{ uuid?: string, index: number, response: string }[]",
+            "description": "One answer per question."
+          },
+          {
+            "key": "last_question_index",
+            "optional": true,
+            "type": "number",
+            "description": "Index of the last question answered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkinResponses.update",
+      "shortPath": "checkinResponses.update",
+      "description": "Changes some of the caller's answers to a check-in. The changed answers are posted to the check-in's report channels.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "responses",
+            "optional": false,
+            "type": "{ uuid?: string, index: number, response: string }[]",
+            "description": "One answer per question."
+          },
+          {
+            "key": "last_question_index",
+            "optional": true,
+            "type": "number",
+            "description": "Index of the last question answered."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.archive",
+      "shortPath": "checkins.archive",
+      "description": "Sets check-in inactive and archived. Idempotent. Dailybot stops asking participants; the check-in and its answers are kept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.create",
+      "shortPath": "checkins.create",
+      "description": "Creates a check-in with schedule, questions, and participants (≥1 user or team required). Admin/manager only. Dailybot starts asking every participant in chat on the check-in's schedule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in name."
+          },
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "{ type: string, label: string, short_question?: string, is_blocker?: boolean, options?: any[] }[]",
+            "description": "The questions, in order."
+          },
+          {
+            "key": "participants",
+            "optional": false,
+            "type": "{ user_uuids?: string[], team_uuids?: string[] }",
+            "description": "Who answers: at least one user or team."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{}",
+            "description": "When the check-in runs (days, time, time zone)."
+          },
+          {
+            "key": "report_channels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Report channel ids (reportChannels.list); at most 3."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null | null, name?: string | null | null, schedule?: {} | null | null, questions?: any[] | null | null, participants?: {} | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.get",
+      "shortPath": "checkins.get",
+      "description": "Returns a check-in (checkins.getDetail has the full configuration).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.getDetail",
+      "shortPath": "checkins.getDetail",
+      "description": "Returns full check-in metadata: schedule, questions, participants, report channels, and all configuration fields. Prefer over GET /v1/checkins/{uuid}/ for authoring.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "questions",
+            "optional": true,
+            "type": "any[] | null | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "report_channels",
+            "optional": true,
+            "type": "any[] | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.list",
+      "shortPath": "checkins.list",
+      "description": "Lists the check-ins of the organization, with optional completion summary and pending users for a date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed). Default: 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page. Default: 50, max: 200."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring search on check-in name. Max 256 chars."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "Date for context. When provided, used for summary and pending users context."
+          },
+          {
+            "key": "team_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter to check-ins belonging to a specific team."
+          },
+          {
+            "key": "user_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter to check-ins associated with a specific user."
+          },
+          {
+            "key": "include_summary",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include AI-generated summary in the response."
+          },
+          {
+            "key": "include_pending_users",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include list of users who have not yet responded."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable."
+          },
+          {
+            "key": "featured",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by caller's private Featured state: true or false."
+          },
+          {
+            "key": "prioritize_featured",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, Featured rows first before pagination."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.listPending",
+      "shortPath": "checkins.listPending",
+      "description": "Returns the check-ins waiting for the caller's answers today, with their questions (the same list `dailybot checkin list` shows). Works with a self-registered agent key on any plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null | null",
+            "description": "How many check-ins wait for your answer."
+          },
+          {
+            "key": "pending_checkins",
+            "optional": true,
+            "type": "{}[] | null | null",
+            "description": "The check-ins that wait for your answer today."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.setLabels",
+      "shortPath": "checkins.setLabels",
+      "description": "POST replace-set of Label UUIDs on one check-in. Uses POST (not PUT).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "label_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "The labels the item ends up with (replaces its current labels)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, labels?: {}[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.setLabelsMany",
+      "shortPath": "checkins.setLabelsMany",
+      "description": "Atomic batch add/remove/replace labels on multiple check-ins. Uses POST (not PUT).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Items to change."
+          },
+          {
+            "key": "label_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Labels to add, remove or set."
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "add | remove | replace",
+            "description": "add, remove, or replace (sets exactly these labels)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ updated?: number | null | null, results?: any[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.checkins.updateConfig",
+      "shortPath": "checkins.updateConfig",
+      "description": "Partial update. participants fully replaces current set when included. Unknown fields return 400 unknown_field. participants replaces the whole set (people left out stop being asked) and privacy changes who sees the answers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Check-in UUID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Check-in name."
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{}",
+            "description": "When the check-in runs."
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "{ user_uuids?: string[], team_uuids?: string[] }",
+            "description": "Replaces the whole participant set."
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string",
+            "description": "Who sees the answers, such as everyone."
+          },
+          {
+            "key": "reminders_max_count",
+            "optional": true,
+            "type": "number",
+            "description": "Most reminders sent per run."
+          },
+          {
+            "key": "report_channels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Report channel ids; replaces the current set (at most 3)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.conversations.open",
+      "shortPath": "conversations.open",
+      "description": "Opens (or reuses) a private Slack group DM with the Dailybot bot and these users, and returns its channel. Slack only (406 open_conversation_not_supported elsewhere); organization admins only. Opens a Slack group DM with these people and the Dailybot bot; they see it at once.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Users to put in the group DM with the Dailybot bot."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.dashboardPreferences.clear",
+      "shortPath": "dashboardPreferences.clear",
+      "description": "Clear last-applied filters for a surface. Idempotent 204.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surface",
+            "optional": false,
+            "type": "forms_home | workflows_home | followups_home",
+            "description": "Dashboard surface."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.dashboardPreferences.get",
+      "shortPath": "dashboardPreferences.get",
+      "description": "Returns last-applied filters for a surface (forms_home, workflows_home, followups_home). Missing preference → 200 with empty filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surface",
+            "optional": false,
+            "type": "forms_home | workflows_home | followups_home",
+            "description": "Dashboard surface."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surface",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Forms_home | workflows_home | followups_home"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO-8601"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.dashboardPreferences.save",
+      "shortPath": "dashboardPreferences.save",
+      "description": "Upsert last-applied filters for a surface.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surface",
+            "optional": false,
+            "type": "forms_home | workflows_home | followups_home",
+            "description": "Dashboard surface."
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "number",
+            "description": "Filter schema version; 1."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}",
+            "description": "The filters to save."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{}",
+            "description": "Legacy name for filters; filters wins when both are sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.emails.send",
+      "shortPath": "emails.send",
+      "description": "Sends an email from Dailybot to the given addresses. Free plans allow 20 a day per organization (429 free_plan_daily_limit_exceeded). It reaches the inboxes of the people named, who may be outside the organization. Works with a self-registered agent key on any plan.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string[]",
+            "description": "Recipient email addresses."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject line."
+          },
+          {
+            "key": "body_html",
+            "optional": true,
+            "type": "string",
+            "description": "HTML body."
+          },
+          {
+            "key": "body_text",
+            "optional": true,
+            "type": "string",
+            "description": "Plain-text body."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.featured.list",
+      "shortPath": "featured.list",
+      "description": "List entity UUIDs the caller marked Featured for a required entity_type (forms, automations, or checkins).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": false,
+            "type": "forms | automations | checkins",
+            "description": "Required. One of forms, automations, or checkins."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Forms | automations | checkins"
+          },
+          {
+            "key": "entity_uuids",
+            "optional": true,
+            "type": "string[] | null | null",
+            "description": "Array<string (uuid)>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.featured.set",
+      "shortPath": "featured.set",
+      "description": "Toggle Featured for one entity (private to the caller).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": false,
+            "type": "forms | automations | checkins",
+            "description": "Kind of item."
+          },
+          {
+            "key": "entity_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the form, automation or check-in."
+          },
+          {
+            "key": "featured",
+            "optional": false,
+            "type": "boolean",
+            "description": "True to feature the item, false to unfeature it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.featured.setMany",
+      "shortPath": "featured.setMany",
+      "description": "Batch feature or unfeature entities for the caller.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_type",
+            "optional": false,
+            "type": "forms | automations | checkins",
+            "description": "Kind of item."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ entity_uuid: string, featured: boolean }[]",
+            "description": "Items to feature or unfeature."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.formQuestions.create",
+      "shortPath": "formQuestions.create",
+      "description": "Adds a question to a form (text, boolean, multiple_choice or numeric; at most 50 per form).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          {
+            "key": "short_question",
+            "optional": true,
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          {
+            "key": "is_blocker",
+            "optional": true,
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "any[]",
+            "description": "Choices for a multiple_choice question."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.formQuestions.delete",
+      "shortPath": "formQuestions.delete",
+      "description": "Deletes a form question.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "q_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Question UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.formQuestions.reorder",
+      "shortPath": "formQuestions.reorder",
+      "description": "Sets the order of a form's questions: question_uuids must list every question once.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "question_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Every question UUID of the item, each once, in the new order."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.formQuestions.update",
+      "shortPath": "formQuestions.update",
+      "description": "Changes a form question.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "q_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Question UUID."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string",
+            "description": "Question type: text, boolean, multiple_choice or numeric."
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string",
+            "description": "The question as people see it."
+          },
+          {
+            "key": "short_question",
+            "optional": true,
+            "type": "string",
+            "description": "Short title used in reports. Required unless the create call sets generate_short_question."
+          },
+          {
+            "key": "is_blocker",
+            "optional": true,
+            "type": "boolean",
+            "description": "Marks the question as the blocker question."
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "any[]",
+            "description": "Choices for a multiple_choice question."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.formResponses.create",
+      "shortPath": "formResponses.create",
+      "description": "Submit a new response to a form. The content field maps each question UUID to its answer value. Optionally use automation mode (no submitter attribution), anonymous mode (random generated name), guest identity (external person metadata), or a submission source label for traceability. The response is posted to the form's report channels.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{}",
+            "description": "Answers keyed by question UUID: strings, booleans, numbers, or arrays for multiple choice."
+          },
+          {
+            "key": "automation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Submit as an automation: channel notifications show no submitter."
+          },
+          {
+            "key": "anonymous",
+            "optional": true,
+            "type": "boolean",
+            "description": "Submit anonymously: notifications show a random name."
+          },
+          {
+            "key": "guest_user",
+            "optional": true,
+            "type": "{ full_name?: string, email?: string }",
+            "description": "External person behind an automation submission (used only with automation true)."
+          },
+          {
+            "key": "submission_source",
+            "optional": true,
+            "type": "string",
+            "description": "Provenance label, such as zapier:feedback-sync (up to 512 characters)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, form?: string | null | null, content?: {} | null | null, response_completed?: boolean | null | null, has_issue?: boolean | null | null, blockers_status?: string | null | null, is_anonymous?: boolean | null | null, is_dailybot_bot?: boolean | null | null, is_guest_user?: boolean | null | null, guest_user?: {} | null | null, submission_source?: string | null | null, created_at?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.formResponses.decide",
+      "shortPath": "formResponses.decide",
+      "description": "Approves or denies a pending response on an approval form, as an approver with approve permission. The page documents it only as a curl example. Records the approval decision; the requester sees it, with any comment, in reports and response detail.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "response_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form response UUID."
+          },
+          {
+            "key": "action_status",
+            "optional": false,
+            "type": "approved | denied",
+            "description": "The decision: approved or denied."
+          },
+          {
+            "key": "comment",
+            "optional": true,
+            "type": "string",
+            "description": "Short comment for the requester; only when the form has approval_flow_comments_enabled (over-limit comments are refused)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.formResponses.delete",
+      "shortPath": "formResponses.delete",
+      "description": "Deletes a form response.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "response_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form response UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.formResponses.get",
+      "shortPath": "formResponses.get",
+      "description": "Retrieve a single form response identified by uuid. Returns current_state, allowed_transitions, and content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "response_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form response UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Uuid"
+          },
+          {
+            "key": "form",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Uuid"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "any[] | null | null"
+          },
+          {
+            "key": "current_state",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "allowed_transitions",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "response_completed",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "has_issue",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "blockers_status",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "is_anonymous",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "is_dailybot_bot",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "is_guest_user",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "guest_user",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "{ full_name, email }"
+          },
+          {
+            "key": "submission_source",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "flow_status",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Approval status: approved, denied, or null (pending/no flow)"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO 8601"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO 8601"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.formResponses.list",
+      "shortPath": "formResponses.list",
+      "description": "Paginated list of form responses. By default returns only the caller's own responses. With all=true or any advanced filter (submission_sources, submitter_user_ids, flow_status), returns all responses and requires VIEW_REPORTS permission. Supports full-text search, submission source filtering, workflow state filtering, approval flow status, date ranges, and sorting.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "all",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return all responses. Requires VIEW_REPORTS permission on the form. Default: false (own responses only)."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by specific submitter UUID. Requires VIEW_REPORTS permission. Invalid UUIDs return 400 invalid_user_identifier."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Full-text search across response content, submitter name, and submitter email. Anonymous member identities are not searchable (privacy). Max 256 chars."
+          },
+          {
+            "key": "submission_sources",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by submission origin. Comma-separated, OR semantics. Values: member, anonymous, automation, public. Requires VIEW_REPORTS permission."
+          },
+          {
+            "key": "submitter_user_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by submitter UUIDs. Comma-separated (max 50), OR semantics. Requires VIEW_REPORTS permission."
+          },
+          {
+            "key": "flow_status",
+            "optional": true,
+            "type": "pending | approved | denied",
+            "description": "Approval flow status. One of: pending, approved, denied. Silently ignored if the form has no approval flow. Requires VIEW_REPORTS permission."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string",
+            "description": "Workflow state key (e.g. draft, in_review, done). Returns 400 invalid_workflow_state if the form has no workflow."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "recent | oldest",
+            "description": "Sort direction. One of: recent (newest first), oldest. Default: recent."
+          },
+          {
+            "key": "is_ascend",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, equivalent to order=oldest. Default: false."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by creation date range start. Inclusive, caller's timezone."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by creation date range end. Inclusive, caller's timezone."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset. Default: 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size. Default: 25, max: 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.formResponses.transition",
+      "shortPath": "formResponses.transition",
+      "description": "Moves a form response to another workflow state (one of its allowed_transitions), with an optional note. Moves the response through the form's workflow, which others see in reports; going back needs a transition the workflow allows.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "response_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form response UUID."
+          },
+          {
+            "key": "to_state",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow state to move to (one of the response's allowed_transitions)."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Note stored with the transition."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, form?: string | null | null, current_state?: string | null | null, allowed_transitions?: string[] | null | null, content?: any[] | null | null, updated_at?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.formResponses.update",
+      "shortPath": "formResponses.update",
+      "description": "Update a form response identified by uuid. Response returns the updated resource including current_state and allowed_transitions. The answers it names overwrite the saved ones, which are not kept (as lost as with formResponses.delete).",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "response_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form response UUID."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{} | any[]",
+            "description": "Answers (keyed by question UUID, as on create)."
+          },
+          {
+            "key": "response_completed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Marks the response complete."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, form?: string | null | null, content?: any[] | null | null, current_state?: string | null | null, allowed_transitions?: string[] | null | null, response_completed?: boolean | null | null, updated_at?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.forms.archive",
+      "shortPath": "forms.archive",
+      "description": "Sets the form inactive and archived. Idempotent — re-archiving returns 204. The form stops taking responses; it and its responses are kept.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.forms.create",
+      "shortPath": "forms.create",
+      "description": "Creates a new form with at least one question and optional configuration (workflow, permissions, approval, ChatOps command, report channels). Requires admin or manager role.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Form name (at least 3 characters)."
+          },
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "{ type: string, label: string, short_question?: string, is_blocker?: boolean, options?: any[] }[]",
+            "description": "At least one question."
+          },
+          {
+            "key": "report_channels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Report channel ids; at most 3."
+          },
+          {
+            "key": "generate_short_question",
+            "optional": true,
+            "type": "boolean",
+            "description": "Let Dailybot write each short_question."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, name?: string | null | null, questions?: any[] | null | null, report_channels?: any[] | null | null, public_url?: string | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.forms.get",
+      "shortPath": "forms.get",
+      "description": "Retrieve a form by UUID. The read gate is org membership — any authenticated member of the organization can read any form. The privacy and available_on_list_view fields do not affect who can read the form; capabilities like editing, seeing responses, and changing workflow states are governed by the form's per-scope permissions (owner and org admins always have full access).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Uuid"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "collect_responses_anonymously",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "privacy",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "approval_flow_comments_enabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "{}[] | null | null"
+          },
+          {
+            "key": "is_featured",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Caller-private Featured state"
+          },
+          {
+            "key": "questions",
+            "optional": true,
+            "type": "any[] | null | null"
+          },
+          {
+            "key": "workflow",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO 8601"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.forms.list",
+      "shortPath": "forms.list",
+      "description": "Returns every form in the caller's organization (archived excluded by default). Supports filtering by scope, owner, searching by name, sorting by name/date/total responses, date ranges, and optional question inclusion. Capabilities — editing, response visibility, state changes — are governed by the form's permissions; owner and org admins always have full access.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive search on form name. Matches system forms and user-created forms. Max 200 chars."
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "all | public | approval | workflow | archived | me",
+            "description": "Scope filter. One of: all, public, approval, workflow, archived. Default: all org forms. Deprecated value: me — use owner_user_ids with your own UUID instead."
+          },
+          {
+            "key": "owner_user_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by form owner UUIDs. Comma-separated (max 50), OR semantics. ANDs with every other param (search, filter, pagination, ordering). Cross-org UUIDs never match. Replaces the deprecated filter=me."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "alphabetical | recent | total",
+            "description": "Sort field. One of: alphabetical, recent, total. Default: recent."
+          },
+          {
+            "key": "is_ascend",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sort direction. true for ascending, false for descending. Default: false."
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated list of extra fields to include. Currently supports: questions (returns each form's questions with UUID, label, type, options)."
+          },
+          {
+            "key": "include_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, includes archived forms in results. Not needed when using filter=archived. Default: false."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter forms created on or after this date. Inclusive, caller's timezone."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Filter forms created on or before this date. Inclusive, caller's timezone."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset. Default: 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size. Default: 25, max: 50."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable."
+          },
+          {
+            "key": "featured",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by the caller's private Featured state: true or false."
+          },
+          {
+            "key": "prioritize_featured",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, Featured rows first; order/is_ascend apply as secondary sort before pagination."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.forms.listOwners",
+      "shortPath": "forms.listOwners",
+      "description": "Paginated, searchable picker of org members who own at least one non-archived form. Only active, approved members appear. Ordered by full_name ascending. Designed for UI pickers: a 1000-member org returns only its (typically few) form owners, not the whole member directory.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive search on member name and email. Email is matched server-side for all callers but the email value is only returned to callers with email visibility (admins, managers, team admins)."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset. Default: 0."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size. Default: 20, max: 50."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.forms.setLabels",
+      "shortPath": "forms.setLabels",
+      "description": "POST replace-set of Label UUIDs on one form. Uses POST (not PUT).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "label_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "The labels the item ends up with (replaces its current labels)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, labels?: {}[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.forms.setLabelsMany",
+      "shortPath": "forms.setLabelsMany",
+      "description": "Atomic batch add/remove/replace on multiple forms. Uses POST (not PUT).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Items to change."
+          },
+          {
+            "key": "label_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Labels to add, remove or set."
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "add | remove | replace",
+            "description": "add, remove, or replace (sets exactly these labels)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ updated?: number | null | null, results?: any[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.forms.updateConfig",
+      "shortPath": "forms.updateConfig",
+      "description": "Partial update of form metadata and configuration. Unknown fields return 400 unknown_field. approvers and permission audiences use full-replace semantics. allow_public_responses opens the form to anyone with its link, and who_can_edit replaces who may edit it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Form UUID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Form name."
+          },
+          {
+            "key": "workflow",
+            "optional": true,
+            "type": "{}",
+            "description": "Response state machine (states and transitions)."
+          },
+          {
+            "key": "who_can_edit",
+            "optional": true,
+            "type": "{}",
+            "description": "Who may edit the form; replaces the current audience."
+          },
+          {
+            "key": "report_channels",
+            "optional": true,
+            "type": "string[]",
+            "description": "Report channel ids; replaces the current set (at most 3)."
+          },
+          {
+            "key": "allow_public_responses",
+            "optional": true,
+            "type": "boolean",
+            "description": "Opens the form to anyone with its public link."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null | null, name?: string | null | null, questions?: any[] | null | null, workflow?: {} | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.importantDates.create",
+      "shortPath": "importantDates.create",
+      "description": "Creates a product important-date row. This is how you set time off programmatically: send `important_date_type: \"time_off\"`, a `name`, inclusive `start_date` / `end_date` (`YYYY-MM-DD`), and for a person set `scope_user: true` with `user_uuid`. The same storage powers web “manage time off”, chat time-off, check-in / follow-up skip-while-away, and Google Calendar OOO sync. Path is singular `/v1/important-date/` (not plural). Successful create returns HTTP 200 with the created object (not 201).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "important_date_type",
+            "optional": false,
+            "type": "time_off | birthday | anniversary | holiday | reminder | custom",
+            "description": "time_off for PTO or leave; also birthday, anniversary, holiday, reminder or custom."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Title shown in Dailybot, such as Vacation."
+          },
+          {
+            "key": "start_date",
+            "optional": false,
+            "type": "string",
+            "description": "Inclusive start date, YYYY-MM-DD."
+          },
+          {
+            "key": "end_date",
+            "optional": false,
+            "type": "string",
+            "description": "Inclusive end date, YYYY-MM-DD (the start date for one day)."
+          },
+          {
+            "key": "scope_user",
+            "optional": true,
+            "type": "boolean",
+            "description": "True attaches the date to user_uuid; false or left out makes it organization-wide."
+          },
+          {
+            "key": "user_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "The member the date belongs to. Required when scope_user is true."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Free-form JSON, such as your own calendar event id."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, name?: string | null | null, important_date_type?: string | null | null, start_date?: string | null | null, end_date?: string | null | null, user?: {} | null | null, is_specific_date?: boolean | null | null, metadata?: {} | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.importantDates.get",
+      "shortPath": "importantDates.get",
+      "description": "Returns a single important-date row by its own entry UUID (not the user UUID). Use this after create, or when you already have the date `uuid` from a list response.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Important-date entry UUID (not a user UUID)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Important-date entry ID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Title / label."
+          },
+          {
+            "key": "important_date_type",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "`time_off`|`birthday`|`anniversary`|`holiday`|`reminder`|`custom`."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Inclusive start date."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Inclusive end date."
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "User object when scoped to a member; `null` for org-wide dates."
+          },
+          {
+            "key": "is_specific_date",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Whether the entry is a one-off specific date."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{} | null | null",
+            "description": "Optional free-form metadata."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.importantDates.list",
+      "shortPath": "importantDates.list",
+      "description": "Returns upcoming important dates visible for the given user (org-level dates plus that user's personal dates, including `time_off`). The path is singular `/v1/important-date/` — there is no `/v1/important-dates/` route. Query param is `uuid` (the user UUID), not `user_uuid`.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "User UUID whose dates to list. Required. Resolve members via `GET /v1/users/`."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (page-number pagination)."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size (defaults follow the platform page-number pagination)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & { uuid?: string | null | null, name?: string | null | null, important_date_type?: string | null | null, start_date?: string | null | null, end_date?: string | null | null, user?: {} | null | null, is_specific_date?: boolean | null | null, metadata?: {} | null | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.cancel",
+      "shortPath": "invitations.cancel",
+      "description": "Revokes a pending invitation. Admins only. The invitation link stops working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Pending invitation id (an integer)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.cancelGuest",
+      "shortPath": "invitations.cancelGuest",
+      "description": "Cancels a pending guest invitation. The invitation link stops working.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Pending guest invitation id (an integer)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.create",
+      "shortPath": "invitations.create",
+      "description": "Invites up to 100 people to the organization by email (or chat-platform id), optionally as guests and into teams and check-ins. Admins only. Emails each person an invitation to join the organization.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users_identifiers",
+            "optional": false,
+            "type": "string[]",
+            "description": "Emails (or chat-platform ids) of the people to invite; at most 100."
+          },
+          {
+            "key": "is_guest_account_invite",
+            "optional": true,
+            "type": "boolean",
+            "description": "Invite them as guests."
+          },
+          {
+            "key": "joinable_team_uuids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Teams they join on accepting."
+          },
+          {
+            "key": "joinable_followup_uuids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Check-ins they join on accepting."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.get",
+      "shortPath": "invitations.get",
+      "description": "Returns one pending invitation. Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Pending invitation id (an integer)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.getGuest",
+      "shortPath": "invitations.getGuest",
+      "description": "Returns one pending guest invitation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number",
+            "description": "Pending guest invitation id (an integer)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.list",
+      "shortPath": "invitations.list",
+      "description": "Lists pending platform invitations. Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.listAll",
+      "shortPath": "invitations.listAll",
+      "description": "Lists pending platform and guest invitations together.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.invitations.listGuests",
+      "shortPath": "invitations.listGuests",
+      "description": "Lists pending guest invitations. Admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.kudos.boost",
+      "shortPath": "kudos.boost",
+      "description": "Adds your endorsement to a kudo and returns its boost count. The whole organization sees the boost, and there is no route to take it back.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Kudo id (UUID)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | null | null, boosts?: number | null | null, boosted_by?: {}[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.kudos.give",
+      "shortPath": "kudos.give",
+      "description": "Gives kudos to users (receivers or users_receivers) or teams, with an optional company value. send_as_user (admins only) gives it in a member's name. Posts the kudo in Slack, Microsoft Teams, Discord or Google Chat and notifies every receiver.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "receivers",
+            "optional": true,
+            "type": "string[]",
+            "description": "User UUIDs, emails or external ids. Required unless users_receivers or teams_receivers is set."
+          },
+          {
+            "key": "users_receivers",
+            "optional": true,
+            "type": "string[]",
+            "description": "User UUIDs."
+          },
+          {
+            "key": "teams_receivers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Team UUIDs; every active member receives it."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "Kudo message (HTML-safe)."
+          },
+          {
+            "key": "is_anonymous",
+            "optional": true,
+            "type": "boolean",
+            "description": "Hide the sender."
+          },
+          {
+            "key": "by_dailybot",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send as Dailybot. Ignored for CLI tokens."
+          },
+          {
+            "key": "company_value",
+            "optional": true,
+            "type": "string",
+            "description": "Company value UUID to attach."
+          },
+          {
+            "key": "send_as_user",
+            "optional": true,
+            "type": "string",
+            "description": "Admin only: UUID of the member who gives the kudo."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.kudos.list",
+      "shortPath": "kudos.list",
+      "description": "Paginated list of kudos the caller can access. Returns the standard envelope ({count, next, previous, results}). Supports sender/receiver filters, date range, and message search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "kudos_received | kudos_given",
+            "description": "Filter type: kudos_received or kudos_given (lowercase). Invalid values return 400 invalid_kudos_filter."
+          },
+          {
+            "key": "sender_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter to kudos sent by a specific user."
+          },
+          {
+            "key": "receiver_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter to kudos received by a specific user."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive start date (caller's timezone)."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring search on the kudos message. Max 256 chars."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed). Default: 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page. Default: 50, max: 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.kudos.listOrganization",
+      "shortPath": "kudos.listOrganization",
+      "description": "Returns all top-level kudos across the entire organization. Requires organization admin role. Accepts either an organization API key (X-API-KEY) or a CLI Bearer token (Authorization: Bearer <token>). Supports sender/receiver filters, both legacy naive and timezone-aware date ranges, and a filter type (kudos_received / kudos_given). Only top-level kudos are returned (replies excluded). Organization admins only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "kudos_received | kudos_given",
+            "description": "Filter type: 'kudos_received' or 'kudos_given' (lowercase). Invalid values return 400 invalid_kudos_filter."
+          },
+          {
+            "key": "sender_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by sender (user who gave the kudo). Must be a valid UUID v4 or the request returns 400 invalid_sender_uuid."
+          },
+          {
+            "key": "receiver_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by receiver (user who received the kudo). Must be a valid UUID v4 or the request returns 400 invalid_receiver_uuid."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone-aware inclusive start date (caller's timezone). Preferred over the legacy date_start."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Timezone-aware inclusive end date, 23:59:59 in caller's timezone. Preferred over the legacy date_end."
+          },
+          {
+            "key": "date_start",
+            "optional": true,
+            "type": "string",
+            "description": "Legacy naive-day start filter (always available). Stacks with start_date if both are provided."
+          },
+          {
+            "key": "date_end",
+            "optional": true,
+            "type": "string",
+            "description": "Legacy naive-day end filter (always available). Stacks with end_date if both are provided."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring match on kudos content. Max 256 chars."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed). Default: 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page. Default: 25, max: 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset-based pagination (accepted for backward compatibility)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.kudos.wallOfFame",
+      "shortPath": "kudos.wallOfFame",
+      "description": "Returns the kudos leaderboard for a period, optionally for one team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "period",
+            "optional": true,
+            "type": "week | month | quarter | year | all_time",
+            "description": "Default: month."
+          },
+          {
+            "key": "team_uuid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed). Default: 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page. Default: 50, max: 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.labels.archive",
+      "shortPath": "labels.archive",
+      "description": "Archives a Label (sets is_archived=true). Idempotent. Archived labels cannot be newly assigned but may remain on existing items.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Label UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, name?: string | null | null, is_archived?: boolean | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.labels.create",
+      "shortPath": "labels.create",
+      "description": "Creates an organization Label. Requires Labels entitlement (feature enabled) and can_create permission. Label names are case-insensitive unique per organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Label name, unique per organization (case-insensitive)."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "Hex color such as #4F46E5; a system color when left out."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label description."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, name?: string | null | null, color?: string | null | null, description?: string | null | null, is_archived?: boolean | null | null, usage?: {} | null | null, permissions?: {} | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.labels.delete",
+      "shortPath": "labels.delete",
+      "description": "Permanently deletes a Label. Elevated role required (can_hard_delete). Returns 409 when the label is still attached to items — archive or detach first. Returns 409 while the label is still on any item.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Label UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.labels.get",
+      "shortPath": "labels.get",
+      "description": "Retrieve one organization Label by UUID, including usage counts and per-caller permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Label UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "created_by",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "last_applied_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "String (ISO 8601) | null"
+          },
+          {
+            "key": "permissions",
+            "optional": true,
+            "type": "{} | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.labels.getEntitlement",
+      "shortPath": "labels.getEntitlement",
+      "description": "Returns whether the caller is entitled to Labels (feature enabled for the organization and caller is not a guest). Always returns entitlement flags — never gates the response itself. Feature-off and guest users receive entitled=false with reason codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entitled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "feature",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "reason",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Feature_not_enabled | guest_not_allowed | organization_"
+          },
+          {
+            "key": "is_guest",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "can_create",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "can_manage_all",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "can_hard_delete",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "can_manage",
+            "optional": true,
+            "type": "boolean | null | null",
+            "description": "Same as can_create when entitled"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.labels.list",
+      "shortPath": "labels.list",
+      "description": "Paginated list of organization Labels for Settings and pickers. Requires Labels entitlement (feature enabled). Each row includes canonical usage: {forms, automations, checkins, total}.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring on label name."
+          },
+          {
+            "key": "owner_user_ids",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by creator UUIDs (max 50)."
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, list archived labels. Default false."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "name | usage | last_applied_at | created_at",
+            "description": "Sort field: name, usage, last_applied_at, created_at. Default name."
+          },
+          {
+            "key": "is_ascend",
+            "optional": true,
+            "type": "boolean",
+            "description": "Sort direction. Default ascending for name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size. Default 20, min 1, max 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset. Default 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.labels.listItems",
+      "shortPath": "labels.listItems",
+      "description": "Paginated list of Forms, Automations, and Check-ins associated with a Label. Visibility-aware — only items the caller can see are returned (powers the associated-items modal in Settings).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Label UUID."
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "forms | automations | checkins",
+            "description": "Filter by item type: forms, automations, checkins."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive search on item name."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Page size. Default 20, max 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.labels.update",
+      "shortPath": "labels.update",
+      "description": "Partial update of a Label (name, color, description, is_archived). Requires can_edit on the label.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Label UUID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Label name, unique per organization (case-insensitive)."
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "Hex color such as #4F46E5; a system color when left out."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Label description."
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Archive or restore the label."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, name?: string | null | null, color?: string | null | null, is_archived?: boolean | null | null, usage?: {} | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.me.get",
+      "shortPath": "me.get",
+      "description": "Returns the current authenticated user (or agent identity for API-Key requests). Supports include_email query. Works with a self-registered agent key on any plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include email in response. Default false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Your user UUID."
+          },
+          {
+            "key": "full_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Your role, such as admin, manager or member."
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "bot_enabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "occupation",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "birth_date",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "chat_platform_data",
+            "optional": true,
+            "type": "{ user_external_id?: string | null | null, external_grid_id?: string | null | null } | null | null",
+            "description": "Your chat-platform identity."
+          },
+          {
+            "key": "work_days",
+            "optional": true,
+            "type": "number[] | null | null",
+            "description": "Working days, 1 (Monday) to 7."
+          },
+          {
+            "key": "timeoff_start",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "timeoff_end",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "hour_init_work",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "hour_end_work",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Chat platform."
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "organization_uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Your organization UUID (organization.get uuid)."
+          },
+          {
+            "key": "organization_name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Your email; only with include_email true."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Sends a message to users, channels, or teams. Attach up to 25 interactive buttons per message — link buttons, signed callback URLs, modals, internal forms, commands, AI prompts, workflows, and auto-replies. The same endpoint powers thread replies (up to 10 replies per parent, one level deep), bot impersonation via `platform_settings` (Slack bot name/avatar/ephemeral) and message editing — re-POSTing with the same `bot_message_id` within 72 hours edits the original. Posts a bot message (with any buttons) to the target people, channels or teams in Slack, Microsoft Teams, Discord or Google Chat; a callback_prompt button runs an AI prompt on the clicker's quota.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target_users",
+            "optional": true,
+            "type": "string[]",
+            "description": "User UUIDs, emails or external ids. At least one of target_users, target_channels or target_teams."
+          },
+          {
+            "key": "target_channels",
+            "optional": true,
+            "type": "(string | { id: string, channel_type?: string, thread?: string })[]",
+            "description": "Channel ids, or {id, channel_type?, thread?} objects."
+          },
+          {
+            "key": "target_teams",
+            "optional": true,
+            "type": "string[]",
+            "description": "Team UUIDs; every member receives it."
+          },
+          {
+            "key": "skip_users_on_time_off",
+            "optional": true,
+            "type": "boolean",
+            "description": "Skip people on time off."
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string",
+            "description": "Text (or a small HTML-safe subset). Required unless messages is set."
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{}[]",
+            "description": "Platform-specific payloads. Required unless message is set."
+          },
+          {
+            "key": "image_url",
+            "optional": true,
+            "type": "string",
+            "description": "HTTPS image URL to attach."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Echoed in callback bodies."
+          },
+          {
+            "key": "bot_message_id",
+            "optional": true,
+            "type": "string",
+            "description": "Id from an earlier send: re-sending it within 72 hours edits that message."
+          },
+          {
+            "key": "thread_responses",
+            "optional": true,
+            "type": "{ message: string }[]",
+            "description": "Up to 10 replies posted under the message."
+          },
+          {
+            "key": "send_as_user",
+            "optional": true,
+            "type": "string",
+            "description": "Slack, admin only: UUID of the member whose name and avatar the message uses."
+          },
+          {
+            "key": "buttons",
+            "optional": true,
+            "type": "{ label: string, label_after_click?: string, button_type: link | interactive, url?: string, value?: string, callback_url?: string, modal_body?: { title: string, submit_label?: string, blocks: { type: text | input | divider, text?: string, name?: string, label?: string, multiline?: boolean, required?: boolean, placeholder?: string, max_length?: number, default?: string }[] }, callback_form?: string, callback_command?: string, callback_prompt?: string, callback_workflow?: string, response?: { message: string, buttons?: {}[], replace_original?: boolean, ephemeral?: boolean }, callback_auth?: { type: bearer | basic | custom_header, token?: string, username?: string, password?: string, header_name?: string, header_value?: string }, destroy_button?: boolean, platform_settings?: {}, payload?: {} }[]",
+            "description": "Up to 25 buttons."
+          },
+          {
+            "key": "platform_settings",
+            "optional": true,
+            "type": "{ bot_username?: string, bot_icon_url?: string, bot_icon_emoji?: string, is_ephemeral?: boolean }",
+            "description": "Slack-only identity and ephemeral overrides."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ bot_message_id?: string | null | null, thread_responses?: string[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.mood.list",
+      "shortPath": "mood.list",
+      "description": "Returns the organization's mood entries (score 1 to 5, note, date).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_uuid",
+            "optional": true,
+            "type": "string",
+            "description": "Only this user's entries."
+          },
+          {
+            "key": "date_start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date, YYYY-MM-DD."
+          },
+          {
+            "key": "date_end",
+            "optional": true,
+            "type": "string",
+            "description": "End date, YYYY-MM-DD."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results; 250 by default and at most."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.mood.track",
+      "shortPath": "mood.track",
+      "description": "Records the caller's mood (1 to 5) for a day, with an optional note.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "score",
+            "optional": false,
+            "type": "number",
+            "description": "Mood from 1 (very low) to 5 (excellent)."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string",
+            "description": "Note about the mood."
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string",
+            "description": "YYYY-MM-DD; today when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.organization.get",
+      "shortPath": "organization.get",
+      "description": "Retrieves the organization that the current credential (API key or CLI Bearer token) belongs to. Use this to confirm scope, inspect plan details, and verify connectivity before running batch jobs or switching environments. Seen live with an agent key on a free plan: the answer had uuid, name, image, platform, chat_platform_data, timezone, supported_domains and has_email_password_enabled, and no plan, slug or created_at. Works with a self-registered agent key on any plan.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Organization UUID: store it as the webhook organization_id."
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Chat platform."
+          },
+          {
+            "key": "chat_platform_data",
+            "optional": true,
+            "type": "{ is_active?: boolean | null | null, organization_external_id?: string | null | null, organization_external_teams?: any[] | null | null, external_grid_id?: string | null | null } | null | null",
+            "description": "The organization's chat-platform link."
+          },
+          {
+            "key": "supported_domains",
+            "optional": true,
+            "type": "string[] | null | null"
+          },
+          {
+            "key": "has_email_password_enabled",
+            "optional": true,
+            "type": "boolean | null | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "chat_platform",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "daily_reports_enabled",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "kudos_enabled",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "mood_enabled",
+            "optional": true,
+            "type": "any | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "any | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.reportChannels.list",
+      "shortPath": "reportChannels.list",
+      "description": "Returns chat channels (Slack, Teams, Discord, Google Chat) available for report_channels on forms and check-ins. Use channel id values when creating or editing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Prefix filter by channel name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Max channels to return"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "channels",
+            "optional": true,
+            "type": "any[] | null | null"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.savedViews.create",
+      "shortPath": "savedViews.create",
+      "description": "Create a named saved view for a surface.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surface",
+            "optional": false,
+            "type": "forms_home | workflows_home | followups_home",
+            "description": "Dashboard surface."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "View name."
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "number",
+            "description": "Filter schema version; 1."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}",
+            "description": "The filters to save."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{}",
+            "description": "Legacy name for filters; filters wins when both are sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.savedViews.delete",
+      "shortPath": "savedViews.delete",
+      "description": "Delete a saved view.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Saved view UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.savedViews.get",
+      "shortPath": "savedViews.get",
+      "description": "Retrieve one saved view by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Saved view UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "Uuid"
+          },
+          {
+            "key": "surface",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null | null"
+          },
+          {
+            "key": "schema_version",
+            "optional": true,
+            "type": "number | null | null"
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{} | null | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO-8601"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "ISO-8601"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.savedViews.list",
+      "shortPath": "savedViews.list",
+      "description": "List named saved views for the caller. Optional surface filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "surface",
+            "optional": true,
+            "type": "forms_home | workflows_home | followups_home",
+            "description": "Filter by surface."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.savedViews.update",
+      "shortPath": "savedViews.update",
+      "description": "Update name or filters on a saved view.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "view_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Saved view UUID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "View name."
+          },
+          {
+            "key": "filters",
+            "optional": true,
+            "type": "{}",
+            "description": "The filters to save."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{}",
+            "description": "Legacy name for filters; filters wins when both are sent."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.teamMembers.add",
+      "shortPath": "teamMembers.add",
+      "description": "Adds a user to a team as a member or lead. From then on they see the team's check-ins and reports.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Team UUID."
+          },
+          {
+            "key": "user_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "UUID of the user to add."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "member | lead",
+            "description": "Role in the team; member by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.teamMembers.get",
+      "shortPath": "teamMembers.get",
+      "description": "Returns one member of a team and their team role.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Team UUID."
+          },
+          {
+            "key": "user_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "User UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.teamMembers.list",
+      "shortPath": "teamMembers.list",
+      "description": "Lists the members of a team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Team UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.teamMembers.remove",
+      "shortPath": "teamMembers.remove",
+      "description": "Removes a user from a team. The user stops seeing the team's check-ins and reports.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "team_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Team UUID."
+          },
+          {
+            "key": "user_uuid",
+            "optional": false,
+            "type": "string",
+            "description": "User UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.teams.get",
+      "shortPath": "teams.get",
+      "description": "Returns one team: its name, description and member_count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Team UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "Lists the teams of the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results; 250 by default."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Pagination offset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Returns one check-in template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "Template UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "Lists the check-in templates available to the organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "render_special_vars",
+            "optional": true,
+            "type": "boolean",
+            "description": "Render placeholders inline."
+          },
+          {
+            "key": "followup_id",
+            "optional": true,
+            "type": "string",
+            "description": "Only templates for this check-in."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.users.get",
+      "shortPath": "users.get",
+      "description": "Retrieves a single user by their UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "User UUID."
+          },
+          {
+            "key": "include_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include the email field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.users.list",
+      "shortPath": "users.list",
+      "description": "Paginated list of users. Supports search, only_active, include_email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by name, email, or external ID (case-insensitive)."
+          },
+          {
+            "key": "only_active",
+            "optional": true,
+            "type": "boolean",
+            "description": "If set, return only active users."
+          },
+          {
+            "key": "include_email",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include email in each user object."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (page-number pagination)."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Page size (default 20, max 100)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.users.update",
+      "shortPath": "users.update",
+      "description": "Partially update a user profile.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "User UUID."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "User's first name."
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "User's last name."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone such as America/New_York."
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "{}",
+            "description": "Custom key-value metadata for the user."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.webhookSubscriptions.create",
+      "shortPath": "webhookSubscriptions.create",
+      "description": "Subscribes a URL to organization events (check-in and form responses, kudos, member changes). API keys only. Dailybot sends the organization's check-in, form, kudos and member events to this URL from then on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL that receives the events."
+          },
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "string[]",
+            "description": "Event types, such as FOLLOWUPS_DAILY_FINISHED or FORMS_RESPONSE_CREATED."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.webhookSubscriptions.sendSample",
+      "shortPath": "webhookSubscriptions.sendSample",
+      "description": "Sends a sample event of a type to a URL, to test the endpoint. API keys only.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": false,
+            "type": "string",
+            "description": "Event type to send a sample of, such as FORMS_RESPONSE_CREATED."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS URL that receives the sample."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.create",
+      "shortPath": "workflows.create",
+      "description": "Creates a workflow (automation): a trigger plus the actions it runs. API keys only; CLI tokens are refused. An active workflow runs its steps (messages, form answers, AI prompts) whenever its trigger fires.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow name."
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it runs; true by default."
+          },
+          {
+            "key": "trigger_type",
+            "optional": false,
+            "type": "string",
+            "description": "api_trigger (fired by workflows.trigger or a button), event, schedule or manual."
+          },
+          {
+            "key": "trigger_config",
+            "optional": false,
+            "type": "{}",
+            "description": "Trigger settings; depends on trigger_type ({} for api_trigger)."
+          },
+          {
+            "key": "actions",
+            "optional": false,
+            "type": "{}[]",
+            "description": "Steps to run, such as {type: \"send_message\", target_type, target_uuid, message}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.delete",
+      "shortPath": "workflows.delete",
+      "description": "Deletes a workflow. API keys only.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "true",
+            "description": "Dailybot accepted the call; it answered with no body."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.duplicate",
+      "shortPath": "workflows.duplicate",
+      "description": "Copies a workflow under a new name; the copy starts inactive.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow UUID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the copy."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.get",
+      "shortPath": "workflows.get",
+      "description": "Returns a workflow with its trigger and actions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow UUID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.list",
+      "shortPath": "workflows.list",
+      "description": "Paginated list of workflows the caller can access. Returns the standard envelope ({count, next, previous, results}). Supports search by name and date-range filters. Needs the workflows plan feature (403 otherwise).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Case-insensitive substring search on workflow name. Max 256 chars."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive start date (caller's timezone)."
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive end date, 23:59:59 in caller's timezone."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number (1-indexed). Default: 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Items per page. Default: 25, max: 100."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Offset-based pagination (accepted for backward compatibility)."
+          },
+          {
+            "key": "labels",
+            "optional": true,
+            "type": "string",
+            "description": "Comma-separated Label UUIDs (max 50). Returns items that have at least one of the selected Labels (match-any OR within the comma-separated set). Requires Labels entitlement (feature enabled). When list enrichment is temporarily unavailable → 503 dashboard_enrichment_temporarily_unavailable."
+          },
+          {
+            "key": "featured",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by caller's private Featured state: true or false."
+          },
+          {
+            "key": "prioritize_featured",
+            "optional": true,
+            "type": "boolean",
+            "description": "When true, Featured rows first before pagination."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] & ({}[] | null) | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.listExecutionLogs",
+      "shortPath": "workflows.listExecutionLogs",
+      "description": "Returns the execution logs of a workflow (status, trigger data, duration).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow UUID."
+          },
+          {
+            "key": "date_start",
+            "optional": true,
+            "type": "string",
+            "description": "Start date, YYYY-MM-DD."
+          },
+          {
+            "key": "date_end",
+            "optional": true,
+            "type": "string",
+            "description": "End date, YYYY-MM-DD."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "success | failure | pending",
+            "description": "success, failure or pending."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results; 50 by default."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null",
+            "description": "Total number of matching items across all pages."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the next page, or null on the last page."
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null | null",
+            "description": "URL of the previous page, or null on the first page."
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{}[] | null",
+            "description": "The items on this page."
+          }
+        ]
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.setLabels",
+      "shortPath": "workflows.setLabels",
+      "description": "POST replace-set of Label UUIDs on one automation. Uses POST (not PUT).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow UUID."
+          },
+          {
+            "key": "label_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "The labels the item ends up with (replaces its current labels)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ uuid?: string | null | null, labels?: {}[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.setLabelsMany",
+      "shortPath": "workflows.setLabelsMany",
+      "description": "Atomic batch add/remove/replace labels on multiple automations. Uses POST (not PUT).",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "entity_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Items to change."
+          },
+          {
+            "key": "label_uuids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Labels to add, remove or set."
+          },
+          {
+            "key": "mode",
+            "optional": false,
+            "type": "add | remove | replace",
+            "description": "add, remove, or replace (sets exactly these labels)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ updated?: number | null | null, results?: any[] | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.trigger",
+      "shortPath": "workflows.trigger",
+      "description": "Manually fires a workflow whose trigger type is api_trigger. The run is queued asynchronously (202 Accepted). An optional payload JSON object (≤ 8 KiB) is exposed to workflow steps as trigger context. Runs the workflow's steps now; they can message people and run AI prompts.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow UUID."
+          },
+          {
+            "key": "payload",
+            "optional": true,
+            "type": "{}",
+            "description": "Free-form JSON (up to 8 KiB) the steps read as {{trigger.body.*}}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ detail?: string | null | null, workflow_uuid?: string | null | null, queued?: boolean | null | null } | { success: true }"
+      }
+    },
+    {
+      "path": "dailybot.api.workflows.update",
+      "shortPath": "workflows.update",
+      "description": "Changes a workflow. API keys only. Changes what an active workflow does the next time it fires; actions replaces the whole list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uuid",
+            "optional": false,
+            "type": "string",
+            "description": "Workflow UUID."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Workflow name."
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean",
+            "description": "Whether it runs."
+          },
+          {
+            "key": "trigger_type",
+            "optional": true,
+            "type": "string",
+            "description": "Trigger type."
+          },
+          {
+            "key": "trigger_config",
+            "optional": true,
+            "type": "{}",
+            "description": "Trigger settings."
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "{}[]",
+            "description": "Steps to run; replaces the current list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | { success: true }"
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "dailybot.webhooks.buttons.clicked",
+      "shortPath": "buttons.clicked",
+      "description": "Someone clicked a messages.send button that has a callback_url. Carries the button id and value, who clicked (user), the organization, platform (slack, msteams, discord or hangouts for Google Chat), channel, the message metadata, sent_at and clicked_at.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "button_click"
+          },
+          {
+            "key": "bot_message_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "button",
+            "optional": true,
+            "type": "{ id?: string, value?: string | null }"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string, email?: string | null, display_name?: string | null, external_id?: string | null } | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string, name?: string | null } | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "{ id?: string, type?: string | null } | null"
+          },
+          {
+            "key": "modal_fields",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clicked_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "dailybot({\n    webhookHooks: {\n        buttons: {\n            clicked: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "dailybot.webhooks.modals.submitted",
+      "shortPath": "modals.submitted",
+      "description": "Someone submitted the modal of a messages.send button that has a callback_url. Same fields as buttons.clicked, plus modal_fields: each input block's value by its name.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "modal_submit"
+          },
+          {
+            "key": "bot_message_id",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "button",
+            "optional": true,
+            "type": "{ id?: string, value?: string | null }"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string, email?: string | null, display_name?: string | null, external_id?: string | null } | null"
+          },
+          {
+            "key": "organization",
+            "optional": true,
+            "type": "{ id?: string, name?: string | null } | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "{ id?: string, type?: string | null } | null"
+          },
+          {
+            "key": "modal_fields",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, any> | null"
+          },
+          {
+            "key": "sent_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "clicked_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "usageExample": "dailybot({\n    webhookHooks: {\n        modals: {\n            submitted: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": [],
+  "category": "projects"
+}

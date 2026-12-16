@@ -1,0 +1,2014 @@
+---
+title: "BlockRun API reference"
+sidebarTitle: "API"
+description: "API reference for the BlockRun plugin in Corsair: every `blockrun.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Audio
+
+### generateEffect
+
+`audio.generateEffect`
+
+Generate a sound effect from a description and receive the generated audio URL. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.audio.generateEffect({ text: 'Soft rain on a window', duration_seconds: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | — |
+| `text` | `string` | Yes | Description of the sound effect. |
+| `duration_seconds` | `number` | No | Clip length in seconds. Defaults to 10. |
+| `prompt_influence` | `number` | No | — |
+| `response_format` | `mp3 \| opus \| pcm \| wav` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listModels
+
+`audio.listModels`
+
+Read the available audio model IDs and published prices for the current API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.audio.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  owned_by?: string | null,
+  name?: string | null,
+  pricing?: {
+    input?: number | null,
+    output?: number | null,
+    cache_read?: number | null,
+    cache_write?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listVoices
+
+`audio.listVoices`
+
+Find a voice ID or alias to use when synthesizing speech.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.audio.listVoices({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `endpoint` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voice_id?: string | null,
+  name?: string | null,
+  alias?: string | null,
+  category?: string | null,
+  preview_url?: string | null,
+  labels?: {
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### synthesize
+
+`audio.synthesize`
+
+Generate speech from text. Use a voice ID or alias from the BlockRun voice catalogue. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.audio.synthesize({ input: 'The next train departs at noon.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | — |
+| `input` | `string` | Yes | Text to synthesize into speech. |
+| `voice` | `string` | No | Voice alias (e.g. sarah, george) or raw ElevenLabs voice_id. |
+| `response_format` | `mp3 \| opus \| pcm \| wav` | No | — |
+| `speed` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Billing
+
+### exportUsage
+
+`billing.exportUsage`
+
+Download the whole usage window as a CSV file. Check the cost state before counting charges and include corrections in the total.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.billing.exportUsage({ window: '30d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `today \| 24h \| 7d \| 30d` | No | — |
+| `from` | `string` | No | Start as an ISO 8601 date or timestamp, overriding the preset. |
+| `to` | `string` | No | End as an ISO 8601 date or timestamp, overriding the preset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### getCredits
+
+`billing.getCredits`
+
+Read the current credit balance and whether the next paid call is blocked. A null remaining balance indicates no set ceiling.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.billing.getCredits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `account_id` | `string \| null` | No | — |
+| `billing_mode` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `granted_usd` | `number \| null \| null` | No | — |
+| `spent_usd` | `number \| null` | No | — |
+| `remaining_usd` | `number \| null \| null` | No | — |
+| `blocked` | `boolean \| null` | No | — |
+| `blocked_reason` | `string \| null \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total_credits?: number | null | null,
+  total_usage?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getGeneration
+
+`billing.getGeneration`
+
+Find charges by a response ID or BlockRun request ID from the last two UTC days. A pending cost state means the total can still change.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.billing.getGeneration({ id: '6664f0c1-362f-48a5-9da8-e0e6b36c30d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  total_cost?: number | null,
+  cost_state?: string | null,
+  job_id?: string | null | null,
+  job_status?: string | null | null,
+  complete?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getKeyUsage
+
+`billing.getKeyUsage`
+
+Read spend and account limits for the key used to connect. Use effective_budget for the limit with the least headroom.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.billing.getKeyUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `unavailable_days` | `string[] \| null` | No | — |
+| `counted_through` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  usage?: number | null,
+  usage_daily?: number | null,
+  usage_weekly?: number | null,
+  usage_monthly?: number | null,
+  limit?: number | null | null,
+  limit_remaining?: number | null | null,
+  budgets?: {
+  }[] | null,
+  effective_budget?: {
+  } | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listActivity
+
+`billing.listActivity`
+
+Read completed UTC days by model and endpoint. Optionally provide a date or the SHA-256 hash of one of the account keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.billing.listActivity({ date: '2026-09-13' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | — |
+| `api_key_hash` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `unavailable_days` | `string[] \| null` | No | — |
+| `counted_through` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  date?: string | null,
+  model?: string | null,
+  endpoint_id?: string | null,
+  provider_name?: string | null,
+  usage?: number | null,
+  requests?: number | null,
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  reasoning_tokens?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listUsage
+
+`billing.listUsage`
+
+Read billed calls in reverse chronological order. Pass the previous next_cursor as cursor until the response returns null.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.billing.listUsage({ window: '24h', limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `today \| 24h \| 7d \| 30d` | No | — |
+| `from` | `string` | No | Start as an ISO 8601 date or timestamp, overriding the preset. |
+| `to` | `string` | No | End as an ISO 8601 date or timestamp, overriding the preset. |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+| `unavailable_days` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  request_id?: string | null,
+  timestamp?: string | null,
+  endpoint?: string | null,
+  model?: string | null | null,
+  job_id?: string | null | null,
+  job_status?: string | null | null,
+  kind?: string | null,
+  input_tokens?: number | null | null,
+  output_tokens?: number | null | null,
+  cost_usd?: number | null,
+  cost_state?: string | null,
+  status?: number | null,
+  correction_of?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summarizeUsage
+
+`billing.summarizeUsage`
+
+Read spend and call totals by day, model, endpoint and key within the window. Check unavailable days before treating the result as complete.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.billing.summarizeUsage({ window: '7d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `window` | `today \| 24h \| 7d \| 30d` | No | — |
+| `from` | `string` | No | Start as an ISO 8601 date or timestamp, overriding the preset. |
+| `to` | `string` | No | End as an ISO 8601 date or timestamp, overriding the preset. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `window` | `object \| null` | No | — |
+| `totals` | `object \| null` | No | — |
+| `per_day` | `object[] \| null` | No | — |
+| `per_model` | `object[] \| null` | No | — |
+| `per_endpoint` | `object[] \| null` | No | — |
+| `per_key` | `object[] \| null` | No | — |
+| `last_call_at` | `string \| null \| null` | No | — |
+| `unavailable_days` | `string[] \| null` | No | — |
+| `counted_through` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="window full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null,
+  preset?: string | null | null,
+  timezone?: string | null,
+  day_aligned?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totals full type">
+
+```text
+{
+  usd?: number | null,
+  calls?: number | null,
+  tokens?: number | null,
+  unpriced_calls?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="per_day full type">
+
+```text
+{
+  date?: string | null,
+  usd?: number | null,
+  calls?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="per_model full type">
+
+```text
+{
+  model?: string | null,
+  usd?: number | null,
+  calls?: number | null,
+  input_tokens?: number | null,
+  output_tokens?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="per_endpoint full type">
+
+```text
+{
+  path?: string | null,
+  usd?: number | null,
+  calls?: number | null,
+  unpriced?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="per_key full type">
+
+```text
+{
+  key_prefix?: string | null,
+  usd?: number | null,
+  calls?: number | null,
+  unpriced?: number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Chat
+
+### create
+
+`chat.create`
+
+Send messages to a compatible model and receive a single completion as JSON. Look up available model IDs before calling. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.chat.create({
+	model: 'openai/gpt-5.5',
+	messages: [{ role: 'user', content: 'Summarize how rain forms in one sentence.' }],
+	max_tokens: 80,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Model ID to use for completion |
+| `messages` | `object[]` | Yes | Array of chat messages |
+| `max_tokens` | `number` | No | Maximum tokens to generate |
+| `temperature` | `number` | No | Sampling temperature (0-2) |
+| `stream` | `false` | No | Return a single JSON response. |
+| `service_tier` | `string` | No | Request the default, flex, fast or priority processing tier where the model and account support it. |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: system | user | assistant,
+  content: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `choices` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="choices full type">
+
+```text
+{
+  index?: number | null,
+  message?: {
+    role?: string | null,
+    content?: string | null
+  } | null,
+  finish_reason?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  prompt_tokens?: number | null,
+  completion_tokens?: number | null,
+  total_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Decisions
+
+### create
+
+`decisions.create`
+
+Ask rubric or choice questions about one input and receive probabilities for the selected decisions. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.decisions.create({
+	input: 'A trail report describes black ice.',
+	questions: [{ name: 'ice', instructions: 'Does the report mention ice?', type: 'predicate' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `gpt-6-luna \| gemini-decision-1` | No | Optional; gpt-6-luna when omitted. |
+| `input` | `string \| object[]` | Yes | The evidence: a string, or messages whose content holds text and inline base64 (data:) images. At most 120000 characters of text and 8 images. |
+| `questions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+}[]
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+{
+  type: predicate | choice | score,
+  name: string,
+  instructions: string,
+  choices?: {
+    value: string,
+    description: string
+  }[],
+  levels?: {
+    label: string,
+    description: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `answers` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+{
+  type?: string | null,
+  name?: string | null,
+  probability?: number | null,
+  confidence?: number | null,
+  choice?: string | null,
+  score?: number | null,
+  probabilities?: {
+    probability?: number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Exa
+
+### answer
+
+`exa.answer`
+
+Answer a question with sources selected from web search results. This operation can charge the account attached to the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.exa.answer({ query: 'What causes coastal fog?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Question to answer with grounded search. |
+| `text` | `boolean` | No | Include full text of cited pages in response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answer` | `string \| null` | No | — |
+| `citations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null,
+  id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### findSimilar
+
+`exa.findSimilar`
+
+Find pages similar to the supplied source URL, with optional filters and contents. This operation can charge the account attached to the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.exa.findSimilar({ url: 'https://example.org/coastal-fog' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Source URL to find pages similar to. |
+| `numResults` | `number` | No | — |
+| `excludeSourceDomain` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  text?: string | null,
+  publishedDate?: string | null,
+  highlights?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getContents
+
+`exa.getContents`
+
+Retrieve extractable content and highlights from a list of URLs, up to 100 per call. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.exa.getContents({
+	urls: ['https://example.org/coastal-fog'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | List of URLs to extract content from. Price scales linearly with count: $0.003 for one, $0.201 for 100. |
+| `text` | `boolean` | No | Include extracted text. |
+| `highlights` | `object` | No | Exa highlights config. |
+| `summary` | `object` | No | Exa summary config. |
+
+<AccordionGroup>
+<Accordion title="highlights full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="summary full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  text?: string | null,
+  publishedDate?: string | null,
+  highlights?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`exa.search`
+
+Find web pages by meaning and optionally request page content and highlights. This operation can charge the account attached to the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.exa.search({ query: 'Coastal fog formation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query. |
+| `type` | `neural \| keyword \| auto` | No | — |
+| `numResults` | `number` | No | — |
+| `category` | `string` | No | Optional category filter (company, research paper, news, pdf, github, personal site, linkedin profile, financial report). |
+| `includeDomains` | `string[]` | No | — |
+| `excludeDomains` | `string[]` | No | — |
+| `startPublishedDate` | `string` | No | ISO-8601 date. |
+| `endPublishedDate` | `string` | No | ISO-8601 date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `requestId` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  title?: string | null,
+  text?: string | null,
+  publishedDate?: string | null,
+  highlights?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Images
+
+### edit
+
+`images.edit`
+
+Edit a source image using the supplied prompt. Send the source image as a base64 data URI. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.images.edit({ prompt: 'Render this as a watercolor', image: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jf2sAAAAASUVORK5CYII=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | — |
+| `prompt` | `string` | Yes | Edit instructions for the image. |
+| `image` | `string \| string[]` | Yes | Source image(s) as base64 data URI(s). Pass a single string, or an array (OpenAI-compatible image[]) to fuse multiple sources — e.g. a reference image + a brand logo. Max 4 for OpenAI, 3 for Google. Multi-image cannot be combined with mask. |
+| `mask` | `string` | No | Optional mask as base64 data URI; transparent pixels mark the editable region. OpenAI models only — rejected for Google models. |
+| `size` | `1024x1024 \| 1792x1024 \| 1024x1792` | No | — |
+| `n` | `number` | No | — |
+| `quality` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### generate
+
+`images.generate`
+
+Generate an image from a text prompt and wait for the result. After a timeout, use the image history before submitting again. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.images.generate({ prompt: 'A watercolor of fog over a quiet harbor' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Image model to use |
+| `prompt` | `string` | Yes | Text description of the image to generate |
+| `size` | `1024x1024 \| 1792x1024 \| 1024x1792` | No | Image dimensions |
+| `n` | `number` | No | Number of images to generate |
+| `quality` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getResult
+
+`images.getResult`
+
+Read a previously generated image by its request ID, including after the generation request timed out.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.images.getResult({ id: 'img_8f3a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listHistory
+
+`images.listHistory`
+
+Read the account image history, newest first. Use next_cursor to get another page before resubmitting a timed-out generation.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.images.listHistory({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  status?: string | null,
+  model?: string | null,
+  created?: number | null,
+  poll_url?: string | null,
+  data?: {
+    url?: string | null,
+    b64_json?: string | null,
+    format?: string | null,
+    duration_seconds?: number | null,
+    credits?: number | null
+  }[] | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listModels
+
+`images.listModels`
+
+Read the available image model IDs and published prices for the current API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.images.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  owned_by?: string | null,
+  name?: string | null,
+  pricing?: {
+    input?: number | null,
+    output?: number | null,
+    cache_read?: number | null,
+    cache_write?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Messages
+
+### create
+
+`messages.create`
+
+Send Anthropic-compatible messages and receive a JSON message with typed content blocks. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.messages.create({
+	model: 'anthropic/claude-sonnet-4.6',
+	messages: [{ role: 'user', content: 'Summarize how fog forms.' }],
+	max_tokens: 80,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | Anthropic model id (or any BlockRun-routable Anthropic alias). |
+| `messages` | `object[]` | Yes | — |
+| `system` | `string \| object[]` | No | System prompt — string, or array of &#123; type: 'text', text &#125;. |
+| `max_tokens` | `number` | Yes | Maximum tokens to generate. |
+| `temperature` | `number` | No | — |
+| `top_p` | `number` | No | — |
+| `top_k` | `number` | No | — |
+| `stop_sequences` | `string[]` | No | — |
+| `stream` | `false` | No | Return a single JSON response. |
+| `tools` | `object[]` | No | Anthropic tool definitions. |
+| `tool_choice` | `object` | No | Anthropic tool_choice spec. |
+| `metadata` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  role: user | assistant,
+  content: string | {
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="system full type">
+
+```text
+string | {
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="tool_choice full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  user_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+| `stop_reason` | `string \| null \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  type?: string | null,
+  text?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Models
+
+### list
+
+`models.list`
+
+Read the available text model IDs and published prices for the current API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.models.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  owned_by?: string | null,
+  name?: string | null,
+  pricing?: {
+    input?: number | null,
+    output?: number | null,
+    cache_read?: number | null,
+    cache_write?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Music
+
+### generate
+
+`music.generate`
+
+Generate a track from a prompt and use the returned ID to poll when the response is queued. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.music.generate({ prompt: 'A 15-second acoustic guitar motif' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | — |
+| `prompt` | `string` | Yes | High-level description of the song (genre, mood, instrumentation). |
+| `lyrics` | `string` | No | Optional song lyrics. Not accepted by elevenlabs/music-v2.5 (400 before payment); cannot be combined with instrumental=true. |
+| `instrumental` | `boolean` | No | If true, generate an instrumental track. |
+| `duration_seconds` | `number` | No | Target length. ElevenLabs Music is exactly this long and priced on it; MiniMax always returns ~3 min; Lyria 3.5 follows it approximately; Lyria 3 Clip is always 30 s. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getJob
+
+`music.getJob`
+
+Use the ID from a queued music response to return status or the resulting media. Call again after the job moves out of its queued state.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.music.getJob({ id: 'music_cb28' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Responses
+
+### create
+
+`responses.create`
+
+Run a stateless OpenAI-compatible response with the context supplied in input. This operation returns one JSON response. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.responses.create({ model: 'openai/gpt-5.5', input: 'Summarize how rain forms.', max_output_tokens: 80 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | OpenAI model id (gpt-5.x, o-series, codex; with or without the openai/ prefix). |
+| `input` | `string \| object[]` | Yes | String, or array of Responses input items (messages, function_call_output, reasoning replays, …). |
+| `instructions` | `string` | No | System/developer instructions. |
+| `max_output_tokens` | `number` | No | Maximum tokens to generate (bounds the x402 quote). |
+| `stream` | `false` | No | Return a single JSON response. |
+| `tools` | `object[]` | No | Responses tool definitions (function, web_search, …). |
+| `tool_choice` | `any` | No | Responses tool_choice spec. |
+| `reasoning` | `object` | No | Reasoning config, e.g. &#123; effort: "high" &#125;. |
+| `include` | `string[]` | No | Extra output fields, e.g. reasoning.encrypted_content. |
+| `text` | `object` | No | Text/format options (json_object, json_schema, verbosity). |
+| `temperature` | `number` | No | — |
+| `top_p` | `number` | No | — |
+| `service_tier` | `string` | No | Request the default, flex, fast or priority processing tier where the model and account support it. |
+| `background` | `false` | No | Return the response in the current request. |
+| `store` | `false` | No | BlockRun does not store a response for subsequent requests. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+
+<Accordion title="reasoning full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="text full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `output` | `object[] \| null` | No | — |
+| `usage` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  input_tokens?: number | null,
+  output_tokens?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Search
+
+### live
+
+`search.live`
+
+Search the live web with Grok and obtain a summary and citations for the requested sources. This operation can charge the account attached to the API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.search.live({ query: 'What causes coastal fog?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | Yes | Search query |
+| `sources` | `(web \| news)[]` | No | Data sources to search |
+| `max_results` | `number` | No | Maximum number of results per source |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | Grok-written summary of the results |
+| `citations` | `object[] \| null` | No | — |
+| `sources_used` | `number \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="citations full type">
+
+```text
+{
+  url?: string | null,
+  title?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Videos
+
+### generate
+
+`videos.generate`
+
+Queue a video generation and use the returned job ID to check its status. The selected model, resolution and references determine the charge. This operation can charge the account attached to the API key.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.blockrun.api.videos.generate({ prompt: 'A five-second shot of clouds moving over a harbor', model: 'bytedance/seedance-2.0', duration_seconds: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Video model to use |
+| `prompt` | `string` | Yes | Text description of the video to generate |
+| `image_url` | `string` | No | Optional seed image URL for image-to-video. Mutually exclusive with real_face_asset_id. |
+| `real_face_asset_id` | `string` | No | Optional BytePlus RealFace asset id (format `ta_xxxxxxxx`) for consistent real-person character video. Only Seedance 2.0 / 2.0-fast support it. Get the id from the RealFace enrollment flow (see /docs/video/real-person-ip). Mutually exclusive with image_url. |
+| `last_frame_url` | `string` | No | Optional final-frame seed image for first-and-last-frame interpolation. Requires image_url and a Seedance model. |
+| `reference_image_urls` | `string[]` | No | Optional Seedance omni / multi-reference images (up to 9 on the 2.0 family, 30 on seedance-2.5). Cite them as "image 1", "image 2" in the prompt. Mutually exclusive with image_url, last_frame_url, and real_face_asset_id. |
+| `input_type` | `text \| image \| first_last_frame \| reference` | No | Optional explicit mode assertion. If provided, it must match the seed fields: text=no seed inputs, image=image_url or real_face_asset_id, first_last_frame=image_url+last_frame_url, reference=reference_image_urls and/or reference_videos / reference_audios. |
+| `reference_videos` | `object[]` | No | Optional Seedance reference-to-video (r2v / multimodal_reference): up to 3 reference video clips that condition the generation, each within the model's ceiling (15.2s on the 2.0 family, 30.2s on seedance-2.5). Billed per reference second, quoted at that ceiling. Its own mode — combinable with reference_image_urls, mutually exclusive with image_url, last_frame_url, and real_face_asset_id. |
+| `reference_audios` | `object[]` | No | Optional Seedance reference audio (multimodal_reference): up to 3 reference audio clips, each within the model's ceiling. Requires a reference image or video alongside. Same mode as reference_videos. |
+| `duration_seconds` | `number` | No | Duration billed for (defaults to model default) |
+| `resolution` | `string` | No | — |
+| `aspect_ratio` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="reference_videos full type">
+
+```text
+{
+  role?: reference,
+  url: string,
+  duration_seconds?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="reference_audios full type">
+
+```text
+{
+  role?: reference,
+  url: string,
+  duration_seconds?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getJob
+
+`videos.getJob`
+
+Use the ID from a queued video response to return status or the resulting media. Call again after the job moves out of its queued state.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.videos.getJob({ id: 'vid_9eaf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `object` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `created` | `number \| null` | No | — |
+| `poll_url` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `error` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  url?: string | null,
+  b64_json?: string | null,
+  format?: string | null,
+  duration_seconds?: number | null,
+  credits?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listModels
+
+`videos.listModels`
+
+Read the available video model IDs and published prices for the current API key.
+
+**Risk:** `read`
+
+```ts
+await corsair.blockrun.api.videos.listModels({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  object?: string | null,
+  owned_by?: string | null,
+  name?: string | null,
+  pricing?: {
+    input?: number | null,
+    output?: number | null,
+    cache_read?: number | null,
+    cache_write?: number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

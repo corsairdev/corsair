@@ -1,0 +1,947 @@
+{
+  "id": "zohocalendar",
+  "displayName": "Zoho Calendar",
+  "description": "Manage calendars, events, sharing, availability, and notification preferences in Zoho Calendar.",
+  "npmPackageName": "@corsair-dev/zohocalendar",
+  "authTypes": ["oauth_2"],
+  "defaultAuthType": "oauth_2",
+  "counts": {
+    "api": 27,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "api_domain"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "zohocalendar.api.activity.list",
+      "shortPath": "activity.list",
+      "description": "List organization activity logs as a Calendar administrator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "startTime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "endTime",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "lastEntityId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lastIndexTime",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "searchKey",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ lastEntityId?: string | null, lastIndexTime?: string | null, audit?: Record<string, any>[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.attachments.download",
+      "shortPath": "attachments.download",
+      "description": "Download an attachment from a calendar event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "apimode",
+            "optional": false,
+            "type": "download"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text."
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.attachments.upload",
+      "shortPath": "attachments.upload",
+      "description": "Upload a file to attach to a calendar event.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "zcl_attachFile",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | custom",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.availability.get",
+      "shortPath": "availability.get",
+      "description": "Check free and busy times for a calendar user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uemail",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "sdate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "edate",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ftype",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "freebusy",
+            "optional": true,
+            "type": "{ startTime?: string | null, endTime?: string | null, fbtype?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.calendars.create",
+      "shortPath": "calendars.create",
+      "description": "Create a new personal calendar.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarData",
+            "optional": false,
+            "type": "{ name: string, color: string, timezone?: string, textcolor?: string, description?: string, visibility?: boolean | true | false, include_infreebusy?: boolean | true | false, public?: freebusy | view | disable, private?: enable | disable, reminders?: { action: string, minutes: number | string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendars",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.calendars.delete",
+      "shortPath": "calendars.delete",
+      "description": "Delete a calendar and its data.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendars",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.calendars.get",
+      "shortPath": "calendars.get",
+      "description": "Get the configuration and access privileges of a calendar.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendars",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.calendars.list",
+      "shortPath": "calendars.list",
+      "description": "List the calendars accessible to the connected user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "showhiddencal",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendars",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.calendars.update",
+      "shortPath": "calendars.update",
+      "description": "Update the calendar configuration and visibility.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendarData",
+            "optional": false,
+            "type": "{ name?: string, color?: string, timezone?: string, textcolor?: string, description?: string, visibility?: boolean | true | false, include_infreebusy?: boolean | true | false, public?: freebusy | view | disable, private?: enable | disable, reminders?: { action: string, minutes: number | string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendars",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.create",
+      "shortPath": "events.create",
+      "description": "Create an event and notify attendees when requested.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventdata",
+            "optional": false,
+            "type": "{ title?: string, dateandtime: { start: string, end: string, timezone?: string }, description?: string, location?: string, etag?: string | number, uid?: string, recurrenceid?: string, isallday?: boolean | true | false, isprivate?: boolean | true | false, issendnotification?: boolean | true | false, transparency?: string, color?: string, attendees?: { email: string, name?: string, status?: string, permission?: string }[], reminders?: { action: string, minutes: number | string }[], attach?: { rmAttachId?: string, fileId?: string }, conference?: string, conference_type?: string, notifytype?: string, rrule?: string, notify_attendee?: 0 | 1 | 2 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Delete an event or one of its recurring instances.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventdata",
+            "optional": true,
+            "type": "{ uid?: string, recurrenceid?: string, etag?: string | number, notifytype?: string }"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get a calendar event by its unique ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.list",
+      "shortPath": "events.list",
+      "description": "List events in a date range of up to 31 days.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "{ start: string, end: string }"
+          },
+          {
+            "key": "byinstance",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.listGroupAttendees",
+      "shortPath": "events.listGroupAttendees",
+      "description": "List attendance responses for the members of an invited group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attendees",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.listInstances",
+      "shortPath": "events.listInstances",
+      "description": "List occurrences of a recurring event in a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "range",
+            "optional": false,
+            "type": "{ start: string, end: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.move",
+      "shortPath": "events.move",
+      "description": "Move an existing event into another calendar.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destinationcaluid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventdata",
+            "optional": true,
+            "type": "{ title?: string, dateandtime?: { start: string, end: string, timezone?: string }, description?: string, location?: string, etag?: string | number, uid?: string, recurrenceid?: string, isallday?: boolean | true | false, isprivate?: boolean | true | false, issendnotification?: boolean | true | false, transparency?: string, color?: string, attendees?: { email: string, name?: string, status?: string, permission?: string }[], reminders?: { action: string, minutes: number | string }[], attach?: { rmAttachId?: string, fileId?: string }, conference?: string, conference_type?: string, notifytype?: string, rrule?: string, notify_attendee?: 0 | 1 | 2 }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.patch",
+      "shortPath": "events.patch",
+      "description": "Update event fields or submit an attendee-only change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventdata",
+            "optional": true,
+            "type": "{ title?: string, dateandtime?: { start: string, end: string, timezone?: string }, description?: string, location?: string, etag?: string | number, uid?: string, recurrence_edittype?: only | following | all, recurrenceid?: string, isallday?: boolean | true | false, isprivate?: boolean | true | false, issendnotification?: boolean | true | false, transparency?: string, color?: string, attendees?: { email: string, name?: string, status?: string, permission?: string }[], reminders?: { action: string, minutes: number | string }[], attach?: { rmAttachId?: string, fileId?: string }, conference?: string, conference_type?: string, notifytype?: string, rrule?: string, notify_attendee?: 0 | 1 | 2 }"
+          },
+          {
+            "key": "attendeedata",
+            "optional": true,
+            "type": "{ attendees: { email: string, zid?: string | number, permission?: string | number, attendance?: 0 | 1 | 2, status?: NEEDS-ACTION | ACCEPTED | DECLINED | TENTATIVE }[], notify_attendee?: 0 | 1 | 2 }",
+            "description": "Attendee-only updates. Supply this field or eventdata."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.search",
+      "shortPath": "events.search",
+      "description": "Search for calendar events over a date range.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "searchtext",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.smartAdd",
+      "shortPath": "events.smartAdd",
+      "description": "Create an event from a natural language title.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.events.update",
+      "shortPath": "events.update",
+      "description": "Replace event details, including attachment removals.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "event_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "eventdata",
+            "optional": false,
+            "type": "{ title?: string, dateandtime: { start: string, end: string, timezone?: string }, description?: string, location?: string, etag?: string | number, uid?: string, recurrence_edittype?: only | following | all, recurrenceid?: string, isallday?: boolean | true | false, isprivate?: boolean | true | false, issendnotification?: boolean | true | false, transparency?: string, color?: string, attendees?: { email: string, name?: string, status?: string, permission?: string }[], reminders?: { action: string, minutes: number | string }[], attach?: { rmAttachId?: string, fileId?: string }, conference?: string, conference_type?: string, notifytype?: string, rrule?: string, notify_attendee?: 0 | 1 | 2 }"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List group calendars available to the connected user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.notifications.get",
+      "shortPath": "notifications.get",
+      "description": "Get the current calendar notification settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.notifications.update",
+      "shortPath": "notifications.update",
+      "description": "Set notification recipients and reminder preferences.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notification",
+            "optional": false,
+            "type": "{ notifyemail?: string, emailformat?: string, agendanotify?: string, remindernotify?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notification",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.settings.get",
+      "shortPath": "settings.get",
+      "description": "Get the current user calendar settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.settings.update",
+      "shortPath": "settings.update",
+      "description": "Update display and invitation preferences.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "settingsdata",
+            "optional": false,
+            "type": "{ allow_eventinvite?: string, default_view?: string, workweek_start?: string, theme?: string, workweek_end?: string, timezone?: string, weekstart?: string, dateformat?: string, fontsize?: string, allow_groupinvite?: string, event_duration?: string, hourstart?: number, hourend?: number, timeformat?: number, nonworkinghours_busy?: boolean, display_deniedevents?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.shares.list",
+      "shortPath": "shares.list",
+      "description": "List how the calendar is shared.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "share",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "zohocalendar.api.shares.update",
+      "shortPath": "shares.update",
+      "description": "Add, edit, or revoke calendar access for a user or group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar_uid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "shareData",
+            "optional": false,
+            "type": "{ mailid?: string, zgid?: string, privilege?: string, type: user | group, mode: add | edit | delete }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "share",
+            "optional": true,
+            "type": "Record<string, any>[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "calendar"
+}

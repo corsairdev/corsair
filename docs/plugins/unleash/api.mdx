@@ -1,0 +1,453 @@
+---
+title: "Unleash API reference"
+sidebarTitle: "API"
+description: "API reference for the Unleash plugin in Corsair: every `unleash.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Environments
+
+### get
+
+`environments.get`
+
+Inspect an environment by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.environments.get({ name: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `protected` | `boolean \| null` | No | — |
+| `sortOrder` | `number \| null` | No | — |
+
+
+
+---
+
+### list
+
+`environments.list`
+
+List all instance environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.environments.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `environments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  name: string,
+  type: string,
+  enabled: boolean,
+  protected?: boolean | null,
+  sortOrder?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Flags
+
+### environment
+
+`flags.environment`
+
+Check whether a flag is enabled in one environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.flags.environment({ projectId: 'search', featureName: 'fast-search', environment: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `featureName` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+| `type` | `string \| null` | No | — |
+| `variantCount` | `number \| null` | No | — |
+
+
+
+---
+
+### search
+
+`flags.search`
+
+Search flags by project, lifecycle, name or tag with offset pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.flags.search({
+	query: 'fast',
+	project: 'IS:search',
+	limit: 10,
+	offset: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `project` | `string` | No | — |
+| `state` | `string` | No | — |
+| `lifecycle` | `string` | No | — |
+| `type` | `string` | No | — |
+| `tag` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `features` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="features full type">
+
+```text
+{
+  name: string,
+  project: string,
+  type: string,
+  stale?: boolean,
+  description?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### tags
+
+`flags.tags`
+
+Inspect the tags on a flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.flags.tags({ featureName: 'fast-search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `featureName` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `tags` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  type: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### types
+
+`flags.types`
+
+Review flag types and expected lifetimes.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.flags.types({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `types` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="types full type">
+
+```text
+{
+  id: string,
+  name: string,
+  lifetimeDays?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### variants
+
+`flags.variants`
+
+Read variant weights without exposing payloads.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.flags.variants({ projectId: 'search', featureName: 'fast-search', environment: 'production' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+| `featureName` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `variants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  name: string,
+  weight: number,
+  weightType?: string | null,
+  stickiness?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Projects
+
+### environments
+
+`projects.environments`
+
+List environments available to a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.projects.environments({ projectId: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `environments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  name: string,
+  type: string,
+  enabled: boolean,
+  protected?: boolean | null,
+  sortOrder?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`projects.list`
+
+List projects with optional archive selection.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.projects.list({ archived: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archived` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `projects` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+{
+  id: string,
+  name: string,
+  description?: string | null,
+  featureCount?: number | null,
+  health?: number | null,
+  staleFeatureCount?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### overview
+
+`projects.overview`
+
+Review a project and its configured environments.
+
+**Risk:** `read`
+
+```ts
+await corsair.unleash.api.projects.overview({ projectId: 'search' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number` | Yes | — |
+| `name` | `string` | Yes | — |
+| `environments` | `object[]` | No | — |
+| `featureLimit` | `number \| null` | No | — |
+| `health` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="environments full type">
+
+```text
+{
+  environment: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

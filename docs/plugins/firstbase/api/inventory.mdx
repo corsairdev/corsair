@@ -1,0 +1,449 @@
+---
+title: "Firstbase API: Inventory"
+sidebarTitle: "Inventory"
+description: "Firstbase API reference for Inventory: 3 `firstbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firstbase API reference](/plugins/firstbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`inventory.get`
+
+Returns full details for a single inventory item belonging to the caller's organization. Returns 400 if the inventory does not belong to the organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.inventory.get({ inventoryId: '9c3efafb-101b-4279-a080-74d9ca231598' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this inventory item |
+| `skuId` | `string \| null` | No | The SKU (product variant) ID this inventory item is associated with |
+| `serialNumber` | `string \| null` | No | Hardware serial number of the device; null for non-serialized items |
+| `imei` | `string[] \| null` | No | IMEI(s) for cellular devices. GSMA-allocated 14- or 15-digit numeric strings. Empty array when not applicable. |
+| `deployStatus` | `string \| null` | No | Current lifecycle state of the inventory item. DEPLOYED = assigned to a person; AVAILABLE = in a warehouse ready to ship; ARCHIVED = permanently decommissioned; UNAVAILABLE = in warehouse but not ready to ship; AWAITING_ARRIVAL = in transit to a warehouse. |
+| `deployReason` | `string \| null` | No | Reason code explaining why the item is in its current deployStatus. Required when transitioning to UNAVAILABLE or ARCHIVED; null when DEPLOYED or AVAILABLE. |
+| `condition` | `string \| null` | No | Physical condition of the item (NEW or USED) |
+| `categoryCode` | `string \| null` | No | Category code of the SKU (e.g. COMPUTER, MONITOR, HEADSET) |
+| `categoryNameOfSku` | `string \| null` | No | Human-readable category name for the SKU |
+| `skuTitle` | `string \| null` | No | Display title of the SKU (product variant name) |
+| `vendorCode` | `string \| null` | No | Vendor/brand code for the SKU |
+| `vendorSku` | `string \| null` | No | Vendor-specific SKU or model identifier |
+| `createdAt` | `string \| null` | No | Timestamp when this inventory item was created in Firstbase |
+| `updatedAt` | `string \| null` | No | Timestamp when this inventory item was last updated |
+| `renewalDate` | `string \| null` | No | Date when this item is scheduled for renewal or replacement |
+| `renewalDateUpdatedBy` | `string \| null` | No | Who or what last set the renewalDate (e.g. organization policy vs. manual override) |
+| `billingStartDate` | `string \| null` | No | Date when billing began for this inventory item |
+| `billingEndDate` | `string \| null` | No | Date when billing ended or is scheduled to end for this inventory item |
+| `procurementMethod` | `string \| null` | No | Human-readable label indicating how this item was procured (e.g. via an inventory order ID) |
+| `returnOrder` | `object \| null` | No | Return order information associated with this inventory item; null when the item has no active return order |
+| `assignedTo` | `object \| null` | No | Details about who or what the inventory item is currently assigned to |
+| `tags` | `object[] \| null` | No | List of key-value tags attached to this inventory item for organization and filtering. |
+| `pricing` | `object \| null` | No | — |
+| `description` | `string \| null` | No | Custom description for the inventory item |
+| `netsuiteInvoiceId` | `string \| null` | No | NetSuite invoice ID for Firstbase-supplied inventory |
+| `holdStartDate` | `string \| null \| null` | No | Date when the machine retention hold started (set at warehouse receive). Null when no hold is active. |
+| `unlockDate` | `string \| null \| null` | No | Date when the machine retention hold expires (holdStartDate + holdPeriodDays). Null when no hold is active. |
+| `itadRequested` | `boolean \| null \| null` | No | Whether ITAD was requested for this item. Copied from the return order item at hold-stamp time. |
+| `appleBusiness` | `object \| null` | No | Apple Business Manager assignment status for a serialized Apple inventory item |
+| `assignedCountryCode` | `string \| null \| null` | No | Assigned country/region code (inventory region code, same as Client App Assigned country). Present, including JSON null when unset, only when the organization does not allow regional transfer. Omitted when regional transfer is allowed. |
+| `hashId` | `string \| null \| null` | No | Windows hardware hash (Hash ID) captured for this device, used to enroll it into Windows Autopilot. Read-only. Omitted when not captured or not applicable (e.g. non-Windows devices). |
+
+<AccordionGroup>
+<Accordion title="returnOrder full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  returnOrderItemId?: string | null,
+  returnOrderItemStatus?: string | null,
+  retrievalMethod?: {
+    type?: string | null,
+    id?: string | null,
+    status?: string | null,
+    inboundTrackingCode?: string | null,
+    inboundTrackingLink?: string | null,
+    updatedAt?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    status?: string | null,
+    updatedAt?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    status?: string | null,
+    inboundTrackingCode?: string | null,
+    inboundTrackingLink?: string | null,
+    outboundTrackingCode?: string | null,
+    outboundTrackingLink?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  label?: string | null,
+  assignedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  regionCode?: string | null,
+  priceOption?: string | null,
+  price?: number | null,
+  currencyCode?: string | null,
+  discountedPrice?: number | null,
+  discountPercentage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appleBusiness full type">
+
+```text
+{
+  assignmentStatus?: string | null,
+  lastSyncTimestamp?: string | null | null,
+  nextSyncTimestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inventory.list`
+
+Returns a paginated list of inventory items owned by the caller's organization. Supports filtering by deploy status, person, office, category, and more. Results are sorted by creation date descending by default. Deprecated deploy statuses (GIFTED, LOCKED, OUT_FOR_REPAIR) are rejected with 400.
+
+**Risk:** `read`
+
+```ts
+await corsair.firstbase.api.inventory.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to request (1 based) |
+| `size` | `number` | No | The number of results to return in a page |
+| `personId` | `string` | No | Id of a person to which inventory is assigned |
+| `warehouseId` | `string` | No | Id of a warehouse to which inventory is assigned |
+| `officeId` | `string` | No | Id of an office to which inventory is assigned |
+| `categories` | `string[]` | No | The code of the categories |
+| `assignedCountryCode` | `string[]` | No | Assigned country/region codes such as DE or EU. Ignored when regional transfer is allowed. |
+| `deployStatuses` | `(ARCHIVED \| AVAILABLE \| AWAITING_ARRIVAL \| DEPLOYED \| GIFTED \| LOCKED \| ON_HOLD \| OUT_FOR_REPAIR \| UNAVAILABLE \| VOIDED)[]` | No | The deployment statuses |
+| `skuIds` | `string[]` | No | Ids of SKU |
+| `searchString` | `string` | No | Keyword to search for - This searches the description, the name of the manufacturer, the category, the item's title, and the serial number. |
+| `updatedAtFrom` | `string` | No | UTC Date-time to filter inventory updated after (ISO-8601 without timezone) |
+| `updatedAtTo` | `string` | No | UTC Date-time to filter inventory updated before (ISO-8601 without timezone) |
+| `assignedEmail` | `string` | No | Email address of the person to which inventory is assigned. Alternative to personId — cannot be combined with personId. |
+| `serialNumber` | `string[]` | No | Filter by inventory serial numbers |
+| `vendorSku` | `string[]` | No | Filter by vendor SKUs |
+| `sortBy` | `string` | No | Field to sort by (product, skuId, createdAt, updatedAt, serialNumber, deployStatus, deployReason, assignee, condition, renewalDate, category, suppliedBy) |
+| `sortDirection` | `string` | No | Sort direction (ASC, DESC) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  skuId?: string | null,
+  serialNumber?: string | null,
+  imei?: string[] | null,
+  deployStatus?: string | null,
+  deployReason?: string | null,
+  condition?: string | null,
+  categoryCode?: string | null,
+  categoryNameOfSku?: string | null,
+  skuTitle?: string | null,
+  vendorCode?: string | null,
+  vendorSku?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  renewalDate?: string | null,
+  renewalDateUpdatedBy?: string | null,
+  billingStartDate?: string | null,
+  billingEndDate?: string | null,
+  procurementMethod?: string | null,
+  returnOrder?: {
+    id?: string | null,
+    status?: string | null,
+    createdAt?: string | null,
+    returnOrderItemId?: string | null,
+    returnOrderItemStatus?: string | null,
+    retrievalMethod?: {
+      type?: string | null,
+      id?: string | null,
+      status?: string | null,
+      inboundTrackingCode?: string | null,
+      inboundTrackingLink?: string | null,
+      updatedAt?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      status?: string | null,
+      updatedAt?: string | null
+    } | {
+      type?: string | null,
+      id?: string | null,
+      status?: string | null,
+      inboundTrackingCode?: string | null,
+      inboundTrackingLink?: string | null,
+      outboundTrackingCode?: string | null,
+      outboundTrackingLink?: string | null,
+      updatedAt?: string | null
+    } | null
+  } | null,
+  assignedTo?: {
+    id?: string | null,
+    type?: string | null,
+    label?: string | null,
+    assignedAt?: string | null
+  } | null,
+  tags?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null,
+  pricing?: {
+    regionCode?: string | null,
+    priceOption?: string | null,
+    price?: number | null,
+    currencyCode?: string | null,
+    discountedPrice?: number | null,
+    discountPercentage?: number | null
+  } | null,
+  description?: string | null,
+  netsuiteInvoiceId?: string | null,
+  holdStartDate?: string | null | null,
+  unlockDate?: string | null | null,
+  itadRequested?: boolean | null | null,
+  appleBusiness?: {
+    assignmentStatus?: string | null,
+    lastSyncTimestamp?: string | null | null,
+    nextSyncTimestamp?: string | null
+  } | null,
+  assignedCountryCode?: string | null | null,
+  hashId?: string | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`inventory.update`
+
+Update inventory details for the connected Firstbase organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.firstbase.api.inventory.update({ inventoryId: '9c3efafb-101b-4279-a080-74d9ca231598', deployStatus: 'AVAILABLE', deployReason: null });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryId` | `string` | Yes | — |
+| `deployStatus` | `ARCHIVED \| DEPLOYED \| UNAVAILABLE \| AVAILABLE` | No | Allowed values: - `UNAVAILABLE`, only applies to inventory assigned to an office. - `AVAILABLE`, only applies to inventory assigned to an office. - `DEPLOYED`, only applies to inventory assigned to a person. - `ARCHIVED`, applies to inventory assigned to a person or an office. |
+| `deployReason` | `GIFTED_BY_EMPLOYER \| LOST_BY_WORKER \| BOUGHT_OUT \| PERSONAL_DEVICE \| END_OF_USEFUL_LIFE_DESTROYED \| END_OF_USEFUL_LIFE_DONATED \| DECOMMISSIONED_BY_EMPLOYER \| AWAITING_INFORMATION \| DATA_HOLD \| LOCKED_APPLE_ACTIVATION \| LOCKED_FMD_REPORTED_LOST_STOLEN \| LOCKED_MDM \| LOCKED_PIN \| REQUIRES_REPAIR \| OUT_FOR_REPAIR \| null` | No | Reason for the deployment change. Allowed values vary based on `deployStatus`: - For `UNAVAILABLE`, valid reasons are [AWAITING_INFORMATION, DATA_HOLD, LOCKED_APPLE_ACTIVATION, LOCKED_FMD_REPORTED_LOST_STOLEN, LOCKED_MDM, LOCKED_PIN, REQUIRES_REPAIR, OUT_FOR_REPAIR]. - For `ARCHIVED`, valid reasons are [GIFTED_BY_EMPLOYER, LOST_BY_WORKER, BOUGHT_OUT, PERSONAL_DEVICE, END_OF_USEFUL_LIFE_DESTROYED, END_OF_USEFUL_LIFE_DONATED, DECOMMISSIONED_BY_EMPLOYER]. - For `AVAILABLE`, reason must be null. - For `DEPLOYED`, reason must be null. |
+| `assignedTo` | `object` | No | Update the assignment of the inventory |
+| `imei` | `string[] \| null` | No | Optional IMEI(s) for cellular/mobile inventory only. Omit this field when updating other attributes (for example renewalDate on laptops). Omit or send null to leave unchanged; send [] to clear all IMEIs. When provided, each value must be a 14- or 15-digit ASCII numeric string (GSMA IMEI). |
+| `condition` | `NEW \| USED` | No | Condition of the inventory item. |
+| `renewalDate` | `string` | No | Renewal date for the inventory item. Editable when inventory is customer-supplied OR Firstbase-purchased non-subscription. |
+| `serialNumber` | `string` | No | Serial number. Editable when inventory is customer-supplied OR Firstbase-purchased non-subscription AND assigned to a person/office AND not in return progress. Must be unique within the organization. |
+| `description` | `string` | No | Free-text description. Editable only for generic SKUs (customer-supplied) AND assigned to person/office AND not in return progress. |
+| `vendorCode` | `string` | No | Vendor code (brand). Must be paired with vendorSku. For customer-supplied inventory this reassigns the item to the SKU identified by the vendorCode/vendorSku pair, which may be a catalog SKU. Not allowed on Firstbase-supplied inventories, inventories assigned to a warehouse, or inventories with a return in progress. |
+| `vendorSku` | `string` | No | Vendor SKU (model number). Must be paired with vendorCode. For customer-supplied inventory this reassigns the item to the SKU identified by the vendorCode/vendorSku pair, which may be a catalog SKU. The pair must resolve to an existing SKU that is not ARCHIVED. Not allowed on Firstbase-supplied inventories, inventories assigned to a warehouse, or inventories with a return in progress. |
+
+<AccordionGroup>
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id: string,
+  type: PERSON | OFFICE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | Unique identifier for this inventory item |
+| `skuId` | `string \| null` | No | The SKU (product variant) ID this inventory item is associated with |
+| `serialNumber` | `string \| null` | No | Hardware serial number of the device; null for non-serialized items |
+| `imei` | `string[] \| null` | No | IMEI(s) for cellular devices. GSMA-allocated 14- or 15-digit numeric strings. Empty array when not applicable. |
+| `deployStatus` | `string \| null` | No | Current lifecycle state of the inventory item. DEPLOYED = assigned to a person; AVAILABLE = in a warehouse ready to ship; ARCHIVED = permanently decommissioned; UNAVAILABLE = in warehouse but not ready to ship; AWAITING_ARRIVAL = in transit to a warehouse. |
+| `deployReason` | `string \| null` | No | Reason code explaining why the item is in its current deployStatus. Required when transitioning to UNAVAILABLE or ARCHIVED; null when DEPLOYED or AVAILABLE. |
+| `condition` | `string \| null` | No | Physical condition of the item (NEW or USED) |
+| `categoryCode` | `string \| null` | No | Category code of the SKU (e.g. COMPUTER, MONITOR, HEADSET) |
+| `categoryNameOfSku` | `string \| null` | No | Human-readable category name for the SKU |
+| `skuTitle` | `string \| null` | No | Display title of the SKU (product variant name) |
+| `vendorCode` | `string \| null` | No | Vendor/brand code for the SKU |
+| `vendorSku` | `string \| null` | No | Vendor-specific SKU or model identifier |
+| `createdAt` | `string \| null` | No | Timestamp when this inventory item was created in Firstbase |
+| `updatedAt` | `string \| null` | No | Timestamp when this inventory item was last updated |
+| `renewalDate` | `string \| null` | No | Date when this item is scheduled for renewal or replacement |
+| `renewalDateUpdatedBy` | `string \| null` | No | Who or what last set the renewalDate (e.g. organization policy vs. manual override) |
+| `billingStartDate` | `string \| null` | No | Date when billing began for this inventory item |
+| `billingEndDate` | `string \| null` | No | Date when billing ended or is scheduled to end for this inventory item |
+| `procurementMethod` | `string \| null` | No | Human-readable label indicating how this item was procured (e.g. via an inventory order ID) |
+| `returnOrder` | `object \| null` | No | Return order information associated with this inventory item; null when the item has no active return order |
+| `assignedTo` | `object \| null` | No | Details about who or what the inventory item is currently assigned to |
+| `tags` | `object[] \| null` | No | List of key-value tags attached to this inventory item for organization and filtering. |
+| `pricing` | `object \| null` | No | — |
+| `description` | `string \| null` | No | Custom description for the inventory item |
+| `netsuiteInvoiceId` | `string \| null` | No | NetSuite invoice ID for Firstbase-supplied inventory |
+| `holdStartDate` | `string \| null \| null` | No | Date when the machine retention hold started (set at warehouse receive). Null when no hold is active. |
+| `unlockDate` | `string \| null \| null` | No | Date when the machine retention hold expires (holdStartDate + holdPeriodDays). Null when no hold is active. |
+| `itadRequested` | `boolean \| null \| null` | No | Whether ITAD was requested for this item. Copied from the return order item at hold-stamp time. |
+| `appleBusiness` | `object \| null` | No | Apple Business Manager assignment status for a serialized Apple inventory item |
+| `assignedCountryCode` | `string \| null \| null` | No | Assigned country/region code (inventory region code, same as Client App Assigned country). Present, including JSON null when unset, only when the organization does not allow regional transfer. Omitted when regional transfer is allowed. |
+| `hashId` | `string \| null \| null` | No | Windows hardware hash (Hash ID) captured for this device, used to enroll it into Windows Autopilot. Read-only. Omitted when not captured or not applicable (e.g. non-Windows devices). |
+
+<AccordionGroup>
+<Accordion title="returnOrder full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  createdAt?: string | null,
+  returnOrderItemId?: string | null,
+  returnOrderItemStatus?: string | null,
+  retrievalMethod?: {
+    type?: string | null,
+    id?: string | null,
+    status?: string | null,
+    inboundTrackingCode?: string | null,
+    inboundTrackingLink?: string | null,
+    updatedAt?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    status?: string | null,
+    updatedAt?: string | null
+  } | {
+    type?: string | null,
+    id?: string | null,
+    status?: string | null,
+    inboundTrackingCode?: string | null,
+    inboundTrackingLink?: string | null,
+    outboundTrackingCode?: string | null,
+    outboundTrackingLink?: string | null,
+    updatedAt?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignedTo full type">
+
+```text
+{
+  id?: string | null,
+  type?: string | null,
+  label?: string | null,
+  assignedAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pricing full type">
+
+```text
+{
+  regionCode?: string | null,
+  priceOption?: string | null,
+  price?: number | null,
+  currencyCode?: string | null,
+  discountedPrice?: number | null,
+  discountPercentage?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="appleBusiness full type">
+
+```text
+{
+  assignmentStatus?: string | null,
+  lastSyncTimestamp?: string | null | null,
+  nextSyncTimestamp?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

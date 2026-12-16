@@ -1,0 +1,77 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Pumble's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Pumble
+domain: pumble.com
+description: "Send, search and manage Pumble messages, scheduled messages, reactions, channels and users (26 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Pumble's API runs through its [API Keys addon](https://pumble.com/help/integrations/automation-workflow-integrations/api-keys-integration/). Install the addon in the workspace, generate a key with `/api-keys generate` in any message box (or **Add API key** in the addon's app) and store it as `api_key` (or pass `key`); every request sends it in the `ApiKey` header to `pumble-api-keys.addons.marketplace.cake.com`. A key acts as the user who generated it: messages, reactions and edits appear under that user's name (`messages.send` and `messages.reply` can post as the addon bot with `asBot`). Pumble: the addon is "available on all plans", free included. It allows 1,000 requests a minute per user.
+
+  Ids are 24-character hex strings. Channels can be named by `channelId` or by `channel` (the name); send one of them. `messages.sendDirect` takes `userId` or `email`, `messages.sendGroupDirect` takes `userIds` or `emails`, and `messages.search` needs at least one of `text`, `from` or `in` (Pumble never answers a search with none, so the plugin refuses it before sending). Times such as `sendAt` are epoch milliseconds.
+
+  The addon answers every error from Pumble as HTTP 403 with `{message, localizedMessage, code}`, where `code` carries the real status (`404100` not found, `400000` bad request, `403000` forbidden), and its own body checks as 403 `{error: "Invalid request ..."}`. The plugin reports those by the real status, so a missing message is a not-found error and a bad body a bad request, not a sign-in problem. A wrong or revoked key answers 403 `Invalid key`.
+
+  The API has no route to delete or archive a channel, to clear a custom status apart from setting one that expires (`users.setCustomStatus` needs `expiresAt`), or to upload files. There are no webhooks.
+examples:
+  read:
+    path: messages.list
+    title: List channel messages
+    args: {"channelId": "68c90291898b4634d41a852c", "limit": 20}
+  write:
+    path: messages.send
+    title: Send a message
+    args: {"channelId": "68c90291898b4634d41a852c", "text": "Release 2.4.0 is out."}
+apiExamples:
+  channels.addUsers:
+    args: {"channelId": "68c90291898b4634d41a852c", "userIds": ["6800b09c46b38741a2691eb4"]}
+  channels.create:
+    args: {"name": "release-train", "type": "PUBLIC", "description": "Release announcements"}
+  channels.get:
+    args: {"channelId": "68c90291898b4634d41a852c"}
+  channels.list:
+    args: {}
+  channels.removeUser:
+    args: {"channelId": "68c90291898b4634d41a852c", "userId": "6800b09c46b38741a2691eb4"}
+  messages.delete:
+    args: {"messageId": "68b2345c7518f59c33b81db9", "channelId": "68c90291898b4634d41a852c"}
+  messages.get:
+    args: {"messageId": "68b2345c7518f59c33b81db9", "channelId": "68c90291898b4634d41a852c"}
+  messages.list:
+    args: {"channelId": "68c90291898b4634d41a852c", "limit": 20}
+  messages.listReplies:
+    args: {"rootMessageId": "68b2345c7518f59c33b81db9", "channelId": "68c90291898b4634d41a852c", "limit": 20}
+  messages.reply:
+    args: {"channelId": "68c90291898b4634d41a852c", "messageId": "68b2345c7518f59c33b81db9", "text": "Deployed to production."}
+  messages.search:
+    args: {"text": "billing export", "in": ["68c90291898b4634d41a852c"]}
+  messages.send:
+    args: {"channelId": "68c90291898b4634d41a852c", "text": "Release 2.4.0 is out: billing export and the new audit log."}
+  messages.sendDirect:
+    args: {"userId": "6800b09c46b38741a2691ea1", "text": "Can you review the billing export PR today?"}
+  messages.sendGroupDirect:
+    args: {"userIds": ["6800b09c46b38741a2691ea1", "6800b09c46b38741a2691eb4"], "text": "Retro moves to Thursday 15:00."}
+  messages.update:
+    args: {"messageId": "68b2345c7518f59c33b81db9", "channelId": "68c90291898b4634d41a852c", "text": "Release 2.4.0 is out: billing export, audit log and faster search."}
+  reactions.add:
+    args: {"messageId": "68b2345c7518f59c33b81db9", "reaction": ":thumbsup:"}
+  reactions.remove:
+    args: {"messageId": "68b2345c7518f59c33b81db9", "reaction": ":thumbsup:"}
+  scheduledMessages.create:
+    args: {"channelId": "68c90291898b4634d41a852c", "text": "Standup in 10 minutes.", "sendAt": 1797436800000}
+  scheduledMessages.delete:
+    args: {"scheduledMessageId": "69270c857584c01d36caaa83"}
+  scheduledMessages.get:
+    args: {"scheduledMessageId": "69270c857584c01d36caaa83"}
+  scheduledMessages.list:
+    args: {"channelId": "68c90291898b4634d41a852c"}
+  scheduledMessages.update:
+    args: {"scheduledMessageId": "69270c857584c01d36caaa83", "channelId": "68c90291898b4634d41a852c", "text": "Standup in 5 minutes.", "sendAt": 1797436800000}
+  userGroups.list:
+    args: {}
+  users.list:
+    args: {}
+  users.me:
+    args: {}
+  users.setCustomStatus:
+    args: {"code": ":palm_tree:", "status": "Out until Monday", "expiration": "custom", "expiresAt": 1797436800000}

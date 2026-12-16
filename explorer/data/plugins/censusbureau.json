@@ -1,0 +1,363 @@
+{
+  "id": "censusbureau",
+  "displayName": "US Census Bureau",
+  "description": "Discover and query US Census Bureau datasets, variables, groups, and geographies.",
+  "npmPackageName": "@corsair-dev/censusbureau",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 10,
+    "webhooks": 0,
+    "db": 0
+  },
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "censusbureau.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Get catalog metadata for a Census dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "{ title?: string | null, description?: string | null, identifier?: string | null, c_vintage?: number | null, c_dataset?: string[] | null, c_geographyLink?: string | null, c_variablesLink?: string | null, c_tagsLink?: string | null, c_examplesLink?: string | null, c_groupsLink?: string | null, c_isAggregate?: boolean | null, c_isMicrodata?: boolean | null, distribution?: { accessURL?: string | null, format?: string | null, mediaType?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "Discover datasets available from the Census Data API.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "{ title?: string | null, description?: string | null, identifier?: string | null, c_vintage?: number | null, c_dataset?: string[] | null, c_geographyLink?: string | null, c_variablesLink?: string | null, c_tagsLink?: string | null, c_examplesLink?: string | null, c_groupsLink?: string | null, c_isAggregate?: boolean | null, c_isMicrodata?: boolean | null, distribution?: { accessURL?: string | null, format?: string | null, mediaType?: string | null }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.datasets.query",
+      "shortPath": "datasets.query",
+      "description": "Query aggregate, time series, or microdata variables.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "get",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "for",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "in",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "time",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "ucgid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "predicates",
+            "optional": true,
+            "type": "Record<string, string | number | boolean | (string | number | boolean)[]>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number | boolean | null)[][]"
+      }
+    },
+    {
+      "path": "censusbureau.api.examples.list",
+      "shortPath": "examples.list",
+      "description": "List the published query examples for a dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "get",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "tabulate",
+            "optional": true,
+            "type": "{}[] | null"
+          },
+          {
+            "key": "fips",
+            "optional": true,
+            "type": "{ name?: string | null, exampleValue?: string | null, geoLevelDisplay?: string | null, referenceDate?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.geographies.list",
+      "shortPath": "geographies.list",
+      "description": "List geography levels and their parent levels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fips",
+            "optional": true,
+            "type": "{ name?: string | null, geoLevelDisplay?: string | null, referenceDate?: string | null, requires?: string[] | null, wildcard?: string[] | null, optionalWithWCFor?: string | null, hierarchy?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get variables in a Census group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, label?: string | null, concept?: string | null, predicateType?: string | null, group?: string | null, limit?: number | null, attributes?: string | null, required?: string | null, predicateOnly?: boolean | null }> | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List Census dataset variable groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "{ name?: string | null, description?: string | null, variables?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List tags applied to a Census dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.variables.get",
+      "shortPath": "variables.get",
+      "description": "Get metadata for one Census variable.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "variable",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "concept",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "predicateType",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "group",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "attributes",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "required",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "predicateOnly",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "censusbureau.api.variables.list",
+      "shortPath": "variables.list",
+      "description": "List variables defined by a Census dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variables",
+            "optional": true,
+            "type": "Record<string, { name?: string | null, label?: string | null, concept?: string | null, predicateType?: string | null, group?: string | null, limit?: number | null, attributes?: string | null, required?: string | null, predicateOnly?: boolean | null }> | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": [],
+  "category": "data"
+}

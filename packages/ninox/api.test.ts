@@ -116,4 +116,26 @@ describeIfKey('Ninox live API', () => {
 			expect(typeof row.id).toBe('string');
 		}
 	}, 30_000);
+
+	it('uses the configured workspace when the input names none', async () => {
+		const scoped = createCorsair({
+			plugins: [ninox({ key: apiKey, workspaceId: workspace })],
+		});
+		const parsed = Outputs.modulesList.parse(
+			await scoped.ninox.api.modules.list({ limit: 1 }),
+		);
+
+		expect(Array.isArray(parsed.modules)).toBe(true);
+	}, 30_000);
+
+	it('explains the 401 Ninox sends for an id that is not a workspace', async () => {
+		// Twelve characters, the right shape, but no workspace has this id: the
+		// organization id from the address bar gets the same answer.
+		const error = await corsair.ninox.api.workspace
+			.get({ workspaceId: 'zzzzzzzzzzzz' })
+			.catch((caught: unknown) => caught); // unknown: a rejection reason has no static type
+
+		expect(String(error)).toContain('Workspace orchestrator error');
+		expect(String(error)).toContain('second id in the Ninox address bar');
+	}, 30_000);
 });
