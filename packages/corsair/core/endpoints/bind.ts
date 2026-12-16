@@ -491,11 +491,17 @@ export function bindEndpointsRecursively({
 				const ctxTenantId =
 					typeof ctx.tenantId === 'string' ? ctx.tenantId : undefined;
 				const pluginAuthType = plugin ? getPluginAuthType(plugin) : undefined;
-				// An auth failure (no credentials, or a refresh the provider refused)
-				// is reported as an unverified connection, and its connect link is
-				// recorded for the connect dialog. Anything else is rethrown as is.
-				// unknown: err is a caught value, from a keyBuilder or a refresh.
+				// An auth failure (no credentials, a refresh the provider refused, or an
+				// endpoint discovering a revoked token) is reported as an unverified
+				// connection, and its connect link is recorded for the connect dialog.
+				// Anything else is rethrown as is.
+				// unknown: err is a caught value, from a keyBuilder, refresh, or endpoint.
+				let raisedAuthError: unknown;
 				const raiseAuthError = async (err: unknown): Promise<never> => {
+					// Already reported and enriched earlier in this call (e.g. inside _refreshAuth).
+					if (err !== undefined && err === raisedAuthError) {
+						throw err;
+					}
 					// Hub already minted a scoped connect link and put it on the typed
 					// error — report the connection unverified and rethrow it intact.
 					if (err instanceof ReconnectRequiredError) {
@@ -517,6 +523,7 @@ export function bindEndpointsRecursively({
 							encryptDataAtRest,
 							kek: encryptDataAtRest ? kek : undefined,
 						});
+						raisedAuthError = err;
 						throw err;
 					}
 					if (err instanceof AuthMissingError) {
@@ -534,7 +541,7 @@ export function bindEndpointsRecursively({
 						// A caller that can't show a link gets none: minting one would only
 						// use up the environment's hourly links on Hub.
 						if (connectLinks === false) {
-							throw new AuthMissingError(
+							const unlinked = new AuthMissingError(
 								err.pluginId,
 								err.authType,
 								err.message,
@@ -544,6 +551,8 @@ export function bindEndpointsRecursively({
 									reason: err.reason,
 								},
 							);
+							raisedAuthError = unlinked;
+							throw unlinked;
 						}
 						// throwAuthMissingEndpointError mints the scoped link and rethrows
 						// the enriched error; capture that link for the connect dialog.
@@ -569,6 +578,7 @@ export function bindEndpointsRecursively({
 									kek: encryptDataAtRest ? kek : undefined,
 								});
 							}
+							raisedAuthError = enriched;
 							throw enriched;
 						}
 					}
@@ -688,6 +698,9 @@ export function bindEndpointsRecursively({
 						await onPermissionComplete?.();
 					} catch (error) {
 						await reportIfCharged(error);
+						if (error instanceof AuthMissingError) {
+							await raiseAuthError(error);
+						}
 						throw error;
 					}
 					await saveResult(args, res);
@@ -751,6 +764,9 @@ export function bindEndpointsRecursively({
 					await onPermissionComplete?.();
 				} catch (error) {
 					await reportIfCharged(error);
+					if (error instanceof AuthMissingError) {
+						await raiseAuthError(error);
+					}
 					throw error;
 				}
 				await saveResult(sentArgs, res);
