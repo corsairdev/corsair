@@ -360,6 +360,7 @@ export const BaseProviders = [
 	'daffy',
 	'daily',
 	'dailybot',
+	'darkeye',
 	'dart',
 	'data247',
 	'databox',
@@ -1911,6 +1912,7 @@ export const ProviderDisplayNames = {
 	daffy: 'Daffy',
 	daily: 'Daily',
 	dailybot: 'Dailybot',
+	darkeye: 'DarkEye',
 	dart: 'Dart',
 	data247: 'Data247',
 	databox: 'Databox',
@@ -3469,6 +3471,7 @@ export type AllProviders =
 	| 'daffy'
 	| 'daily'
 	| 'dailybot'
+	| 'darkeye'
 	| 'dart'
 	| 'data247'
 	| 'databox'
