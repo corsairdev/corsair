@@ -1,0 +1,314 @@
+---
+title: "Sophos Central API: Allowed Items"
+sidebarTitle: "Allowed Items"
+description: "Sophos Central API reference for Allowed Items: 5 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`allowedItems.create`
+
+Allow an application on every endpoint by path, SHA-256 or certificate signer, so detections stop blocking it.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.allowedItems.create({
+	type: 'sha256',
+	properties: { sha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', fileName: 'tool.exe' },
+	comment: 'Internal admin tool',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `path \| sha256 \| certificateSigner \| posixPath` | Yes | Property by which an item is allowed. |
+| `properties` | `object` | Yes | Allowed item properties. |
+| `comment` | `string` | Yes | Comment indicating why the item should be allowed. |
+
+<AccordionGroup>
+<Accordion title="properties full type">
+
+```text
+{
+  fileName?: string,
+  path?: string,
+  sha256?: string,
+  certificateSigner?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  properties?: {
+    fileName?: string | null,
+    path?: string | null,
+    sha256?: string | null,
+    certificateSigner?: string | null
+  } | null,
+  comment?: string | null,
+  type?: string | null,
+  createdBy?: {
+    id?: string | null
+  } | null,
+  originPerson?: {
+    id?: string | null
+  } | null,
+  originEndpoint?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`allowedItems.delete`
+
+Stop allowing an application. Detections can block it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.allowedItems.delete({ allowedItemId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedItemId` | `string` | Yes | Allowed item ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  deleted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`allowedItems.get`
+
+Get one allowed application by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.allowedItems.get({ allowedItemId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedItemId` | `string` | Yes | Allowed item ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  properties?: {
+    fileName?: string | null,
+    path?: string | null,
+    sha256?: string | null,
+    certificateSigner?: string | null
+  } | null,
+  comment?: string | null,
+  type?: string | null,
+  createdBy?: {
+    id?: string | null
+  } | null,
+  originPerson?: {
+    id?: string | null
+  } | null,
+  originEndpoint?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`allowedItems.list`
+
+List applications allowed on every endpoint by path, SHA-256 or certificate signer.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.allowedItems.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to fetch, starting with 1. |
+| `pageSize` | `number` | No | The size of the page requested. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    properties?: {
+      fileName?: string | null,
+      path?: string | null,
+      sha256?: string | null,
+      certificateSigner?: string | null
+    } | null,
+    comment?: string | null,
+    type?: string | null,
+    createdBy?: {
+      id?: string | null
+    } | null,
+    originPerson?: {
+      id?: string | null
+    } | null,
+    originEndpoint?: {
+      id?: string | null
+    } | null
+  }[] | null,
+  pages?: {
+    current?: number | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`allowedItems.update`
+
+Change the comment on an allowed application.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.allowedItems.update({ allowedItemId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d', comment: 'Approved by IT' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowedItemId` | `string` | Yes | Allowed item ID. |
+| `comment` | `string` | No | Comment indicating why the item should be allowed. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  properties?: {
+    fileName?: string | null,
+    path?: string | null,
+    sha256?: string | null,
+    certificateSigner?: string | null
+  } | null,
+  comment?: string | null,
+  type?: string | null,
+  createdBy?: {
+    id?: string | null
+  } | null,
+  originPerson?: {
+    id?: string | null
+  } | null,
+  originEndpoint?: {
+    id?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

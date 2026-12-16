@@ -1,0 +1,255 @@
+---
+title: "Sophos Central API: Intrusion Prevention Exclusions"
+sidebarTitle: "Intrusion Prevention Exclusions"
+description: "Sophos Central API reference for Intrusion Prevention Exclusions: 5 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`intrusionPreventionExclusions.create`
+
+Exclude traffic from intrusion prevention checks by local or remote ports, remote addresses and direction.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.intrusionPreventionExclusions.create({
+	direction: 'inbound',
+	localPorts: [1433],
+	remoteAddresses: ['192.0.2.10'],
+	comment: 'SQL Server from the app server',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `localPorts` | `number[]` | No | Local protected ports. |
+| `remotePorts` | `number[]` | No | Remote protected ports. |
+| `direction` | `inbound \| outbound \| both` | Yes | Direction property of the intrusion prevention exclusion. |
+| `remoteAddresses` | `string[]` | No | Array of remote addresses for the intrusion prevention exclusion. |
+| `comment` | `string` | No | Comment given to the exclusion at the time of creation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  type?: string | null,
+  localPorts?: number[] | null,
+  remotePorts?: number[] | null,
+  direction?: string | null,
+  remoteAddresses?: string[] | null,
+  comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`intrusionPreventionExclusions.delete`
+
+Delete an intrusion prevention exclusion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.intrusionPreventionExclusions.delete({ exclusionId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusionId` | `string` | Yes | Exclusion ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  deleted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`intrusionPreventionExclusions.get`
+
+Get one intrusion prevention exclusion by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.intrusionPreventionExclusions.get({ exclusionId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusionId` | `string` | Yes | Exclusion ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  type?: string | null,
+  localPorts?: number[] | null,
+  remotePorts?: number[] | null,
+  direction?: string | null,
+  remoteAddresses?: string[] | null,
+  comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`intrusionPreventionExclusions.list`
+
+List global intrusion prevention exclusions by ports, addresses and direction.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.intrusionPreventionExclusions.list({ pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The page number to fetch, starting with 1. |
+| `pageSize` | `number` | No | The size of the page requested. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    type?: string | null,
+    localPorts?: number[] | null,
+    remotePorts?: number[] | null,
+    direction?: string | null,
+    remoteAddresses?: string[] | null,
+    comment?: string | null
+  }[] | null,
+  pages?: {
+    current?: number | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`intrusionPreventionExclusions.update`
+
+Change the ports, addresses, direction or comment of an intrusion prevention exclusion.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.intrusionPreventionExclusions.update({ exclusionId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d', direction: 'both' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusionId` | `string` | Yes | Exclusion ID. |
+| `localPorts` | `number[] \| null` | No | Local protected ports. |
+| `remotePorts` | `number[] \| null` | No | Remote protected ports. |
+| `direction` | `inbound \| outbound \| both` | No | Direction property of the intrusion prevention exclusion. |
+| `remoteAddresses` | `string[] \| null` | No | Array of remote addresses for the intrusion prevention exclusion. |
+| `comment` | `string \| null` | No | Comment given to the exclusion at the time of creation. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  type?: string | null,
+  localPorts?: number[] | null,
+  remotePorts?: number[] | null,
+  direction?: string | null,
+  remoteAddresses?: string[] | null,
+  comment?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

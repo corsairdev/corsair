@@ -55,6 +55,18 @@ function compile(node: SophosCentralOpenApiSchema, input: boolean): z.ZodType {
 	let schema: z.ZodType;
 	switch (node.type) {
 		case 'object': {
+			const extra = node.additionalProperties;
+			if (
+				Object.keys(record(node.properties)).length === 0 &&
+				(extra === true || (typeof extra === 'object' && extra !== null))
+			) {
+				// A map keyed by the caller, such as policy settings by setting key.
+				schema = z.record(
+					z.string(),
+					extra === true ? z.unknown() : compile(record(extra), input),
+				);
+				break;
+			}
 			const required = new Set(
 				Array.isArray(node.required) ? node.required : [],
 			);

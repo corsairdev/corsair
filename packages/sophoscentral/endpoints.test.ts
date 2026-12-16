@@ -282,3 +282,130 @@ it('uses factory credentials for an empty default key manager only', async () =>
 		),
 	).rejects.toThrow();
 });
+
+it('creates a server threat protection policy with scanning exclusions in one request', async () => {
+	const settings = {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [
+				{ type: 'path', value: 'D:\\SQLData\\' },
+				{ type: 'process', value: 'C:\\Tools\\backup.exe' },
+			],
+		},
+	};
+	const created = {
+		id: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+		name: 'SQL servers',
+		type: 'server-threat-protection',
+		enabled: true,
+		priority: 1,
+		settings,
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(created, { status: 201 }));
+	expect(
+		await createSophosCentralOperation('policies.create')(ctx, {
+			name: 'SQL servers',
+			type: 'server-threat-protection',
+			appliesTo: { endpointGroups: ['01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04'] },
+			settings,
+		}),
+	).toEqual(created);
+	const [url, request] = fetcher.mock.calls[0] ?? [];
+	expect(String(url)).toBe(`${host}/endpoint/v1/policies`);
+	expect(JSON.parse(String(request?.body))).toEqual({
+		name: 'SQL servers',
+		type: 'server-threat-protection',
+		appliesTo: { endpointGroups: ['01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04'] },
+		settings,
+	});
+});
+
+it('sends a settings update as the whole request body and keeps every setting key in the reply', async () => {
+	const settings = {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [{ type: 'path', value: 'D:\\SQLData\\' }],
+		},
+	};
+	const reply = {
+		...settings,
+		'endpoint.threat-protection.malware-protection.on-access.enabled': {
+			value: true,
+			recommendedValue: true,
+		},
+	};
+	const fetcher = jest
+		.spyOn(globalThis, 'fetch')
+		.mockResolvedValueOnce(Response.json(reply));
+	expect(
+		await createSophosCentralOperation('policies.updateSettings')(ctx, {
+			policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+			settings,
+		}),
+	).toEqual(reply);
+	const [url, request] = fetcher.mock.calls[0] ?? [];
+	expect(String(url)).toBe(
+		`${host}/endpoint/v1/policies/7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b/settings`,
+	);
+	expect(request?.method).toBe('PATCH');
+	expect(JSON.parse(String(request?.body))).toEqual(settings);
+});
+
+it('leaves the names of people who changed a policy out of the reply', async () => {
+	const policy = {
+		id: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+		name: 'SQL servers',
+		createdBy: { id: 'admin-1', type: 'user', accountType: 'tenant' },
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+		Response.json({
+			...policy,
+			createdBy: { ...policy.createdBy, name: 'Example Admin' },
+		}),
+	);
+	expect(
+		await createSophosCentralOperation('policies.get')(ctx, {
+			policyId: policy.id,
+		}),
+	).toEqual(policy);
+});
+
+it('checks setting keys, group removals and empty updates before sending', async () => {
+	const fetcher = jest.spyOn(globalThis, 'fetch');
+	const policyId = '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b';
+	await expect(
+		createSophosCentralOperation('policies.getSetting')(ctx, {
+			policyId,
+			settingKey: '..',
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+			groupId: policyId,
+		} as never),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('endpointGroups.removeEndpoints')(ctx, {
+			groupId: policyId,
+			ids: [],
+		}),
+	).rejects.toThrow('Invalid input');
+	await expect(
+		createSophosCentralOperation('policies.update')(ctx, { policyId }),
+	).rejects.toThrow('Set at least one field to change');
+	expect(fetcher).not.toHaveBeenCalled();
+});
+
+it('returns the actions an alert allows', async () => {
+	const alert = {
+		id: 'f66ee5e1-9f23-5b14-8031-84fec432eaf1',
+		severity: 'high',
+		allowedActions: ['acknowledge', 'clearThreat'],
+	};
+	jest.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json(alert));
+	expect(
+		await createSophosCentralOperation('alerts.get')(ctx, {
+			alertId: alert.id,
+		}),
+	).toEqual(alert);
+});

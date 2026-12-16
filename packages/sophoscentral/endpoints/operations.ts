@@ -62,9 +62,15 @@ export function createSophosCentralOperation<
 		const pathParameters: Record<string, string> = {};
 		const query: Record<string, unknown> = {};
 		const body: Record<string, unknown> = {};
+		let wholeBody: unknown;
 		for (const field of fields) {
 			const value = parsed.data[field.name];
 			if (value === undefined) continue;
+			if (field.name === operation.bodyField) {
+				// The field is the whole request body, such as a settings map.
+				wholeBody = value;
+				continue;
+			}
 			switch (field.in) {
 				case 'path':
 					pathParameters[field.wire] = String(value);
@@ -82,6 +88,14 @@ export function createSophosCentralOperation<
 		}
 		if (id === 'endpointGroups.update' && Object.keys(body).length === 0)
 			throw new Error('Set a new endpoint group name or description');
+		if (
+			operation.method === 'PATCH' &&
+			!operation.bodyField &&
+			Object.keys(body).length === 0
+		)
+			throw new Error(
+				`Set at least one field to change for SophosCentral ${id}`,
+			);
 		const { invalidateSophosCentralToken } = ctx as SophosCentralContext & {
 			invalidateSophosCentralToken?: (token: string) => Promise<void>;
 		};
@@ -92,7 +106,12 @@ export function createSophosCentralOperation<
 				path: operation.path,
 				pathParameters,
 				query,
-				body: operation.request === 'json' ? body : undefined,
+				body:
+					operation.request !== 'json'
+						? undefined
+						: operation.bodyField
+							? wholeBody
+							: body,
 			},
 			invalidateSophosCentralToken,
 		);

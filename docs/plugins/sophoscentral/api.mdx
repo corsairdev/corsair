@@ -8,1108 +8,169 @@ description: "API reference for Sophos Central: every `sophoscentral.api.*` oper
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+Sophos Central has 74 operations, too many for one page, so each resource has its own page. The tables below list every operation and link to its reference.
+
 ## Alerts
 
-### get
+Reference: [Alerts](/plugins/sophoscentral/api/alerts)
 
-`alerts.get`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`alerts.act`](/plugins/sophoscentral/api/alerts#act) | `destructive` | Take one of an alert's allowedActions, such as acknowledge, cleanVirus or clearThreat. |
+| [`alerts.get`](/plugins/sophoscentral/api/alerts#get) | `read` | Read an alert by ID with its severity, category and raised time. |
+| [`alerts.list`](/plugins/sophoscentral/api/alerts#list) | `read` | List alert metadata for a tenant. |
 
-Read an alert by ID with its severity, category and raised time.
+## Allowed Items
 
-**Risk:** `read`
+Reference: [Allowed Items](/plugins/sophoscentral/api/allowed-items)
 
-```ts
-await corsair.sophoscentral.api.alerts.get({ alertId: 'f66ee5e1-9f23-5b14-8031-84fec432eaf1' });
-```
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`allowedItems.create`](/plugins/sophoscentral/api/allowed-items#create) | `write` | Allow an application on every endpoint by path, SHA-256 or certificate signer, so detections stop blocking it. |
+| [`allowedItems.delete`](/plugins/sophoscentral/api/allowed-items#delete) | `destructive` | Stop allowing an application. |
+| [`allowedItems.get`](/plugins/sophoscentral/api/allowed-items#get) | `read` | Get one allowed application by ID. |
+| [`allowedItems.list`](/plugins/sophoscentral/api/allowed-items#list) | `read` | List applications allowed on every endpoint by path, SHA-256 or certificate signer. |
+| [`allowedItems.update`](/plugins/sophoscentral/api/allowed-items#update) | `write` | Change the comment on an allowed application. |
 
-**Input**
+## Blocked Items
 
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `alertId` | `string` | Yes | Alert ID. |
+Reference: [Blocked Items](/plugins/sophoscentral/api/blocked-items)
 
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  category?: string | null,
-  product?: string | null,
-  raisedAt?: string | null,
-  severity?: string | null,
-  type?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### list
-
-`alerts.list`
-
-List alert metadata for a tenant. Use the next key to read a later page of the filtered results.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.alerts.list({ pageSize: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `from` | `string` | No | You can find alerts that were raised on or after this time. |
-| `to` | `string` | No | You can find alerts that were raised before this time. |
-| `pageSize` | `number` | No | The size of the page requested. |
-| `pageFromKey` | `string` | No | The key of the item from where to fetch a page. |
-| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    category?: string | null,
-    product?: string | null,
-    raisedAt?: string | null,
-    severity?: string | null,
-    type?: string | null
-  }[] | null,
-  pages?: {
-    fromKey?: string | null,
-    nextKey?: string | null,
-    size?: number | null,
-    total?: number | null,
-    items?: number | null,
-    maxSize?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`blockedItems.create`](/plugins/sophoscentral/api/blocked-items#create) | `write` | Block an application on every endpoint by its SHA-256. |
+| [`blockedItems.delete`](/plugins/sophoscentral/api/blocked-items#delete) | `destructive` | Unblock an application. |
+| [`blockedItems.get`](/plugins/sophoscentral/api/blocked-items#get) | `read` | Get one blocked application by ID. |
+| [`blockedItems.list`](/plugins/sophoscentral/api/blocked-items#list) | `read` | List applications blocked on every endpoint by SHA-256. |
 
 ## Endpoint Groups
 
-### create
-
-`endpointGroups.create`
-
-Create an empty computer or server group. Endpoints keep their current group assignments.
-
-**Risk:** `write`
-
-```ts
-await corsair.sophoscentral.api.endpointGroups.create({ name: 'Servers 1', type: 'server' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `name` | `string` | Yes | Group name. |
-| `type` | `computer \| server` | Yes | Endpoint group types. |
-| `description` | `string` | No | Group description. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  type?: string | null,
-  endpoints?: {
-    total?: number | null
-  } | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### get
-
-`endpointGroups.get`
-
-Get the metadata and current endpoint count for a group.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.endpointGroups.get({ groupId: '01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Endpoint group ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  type?: string | null,
-  endpoints?: {
-    total?: number | null
-  } | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### list
-
-`endpointGroups.list`
-
-List endpoint groups with numbered pagination and optional group-type filtering.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.endpointGroups.list({ page: 1, pageSize: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupType` | `computer \| server` | No | Endpoint group type. |
-| `page` | `number` | No | The page number to fetch, starting with 1. |
-| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
-| `pageSize` | `number` | No | The size of the page requested. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    name?: string | null,
-    description?: string | null,
-    type?: string | null,
-    endpoints?: {
-      total?: number | null
-    } | null,
-    createdAt?: string | null,
-    updatedAt?: string | null
-  }[] | null,
-  pages?: {
-    current?: number | null,
-    size?: number | null,
-    total?: number | null,
-    items?: number | null,
-    maxSize?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### listByType
-
-`endpointGroups.listByType`
-
-List numbered pages of endpoint groups of the requested computer or server type.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.endpointGroups.listByType({ groupType: 'server', page: 1 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupType` | `computer \| server` | Yes | Endpoint group type. |
-| `page` | `number` | No | The page number to fetch, starting with 1. |
-| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
-| `pageSize` | `number` | No | The size of the page requested. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    name?: string | null,
-    description?: string | null,
-    type?: string | null,
-    endpoints?: {
-      total?: number | null
-    } | null,
-    createdAt?: string | null,
-    updatedAt?: string | null
-  }[] | null,
-  pages?: {
-    current?: number | null,
-    size?: number | null,
-    total?: number | null,
-    items?: number | null,
-    maxSize?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### listEndpoints
-
-`endpointGroups.listEndpoints`
-
-List endpoints in the selected group. Send the returned next key to read another page.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.endpointGroups.listEndpoints({ groupId: '01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04', pageSize: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Endpoint group ID. |
-| `pageFromKey` | `string` | No | The key of the item from where to fetch a page. |
-| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
-| `pageSize` | `number` | No | The size of the page requested. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    type?: string | null,
-    hostname?: string | null,
-    health?: {
-      overall?: string | null
-    } | null,
-    os?: {
-      platform?: string | null,
-      name?: string | null,
-      majorVersion?: number | null,
-      minorVersion?: number | null,
-      build?: number | null
-    } | null,
-    group?: {
-      name?: string | null,
-      id?: string | null
-    } | null,
-    tamperProtectionSupported?: boolean | null,
-    tamperProtectionEnabled?: boolean | null,
-    lastSeenAt?: string | null,
-    lastOsUpdateAt?: string | null,
-    tags?: {
-    }[] | null,
-    online?: boolean | null,
-    lastAgentUpdateAt?: string | null
-  }[] | null,
-  pages?: {
-    fromKey?: string | null,
-    nextKey?: string | null,
-    size?: number | null,
-    total?: number | null,
-    items?: number | null,
-    maxSize?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### update
-
-`endpointGroups.update`
-
-Change the display name, description or both for an existing endpoint group.
-
-**Risk:** `write`
-
-```ts
-await corsair.sophoscentral.api.endpointGroups.update({ groupId: '01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04', name: 'Finance servers' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Endpoint group ID. |
-| `name` | `string` | No | New group name. |
-| `description` | `string` | No | New group description. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  type?: string | null,
-  endpoints?: {
-    total?: number | null
-  } | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+Reference: [Endpoint Groups](/plugins/sophoscentral/api/endpoint-groups)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`endpointGroups.addEndpoints`](/plugins/sophoscentral/api/endpoint-groups#addendpoints) | `write` | Add endpoints to a group by ID. |
+| [`endpointGroups.create`](/plugins/sophoscentral/api/endpoint-groups#create) | `write` | Create an empty computer or server group. |
+| [`endpointGroups.delete`](/plugins/sophoscentral/api/endpoint-groups#delete) | `destructive` | Delete an endpoint group. |
+| [`endpointGroups.get`](/plugins/sophoscentral/api/endpoint-groups#get) | `read` | Get the metadata and current endpoint count for a group. |
+| [`endpointGroups.list`](/plugins/sophoscentral/api/endpoint-groups#list) | `read` | List endpoint groups with numbered pagination and optional group-type filtering. |
+| [`endpointGroups.listByType`](/plugins/sophoscentral/api/endpoint-groups#listbytype) | `read` | List numbered pages of endpoint groups of the requested computer or server type. |
+| [`endpointGroups.listEndpoints`](/plugins/sophoscentral/api/endpoint-groups#listendpoints) | `read` | List endpoints in the selected group. |
+| [`endpointGroups.removeEndpoint`](/plugins/sophoscentral/api/endpoint-groups#removeendpoint) | `write` | Remove one endpoint from a group. |
+| [`endpointGroups.removeEndpoints`](/plugins/sophoscentral/api/endpoint-groups#removeendpoints) | `write` | Remove up to 50 endpoints from a group by ID. |
+| [`endpointGroups.update`](/plugins/sophoscentral/api/endpoint-groups#update) | `write` | Change the display name, description or both for an existing endpoint group. |
 
 ## Endpoints
 
-### get
-
-`endpoints.get`
-
-Get operating system, group membership and health metadata for one managed endpoint.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.endpoints.get({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpointId` | `string` | Yes | Endpoint ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  type?: string | null,
-  hostname?: string | null,
-  health?: {
-    overall?: string | null
-  } | null,
-  os?: {
-    platform?: string | null,
-    name?: string | null,
-    majorVersion?: number | null,
-    minorVersion?: number | null,
-    build?: number | null
-  } | null,
-  group?: {
-    name?: string | null,
-    id?: string | null
-  } | null,
-  tamperProtectionSupported?: boolean | null,
-  tamperProtectionEnabled?: boolean | null,
-  lastSeenAt?: string | null,
-  lastOsUpdateAt?: string | null,
-  tags?: {
-  }[] | null,
-  online?: boolean | null,
-  lastAgentUpdateAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### getAdaptiveProtection
-
-`endpoints.getAdaptiveProtection`
-
-Read the actual and desired states of Adaptive Attack Protection for one endpoint.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.endpoints.getAdaptiveProtection({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpointId` | `string` | Yes | Endpoint ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  desiredState?: {
-    enabled?: boolean | null
-  } | null,
-  actualState?: {
-    enabled?: boolean | null,
-    expiresAt?: string | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### list
-
-`endpoints.list`
-
-List managed endpoint inventory and health. Use pages.nextKey as pageFromKey for the next page.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.endpoints.list({ pageSize: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `pageFromKey` | `string` | No | The key of the item from where to fetch a page. |
-| `pageSize` | `number` | No | The size of the page requested. |
-| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
-| `lastSeenBefore` | `string` | No | Find endpoints that were last seen before the given date and time (UTC) or a duration relative to the current date and time (exclusive). |
-| `lastSeenAfter` | `string` | No | Find endpoints that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive). |
-| `online` | `boolean` | No | Find endpoints currently online. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    type?: string | null,
-    hostname?: string | null,
-    health?: {
-      overall?: string | null
-    } | null,
-    os?: {
-      platform?: string | null,
-      name?: string | null,
-      majorVersion?: number | null,
-      minorVersion?: number | null,
-      build?: number | null
-    } | null,
-    group?: {
-      name?: string | null,
-      id?: string | null
-    } | null,
-    tamperProtectionSupported?: boolean | null,
-    tamperProtectionEnabled?: boolean | null,
-    lastSeenAt?: string | null,
-    lastOsUpdateAt?: string | null,
-    tags?: {
-    }[] | null,
-    online?: boolean | null,
-    lastAgentUpdateAt?: string | null
-  }[] | null,
-  pages?: {
-    fromKey?: string | null,
-    nextKey?: string | null,
-    size?: number | null,
-    total?: number | null,
-    items?: number | null,
-    maxSize?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### requestUpdateCheck
-
-`endpoints.requestUpdateCheck`
-
-Ask an endpoint to check for current protection data and agent updates.
-
-**Risk:** `write`
-
-```ts
-await corsair.sophoscentral.api.endpoints.requestUpdateCheck({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpointId` | `string` | Yes | Endpoint ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  status?: string | null,
-  requestedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### scan
-
-`endpoints.scan`
-
-Request an endpoint protection scan and return the request status.
-
-**Risk:** `write`
-
-```ts
-await corsair.sophoscentral.api.endpoints.scan({ endpointId: 'e6a03d34-a943-45b7-8de3-deaf38864be4' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpointId` | `string` | Yes | Endpoint ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  status?: string | null,
-  requestedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+Reference: [Endpoints](/plugins/sophoscentral/api/endpoints)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`endpoints.get`](/plugins/sophoscentral/api/endpoints#get) | `read` | Get operating system, group membership and health metadata for one managed endpoint. |
+| [`endpoints.getAdaptiveProtection`](/plugins/sophoscentral/api/endpoints#getadaptiveprotection) | `read` | Read the actual and desired states of Adaptive Attack Protection for one endpoint. |
+| [`endpoints.getIsolation`](/plugins/sophoscentral/api/endpoints#getisolation) | `read` | Read whether an endpoint is isolated, and when isolation last started or ended. |
+| [`endpoints.list`](/plugins/sophoscentral/api/endpoints#list) | `read` | List managed endpoint inventory and health. |
+| [`endpoints.requestUpdateCheck`](/plugins/sophoscentral/api/endpoints#requestupdatecheck) | `write` | Ask an endpoint to check for current protection data and agent updates. |
+| [`endpoints.scan`](/plugins/sophoscentral/api/endpoints#scan) | `write` | Request an endpoint protection scan and return the request status. |
+| [`endpoints.updateIsolation`](/plugins/sophoscentral/api/endpoints#updateisolation) | `write` | Isolate one endpoint from the network, or end its isolation. |
+| [`endpoints.updateIsolationMany`](/plugins/sophoscentral/api/endpoints#updateisolationmany) | `write` | Isolate up to 500 endpoints from the network, or end isolation, in one request. |
+
+## Intrusion Prevention Exclusions
+
+Reference: [Intrusion Prevention Exclusions](/plugins/sophoscentral/api/intrusion-prevention-exclusions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`intrusionPreventionExclusions.create`](/plugins/sophoscentral/api/intrusion-prevention-exclusions#create) | `write` | Exclude traffic from intrusion prevention checks by local or remote ports, remote addresses and direction. |
+| [`intrusionPreventionExclusions.delete`](/plugins/sophoscentral/api/intrusion-prevention-exclusions#delete) | `destructive` | Delete an intrusion prevention exclusion. |
+| [`intrusionPreventionExclusions.get`](/plugins/sophoscentral/api/intrusion-prevention-exclusions#get) | `read` | Get one intrusion prevention exclusion by ID. |
+| [`intrusionPreventionExclusions.list`](/plugins/sophoscentral/api/intrusion-prevention-exclusions#list) | `read` | List global intrusion prevention exclusions by ports, addresses and direction. |
+| [`intrusionPreventionExclusions.update`](/plugins/sophoscentral/api/intrusion-prevention-exclusions#update) | `write` | Change the ports, addresses, direction or comment of an intrusion prevention exclusion. |
+
+## Isolation Exclusions
+
+Reference: [Isolation Exclusions](/plugins/sophoscentral/api/isolation-exclusions)
+
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`isolationExclusions.create`](/plugins/sophoscentral/api/isolation-exclusions#create) | `write` | Let isolated endpoints keep some traffic, by ports, remote addresses and direction. |
+| [`isolationExclusions.delete`](/plugins/sophoscentral/api/isolation-exclusions#delete) | `destructive` | Delete an isolation exclusion. |
+| [`isolationExclusions.get`](/plugins/sophoscentral/api/isolation-exclusions#get) | `read` | Get one isolation exclusion by ID. |
+| [`isolationExclusions.list`](/plugins/sophoscentral/api/isolation-exclusions#list) | `read` | List the traffic isolated endpoints may still send or receive. |
+| [`isolationExclusions.update`](/plugins/sophoscentral/api/isolation-exclusions#update) | `write` | Change the ports, addresses, direction or comment of an isolation exclusion. |
 
 ## Peripherals
 
-### get
+Reference: [Peripherals](/plugins/sophoscentral/api/peripherals)
 
-`peripherals.get`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`peripherals.get`](/plugins/sophoscentral/api/peripherals#get) | `read` | Read the model, type and last recorded action for a detected peripheral. |
+| [`peripherals.list`](/plugins/sophoscentral/api/peripherals#list) | `read` | List detected peripherals by numbered page. |
 
-Read the model, type and last recorded action for a detected peripheral.
+## Policies
 
-**Risk:** `read`
+Reference: [Policies](/plugins/sophoscentral/api/policies)
 
-```ts
-await corsair.sophoscentral.api.peripherals.get({ peripheralId: 'bc008092-fcee-4ff6-9520-e40ae4970381' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `peripheralId` | `string` | Yes | Peripheral ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  type?: string | null,
-  category?: string | null,
-  model?: string | null,
-  modelId?: string | null,
-  lastActionTaken?: string | null,
-  firstSeenAt?: string | null,
-  lastSeenAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### list
-
-`peripherals.list`
-
-List detected peripherals by numbered page. Returns model, type and observation timestamps.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.peripherals.list({ page: 1, pageSize: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number` | No | The page number to fetch, starting with 1. |
-| `pageSize` | `number` | No | The size of the page requested. |
-| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
-| `lastSeenAfter` | `string` | No | Find peripherals that were last seen after the given date and time (UTC) or a duration relative to the current date and time (inclusive). |
-| `lastSeenBefore` | `string` | No | Find peripherals that were last seen strictly before the given date and time (UTC) or a duration relative to the current date and time. Peripherals last seen exactly at the specified time are excluded. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    type?: string | null,
-    category?: string | null,
-    model?: string | null,
-    modelId?: string | null,
-    lastActionTaken?: string | null,
-    firstSeenAt?: string | null,
-    lastSeenAt?: string | null
-  }[] | null,
-  pages?: {
-    current?: number | null,
-    size?: number | null,
-    total?: number | null,
-    items?: number | null,
-    maxSize?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`policies.clone`](/plugins/sophoscentral/api/policies#clone) | `write` | Copy a policy with its settings. |
+| [`policies.cloneBase`](/plugins/sophoscentral/api/policies#clonebase) | `write` | Copy the base policy of a policy type into a new policy, turned off until updated. |
+| [`policies.create`](/plugins/sophoscentral/api/policies#create) | `write` | Create a policy, such as a server-threat-protection policy, with assignments and settings such as scanning exclusions in… |
+| [`policies.delete`](/plugins/sophoscentral/api/policies#delete) | `destructive` | Delete a policy. |
+| [`policies.get`](/plugins/sophoscentral/api/policies#get) | `read` | Get one policy with its assignments and every setting value. |
+| [`policies.getBase`](/plugins/sophoscentral/api/policies#getbase) | `read` | Get the base policy of a policy type: the settings endpoints use when no other policy applies. |
+| [`policies.getBaseSetting`](/plugins/sophoscentral/api/policies#getbasesetting) | `read` | Get one setting of the base policy of a policy type. |
+| [`policies.getBaseSettings`](/plugins/sophoscentral/api/policies#getbasesettings) | `read` | Get every setting of the base policy of a policy type. |
+| [`policies.getSetting`](/plugins/sophoscentral/api/policies#getsetting) | `read` | Get one setting of a policy by its setting key. |
+| [`policies.getSettings`](/plugins/sophoscentral/api/policies#getsettings) | `read` | Get every setting of a policy, keyed by setting key. |
+| [`policies.getSettingsMetadata`](/plugins/sophoscentral/api/policies#getsettingsmetadata) | `read` | List the setting keys, value types and defaults each policy type accepts. |
+| [`policies.list`](/plugins/sophoscentral/api/policies#list) | `read` | List policies with their type, priority, assignments and settings. |
+| [`policies.resetBaseSetting`](/plugins/sophoscentral/api/policies#resetbasesetting) | `destructive` | Reset one setting of the base policy of a policy type to its Sophos default. |
+| [`policies.resetBaseSettings`](/plugins/sophoscentral/api/policies#resetbasesettings) | `destructive` | Reset every setting of the base policy of a policy type to the Sophos defaults. |
+| [`policies.resetSetting`](/plugins/sophoscentral/api/policies#resetsetting) | `destructive` | Reset one setting of a policy to its Sophos default. |
+| [`policies.resetSettings`](/plugins/sophoscentral/api/policies#resetsettings) | `destructive` | Reset every setting of a policy to the Sophos defaults. |
+| [`policies.update`](/plugins/sophoscentral/api/policies#update) | `write` | Rename, reprioritize, turn on or off, reassign, or change settings of a policy. |
+| [`policies.updateBase`](/plugins/sophoscentral/api/policies#updatebase) | `write` | Change settings of the base policy of a policy type. |
+| [`policies.updateBaseSetting`](/plugins/sophoscentral/api/policies#updatebasesetting) | `write` | Change one setting of the base policy of a policy type. |
+| [`policies.updateBaseSettings`](/plugins/sophoscentral/api/policies#updatebasesettings) | `write` | Change some settings of the base policy of a policy type. |
+| [`policies.updateSettings`](/plugins/sophoscentral/api/policies#updatesettings) | `write` | Change some settings of a policy. |
 
 ## Roles
 
-### get
+Reference: [Roles](/plugins/sophoscentral/api/roles)
 
-`roles.get`
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`roles.get`](/plugins/sophoscentral/api/roles#get) | `read` | Read a role and its assigned permission-set names by role ID. |
+| [`roles.list`](/plugins/sophoscentral/api/roles#list) | `read` | List Sophos Central roles and their permission-set names. |
 
-Read a role and its assigned permission-set names by role ID.
+## Scanning Exclusions
 
-**Risk:** `read`
+Reference: [Scanning Exclusions](/plugins/sophoscentral/api/scanning-exclusions)
 
-```ts
-await corsair.sophoscentral.api.roles.get({ roleId: '01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `roleId` | `string` | Yes | Role ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  name?: string | null,
-  description?: string | null,
-  type?: string | null,
-  principalType?: string | null,
-  permissionSets?: string[] | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### list
-
-`roles.list`
-
-List Sophos Central roles and their permission-set names.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.roles.list({});
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `type` | `predefined \| custom` | No | Role type. |
-| `principalType` | `user \| service` | No | Principal type of role. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    name?: string | null,
-    description?: string | null,
-    type?: string | null,
-    principalType?: string | null,
-    permissionSets?: string[] | null,
-    createdAt?: string | null,
-    updatedAt?: string | null
-  }[] | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`scanningExclusions.create`](/plugins/sophoscentral/api/scanning-exclusions#create) | `write` | Add a global scanning exclusion for every endpoint: a path (end a folder with \\), a process, a website or a PUA name. |
+| [`scanningExclusions.delete`](/plugins/sophoscentral/api/scanning-exclusions#delete) | `destructive` | Delete a global scanning exclusion. |
+| [`scanningExclusions.get`](/plugins/sophoscentral/api/scanning-exclusions#get) | `read` | Get one global scanning exclusion by ID. |
+| [`scanningExclusions.list`](/plugins/sophoscentral/api/scanning-exclusions#list) | `read` | List global scanning exclusions (files, folders, processes, websites, PUAs) that apply to every endpoint. |
+| [`scanningExclusions.update`](/plugins/sophoscentral/api/scanning-exclusions#update) | `write` | Change the value, scan mode or comment of a global scanning exclusion. |
 
 ## Settings
 
-### getEventJournal
+Reference: [Settings](/plugins/sophoscentral/api/settings)
 
-`settings.getEventJournal`
-
-Read the event journal disk limits and whether recommended settings apply to an endpoint type.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.settings.getEventJournal({ endpointType: 'computer' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `endpointType` | `computer \| server` | Yes | Endpoint type. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  useRecommended?: boolean | null,
-  diskSpaceLimitInMB?: {
-  } | null,
-  diskSpaceLimitAsPercentage?: {
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### getTamperProtection
-
-`settings.getTamperProtection`
-
-Read whether the tenant has enabled global tamper protection.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.settings.getTamperProtection({});
-```
-
-**Input:** _empty object_
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  enabled?: boolean | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`settings.getEventJournal`](/plugins/sophoscentral/api/settings#geteventjournal) | `read` | Read the event journal disk limits and whether recommended settings apply to an endpoint type. |
+| [`settings.getTamperProtection`](/plugins/sophoscentral/api/settings#gettamperprotection) | `read` | Read whether the tenant has enabled global tamper protection. |
 
 ## User Groups
 
-### get
+Reference: [User Groups](/plugins/sophoscentral/api/user-groups)
 
-`userGroups.get`
-
-Get the display metadata for a directory group by its ID.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.userGroups.get({ groupId: '01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `groupId` | `string` | Yes | Group ID. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  id?: string | null,
-  name?: string | null,
-  displayName?: string | null,
-  description?: string | null,
-  users?: {
-    total?: number | null
-  } | null,
-  createdAt?: string | null,
-  updatedAt?: string | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
-
-### list
-
-`userGroups.list`
-
-List directory group metadata with numbered pagination.
-
-**Risk:** `read`
-
-```ts
-await corsair.sophoscentral.api.userGroups.list({ page: 1, pageSize: 10 });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `page` | `number` | No | The page number to fetch, starting with 1. |
-| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
-| `pageSize` | `number` | No | Size of the page requested. |
-| `sourceType` | `custom \| activeDirectory \| azureActiveDirectory \| googleDirectory` | No | Source directory type. |
-
-
-
-**Output:** `object`
-
-<AccordionGroup>
-<Accordion title="Output full type">
-
-```text
-{
-  ok: true,
-  status: number
-} | {
-  items?: {
-    id?: string | null,
-    name?: string | null,
-    displayName?: string | null,
-    description?: string | null,
-    users?: {
-      total?: number | null
-    } | null,
-    createdAt?: string | null,
-    updatedAt?: string | null
-  }[] | null,
-  pages?: {
-    current?: number | null,
-    size?: number | null,
-    total?: number | null,
-    items?: number | null,
-    maxSize?: number | null
-  } | null
-}
-```
-</Accordion>
-</AccordionGroup>
-
-
----
+| Operation | Risk | Summary |
+|-----------|------|---------|
+| [`userGroups.get`](/plugins/sophoscentral/api/user-groups#get) | `read` | Get the display metadata for a directory group by its ID. |
+| [`userGroups.list`](/plugins/sophoscentral/api/user-groups#list) | `read` | List directory group metadata with numbered pagination. |

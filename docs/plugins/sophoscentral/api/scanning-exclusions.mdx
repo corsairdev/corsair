@@ -1,0 +1,253 @@
+---
+title: "Sophos Central API: Scanning Exclusions"
+sidebarTitle: "Scanning Exclusions"
+description: "Sophos Central API reference for Scanning Exclusions: 5 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`scanningExclusions.create`
+
+Add a global scanning exclusion for every endpoint: a path (end a folder with \), a process, a website or a PUA name. Use a policy setting to exclude for some servers only.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.scanningExclusions.create({
+	type: 'path',
+	value: 'D:\\SQLData\\',
+	scanMode: 'onDemandAndOnAccess',
+	comment: 'Vendor exclusion for SQL Server',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `string` | Yes | Exclusion value. |
+| `type` | `path \| posixPath \| virtualPath \| process \| web \| pua \| detectedExploit \| amsi \| behavioral \| journalHashingProcess \| journalHashingPath` | Yes | Scanning exclusion type. |
+| `scanMode` | `onDemand \| onAccess \| onDemandAndOnAccess` | No | Default value of scan mode is "onDemandAndOnAccess" for exclusions of type path, posixPath and virtualPath, "onAccess" for process, web, pua, amsi. Behavioral and Detected Exploits (exploitMitigation) type exclusions do not support a scan mode. |
+| `comment` | `string` | No | Comment indicating why the exclusion was created. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  value?: string | null,
+  type?: string | null,
+  scanMode?: string | null,
+  description?: string | null,
+  comment?: string | null,
+  lockedByManagingAccount?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`scanningExclusions.delete`
+
+Delete a global scanning exclusion. Endpoints scan that item again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.scanningExclusions.delete({ exclusionId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusionId` | `string` | Yes | Exclusion ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  deleted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`scanningExclusions.get`
+
+Get one global scanning exclusion by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.scanningExclusions.get({ exclusionId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusionId` | `string` | Yes | Exclusion ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  value?: string | null,
+  type?: string | null,
+  scanMode?: string | null,
+  description?: string | null,
+  comment?: string | null,
+  lockedByManagingAccount?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`scanningExclusions.list`
+
+List global scanning exclusions (files, folders, processes, websites, PUAs) that apply to every endpoint.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.scanningExclusions.list({ type: 'path', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `path \| posixPath \| virtualPath \| process \| web \| pua \| exploitMitigation \| amsi \| behavioral \| journalHashingProcess \| journalHashingPath` | No | Scanning Exclusion type. |
+| `page` | `number` | No | The page number to fetch, starting with 1. |
+| `pageSize` | `number` | No | The size of the page requested. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    value?: string | null,
+    type?: string | null,
+    scanMode?: string | null,
+    description?: string | null,
+    comment?: string | null,
+    lockedByManagingAccount?: boolean | null
+  }[] | null,
+  pages?: {
+    current?: number | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`scanningExclusions.update`
+
+Change the value, scan mode or comment of a global scanning exclusion.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.scanningExclusions.update({ exclusionId: '3b0a9c2e-5d1f-4a6b-8c7d-9e0f1a2b3c4d', scanMode: 'onAccess' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclusionId` | `string` | Yes | Exclusion ID. |
+| `value` | `string` | No | Exclusion value to be updated. Behavioral and Detected Exploit exclusions do not support updating this value. |
+| `scanMode` | `onDemand \| onAccess \| onDemandAndOnAccess` | No | Default value of scan mode is "onDemandAndOnAccess" for exclusions of type path, posixPath and virtualPath, "onAccess" for process, web, pua, amsi. Behavioral and Detected Exploits (exploitMitigation) type exclusions do not support a scan mode. |
+| `comment` | `string \| null` | No | Comment indicating why the exclusion was created. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  value?: string | null,
+  type?: string | null,
+  scanMode?: string | null,
+  description?: string | null,
+  comment?: string | null,
+  lockedByManagingAccount?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

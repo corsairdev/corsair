@@ -1,0 +1,1431 @@
+---
+title: "Sophos Central API: Policies"
+sidebarTitle: "Policies"
+description: "Sophos Central API reference for Policies: 21 `sophoscentral.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sophos Central API reference](/plugins/sophoscentral/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`policies.clone`
+
+Copy a policy with its settings. The copy is turned off and applies to nothing until updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.clone({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b', name: 'SQL servers copy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+| `name` | `string` | No | Name of the newly cloned policy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  lockedByManagingAccount?: boolean | null,
+  priority?: number | null,
+  tenant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  enabled?: boolean | null,
+  settings?: Record<string, {
+    value?: any | null,
+    comment?: string | null,
+    sophosManaged?: boolean | null,
+    recommendedValue?: any | null,
+    unit?: string | null,
+    format?: string | null
+  }> | null,
+  appliesTo?: {
+    endpoints?: string[] | null,
+    endpointGroups?: string[] | null,
+    users?: string[] | null,
+    userGroups?: string[] | null
+  } | null,
+  disableAt?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cloneBase
+
+`policies.cloneBase`
+
+Copy the base policy of a policy type into a new policy, turned off until updated.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.cloneBase({ policyType: 'server-threat-protection', name: 'Server baseline copy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+| `name` | `string` | No | Name of the newly cloned policy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  lockedByManagingAccount?: boolean | null,
+  priority?: number | null,
+  tenant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  enabled?: boolean | null,
+  settings?: Record<string, {
+    value?: any | null,
+    comment?: string | null,
+    sophosManaged?: boolean | null,
+    recommendedValue?: any | null,
+    unit?: string | null,
+    format?: string | null
+  }> | null,
+  appliesTo?: {
+    endpoints?: string[] | null,
+    endpointGroups?: string[] | null,
+    users?: string[] | null,
+    userGroups?: string[] | null
+  } | null,
+  disableAt?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`policies.create`
+
+Create a policy, such as a server-threat-protection policy, with assignments and settings such as scanning exclusions in endpoint.threat-protection.exclusions.scanning.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.create({
+	name: 'SQL servers',
+	type: 'server-threat-protection',
+	enabled: true,
+	appliesTo: {
+		endpointGroups: ['01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04'],
+	},
+	settings: {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [{ type: 'path', value: 'D:\\SQLData\\' }, { type: 'process', value: 'C:\\Program Files\\Microsoft SQL Server\\MSSQL16.MSSQLSERVER\\MSSQL\\Binn\\sqlservr.exe' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Policy name. |
+| `type` | `threat-protection \| peripheral-control \| application-control \| web-control \| agent-updating \| windows-firewall \| device-encryption \| data-collection-and-investigation \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+| `priority` | `number` | No | Policy priority. |
+| `enabled` | `boolean` | No | Whether the policy is turned on. |
+| `disableAt` | `string` | No | When the policy should be turned off. |
+| `appliesTo` | `object` | No | Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID. |
+| `settings` | `object` | No | Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata. |
+
+<AccordionGroup>
+<Accordion title="appliesTo full type">
+
+```text
+{
+  endpoints?: string[],
+  endpointGroups?: string[],
+  users?: string[],
+  userGroups?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+Record<string, {
+  value: any,
+  comment?: string,
+  sophosManaged?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  lockedByManagingAccount?: boolean | null,
+  priority?: number | null,
+  tenant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  enabled?: boolean | null,
+  settings?: Record<string, {
+    value?: any | null,
+    comment?: string | null,
+    sophosManaged?: boolean | null,
+    recommendedValue?: any | null,
+    unit?: string | null,
+    format?: string | null
+  }> | null,
+  appliesTo?: {
+    endpoints?: string[] | null,
+    endpointGroups?: string[] | null,
+    users?: string[] | null,
+    userGroups?: string[] | null
+  } | null,
+  disableAt?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`policies.delete`
+
+Delete a policy. Its endpoints fall back to the next matching policy or the base policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.policies.delete({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  deleted?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`policies.get`
+
+Get one policy with its assignments and every setting value.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.get({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  lockedByManagingAccount?: boolean | null,
+  priority?: number | null,
+  tenant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  enabled?: boolean | null,
+  settings?: Record<string, {
+    value?: any | null,
+    comment?: string | null,
+    sophosManaged?: boolean | null,
+    recommendedValue?: any | null,
+    unit?: string | null,
+    format?: string | null
+  }> | null,
+  appliesTo?: {
+    endpoints?: string[] | null,
+    endpointGroups?: string[] | null,
+    users?: string[] | null,
+    userGroups?: string[] | null
+  } | null,
+  disableAt?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBase
+
+`policies.getBase`
+
+Get the base policy of a policy type: the settings endpoints use when no other policy applies.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.getBase({ policyType: 'server-threat-protection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  lockedByManagingAccount?: boolean | null,
+  priority?: number | null,
+  tenant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  enabled?: boolean | null,
+  settings?: Record<string, {
+    value?: any | null,
+    comment?: string | null,
+    sophosManaged?: boolean | null,
+    recommendedValue?: any | null,
+    unit?: string | null,
+    format?: string | null
+  }> | null,
+  appliesTo?: {
+    endpoints?: string[] | null,
+    endpointGroups?: string[] | null,
+    users?: string[] | null,
+    userGroups?: string[] | null
+  } | null,
+  disableAt?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBaseSetting
+
+`policies.getBaseSetting`
+
+Get one setting of the base policy of a policy type.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.getBaseSetting({ policyType: 'server-threat-protection', settingKey: 'endpoint.threat-protection.exclusions.scanning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+| `settingKey` | `string` | Yes | Setting key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getBaseSettings
+
+`policies.getBaseSettings`
+
+Get every setting of the base policy of a policy type.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.getBaseSettings({ policyType: 'server-threat-protection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | Record<string, {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSetting
+
+`policies.getSetting`
+
+Get one setting of a policy by its setting key.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.getSetting({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b', settingKey: 'endpoint.threat-protection.exclusions.scanning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+| `settingKey` | `string` | Yes | Setting key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSettings
+
+`policies.getSettings`
+
+Get every setting of a policy, keyed by setting key.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.getSettings({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | Record<string, {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getSettingsMetadata
+
+`policies.getSettingsMetadata`
+
+List the setting keys, value types and defaults each policy type accepts. Use it before writing settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.getSettingsMetadata({ policyType: 'server-threat-protection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | No | Policy type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  version?: string | null,
+  schemas?: Record<string, {
+    type?: string | null,
+    description?: string | null,
+    properties?: Record<string, {
+      type?: string | null,
+      description?: string | null
+    }> | null,
+    required?: string[] | null
+  }> | null,
+  items?: {
+    type?: string | null,
+    items?: {
+      name?: string | null,
+      description?: string | null,
+      type?: string | null,
+      useValidOnlyInBasePolicy?: boolean | null,
+      useValidOnlyInAdditionalPolicies?: boolean | null,
+      readOnlyInBasePolicy?: boolean | null,
+      readOnlyInAdditionalPolicies?: boolean | null,
+      schema?: string | null,
+      defaultValue?: {
+        value?: any | null,
+        comment?: string | null,
+        sophosManaged?: boolean | null,
+        recommendedValue?: any | null,
+        unit?: string | null,
+        format?: string | null
+      } | null,
+      allowedValues?: {
+        value?: any | null,
+        comment?: string | null,
+        sophosManaged?: boolean | null,
+        recommendedValue?: any | null,
+        unit?: string | null,
+        format?: string | null
+      }[] | null,
+      defaultFormat?: string | null,
+      allowedFormats?: string[] | null,
+      defaultUnit?: string | null,
+      allowedUnits?: string[] | null,
+      limit?: {
+        min?: number | null,
+        max?: number | null
+      } | null,
+      parent?: string | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`policies.list`
+
+List policies with their type, priority, assignments and settings. Filter by policyType.
+
+**Risk:** `read`
+
+```ts
+await corsair.sophoscentral.api.policies.list({ policyType: 'server-threat-protection', pageSize: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | No | Policy type. |
+| `page` | `number` | No | The page number to fetch, starting with 1. |
+| `pageSize` | `number` | No | The size of the page requested. |
+| `pageTotal` | `boolean` | No | Whether the number of pages should be calculated and returned in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    lockedByManagingAccount?: boolean | null,
+    priority?: number | null,
+    tenant?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    enabled?: boolean | null,
+    settings?: Record<string, {
+      value?: any | null,
+      comment?: string | null,
+      sophosManaged?: boolean | null,
+      recommendedValue?: any | null,
+      unit?: string | null,
+      format?: string | null
+    }> | null,
+    appliesTo?: {
+      endpoints?: string[] | null,
+      endpointGroups?: string[] | null,
+      users?: string[] | null,
+      userGroups?: string[] | null
+    } | null,
+    disableAt?: string | null,
+    createdAt?: string | null,
+    createdBy?: {
+      id?: string | null,
+      type?: string | null,
+      accountType?: string | null,
+      accountId?: string | null
+    } | null,
+    updatedAt?: string | null,
+    updatedBy?: {
+      id?: string | null,
+      type?: string | null,
+      accountType?: string | null,
+      accountId?: string | null
+    } | null
+  }[] | null,
+  pages?: {
+    current?: number | null,
+    size?: number | null,
+    total?: number | null,
+    items?: number | null,
+    maxSize?: number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetBaseSetting
+
+`policies.resetBaseSetting`
+
+Reset one setting of the base policy of a policy type to its Sophos default.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.policies.resetBaseSetting({ policyType: 'server-threat-protection', settingKey: 'endpoint.threat-protection.exclusions.scanning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+| `settingKey` | `string` | Yes | Setting key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetBaseSettings
+
+`policies.resetBaseSettings`
+
+Reset every setting of the base policy of a policy type to the Sophos defaults.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.policies.resetBaseSettings({ policyType: 'server-threat-protection' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | Record<string, {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetSetting
+
+`policies.resetSetting`
+
+Reset one setting of a policy to its Sophos default. The custom value is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.policies.resetSetting({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b', settingKey: 'endpoint.threat-protection.exclusions.scanning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+| `settingKey` | `string` | Yes | Setting key. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resetSettings
+
+`policies.resetSettings`
+
+Reset every setting of a policy to the Sophos defaults. Custom values, exclusions included, are lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sophoscentral.api.policies.resetSettings({ policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | Record<string, {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`policies.update`
+
+Rename, reprioritize, turn on or off, reassign, or change settings of a policy. addAppliesTo and removeAppliesTo change assignments without replacing them.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.update({
+	policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+	enabled: true,
+	addAppliesTo: {
+		endpointGroups: ['01e4dfdc-671d-4b6e-83ff-4bc8a0ee8a04'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+| `name` | `string` | No | Policy name. |
+| `priority` | `number` | No | Policy priority. |
+| `enabled` | `boolean` | No | Whether the policy is turned on. |
+| `disableAt` | `string \| null` | No | When the policy should be turned off. Set to null to remove the scheduled disable time. |
+| `appliesTo` | `object` | No | Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID. |
+| `addAppliesTo` | `object` | No | Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID. |
+| `removeAppliesTo` | `object` | No | Endpoints and endpoint groups for device policies, or users and user groups for user policies, by ID. |
+| `settings` | `object` | No | Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata. |
+
+<AccordionGroup>
+<Accordion title="appliesTo full type">
+
+```text
+{
+  endpoints?: string[],
+  endpointGroups?: string[],
+  users?: string[],
+  userGroups?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="addAppliesTo full type">
+
+```text
+{
+  endpoints?: string[],
+  endpointGroups?: string[],
+  users?: string[],
+  userGroups?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="removeAppliesTo full type">
+
+```text
+{
+  endpoints?: string[],
+  endpointGroups?: string[],
+  users?: string[],
+  userGroups?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+Record<string, {
+  value: any,
+  comment?: string,
+  sophosManaged?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  lockedByManagingAccount?: boolean | null,
+  priority?: number | null,
+  tenant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  enabled?: boolean | null,
+  settings?: Record<string, {
+    value?: any | null,
+    comment?: string | null,
+    sophosManaged?: boolean | null,
+    recommendedValue?: any | null,
+    unit?: string | null,
+    format?: string | null
+  }> | null,
+  appliesTo?: {
+    endpoints?: string[] | null,
+    endpointGroups?: string[] | null,
+    users?: string[] | null,
+    userGroups?: string[] | null
+  } | null,
+  disableAt?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBase
+
+`policies.updateBase`
+
+Change settings of the base policy of a policy type. It applies to every endpoint with no other policy.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.updateBase({
+	policyType: 'server-threat-protection',
+	settings: {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [{ type: 'path', value: 'D:\\SQLData\\' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+| `settings` | `object` | No | Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+Record<string, {
+  value: any,
+  comment?: string,
+  sophosManaged?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  id?: string | null,
+  name?: string | null,
+  type?: string | null,
+  lockedByManagingAccount?: boolean | null,
+  priority?: number | null,
+  tenant?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  enabled?: boolean | null,
+  settings?: Record<string, {
+    value?: any | null,
+    comment?: string | null,
+    sophosManaged?: boolean | null,
+    recommendedValue?: any | null,
+    unit?: string | null,
+    format?: string | null
+  }> | null,
+  appliesTo?: {
+    endpoints?: string[] | null,
+    endpointGroups?: string[] | null,
+    users?: string[] | null,
+    userGroups?: string[] | null
+  } | null,
+  disableAt?: string | null,
+  createdAt?: string | null,
+  createdBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: {
+    id?: string | null,
+    type?: string | null,
+    accountType?: string | null,
+    accountId?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBaseSetting
+
+`policies.updateBaseSetting`
+
+Change one setting of the base policy of a policy type.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.updateBaseSetting({
+	policyType: 'server-threat-protection',
+	settingKey: 'endpoint.threat-protection.exclusions.scanning',
+	value: [{ type: 'path', value: 'D:\\SQLData\\' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+| `settingKey` | `string` | Yes | Setting key. |
+| `value` | `any` | Yes | Setting value: a boolean, number, string, object, or an array of one of those, as the setting key requires. |
+| `comment` | `string` | No | Why this value was chosen. |
+| `sophosManaged` | `boolean` | No | Whether Sophos manages the setting. When true, the value follows the Sophos default. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateBaseSettings
+
+`policies.updateBaseSettings`
+
+Change some settings of the base policy of a policy type. Settings left out keep their values.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.updateBaseSettings({
+	policyType: 'server-threat-protection',
+	settings: {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [{ type: 'path', value: 'D:\\SQLData\\' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyType` | `threat-protection \| peripheral-control \| application-control \| data-collection-and-investigation \| device-encryption \| web-control \| agent-updating \| windows-firewall \| endpoint-dns-protection \| server-threat-protection \| server-peripheral-control \| server-application-control \| server-web-control \| server-lockdown \| server-agent-updating \| server-windows-firewall \| server-file-integrity-monitoring \| server-linux-runtime-detection \| server-data-collection-and-investigation` | Yes | Policy type. |
+| `settings` | `object` | Yes | Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+Record<string, {
+  value: any,
+  comment?: string,
+  sophosManaged?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | Record<string, {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateSettings
+
+`policies.updateSettings`
+
+Change some settings of a policy. Settings left out keep their values. An array value, such as a scanning exclusion list, replaces the whole list.
+
+**Risk:** `write`
+
+```ts
+await corsair.sophoscentral.api.policies.updateSettings({
+	policyId: '7f8c6b2a-1d34-4e5f-9a7b-3c2d1e0f9a8b',
+	settings: {
+		'endpoint.threat-protection.exclusions.scanning': {
+			value: [{ type: 'path', value: 'D:\\SQLData\\' }],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policyId` | `string` | Yes | Policy ID. |
+| `settings` | `object` | Yes | Settings to change, keyed by setting key (for example endpoint.threat-protection.exclusions.scanning). Each value is an object with `value`. Read the keys a policy type accepts with policies.getSettingsMetadata. |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+Record<string, {
+  value: any,
+  comment?: string,
+  sophosManaged?: boolean
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number
+} | Record<string, {
+  value?: any | null,
+  comment?: string | null,
+  sophosManaged?: boolean | null,
+  recommendedValue?: any | null,
+  unit?: string | null,
+  format?: string | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
