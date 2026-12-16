@@ -299,3 +299,86 @@ describe('refresh failure that raiseAuthError already handled', () => {
 		});
 	});
 });
+
+// A Gmail endpoint or hook that calls a Slack endpoint: when Slack's
+// credentials are missing, Slack's binding has already handled the error and
+// put Slack's connect link on it. Gmail's catch must leave it alone.
+describe("AuthMissingError raised by another plugin's endpoint", () => {
+	const kek = 'test-kek-for-foreign-auth-missing';
+
+	const hubConfig: HubConfig = {
+		apiUrl: 'https://hub.example',
+		projectApiKey: 'ck_dev_test_key',
+		signingSecret: 'signing-secret',
+	};
+
+	const gmailPlugin = {
+		id: 'gmail',
+		options: { authType: 'oauth_2' },
+	} as unknown as CorsairPlugin;
+
+	const slackConnectUrl = 'https://hub.example/connect/slack-sess';
+	// As it comes out of Slack's binding, with Slack's link already minted.
+	const slackAuthMissing = () =>
+		new AuthMissingError('slack', 'oauth_2', undefined, {
+			connectUrl: slackConnectUrl,
+			tenantId: 'tenant-1',
+		});
+
+	function createBoundEndpoint(opts: { withHooks: boolean }) {
+		const hooks = opts.withHooks
+			? {
+					listMessages: {
+						before: async (ctx: unknown, args: unknown) => ({ ctx, args }),
+					},
+				}
+			: undefined;
+		const tree: Record<string, unknown> = {};
+		bindEndpointsRecursively({
+			endpoints: {
+				listMessages: async (_ctx: unknown, _args: unknown) => {
+					throw slackAuthMissing();
+				},
+			},
+			hooks,
+			ctx: {},
+			tree,
+			pluginId: 'gmail',
+			errorHandlers: {},
+			currentPath: [],
+			keyBuilder: async () => 'gmail-token',
+			hubConfig,
+			plugin: gmailPlugin,
+			kek,
+			allPlugins: [gmailPlugin],
+			database: {} as never,
+			tenantId: 'tenant-1',
+		});
+		return tree.listMessages as (args?: unknown) => Promise<unknown>;
+	}
+
+	beforeEach(() => {
+		hubSession.mockClear();
+		reportStatus.mockClear();
+	});
+
+	describe.each([
+		['without hooks', false],
+		['with hooks', true],
+	])('%s', (_label, withHooks) => {
+		it("propagates the other plugin's error and link unchanged", async () => {
+			const boundFn = createBoundEndpoint({ withHooks });
+
+			const err = await boundFn().catch((e: unknown) => e);
+			expect(err).toBeInstanceOf(AuthMissingError);
+			expect(err).toMatchObject({
+				pluginId: 'slack',
+				connectUrl: slackConnectUrl,
+			});
+			expect(hubSession).not.toHaveBeenCalled();
+			expect(reportStatus).not.toHaveBeenCalledWith(
+				expect.objectContaining({ verified: false }),
+			);
+		});
+	});
+});

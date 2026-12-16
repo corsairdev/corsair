@@ -501,6 +501,10 @@ export function bindEndpointsRecursively({
 				// the endpoint catch below. Handling it again would report the
 				// connection a second time and mint another connect link.
 				let authErrorRaised = false;
+				// An AuthMissingError from another plugin's endpoint, called by this
+				// one or its hooks, was already handled by that plugin's binding.
+				const isOwnAuthError = (error: AuthMissingError): boolean =>
+					error.pluginId === pluginId;
 				const raiseAuthError = async (err: unknown): Promise<never> => {
 					// Hub already minted a scoped connect link and put it on the typed
 					// error — report the connection unverified and rethrow it intact.
@@ -698,7 +702,11 @@ export function bindEndpointsRecursively({
 						// The endpoint found the stored credentials missing or revoked after
 						// the call: mint a connect link and mark the connection unverified,
 						// as the keyBuilder path does.
-						if (!authErrorRaised && error instanceof AuthMissingError) {
+						if (
+							!authErrorRaised &&
+							error instanceof AuthMissingError &&
+							isOwnAuthError(error)
+						) {
 							await raiseAuthError(error);
 						}
 						throw error;
@@ -767,7 +775,11 @@ export function bindEndpointsRecursively({
 					// The endpoint found the stored credentials missing or revoked after
 					// the call: mint a connect link and mark the connection unverified,
 					// as the keyBuilder path does.
-					if (!authErrorRaised && error instanceof AuthMissingError) {
+					if (
+						!authErrorRaised &&
+						error instanceof AuthMissingError &&
+						isOwnAuthError(error)
+					) {
 						await raiseAuthError(error);
 					}
 					throw error;
