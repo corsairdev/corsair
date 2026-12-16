@@ -139,7 +139,7 @@ await corsair.resend.api.domains.delete({});
 
 `domains.enableForge`
 
-Put a domain's sending on Resend Forge (sending domains only: receive-only, dedicated-IP and legacy-DKIM domains get forge_unavailable). Add the DNS record from the response, call domains.verify with scope ["forge"], then poll domains.get until the Forge record is verified; sending continues on the current records meanwhile. If the domain also receives email, Forge shows a new receiving MX value: change the MX record to it so receiving moves too, and allow for its TTL (resend.com/docs/forge). Calling this again returns the current state.
+Start moving a domain onto Resend Forge. The response holds the DNS records Forge needs: a Forge record, and for a domain that receives email a new receiving MX value. Add them, run domains.verify with scope ["forge"], and poll domains.get until the Forge record is verified; sending keeps using the current records meanwhile. Read resend.com/docs/forge before changing the MX record: it lists what must be true first (such as DKIM verified, so inbound mail is not discarded, and tracking settings). Resend answers forge_unavailable for a domain that cannot use Forge.
 
 **Risk:** `destructive`
 

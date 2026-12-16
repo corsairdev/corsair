@@ -20,7 +20,10 @@ export class ResendAPIError extends Error {
 		message: string,
 		public readonly code?: string,
 		public readonly status?: number,
+		// The provider's error body as sent: its shape differs by error (a name and message, or validation details).
 		public readonly body?: unknown,
+		/** Milliseconds Resend asked to wait (Retry-After), kept from core's ApiError. */
+		public readonly retryAfter?: number,
 	) {
 		super(message);
 		this.name = 'ResendAPIError';
@@ -125,6 +128,7 @@ export async function makeResendRequest<T>(
 				(error.body as any)?.name || (error.body as any)?.code,
 				error.status,
 				error.body,
+				error.retryAfter,
 			);
 		}
 		if (error instanceof Error) {

@@ -436,6 +436,14 @@ describe('generated validation, errors and logs', () => {
 			call('inboxes.sendDraft', { inbox_id: 'i1', draft_id: 'd1' }),
 		).rejects.toMatchObject({ status: 429, retryAfter: 300_000 });
 		expect(transport).toHaveBeenCalledTimes(1);
+		// The hand-written path rewraps the error and keeps the wait for the caller.
+		transport.mockReset();
+		transport.mockRejectedValueOnce(later);
+		await expect(call('domains.get', { id: 'd1' })).rejects.toMatchObject({
+			name: 'ResendAPIError',
+			status: 429,
+			retryAfter: 300_000,
+		});
 		// Core sends once each time and leaves the retrying to the plugin.
 		expect(transport.mock.calls[0]?.[2]).toMatchObject({
 			rateLimitConfig: { maxRetries: 0 },
