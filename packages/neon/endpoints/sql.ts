@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { logEventFromContext } from 'corsair/core';
+import { asRecord, logEventFromContext } from 'corsair/core';
 import type { OpenAPIConfig } from 'corsair/http';
 import { ApiError, request } from 'corsair/http';
 import { z } from 'zod';
@@ -38,6 +38,9 @@ const target = {
 		),
 };
 
+// A SQL parameter is any JSON value (text, number, boolean, null, array or
+// object for json columns); Postgres casts it to the column's type, so no
+// narrower type is right for every statement.
 const params = z
 	.array(z.unknown())
 	.max(1000)
@@ -66,6 +69,7 @@ const FieldSchema = z.looseObject({
 const ResultSchema = z.object({
 	command: z.string().describe('SELECT, INSERT, UPDATE, CREATE …'),
 	rowCount: z.number().nullable().describe('Rows returned or changed.'),
+	// Column values are whatever Postgres returns for each column's type.
 	rows: z.array(z.record(z.string(), z.unknown())),
 	fields: z.array(FieldSchema).describe('Column names and Postgres type ids.'),
 	truncated: z
@@ -174,6 +178,7 @@ export const SqlExplainInputSchema = z.strictObject({
 		),
 });
 export const SqlExplainOutputSchema = TargetOutput.extend({
+	// Postgres's plan tree: its shape depends on the plan nodes it chose.
 	plan: z.unknown().describe("Postgres's plan as JSON (EXPLAIN FORMAT JSON)."),
 });
 
@@ -192,6 +197,7 @@ export const SqlListSlowQueriesInputSchema = z.strictObject({
 		.describe('Only queries whose mean time is at least this (default 0).'),
 });
 export const SqlListSlowQueriesOutputSchema = TargetOutput.extend({
+	// pg_stat_statements rows: query text, counts and timings per statement.
 	queries: z.array(z.record(z.string(), z.unknown())),
 });
 
@@ -209,13 +215,38 @@ type ResolvedTarget = {
 };
 type SqlResult = z.infer<typeof ResultSchema>;
 
+/** One statement as Neon's /sql takes it; params as in `params` above. */
 type Statement = { query: string; params: unknown[] };
 
+/** Neon's /sql answer for one statement. */
+const RawResultSchema = z.looseObject({
+	command: z.string().optional(),
+	rowCount: z.number().nullable().optional(),
+	// Column values are whatever Postgres returns for each column's type.
+	rows: z.array(z.record(z.string(), z.unknown())).optional(),
+	fields: z.array(FieldSchema).optional(),
+});
+/** Neon's /sql answer for a batch (`queries`): one result per statement. */
+const RawBatchSchema = z.looseObject({ results: z.array(RawResultSchema) });
+
 const CACHE_MS = 5 * 60 * 1000;
+const CACHE_MAX = 100;
 const connectionCache = new Map<
 	string,
 	{ at: number; value: ResolvedTarget }
 >();
+
+/** Drop expired lookups, then the oldest past CACHE_MAX: each holds a password. */
+function pruneCache(now: number) {
+	for (const [key, entry] of connectionCache) {
+		if (now - entry.at >= CACHE_MS) connectionCache.delete(key);
+	}
+	while (connectionCache.size > CACHE_MAX) {
+		const oldest = connectionCache.keys().next().value;
+		if (oldest === undefined) break;
+		connectionCache.delete(oldest);
+	}
+}
 
 /** Cache key without the API key itself: a hash of it plus the ids asked for. */
 async function cacheKey(apiKey: string, input: Target): Promise<string> {
@@ -226,13 +257,14 @@ async function cacheKey(apiKey: string, input: Target): Promise<string> {
 	const hash = Array.from(new Uint8Array(digest), (b) =>
 		b.toString(16).padStart(2, '0'),
 	).join('');
-	return [
+	// JSON keeps each field's boundary: names may contain any character.
+	return JSON.stringify([
 		hash,
 		input.project_id,
-		input.branch_id ?? '',
-		input.database_name ?? '',
-		input.role_name ?? '',
-	].join('|');
+		input.branch_id ?? null,
+		input.database_name ?? null,
+		input.role_name ?? null,
+	]);
 }
 
 function path(...parts: [name: string, value: string][]) {
@@ -246,10 +278,20 @@ async function resolveTarget(
 	const [project] = path(['project_id', input.project_id]);
 	let branchId = input.branch_id;
 	if (!branchId) {
-		const { branches } = await makeNeonRequest<{
-			branches: { id: string; default?: boolean }[];
-		}>(`/projects/${project}/branches`, ctx.key);
-		branchId = branches.find((branch) => branch.default)?.id;
+		// Branches come newest-updated first, a page at a time: follow the
+		// cursor until the default one turns up.
+		let cursor: string | undefined;
+		for (let page = 0; page < 50 && !branchId; page++) {
+			const answer = await makeNeonRequest<{
+				branches: { id: string; default?: boolean }[];
+				pagination?: { next?: string };
+			}>(`/projects/${project}/branches`, ctx.key, {
+				query: { limit: 100, ...(cursor ? { cursor } : {}) },
+			});
+			branchId = answer.branches.find((branch) => branch.default)?.id;
+			cursor = answer.pagination?.next;
+			if (!cursor || answer.branches.length === 0) break;
+		}
 		if (!branchId)
 			throw new Error(
 				'This Neon project has no default branch: pass branch_id.',
@@ -299,11 +341,13 @@ async function connection(
 	fresh = false,
 ): Promise<ResolvedTarget> {
 	const key = await cacheKey(ctx.key, input);
+	pruneCache(Date.now());
 	const cached = connectionCache.get(key);
-	if (!fresh && cached && Date.now() - cached.at < CACHE_MS)
-		return cached.value;
+	if (!fresh && cached) return cached.value;
 	const value = await resolveTarget(ctx, input);
+	connectionCache.delete(key);
 	connectionCache.set(key, { at: Date.now(), value });
+	pruneCache(Date.now());
 	return value;
 }
 
@@ -318,6 +362,8 @@ type BatchOptions = {
 	read_only?: boolean;
 };
 
+// `body` is one statement or a batch; the answer is `unknown` until the
+// caller checks it against RawResultSchema or RawBatchSchema.
 async function postSql(
 	uri: string,
 	body: unknown,
@@ -348,27 +394,29 @@ async function postSql(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			// Postgres's message (syntax error, missing table …) is the useful part.
-			const detail = (error.body as { message?: unknown } | undefined)?.message;
+			// Rebuilt so the request (whose config held the connection string)
+			// isn't carried along; status, Retry-After and Postgres's SQLSTATE
+			// stay. Postgres's message (syntax error, missing table …) is the
+			// useful part for the caller who wrote the statement.
+			const body = asRecord(error.body);
+			const detail = body?.message;
+			const code = body?.code;
 			throw new NeonAPIError(
 				typeof detail === 'string'
 					? `Neon SQL error: ${detail}`
 					: error.message,
 				error.status,
-				(error.body as { code?: string } | undefined)?.code,
+				typeof code === 'string' ? code : undefined,
+				error.retryAfter,
 			);
 		}
 		throw error;
 	}
 }
 
-/** A stale password (the role's was reset) answers 28P01; resolve once more. */
+/** A stale password (the role's was reset) answers SQLSTATE 28P01; resolve once more. */
 function isStaleConnection(error: unknown): boolean {
-	return (
-		error instanceof NeonAPIError &&
-		(error.code === '28P01' ||
-			/password authentication failed/i.test(error.message))
-	);
+	return error instanceof NeonAPIError && error.code === '28P01';
 }
 
 async function withConnection<T>(
@@ -386,14 +434,29 @@ async function withConnection<T>(
 	}
 }
 
-function shapeResult(raw: unknown, maxRows = 1000): SqlResult {
-	const value = raw as Partial<SqlResult>;
-	const rows = Array.isArray(value.rows) ? value.rows : [];
+type RawResult = z.infer<typeof RawResultSchema>;
+
+function checked<S extends z.ZodType>(schema: S, value: unknown, what: string) {
+	const result = schema.safeParse(value);
+	if (!result.success) {
+		const where = result.error.issues
+			.slice(0, 3)
+			.map((issue) => issue.path.join('.') || 'response')
+			.join(', ');
+		throw new Error(
+			`Unexpected answer from Neon's SQL endpoint for ${what} (${where}).`,
+		);
+	}
+	return result.data as z.infer<S>;
+}
+
+function shapeResult(raw: RawResult, maxRows = 1000): SqlResult {
+	const rows = raw.rows ?? [];
 	return {
-		command: value.command ?? '',
-		rowCount: value.rowCount ?? null,
+		command: raw.command ?? '',
+		rowCount: raw.rowCount ?? null,
 		rows: rows.slice(0, maxRows),
-		fields: (value.fields ?? []).map((field) => ({
+		fields: (raw.fields ?? []).map((field) => ({
 			name: field.name,
 			dataTypeID: field.dataTypeID,
 		})),
@@ -401,15 +464,26 @@ function shapeResult(raw: unknown, maxRows = 1000): SqlResult {
 	};
 }
 
+async function runOne(uri: string, statement: Statement): Promise<RawResult> {
+	return checked(RawResultSchema, await postSql(uri, statement), 'a statement');
+}
+
 async function runBatch(
 	uri: string,
 	statements: Statement[],
 	options: BatchOptions,
-): Promise<unknown[]> {
-	const raw = (await postSql(uri, { queries: statements }, options)) as {
-		results?: unknown[];
-	};
-	return raw.results ?? [];
+): Promise<RawResult[]> {
+	const raw = checked(
+		RawBatchSchema,
+		await postSql(uri, { queries: statements }, options),
+		'a transaction',
+	);
+	if (raw.results.length !== statements.length) {
+		throw new Error(
+			`Neon's SQL endpoint answered ${raw.results.length} results for ${statements.length} statements.`,
+		);
+	}
+	return raw.results;
 }
 
 function targetOutput(target: ResolvedTarget) {
@@ -468,7 +542,14 @@ export const query: Endpoint<
 		}),
 	);
 	await log(ctx, 'query', input);
-	return { ...shapeResult(result[0], input.max_rows), ...targetOutput(target) };
+	return checked(
+		SqlQueryOutputSchema,
+		{
+			...shapeResult(result[0] ?? {}, input.max_rows),
+			...targetOutput(target),
+		},
+		'sql.query output',
+	);
 };
 
 /** One statement that may change data or schema. */
@@ -478,10 +559,14 @@ export const run: Endpoint<
 > = async (ctx, rawInput) => {
 	const input = parse(SqlRunInputSchema, 'run', rawInput);
 	const { target, result } = await withConnection(ctx, input, (uri) =>
-		postSql(uri, { query: input.sql, params: input.params ?? [] }),
+		runOne(uri, { query: input.sql, params: input.params ?? [] }),
 	);
 	await log(ctx, 'run', input);
-	return { ...shapeResult(result, input.max_rows), ...targetOutput(target) };
+	return checked(
+		SqlQueryOutputSchema,
+		{ ...shapeResult(result, input.max_rows), ...targetOutput(target) },
+		'sql.run output',
+	);
 };
 
 export const transaction: Endpoint<
@@ -501,10 +586,14 @@ export const transaction: Endpoint<
 		}),
 	);
 	await log(ctx, 'transaction', input);
-	return {
-		results: result.map((item) => shapeResult(item, input.max_rows)),
-		...targetOutput(target),
-	};
+	return checked(
+		SqlTransactionOutputSchema,
+		{
+			results: result.map((item) => shapeResult(item, input.max_rows)),
+			...targetOutput(target),
+		},
+		'sql.transaction output',
+	);
 };
 
 export const listTables: Endpoint<
@@ -528,18 +617,22 @@ order by 1, 2`;
 		}),
 	);
 	await log(ctx, 'listTables', input);
-	const rows = shapeResult(result[0], 10_000).rows;
-	return {
-		tables: rows.map((row) => ({
-			schema: String(row.schema),
-			name: String(row.name),
-			type: String(row.type),
-			estimated_rows:
-				row.estimated_rows == null ? null : Number(row.estimated_rows),
-			total_bytes: row.total_bytes == null ? null : Number(row.total_bytes),
-		})),
-		...targetOutput(target),
-	};
+	const rows = shapeResult(result[0] ?? {}, 10_000).rows;
+	return checked(
+		SqlListTablesOutputSchema,
+		{
+			tables: rows.map((row) => ({
+				schema: String(row.schema),
+				name: String(row.name),
+				type: String(row.type),
+				estimated_rows:
+					row.estimated_rows == null ? null : Number(row.estimated_rows),
+				total_bytes: row.total_bytes == null ? null : Number(row.total_bytes),
+			})),
+			...targetOutput(target),
+		},
+		'sql.listTables output',
+	);
 };
 
 export const describeTable: Endpoint<
@@ -587,26 +680,30 @@ where schemaname = $1 and tablename = $2 order by 1`,
 			`No table "${schema}.${input.table}" in ${target.database_name}.`,
 		);
 	}
-	return {
-		schema,
-		table: input.table,
-		columns: columns.map((row) => ({
-			name: String(row.name),
-			type: String(row.type),
-			nullable: Boolean(row.nullable),
-			default: row.default == null ? null : String(row.default),
-		})),
-		constraints: (constraints ?? []).map((row) => ({
-			name: String(row.name),
-			type: String(row.type),
-			definition: String(row.definition),
-		})),
-		indexes: (indexes ?? []).map((row) => ({
-			name: String(row.name),
-			definition: String(row.definition),
-		})),
-		...targetOutput(target),
-	};
+	return checked(
+		SqlDescribeTableOutputSchema,
+		{
+			schema,
+			table: input.table,
+			columns: columns.map((row) => ({
+				name: String(row.name),
+				type: String(row.type),
+				nullable: Boolean(row.nullable),
+				default: row.default == null ? null : String(row.default),
+			})),
+			constraints: (constraints ?? []).map((row) => ({
+				name: String(row.name),
+				type: String(row.type),
+				definition: String(row.definition),
+			})),
+			indexes: (indexes ?? []).map((row) => ({
+				name: String(row.name),
+				definition: String(row.definition),
+			})),
+			...targetOutput(target),
+		},
+		'sql.describeTable output',
+	);
 };
 
 export const explain: Endpoint<
@@ -630,11 +727,15 @@ export const explain: Endpoint<
 		),
 	);
 	await log(ctx, 'explain', input);
-	const row = shapeResult(result[0]).rows[0] ?? {};
-	return {
-		plan: row['QUERY PLAN'] ?? Object.values(row)[0] ?? null,
-		...targetOutput(target),
-	};
+	const row = shapeResult(result[0] ?? {}).rows[0] ?? {};
+	return checked(
+		SqlExplainOutputSchema,
+		{
+			plan: row['QUERY PLAN'] ?? Object.values(row)[0] ?? null,
+			...targetOutput(target),
+		},
+		'sql.explain output',
+	);
 };
 
 export const listSlowQueries: Endpoint<
@@ -658,7 +759,7 @@ export const listSlowQueries: Endpoint<
 			],
 			{ read_only: true },
 		);
-		if (!shapeResult(installed).rows.length) {
+		if (!shapeResult(installed ?? {}).rows.length) {
 			throw new Error(
 				'pg_stat_statements is not installed in this database. Install it with sql.run: CREATE EXTENSION pg_stat_statements',
 			);
@@ -679,7 +780,11 @@ order by mean_exec_time desc limit $2`,
 		);
 	});
 	await log(ctx, 'listSlowQueries', input);
-	return { queries: shapeResult(result[0]).rows, ...targetOutput(target) };
+	return checked(
+		SqlListSlowQueriesOutputSchema,
+		{ queries: shapeResult(result[0] ?? {}).rows, ...targetOutput(target) },
+		'sql.listSlowQueries output',
+	);
 };
 
 export const sqlEndpoints = {
@@ -724,12 +829,12 @@ export const sqlEndpointMeta = {
 			'Run one SQL statement on a Neon branch in a read-only transaction and return its rows. Postgres refuses writes here; use sql.run to change data. Connects with the API key: no connection string needed.',
 	},
 	'sql.run': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Run one SQL statement on a Neon branch that may change data or schema (INSERT, UPDATE, DELETE, CREATE, ALTER, DROP …). It commits at once. For several statements that must all apply or none, use sql.transaction. To try a change safely, create a branch first and run it there.',
 	},
 	'sql.transaction': {
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Run several SQL statements on a Neon branch in one transaction: all apply or none does. Set read_only to refuse writes, isolation_level for stricter isolation.',
 	},

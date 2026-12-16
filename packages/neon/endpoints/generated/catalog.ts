@@ -1581,7 +1581,7 @@ export const neonGeneratedEndpointMeta = {
 	'storage.presignProjectBranchBucketObject': {
 		description:
 			"Presign an upload or download for an object in a bucket. Returns a presigned URL that transfers bytes directly to or from the object's bucket on the specified branch, without the caller ever handling S3 credentials. The `operation` field selects the direction: - `upload` returns a presigned `PUT` URL (the caller `PUT`s the file bytes straight to `url` with the returned `headers`). Authorized with project write access. - `download` returns a presigned `GET` URL (the caller `GET`s the bytes straight from `url`). Authorized with project read access. For organizations on the per-project role model, it also requires the Editor role or higher, because the URL grants access to the object's bytes. The platform mints a short-lived credential and builds the SigV4-signed URL against the branch's S3 data-plane host, returning it together with the HTTP method, any headers the caller must echo, and the URL's expiry.",
-		riskLevel: 'read',
+		riskLevel: 'write',
 	},
 	'triggers.createProjectBranchTrigger': {
 		description:
@@ -1625,7 +1625,7 @@ export const neonGeneratedEndpointMeta = {
 	},
 	'vpc.assignProjectVPCEndpoint': {
 		description:
-			'Set VPC endpoint restriction. Sets or updates a VPC endpoint restriction for a Neon project. When a VPC endpoint restriction is set, the project only accepts connections from the specified VPC. A VPC endpoint can be set as a restriction only after it is assigned to the parent organization of the Neon project.',
+			"Set VPC endpoint restriction. Restricts the project to private connections from the given VPC endpoint (adds it to the project's allowed endpoints). Public connections are still accepted until you also set block_public_connections in the project settings (projects.updateProject). Neon Scale and Business plans; the VPC endpoint must be assigned to the organization first.",
 		riskLevel: 'write',
 	},
 	'vpc.deleteOrganizationVPCEndpoint': {

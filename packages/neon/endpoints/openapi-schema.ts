@@ -1,4 +1,4 @@
-import { FileInputSchema } from 'corsair/http';
+import { FileInputSchema, FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type { OpenApiSchema } from './manifest';
 import { definition, neonOperationSpec } from './manifest';
@@ -227,7 +227,11 @@ export function inputSchema(id: string): z.ZodType {
 export function outputSchema(id: string): z.ZodType {
 	const cached = outputSchemaCache.get(id);
 	if (cached) return cached;
-	const schema = fromOpenApi(neonOperationSpec(id).output, 'output');
+	const spec = neonOperationSpec(id);
+	const schema =
+		spec.response === 'file'
+			? FileOutputSchema
+			: fromOpenApi(spec.output, 'output');
 	outputSchemaCache.set(id, schema);
 	return schema;
 }

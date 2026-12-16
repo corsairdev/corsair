@@ -1,5 +1,5 @@
 // Generated from Neon's OpenAPI v2 (neon.com/api_spec/release/v2.json). Run the Neon generator (corsair-brain kits/plugin-gen/neon) to update.
-import type { FileInput } from 'corsair/http';
+import type { FileInput, FileOutput } from 'corsair/http';
 
 // `unknown` marks values Neon's spec leaves open (free-form maps such as settings and annotations, and fields with no declared type): the spec gives no narrower type, so none is invented here.
 type In_AdvisorCategory = 'SECURITY' | 'PERFORMANCE';
@@ -1521,7 +1521,7 @@ export type NeonOperationInputs = {
 	};
 	'apiKeys.listApiKeys': { [key: string]: unknown };
 	'apiKeys.revokeApiKey': {
-		key_id: number;
+		key_id: number | string;
 	};
 	'auth.addBranchNeonAuthOauthProvider': {
 		project_id: string;
@@ -2195,7 +2195,7 @@ export type NeonOperationInputs = {
 	};
 	'organizations.revokeOrgApiKey': {
 		org_id: string;
-		key_id: number;
+		key_id: number | string;
 	};
 	'organizations.setOrganizationSpendingLimit': {
 		org_id: string;
@@ -2596,19 +2596,17 @@ export type NeonOperationOutputs = {
 	'apiKeys.listApiKeys': Array<Out_ApiKeysListResponseItem>;
 	'apiKeys.revokeApiKey': Out_ApiKeyRevokeResponse;
 	'auth.addBranchNeonAuthOauthProvider': Out_NeonAuthOauthProvider;
-	'auth.addBranchNeonAuthTrustedDomain': { [key: string]: unknown };
+	'auth.addBranchNeonAuthTrustedDomain': unknown;
 	'auth.createBranchNeonAuthNewUser': Out_NeonAuthCreateNewUserResponse;
 	'auth.createNeonAuth': Out_NeonAuthCreateIntegrationResponse;
 	'auth.createNeonAuthOAuthClient': Out_NeonAuthOAuthClientCreated;
 	'auth.createNeonAuthProviderSDKKeys': Out_NeonAuthCreateIntegrationResponse;
-	'auth.deleteBranchNeonAuthOauthProvider': { [key: string]: unknown };
-	'auth.deleteBranchNeonAuthTrustedDomain': { [key: string]: unknown };
-	'auth.deleteBranchNeonAuthUser': { [key: string]: unknown };
-	'auth.deleteNeonAuthDomainFromRedirectURIWhitelist': {
-		[key: string]: unknown;
-	};
-	'auth.deleteNeonAuthOAuthClient': { [key: string]: unknown };
-	'auth.disableNeonAuth': { [key: string]: unknown };
+	'auth.deleteBranchNeonAuthOauthProvider': unknown;
+	'auth.deleteBranchNeonAuthTrustedDomain': unknown;
+	'auth.deleteBranchNeonAuthUser': unknown;
+	'auth.deleteNeonAuthDomainFromRedirectURIWhitelist': unknown;
+	'auth.deleteNeonAuthOAuthClient': unknown;
+	'auth.disableNeonAuth': unknown;
 	'auth.getAuthDetails': Out_AuthDetailsResponse;
 	'auth.getNeonAuth': Out_NeonAuthIntegration;
 	'auth.getNeonAuthAllowLocalhost': Out_NeonAuthAllowLocalhostResponse;
@@ -2652,9 +2650,7 @@ export type NeonOperationOutputs = {
 		Out_RolesResponse &
 		Out_DatabasesResponse &
 		Out_ConnectionURIsOptionalResponse;
-	'branches.deleteProjectBranch':
-		| Out_BranchOperations
-		| { [key: string]: unknown };
+	'branches.deleteProjectBranch': Out_BranchOperations | unknown;
 	'branches.finalizeRestoreBranch': Out_OperationsResponse;
 	'branches.getAnonymizedBranchStatus': Out_AnonymizedBranchStatusResponse;
 	'branches.getMaskingRules': Out_MaskingRulesResponse;
@@ -2671,9 +2667,7 @@ export type NeonOperationOutputs = {
 	'branches.updateMaskingRules': Out_MaskingRulesResponse;
 	'branches.updateProjectBranch': Out_BranchOperations;
 	'computeEndpoints.createProjectEndpoint': Out_EndpointOperations;
-	'computeEndpoints.deleteProjectEndpoint':
-		| Out_EndpointOperations
-		| { [key: string]: unknown };
+	'computeEndpoints.deleteProjectEndpoint': Out_EndpointOperations | unknown;
 	'computeEndpoints.getProjectEndpoint': Out_EndpointResponse;
 	'computeEndpoints.listProjectEndpoints': Out_EndpointsResponse;
 	'computeEndpoints.restartProjectEndpoint': Out_EndpointOperations;
@@ -2689,9 +2683,9 @@ export type NeonOperationOutputs = {
 	'credentials.createCredential': Out_CreateCredentialResponse;
 	'credentials.listCredentials': Out_ListCredentialsResponse;
 	'credentials.revealCredential': Out_CredentialSecret;
-	'credentials.revokeCredential': { [key: string]: unknown };
+	'credentials.revokeCredential': unknown;
 	'credentials.rotateCredential': Out_RotateCredentialResponse;
-	'customDomains.deleteProjectBranchCustomDomain': { [key: string]: unknown };
+	'customDomains.deleteProjectBranchCustomDomain': unknown;
 	'customDomains.listProjectBranchCustomDomains': Out_CustomDomainsListResponse &
 		Out_CursorPaginationResponse;
 	'customDomains.registerProjectBranchCustomDomain': Out_CustomDomain;
@@ -2700,14 +2694,12 @@ export type NeonOperationOutputs = {
 	'dataApi.getProjectBranchDataAPI': Out_DataAPIReponse;
 	'dataApi.updateProjectBranchDataAPI': Out_EmptyResponse;
 	'databases.createProjectBranchDatabase': Out_DatabaseOperations;
-	'databases.deleteProjectBranchDatabase':
-		| Out_DatabaseOperations
-		| { [key: string]: unknown };
+	'databases.deleteProjectBranchDatabase': Out_DatabaseOperations | unknown;
 	'databases.getProjectBranchDatabase': Out_DatabaseResponse;
 	'databases.listProjectBranchDatabases': Out_DatabasesResponse;
 	'databases.updateProjectBranchDatabase': Out_DatabaseOperations;
 	'functions.createProjectBranchFunctionDeployment': Out_NeonFunctionDeploymentResponse;
-	'functions.deleteProjectBranchFunction': { [key: string]: unknown };
+	'functions.deleteProjectBranchFunction': unknown;
 	'functions.getProjectBranchFunction': Out_NeonFunctionResponse;
 	'functions.listProjectBranchFunctions': Out_NeonFunctionsListResponse &
 		Out_CursorPaginationResponse;
@@ -2733,7 +2725,7 @@ export type NeonOperationOutputs = {
 	'organizations.transferProjectsFromOrgToOrg': Out_EmptyResponse;
 	'organizations.transferProjectsFromUserToOrg': Out_EmptyResponse;
 	'organizations.updateOrganizationMember': Out_Member;
-	'projects.acceptProjectTransferRequest': { [key: string]: unknown };
+	'projects.acceptProjectTransferRequest': unknown;
 	'projects.addProjectJWKS': Out_JWKSCreationOperation;
 	'projects.countProjects': Out_ProjectsCountResponse;
 	'projects.createProject': Out_ProjectResponse &
@@ -2773,16 +2765,14 @@ export type NeonOperationOutputs = {
 		({
 			failed_restart_endpoint_ids?: Array<string> | null;
 		} & { [key: string]: unknown });
-	'realtime.disableProjectBranchRealtime': { [key: string]: unknown };
-	'realtime.enableProjectBranchRealtime': { [key: string]: unknown };
+	'realtime.disableProjectBranchRealtime': unknown;
+	'realtime.enableProjectBranchRealtime': unknown;
 	'realtime.getProjectBranchRealtime': Out_Realtime;
 	'realtime.getProjectBranchRealtimeSecret': Out_RealtimeSecret;
-	'realtime.rotateProjectBranchRealtimeSecret': { [key: string]: unknown };
+	'realtime.rotateProjectBranchRealtimeSecret': unknown;
 	'regions.getActiveRegions': Out_ActiveRegionsResponse;
 	'roles.createProjectBranchRole': Out_RoleOperations;
-	'roles.deleteProjectBranchRole':
-		| Out_RoleOperations
-		| { [key: string]: unknown };
+	'roles.deleteProjectBranchRole': Out_RoleOperations | unknown;
 	'roles.getProjectBranchRole': Out_RoleResponse;
 	'roles.getProjectBranchRolePassword': Out_RolePasswordResponse;
 	'roles.listProjectBranchRoles': Out_RolesResponse;
@@ -2805,25 +2795,25 @@ export type NeonOperationOutputs = {
 		snapshot?: Out_Snapshot | null;
 	} & { [key: string]: unknown };
 	'storage.createProjectBranchBucket': Out_BucketResponse;
-	'storage.deleteProjectBranchBucket': { [key: string]: unknown };
-	'storage.deleteProjectBranchBucketObject': { [key: string]: unknown };
+	'storage.deleteProjectBranchBucket': unknown;
+	'storage.deleteProjectBranchBucketObject': unknown;
 	'storage.deleteProjectBranchBucketObjectsByPrefix': Out_BucketObjectsDeletePrefixResponse;
-	'storage.getProjectBranchBucketObject': string;
+	'storage.getProjectBranchBucketObject': FileOutput;
 	'storage.getProjectBranchStorage': Out_BranchStorage;
 	'storage.listProjectBranchBucketObjects': Out_BucketObjectsListResponse;
 	'storage.listProjectBranchBuckets': Out_BucketsListResponse;
 	'storage.presignProjectBranchBucketObject': Out_PresignResponse;
 	'triggers.createProjectBranchTrigger': Out_TriggerResponse;
-	'triggers.deleteProjectBranchTrigger': { [key: string]: unknown };
+	'triggers.deleteProjectBranchTrigger': unknown;
 	'triggers.getProjectBranchTrigger': Out_TriggerResponse;
 	'triggers.listProjectBranchTriggers': Out_TriggersListResponse;
 	'triggers.updateProjectBranchTrigger': Out_TriggerResponse;
 	'users.getCurrentUserInfo': Out_CurrentUserInfoResponse;
 	'users.getCurrentUserOrganizations': Out_OrganizationsResponse;
-	'vpc.assignOrganizationVPCEndpoint': { [key: string]: unknown };
-	'vpc.assignProjectVPCEndpoint': { [key: string]: unknown };
-	'vpc.deleteOrganizationVPCEndpoint': { [key: string]: unknown };
-	'vpc.deleteProjectVPCEndpoint': { [key: string]: unknown };
+	'vpc.assignOrganizationVPCEndpoint': unknown;
+	'vpc.assignProjectVPCEndpoint': unknown;
+	'vpc.deleteOrganizationVPCEndpoint': unknown;
+	'vpc.deleteProjectVPCEndpoint': unknown;
 	'vpc.getOrganizationVPCEndpointDetails': Out_VPCEndpointDetails;
 	'vpc.getRegionVPCEndpointServices': Out_RegionVPCEndpointServicesResponse;
 	'vpc.listOrganizationVPCEndpoints': Out_VPCEndpointsResponse;

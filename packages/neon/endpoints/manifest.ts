@@ -46,6 +46,8 @@ export type NeonOperationSpec = {
 	method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 	path: string;
 	request: 'none' | 'json' | 'multipart';
+	/** `file`: the route answers with the object's bytes (octet-stream). */
+	response?: 'file';
 	fields: [input: string, location: FieldLocation, wire: string][];
 	input: OpenApiSchema;
 	output: OpenApiSchema;

@@ -67,8 +67,10 @@ export const operationData0: Record<string, () => unknown> = {
 			type: 'object',
 			properties: {
 				key_id: {
-					format: 'int64',
-					type: 'integer',
+					anyOf: [
+						{ format: 'int64', type: 'integer' },
+						{ type: 'string', pattern: '^[0-9]+$' },
+					],
 					description: 'The API key ID',
 				},
 			},
@@ -173,7 +175,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['auth_provider', 'branch_id', 'domain', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'auth.createBranchNeonAuthNewUser': () => ({
 		id: 'auth.createBranchNeonAuthNewUser',
@@ -373,7 +375,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'oauth_provider_id', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'auth.deleteBranchNeonAuthTrustedDomain': () => ({
 		id: 'auth.deleteBranchNeonAuthTrustedDomain',
@@ -409,7 +411,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['auth_provider', 'branch_id', 'domains', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'auth.deleteBranchNeonAuthUser': () => ({
 		id: 'auth.deleteBranchNeonAuthUser',
@@ -438,7 +440,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['auth_user_id', 'branch_id', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'auth.deleteNeonAuthDomainFromRedirectURIWhitelist': () => ({
 		id: 'auth.deleteNeonAuthDomainFromRedirectURIWhitelist',
@@ -468,7 +470,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['auth_provider', 'domains', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'auth.deleteNeonAuthOAuthClient': () => ({
 		id: 'auth.deleteNeonAuthOAuthClient',
@@ -502,7 +504,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'client_id', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'auth.disableNeonAuth': () => ({
 		id: 'auth.disableNeonAuth',
@@ -535,7 +537,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'auth.getAuthDetails': () => ({
 		id: 'auth.getAuthDetails',
@@ -1933,10 +1935,7 @@ export const operationData0: Record<string, () => unknown> = {
 			required: ['branch_id', 'project_id'],
 		},
 		output: {
-			anyOf: [
-				{ $ref: 'BranchOperations' },
-				{ type: 'object', description: 'No content.' },
-			],
+			anyOf: [{ $ref: 'BranchOperations' }, { description: 'No content.' }],
 		},
 	}),
 	'branches.finalizeRestoreBranch': () => ({
@@ -2558,10 +2557,7 @@ export const operationData0: Record<string, () => unknown> = {
 			required: ['endpoint_id', 'project_id'],
 		},
 		output: {
-			anyOf: [
-				{ $ref: 'EndpointOperations' },
-				{ type: 'object', description: 'No content.' },
-			],
+			anyOf: [{ $ref: 'EndpointOperations' }, { description: 'No content.' }],
 		},
 	}),
 	'computeEndpoints.getProjectEndpoint': () => ({
@@ -3179,7 +3175,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'project_id', 'token_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'credentials.rotateCredential': () => ({
 		id: 'credentials.rotateCredential',
@@ -3246,7 +3242,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'domain', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'customDomains.listProjectBranchCustomDomains': () => ({
 		id: 'customDomains.listProjectBranchCustomDomains',
@@ -3585,10 +3581,7 @@ export const operationData0: Record<string, () => unknown> = {
 			required: ['branch_id', 'database_name', 'project_id'],
 		},
 		output: {
-			anyOf: [
-				{ $ref: 'DatabaseOperations' },
-				{ type: 'object', description: 'No content.' },
-			],
+			anyOf: [{ $ref: 'DatabaseOperations' }, { description: 'No content.' }],
 		},
 	}),
 	'databases.getProjectBranchDatabase': () => ({
@@ -3789,7 +3782,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'project_id', 'slug'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'functions.getProjectBranchFunction': () => ({
 		id: 'functions.getProjectBranchFunction',
@@ -4453,8 +4446,10 @@ export const operationData0: Record<string, () => unknown> = {
 					description: 'The Neon organization ID',
 				},
 				key_id: {
-					format: 'int64',
-					type: 'integer',
+					anyOf: [
+						{ format: 'int64', type: 'integer' },
+						{ type: 'string', pattern: '^[0-9]+$' },
+					],
 					description: 'The API key ID',
 				},
 			},
@@ -4625,7 +4620,7 @@ export const operationData0: Record<string, () => unknown> = {
 			},
 			required: ['project_id', 'request_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'projects.addProjectJWKS': () => ({
 		id: 'projects.addProjectJWKS',

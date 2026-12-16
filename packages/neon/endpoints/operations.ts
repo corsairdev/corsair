@@ -1,7 +1,7 @@
 import type { CorsairEndpoint } from 'corsair/core';
 import { asRecord, logEventFromContext } from 'corsair/core';
-import type { FileInput } from 'corsair/http';
-import { resolveFileInput } from 'corsair/http';
+import type { BinaryResponse, FileInput } from 'corsair/http';
+import { resolveFileInput, toFileOutput } from 'corsair/http';
 import type { NeonRequestOptions } from '../client';
 import { makeNeonRequest } from '../client';
 import type { NeonContext } from '../index';
@@ -13,11 +13,23 @@ import type {
 } from './generated/operation-types';
 import type { NeonOperationSpec } from './manifest';
 import { neonOperationSpec } from './manifest';
-import { inputSchema } from './openapi-schema';
+import { inputSchema, outputSchema } from './openapi-schema';
+
+/**
+ * The input shape every Neon operation took before 0.2: its request body under
+ * `body` and its query under `query`. Still accepted (unwrapLegacyInput moves
+ * each key to its field), so callers written against it keep compiling.
+ * The wrapped values are `unknown` because each key's type depends on the
+ * operation; the flat input schema checks them once unwrapped.
+ */
+export type NeonLegacyInput<T> = Partial<T> & {
+	body?: Record<string, unknown>;
+	query?: Record<string, unknown>;
+};
 
 export type NeonOperationEndpoint<Id extends NeonOperationId> = CorsairEndpoint<
 	NeonContext,
-	NeonOperationInputs[Id],
+	NeonOperationInputs[Id] | NeonLegacyInput<NeonOperationInputs[Id]>,
 	NeonOperationOutputs[Id]
 >;
 
@@ -235,13 +247,31 @@ export function createNeonOperation<Id extends NeonOperationId>(
 		}
 		const fields = asRecord(validated.data) ?? {};
 		const { url, options } = await requestOptions(operation, fields);
-		// Neon's responses are passed through as sent; the output schema
-		// describes them for callers and docs.
-		const result = await makeNeonRequest<NeonOperationOutputs[Id]>(
-			url,
-			ctx.key,
-			options,
-		);
+		let result: NeonOperationOutputs[Id];
+		if (operation.response === 'file') {
+			// A storage object: read as bytes (text would mangle a binary file)
+			// and returned as core's file output, inline or as a Files id.
+			const binary = await makeNeonRequest<BinaryResponse>(url, ctx.key, {
+				...options,
+				responseType: 'binary',
+			});
+			const key = String(fields.object_key ?? '');
+			result = toFileOutput(binary.bytes, binary.contentType, {
+				filename: key.split('/').pop() || undefined,
+			}) as NeonOperationOutputs[Id];
+		} else {
+			// `unknown` until outputSchema(id) has checked it, just below.
+			const raw = await makeNeonRequest<unknown>(url, ctx.key, options);
+			const parsed = outputSchema(id).safeParse(raw);
+			if (!parsed.success) {
+				// Neon's description and its responses drift, and a write has
+				// already landed: return what Neon sent and say what differed.
+				console.warn(
+					`Unexpected Neon response for ${id}: ${describeIssues(id, parsed.error.issues)}`,
+				);
+			}
+			result = (parsed.success ? parsed.data : raw) as NeonOperationOutputs[Id];
+		}
 		const name = id.slice(id.indexOf('.') + 1);
 		await syncNeonOperationResult(ctx, name, operation.method, fields, result);
 		// the api call already succeeded, so a local event-store failure must

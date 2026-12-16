@@ -32,6 +32,10 @@ function endpointPaths(tree: Record<string, unknown>, prefix = ''): string[] {
 }
 
 const plugin = neon({ key: 'test-token' });
+// The routing test walks every operation by its `group.name` string, which
+// the typed endpoint tree can't be indexed by; the typed signatures,
+// legacy wrappers included, are checked in integration.test.ts through
+// createCorsair instead.
 const endpoints = plugin.endpoints as unknown as Record<
 	string,
 	Record<string, Handler>
@@ -191,7 +195,7 @@ describe('Neon request client', () => {
 		expect(mockRequest.mock.calls[1]?.[1].body).toBeUndefined();
 	});
 
-	it('keeps Neon error codes and messages', async () => {
+	it("keeps Neon's error code and core's redacted message, not the raw body", async () => {
 		const { ApiError } = jest.requireActual('corsair/http');
 		mockRequest.mockRejectedValueOnce(
 			new ApiError(
@@ -201,24 +205,27 @@ describe('Neon request client', () => {
 					ok: false,
 					status: 404,
 					statusText: 'Not Found',
-					body: { code: 'NOT_FOUND', message: 'project not found' },
+					body: { code: 'NOT_FOUND', message: 'raw body text' },
 				},
 				'Not Found',
 			),
 		);
-		await expect(
-			makeNeonRequest('/projects/x', 'test-token'),
-		).rejects.toMatchObject({
+		const error = await makeNeonRequest('/projects/x', 'test-token').catch(
+			(caught: unknown) => caught,
+		);
+		expect(error).toMatchObject({
 			name: 'NeonAPIError',
 			status: 404,
 			code: 'NOT_FOUND',
-			message: expect.stringContaining('project not found'),
 		});
+		expect((error as Error).message).not.toContain('raw body text');
+		expect((error as Error).message).toContain('(HTTP 404, NOT_FOUND)');
 	});
 });
 
 describe('Neon generated operations', () => {
 	it('routes every operation to its method and path', async () => {
+		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
 		const ids = Object.keys(neonEndpointMeta).filter(
 			(id) => !id.startsWith('sql.'),
 		);
@@ -226,7 +233,8 @@ describe('Neon generated operations', () => {
 			mockRequest.mockClear();
 			const spec = neonOperationSpec(id);
 			const input = minimalInput(id);
-			if (spec.request === 'multipart') continue;
+			// The upload and the file download have their own cases below.
+			if (spec.request === 'multipart' || spec.response === 'file') continue;
 			await handler(id)(makeCtx(), input);
 			const options = mockRequest.mock.calls[0]?.[1];
 			expect(options?.method).toBe(spec.method);
@@ -239,6 +247,7 @@ describe('Neon generated operations', () => {
 			});
 			expect(options?.url).toBe(expected);
 		}
+		warn.mockRestore();
 	});
 
 	it('places query, body and header fields where Neon reads them', async () => {
@@ -397,6 +406,53 @@ describe('Neon generated operations', () => {
 			projects: [{ id: 'p-1' }],
 		});
 		warn.mockRestore();
+	});
+
+	it('downloads a storage object as bytes, returned as a file output', async () => {
+		const bytes = new Uint8Array([0, 255, 137, 80, 78, 71]);
+		mockRequest.mockResolvedValueOnce({
+			bytes,
+			contentType: 'application/octet-stream',
+		});
+		const file = (await handler('storage.getProjectBranchBucketObject')(
+			makeCtx(),
+			{
+				project_id: 'proj-1',
+				branch_id: 'br-1',
+				bucket_name: 'assets',
+				object_key: 'img/logo.png',
+			},
+		)) as { contentBase64?: string; byteLength: number; filename?: string };
+		expect(mockRequest.mock.calls[0]?.[1]).toMatchObject({
+			url: '/projects/proj-1/branches/br-1/buckets/assets/objects/img%2Flogo.png/download',
+			responseType: 'binary',
+		});
+		expect(file.byteLength).toBe(6);
+		expect(file.filename).toBe('logo.png');
+		expect(Buffer.from(file.contentBase64 ?? '', 'base64')).toEqual(
+			Buffer.from(bytes),
+		);
+	});
+
+	it('takes a numeric API key id as a number or a string of digits', async () => {
+		await handler('apiKeys.revokeApiKey')(makeCtx(), { key_id: '7' });
+		await handler('apiKeys.revokeApiKey')(makeCtx(), { key_id: 8 });
+		expect(mockRequest.mock.calls.map(([, options]) => options.url)).toEqual([
+			'/api_keys/7',
+			'/api_keys/8',
+		]);
+		await expect(
+			handler('apiKeys.revokeApiKey')(makeCtx(), { key_id: 'seven' }),
+		).rejects.toThrow('Invalid Neon request for apiKeys.revokeApiKey');
+	});
+
+	it('counts a presigned URL as a write, since it can grant an upload', () => {
+		expect(
+			neonEndpointMeta['storage.presignProjectBranchBucketObject'].riskLevel,
+		).toBe('write');
+		expect(neonEndpointMeta['sql.run'].riskLevel).toBe('destructive');
+		expect(neonEndpointMeta['sql.transaction'].riskLevel).toBe('destructive');
+		expect(neonEndpointMeta['sql.query'].riskLevel).toBe('read');
 	});
 });
 
@@ -663,6 +719,210 @@ describe('Neon sql', () => {
 				sql: 'select 1',
 			}),
 		).rejects.toThrow('several databases (a, b): pass database_name');
+	});
+
+	it('follows the branch list across pages to find the default branch', async () => {
+		mockRequest.mockImplementation(async (config, options) => {
+			if (config.BASE !== 'https://console.neon.tech/api/v2')
+				return { results: [{ command: 'SELECT', rows: [] }] };
+			if (options.url.endsWith('/branches'))
+				return options.query?.cursor === 'page-2'
+					? { branches: [{ id: 'br-main', default: true }], pagination: {} }
+					: {
+							branches: [{ id: 'br-newer' }],
+							pagination: { next: 'page-2' },
+						};
+			if (options.url.endsWith('/databases'))
+				return { databases: [{ name: 'app', owner_name: 'app_owner' }] };
+			return { uri: URI.toString() };
+		});
+		const result = await handler('sql.query')(makeCtx(), {
+			project_id: 'proj-paged',
+			sql: 'select 1',
+		});
+		expect(result).toMatchObject({ branch_id: 'br-main' });
+		const branchCalls = mockRequest.mock.calls.filter(([, options]) =>
+			options.url.endsWith('/branches'),
+		);
+		expect(branchCalls.map(([, options]) => options.query)).toEqual([
+			{ limit: 100 },
+			{ limit: 100, cursor: 'page-2' },
+		]);
+	});
+
+	it('keeps targets apart in the connection cache even when names contain |', async () => {
+		answer(
+			{ results: [{ command: 'SELECT', rows: [] }] },
+			{ results: [{ command: 'SELECT', rows: [] }] },
+		);
+		const base = {
+			project_id: 'proj-pipe',
+			branch_id: 'br-1',
+			sql: 'select 1',
+		};
+		await handler('sql.query')(makeCtx(), {
+			...base,
+			database_name: 'a|b',
+			role_name: 'c',
+		});
+		await handler('sql.query')(makeCtx(), {
+			...base,
+			database_name: 'a',
+			role_name: 'b|c',
+		});
+		expect(
+			mockRequest.mock.calls.filter(([, options]) =>
+				options.url.endsWith('/connection_uri'),
+			),
+		).toHaveLength(2);
+	});
+
+	it("keeps Neon's Retry-After and SQLSTATE on SQL errors", async () => {
+		const { ApiError } = jest.requireActual('corsair/http');
+		const limited = new ApiError(
+			{ method: 'POST', url: '/sql' },
+			{
+				url: 'https://api.c-2.us-east-2.aws.neon.tech/sql',
+				ok: false,
+				status: 429,
+				statusText: 'Too Many Requests',
+				body: { code: 'rate_limited', message: 'slow down' },
+			},
+			'Too Many Requests',
+		);
+		Object.assign(limited, { retryAfter: 4000 });
+		answer(limited);
+		await expect(
+			handler('sql.query')(makeCtx(), {
+				project_id: 'proj-429',
+				sql: 'select 1',
+			}),
+		).rejects.toMatchObject({
+			name: 'NeonAPIError',
+			status: 429,
+			code: 'rate_limited',
+			retryAfter: 4000,
+		});
+	});
+
+	it('refuses an answer that is not what the SQL endpoint documents', async () => {
+		answer({ results: 'nope' });
+		await expect(
+			handler('sql.query')(makeCtx(), {
+				project_id: 'proj-bad',
+				sql: 'select 1',
+			}),
+		).rejects.toThrow("Unexpected answer from Neon's SQL endpoint");
+	});
+
+	it('lists tables in one schema, or every non-system schema', async () => {
+		answer(
+			{
+				results: [
+					{
+						rows: [
+							{
+								schema: 'public',
+								name: 'users',
+								type: 'table',
+								estimated_rows: '42',
+								total_bytes: '8192',
+							},
+							{
+								schema: 'public',
+								name: 'active_users',
+								type: 'view',
+								estimated_rows: null,
+								total_bytes: null,
+							},
+						],
+					},
+				],
+			},
+			{ results: [{ rows: [] }] },
+		);
+		const result = await handler('sql.listTables')(makeCtx(), {
+			project_id: 'proj-tables',
+			schema: 'public',
+		});
+		expect(result).toMatchObject({
+			tables: [
+				{
+					schema: 'public',
+					name: 'users',
+					type: 'table',
+					estimated_rows: 42,
+					total_bytes: 8192,
+				},
+				{
+					name: 'active_users',
+					type: 'view',
+					estimated_rows: null,
+					total_bytes: null,
+				},
+			],
+		});
+		await handler('sql.listTables')(makeCtx(), { project_id: 'proj-tables' });
+		const [first, second] = sqlCalls();
+		expect(first?.[0].HEADERS['Neon-Batch-Read-Only']).toBe('true');
+		expect(first?.[1].body.queries[0].params).toEqual(['public']);
+		expect(second?.[1].body.queries[0].params).toEqual([null]);
+	});
+
+	it('explains a statement, running it read-only only when analyze is set', async () => {
+		const plan = [{ Plan: { 'Node Type': 'Seq Scan' } }];
+		answer(
+			{ results: [{ rows: [{ 'QUERY PLAN': plan }] }] },
+			{ results: [{ rows: [{ 'QUERY PLAN': plan }] }] },
+		);
+		const plain = await handler('sql.explain')(makeCtx(), {
+			project_id: 'proj-explain',
+			sql: 'select * from t where id = $1',
+			params: [1],
+		});
+		await handler('sql.explain')(makeCtx(), {
+			project_id: 'proj-explain',
+			sql: 'select * from t',
+			analyze: true,
+		});
+		expect(plain).toMatchObject({ plan });
+		const [first, second] = sqlCalls();
+		expect(first?.[1].body.queries[0]).toEqual({
+			query: 'EXPLAIN (FORMAT JSON) select * from t where id = $1',
+			params: [1],
+		});
+		expect(second?.[1].body.queries[0].query).toBe(
+			'EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) select * from t',
+		);
+		expect(second?.[0].HEADERS['Neon-Batch-Read-Only']).toBe('true');
+	});
+
+	it('lists slow queries, or says how to install pg_stat_statements', async () => {
+		answer(
+			{ results: [{ rows: [{ '?column?': 1 }] }] },
+			{
+				results: [
+					{
+						rows: [
+							{ query: 'select pg_sleep($1)', calls: '3', mean_ms: '1000.5' },
+						],
+					},
+				],
+			},
+			{ results: [{ rows: [] }] },
+		);
+		const result = await handler('sql.listSlowQueries')(makeCtx(), {
+			project_id: 'proj-slow',
+			limit: 5,
+			min_mean_ms: 100,
+		});
+		expect(result).toMatchObject({
+			queries: [{ query: 'select pg_sleep($1)', calls: '3' }],
+		});
+		expect(sqlCalls()[1]?.[1].body.queries[0].params).toEqual([100, 5]);
+		await expect(
+			handler('sql.listSlowQueries')(makeCtx(), { project_id: 'proj-slow' }),
+		).rejects.toThrow('CREATE EXTENSION pg_stat_statements');
 	});
 
 	it('maps a connection host to its SQL-over-HTTP host', () => {

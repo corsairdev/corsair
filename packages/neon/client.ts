@@ -26,6 +26,8 @@ export type NeonRequestOptions = {
 	headers?: Record<string, string>;
 	// multipart fields (the function deployment upload)
 	formData?: Record<string, unknown>;
+	// `binary` for a storage object download: resolves with its bytes
+	responseType?: 'binary';
 };
 
 /** Neon's error body: `{ code, message }`. */
@@ -43,7 +45,14 @@ export async function makeNeonRequest<T>(
 	apiKey: string,
 	options: NeonRequestOptions = {},
 ): Promise<T> {
-	const { method = 'GET', body, query, headers, formData } = options;
+	const {
+		method = 'GET',
+		body,
+		query,
+		headers,
+		formData,
+		responseType,
+	} = options;
 
 	const config: OpenAPIConfig = {
 		// Always Neon's own API: the key is a bearer token and must not go anywhere else.
@@ -65,6 +74,7 @@ export async function makeNeonRequest<T>(
 		method,
 		url: endpoint,
 		query,
+		...(responseType ? { responseType } : {}),
 		...(formData
 			? // No Content-Type here: fetch writes the multipart boundary.
 				{ formData }
@@ -77,13 +87,13 @@ export async function makeNeonRequest<T>(
 		return await request<T>(config, requestOptions);
 	} catch (error) {
 		if (error instanceof ApiError) {
-			const details = neonErrorDetails(error.body);
+			// Core's message already carries Neon's reason, redacted; the raw
+			// body is not added back to it. Only Neon's error code is read.
+			const { code } = neonErrorDetails(error.body);
 			throw new NeonAPIError(
-				details.message && !error.message.includes(details.message)
-					? `${error.message}: ${details.message}`
-					: error.message,
+				`${error.message} (HTTP ${error.status}${code ? `, ${code}` : ''})`,
 				error.status,
-				details.code,
+				code,
 				error.retryAfter,
 			);
 		}

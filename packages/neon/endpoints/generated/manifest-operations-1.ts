@@ -212,7 +212,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'realtime.enableProjectBranchRealtime': () => ({
 		id: 'realtime.enableProjectBranchRealtime',
@@ -252,7 +252,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'realtime.getProjectBranchRealtime': () => ({
 		id: 'realtime.getProjectBranchRealtime',
@@ -333,7 +333,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'regions.getActiveRegions': () => ({
 		id: 'regions.getActiveRegions',
@@ -427,10 +427,7 @@ export const operationData1: Record<string, () => unknown> = {
 			required: ['branch_id', 'project_id', 'role_name'],
 		},
 		output: {
-			anyOf: [
-				{ $ref: 'RoleOperations' },
-				{ type: 'object', description: 'No content.' },
-			],
+			anyOf: [{ $ref: 'RoleOperations' }, { description: 'No content.' }],
 		},
 	}),
 	'roles.getProjectBranchRole': () => ({
@@ -945,7 +942,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'bucket_name', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'storage.deleteProjectBranchBucketObject': () => ({
 		id: 'storage.deleteProjectBranchBucketObject',
@@ -987,7 +984,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'bucket_name', 'object_key', 'project_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'storage.deleteProjectBranchBucketObjectsByPrefix': () => ({
 		id: 'storage.deleteProjectBranchBucketObjectsByPrefix',
@@ -1036,6 +1033,7 @@ export const operationData1: Record<string, () => unknown> = {
 		method: 'GET',
 		path: '/projects/{project_id}/branches/{branch_id}/buckets/{bucket_name}/objects/{object_key}/download',
 		request: 'none',
+		response: 'file',
 		fields: [
 			['project_id', 'path', 'project_id'],
 			['branch_id', 'path', 'branch_id'],
@@ -1071,7 +1069,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'bucket_name', 'object_key', 'project_id'],
 		},
-		output: { type: 'string', description: 'The object contents.' },
+		output: { type: 'object', description: 'The object, as a file output.' },
 	}),
 	'storage.getProjectBranchStorage': () => ({
 		id: 'storage.getProjectBranchStorage',
@@ -1367,7 +1365,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['branch_id', 'project_id', 'trigger_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'triggers.getProjectBranchTrigger': () => ({
 		id: 'triggers.getProjectBranchTrigger',
@@ -1556,7 +1554,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['label', 'org_id', 'region_id', 'vpc_endpoint_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'vpc.assignProjectVPCEndpoint': () => ({
 		id: 'vpc.assignProjectVPCEndpoint',
@@ -1585,7 +1583,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['label', 'project_id', 'vpc_endpoint_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'vpc.deleteOrganizationVPCEndpoint': () => ({
 		id: 'vpc.deleteOrganizationVPCEndpoint',
@@ -1614,7 +1612,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['org_id', 'region_id', 'vpc_endpoint_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'vpc.deleteProjectVPCEndpoint': () => ({
 		id: 'vpc.deleteProjectVPCEndpoint',
@@ -1637,7 +1635,7 @@ export const operationData1: Record<string, () => unknown> = {
 			},
 			required: ['project_id', 'vpc_endpoint_id'],
 		},
-		output: { type: 'object', description: 'No content.' },
+		output: { description: 'No content.' },
 	}),
 	'vpc.getOrganizationVPCEndpointDetails': () => ({
 		id: 'vpc.getOrganizationVPCEndpointDetails',
