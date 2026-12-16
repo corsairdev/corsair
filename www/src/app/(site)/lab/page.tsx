@@ -52,6 +52,11 @@ const VARIANTS = [
 		name: 'Words',
 		note: 'Type only: the explanation is the design.',
 	},
+	{
+		slug: 'terminal',
+		name: 'Airport',
+		note: 'The earlier airport version: agents at app gates, departures, clearance.',
+	},
 ];
 
 /** The review index: which variants are ready to open. */

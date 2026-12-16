@@ -19,6 +19,7 @@ const VARIANTS = [
 	{ slug: 'pixel', name: 'Pixel', note: 'Blocks as pixels' },
 	{ slug: 'rust', name: 'Rust', note: 'Rust as the material' },
 	{ slug: 'words', name: 'Words', note: 'Type only' },
+	{ slug: 'terminal', name: 'Airport', note: 'The airport for agents' },
 ] as const;
 
 /**
@@ -36,7 +37,7 @@ export function VariantSwitcher() {
 			if (target?.closest('input, textarea, [contenteditable]')) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			let next = -1;
-			if (/^[1-8]$/.test(event.key)) next = Number(event.key) - 1;
+			if (/^[1-9]$/.test(event.key)) next = Number(event.key) - 1;
 			if (event.key === 'ArrowRight') next = (at + 1) % VARIANTS.length;
 			if (event.key === 'ArrowLeft')
 				next = (at - 1 + VARIANTS.length) % VARIANTS.length;
