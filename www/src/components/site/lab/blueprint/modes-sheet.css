@@ -1,0 +1,383 @@
+/* A-201: the schedule of modes. A ruled schedule (heavy top rule, caps
+   headers, circled marks) and, under it, six calls under the chosen mode.
+   Red is only the red pen: what asks you. */
+
+.bp .bpm {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+	align-items: start;
+	gap: 22px 48px;
+	min-width: 0;
+}
+.bpm-head {
+	grid-column: 1;
+}
+.bpm-schedule {
+	grid-column: 1;
+}
+.bpm-calls {
+	grid-column: 2;
+	grid-row: 2;
+}
+.bpm-sr {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+.bpm-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 10px 24px;
+}
+.bpm-head .bp-tag {
+	color: var(--bp-ink);
+}
+.bpm-legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px 18px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	font-size: 12px;
+	color: var(--bp-muted);
+}
+.bpm-legend li {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
+/* drafting symbols */
+.bpm-sym {
+	flex: none;
+	overflow: visible;
+}
+.bpm-sym-runs circle {
+	fill: var(--bp-ink);
+}
+.bpm-sym-asks path {
+	fill: none;
+	stroke: var(--bp-red);
+	stroke-width: 1.4;
+	stroke-linecap: round;
+}
+.bpm-sym-refused circle,
+.bpm-sym-refused line {
+	fill: none;
+	stroke: var(--bp-muted);
+	stroke-width: 1;
+}
+
+/* the schedule */
+.bpm-schedule {
+	position: relative;
+	min-width: 0;
+	background: var(--bp-paper);
+}
+.bpm-table {
+	position: relative;
+	width: 100%;
+	border-collapse: collapse;
+	border-top: 2px solid var(--bp-ink);
+	border-bottom: var(--bp-heavy) solid var(--bp-ink);
+}
+.bpm-table th,
+.bpm-table td {
+	padding: 0 14px;
+	text-align: left;
+	vertical-align: middle;
+}
+.bpm-table thead th {
+	height: 34px;
+	border-bottom: var(--bp-line) solid var(--bp-ink);
+	font-size: 10.5px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: var(--bp-muted);
+}
+.bpm-table thead th + th,
+.bpm-table tbody td + td,
+.bpm-table tbody th + td,
+.bpm-table tbody td + th {
+	border-left: var(--bp-line) solid var(--bp-joint);
+}
+.bpm-table tbody tr {
+	cursor: pointer;
+}
+.bpm-table tbody tr + tr > * {
+	border-top: var(--bp-line) solid var(--bp-joint);
+}
+.bpm-table tbody tr:hover .bpm-name {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+	text-decoration-thickness: 1px;
+}
+.bpm-c-mark {
+	width: 56px;
+	text-align: center !important;
+}
+.bpm-c-v {
+	width: 19%;
+}
+.bpm-mark {
+	display: inline-grid;
+	place-items: center;
+	width: 26px;
+	height: 26px;
+	border: var(--bp-line) solid var(--bp-ink);
+	border-radius: 50%;
+	font-family: var(--font-code);
+	font-size: 12px;
+	line-height: 1;
+}
+.bpm-c-mode {
+	padding: 0 !important;
+}
+.bpm-c-mode button {
+	display: grid;
+	gap: 2px;
+	width: 100%;
+	min-height: 64px;
+	padding: 12px 14px;
+	border: 0;
+	background: transparent;
+	color: var(--bp-ink);
+	font: inherit;
+	text-align: left;
+	cursor: pointer;
+}
+.bpm-c-mode button:focus-visible {
+	outline: 2px solid var(--ring);
+	outline-offset: -4px;
+}
+.bpm-name {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 10px;
+	font-size: 16px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+}
+.bpm-default {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.14em;
+	text-transform: uppercase;
+	color: var(--bp-muted);
+}
+.bpm-note {
+	font-size: 13px;
+	font-weight: 400;
+	line-height: 1.4;
+	color: var(--bp-muted);
+}
+.bpm-v {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13.5px;
+}
+.bpm-v-asks .bpm-v {
+	color: var(--bp-red);
+	font-weight: 600;
+}
+.bpm-v-refused .bpm-v {
+	color: var(--bp-muted);
+}
+.bpm-v-refused .bpm-v span {
+	text-decoration: line-through;
+	text-decoration-thickness: 1px;
+}
+
+/* Track: the chosen row is boxed in heavy ink; the box slides between rows */
+.bpm-track {
+	position: absolute;
+	top: 0;
+	left: -6px;
+	right: -6px;
+	z-index: 1;
+	border: 2px solid var(--bp-ink);
+	pointer-events: none;
+	transition:
+		transform 240ms var(--ease-cantilever),
+		height 240ms var(--ease-cantilever);
+}
+.bpm-track-tag {
+	position: absolute;
+	right: -12px;
+	bottom: -12px;
+}
+.bpm-table tbody tr[data-on] {
+	background: color-mix(in srgb, var(--bp-ink) 4%, transparent);
+}
+
+/* detail 2: six calls under the chosen mode */
+.bpm-calls {
+	padding: 16px 18px 14px;
+	border: var(--bp-line) solid var(--bp-ink);
+	background: var(--bp-paper);
+}
+.bpm-calls-title {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0 0 6px;
+}
+.bpm-calls-title b {
+	font-weight: 700;
+	color: var(--bp-ink);
+}
+.bpm-calls ul {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	column-gap: 36px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.bpm-calls li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 66px 146px;
+	align-items: center;
+	gap: 14px;
+	min-height: 48px;
+	border-bottom: var(--bp-line) solid
+		color-mix(in srgb, var(--bp-joint) 70%, transparent);
+}
+.bpm-calls code {
+	overflow: hidden;
+	font-family: var(--font-code);
+	font-size: 12.5px;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+.bpm-calls code span {
+	color: var(--bp-muted);
+}
+.bpm-calls li[data-v="refused"] code {
+	color: var(--bp-muted);
+	text-decoration: line-through;
+	text-decoration-thickness: 1px;
+}
+.bpm-kind {
+	font-size: 10px;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+	white-space: nowrap;
+	color: var(--bp-muted);
+}
+.bpm-out {
+	display: inline-flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 7px;
+	font-size: 13px;
+	font-weight: 600;
+	white-space: nowrap;
+}
+.bpm-calls li[data-v="refused"] .bpm-out {
+	font-weight: 500;
+	color: var(--bp-muted);
+}
+.bpm-out .bp-cloud {
+	display: inline-block;
+	margin-right: 7px;
+	color: var(--bp-red);
+}
+.bpm-calls-foot {
+	margin: 0;
+	padding-top: 10px;
+	font-size: 12.5px;
+	line-height: 1.45;
+	color: var(--bp-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.bpm-track {
+		transition: none;
+	}
+}
+
+@media (max-width: 1180px) {
+	.bp .bpm {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.bpm-calls {
+		grid-column: 1;
+		grid-row: auto;
+	}
+}
+@media (min-width: 820px) and (max-width: 1180px) {
+	.bpm-calls ul {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: 36px;
+	}
+}
+
+@media (max-width: 640px) {
+	.bpm-table th,
+	.bpm-table td {
+		padding: 0 6px;
+	}
+	.bpm-c-mark {
+		width: 34px;
+	}
+	.bpm-mark {
+		width: 22px;
+		height: 22px;
+		font-size: 11px;
+	}
+	.bpm-c-mode button {
+		min-height: 58px;
+		padding: 10px 8px;
+	}
+	.bpm-name {
+		flex-direction: column;
+		gap: 0;
+		font-size: 14.5px;
+	}
+	.bpm-default {
+		font-size: 9px;
+	}
+	.bpm-note {
+		display: none;
+	}
+	.bpm-table thead th {
+		height: auto;
+		padding-block: 8px;
+		font-size: 9px;
+		letter-spacing: 0.1em;
+		white-space: normal;
+		line-height: 1.25;
+	}
+	.bpm-c-v {
+		width: 21%;
+	}
+	.bpm-v {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 3px;
+		font-size: 11.5px;
+		line-height: 1.2;
+	}
+	.bpm-calls {
+		padding: 12px 12px 10px;
+	}
+	.bpm-calls li {
+		grid-template-columns: minmax(0, 1fr) auto;
+		row-gap: 0;
+		padding-block: 8px;
+	}
+	.bpm-kind {
+		display: none;
+	}
+}
