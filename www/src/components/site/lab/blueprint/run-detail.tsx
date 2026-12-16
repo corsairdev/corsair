@@ -76,8 +76,7 @@ export function RunDetail() {
 		<div ref={ref} className="bp-detail" aria-label="A request through Corsair">
 			<p className="bp-detail-title">
 				<span className="bp-callout-dot">1</span>
-				<span>Detail · one request</span>
-				<span className="bp-detail-scale">Scale 1 : 1 request</span>
+				<span>One request</span>
 			</p>
 			<p className="bp-detail-ask">
 				<span>Asked in Claude</span>
@@ -96,8 +95,10 @@ export function RunDetail() {
 								/>
 							</span>
 							<span className="bp-detail-op">
-								<span className="bp-detail-app">{s.name}</span>
-								<code>{s.op}</code>
+								<code>
+									<span>{s.app}.</span>
+									{s.op}
+								</code>
 							</span>
 							<span className="bp-detail-said">{s.said}</span>
 							{s.ask && !approved ? (
@@ -123,11 +124,6 @@ export function RunDetail() {
 				})}
 			</ol>
 			<p className="bp-detail-foot">
-				<span className="bp-detail-count">
-					{approved
-						? '4 ran'
-						: `${Math.min(shown, 3)} ran · ${shown > 3 ? 1 : 0} waits for you`}
-				</span>
 				{approved
 					? 'Refund sent. Corsair held the Stripe key; Claude never saw it.'
 					: 'Reads and writes run on their own. A refund can’t be undone, so it waits.'}
