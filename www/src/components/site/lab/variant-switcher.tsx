@@ -15,11 +15,13 @@ const VARIANTS = [
 		name: 'Our building',
 		note: 'Drawn for corsair.dev',
 	},
+	{ slug: 'walk', name: 'Walkthrough', note: 'One continuous drawing' },
+	{ slug: 'living', name: 'Living set', note: 'The building grows' },
 ] as const;
 
 /**
  * A card pinned to the bottom of the homepage variants so Dev and Yuvraj can
- * flip between them. Keys 1-4 or the arrow keys switch too.
+ * flip between them. Keys 1-6 or the arrow keys switch too.
  */
 export function VariantSwitcher() {
 	const pathname = usePathname();
