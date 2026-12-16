@@ -15,27 +15,22 @@ const VARIANTS = [
 	{
 		slug: 'blueprint',
 		name: 'TWA',
-		note: 'Saarinen’s TWA terminal, 1962: where you set off.',
+		note: 'The TWA drawing hero and the drawing set, as it is.',
 	},
 	{
-		slug: 'bp-propylaea',
-		name: 'Propylaea',
-		note: 'The gateway to the Acropolis, where everyone passed and was checked.',
+		slug: 'cyanotype',
+		name: 'Cyanotype',
+		note: 'A literal blueprint: one building of our own, drawn in every view, white on Bauhaus blue.',
 	},
 	{
-		slug: 'bp-pantheon',
-		name: 'Pantheon',
-		note: 'The temple of all the gods, lit by one opening.',
-	},
-	{
-		slug: 'bp-eiffel',
-		name: 'Eiffel',
-		note: 'Eiffel’s 1887 elevation: a lattice of connections from one base.',
+		slug: 'astra',
+		name: 'Astra',
+		note: 'GPT-6.3 Astra’s own take on Dev’s blueprint idea.',
 	},
 	{
 		slug: 'blueprint-own',
 		name: 'Our building',
-		note: 'A building drawn for corsair.dev.',
+		note: 'The TWA page with our own drawn building.',
 	},
 ];
 
