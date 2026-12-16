@@ -169,19 +169,29 @@ export async function makeHighLevelRequest(
 	try {
 		return await sendHighLevelRequest(ctx.key, sent.key, options);
 	} catch (error) {
-		// The call named no sub-account and HighLevel refused the agency token:
-		// retry once with the one sub-account the agency installed into, if any.
 		if (
 			!sent.agency ||
-			sent.locationId ||
 			!(error instanceof ApiError) ||
-			!isAgencyRefusal(error)
+			!isClassRefusal(error)
 		) {
 			throw error;
 		}
+		// Some routes that name a sub-account still need the agency token
+		// (locations.update, custom menus filtered by location): retry with it.
+		if (sent.locationId) {
+			return sendHighLevelRequest(ctx.key, ctx.key, options);
+		}
+		// The call named no sub-account and HighLevel refused the agency token:
+		// retry once with the one sub-account the agency installed into, if any.
 		const sole = await soleSubAccountKey(ctx.key);
 		if (!sole) throw withAgencyHint(error);
-		return sendHighLevelRequest(ctx.key, sole.key, options);
+		try {
+			return await sendHighLevelRequest(ctx.key, sole.key, options);
+		} catch (retryError) {
+			throw retryError instanceof ApiError
+				? withAgencyHint(retryError)
+				: retryError;
+		}
 	}
 }
 
@@ -243,12 +253,13 @@ const AGENCY_SCOPE_REFUSAL = /authClass type is not allowed/i;
  * HighLevel refuses an agency token on a sub-account route without saying how
  * to get past it. The call named no sub-account, so say which to name.
  */
-function isAgencyRefusal(error: ApiError): boolean {
+/** HighLevel refused the token's class (agency vs sub-account) on this route. */
+function isClassRefusal(error: ApiError): boolean {
 	return error.status === 401 && AGENCY_SCOPE_REFUSAL.test(error.message);
 }
 
 function withAgencyHint(error: ApiError): ApiError {
-	if (!isAgencyRefusal(error)) return error;
+	if (!isClassRefusal(error)) return error;
 	return new ApiError(
 		error.request,
 		{
@@ -258,7 +269,7 @@ function withAgencyHint(error: ApiError): ApiError {
 			statusText: error.statusText,
 			body: error.body,
 		},
-		`${error.message} This HighLevel connection is an agency: pass the sub-account's locationId (locations.search lists them), or connect the sub-account itself.`,
+		`${error.message} This HighLevel connection is an agency and this call names no sub-account. Use an operation that takes a locationId (locations.search lists them), or connect HighLevel from the sub-account itself.`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,

@@ -66,7 +66,14 @@ async function fetchHighLevel(
 			...init,
 			signal: AbortSignal.timeout(TIMEOUT_MS),
 		});
-		if (response.status !== 429 || attempt >= MAX_RETRIES) return response;
+		if (
+			response.status !== 429 ||
+			attempt >= MAX_RETRIES ||
+			// A spent daily quota won't come back by waiting.
+			response.headers.get('x-ratelimit-daily-remaining') === '0'
+		) {
+			return response;
+		}
 		const seconds = Number(response.headers.get('retry-after'));
 		await delay(
 			Number.isFinite(seconds) && seconds > 0
@@ -78,6 +85,7 @@ async function fetchHighLevel(
 
 const ID = /^[A-Za-z0-9]{1,64}$/;
 
+// `unknown` because ids come from provider JSON and caller input not yet narrowed.
 function idOf(value: unknown): string | undefined {
 	return typeof value === 'string' && ID.test(value) ? value : undefined;
 }
@@ -100,6 +108,7 @@ export function highlevelTokenClaims(
 ): HighLevelTokenClaims | null {
 	const parts = token.split('.');
 	if (parts.length !== 3 || !parts[1]) return null;
+	// `unknown` because the token's payload is whatever JSON it decodes to.
 	let payload: unknown;
 	try {
 		payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
@@ -136,6 +145,8 @@ export function agencyIdOf(token: string): string | null {
 		: null;
 }
 
+// `unknown` because a request body is JSON, a form, a string or bytes; this
+// narrows it to a JSON object whose fields are any validated value.
 function isPlainObject(value: unknown): value is Record<string, unknown> {
 	return (
 		typeof value === 'object' &&
@@ -145,7 +156,8 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 	);
 }
 
-// `unknown` because a multipart field is a string or a file.
+// `unknown` because a body may be any of several shapes, and a multipart
+// field is a string or a file.
 function formFields(body: unknown): Record<string, unknown> | undefined {
 	if (typeof FormData === 'undefined' || !(body instanceof FormData)) {
 		return undefined;
@@ -164,6 +176,7 @@ function formFields(body: unknown): Record<string, unknown> | undefined {
  */
 export function locationIdOf(request: HighLevelRequest): string | undefined {
 	const form = formFields(request.body);
+	// `unknown` because path, query and body values are each validated per operation.
 	const sources: Record<string, unknown>[] = [
 		request.pathParameters ?? {},
 		request.query ?? {},
@@ -289,13 +302,16 @@ export async function locationTokenFor(
 				`HighLevel sent no usable token for sub-account ${locationId} of the agency connection`,
 			);
 		}
-		const lifetimeMs = parsed.data.expires_in * 1000;
-		remember(
-			locationTokens,
-			key,
-			parsed.data.access_token,
-			Date.now() + Math.max(lifetimeMs - EXPIRY_MARGIN_MS, 60_000),
-		);
+		// A token that expires within the margin serves this call uncached.
+		const reuseMs = parsed.data.expires_in * 1000 - EXPIRY_MARGIN_MS;
+		if (reuseMs > 0) {
+			remember(
+				locationTokens,
+				key,
+				parsed.data.access_token,
+				Date.now() + reuseMs,
+			);
+		}
 		return parsed.data.access_token;
 	})();
 	pendingTokens.set(key, swap);

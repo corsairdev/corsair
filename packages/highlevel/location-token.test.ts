@@ -8,7 +8,9 @@ import {
 	resetHighLevelLocationTokens,
 } from './location-token';
 
+// `unknown` because a test token's claims are free-form JSON.
 function jwt(claims: Record<string, unknown>): string {
+	// `unknown` because each part is any JSON value.
 	const part = (value: unknown) =>
 		Buffer.from(JSON.stringify(value)).toString('base64url');
 	return `${part({ alg: 'RS256', typ: 'JWT' })}.${part(claims)}.signature`;
@@ -25,6 +27,7 @@ type Call = {
 	url: string;
 	method: string;
 	headers: Record<string, string>;
+	// `unknown` because fetch's body is a string, a form or nothing.
 	body: unknown;
 };
 let calls: Call[] = [];
@@ -51,6 +54,7 @@ function routes(table: Record<string, (call: Call) => Response>) {
 	});
 }
 
+// `unknown` because each case answers its own JSON body.
 const json = (status: number, body: unknown) =>
 	new Response(JSON.stringify(body), {
 		status,
@@ -174,6 +178,42 @@ describe('highlevelKeyForRequest', () => {
 		expect(calls).toHaveLength(2);
 	});
 
+	it('stops retrying once the daily quota is spent', async () => {
+		routes({
+			[`${BASE}/oauth/locationToken`]: () =>
+				new Response('{}', {
+					status: 429,
+					headers: {
+						'retry-after': '0.01',
+						'x-ratelimit-daily-remaining': '0',
+					},
+				}),
+		});
+		await expect(
+			highlevelKeyForRequest(AGENCY, {
+				method: 'GET',
+				path: '/x',
+				query: { locationId: 'L1' },
+			}),
+		).rejects.toMatchObject({ status: 429 });
+		expect(calls).toHaveLength(1);
+	});
+
+	it("doesn't keep a token that expires within the margin", async () => {
+		routes({
+			[`${BASE}/oauth/locationToken`]: () =>
+				json(201, { access_token: 'short', expires_in: 30 }),
+		});
+		const request = {
+			method: 'GET' as const,
+			path: '/x',
+			query: { locationId: 'L1' },
+		};
+		await highlevelKeyForRequest(AGENCY, request);
+		await highlevelKeyForRequest(AGENCY, request);
+		expect(calls).toHaveLength(2);
+	});
+
 	it('refuses a token response it cannot read', async () => {
 		routes({
 			[`${BASE}/oauth/locationToken`]: () =>
@@ -259,7 +299,7 @@ describe('makeHighLevelRequest with an agency token', () => {
 				},
 			),
 		).rejects.toThrow(
-			/This HighLevel connection is an agency: pass the sub-account's locationId/,
+			/This HighLevel connection is an agency and this call names no sub-account/,
 		);
 	});
 
@@ -338,11 +378,52 @@ describe('makeHighLevelRequest with an agency token', () => {
 				},
 			);
 		await expect(call()).rejects.toThrow(
-			/is an agency: pass the sub-account's locationId/,
+			/is an agency and this call names no sub-account/,
 		);
 		await expect(call()).rejects.toThrow(
-			/is an agency: pass the sub-account's locationId/,
+			/is an agency and this call names no sub-account/,
 		);
 		expect(lookups).toBe(2);
+	});
+
+	it('retries an agency route that names a sub-account with the agency token', async () => {
+		routes({
+			[`${BASE}/oauth/locationToken`]: () =>
+				json(201, { access_token: 'loc-token', expires_in: 86399 }),
+			[`${BASE}/locations/L1`]: (call) =>
+				call.headers.authorization === `Bearer ${AGENCY}`
+					? json(200, { location: { id: 'L1' } })
+					: json(401, REFUSAL),
+		});
+		await expect(
+			makeHighLevelRequest(
+				{ key: AGENCY, options: {} },
+				{
+					method: 'PUT',
+					path: '/locations/{locationId}',
+					pathParameters: { locationId: 'L1' },
+				},
+			),
+		).resolves.toEqual({ location: { id: 'L1' } });
+	});
+
+	it('adds the hint when the sole sub-account is refused too', async () => {
+		routes({
+			[`${BASE}/oauth/installedLocations`]: () =>
+				json(200, { locations: [{ _id: 'Only1' }] }),
+			[`${BASE}/oauth/locationToken`]: () =>
+				json(201, { access_token: 'only-token', expires_in: 86399 }),
+			[`${BASE}/contacts/C1`]: () => json(401, REFUSAL),
+		});
+		await expect(
+			makeHighLevelRequest(
+				{ key: AGENCY, options: {} },
+				{
+					method: 'GET',
+					path: '/contacts/{contactId}',
+					pathParameters: { contactId: 'C1' },
+				},
+			),
+		).rejects.toThrow(/is an agency and this call names no sub-account/);
 	});
 });
