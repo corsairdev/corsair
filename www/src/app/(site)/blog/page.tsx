@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 
-import { ArticleCard } from '@/components/blog/article-card';
-import { getAllPosts } from '@/lib/blog';
+import Link from 'next/link';
+
+import { ReadingFrame } from '@/components/site/reading/reading-frame';
+import { formatPostDate, getAllPosts } from '@/lib/blog';
 import { socialMetadata } from '@/lib/social-metadata';
 
 const TITLE = 'Blog: AI agent integrations, MCP and OAuth';
@@ -20,32 +22,55 @@ export const metadata: Metadata = {
 export default async function BlogPage() {
 	const posts = await getAllPosts();
 
+	// A list, not a wall of cards: date, title and one line, split by joints,
+	// so a hundred posts scan in one pass.
 	return (
-		<main className="mx-auto max-w-3xl px-4 py-12 md:px-6 md:py-16">
-			<div className="mb-10">
-				<p className="mb-2 font-[family-name:var(--font-code)] text-[11px] font-semibold uppercase tracking-wider text-foreground/40">
-					Blog
-				</p>
-				<h1 className="mb-3 text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
-					Articles
-				</h1>
-				<p className="max-w-2xl text-base leading-relaxed text-muted-foreground">
-					Thoughts on building integrations for AI agents, shipping multi-tenant
-					OAuth, and growing the Corsair open-source ecosystem.
-				</p>
-			</div>
-
-			{posts.length === 0 ? (
-				<div className="rounded-xl border border-dashed border-border bg-card/50 px-6 py-12 text-center">
-					<p className="text-sm text-muted-foreground">No articles yet.</p>
-				</div>
-			) : (
-				<div className="space-y-4">
-					{posts.map((post) => (
-						<ArticleCard key={post.slug} post={post} />
-					))}
-				</div>
-			)}
+		<main>
+			<ReadingFrame
+				toc={[]}
+				head={
+					<>
+						<h1 className="reading-title">Articles</h1>
+						<p className="reading-lede">
+							Thoughts on building integrations for AI agents, shipping
+							multi-tenant OAuth, and growing the Corsair open-source ecosystem.
+						</p>
+						<p className="reading-facts">
+							<span>{posts.length} articles</span>
+						</p>
+					</>
+				}
+			>
+				{posts.length === 0 ? (
+					<p className="reading-note">No articles yet.</p>
+				) : (
+					<ol className="reading-rows">
+						{posts.map((post) => (
+							<li key={post.slug}>
+								<Link
+									href={`/blog/${post.slug}`}
+									className="group grid gap-x-8 gap-y-1 py-5 no-underline sm:grid-cols-[8.5rem_minmax(0,1fr)]"
+								>
+									<time
+										dateTime={post.publishedAt}
+										className="pt-1 font-[family-name:var(--font-code)] text-[13px] text-[var(--read-muted)]"
+									>
+										{formatPostDate(post.publishedAt)}
+									</time>
+									<span className="min-w-0">
+										<span className="block text-[18px] font-semibold leading-snug tracking-[-0.01em] text-[var(--read-ink)] group-hover:underline">
+											{post.title}
+										</span>
+										<span className="mt-1.5 line-clamp-2 max-w-[62ch] text-[15px] leading-relaxed text-[var(--read-muted)]">
+											{post.description}
+										</span>
+									</span>
+								</Link>
+							</li>
+						))}
+					</ol>
+				)}
+			</ReadingFrame>
 		</main>
 	);
 }

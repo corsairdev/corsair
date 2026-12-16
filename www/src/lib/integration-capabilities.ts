@@ -15,6 +15,7 @@ const LATE_RESOURCES = new Set([
 	'composite',
 	'jobs',
 	'metadata',
+	'testhelpers',
 	'uiapi',
 ]);
 

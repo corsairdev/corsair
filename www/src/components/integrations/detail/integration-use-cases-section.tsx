@@ -1,14 +1,57 @@
 import Link from 'next/link';
 
-import {
-	UseCaseCard,
-	UseCasePromptBox,
-} from '@/components/use-cases/use-case-parts';
+import { ReadingSection } from '@/components/site/reading/reading-frame';
+import { CopyPromptButton } from '@/components/use-cases/copy-prompt-button';
+import { UseCaseAppIcons } from '@/components/use-cases/use-case-parts';
 import { starterPrompt, useCasesForApp } from '@/lib/use-cases';
 
 const MAX_SHOWN = 4;
 
-/** "Try these with <App>": the use cases that involve this app, as prompts. */
+function PromptRow({
+	name,
+	href,
+	prompt,
+	apps,
+	runs,
+}: {
+	name?: string;
+	href?: string;
+	prompt: string;
+	apps?: string[];
+	runs?: string;
+}) {
+	return (
+		<li className="grid gap-x-8 gap-y-3 py-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+			<div className="min-w-0">
+				{name && href ? (
+					<h3 className="reading-h3 text-[16px]">
+						<Link
+							href={href}
+							className="text-inherit no-underline hover:underline"
+						>
+							{name}
+						</Link>
+					</h3>
+				) : null}
+				<p className="reading-copy mt-1.5 text-[var(--read-ink)]">
+					&ldquo;{prompt}&rdquo;
+				</p>
+				<p className="reading-note mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+					{apps?.length ? <UseCaseAppIcons apps={apps} size={18} /> : null}
+					<span>
+						{runs ? `Runs on its own: ${runs}` : 'Runs once, when you ask'}
+					</span>
+				</p>
+			</div>
+			<CopyPromptButton
+				prompt={prompt}
+				className="h-9 self-start border border-[var(--read-line)] bg-transparent text-foreground hover:border-foreground/45 hover:bg-transparent"
+			/>
+		</li>
+	);
+}
+
+/** Prompts to paste once the app is connected, from the use cases with it. */
 export function IntegrationUseCasesSection({
 	integrationId,
 	displayName,
@@ -21,56 +64,52 @@ export function IntegrationUseCasesSection({
 	// the agent reads what the app can do (list_operations) and tries a read.
 	if (useCases.length === 0) {
 		return (
-			<section id="use-cases" className="scroll-mt-24 pt-8 pb-2 md:pt-10">
-				<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-					<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
-						Try {displayName} with your agent
-					</h2>
-					<p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+			<ReadingSection
+				id="use-cases"
+				title={`Try ${displayName} with your agent`}
+				intro={
+					<>
 						Connect {displayName}, then paste this into Claude, ChatGPT or
 						Cursor. For ideas from other apps,{' '}
-						<Link
-							href="/use-cases"
-							className="font-medium text-primary no-underline hover:underline"
-						>
-							see the use cases
-						</Link>
-						.
-					</p>
-					<UseCasePromptBox
-						useCase={{ prompt: starterPrompt(displayName) }}
-						className="mt-5"
-					/>
-				</div>
-			</section>
+						<Link href="/use-cases">see the use cases</Link>.
+					</>
+				}
+			>
+				<ul className="reading-rows">
+					<PromptRow prompt={starterPrompt(displayName)} />
+				</ul>
+			</ReadingSection>
 		);
 	}
 
 	return (
-		<section id="use-cases" className="scroll-mt-24 pt-8 pb-2 md:pt-10">
-			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-				<div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-					<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
-						Try these with {displayName}
-					</h2>
-					<Link
-						href="/use-cases"
-						className="text-[14px] font-medium text-primary no-underline hover:underline"
-					>
-						All use cases
-					</Link>
-				</div>
-				<p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+		<ReadingSection
+			id="use-cases"
+			title={`Try these with ${displayName}`}
+			intro={
+				<>
 					Connect {displayName}, then paste a prompt into Claude, ChatGPT or
 					Cursor. A prompt that says when to run becomes a routine Corsair runs
-					for you.
-				</p>
-				<div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
-					{useCases.map((useCase) => (
-						<UseCaseCard key={useCase.slug} useCase={useCase} showPrompt />
-					))}
-				</div>
-			</div>
-		</section>
+					for you. <Link href="/use-cases">All use cases</Link>
+				</>
+			}
+		>
+			<ul className="reading-rows">
+				{useCases.map((useCase) => (
+					<PromptRow
+						key={useCase.slug}
+						name={useCase.name}
+						href={`/use-cases/${useCase.slug}`}
+						prompt={useCase.prompt}
+						apps={useCase.apps}
+						runs={
+							useCase.runs
+								? `${useCase.runs.charAt(0).toLowerCase()}${useCase.runs.slice(1)}`
+								: undefined
+						}
+					/>
+				))}
+			</ul>
+		</ReadingSection>
 	);
 }

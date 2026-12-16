@@ -1,9 +1,12 @@
 'use client';
 
-import { MagnifyingGlass } from '@phosphor-icons/react';
+import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react';
 import { useId, useMemo, useState } from 'react';
 
-import { IntegrationRiskChip } from '@/components/integrations/detail/integration-risk-chip';
+import {
+	AccessLevel,
+	ReadingSection,
+} from '@/components/site/reading/reading-frame';
 import type { CapabilityCard } from '@/lib/integration-capabilities';
 import {
 	countActions,
@@ -14,32 +17,50 @@ import type { IntegrationCapabilityGroup } from '@/lib/integration-page.types';
 import { pluginDocsUrl } from '@/lib/site-links';
 import { cn } from '@/lib/utils';
 
-// Enough to show what the app can do without a wall of cards; the rest stay in
-// the page (hidden) so search engines and Ctrl+F still find them.
+// Enough rows to show what the app can do; the rest stay in the page (hidden)
+// so search engines and Ctrl+F still find them.
 const COLLAPSED_COUNT = 12;
 
 type Kind = 'tools' | 'triggers';
 
-function ToolCard({ card }: { card: CapabilityCard }) {
+/** Lets a long id wrap after a dot rather than in the middle of a word. */
+function breakAtDots(id: string) {
+	return id.split('.').map((part, index) => (
+		<span key={index}>
+			{index ? '.' : null}
+			{index ? <wbr /> : null}
+			{part}
+		</span>
+	));
+}
+
+/** One tool as a table row: name and id, what it does, what it may change. */
+function ToolRow({ card, hidden }: { card: CapabilityCard; hidden: boolean }) {
 	return (
-		<div className="flex w-full min-w-0 flex-col rounded-md border border-foreground/10 bg-card px-4 py-3.5">
-			<div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-				<span className="min-w-0 text-[14px] font-medium leading-snug text-foreground">
+		<li
+			className={cn(
+				'grid gap-x-6 gap-y-1.5 py-3.5 sm:grid-cols-[minmax(0,16rem)_minmax(0,1fr)_6.5rem]',
+				hidden && 'hidden',
+			)}
+		>
+			<div className="min-w-0">
+				<p className="text-[15px] font-semibold leading-snug text-[var(--read-ink)] [overflow-wrap:anywhere]">
 					{card.label}
-				</span>
-				{card.riskLevel ? (
-					<IntegrationRiskChip riskLevel={card.riskLevel} />
-				) : null}
-			</div>
-			{card.description ? (
-				<p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted-foreground">
-					{card.description}
 				</p>
-			) : null}
-			<p className="mt-auto pt-2 font-[family-name:var(--font-code)] text-[11px] text-foreground/40 [overflow-wrap:anywhere]">
-				{card.id}
+				<p
+					translate="no"
+					className="mt-0.5 font-[family-name:var(--font-code)] text-[12.5px] text-[var(--read-muted)]"
+				>
+					{breakAtDots(card.id)}
+				</p>
+			</div>
+			<p className="line-clamp-2 self-start text-[14.5px] leading-relaxed text-[var(--read-text)]">
+				{card.description}
 			</p>
-		</div>
+			<div className="sm:pt-0.5 sm:text-right">
+				{card.riskLevel ? <AccessLevel level={card.riskLevel} /> : null}
+			</div>
+		</li>
 	);
 }
 
@@ -58,6 +79,7 @@ export function IntegrationToolsSection({
 	triggers: IntegrationCapabilityGroup[];
 }) {
 	const searchId = useId();
+	const areaId = useId();
 	const [kind, setKind] = useState<Kind>('tools');
 	const [resource, setResource] = useState('all');
 	const [query, setQuery] = useState('');
@@ -89,182 +111,158 @@ export function IntegrationToolsSection({
 	if (toolTotal === 0 && triggerCount === 0) return null;
 
 	return (
-		<section id="tools" className="scroll-mt-24 pt-8 pb-6 md:pt-10">
-			<div className="mx-auto max-w-[960px] px-4 sm:px-6 md:px-10">
-				<h2 className="font-[family-name:var(--font-sign)] text-[clamp(1.5rem,3vw,2rem)] tracking-[0.02em] text-foreground">
-					{displayName} tools and triggers
-				</h2>
-				<p className="mt-2 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+		<ReadingSection
+			id="tools"
+			title={`${displayName} tools and triggers`}
+			intro={
+				<>
 					Tools are what your agent can do in {displayName} through
 					Corsair&apos;s MCP server. Triggers are the {displayName} events a
 					routine can start from.
-				</p>
-
-				<div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-					<div
-						role="tablist"
-						aria-label={`${displayName} tools or triggers`}
-						className="inline-flex w-fit rounded-md border border-foreground/10 bg-card p-1"
-					>
-						{(
-							[
-								['tools', 'Tools', toolTotal],
-								['triggers', 'Triggers', triggerCount],
-							] as const
-						).map(([value, label, count]) => (
-							<button
-								key={value}
-								type="button"
-								role="tab"
-								aria-selected={kind === value}
-								disabled={count === 0}
-								onClick={() => switchKind(value)}
-								className={cn(
-									'rounded px-3 py-1.5 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-40',
-									kind === value
-										? 'bg-foreground text-background'
-										: 'text-muted-foreground hover:text-foreground',
-								)}
-							>
-								{label}{' '}
-								<span
-									className={cn(
-										'font-[family-name:var(--font-code)] text-[11px]',
-										kind === value
-											? 'text-background/70'
-											: 'text-foreground/40',
-									)}
-								>
-									{count}
-								</span>
-							</button>
-						))}
-					</div>
-
-					<label
-						htmlFor={searchId}
-						className="flex w-full items-center gap-2 rounded-md border border-foreground/10 bg-card px-3 py-2 focus-within:border-primary/50 sm:w-72"
-					>
-						<MagnifyingGlass
-							size={16}
-							className="shrink-0 text-foreground/40"
-							aria-hidden
-						/>
-						<span className="sr-only">
-							Search {displayName} {noun}
-						</span>
-						<input
-							id={searchId}
-							type="search"
-							value={query}
-							onChange={(event) => setQuery(event.target.value)}
-							placeholder={`Search ${displayName} ${noun}`}
-							className="w-full min-w-0 bg-transparent text-[14px] text-foreground outline-none placeholder:text-foreground/40"
-						/>
-					</label>
-				</div>
-
-				{groups.length > 1 ? (
-					<div
-						className="mt-4 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:thin]"
-						aria-label={`Filter ${noun} by area`}
-					>
-						{[
-							{ resource: 'all', resourceLabel: 'All', size: cards.length },
-							...groups.map((group) => ({
-								resource: group.resource,
-								resourceLabel: group.resourceLabel,
-								size: group.actions.length,
-							})),
-						].map((chip) => (
-							<button
-								key={chip.resource}
-								type="button"
-								aria-pressed={resource === chip.resource}
-								onClick={() => setResource(chip.resource)}
-								className={cn(
-									'shrink-0 rounded-full border px-3 py-1 text-[12px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary',
-									resource === chip.resource
-										? 'border-foreground bg-foreground text-background'
-										: 'border-foreground/10 bg-card text-muted-foreground hover:border-foreground/25 hover:text-foreground',
-								)}
-							>
-								{chip.resourceLabel}{' '}
-								<span className="opacity-60">{chip.size}</span>
-							</button>
-						))}
-					</div>
-				) : null}
-
-				{visible.length === 0 ? (
-					<p className="mt-5 rounded-md border border-dashed border-foreground/15 bg-card px-6 py-8 text-center text-sm text-muted-foreground">
-						No {displayName} {noun} match &ldquo;{query}&rdquo;.
-					</p>
-				) : (
-					// Grouped by area: catalog names are verbs ("Post", "List"), so
-					// the heading says what they act on.
-					<div className="mt-5 space-y-6">
-						{groups.map((group) => {
-							const groupCards = visible.filter(
-								(card) => card.resource === group.resource,
-							);
-							if (groupCards.length === 0) return null;
-							const firstIndex = visible.indexOf(groupCards[0]);
-							return (
-								<div
-									key={group.resource}
-									className={cn(
-										collapsed && firstIndex >= COLLAPSED_COUNT && 'hidden',
-									)}
-								>
-									<h3 className="mb-2.5 text-[13px] font-medium text-muted-foreground">
-										{group.resourceLabel}
-									</h3>
-									<ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-										{groupCards.map((card) => (
-											<li
-												key={`${card.resource}:${card.id}`}
-												className={cn(
-													'flex',
-													collapsed &&
-														visible.indexOf(card) >= COLLAPSED_COUNT &&
-														'hidden',
-												)}
-											>
-												<ToolCard card={card} />
-											</li>
-										))}
-									</ul>
-								</div>
-							);
-						})}
-					</div>
-				)}
-
-				{collapsed ? (
-					<div className="mt-4 flex justify-center">
+				</>
+			}
+		>
+			<div className="reading-tabs">
+				<div role="tablist" aria-label={`${displayName} tools or triggers`}>
+					{(
+						[
+							['tools', 'Tools', toolTotal],
+							['triggers', 'Triggers', triggerCount],
+						] as const
+					).map(([value, label, count]) => (
 						<button
+							key={value}
 							type="button"
-							onClick={() => setExpanded(true)}
-							className="rounded-md border border-foreground/15 bg-card px-4 py-2 text-[13px] font-medium text-foreground transition-colors hover:border-foreground/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+							role="tab"
+							aria-selected={kind === value}
+							disabled={count === 0}
+							onClick={() => switchKind(value)}
+							className="disabled:cursor-not-allowed disabled:opacity-40"
 						>
-							Show all {visible.length} {noun}
+							{label}{' '}
+							<span className="font-[family-name:var(--font-code)] text-[12.5px] font-normal text-[var(--read-muted)]">
+								{count}
+							</span>
 						</button>
+					))}
+				</div>
+			</div>
+
+			<div className="mt-5 flex flex-col gap-3 sm:flex-row">
+				<label
+					htmlFor={searchId}
+					className="flex h-11 flex-1 items-center gap-2.5 rounded-md border border-[var(--read-line)] px-3.5 transition-colors focus-within:border-[var(--read-ink)]"
+				>
+					<MagnifyingGlass
+						size={16}
+						className="shrink-0 text-[var(--read-muted)]"
+						aria-hidden
+					/>
+					<span className="sr-only">
+						Search {displayName} {noun}
+					</span>
+					<input
+						id={searchId}
+						type="search"
+						value={query}
+						onChange={(event) => setQuery(event.target.value)}
+						placeholder={`Search ${displayName} ${noun}`}
+						className="w-full min-w-0 bg-transparent text-[15px] text-[var(--read-ink)] outline-none placeholder:text-[var(--read-muted)]"
+					/>
+				</label>
+				{groups.length > 1 ? (
+					<div className="relative sm:w-60">
+						<label htmlFor={areaId} className="sr-only">
+							Filter {noun} by area
+						</label>
+						<select
+							id={areaId}
+							value={resource}
+							onChange={(event) => setResource(event.target.value)}
+							className="h-11 w-full appearance-none rounded-md border border-[var(--read-line)] bg-transparent pr-9 pl-3.5 text-[15px] text-[var(--read-ink)] outline-none transition-colors focus:border-[var(--read-ink)]"
+						>
+							<option value="all">All areas ({cards.length})</option>
+							{groups.map((group) => (
+								<option key={group.resource} value={group.resource}>
+									{group.resourceLabel} ({group.actions.length})
+								</option>
+							))}
+						</select>
+						<CaretDown
+							size={14}
+							aria-hidden
+							className="pointer-events-none absolute top-1/2 right-3.5 -translate-y-1/2 text-[var(--read-muted)]"
+						/>
 					</div>
 				) : null}
+			</div>
 
-				<p className="mt-5 text-[13px] leading-relaxed text-muted-foreground">
+			{visible.length === 0 ? (
+				<p className="reading-note mt-8">
+					No {displayName} {noun} match &ldquo;{query}&rdquo;.
+				</p>
+			) : (
+				// Grouped by area: catalog names are verbs ("Post", "List"), so the
+				// group says what they act on.
+				<div className="mt-8 space-y-10">
+					{groups.map((group) => {
+						const groupCards = visible.filter(
+							(card) => card.resource === group.resource,
+						);
+						if (groupCards.length === 0) return null;
+						const firstIndex = visible.indexOf(groupCards[0]);
+						return (
+							<div
+								key={group.resource}
+								className={cn(
+									collapsed && firstIndex >= COLLAPSED_COUNT && 'hidden',
+								)}
+							>
+								<h3 className="mb-3 flex items-baseline justify-between gap-4">
+									<span className="font-[family-name:var(--font-sign)] text-[11px] font-normal uppercase tracking-[0.18em] text-[var(--read-ink)]">
+										{group.resourceLabel}
+									</span>
+									<span className="font-[family-name:var(--font-code)] text-[12.5px] text-[var(--read-muted)]">
+										{groupCards.length}
+									</span>
+								</h3>
+								<ul className="reading-rows">
+									{groupCards.map((card) => (
+										<ToolRow
+											key={`${card.resource}:${card.id}`}
+											card={card}
+											hidden={
+												collapsed && visible.indexOf(card) >= COLLAPSED_COUNT
+											}
+										/>
+									))}
+								</ul>
+							</div>
+						);
+					})}
+				</div>
+			)}
+
+			<div className="mt-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+				{collapsed ? (
+					<button
+						type="button"
+						onClick={() => setExpanded(true)}
+						className="reading-button"
+						data-variant="outline"
+					>
+						Show all {visible.length} {noun}
+					</button>
+				) : (
+					<span />
+				)}
+				<p className="reading-note">
 					{toolsShown < toolTotal
 						? `This page lists ${toolsShown} of ${displayName}'s ${toolTotal} tools. `
 						: null}
-					<a
-						href={pluginDocsUrl(pluginId)}
-						className="font-medium text-[#4a38f5] no-underline hover:underline"
-					>
-						{displayName} SDK docs
-					</a>
+					<a href={pluginDocsUrl(pluginId)}>{displayName} SDK docs</a>
 				</p>
 			</div>
-		</section>
+		</ReadingSection>
 	);
 }
