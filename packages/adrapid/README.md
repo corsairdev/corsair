@@ -18,7 +18,7 @@ pnpm add @corsair-dev/adrapid
 
 ## Auth
 
-Auth: API key. Corsair prompts your tenant for credentials on first use.
+Auth: API key. Store credentials for each tenant in Corsair or pass `adrapid({ key })` for the default account. Hub can prompt users to connect. Standalone calls without credentials throw `AuthMissingError`.
 
 ## Webhooks
 

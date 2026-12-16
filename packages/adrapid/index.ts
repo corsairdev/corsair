@@ -106,9 +106,16 @@ export function adrapid<const T extends AdrapidPluginOptions>(
 		})(),
 		keyBuilder: async (ctx: AdrapidKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
-			if (options.key?.trim()) return options.key.trim();
+
 			const stored = await tryGetStoredKey(ctx.keys?.get_api_key);
 			if (stored) return stored;
+			if (
+				ctx.tenantId === 'default' &&
+				'hasExplicitAccount' in ctx &&
+				ctx.hasExplicitAccount === false &&
+				options.key?.trim()
+			)
+				return options.key.trim();
 			throw new AuthMissingError('adrapid', 'api_key');
 		},
 	} satisfies InternalAdrapidPlugin;

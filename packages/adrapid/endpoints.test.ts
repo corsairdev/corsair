@@ -1,16 +1,11 @@
+import { createCorsair } from 'corsair/core';
 import type { ApiError } from 'corsair/http';
 import { adrapid } from './index';
 
 const key = 'secretToken123';
 
-function calls() {
-	const built = adrapid({ key });
-	if (!built.endpoints) throw new Error('plugin is incomplete');
-	return built.endpoints;
-}
-
-function ctx() {
-	return { key, options: { key } } as never;
+function calls(token = key) {
+	return createCorsair({ plugins: [adrapid({ key: token })] }).adrapid.api;
 }
 
 function json(body: unknown, status = 200): Response {
@@ -28,8 +23,10 @@ describe('adrapid endpoints', () => {
 	});
 
 	it('sends the key as a bearer token', async () => {
-		global.fetch = jest.fn(async () => json({ version: '1.5.0' })) as never;
-		await calls().system.info({}, ctx());
+		global.fetch = jest.fn(async () =>
+			json({ apiVersion: '1.5.0', backendVersion: '2' }),
+		);
+		expect(await calls().system.info({})).toEqual({ version: '1.5.0' });
 		const [url, init] = (global.fetch as jest.Mock).mock.calls[0] as [
 			string,
 			RequestInit,
@@ -51,8 +48,8 @@ describe('adrapid endpoints', () => {
 					emails: ['owner@example.com'],
 				},
 			}),
-		) as never;
-		const result = await calls().system.me({}, ctx());
+		);
+		const result = await calls().system.me({});
 		expect(result).toEqual({
 			id: 'usr_123',
 			api_version: 'v1',
@@ -75,8 +72,8 @@ describe('adrapid endpoints', () => {
 					},
 				],
 			}),
-		) as never;
-		const result = await calls().banners.list({ status: 'ready' }, ctx());
+		);
+		const result = await calls().banners.list({ status: 'ready' });
 		expect(result).toEqual({ banners: [{ id: 'ban_1', status: 'ready' }] });
 		expect(JSON.stringify(result)).not.toContain('file.png');
 		const [url] = (global.fetch as jest.Mock).mock.calls[0] as [string];
@@ -84,11 +81,9 @@ describe('adrapid endpoints', () => {
 	});
 
 	it('strips the key from an HTTP error', async () => {
-		global.fetch = jest.fn(
-			async () => new Response('no', { status: 401 }),
-		) as never;
+		global.fetch = jest.fn(async () => new Response('no', { status: 401 }));
 		try {
-			await calls().system.info({}, ctx());
+			await calls().system.info({});
 			throw new Error('expected failure');
 		} catch (error) {
 			const api = error as ApiError;
@@ -96,5 +91,40 @@ describe('adrapid endpoints', () => {
 			expect(api.url).not.toContain(key);
 			expect(JSON.stringify(api.request)).not.toContain(key);
 		}
+	});
+
+	it('rejects invalid filters before HTTP', async () => {
+		global.fetch = jest.fn();
+		await expect(calls().banners.list({ status: 'raedy' })).rejects.toThrow();
+		expect(global.fetch).not.toHaveBeenCalled();
+	});
+	it('rejects invalid responses without returning customer data', async () => {
+		global.fetch = jest.fn(async () => json({ rows: [{ status: 'ready' }] }));
+		await expect(calls().banners.list({})).rejects.toThrow(
+			'Invalid Adrapid response',
+		);
+		await expect(calls().system.info({})).rejects.toThrow(
+			'Invalid Adrapid response',
+		);
+		await expect(calls().system.me({})).rejects.toThrow(
+			'Invalid Adrapid response',
+		);
+	});
+	it('honors transient rate limits and strips search terms from errors', async () => {
+		global.fetch = jest.fn(
+			async () =>
+				new Response('no', {
+					status: 429,
+					headers: { 'Retry-After': '1' },
+				}),
+		);
+		await expect(
+			calls().banners.list({ search: 'private@example.test' }),
+		).rejects.toMatchObject({
+			status: 429,
+			url: 'https://api.adrapid.com/v1/api/banners',
+			retryAfter: 1000,
+		});
+		expect(global.fetch).toHaveBeenCalledTimes(4);
 	});
 });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-const banner = z.object({ id: z.string(), status: z.string() });
+const banner = z.object({ id: z.string().min(1), status: z.string().min(1) });
 
 export const EndpointInputSchemas = {
 	'system.info': z.object({}),
