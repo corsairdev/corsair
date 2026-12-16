@@ -94,7 +94,9 @@ export function SiteFooter() {
 				</nav>
 			</div>
 			<div className="wrap footer-base">
-				<span>© {new Date().getFullYear()} Corsair</span>
+				<span>
+					© {new Date().getFullYear()} Corsair, operated by Demeter AI, Inc.
+				</span>
 				<span>Apache 2.0 SDK</span>
 			</div>
 		</footer>

@@ -9,12 +9,14 @@ import type {
 	RequiredPluginEndpointMeta,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import { endpointSchemas, endpoints, meta } from './endpoints/catalog';
 import { errorHandlers } from './error-handlers';
 import { DribbbleSchema } from './schema';
 
 const authConfig = {
 	oauth_2: {},
+	managed: {},
 } as const satisfies PluginAuthConfig;
 const endpointMeta = meta satisfies RequiredPluginEndpointMeta<
 	typeof endpoints
@@ -29,7 +31,7 @@ type Plugin<T extends DribbbleOptions> = CorsairPlugin<
 	typeof authConfig
 >;
 export type DribbbleOptions = {
-	authType?: PickAuth<'oauth_2'>;
+	authType?: PickAuth<'oauth_2' | 'managed'>;
 	/** Existing OAuth token for the default tenant, if already authorized. */
 	accessToken?: string;
 	scopes?: readonly string[];
@@ -65,7 +67,7 @@ export function dribbble<const T extends DribbbleOptions>(
 ): Plugin<T> {
 	const options = {
 		...incoming,
-		authType: 'oauth_2' as const,
+		authType: incoming.authType ?? ('oauth_2' as const),
 	};
 	const { DEFAULT, ...specific } = errorHandlers;
 	const { DEFAULT: customDefault, ...custom } = options.errorHandlers ?? {};
@@ -98,6 +100,8 @@ export function dribbble<const T extends DribbbleOptions>(
 		},
 		keyBuilder: async (ctx: KeyContext, source) => {
 			if (source !== 'endpoint') return '';
+			if (ctx.authType === 'managed')
+				return resolveManagedAccessToken(ctx, 'dribbble');
 			const token =
 				(await getKey(() => ctx.keys?.get_access_token())) ??
 				((ctx.tenantId ?? 'default') === 'default'

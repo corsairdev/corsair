@@ -1,0 +1,529 @@
+{
+  "id": "oksign",
+  "displayName": "OKSign",
+  "description": "Read and update OKSign documents, contacts, credits, and signing sessions.",
+  "npmPackageName": "@corsair-dev/oksign",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 17,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "oksign.api.briefcases.remove",
+      "shortPath": "briefcases.remove",
+      "description": "Remove a briefcase",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.briefcases.retrieve",
+      "shortPath": "briefcases.retrieve",
+      "description": "Read a briefcase",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "document_ids",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.contacts.remove",
+      "shortPath": "contacts.remove",
+      "description": "Remove a contact",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.contacts.retrieve",
+      "shortPath": "contacts.retrieve",
+      "description": "List contact names",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ name: string, group: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.contacts.upload",
+      "shortPath": "contacts.upload",
+      "description": "Add a contact",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.credits.retrieve",
+      "shortPath": "credits.retrieve",
+      "description": "Read the credit balance",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "subscription",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "paid",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "valid_until",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.documents.active",
+      "shortPath": "documents.active",
+      "description": "List active documents",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "documents",
+            "optional": false,
+            "type": "{ id: string, filename: string, status: number, signatures_required: number, signatures_valid: number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.documents.exists",
+      "shortPath": "documents.exists",
+      "description": "Check whether a document exists",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "exists",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.documents.linked",
+      "shortPath": "documents.linked",
+      "description": "Read the linked source and signed document ids",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "signed_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.documents.remove",
+      "shortPath": "documents.remove",
+      "description": "Remove a document",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.documents.upload",
+      "shortPath": "documents.upload",
+      "description": "Upload a PDF document",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "pdf_base64",
+            "optional": false,
+            "type": "string",
+            "description": "The PDF file, base64 encoded (at most 12 MB decoded)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.forms.upload",
+      "shortPath": "forms.upload",
+      "description": "Upload a form descriptor for a document",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "field_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.notifications.upload",
+      "shortPath": "notifications.upload",
+      "description": "Send a signing notification",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "signer_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.sessions.create",
+      "shortPath": "sessions.create",
+      "description": "Create an editor session",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "return_url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.signexpress.remove",
+      "shortPath": "signexpress.remove",
+      "description": "Remove a SignExpress token",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.tokens.update",
+      "shortPath": "tokens.update",
+      "description": "Update organization token callback URLs",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "callback_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "return_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "webhook_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "oksign.api.users.retrieve",
+      "shortPath": "users.retrieve",
+      "description": "List account users",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ name: string, role: string, status: string }[]"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

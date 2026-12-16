@@ -5,6 +5,11 @@ const REGION_DOMAIN = {
 	au: 'com.au',
 	jp: 'jp',
 	cn: 'com.cn',
+	ca: 'ca',
+	sa: 'sa',
+	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoPeopleRegion, string> = {
@@ -14,6 +19,11 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoPeopleRegion, string> = {
 	au: 'accounts.zoho.com.au',
 	jp: 'accounts.zoho.jp',
 	cn: 'accounts.zoho.com.cn',
+	ca: 'accounts.zohocloud.ca',
+	sa: 'accounts.zoho.sa',
+	uk: 'accounts.zoho.uk',
+	ae: 'accounts.zoho.ae',
+	sg: 'accounts.zoho.sg',
 };
 
 export function zohopeopleRegionFromApiDomain(
@@ -37,7 +47,10 @@ export function zohopeopleRegionFromApiDomain(
 			host === `www.zohoapis.${tld}` ||
 			host === `zohoapis.${tld}` ||
 			host === `api.zoho.${tld}` ||
-			host === `people.zoho.${tld}`
+			host === `people.zoho.${tld}` ||
+			// Canada's api host is on zohocloud.ca; api.zoho.ca stays accepted too.
+			(region === 'ca' &&
+				['api.zohocloud.ca', 'people.zohocloud.ca'].includes(host))
 		);
 	});
 }
@@ -83,7 +96,9 @@ export async function resolveZohoPeopleRegion(ctx: {
 export type ZohoPeopleRegion = keyof typeof REGION_DOMAIN;
 
 export function zohopeopleApiBase(region: ZohoPeopleRegion = 'us'): string {
-	return `https://people.zoho.${REGION_DOMAIN[region]}`;
+	return region === 'ca'
+		? 'https://people.zohocloud.ca'
+		: `https://people.zoho.${REGION_DOMAIN[region]}`;
 }
 
 export function zohopeopleOAuthAuthUrl(

@@ -28,7 +28,7 @@ const ITEMS = [
 		id: 'accounts',
 		label: 'Accounts',
 		title: 'Sign in more than once',
-		body: 'Connect the same app as many times as you need. Several Gmail accounts, several calendars, all behind one URL.',
+		body: 'Connect up to five accounts of the same app. Several Gmail accounts, several calendars, all behind one URL.',
 		Art: AccountsArt,
 	},
 	{

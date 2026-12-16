@@ -24,7 +24,7 @@ export async function create(
 	const { custom_task_ids, team_id, ...body } = rest;
 	const response = await makeClickupRequest<ChecklistsCreateResponse>(
 		`task/${task_id}/checklist`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body, query: { custom_task_ids, team_id } },
 	);
 
@@ -44,7 +44,7 @@ export async function update(
 	const { checklist_id, ...body } = input;
 	const response = await makeClickupRequest<ChecklistsUpdateResponse>(
 		`checklist/${checklist_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -63,7 +63,7 @@ export async function deleteFn(
 ): Promise<ChecklistsDeleteResponse> {
 	const response = await makeClickupRequest<ChecklistsDeleteResponse>(
 		`checklist/${input.checklist_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -83,7 +83,7 @@ export async function itemsCreate(
 	const { checklist_id, ...body } = input;
 	const response = await makeClickupRequest<ChecklistItemsCreateResponse>(
 		`checklist/${checklist_id}/checklist_item`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -103,7 +103,7 @@ export async function itemsUpdate(
 	const { checklist_id, checklist_item_id, ...body } = input;
 	const response = await makeClickupRequest<ChecklistItemsUpdateResponse>(
 		`checklist/${checklist_id}/checklist_item/${checklist_item_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -122,7 +122,7 @@ export async function itemsDelete(
 ): Promise<ChecklistItemsDeleteResponse> {
 	const response = await makeClickupRequest<ChecklistItemsDeleteResponse>(
 		`checklist/${input.checklist_id}/checklist_item/${input.checklist_item_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 

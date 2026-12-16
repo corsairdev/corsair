@@ -35,7 +35,7 @@ export async function list(
 	const { team_id, ...query } = input;
 	const response = await makeClickupRequest<SpacesListResponse>(
 		`team/${team_id}/space`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -54,7 +54,7 @@ export async function get(
 ): Promise<SpacesGetResponse> {
 	const response = await makeClickupRequest<SpacesGetResponse>(
 		`space/${input.space_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -74,7 +74,7 @@ export async function create(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<SpacesCreateResponse>(
 		`team/${team_id}/space`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -94,7 +94,7 @@ export async function update(
 	const { space_id, ...body } = input;
 	const response = await makeClickupRequest<SpacesUpdateResponse>(
 		`space/${space_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -113,7 +113,7 @@ export async function deleteFn(
 ): Promise<SpacesDeleteResponse> {
 	const response = await makeClickupRequest<SpacesDeleteResponse>(
 		`space/${input.space_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -132,7 +132,7 @@ export async function availableFields(
 ): Promise<SpacesAvailableFieldsResponse> {
 	const response = await makeClickupRequest<SpacesAvailableFieldsResponse>(
 		`space/${input.space_id}/field`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -151,7 +151,7 @@ export async function tagsGet(
 ): Promise<SpacesTagsGetResponse> {
 	const response = await makeClickupRequest<SpacesTagsGetResponse>(
 		`space/${input.space_id}/tag`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -171,7 +171,7 @@ export async function tagsCreate(
 	const { space_id, name, tag_fg, tag_bg } = input;
 	const response = await makeClickupRequest<SpacesTagsCreateResponse>(
 		`space/${space_id}/tag`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body: { tag: { name, tag_fg, tag_bg } } },
 	);
 
@@ -191,7 +191,7 @@ export async function tagsUpdate(
 	const { space_id, tag_name, name, tag_fg, tag_bg } = input;
 	const response = await makeClickupRequest<SpacesTagsUpdateResponse>(
 		`space/${space_id}/tag/${tag_name}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body: { tag: { name, tag_fg, tag_bg } } },
 	);
 
@@ -211,7 +211,7 @@ export async function tagsDelete(
 	const { space_id, tag_name, ...body } = input;
 	const response = await makeClickupRequest<SpacesTagsDeleteResponse>(
 		`space/${space_id}/tag/${tag_name}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', body },
 	);
 
@@ -230,7 +230,7 @@ export async function viewsGet(
 ): Promise<SpacesViewsGetResponse> {
 	const response = await makeClickupRequest<SpacesViewsGetResponse>(
 		`space/${input.space_id}/view`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -250,7 +250,7 @@ export async function viewsCreate(
 	const { space_id, ...body } = input;
 	const response = await makeClickupRequest<SpacesViewsCreateResponse>(
 		`space/${space_id}/view`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 

@@ -1,0 +1,353 @@
+{
+  "id": "linkedin",
+  "name": "LinkedIn",
+  "signin": {
+    "label": "LinkedIn sign-in",
+    "text": "Sign in with LinkedIn. Corsair asks for your name, your email and permission to post as you. LinkedIn lists <code>w_member_social_feed</code> for comments and replies. Default sign-in does not request it, so those calls may fail. Company page stats, ads data and other people's profiles need more LinkedIn API access than this sign-in has.",
+    "warn": "Posts and comments go out in public under your own name. Corsair cannot unsend them, and a deleted post may already have been seen."
+  },
+  "compare": {
+    "h2": "LinkedIn Hiring Pro or Corsair",
+    "cols": ["LinkedIn Hiring Pro"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add it to Claude from Claude's connector directory.",
+          "Add Corsair to your client, then sign in with LinkedIn."
+        ]
+      },
+      {
+        "k": "What it does",
+        "cells": [
+          "Drafts and posts one free job. Nothing is posted until you select Agree and post.",
+          "Publishes posts and article shares, comments, deletes posts and reads your own profile."
+        ]
+      },
+      {
+        "k": "What it cannot do",
+        "cells": [
+          "Paid or promoted jobs, editing or closing jobs, and managing applicants.",
+          "Post jobs. Company page stats and ads need extra LinkedIn API access."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": ["LinkedIn jobs only.", "1,000+ apps behind the same link."]
+      }
+    ],
+    "src": [
+      {
+        "label": "LinkedIn Hiring Pro in Claude's connector directory",
+        "url": "https://claude.com/marketplace/connectors/linkedin-hiring-pro"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "posts.create",
+      "label": "Publish a post"
+    },
+    "destructive": {
+      "op": "posts.delete",
+      "label": "Delete a post"
+    }
+  },
+  "stats": {
+    "total": 28,
+    "read": 20,
+    "write": 5,
+    "destructive": 3
+  },
+  "tools": {
+    "profile.getMyInfo": {
+      "label": "Read my profile",
+      "desc": "Your name, picture and email from LinkedIn.",
+      "risk": "read"
+    },
+    "posts.create": {
+      "label": "Publish a post",
+      "desc": "Text, article or image post as you. Public, and it runs in Cautious mode.",
+      "risk": "write"
+    },
+    "posts.createArticleShare": {
+      "label": "Share a link as a post",
+      "desc": "Post a URL with a title and a short intro.",
+      "risk": "write"
+    },
+    "posts.delete": {
+      "label": "Delete a post",
+      "desc": "Removes a post by its URN. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "comments.create": {
+      "label": "Comment on a post",
+      "desc": "Comment on a post or reply to a comment.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "LinkedIn MCP in Claude: write and publish posts",
+      "desc": "Use LinkedIn from Claude through Corsair: read your profile, write posts and publish them under your name. Compared with LinkedIn Hiring Pro.",
+      "hero": "Add Corsair to Claude and sign in with LinkedIn. Claude can then read your profile, write posts in your voice and publish them to your feed.",
+      "approvalNote": "Publishing is only a write in Corsair, so in Cautious mode a post goes live without a question. Pick Strict to read each post before it is public.",
+      "prompts": [
+        {
+          "q": "Look at my LinkedIn name and write three headline options for a founder who builds payroll tools.",
+          "p": "Claude calls Read my profile, then drafts the three headlines. Your feed does not change.",
+          "uses": ["profile.getMyInfo"]
+        },
+        {
+          "q": "Write a short post about our new invoice export and publish it on my profile.",
+          "p": "Claude drafts the text, then calls Publish a post. In Cautious mode it goes live without a prompt.",
+          "uses": ["posts.create"]
+        },
+        {
+          "q": "Share this blog link with a two-line intro as a LinkedIn post, and use the blog title as the title.",
+          "p": "Claude calls Share a link as a post with your intro and the page title.",
+          "uses": ["posts.createArticleShare"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. It is a Claude connector.",
+          "Yes. Connect LinkedIn after Corsair is added."
+        ],
+        "picks": [
+          {
+            "t": "<b>Posting one free job from Claude?</b> LinkedIn Hiring Pro is built for it. Corsair does not create jobs."
+          },
+          {
+            "t": "<b>Posts, link shares and comments from your own profile, next to your other apps?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude post to my company page?",
+          "a": "Not with the standard sign-in. Company pages need a LinkedIn app with extra access, and Corsair's tools mark which ones need it."
+        },
+        {
+          "q": "Can Claude read my feed or my messages?",
+          "a": "No. Corsair's LinkedIn tools read your own profile. They do not list your feed or your messages."
+        },
+        {
+          "q": "Will Claude post without asking?",
+          "a": "Yes, while your link is in Cautious mode. A post is a write, and writes run at once. With Strict, each post waits for you."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "LinkedIn MCP in Claude Code: turn a changelog into a post",
+      "desc": "Add LinkedIn to Claude Code through Corsair: draft launch posts from your changelog and publish them from your terminal flow. Compared with LinkedIn Hiring Pro.",
+      "hero": "Claude Code can turn the newest changelog entry in your repo into a LinkedIn post and publish it under your name, once you sign in to LinkedIn through Corsair.",
+      "approvalNote": "A post is public the moment it runs, and Cautious mode does not ask. Deleting one asks first, but a deleted post may have been seen already.",
+      "prompts": [
+        {
+          "q": "Read my LinkedIn name and put it in the author line of docs/AUTHORS.md in this repo.",
+          "p": "Claude Code calls Read my profile, then edits the file. Your LinkedIn page is untouched.",
+          "uses": ["profile.getMyInfo"]
+        },
+        {
+          "q": "Turn the newest entry in CHANGELOG.md into a LinkedIn post and publish it.",
+          "p": "Claude Code reads the file in your repo, drafts the text, then calls Publish a post. Cautious mode lets the post go live.",
+          "uses": ["posts.create"]
+        },
+        {
+          "q": "Delete the LinkedIn post whose URN is in release-notes/linkedin.txt. It names the wrong date for the v1.4 tag.",
+          "p": "Claude Code reads the URN from the file, then calls Delete a post. Cautious mode holds this call for your approval.",
+          "uses": ["posts.delete"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes if you sign in to Claude Code with claude.ai, since Claude Code can use the connectors on your claude.ai account.",
+          "Yes. Connect LinkedIn once Claude Code has Corsair."
+        ],
+        "picks": [
+          {
+            "t": "<b>Posting one free LinkedIn job?</b> Hiring Pro does that, and Corsair has nothing for jobs."
+          },
+          {
+            "t": "<b>Launch posts straight from your repo and terminal?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code schedule a post for later?",
+          "a": "No. Corsair's LinkedIn tools publish at once. There is no schedule tool."
+        },
+        {
+          "q": "How do I find a post's URN?",
+          "a": "Ask Claude Code to write the URN of each post it publishes into a file in your repo. You need it to delete the post later."
+        },
+        {
+          "q": "Can it post with an image?",
+          "a": "Corsair has image upload tools and a post tool that takes an image. Ask Claude Code to name the image file in your repo."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "LinkedIn MCP in ChatGPT: draft, share and comment",
+      "desc": "Use LinkedIn from ChatGPT through Corsair: write a speaker bio, share links as posts and reply to comments under your name. Compared with LinkedIn Hiring Pro.",
+      "hero": "Add Corsair to ChatGPT and sign in with LinkedIn. ChatGPT can then use your profile name, share links as posts and, with comment access, reply under your own name.",
+      "approvalNote": "Sharing a link and commenting are writes, so Cautious mode runs them at once and in public. Strict asks you before each one.",
+      "prompts": [
+        {
+          "q": "Use my LinkedIn name to write a 60-word speaker bio for the Gatewood conference form.",
+          "p": "ChatGPT calls Read my profile, then drafts the bio. No post is made.",
+          "uses": ["profile.getMyInfo"]
+        },
+        {
+          "q": "Share the link to our webinar page as a LinkedIn post with a short intro in my voice.",
+          "p": "ChatGPT calls Share a link as a post. It goes live at once in Cautious mode.",
+          "uses": ["posts.createArticleShare"]
+        },
+        {
+          "q": "Comment on the post with the URN I paste: thank them and answer the question about annual pricing.",
+          "p": "This requires comment access. With that permission, ChatGPT posts the reply immediately in Cautious mode.",
+          "uses": ["comments.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "It is listed as a Claude connector. We found no page that says it works in ChatGPT.",
+          "Yes. Add Corsair to ChatGPT, then connect LinkedIn."
+        ],
+        "picks": [
+          {
+            "t": "<b>A free job post, and you use Claude?</b> LinkedIn Hiring Pro does that. It is not for ChatGPT as far as we could find."
+          },
+          {
+            "t": "<b>ChatGPT sharing posts and replying to comments for you?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT see who liked my post?",
+          "a": "Not through the standard sign-in. The reactions tool needs access that a normal LinkedIn app does not have."
+        },
+        {
+          "q": "Does ChatGPT post as my company?",
+          "a": "No. With the standard sign-in it posts as you."
+        },
+        {
+          "q": "Can ChatGPT undo a post?",
+          "a": "It can delete one. That counts as destructive, so Cautious mode waits for you."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "LinkedIn MCP in Cursor / Grok Build: launch posts from your project",
+      "desc": "Add LinkedIn to Cursor / Grok Build through Corsair: fill author fields from your profile and publish launch posts from your project files. Compared with LinkedIn Hiring Pro.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with LinkedIn. The agent can then write launch posts from your project README and publish them under your name.",
+      "approvalNote": "A published post is public at once in Cautious mode, so review the draft in the chat before you let the agent run the call.",
+      "prompts": [
+        {
+          "q": "Read my LinkedIn profile and fill the author name and email in package.json.",
+          "p": "The agent calls Read my profile and edits the file in your project.",
+          "uses": ["profile.getMyInfo"]
+        },
+        {
+          "q": "Write a launch post from the highlights in this project's README and publish it.",
+          "p": "The agent reads the README, drafts the post and calls Publish a post. Cautious mode lets it go live.",
+          "uses": ["posts.create"]
+        },
+        {
+          "q": "Share the docs URL from the deploy output as an article post titled New docs are live.",
+          "p": "The agent takes the URL from your terminal output, then calls Share a link as a post.",
+          "uses": ["posts.createArticleShare"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Its page is in Claude's connector directory, and none says it works in Cursor.",
+          "Yes. Pick LinkedIn in Corsair after you add the server."
+        ],
+        "picks": [
+          {
+            "t": "<b>Posting a free job?</b> Hiring Pro in Claude is the tool for that. Corsair offers no job posting."
+          },
+          {
+            "t": "<b>Posts from your project files, with your other apps behind one link?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can the agent post a picture from my project?",
+          "a": "Corsair can start an image upload and attach an image to a post. Say which file in your message."
+        },
+        {
+          "q": "Does it need a LinkedIn developer account?",
+          "a": "Not for Corsair's own LinkedIn sign-in, where you only sign in with LinkedIn. Your own LinkedIn app is for the extra access."
+        },
+        {
+          "q": "Why can it not read my connections?",
+          "a": "Corsair's LinkedIn tools do not list connections. They read your own profile only."
+        }
+      ]
+    },
+    "codex": {
+      "title": "LinkedIn MCP in Codex: post, reply and clean up",
+      "desc": "Add LinkedIn to Codex through Corsair: format your profile name for a citation file, reply to comments and delete posts from files in your repo.",
+      "hero": "Add Corsair to Codex with one command and sign in with LinkedIn. Codex can then use your profile name in scripts, reply if you have comment access and delete a post from a URN kept in your repo.",
+      "approvalNote": "A reply is a write and runs at once and in public in Cautious mode. Deleting a post waits for your approval.",
+      "prompts": [
+        {
+          "q": "Look up my LinkedIn name and write a small script in scripts/ that formats it for CITATION.cff.",
+          "p": "Codex calls Read my profile, then writes and tests the script in your repo.",
+          "uses": ["profile.getMyInfo"]
+        },
+        {
+          "q": "Reply Fixed in v2.1 to the comment whose URN is in notes/comment-urn.txt.",
+          "p": "Codex reads the file. With comment access, it posts the reply immediately in Cautious mode.",
+          "uses": ["comments.create"]
+        },
+        {
+          "q": "After the retraction, delete the LinkedIn post whose URN is in notes/post-urn.txt and note the time in the changelog.",
+          "p": "Codex calls Delete a post, which waits for your approval in Cautious mode, then edits the changelog file.",
+          "uses": ["posts.delete"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "The directory page is Claude's, and we found nothing that names Codex.",
+          "Yes. Add the server, then connect LinkedIn."
+        ],
+        "picks": [
+          {
+            "t": "<b>One free job post?</b> Hiring Pro in Claude covers it. Job posting is outside Corsair's tools."
+          },
+          {
+            "t": "<b>Codex handling posts and replies from files in your repo?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex post on a timer?",
+          "a": "No. The tools publish when Codex calls them. Corsair has no scheduling tool for LinkedIn."
+        },
+        {
+          "q": "What does Codex get back after a post?",
+          "a": "Ask Codex to save the post identifier in a file after each post. You need that identifier to delete the post later."
+        },
+        {
+          "q": "Can I stop Codex from posting?",
+          "a": "Choose Read mode for your link. Reading your profile still works and every post is refused."
+        }
+      ]
+    }
+  }
+}

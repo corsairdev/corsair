@@ -1,0 +1,313 @@
+{
+  "id": "sevdesk",
+  "name": "sevdesk",
+  "signin": {
+    "label": "sevdesk token",
+    "text": "sevdesk connects with an API token. Paste it in Corsair when asked. Your AI client never sees it.",
+    "warn": "This is your live accounting data. Sending an invoice emails your customer, and booking or enshrining lock records. sevdesk's own tool notes say to confirm before sending, booking, deleting or legally enshrining accounting records."
+  },
+  "compare": null,
+  "noneChecked": "Checked 15 Dec 2026: one search for an official sevdesk MCP server returned only third-party servers.",
+  "approval": {
+    "write": {
+      "op": "invoice.createInvoiceByFactory",
+      "label": "Create an invoice"
+    },
+    "destructive": {
+      "op": "invoice.sendInvoiceViaEMail",
+      "label": "Send an invoice by email"
+    }
+  },
+  "stats": {
+    "total": 152,
+    "read": 71,
+    "write": 47,
+    "destructive": 34
+  },
+  "tools": {
+    "invoice.getInvoices": {
+      "label": "List invoices",
+      "desc": "Find invoices by status, date or customer.",
+      "risk": "read"
+    },
+    "checkAccountTransaction.getTransactions": {
+      "label": "List bank transactions",
+      "desc": "Transactions on your check accounts.",
+      "risk": "read"
+    },
+    "voucher.getVouchers": {
+      "label": "List vouchers",
+      "desc": "Incoming receipts and expenses.",
+      "risk": "read"
+    },
+    "invoice.createInvoiceByFactory": {
+      "label": "Create an invoice",
+      "desc": "Makes a new invoice. It does not send it.",
+      "risk": "write"
+    },
+    "invoice.sendInvoiceViaEMail": {
+      "label": "Send an invoice by email",
+      "desc": "Emails the invoice to the customer. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "report.reportInvoice": {
+      "label": "Export the invoice list",
+      "desc": "A report of your invoices.",
+      "risk": "read"
+    },
+    "contact.getContacts": {
+      "label": "List contacts",
+      "desc": "Customers and suppliers in your books.",
+      "risk": "read"
+    },
+    "contact.createContact": {
+      "label": "Create a contact",
+      "desc": "Adds a customer or supplier.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "sevdesk MCP in Claude: ask your books, draft invoices",
+      "desc": "Use sevdesk in Claude through Corsair: review invoices and bank transactions, draft invoices, and approve before anything is emailed or locked.",
+      "hero": "Add Corsair to Claude, paste a sevdesk API token once, and Claude can read your invoices and bank transactions and draft new invoices for you to check.",
+      "approvalNote": "Making an invoice is only a write, so Cautious mode runs it at once. Emailing it to the customer and enshrining it are destructive, so Cautious mode asks first.",
+      "prompts": [
+        {
+          "q": "Which invoices are still open and more than 30 days old? Put them in a table with the customer and the amount.",
+          "p": "Claude calls List invoices and filters the result. Sevdesk stays as it is.",
+          "uses": ["invoice.getInvoices"]
+        },
+        {
+          "q": "Look at last month's bank transactions and my vouchers, and tell me which payments have no receipt yet.",
+          "p": "Claude calls List bank transactions and List vouchers, matches amounts and dates, and lists what is missing.",
+          "uses": [
+            "checkAccountTransaction.getTransactions",
+            "voucher.getVouchers"
+          ]
+        },
+        {
+          "q": "Create an invoice for Fenwick Design for 12 hours of consulting, then email it to them.",
+          "p": "Claude calls Create an invoice, then Send an invoice by email. The first runs at once in Cautious mode. The email waits for your approval link.",
+          "uses": [
+            "invoice.createInvoiceByFactory",
+            "invoice.sendInvoiceViaEMail"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "We searched for an official sevdesk MCP server on 15 Dec 2026 and found only servers from other makers and platforms, so there is no vendor option to compare here.",
+        "picks": [
+          {
+            "t": "<b>Books in Claude, with a gate before any customer gets an email?</b> Use Corsair. The send call asks first in the default mode.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Claude email my customers by itself?",
+          "a": "No, not in Cautious or Strict mode. Sending an invoice is destructive, so Cautious asks you first and Strict refuses it."
+        },
+        {
+          "q": "Can Claude change invoices that are already booked?",
+          "a": "The tools include booking and enshrining, both destructive, so they wait for your approval. Sevdesk's own rules still apply to what you may change."
+        },
+        {
+          "q": "Is the invoice Claude creates final?",
+          "a": "Creating an invoice makes a new record and does not send it. Check it in sevdesk before you approve the email."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "sevdesk MCP in Claude Code: bookkeeping scripts with approval gates",
+      "desc": "Add sevdesk to Claude Code with two commands. Match exports with your books and draft invoices from files in your repo.",
+      "hero": "Run two commands and paste a sevdesk API token once. Claude Code can then read your invoices and contacts while it builds billing scripts in your repo.",
+      "approvalNote": "Creating an invoice or a contact is only a write, so Cautious mode runs it at once. Sending or enshrining an invoice is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Export the invoice list and write a script in <code>scripts/aging.ts</code> that prints the open amount per customer.",
+          "p": "Claude Code calls Export the invoice list, writes the script in your working tree and runs it in the terminal.",
+          "uses": ["report.reportInvoice"]
+        },
+        {
+          "q": "Read <code>customers.csv</code> in this repo and create a contact for each name that is not in sevdesk yet.",
+          "p": "Claude Code calls List contacts, compares the names, then calls Create a contact for each missing one. Contacts are writes and run in Cautious mode.",
+          "uses": ["contact.getContacts", "contact.createContact"]
+        },
+        {
+          "q": "Create the invoice described in <code>billing/2026-12.json</code> and show me the total. Hold off on emailing it.",
+          "p": "Claude Code reads the file, then calls Create an invoice. Nothing goes out.",
+          "uses": ["invoice.createInvoiceByFactory"]
+        }
+      ],
+      "choose": {
+        "none": "A search on 15 Dec 2026 for an official sevdesk MCP server returned third-party servers only. Claude Code users have no vendor option to compare.",
+        "picks": [
+          {
+            "t": "<b>Billing scripts plus GitHub and Linear on one link?</b> Use Corsair, and keep the default mode so sends and enshrining wait for you.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can a script in my repo email invoices?",
+          "a": "Claude Code can ask for it, and each send waits for your approval in Cautious mode."
+        },
+        {
+          "q": "Where is the sevdesk token stored?",
+          "a": "Corsair stores it encrypted. It is not in your repo."
+        },
+        {
+          "q": "Will it create duplicate contacts?",
+          "a": "It checks the contact list first, but sevdesk decides what counts as a duplicate. Review the list in the terminal output before you approve more."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "sevdesk MCP in ChatGPT: invoice reviews and drafts",
+      "desc": "Use sevdesk in ChatGPT through Corsair: chart open invoices, spot missing receipts and draft invoices with approval before sending.",
+      "hero": "Add Corsair to ChatGPT, paste a sevdesk API token once, and ChatGPT can chart your open invoices and draft new ones. Sending waits for your approval.",
+      "approvalNote": "Drafting an invoice is only a write and runs at once in Cautious mode. The email is destructive and waits for you.",
+      "prompts": [
+        {
+          "q": "Chart my open invoices by age: under 30 days, 30 to 60 and over 60.",
+          "p": "ChatGPT calls List invoices, sorts them into three buckets and draws a bar chart.",
+          "uses": ["invoice.getInvoices"]
+        },
+        {
+          "q": "Which of my contacts have no invoice in the last six months? Give me a table of them.",
+          "p": "ChatGPT calls List contacts and List invoices, then compares the two lists.",
+          "uses": ["contact.getContacts", "invoice.getInvoices"]
+        },
+        {
+          "q": "Create an invoice for Ostwald Bakery for 3 workshop days and email it.",
+          "p": "ChatGPT calls Create an invoice, then Send an invoice by email. You approve the email first in Cautious mode.",
+          "uses": [
+            "invoice.createInvoiceByFactory",
+            "invoice.sendInvoiceViaEMail"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "We found no official sevdesk MCP server in a search on 15 Dec 2026, only servers from other makers, so ChatGPT has no vendor option to compare.",
+        "picks": [
+          {
+            "t": "<b>Your books in ChatGPT, with approval before an email goes out?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does ChatGPT see my customers' details?",
+          "a": "It sees what each call returns in the chat, such as names and amounts. Pick a link with only the apps you want."
+        },
+        {
+          "q": "Can ChatGPT delete an invoice?",
+          "a": "The tools can cancel and delete in some cases, but those calls are destructive and ask first in Cautious mode."
+        },
+        {
+          "q": "Why did ChatGPT create the invoice without asking?",
+          "a": "Creating an invoice is a write, and Cautious mode runs writes. Use Strict to approve it too."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "sevdesk MCP in Cursor / Grok Build: billing code with real data",
+      "desc": "Add sevdesk to Cursor / Grok Build with one hosted MCP URL. Build and test invoicing code against your own contacts and invoices.",
+      "hero": "Add Corsair to Cursor / Grok Build, paste a sevdesk API token once, and the agent can read your contacts and invoices while you build a billing tool.",
+      "approvalNote": "Creating invoices and contacts runs at once in Cautious mode because both are writes. An email send or an enshrine is destructive and asks first.",
+      "prompts": [
+        {
+          "q": "Look at five of my invoices and make the TypeScript types in <code>src/sevdesk.ts</code> match the fields you see.",
+          "p": "Cursor calls List invoices, then edits the types file. Check the diff afterwards.",
+          "uses": ["invoice.getInvoices"]
+        },
+        {
+          "q": "Fetch my contacts and write a test in <code>billing.test.ts</code> that checks our sorting by customer name. Run it.",
+          "p": "Cursor calls List contacts, writes the test with made-up names in place of real ones, and runs it in the terminal.",
+          "uses": ["contact.getContacts"]
+        },
+        {
+          "q": "Create a test invoice from the sample in <code>fixtures/invoice.json</code> and show me what sevdesk returned.",
+          "p": "Cursor calls Create an invoice. It runs at once in Cautious mode and it lands in your real books, so use a test contact.",
+          "uses": ["invoice.createInvoiceByFactory"]
+        }
+      ],
+      "choose": {
+        "none": "A search on 15 Dec 2026 found no official sevdesk MCP server, only third-party ones. We have no vendor option to compare in Cursor / Grok Build.",
+        "picks": [
+          {
+            "t": "<b>Billing code next to GitHub and your tracker in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Is there a sandbox so tests do not touch my books?",
+          "a": "Not through hosted Corsair. Calls go to your real sevdesk account, so use a throwaway contact and cancel what you create."
+        },
+        {
+          "q": "Will the agent touch my live books while I test?",
+          "a": "Yes, if it creates or books something. Read tools change nothing, so start with them."
+        },
+        {
+          "q": "Can the agent send the test invoice?",
+          "a": "Once you approve it in Cautious mode, and not before."
+        }
+      ]
+    },
+    "codex": {
+      "title": "sevdesk MCP in Codex: bookkeeping reports from the terminal",
+      "desc": "Add sevdesk to Codex with one command. Pull invoice lists into scripts and create invoices from files, with approval before sending.",
+      "hero": "Run one command, sign in to Corsair and paste a sevdesk API token. Codex can then read your invoices and bank transactions and write bookkeeping scripts in your repo.",
+      "approvalNote": "Creating an invoice is only a write, so Cautious mode runs it at once. Emailing it is destructive and waits for you.",
+      "prompts": [
+        {
+          "q": "Export the invoice list and write <code>reports/q4.md</code> with totals per customer.",
+          "p": "Codex calls Export the invoice list, adds up the amounts in a script and writes the file.",
+          "uses": ["report.reportInvoice"]
+        },
+        {
+          "q": "List this month's bank transactions and write a script that flags any amount over 5,000 euros.",
+          "p": "Codex calls List bank transactions and writes the script in your terminal session.",
+          "uses": ["checkAccountTransaction.getTransactions"]
+        },
+        {
+          "q": "Create an invoice from <code>billing/draft.json</code>, then send it to the customer.",
+          "p": "Codex reads the file, calls Create an invoice, then Send an invoice by email. The email waits for your approval in Cautious mode.",
+          "uses": [
+            "invoice.createInvoiceByFactory",
+            "invoice.sendInvoiceViaEMail"
+          ]
+        }
+      ],
+      "choose": {
+        "none": "We searched for an official sevdesk MCP server on 15 Dec 2026 and found only servers by other makers, so we have no vendor option to compare for Codex.",
+        "picks": [
+          {
+            "t": "<b>Bookkeeping plus the rest of your stack in Codex?</b> Use Corsair, and keep Cautious or Strict for sends.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex enshrine an invoice?",
+          "a": "It can ask. Enshrining is destructive, so Cautious mode shows you an approval link first."
+        },
+        {
+          "q": "Does Codex need the sevdesk token?",
+          "a": "No. You paste it into Corsair once and Codex never sees it."
+        },
+        {
+          "q": "What happens if I deny an approval?",
+          "a": "Nothing runs. Tell Codex what to change and it can ask again."
+        }
+      ]
+    }
+  }
+}

@@ -8,6 +8,8 @@ const REGION_DOMAIN = {
 	sa: 'sa',
 	cn: 'com.cn',
 	uk: 'uk',
+	ae: 'ae',
+	sg: 'sg',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoAnalyticsRegion, string> = {
@@ -20,6 +22,8 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoAnalyticsRegion, string> = {
 	sa: 'accounts.zoho.sa',
 	cn: 'accounts.zoho.com.cn',
 	uk: 'accounts.zoho.uk',
+	ae: 'accounts.zoho.ae',
+	sg: 'accounts.zoho.sg',
 };
 
 export function zohoanalyticsRegionFromApiDomain(
