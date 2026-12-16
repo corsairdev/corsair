@@ -18,6 +18,11 @@ const VARIANTS = [
 		note: 'About 25 sites with a look of their own. Pick the 2 or 3 closest to what corsair.dev should feel like.',
 	},
 	{
+		slug: 'drawing',
+		name: 'Drawing',
+		note: 'Modern skeleton, one retro material: the 1962 TWA elevation drawing, with the product over it.',
+	},
+	{
 		slug: 'terminal',
 		name: 'Terminal',
 		note: 'Corsair as the airport for agents: gates, departures, clearance.',
