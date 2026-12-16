@@ -10,36 +10,37 @@ import { Sheet } from './sheet';
 /** Sheet A-001, the first viewport: the offer, the action, and the building. */
 export function ElevationSheet({
 	drawing,
+	side,
 }: {
 	/** A drawing in place of the TWA elevation. */
 	drawing?: ReactNode;
+	/** A tall drawing: set it beside the copy instead of under it. */
+	side?: boolean;
 } = {}) {
+	const twa = (
+		<figure className="bp-elevation">
+			<img
+				src="/lab-assets/twa-west-elevation.jpg"
+				alt="Measured drawing of the TWA Flight Center’s west elevation: two concrete wing roofs meeting over a central glass entrance."
+				width={3500}
+				height={670}
+			/>
+			<figcaption>
+				<span>West elevation · TWA Flight Center, Eero Saarinen, 1962</span>
+				<span>Historic American Buildings Survey</span>
+			</figcaption>
+		</figure>
+	);
+	const art = drawing ?? twa;
 	return (
 		<Sheet
 			number="A-001"
 			title="Elevation"
 			scale="One URL : every app"
 			labelledBy="bp-title"
-			foot={
-				drawing ?? (
-					<figure className="bp-elevation">
-						<img
-							src="/lab-assets/twa-west-elevation.jpg"
-							alt="Measured drawing of the TWA Flight Center’s west elevation: two concrete wing roofs meeting over a central glass entrance."
-							width={3500}
-							height={670}
-						/>
-						<figcaption>
-							<span>
-								West elevation · TWA Flight Center, Eero Saarinen, 1962
-							</span>
-							<span>Historic American Buildings Survey</span>
-						</figcaption>
-					</figure>
-				)
-			}
+			foot={side ? undefined : art}
 		>
-			<div className="bp-hero">
+			<div className="bp-hero" data-side={side ? true : undefined}>
 				<div className="bp-hero-copy">
 					<h1 id="bp-title">
 						Your agent,
@@ -48,8 +49,8 @@ export function ElevationSheet({
 					</h1>
 					<p className="bp-lede">
 						One MCP URL connects Claude, ChatGPT, Cursor or Codex to 1,000+
-						apps. It reads, writes and files for you, and asks before anything
-						it can’t undo.
+						apps. It reads, writes and files for you, and{' '}
+						<span className="bp-pen">asks before anything it can’t undo</span>.
 					</p>
 					<div className="bp-actions">
 						<Link href={CLAIM_HREF} className="bp-cta">
@@ -62,6 +63,7 @@ export function ElevationSheet({
 				<div className="bp-hero-detail">
 					<RunDetail />
 				</div>
+				{side ? <div className="bp-hero-side">{art}</div> : null}
 			</div>
 		</Sheet>
 	);

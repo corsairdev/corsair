@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { AppsSheet } from './apps-sheet';
 import { BpFooter } from './bp-footer';
 import { BpHeader } from './bp-header';
@@ -10,12 +12,18 @@ import './blueprint.css';
 import './bp-chrome.css';
 
 /** The homepage as a drawing set: one sheet per thing Corsair does. */
-export function BlueprintPage() {
+export function BlueprintPage({
+	drawing,
+	side,
+}: {
+	drawing?: ReactNode;
+	side?: boolean;
+} = {}) {
 	return (
 		<div className="bp">
 			<BpHeader />
 			<main className="bp-set">
-				<ElevationSheet />
+				<ElevationSheet drawing={drawing} side={side} />
 				<PlanSheet />
 				<ModesSheet />
 				<AppsSheet />

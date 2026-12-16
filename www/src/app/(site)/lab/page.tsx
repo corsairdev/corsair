@@ -14,18 +14,28 @@ export const dynamic = 'force-dynamic';
 const VARIANTS = [
 	{
 		slug: 'blueprint',
-		name: 'Blueprint',
-		note: 'The homepage as an architect’s drawing set, full page.',
+		name: 'TWA',
+		note: 'Saarinen’s TWA terminal, 1962: where you set off.',
+	},
+	{
+		slug: 'bp-propylaea',
+		name: 'Propylaea',
+		note: 'The gateway to the Acropolis, where everyone passed and was checked.',
+	},
+	{
+		slug: 'bp-pantheon',
+		name: 'Pantheon',
+		note: 'The temple of all the gods, lit by one opening.',
+	},
+	{
+		slug: 'bp-eiffel',
+		name: 'Eiffel',
+		note: 'Eiffel’s 1887 elevation: a lattice of connections from one base.',
 	},
 	{
 		slug: 'blueprint-own',
 		name: 'Our building',
-		note: 'The same page with our own drawn building in place of the TWA drawing.',
-	},
-	{
-		slug: 'drawing',
-		name: 'Drawing',
-		note: 'The first drawing hero the blueprint grew from.',
+		note: 'A building drawn for corsair.dev.',
 	},
 ];
 

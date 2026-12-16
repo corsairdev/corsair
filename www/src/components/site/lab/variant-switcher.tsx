@@ -7,13 +7,19 @@ import { useEffect } from 'react';
 import './variant-switcher.css';
 
 const VARIANTS = [
-	{ slug: 'blueprint', name: 'Blueprint', note: 'The drawing set, full page' },
+	{ slug: 'blueprint', name: 'TWA', note: 'Saarinen’s terminal, 1962' },
+	{
+		slug: 'bp-propylaea',
+		name: 'Propylaea',
+		note: 'The gateway to the Acropolis',
+	},
+	{ slug: 'bp-pantheon', name: 'Pantheon', note: 'One opening, all the gods' },
+	{ slug: 'bp-eiffel', name: 'Eiffel', note: 'A lattice from one base' },
 	{
 		slug: 'blueprint-own',
 		name: 'Our building',
-		note: 'Same page, our own building',
+		note: 'Drawn for corsair.dev',
 	},
-	{ slug: 'drawing', name: 'Drawing', note: 'The first drawing hero' },
 ] as const;
 
 /**
@@ -31,7 +37,7 @@ export function VariantSwitcher() {
 			if (target?.closest('input, textarea, [contenteditable]')) return;
 			if (event.metaKey || event.ctrlKey || event.altKey) return;
 			let next = -1;
-			if (/^[1-3]$/.test(event.key)) next = Number(event.key) - 1;
+			if (/^[1-2]$/.test(event.key)) next = Number(event.key) - 1;
 			if (event.key === 'ArrowRight') next = (at + 1) % VARIANTS.length;
 			if (event.key === 'ArrowLeft')
 				next = (at - 1 + VARIANTS.length) % VARIANTS.length;
