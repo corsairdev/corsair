@@ -652,3 +652,138 @@
 	text-transform: none;
 	letter-spacing: -0.01em;
 }
+
+/* the block field backdrop: a plane laid back in perspective on the right */
+.dark-hero-plane {
+	position: absolute;
+	right: -18vw;
+	top: -24vh;
+	width: min(120vh, 92vw);
+	aspect-ratio: 4 / 3;
+	perspective: 1600px;
+	opacity: 0;
+	filter: blur(0.6px);
+	/* the far edges melt into the dark */
+	mask-image: radial-gradient(58% 55% at 58% 44%, #000 34%, transparent 92%);
+	animation: dark-hero-in 1100ms var(--ease-jetway) 80ms forwards;
+}
+@media (max-width: 767px) {
+	.dark-hero-plane {
+		width: 170vw;
+		right: -70vw;
+		top: -14vh;
+	}
+}
+.dark-hero-grid {
+	--gap: 1.4%;
+	display: grid;
+	grid-template-columns: repeat(16, 1fr);
+	gap: var(--gap);
+	width: 100%;
+	height: 100%;
+	transform: rotateX(56deg) rotateZ(-34deg);
+	transform-origin: 50% 50%;
+	animation: dark-hero-float 40s ease-in-out 1s infinite alternate;
+}
+@keyframes dark-hero-float {
+	from {
+		transform: rotateX(56deg) rotateZ(-34deg);
+	}
+	to {
+		transform: rotateX(54deg) rotateZ(-30deg) translateY(-2%);
+	}
+}
+.dark-hero-grid {
+	transform-style: preserve-3d;
+}
+.hg-tile {
+	position: relative;
+	transform-style: preserve-3d;
+	transition: transform 520ms var(--ease-jetway);
+}
+/* the block: dark concrete, or a primary, on its 45° extrusion */
+.hg-face {
+	position: absolute;
+	inset: 0;
+	background: var(--tile, linear-gradient(135deg, #2a2b30, #1c1d21));
+	box-shadow:
+		-1px 1px 0 #0b0c0d,
+		-2px 2px 0 #0b0c0d,
+		-3px 3px 0 #0b0c0d,
+		-4px 4px 0 #0b0c0d;
+	backface-visibility: hidden;
+	transition: transform 520ms var(--ease-cantilever);
+}
+.hg-tile[data-accent] .hg-face {
+	opacity: 0.88;
+}
+/* the wave: each block brightens a step as it passes */
+.hg-face::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	background: #f2eee3;
+	opacity: 0;
+	animation: dark-hero-wave 7s var(--ease-jetway) infinite;
+	animation-delay: var(--dly);
+}
+@keyframes dark-hero-wave {
+	0%,
+	30%,
+	100% {
+		opacity: 0;
+	}
+	12% {
+		opacity: 0.14;
+	}
+}
+/* the app on the block's underside: flap white, the icon centred */
+.hg-app {
+	position: absolute;
+	inset: 0;
+	display: grid;
+	place-items: center;
+	background: #f2eee3;
+	transform: rotateY(180deg);
+	backface-visibility: hidden;
+	transition: transform 520ms var(--ease-cantilever);
+}
+.hg-app img {
+	width: 68%;
+	height: 68%;
+	image-rendering: -webkit-optimize-contrast;
+	object-fit: contain;
+}
+/* called: the block flips to its app and lifts off the plane, its
+   extrusion deepening under it (DESIGN.md "Lift") */
+.hg-tile[data-on] {
+	transform: translateZ(34px) scale(1.18);
+	z-index: 1;
+}
+.hg-tile[data-on] .hg-face {
+	transform: rotateY(-180deg);
+}
+.hg-tile[data-on] .hg-app {
+	transform: rotateY(0deg);
+	box-shadow:
+		-2px 2px 0 #0b0c0d,
+		-4px 4px 0 #0b0c0d,
+		-6px 6px 0 #0b0c0d,
+		-8px 8px 0 #0b0c0d,
+		-10px 10px 0 #0b0c0d;
+}
+@media (prefers-reduced-motion: reduce) {
+	.dark-hero-plane {
+		animation: none;
+		opacity: 1;
+	}
+	.dark-hero-grid,
+	.hg-face::after {
+		animation: none;
+	}
+	.hg-tile,
+	.hg-face,
+	.hg-app {
+		transition: none;
+	}
+}
