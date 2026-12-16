@@ -1028,3 +1028,274 @@
 		max-width: 92%;
 	}
 }
+
+/* ---------------------------------------------------------------------------
+   Live sentence + hub (replaces the block field) */
+.dark-hero-live {
+	align-content: center;
+	padding-top: 72px;
+	padding-bottom: 72px;
+	background:
+		radial-gradient(70% 60% at 50% 72%, #1b1c21 0%, #111214 70%);
+}
+.dark-hero-live::after {
+	display: none;
+}
+.dh-inner {
+	width: 100%;
+	max-width: 1120px;
+	margin: 0 auto;
+	display: grid;
+	gap: 40px;
+}
+.home .hl-title {
+	font-family: var(--font-body);
+	font-weight: 650;
+	font-size: clamp(32px, 4.3vw, 60px);
+	line-height: 1.14;
+	letter-spacing: -0.035em;
+	text-transform: none;
+	color: #f2eee3;
+	margin: 0;
+	max-width: 15ch;
+}
+@media (min-width: 900px) {
+	.home .hl-title {
+		max-width: none;
+	}
+	.hl-line {
+		display: block;
+	}
+}
+/* the chips: an icon and a name set into the sentence, they flap on change */
+.hl-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.28em;
+	padding: 0.06em 0.34em 0.06em 0.22em;
+	margin: 0 0.04em;
+	border-radius: 0.24em;
+	vertical-align: 0.04em;
+	background: rgb(255 255 255 / 0.07);
+	border: 1px solid rgb(255 255 255 / 0.1);
+	line-height: 1.05;
+	animation: hl-flap 420ms var(--ease-jetway) both;
+	transform-origin: 50% 50%;
+	/* a fixed slot per chip, so the sentence never rewraps as names change */
+	justify-content: flex-start;
+	min-width: var(--slot, auto);
+}
+.hl-chip[data-slot="agent"] {
+	--slot: 4.75em;
+}
+.hl-chip[data-slot="app"] {
+	--slot: 4.15em;
+}
+.hl-chip img {
+	width: 0.62em;
+	height: 0.62em;
+	object-fit: contain;
+}
+@keyframes hl-flap {
+	from {
+		transform: rotateX(90deg);
+		opacity: 0;
+	}
+}
+/* the change it asks about: rust underline */
+.hl-verb {
+	display: inline-block;
+	color: #f2eee3;
+	text-decoration: underline;
+	text-decoration-color: #d0623f;
+	text-decoration-thickness: 0.09em;
+	text-underline-offset: 0.14em;
+	animation: hl-flap 420ms var(--ease-jetway) both;
+}
+
+.dh-under {
+	display: grid;
+	gap: 20px;
+}
+@media (min-width: 900px) {
+	.dh-under {
+		grid-template-columns: minmax(0, 30rem) auto;
+		align-items: center;
+		justify-content: space-between;
+	}
+}
+.dh-under .dark-hero-lede {
+	margin-top: 0;
+}
+.dh-under .dark-hero-actions {
+	margin-top: 0;
+}
+
+/* the hub: agents -> Corsair -> apps */
+.hl-hub {
+	position: relative;
+	width: 100%;
+	aspect-ratio: 1120 / 300;
+	margin-top: 8px;
+}
+.hl-hub svg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+.hl-wire,
+.hl-route {
+	vector-effect: non-scaling-stroke;
+}
+.hl-wire {
+	fill: none;
+	stroke: rgb(255 255 255 / 0.09);
+	stroke-width: 1;
+}
+.hl-route {
+	fill: none;
+	stroke: #d0623f;
+	stroke-width: 1.6;
+	stroke-linecap: round;
+	stroke-dasharray: 80 2000;
+	stroke-dashoffset: 80;
+	animation: hl-run 900ms cubic-bezier(0.5, 0, 0.3, 1) forwards;
+}
+.hl-route-out {
+	animation-delay: 700ms;
+}
+@keyframes hl-run {
+	to {
+		stroke-dashoffset: -620;
+	}
+}
+.hl-route[data-still] {
+	animation: none;
+	stroke-dasharray: none;
+	stroke-dashoffset: 0;
+	opacity: 0.7;
+}
+.hl-node {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+.hl-node img {
+	width: 20px;
+	height: 20px;
+	object-fit: contain;
+	opacity: 0.55;
+	transition: opacity 300ms ease;
+}
+.hl-node img[data-invert] {
+	filter: invert(1) brightness(1.1);
+}
+.hl-node b {
+	font-size: 14px;
+	font-weight: 500;
+	color: rgb(236 233 226 / 0.5);
+	transition: color 300ms ease;
+}
+.hl-agent {
+	flex-direction: row-reverse;
+	transform: translate(calc(-100% + 30px), -50%);
+}
+.hl-app {
+	transform: translate(-30px, -50%);
+}
+.hl-node[data-on] img {
+	opacity: 1;
+}
+.hl-node[data-on] b {
+	color: #f2eee3;
+}
+.hl-app img,
+.hl-agent img {
+	box-sizing: content-box;
+	padding: 9px;
+	border-radius: 11px;
+	background: rgb(255 255 255 / 0.04);
+	border: 1px solid rgb(255 255 255 / 0.08);
+}
+.hl-node[data-on] img {
+	border-color: rgb(208 98 63 / 0.55);
+	background: rgb(208 98 63 / 0.08);
+}
+/* Corsair in the middle: the mark on a lit glass block */
+.hl-core {
+	width: 92px;
+	height: 92px;
+	justify-content: center;
+	border-radius: 22px;
+	background: linear-gradient(150deg, #3a3c44 0%, #1d1e23 60%, #15161a 100%);
+	border: 1px solid rgb(255 255 255 / 0.12);
+	box-shadow:
+		inset 0 1px 0 rgb(255 255 255 / 0.16),
+		0 30px 60px -20px rgb(0 0 0 / 0.8);
+}
+.hl-core svg {
+	width: 44px;
+	height: 44px;
+	color: #ece9e2;
+}
+.hl-call {
+	position: absolute;
+	right: calc(100% + 14px);
+	white-space: nowrap;
+	font-family: var(--font-code);
+	font-size: 12.5px;
+	color: rgb(236 233 226 / 0.8);
+	padding: 4px 8px;
+	border-radius: 6px;
+	background: rgb(255 255 255 / 0.05);
+	border: 1px solid rgb(255 255 255 / 0.08);
+	animation: hl-call-in 400ms ease 1.4s both;
+}
+@keyframes hl-call-in {
+	from {
+		opacity: 0;
+		transform: translateX(-6px);
+	}
+}
+@media (max-width: 760px) {
+	/* taller on phones, so the six apps get room */
+	.hl-hub {
+		aspect-ratio: 1120 / 760;
+	}
+	.hl-node b,
+	.hl-call {
+		display: none;
+	}
+	.hl-node img {
+		width: 14px;
+		height: 14px;
+		padding: 6px;
+		border-radius: 8px;
+	}
+	.hl-core {
+		width: 56px;
+		height: 56px;
+		border-radius: 14px;
+	}
+	.hl-core svg {
+		width: 26px;
+		height: 26px;
+	}
+	.hl-agent {
+		transform: translate(calc(-100% + 20px), -50%);
+	}
+	.hl-app {
+		transform: translate(-20px, -50%);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.hl-chip,
+	.hl-verb,
+	.hl-call {
+		animation: none;
+	}
+}
