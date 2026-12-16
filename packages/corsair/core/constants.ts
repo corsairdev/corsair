@@ -2392,7 +2392,7 @@ export const ProviderDisplayNames = {
 	lovable: 'Lovable',
 	loyaltylion: 'LoyaltyLion',
 	loyverse: 'Loyverse',
-	l2s: 'L2s',
+	l2s: 'L2S',
 	lucid: 'Lucid',
 	luma: 'Luma',
 	lumos: 'Lumos',
