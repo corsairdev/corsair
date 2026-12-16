@@ -6,9 +6,9 @@ export const EndpointInputSchemas = {
 	'system.info': z.object({}),
 	'system.me': z.object({}),
 	'banners.list': z.object({
-		limit: z.number().int().min(1).max(50).optional(),
+		limit: z.number().int().min(10).max(50).optional(),
 		offset: z.number().int().min(0).optional(),
-		search: z.string().trim().min(1).max(80).optional(),
+		search: z.string().optional(),
 		status: z
 			.string()
 			.regex(/^(exporting|ready|failed)$/)
