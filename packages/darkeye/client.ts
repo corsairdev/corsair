@@ -81,51 +81,9 @@ export function segment(value: string): string {
 	return encodeURIComponent(value);
 }
 
-// A search term under 3 characters is not personal data worth mangling a
-// message for; the `q` field itself is still redacted unconditionally below.
-function redactSearchText(value: unknown, searchText: string): unknown {
-	if (searchText.length < 3) return value;
-	if (typeof value === 'string') {
-		return value.split(searchText).join('[REDACTED]');
-	}
-	if (Array.isArray(value)) {
-		return value.map((item) => redactSearchText(item, searchText));
-	}
-	if (value !== null && typeof value === 'object') {
-		const redacted: Record<string, unknown> = {};
-		for (const [key, item] of Object.entries(value)) {
-			redacted[key] = redactSearchText(item, searchText);
-		}
-		return redacted;
-	}
-	return value;
-}
-
-/**
- * Breach House takes its search text as `q`, which core does not treat as a
- * sensitive query param — so a rethrown `ApiError` would carry the caller's
- * search term (possibly an email address) in `request.query.q`, in `url`,
- * and in any error body or message that echoes it. Rebuild the error with
- * only that term stripped, keeping the status and every rate-limit field —
- * the one rebuild the plugin rules allow.
- */
-function redactSearchEcho(
-	error: ApiError,
-	searchText: string | undefined,
-): ApiError {
-	if (!searchText) return error;
-
-	let url = error.url;
-	try {
-		const parsed = new URL(url);
-		if (parsed.searchParams.has('q')) {
-			parsed.searchParams.set('q', '[REDACTED]');
-			url = parsed.toString();
-		}
-	} catch {
-		url = redactSearchText(url, searchText) as string;
-	}
-
+// Providers can quote, normalize or truncate even a one-character search.
+// Drop the entire echo rather than guessing how it appears in the response.
+function redactSearchEcho(error: ApiError): ApiError {
 	return new ApiError(
 		{
 			...error.request,
@@ -134,13 +92,13 @@ function redactSearchEcho(
 				: error.request.query,
 		},
 		{
-			url,
+			url: error.request.url,
 			ok: false,
 			status: error.status,
 			statusText: error.statusText,
-			body: redactSearchText(error.body, searchText),
+			body: undefined,
 		},
-		redactSearchText(error.message, searchText) as string,
+		`DarkEye search failed (HTTP ${error.status})`,
 		{
 			retryAfter: error.retryAfter,
 			rateLimitReset: error.rateLimitReset,
@@ -159,7 +117,7 @@ function redactSearchEcho(
  * handlers (and core's 401 handling) read, and core has already redacted the
  * credential out of the error it builds — with one exception: a Breach House
  * `q` is the caller's search text, not a credential core redacts, so that
- * term alone is stripped from the rebuilt error (see `redactSearchEcho`).
+ * response text is omitted from the rebuilt error (see `redactSearchEcho`).
  * A transport failure carries neither status nor retry information, so it
  * surfaces as a plain error with no URL or key in the message.
  *
@@ -194,11 +152,7 @@ export async function makeDarkEyeRequest(
 		});
 	} catch (error) {
 		if (error instanceof ApiError) {
-			const searchText = query?.q;
-			throw redactSearchEcho(
-				error,
-				typeof searchText === 'string' ? searchText : undefined,
-			);
+			throw query?.q === undefined ? error : redactSearchEcho(error);
 		}
 		if (error instanceof Error || error instanceof DOMException) {
 			throw new Error('DarkEye request failed', { cause: error });

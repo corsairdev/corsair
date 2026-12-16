@@ -46,7 +46,7 @@ export type DarkEyePluginOptions = {
 	 * HaveIBeenRansom API token, sent as `Authorization: Bearer …` to
 	 * `haveibeenransom.com`. Used only when no stored `api_key` exists for
 	 * the tenant (see the keyBuilder below), and only for the default
-	 * tenant — a named tenant must store its own key.
+	 * tenant without an explicit account selection.
 	 */
 	key?: string;
 	/**
@@ -177,11 +177,12 @@ export function darkeye<const T extends DarkEyePluginOptions>(
 			const configuredKey = isBreachHouse
 				? options.breachhouseKey
 				: options.key;
-			// A key handed to the plugin constructor is the default tenant's:
-			// never lend it to an explicitly named tenant, which has to
-			// resolve its own stored key.
+			// An explicit account must have its own key, even on the default tenant.
 			const key =
-				storedKey || (ctx.tenantId === 'default' ? configuredKey : undefined);
+				storedKey ||
+				(ctx.tenantId === 'default' && !ctx.hasExplicitAccount
+					? configuredKey
+					: undefined);
 
 			if (!key?.trim() || /[\r\n\x00]/.test(key)) {
 				throw new AuthMissingError('darkeye', 'api_key');

@@ -145,11 +145,33 @@ describe('makeDarkEyeRequest', () => {
 		expect(error.request.query?.q).toBe('[REDACTED]');
 		expect(error.url).not.toContain('person@example.com');
 		expect(error.url).not.toContain(encodeURIComponent('person@example.com'));
-		expect(error.body).toEqual({
-			error: 'invalid_token',
-			message: 'Token unknown for [REDACTED]',
-		});
+		expect(error.body).toBeUndefined();
 	});
+
+	it.each(['Q', 'Li', 'Jane  Doe'])(
+		'omits provider echoes for %s',
+		async (q) => {
+			respond(
+				fetchMock,
+				{
+					message: `Unknown query ${q}`,
+					details: [q.trim().replace(/\s+/g, ' ')],
+				},
+				400,
+			);
+			const error = await makeDarkEyeRequest(BREACHHOUSE_KEY, {
+				base: BREACHHOUSE_API_BASE,
+				method: 'GET',
+				path: '/search',
+				query: { q, limit: 5 },
+			}).catch((thrown: unknown) => thrown);
+			if (!(error instanceof ApiError)) throw new Error('Expected ApiError');
+			expect(error.message).toBe('DarkEye search failed (HTTP 400)');
+			expect(error.body).toBeUndefined();
+			expect(error.url).toBe('/search');
+			expect(error.request.query).toEqual({ q: '[REDACTED]', limit: 5 });
+		},
+	);
 
 	it('wraps a transport failure without the URL or key', async () => {
 		fetchMock.mockRejectedValueOnce(new TypeError('fetch failed'));

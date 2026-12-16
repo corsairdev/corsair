@@ -4,6 +4,7 @@ import { darkeye, darkeyeEndpointSchemas } from './index';
 type KeyContextOptions = {
 	operation?: string;
 	tenantId?: string;
+	hasExplicitAccount?: boolean;
 	apiKey?: string | null;
 	breachhouseApiKey?: string | null;
 };
@@ -11,6 +12,7 @@ type KeyContextOptions = {
 function keyContext({
 	operation,
 	tenantId = 'default',
+	hasExplicitAccount = false,
 	apiKey = null,
 	breachhouseApiKey = null,
 }: KeyContextOptions = {}) {
@@ -18,6 +20,7 @@ function keyContext({
 		authType: 'api_key' as const,
 		options: {},
 		tenantId,
+		hasExplicitAccount,
 		meteredOperationId: operation,
 		keys: {
 			get_api_key: jest.fn().mockResolvedValue(apiKey),
@@ -194,7 +197,32 @@ describe('darkeye key builder', () => {
 		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
-	it('never lends the configured key to an explicitly named tenant', async () => {
+	it.each(operations)(
+		'requires a stored key for an explicit account on the default tenant (%s)',
+		async (operation) => {
+			const plugin = darkeye({ key: 'fallback', breachhouseKey: 'fallback' });
+			const selection = {
+				operation,
+				tenantId: 'default',
+				hasExplicitAccount: true,
+			};
+			await expect(
+				buildKey(plugin, keyContext(selection)),
+			).rejects.toBeInstanceOf(AuthMissingError);
+			await expect(
+				buildKey(
+					plugin,
+					keyContext({
+						...selection,
+						apiKey: 'stored',
+						breachhouseApiKey: 'stored',
+					}),
+				),
+			).resolves.toBe('stored');
+		},
+	);
+
+	it('never lends the configured key to a non-default tenant', async () => {
 		const plugin = darkeye({
 			key: 'hibr-from-options',
 			breachhouseKey: 'bh-from-options',
