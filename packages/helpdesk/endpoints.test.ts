@@ -9,6 +9,8 @@ function calls(token = key) {
 	return createCorsair({ plugins: [helpdesk({ key: token })] }).helpdesk.api;
 }
 
+// Fixtures are any JSON value, including malformed provider replies, so the
+// body stays unknown; JSON.stringify accepts every value.
 function json(body: unknown, status = 200): Response {
 	return new Response(JSON.stringify(body), {
 		status,
@@ -140,13 +142,16 @@ describe('HelpDesk read operations', () => {
 	afterEach(() => {
 		global.fetch = original;
 	});
+	// One helper drives every read operation: the fixture, the call's result
+	// and the expected value differ per operation, so they stay unknown and
+	// toEqual compares them structurally.
 	const read = async (
 		path: string,
 		response: unknown,
 		call: () => Promise<unknown>,
 		expected: unknown,
 	) => {
-		const fetch = jest.fn(async (_url: unknown) => json(response));
+		const fetch = jest.fn(async (_url: string | URL | Request) => json(response));
 		global.fetch = fetch;
 		expect(await call()).toEqual(expected);
 		expect(fetch.mock.calls[0]?.[0]).toBe(
@@ -225,7 +230,7 @@ describe('HelpDesk read operations', () => {
 			priority: 0,
 			status: 'open',
 		}));
-		const fetch = jest.fn(async (_url: unknown) => json(rows));
+		const fetch = jest.fn(async (_url: string | URL | Request) => json(rows));
 		global.fetch = fetch;
 		const api = calls();
 		const page = await api.tickets.list({ limit: 100 });

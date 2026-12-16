@@ -32,6 +32,10 @@ export function helpdeskAuthorization(key: string): string {
 	return `Basic ${secret}`;
 }
 
+/**
+ * Returns the provider reply as unknown on purpose: every endpoint parses it
+ * with its own zod output schema, which is where the real type comes from.
+ */
 export async function helpdeskCall(args: {
 	key: string;
 	method: 'GET';
