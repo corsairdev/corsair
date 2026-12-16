@@ -21,7 +21,7 @@ export function ElevationSheet({
 		<figure className="bp-elevation">
 			<div className="bp-elev-stage">
 				<img
-					src="/lab-assets/twa-west-elevation.jpg"
+					src="/lab-assets/twa-west-elevation-ink.png"
 					alt="Measured drawing of the TWA Flight Center’s west elevation: two concrete wing roofs meeting over a central glass entrance."
 					width={3500}
 					height={670}
