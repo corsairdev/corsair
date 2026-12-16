@@ -1,0 +1,733 @@
+{
+  "source": "https://help.airparser.com/public-api/public-api",
+  "fetched": "2026-12-12",
+  "operations": [
+    {
+      "id": "documents.get",
+      "method": "GET",
+      "path": "/docs/{document_id}",
+      "tag": "Other",
+      "summary": "Get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["document_id"]
+      },
+      "output": {
+        "$ref": "Document"
+      }
+    },
+    {
+      "id": "documents.getExtended",
+      "method": "GET",
+      "path": "/docs/{document_id}/extended",
+      "tag": "Other",
+      "summary": "Getextended",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "source": {
+            "type": "string",
+            "enum": ["parsed"],
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["document_id"]
+      },
+      "output": {
+        "$ref": "ExtendedDocument"
+      }
+    },
+    {
+      "id": "documents.list",
+      "method": "GET",
+      "path": "/inboxes/{inbox_id}/docs",
+      "tag": "Other",
+      "summary": "List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inbox_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500,
+            "x-corsair-in": "query"
+          },
+          "from": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "to": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "q": {
+            "type": "string",
+            "x-corsair-in": "query"
+          },
+          "status": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "importing",
+                "new",
+                "converting",
+                "parsing",
+                "parsed",
+                "fail",
+                "fail_pp",
+                "skipped",
+                "skipped_pp",
+                "quota",
+                "exception"
+              ]
+            },
+            "x-corsair-in": "query"
+          }
+        },
+        "required": ["inbox_id"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "Document"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "documents": {
+                "type": "array",
+                "items": {
+                  "$ref": "Document"
+                }
+              },
+              "docs": {
+                "type": "array",
+                "items": {
+                  "$ref": "Document"
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "Document"
+                }
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "Document"
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "documents.parse",
+      "method": "POST",
+      "path": "/inboxes/{inbox_id}/upload-sync",
+      "tag": "Other",
+      "summary": "Parse",
+      "request": "multipart",
+      "response": "json",
+      "timeoutMs": 75000,
+      "input": {
+        "type": "object",
+        "properties": {
+          "inbox_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Document to parse, up to 20 MB."
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": ["inbox_id", "file"]
+      },
+      "output": {
+        "$ref": "SyncDocument"
+      }
+    },
+    {
+      "id": "documents.upload",
+      "method": "POST",
+      "path": "/inboxes/{inbox_id}/upload",
+      "tag": "Other",
+      "summary": "Upload",
+      "request": "multipart",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inbox_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "file": {
+            "type": "string",
+            "format": "binary",
+            "description": "Document to parse, up to 20 MB."
+          },
+          "meta": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": ["inbox_id", "file"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object",
+            "properties": {
+              "doc_id": {
+                "type": "string"
+              },
+              "_id": {
+                "type": "string"
+              },
+              "id": {
+                "type": "string"
+              }
+            },
+            "required": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "inboxes.create",
+      "method": "POST",
+      "path": "/inboxes/create",
+      "tag": "Other",
+      "summary": "Create",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "llm_engine": {
+            "type": "string",
+            "enum": ["text", "vision"]
+          }
+        },
+        "required": ["name"]
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "$ref": "Inbox"
+          }
+        ]
+      }
+    },
+    {
+      "id": "inboxes.delete",
+      "method": "DELETE",
+      "path": "/inboxes/{inbox_id}",
+      "tag": "Other",
+      "summary": "Delete",
+      "request": "none",
+      "response": "empty",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inbox_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["inbox_id"]
+      }
+    },
+    {
+      "id": "inboxes.get",
+      "method": "GET",
+      "path": "/inboxes/{inbox_id}",
+      "tag": "Other",
+      "summary": "Get",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inbox_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          }
+        },
+        "required": ["inbox_id"]
+      },
+      "output": {
+        "$ref": "Inbox"
+      }
+    },
+    {
+      "id": "inboxes.list",
+      "method": "GET",
+      "path": "/inboxes",
+      "tag": "Other",
+      "summary": "List",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "output": {
+        "oneOf": [
+          {
+            "type": "array",
+            "items": {
+              "$ref": "Inbox"
+            }
+          },
+          {
+            "type": "object",
+            "properties": {
+              "inboxes": {
+                "type": "array",
+                "items": {
+                  "$ref": "Inbox"
+                }
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "$ref": "Inbox"
+                }
+              },
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "Inbox"
+                }
+              },
+              "total": {
+                "type": "integer"
+              },
+              "page": {
+                "type": "integer"
+              },
+              "per_page": {
+                "type": "integer"
+              }
+            },
+            "required": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "schemas.clone",
+      "method": "POST",
+      "path": "/inboxes/{inbox_id}/schema-clone",
+      "tag": "Other",
+      "summary": "Clone",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inbox_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "destination_inbox_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": ["inbox_id", "destination_inbox_id"]
+      },
+      "output": {
+        "type": "boolean"
+      }
+    },
+    {
+      "id": "schemas.update",
+      "method": "POST",
+      "path": "/inboxes/{inbox_id}/schema",
+      "tag": "Other",
+      "summary": "Update",
+      "request": "json",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "inbox_id": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "path"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["scalar"]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$",
+                          "maxLength": 100
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 3000
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "string",
+                            "integer",
+                            "decimal",
+                            "boolean",
+                            "date"
+                          ]
+                        },
+                        "default_value": {
+                          "type": "string",
+                          "maxLength": 400
+                        },
+                        "date_format": {
+                          "type": "string"
+                        }
+                      },
+                      "required": ["name", "type"]
+                    }
+                  },
+                  "required": ["type", "data"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["list", "object"]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$",
+                          "maxLength": 100
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 3000
+                        },
+                        "attributes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "pattern": "^[a-z][a-z0-9_]*$",
+                                "maxLength": 100
+                              },
+                              "description": {
+                                "type": "string",
+                                "maxLength": 3000
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "string",
+                                  "integer",
+                                  "decimal",
+                                  "boolean",
+                                  "date"
+                                ]
+                              },
+                              "default_value": {
+                                "type": "string",
+                                "maxLength": 400
+                              },
+                              "date_format": {
+                                "type": "string"
+                              }
+                            },
+                            "required": ["name", "type"]
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": ["name", "attributes"]
+                    }
+                  },
+                  "required": ["type", "data"]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": ["enum"]
+                    },
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string",
+                          "pattern": "^[a-z][a-z0-9_]*$",
+                          "maxLength": 100
+                        },
+                        "description": {
+                          "type": "string",
+                          "maxLength": 3000
+                        },
+                        "values": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "required": ["name", "values"]
+                    }
+                  },
+                  "required": ["type", "data"]
+                }
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": ["inbox_id", "fields"]
+      },
+      "output": {
+        "type": "boolean"
+      }
+    }
+  ],
+  "definitions": {
+    "Document": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "inbox_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "processed_at": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "credits": {
+          "type": "integer"
+        },
+        "json": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": []
+    },
+    "ExtendedDocument": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "inbox_id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "processed_at": {
+          "type": "string"
+        },
+        "filename": {
+          "type": "string"
+        },
+        "credits": {
+          "type": "integer"
+        },
+        "json": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "owner_id": {
+          "type": "string"
+        },
+        "data_text": {
+          "type": "string"
+        },
+        "format": {
+          "type": "string"
+        },
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "prevId": {
+          "type": "string"
+        },
+        "nextId": {
+          "type": "string"
+        }
+      },
+      "required": []
+    },
+    "Inbox": {
+      "type": "object",
+      "properties": {
+        "_id": {
+          "type": "string"
+        },
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "llm_engine": {
+          "type": "string"
+        },
+        "schema": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": []
+    },
+    "SyncDocument": {
+      "type": "object",
+      "properties": {
+        "doc_id": {
+          "type": "string"
+        },
+        "parsing_in_progress": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "content_type": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "created_at": {
+          "type": "string"
+        },
+        "processed_at": {
+          "type": "string"
+        },
+        "json": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      },
+      "required": []
+    }
+  }
+}

@@ -100,6 +100,18 @@ export type HubConnectSessionResult = {
 	projectId: string;
 	environmentId: string;
 	expiresAt?: string;
+	/**
+	 * Apps on this link with no OAuth app yet: the page has the person register
+	 * one first, at `redirectUri`, before they can sign in. Absent when every
+	 * app can sign in straight away (and from Hubs that predate the field).
+	 */
+	setup?: HubConnectSessionSetup;
+};
+
+export type HubConnectSessionSetup = {
+	plugins: string[];
+	/** The redirect URI the person's OAuth app must allow. */
+	redirectUri: string | null;
 };
 
 export type HubListProjectConnectionsInput = {

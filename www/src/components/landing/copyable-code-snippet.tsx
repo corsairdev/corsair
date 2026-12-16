@@ -55,6 +55,7 @@ export function CopyableCodeSnippet({
 			}
 		>
 			<code
+				translate="no"
 				className={
 					inline
 						? 'font-[family-name:var(--font-code)] text-[12px] font-normal leading-none text-foreground md:text-[13px]'

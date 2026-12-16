@@ -1,0 +1,141 @@
+---
+title: "Hubstaff plugin"
+sidebarTitle: "Overview"
+description: "Track Hubstaff time, projects, teams, scheduling and time-off records, and receive signed webhook notifications."
+---
+
+Use **Hubstaff** through Corsair: one client, typed API calls, and incoming webhooks.
+
+The Hubstaff v2 API uses bearer access tokens. Store the personal access token refresh token as refresh_token on a tenant for automatic renewal. A current bearer access token can also be passed as key. Use a Hubstaff credential with read and write permissions for mutation operations.
+
+For webhooks, receive the empty-body X-Hook-Secret verification request over HTTPS and return that header. Store the secret in webhook_signature as a JSON object keyed by webhook ID. Use webhooks.activate after verification. Store organization_id on the tenant. For callbacks without an organization ID use a tenantId query parameter. Signed delivery works with self-hosted processWebhook. Hub delivery needs Hub support.
+
+**What you get:**
+
+- 179 typed API operations
+- 2 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/hubstaff better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/hubstaff better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/hubstaff better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/hubstaff better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { hubstaff } from '@corsair-dev/hubstaff';
+
+export const corsair = createCorsair({
+	plugins: [
+		hubstaff(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Hubstaff API key before the first call: `pnpm corsair setup --plugin=hubstaff --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+hubstaff()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'hubstaff',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List projects for an organization**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hubstaff.api.projects.list({ organization_id: 13, page_limit: 20 });
+```
+
+
+**Create a project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.hubstaff.api.projects.create({ organization_id: 13, name: 'DevSecOps' });
+```
+
+
+See the full list on the [API](/plugins/hubstaff/api) page.
+
+## Webhooks
+
+This plugin registers **2** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/hubstaff/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/hubstaff/api">
+    Every `hubstaff.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/hubstaff/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

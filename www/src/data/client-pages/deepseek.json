@@ -1,0 +1,252 @@
+{
+  "id": "deepseek",
+  "name": "DeepSeek",
+  "signin": {
+    "label": "DeepSeek key",
+    "text": "DeepSeek uses an API key from your own DeepSeek account. Paste it into Corsair when you connect. Your AI client never sees the key.",
+    "warn": "Every DeepSeek chat call spends your own DeepSeek balance. Corsair does not add a limit, so check the balance first."
+  },
+  "compare": null,
+  "noneChecked": "Searched 15 Dec 2026 with Firecrawl. The results were community servers and a DeepSeek client library, and no server run by DeepSeek.",
+  "approval": {
+    "write": {
+      "op": "chat.createCompletion",
+      "label": "Ask a DeepSeek model"
+    }
+  },
+  "stats": {
+    "total": 4,
+    "read": 2,
+    "write": 2,
+    "destructive": 0
+  },
+  "tools": {
+    "user.getBalance": {
+      "label": "Get the account balance",
+      "desc": "Granted and topped-up balance, split by currency.",
+      "risk": "read"
+    },
+    "models.list": {
+      "label": "List models",
+      "desc": "The DeepSeek models your account can use.",
+      "risk": "read"
+    },
+    "chat.createCompletion": {
+      "label": "Ask a DeepSeek model",
+      "desc": "Send a chat to deepseek-chat or deepseek-reasoner. It spends your balance.",
+      "risk": "write"
+    },
+    "anthropic.createMessage": {
+      "label": "Send a Messages API request",
+      "desc": "Call DeepSeek through its Anthropic-compatible Messages API, with a system prompt or thinking mode.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "DeepSeek MCP in Claude: ask a second model from chat",
+      "desc": "Connect DeepSeek to Claude through Corsair: check your balance, list models and ask deepseek-reasoner for a second opinion.",
+      "hero": "Connect your DeepSeek key to Claude and ask a second model for its view without leaving the chat. Claude can check your balance first.",
+      "approvalNote": "Asking a model is a write that spends your DeepSeek balance, and it runs at once in Cautious mode. Use Strict if Claude should ask before each paid call.",
+      "prompts": [
+        {
+          "q": "How much DeepSeek balance do I have left, and in which currency?",
+          "p": "Claude calls Get the account balance and states the granted and topped-up amounts. This read costs nothing.",
+          "uses": ["user.getBalance"]
+        },
+        {
+          "q": "Which DeepSeek models can my account use? Put them in a short table.",
+          "p": "Claude calls List models and shows the names in a table.",
+          "uses": ["models.list"]
+        },
+        {
+          "q": "Give deepseek-reasoner my draft refund policy and ask it to find the three weakest sentences. Show me its answer next to your own.",
+          "p": "Claude calls Ask a DeepSeek model with the draft, then compares the reply with its own review. Each such call costs tokens from your balance.",
+          "uses": ["chat.createCompletion"]
+        }
+      ],
+      "choose": {
+        "none": "We found no MCP server run by DeepSeek as of 15 Dec 2026, so in Claude the choice is Corsair or a community server.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Why would Claude call another model?",
+          "a": "A second model gives you a different view of the same text. You choose when it is worth the cost."
+        },
+        {
+          "q": "Can Claude run up a big DeepSeek bill?",
+          "a": "Each call spends your balance, and Cautious mode lets calls run. Ask Claude for the balance before long jobs, or set your link to Strict."
+        },
+        {
+          "q": "Which DeepSeek models can Claude use here?",
+          "a": "Chat completions take deepseek-chat or deepseek-reasoner. List models shows what your account can use today."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "DeepSeek MCP for Claude Code: a second opinion on your diff",
+      "desc": "Add DeepSeek to Claude Code with Corsair: send a diff to deepseek-reasoner for review while you work in your repo.",
+      "hero": "Add DeepSeek to Claude Code and send a diff or a stack trace to a second model, then read both answers in your terminal.",
+      "approvalNote": "A DeepSeek call is a write that spends your balance, so Cautious mode runs it at once. Choose Strict to approve each review before it is sent.",
+      "prompts": [
+        {
+          "q": "Run git diff main in this repo and ask deepseek-reasoner what could break in production. Tell me where it disagrees with you.",
+          "p": "Claude Code runs the diff in your terminal and calls Ask a DeepSeek model with it. The call spends balance, and the diff leaves your machine.",
+          "uses": ["chat.createCompletion"]
+        },
+        {
+          "q": "Before you send anything long to DeepSeek, check my balance and the models I can use.",
+          "p": "Claude Code calls Get the account balance and List models, then tells you what a long call may cost you.",
+          "uses": ["user.getBalance", "models.list"]
+        },
+        {
+          "q": "Send the stack trace in logs/crash.txt to DeepSeek through the Messages API with thinking mode on, then fix the bug it points to.",
+          "p": "Claude Code reads the file, calls Send a Messages API request, then edits your code. That call draws on your balance.",
+          "uses": ["anthropic.createMessage"]
+        }
+      ],
+      "choose": {
+        "none": "No MCP server run by DeepSeek turned up in a 15 Dec 2026 search, so for Claude Code the options are Corsair or a community server.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Does my code leave my machine?",
+          "a": "Yes. Whatever Claude Code puts in the prompt goes to DeepSeek through Corsair, so leave secrets out of the diff."
+        },
+        {
+          "q": "When is the Messages API call useful?",
+          "a": "DeepSeek offers an Anthropic-compatible Messages API, with system prompts and thinking mode. Use it when you want that format."
+        },
+        {
+          "q": "Can Claude Code switch to DeepSeek for the whole session?",
+          "a": "No. It calls DeepSeek as a tool for one question. Claude Code keeps working on its own model."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "DeepSeek MCP in ChatGPT: compare answers from two models",
+      "desc": "Use DeepSeek in ChatGPT through Corsair: check your balance and ask deepseek-chat or deepseek-reasoner the same question.",
+      "hero": "Add Corsair to ChatGPT, paste a DeepSeek key, and ChatGPT can put the same question to a DeepSeek model and lay the two answers side by side.",
+      "approvalNote": "Each DeepSeek call is a write that spends your balance and runs at once in Cautious mode. Strict makes ChatGPT ask first.",
+      "prompts": [
+        {
+          "q": "What is my DeepSeek balance in each currency?",
+          "p": "ChatGPT calls Get the account balance and lists the amounts. It spends nothing.",
+          "uses": ["user.getBalance"]
+        },
+        {
+          "q": "Ask deepseek-chat to summarise this contract clause in plain words, then compare its summary with yours in a two-column table.",
+          "p": "ChatGPT calls Ask a DeepSeek model, then builds the table. The reply is paid from your balance.",
+          "uses": ["chat.createCompletion"]
+        },
+        {
+          "q": "Which of my DeepSeek models is the reasoning one? Ask it why 91 is not a prime number and show its steps.",
+          "p": "ChatGPT calls List models, then Ask a DeepSeek model with the reasoning model. The reply is paid from your balance.",
+          "uses": ["models.list", "chat.createCompletion"]
+        }
+      ],
+      "choose": {
+        "none": "We found no MCP server run by DeepSeek as of 15 Dec 2026, so Corsair is the way we know to reach DeepSeek from ChatGPT through MCP.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Is this the same as using DeepSeek's own chat app?",
+          "a": "No. ChatGPT sends one prompt to the DeepSeek API as a tool call and shows you the reply. There is no DeepSeek chat history."
+        },
+        {
+          "q": "What does a call cost?",
+          "a": "DeepSeek bills your own account for each call. The balance tool shows what is left."
+        },
+        {
+          "q": "Can ChatGPT keep a long DeepSeek conversation?",
+          "a": "Each call carries the messages ChatGPT sends with it. Long threads mean larger prompts and a higher bill."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "DeepSeek MCP in Cursor / Grok Build: a model to cross-check your code",
+      "desc": "Add DeepSeek to Cursor / Grok Build with Corsair: send a function to deepseek-reasoner and compare its review with the agent's.",
+      "hero": "Add DeepSeek to Cursor / Grok Build and let the agent cross-check a function or a test with a second model, while you stay in your editor.",
+      "approvalNote": "A call to DeepSeek is only a write, so it runs at once in Cautious mode and spends your balance. Strict asks before each one.",
+      "prompts": [
+        {
+          "q": "Send the function in src/billing/proration.ts to deepseek-reasoner and ask for edge cases my tests miss. Add the good ones to the test file.",
+          "p": "Cursor calls Ask a DeepSeek model with the function, then writes new test cases in your project. Your balance pays for this call.",
+          "uses": ["chat.createCompletion"]
+        },
+        {
+          "q": "Before the code review in this project starts, which DeepSeek models can I use and what is left on my balance?",
+          "p": "Cursor calls List models and Get the account balance and answers in two lines.",
+          "uses": ["models.list", "user.getBalance"]
+        },
+        {
+          "q": "Use the Messages API format to ask DeepSeek for a commit message for the staged diff, and keep it under 72 characters.",
+          "p": "Cursor runs git diff --staged in the terminal, calls Send a Messages API request and shows the message. Your balance pays for this call.",
+          "uses": ["anthropic.createMessage"]
+        }
+      ],
+      "choose": {
+        "none": "A 15 Dec 2026 search found no MCP server run by DeepSeek, so in Cursor the options are Corsair or a community server.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Will Cursor send my whole repo to DeepSeek?",
+          "a": "No. It sends only the text the agent puts in the call. Check the prompt if the function pulls in private code."
+        },
+        {
+          "q": "Why use DeepSeek as a tool when Cursor has its own models?",
+          "a": "A second model can catch what the first misses. Whether that is worth the cost is your call."
+        },
+        {
+          "q": "Can I limit how often the agent calls DeepSeek?",
+          "a": "Yes, with Strict mode, where you approve every call. Read mode refuses them all."
+        }
+      ]
+    },
+    "codex": {
+      "title": "DeepSeek MCP in Codex: cheap second opinions in the terminal",
+      "desc": "Add DeepSeek to Codex with Corsair: ask deepseek-reasoner to review a patch or explain a failing test from your terminal.",
+      "hero": "Add DeepSeek to Codex and ask a second model to review a patch or explain a failing test, right from the terminal session.",
+      "approvalNote": "DeepSeek calls spend balance but count as writes, so Cautious mode runs them without asking. Pick Strict if you want a prompt each time.",
+      "prompts": [
+        {
+          "q": "Run the failing test in tests/test_retry.py and ask deepseek-reasoner why it fails. Give me its answer and a fix.",
+          "p": "Codex runs the test in your terminal, calls Ask a DeepSeek model with the output, then proposes a patch. This call uses some of your balance.",
+          "uses": ["chat.createCompletion"]
+        },
+        {
+          "q": "Check my DeepSeek balance before you start the review of this branch.",
+          "p": "Codex calls Get the account balance and tells you the amount. Nothing is charged for this check.",
+          "uses": ["user.getBalance"]
+        },
+        {
+          "q": "Ask DeepSeek through the Messages API to rewrite the README section about install steps, and save the result to docs/install.md.",
+          "p": "Codex calls Send a Messages API request, then writes the file in your repo. This call uses some of your balance.",
+          "uses": ["anthropic.createMessage"]
+        }
+      ],
+      "choose": {
+        "none": "No DeepSeek-run MCP server was found on 15 Dec 2026, so for Codex we know of Corsair and community servers only.",
+        "picks": []
+      },
+      "faq": [
+        {
+          "q": "Does Codex use DeepSeek for its own thinking?",
+          "a": "No. Codex keeps its own model and calls DeepSeek as a tool for the questions you ask."
+        },
+        {
+          "q": "Can I see what Codex sent to DeepSeek?",
+          "a": "Yes. Corsair applies your mode to each call, and in Strict mode the approval link shows the exact arguments first."
+        },
+        {
+          "q": "Which key does Codex use?",
+          "a": "None. The DeepSeek key lives in Corsair, and Codex signs in to the same link as your other clients."
+        }
+      ]
+    }
+  }
+}

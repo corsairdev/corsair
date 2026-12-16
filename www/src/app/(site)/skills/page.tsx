@@ -39,7 +39,7 @@ const HOW = [
 	},
 	{
 		title: 'Paste one prompt into your agent',
-		body: 'Corsair gives you the prompt. Your agent saves the skill, runs it once and, for daily jobs, sets the schedule.',
+		body: 'Corsair gives you the prompt. Your agent runs it once. Accounts with a Corsair repo also save the skill and, for daily jobs, set the schedule.',
 	},
 ] as const;
 
@@ -76,7 +76,7 @@ export default async function SkillsPage() {
 			<PageHero
 				eyebrow="Skills"
 				title="Jobs your agent can start on today"
-				lede="A skill is a job your agent does with your apps, once or every morning. Pick one, connect the apps it needs, and paste the prompt Corsair gives you into Claude, ChatGPT, Cursor or Codex. Every agent on your URL can run it after that."
+				lede="A skill is a job your agent does with your apps, once or every morning. Pick one, connect the apps it needs, and paste the prompt Corsair gives you into Claude, ChatGPT, Cursor or Codex. With a Corsair repo, every agent on your URL can run it after that."
 				width="wide"
 			>
 				<nav
@@ -119,9 +119,9 @@ export default async function SkillsPage() {
 
 			<Section id="your-own" title="Or teach it your own">
 				<Lede>
-					Tell any agent on your URL &quot;save this as a skill&quot; and
-					Corsair keeps it for every agent you connect. Change it later and the
-					old versions stay in its history.
+					With a Corsair repo, tell any agent on your URL &quot;save this as a
+					skill&quot; and Corsair keeps it for every agent you connect. Change
+					it later and the old versions stay in its history.
 				</Lede>
 			</Section>
 

@@ -1,0 +1,2244 @@
+---
+title: "Justworks API reference"
+sidebarTitle: "API"
+description: "API reference for the Justworks plugin in Corsair: every `justworks.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Company
+
+### get
+
+`company.get`
+
+Returns data about the current company. | Scope | Enforcement | Level | | ----- | ------ | ---- | | company.basic:read | `REQUIRED` | Endpoint | | company.detail:read | _OPTIONAL_ | Field | **See response field descriptions for details about field level requirements.**; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.company.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  display_name?: string | null,
+  legal_name?: string | null,
+  tax_id?: string | null,
+  country_data?: {
+    US?: {
+      structure?: string | null
+    } | null
+  } | null,
+  addresses?: {
+    type?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    zone_code?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null
+  }[] | null,
+  phones?: {
+    type?: string | null,
+    phone?: string | null
+  }[] | null,
+  departments?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null,
+  offices?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      type?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      zone_code?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getBusinessInfo
+
+`company.getBusinessInfo`
+
+Returns the current company's verified business information. | Scope | Status | Info | | ----- | ------ | ---- | | company.detail:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.company.getBusinessInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  officers?: {
+    name?: string | null,
+    titles?: string[] | null
+  }[] | null,
+  entity_identifiers?: {
+    state?: string | null,
+    issue_date?: string | null,
+    file_number?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Custom Fields
+
+### list
+
+`customFields.list`
+
+List custom fields for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | company.detail:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.customFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    category?: string | null,
+    type?: string | null,
+    cardinality?: string | null,
+    label?: string | null,
+    options?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listValues
+
+`customFields.listValues`
+
+List custom field values for a given member ID for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | member.detail:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.customFields.listValues({ member_id: 'member_01j6ffn569w683aptpakmzjya1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `string` | Yes | Prefixed ULID identifier for a member. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    values?: string[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Deductions
+
+### cancel
+
+`deductions.cancel`
+
+Cancel one or more deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:write | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.justworks.api.deductions.cancel({
+	deduction_ids: ['REG'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deduction_ids` | `string[]` | Yes | Unique identifiers of the deductions to cancel. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    deduction_id?: string | null,
+    member_id?: string | null,
+    success?: boolean | null,
+    error_message?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`deductions.create`
+
+Create one or more deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:write | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.deductions.create({
+	items: [{
+		member_id: 'member_01j6ffn569w683aptpakmzjya1',
+		deduction_type_code: '401k_pretax',
+		frequency: 'every_paycheck',
+		description: '401(k) (pretax)',
+		amount_type: 'fixed',
+		amount: 35000,
+		start_date: '2024-01-01',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | Deductions to create. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  operation_id?: string,
+  member_id: string,
+  deduction_type_code: string,
+  frequency: one_time | every_paycheck | first | second | first_second | regular | split_month | split_year | never,
+  description: string,
+  currency?: string,
+  amount_type: fixed | percent,
+  amount: number,
+  start_date: string,
+  end_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    operation_id?: string | null,
+    deduction_id?: string | null,
+    member_id?: string | null,
+    success?: boolean | null,
+    error_message?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`deductions.list`
+
+List deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.deductions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deduction_type` | `string` | No | Deduction Type |
+| `frequency` | `string` | No | Frequency |
+| `description` | `string` | No | Description |
+| `member_id` | `string` | No | Prefixed ULID identifier for a member. |
+| `cursor` | `string` | No | Opaque pagination cursor. |
+| `limit` | `number` | No | Limit |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    member_id?: string | null,
+    deduction_type_code?: string | null,
+    frequency?: string | null,
+    description?: string | null,
+    currency?: string | null,
+    amount_type?: string | null,
+    amount?: number | null,
+    start_date?: string | null,
+    end_date?: string | null
+  }[] | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`deductions.update`
+
+Update one or more deductions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:write | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.deductions.update({
+	items: [{ deduction_id: 'REG' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | Deductions to update. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  deduction_id: string,
+  deduction_type_code?: string,
+  frequency?: one_time | every_paycheck | first | second | first_second | regular | split_month | split_year | never,
+  description?: string,
+  amount_type?: fixed | percent,
+  currency?: string,
+  amount?: number,
+  start_date?: string,
+  end_date?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    operation_id?: string | null,
+    deduction_id?: string | null,
+    member_id?: string | null,
+    success?: boolean | null,
+    error_message?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Deduction Types
+
+### list
+
+`deductionTypes.list`
+
+List deduction types for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | deductions:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.deductionTypes.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    code?: string | null,
+    description?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Members
+
+### create
+
+`members.create`
+
+Creates a new member in the current company. Only US/domestic employees are currently supported; international members are not available through this endpoint. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member:write | `REQUIRED` | Endpoint | | member.basic:read | `REQUIRED` | Endpoint | Returns the saved member using the same field permissions as GET member. Additional member read scopes control access to protected response fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.members.create({
+	body: {
+		first_name: 'Jane',
+		member_type: 'employee_full_time',
+		compensation_amount: 7500000,
+		compensation_type: 'salary',
+		exemption_status: 'exempt',
+		worker_type: 'non-manual',
+		work_days: ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+		last_name: 'Doe',
+		work_email: 'jane.doe@example.com',
+		start_date: '2026-08-01',
+		job_title: 'Software Engineer',
+		recipient_email: 'work_email',
+		send_now: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name: string,
+  last_name: string,
+  work_email: string,
+  home_email?: string,
+  start_date: string,
+  job_title: string,
+  department_id?: string,
+  recipient_email: work_email | home_email,
+  manager_id?: string,
+  office_id?: string,
+  message?: string,
+  send_now: boolean,
+  ats_candidate_id?: string,
+  member_type: employee_full_time,
+  compensation_amount: number,
+  compensation_type: salary | hourly,
+  exemption_status: exempt | nonexempt,
+  worker_type: manual | non-manual,
+  work_days: (sunday | monday | tuesday | wednesday | thursday | friday | saturday)[]
+} | {
+  first_name: string,
+  last_name: string,
+  work_email: string,
+  home_email?: string,
+  start_date: string,
+  job_title: string,
+  department_id?: string,
+  recipient_email: work_email | home_email,
+  manager_id?: string,
+  office_id?: string,
+  message?: string,
+  send_now: boolean,
+  ats_candidate_id?: string,
+  member_type: contractor,
+  prepaid_amount_ytd?: number,
+  show_in_directory?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  work_id?: string | null,
+  name?: {
+    full_preferred_name?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    additional_names?: string | null,
+    preferred_name?: string | null
+  } | null,
+  type?: string | null,
+  active?: boolean | null,
+  job_title?: string | null,
+  sex_assigned_at_birth?: string | null,
+  date_of_birth?: string | null,
+  emails?: {
+    type?: string | null,
+    email?: string | null
+  }[] | null,
+  phones?: {
+    type?: string | null,
+    phone?: string | null
+  }[] | null,
+  addresses?: {
+    type?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    zone_code?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null
+  }[] | null,
+  current_pay_frequency?: string | null,
+  current_pay?: {
+    pay_rate?: number | null,
+    country_data?: {
+      US?: {
+        flsa_status?: string | null
+      } | null
+    } | null,
+    effective_date?: string | null,
+    pay_basis?: string | null,
+    pay_currency?: string | null
+  } | null,
+  pay_history?: {
+    pay_rate?: number | null,
+    country_data?: {
+      US?: {
+        flsa_status?: string | null
+      } | null
+    } | null,
+    effective_date?: string | null,
+    pay_basis?: string | null,
+    pay_currency?: string | null
+  }[] | null,
+  current_employment?: {
+    status?: string | null,
+    type?: string | null,
+    effective_date?: string | null,
+    job_title?: string | null
+  } | null,
+  employment_history?: {
+    status?: string | null,
+    type?: string | null,
+    effective_date?: string | null,
+    job_title?: string | null
+  }[] | null,
+  employment_location_type?: string | null,
+  department?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  office?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      type?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      zone_code?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  manager?: {
+    id?: string | null,
+    full_preferred_name?: string | null
+  } | null,
+  partner_settings?: {
+  } | null,
+  date_added_to_justworks?: string | null,
+  employment_start_date?: string | null,
+  employment_termination_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  pronouns?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`members.get`
+
+Get a member by ID within the current company. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member.basic:read | `REQUIRED` | Endpoint | | member.detail:read | _OPTIONAL_ | Field | | member.dob:read | _OPTIONAL_ | Field | | member.sex:read | _OPTIONAL_ | Field | | member.employment:read | _OPTIONAL_ | Field | | member.pay:read | _OPTIONAL_ | Field | **See response field descriptions for details about field level requirements.**; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.members.get({ member_id: 'member_01j6ffn569w683aptpakmzjya1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `string` | Yes | Prefixed ULID identifier for a member. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  work_id?: string | null,
+  name?: {
+    full_preferred_name?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    additional_names?: string | null,
+    preferred_name?: string | null
+  } | null,
+  type?: string | null,
+  active?: boolean | null,
+  job_title?: string | null,
+  sex_assigned_at_birth?: string | null,
+  date_of_birth?: string | null,
+  emails?: {
+    type?: string | null,
+    email?: string | null
+  }[] | null,
+  phones?: {
+    type?: string | null,
+    phone?: string | null
+  }[] | null,
+  addresses?: {
+    type?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    zone_code?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null
+  }[] | null,
+  current_pay_frequency?: string | null,
+  current_pay?: {
+    pay_rate?: number | null,
+    country_data?: {
+      US?: {
+        flsa_status?: string | null
+      } | null
+    } | null,
+    effective_date?: string | null,
+    pay_basis?: string | null,
+    pay_currency?: string | null
+  } | null,
+  pay_history?: {
+    pay_rate?: number | null,
+    country_data?: {
+      US?: {
+        flsa_status?: string | null
+      } | null
+    } | null,
+    effective_date?: string | null,
+    pay_basis?: string | null,
+    pay_currency?: string | null
+  }[] | null,
+  current_employment?: {
+    status?: string | null,
+    type?: string | null,
+    effective_date?: string | null,
+    job_title?: string | null
+  } | null,
+  employment_history?: {
+    status?: string | null,
+    type?: string | null,
+    effective_date?: string | null,
+    job_title?: string | null
+  }[] | null,
+  employment_location_type?: string | null,
+  department?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  office?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      type?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      zone_code?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  manager?: {
+    id?: string | null,
+    full_preferred_name?: string | null
+  } | null,
+  partner_settings?: {
+  } | null,
+  date_added_to_justworks?: string | null,
+  employment_start_date?: string | null,
+  employment_termination_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  pronouns?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`members.list`
+
+Returns a list of the current company's members. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member.basic:read | `REQUIRED` | Endpoint | | member.detail:read | _OPTIONAL_ | Field | | member.dob:read | _OPTIONAL_ | Field | | member.sex:read | _OPTIONAL_ | Field | | member.employment:read | _OPTIONAL_ | Field | | member.pay:read | _OPTIONAL_ | Field | **See response field descriptions for details about field level requirements.**; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.members.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Prefixed ULID identifier for a member. |
+| `limit` | `number` | No | Limit |
+| `status` | `active \| terminated` | No | — |
+| `updated_at` | `string` | No | Date format: YYYY-MM-DD |
+| `updated_at_gt` | `string` | No | Date format: YYYY-MM-DD |
+| `updated_at_gte` | `string` | No | Date format: YYYY-MM-DD |
+| `updated_at_lt` | `string` | No | Date format: YYYY-MM-DD |
+| `updated_at_lte` | `string` | No | Date format: YYYY-MM-DD |
+| `updated_at_ne` | `string` | No | Date format: YYYY-MM-DD |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    company_id?: string | null,
+    work_id?: string | null,
+    name?: {
+      full_preferred_name?: string | null,
+      given_name?: string | null,
+      family_name?: string | null,
+      additional_names?: string | null,
+      preferred_name?: string | null
+    } | null,
+    type?: string | null,
+    active?: boolean | null,
+    job_title?: string | null,
+    sex_assigned_at_birth?: string | null,
+    date_of_birth?: string | null,
+    emails?: {
+      type?: string | null,
+      email?: string | null
+    }[] | null,
+    phones?: {
+      type?: string | null,
+      phone?: string | null
+    }[] | null,
+    addresses?: {
+      type?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      zone_code?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    }[] | null,
+    current_pay_frequency?: string | null,
+    current_pay?: {
+      pay_rate?: number | null,
+      country_data?: {
+        US?: {
+          flsa_status?: string | null
+        } | null
+      } | null,
+      effective_date?: string | null,
+      pay_basis?: string | null,
+      pay_currency?: string | null
+    } | null,
+    pay_history?: {
+      pay_rate?: number | null,
+      country_data?: {
+        US?: {
+          flsa_status?: string | null
+        } | null
+      } | null,
+      effective_date?: string | null,
+      pay_basis?: string | null,
+      pay_currency?: string | null
+    }[] | null,
+    current_employment?: {
+      status?: string | null,
+      type?: string | null,
+      effective_date?: string | null,
+      job_title?: string | null
+    } | null,
+    employment_history?: {
+      status?: string | null,
+      type?: string | null,
+      effective_date?: string | null,
+      job_title?: string | null
+    }[] | null,
+    employment_location_type?: string | null,
+    department?: {
+      id?: string | null,
+      name?: string | null
+    } | null,
+    office?: {
+      id?: string | null,
+      name?: string | null,
+      address?: {
+        type?: string | null,
+        line1?: string | null,
+        line2?: string | null,
+        city?: string | null,
+        zone_code?: string | null,
+        postal_code?: string | null,
+        country_code?: string | null
+      } | null
+    } | null,
+    manager?: {
+      id?: string | null,
+      full_preferred_name?: string | null
+    } | null,
+    partner_settings?: {
+    } | null,
+    date_added_to_justworks?: string | null,
+    employment_start_date?: string | null,
+    employment_termination_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    pronouns?: string | null
+  }[] | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`members.update`
+
+Update a member's job title, department, manager, preferred name, pronouns, or date of birth within the current company. | Scope | Enforcement | Level | | ----- | ------ | ---- | | member:write | `REQUIRED` | Endpoint | | member.basic:read | `REQUIRED` | Endpoint | Returns the saved member using the same field permissions as GET member. Additional member read scopes control access to protected response fields.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.members.update({ member_id: 'member_01j6ffn569w683aptpakmzjya1', job_title: 'Software Engineer' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `string` | Yes | Prefixed ULID identifier for a member. |
+| `job_title` | `string` | No | Job title for the member. |
+| `department_id` | `string` | No | Canonical department ID. |
+| `manager_id` | `string` | No | Canonical member ID of the member's manager. |
+| `preferred_name` | `string` | No | Preferred first name of the member, used in place of the given name. |
+| `pronouns` | `string` | No | Pronouns of the member, as free text. |
+| `date_of_birth` | `string` | No | Date of birth of the member. Must not be in the future. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  company_id?: string | null,
+  work_id?: string | null,
+  name?: {
+    full_preferred_name?: string | null,
+    given_name?: string | null,
+    family_name?: string | null,
+    additional_names?: string | null,
+    preferred_name?: string | null
+  } | null,
+  type?: string | null,
+  active?: boolean | null,
+  job_title?: string | null,
+  sex_assigned_at_birth?: string | null,
+  date_of_birth?: string | null,
+  emails?: {
+    type?: string | null,
+    email?: string | null
+  }[] | null,
+  phones?: {
+    type?: string | null,
+    phone?: string | null
+  }[] | null,
+  addresses?: {
+    type?: string | null,
+    line1?: string | null,
+    line2?: string | null,
+    city?: string | null,
+    zone_code?: string | null,
+    postal_code?: string | null,
+    country_code?: string | null
+  }[] | null,
+  current_pay_frequency?: string | null,
+  current_pay?: {
+    pay_rate?: number | null,
+    country_data?: {
+      US?: {
+        flsa_status?: string | null
+      } | null
+    } | null,
+    effective_date?: string | null,
+    pay_basis?: string | null,
+    pay_currency?: string | null
+  } | null,
+  pay_history?: {
+    pay_rate?: number | null,
+    country_data?: {
+      US?: {
+        flsa_status?: string | null
+      } | null
+    } | null,
+    effective_date?: string | null,
+    pay_basis?: string | null,
+    pay_currency?: string | null
+  }[] | null,
+  current_employment?: {
+    status?: string | null,
+    type?: string | null,
+    effective_date?: string | null,
+    job_title?: string | null
+  } | null,
+  employment_history?: {
+    status?: string | null,
+    type?: string | null,
+    effective_date?: string | null,
+    job_title?: string | null
+  }[] | null,
+  employment_location_type?: string | null,
+  department?: {
+    id?: string | null,
+    name?: string | null
+  } | null,
+  office?: {
+    id?: string | null,
+    name?: string | null,
+    address?: {
+      type?: string | null,
+      line1?: string | null,
+      line2?: string | null,
+      city?: string | null,
+      zone_code?: string | null,
+      postal_code?: string | null,
+      country_code?: string | null
+    } | null
+  } | null,
+  manager?: {
+    id?: string | null,
+    full_preferred_name?: string | null
+  } | null,
+  partner_settings?: {
+  } | null,
+  date_added_to_justworks?: string | null,
+  employment_start_date?: string | null,
+  employment_termination_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  pronouns?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Payrolls
+
+### list
+
+`payrolls.list`
+
+List payrolls for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | payroll:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.payrolls.list({ start_date: '2021-01-01', end_date: '2021-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Processing start date |
+| `end_date` | `string` | Yes | Processing end date |
+| `limit` | `number` | No | Limit |
+| `cursor` | `string` | No | Opaque pagination cursor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    debit_date?: string | null,
+    pay_date?: string | null,
+    payment_method?: string | null,
+    company_debit?: number | null,
+    currency?: string | null,
+    gross_pay?: number | null,
+    net_pay?: number | null,
+    employee_taxes?: number | null,
+    employer_taxes?: number | null
+  }[] | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### listFees
+
+`payrolls.listFees`
+
+List fees for a given payroll ID for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | payroll:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.payrolls.listFees({ payroll_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_id` | `string` | Yes | Payroll ID |
+| `limit` | `number` | No | Limit |
+| `cursor` | `string` | No | Opaque pagination cursor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    reference_type?: string | null,
+    reference_id?: string | null,
+    member_id?: string | null,
+    name?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    type?: string | null
+  }[] | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Paystubs
+
+### get
+
+`paystubs.get`
+
+Get a paystub within the current company by ID. | Scope | Status | Info | | ----- | ------ | ---- | | paystub:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.paystubs.get({ paystub_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paystub_id` | `string` | Yes | Paystub ID |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  paystub_id?: string | null,
+  member_id?: string | null,
+  pay_period_start?: string | null,
+  pay_period_end?: string | null,
+  pay_date?: string | null,
+  currency?: string | null,
+  gross_pay?: number | null,
+  net_pay?: number | null,
+  pay_group?: string | null,
+  earnings?: {
+    name?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    type?: string | null
+  }[] | null,
+  employee_deductions?: {
+    name?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    type?: string | null,
+    category?: string | null,
+    source_deduction_id?: string | null
+  }[] | null,
+  employer_contributions?: {
+    name?: string | null,
+    amount?: number | null,
+    currency?: string | null,
+    type?: string | null,
+    category?: string | null
+  }[] | null,
+  minutes_worked?: number | null,
+  minutes_not_worked?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`paystubs.list`
+
+List paystubs for a given payroll ID for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | paystub:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.paystubs.list({ payroll_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payroll_id` | `string` | Yes | Payroll ID |
+| `limit` | `number` | No | Limit |
+| `cursor` | `string` | No | Opaque pagination cursor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    paystub_id?: string | null,
+    member_id?: string | null,
+    pay_period_start?: string | null,
+    pay_period_end?: string | null,
+    pay_date?: string | null,
+    currency?: string | null,
+    gross_pay?: number | null,
+    net_pay?: number | null,
+    pay_group?: string | null
+  }[] | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Subscriptions
+
+### list
+
+`subscriptions.list`
+
+List subscriptions for the current company. | Scope | Status | Info | | ----- | ------ | ---- | | subscriptions:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.subscriptions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include_expired` | `boolean` | No | Whether to include expired subscriptions in the response. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    company_id?: string | null,
+    product_name?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    status?: string | null,
+    discounts?: {
+      id?: string | null,
+      name?: string | null,
+      amount?: {
+        employee_full_time?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        employee_part_time?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        employee_any?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        administrator?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        workplace?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        company?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        intl_contractor?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        contractor?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null,
+        vendor_company?: {
+          tier_1?: string | null,
+          tier_2?: string | null,
+          consumable_unit_price?: string | null,
+          consumable_initial_counts?: number | null,
+          consumable_current_counts?: number | null,
+          flat?: string | null
+        } | null
+      } | null,
+      strategy?: string | null,
+      rule_type?: string | null,
+      start_date?: string | null,
+      end_date?: string | null
+    }[] | null,
+    prices?: {
+      type?: string | null,
+      style?: string | null,
+      amount?: string | null
+    }[] | null,
+    add_ons?: {
+      id?: string | null,
+      company_id?: string | null,
+      product_name?: string | null,
+      start_date?: string | null,
+      end_date?: string | null,
+      status?: string | null,
+      discounts?: {
+        id?: string | null,
+        name?: string | null,
+        amount?: {
+          employee_full_time?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          employee_part_time?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          employee_any?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          administrator?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          workplace?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          company?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          intl_contractor?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          contractor?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null,
+          vendor_company?: {
+            tier_1?: string | null,
+            tier_2?: string | null,
+            consumable_unit_price?: string | null,
+            consumable_initial_counts?: number | null,
+            consumable_current_counts?: number | null,
+            flat?: string | null
+          } | null
+        } | null,
+        strategy?: string | null,
+        rule_type?: string | null,
+        start_date?: string | null,
+        end_date?: string | null
+      }[] | null,
+      prices?: {
+        type?: string | null,
+        style?: string | null,
+        amount?: string | null
+      }[] | null,
+      add_ons?: (recursive)[] | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Time Off Balances
+
+### createReport
+
+`timeOffBalances.createReport`
+
+Generate a time off balance report for the current company. Generating a report does not grant access to its balances; visibility is checked when retrieving the report. **Company token:** Can generate reports for the token's company. **Member token:** Can generate reports for the token's company, including reports for other members. Retrieving a report returns only visible balances. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.timeOffBalances.createReport({ as_of_date: '2024-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `as_of_date` | `string` | No | Date to calculate balances as of. |
+| `member_id` | `string` | No | Filter the report to a specific member. |
+| `policy_id` | `string` | No | Filter the report to a specific policy. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  report_id?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### getReport
+
+`timeOffBalances.getReport`
+
+Get a page of a time off balance report, including only balances visible to the caller. Pending reports and reports with no visible balances return their status and message with no balance items. **Company token:** Can view balances in the report for any member of the token's company. Balances for unknown members or members of another company are omitted. **Member token:** Returns balances for the caller, members they manage with `manage_paid_time_off`, or any company member with `manage_all_paid_time_off`. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.timeOffBalances.getReport({ report_id: 'REG' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `report_id` | `string` | Yes | Report ID |
+| `limit` | `number` | No | Maximum number of balances to return per page. |
+| `cursor` | `string` | No | Opaque pagination cursor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    available?: number | null,
+    member_id?: string | null,
+    policy_id?: string | null,
+    unit_type?: string | null,
+    used?: number | null
+  }[] | null,
+  next_cursor?: string | null,
+  message?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Time Off Policies
+
+### list
+
+`timeOffPolicies.list`
+
+List time off policies for the current company by effective date, newest first. Policies with the same effective date are ordered by ID descending. **Company token:** Returns policies for the token's company. **Member token:** Returns policies assigned to the member for a current or future period. Managers with `manage_paid_time_off` can also view policies with current or future assignments to their direct and indirect reports. Admins with `manage_all_paid_time_off` can view all company policies. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.timeOffPolicies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `active \| inactive` | No | `active`: policy has not ended, including policies with a future effective date. `inactive`: policy has ended. |
+| `limit` | `number` | No | Limit |
+| `cursor` | `string` | No | Opaque pagination cursor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    status?: string | null,
+    effective_date?: string | null,
+    deactivation_date?: string | null
+  }[] | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Time Off Requests
+
+### approve
+
+`timeOffRequests.approve`
+
+Approve a time off request for the current company. Also supports correcting a previously declined request back to approved. **Company token:** Not currently supported. **Member token:** Admins with `manage_all_paid_time_off` can approve requests for members of their company. Managers with `manage_paid_time_off` can approve requests for their direct and indirect reports. The authenticated member is recorded as the reviewer when the approval changes the request. Returns the authoritative time off request. Repeating an approval returns the current request without changing notes, reviewer or timestamps. Review notes are optional; private_review_note is an internal review note. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.timeOffRequests.approve({ request_id: 'REG', review_note: 'Approved after confirming coverage with the team.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Time Off Request ID |
+| `review_note` | `string` | No | Optional employee-facing note explaining why the request is approved. |
+| `private_review_note` | `string` | No | Optional internal review note. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  policy_id?: string | null,
+  member_id?: string | null,
+  amount?: number | null,
+  unit_type?: string | null,
+  notes?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  review_note?: string | null,
+  private_review_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### cancel
+
+`timeOffRequests.cancel`
+
+Cancel a time off request. **Company token:** Cancels a request for any member of the token's company. **Member token:** Admins with `manage_all_paid_time_off` can cancel requests for all members. Managers with `manage_paid_time_off` can cancel their direct and indirect reports' requests. Other members cannot cancel requests. Requested requests can be cancelled. Approved requests can be cancelled only before their start date, in America/New_York. Declined, deleted, and manual requests return 409. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.justworks.api.timeOffRequests.cancel({ request_id: 'e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | UUID with an optional -torq suffix. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  policy_id?: string | null,
+  member_id?: string | null,
+  amount?: number | null,
+  unit_type?: string | null,
+  notes?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  review_note?: string | null,
+  private_review_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### decline
+
+`timeOffRequests.decline`
+
+Decline a time off request for the current company. Also supports correcting a previously approved request back to declined. **Company token:** Not currently supported. **Member token:** Admins with `manage_all_paid_time_off` can decline requests for members of their company. Managers with `manage_paid_time_off` can decline requests for their direct and indirect reports. The authenticated member is recorded as the reviewer when the decline changes the request. Returns the authoritative time off request. Repeating a decline returns the current request without changing notes, reviewer or timestamps. Review notes are optional; private_review_note is an internal review note. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.timeOffRequests.decline({ request_id: 'REG', review_note: 'Declined because the requested dates overlap with a company blackout period.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | Time Off Request ID |
+| `review_note` | `string` | No | Optional employee-facing note explaining why the request is declined. |
+| `private_review_note` | `string` | No | Optional internal review note. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  policy_id?: string | null,
+  member_id?: string | null,
+  amount?: number | null,
+  unit_type?: string | null,
+  notes?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  review_note?: string | null,
+  private_review_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`timeOffRequests.get`
+
+Get a time off request by ID. **Company token:** Returns a request for the token's company. **Member token:** Returns the member's own request and others visible through their time off permissions. Managers with `manage_paid_time_off` can view their direct and indirect reports' requests. Admins with `manage_all_paid_time_off` can view requests for all members. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.timeOffRequests.get({ request_id: 'e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | UUID with an optional -torq suffix. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  policy_id?: string | null,
+  member_id?: string | null,
+  amount?: number | null,
+  unit_type?: string | null,
+  notes?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  review_note?: string | null,
+  private_review_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### list
+
+`timeOffRequests.list`
+
+List time off requests for the current company. **Company token:** Returns requests for the token's company. **Member token:** Returns the member's own requests and others visible through their time off permissions. Managers with `manage_paid_time_off` can view their direct and indirect reports' requests. Admins with `manage_all_paid_time_off` can view requests for all members. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:read | `REQUIRED` | Endpoint level requirement. |; supports a scoped API key or OAuth access token.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.timeOffRequests.list({ start_date: '2021-01-01', end_date: '2021-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date` | `string` | Yes | Start Date |
+| `end_date` | `string` | Yes | End date. Must be on or after `start_date`. |
+| `member_id` | `string` | No | Prefixed ULID identifier for a member. |
+| `policy_id` | `string` | No | UUID with an optional -topl suffix. |
+| `status` | `requested \| approved \| declined \| cancelled \| deleted \| manual` | No | — |
+| `limit` | `number` | No | Limit |
+| `cursor` | `string` | No | Opaque pagination cursor. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  items?: {
+    id?: string | null,
+    policy_id?: string | null,
+    member_id?: string | null,
+    amount?: number | null,
+    unit_type?: string | null,
+    notes?: string | null,
+    start_date?: string | null,
+    end_date?: string | null,
+    status?: string | null,
+    review_note?: string | null,
+    private_review_note?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null
+  }[] | null,
+  next_cursor?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### update
+
+`timeOffRequests.update`
+
+Update a time off request's days, policy, or notes without changing its status. `cancelled` and `deleted` requests cannot be updated. Managers and admins review a `requested` request with the approve and decline operations, which also set the review notes. **Company token:** Updates the days or policy of a `requested`, `approved`, `manual`, or `declined` request for any member of the token's company. `manual` is a variant of `approved`. Notes cannot be updated, because only the member can change their own notes. **Member token:** Members can update the days, policy, and notes of their own `requested` requests, but cannot update their own `approved`, `manual`, or `declined` requests. Managers with `manage_paid_time_off` can update the days or policy of their direct and indirect reports' `approved`, `manual`, and `declined` requests. Admins with `manage_all_paid_time_off` can do the same for all members. | Scope | Status | Info | | ----- | ------ | ---- | | time_off:write | `REQUIRED` | Endpoint level requirement. |.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.timeOffRequests.update({ request_id: 'e1f4b157-a8ba-4c54-bb14-6ba7f89f79e4-torq', policy_id: 'd6975141-e0f7-46c0-b375-578ff12f03fd-topl' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `string` | Yes | UUID with an optional -torq suffix. |
+| `policy_id` | `string` | No | Unique identifier of the policy to move the request to. When `days` is omitted, the request keeps its existing days. |
+| `days` | `object[]` | No | Complete time off for each day of the request, replacing the existing days. When `policy_id` is omitted, the request stays on its current policy. Dates must be unique and at least one entry must have minutes greater than zero. The request starts on the earliest date and ends on the latest date with minutes greater than zero. Dates do not need to be consecutive, and dates that are omitted count as zero. |
+| `notes` | `string` | No | Notes submitted by the employee for the request. Only the member the request belongs to can update them, and only on their own request. When omitted, the notes are unchanged. Clearing notes is not supported, so an empty string is rejected. Limited to 65,535 bytes of UTF-8, so multi-byte characters count for more than one. |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  date: string,
+  minutes: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  policy_id?: string | null,
+  member_id?: string | null,
+  amount?: number | null,
+  unit_type?: string | null,
+  notes?: string | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  status?: string | null,
+  review_note?: string | null,
+  private_review_note?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Webhooks
+
+### list
+
+`webhooks.list`
+
+Returns a list of webhooks for the authenticated OAuth application.
+
+**Risk:** `read`
+
+```ts
+await corsair.justworks.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `opened \| closed` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  application_id?: string | null,
+  url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### resume
+
+`webhooks.resume`
+
+Resumes webhook deliveries by reopening a previously closed webhook. Once resumed, the system resets the failed delivery's state and schedules it for immediate processing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.justworks.api.webhooks.resume({ webhook_id: 'whk_01j9cqdrkbk4pxp8zymyzrmdae' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Prefixed ULID identifier for a webhook registration. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  id?: string | null,
+  application_id?: string | null,
+  url?: string | null,
+  status?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### simulate
+
+`webhooks.simulate`
+
+Simulates a webhook delivery for the given params.
+
+**Risk:** `write`
+
+```ts
+await corsair.justworks.api.webhooks.simulate({ webhook_id: 'whk_01j9cqdrkbk4pxp8zymyzrmdae', url_override: 'https://example.com/webhooks/justworks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | Prefixed ULID identifier for a webhook registration. |
+| `url_override` | `string` | No | Destination URL for this simulation. If omitted, the registered webhook URL is used. |
+| `payload_override` | `object` | No | Webhook payload to send for this simulation. If omitted, a sample payload is generated. |
+
+<AccordionGroup>
+<Accordion title="payload_override full type">
+
+```text
+{
+  id: string,
+  event_type: department.created | department.updated | department.deleted | member.profile.created | member.profile.updated | member.employment_state.termination_canceled | member.employment_state.termination_scheduled,
+  event_created_at: string,
+  event_delivered_at: string,
+  data: {
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  ok: true,
+  status: number,
+  body?: any
+} | {
+  status_code?: number | null,
+  url?: string | null,
+  request_body?: string | null,
+  sent_at?: string | null,
+  duration_ms?: number | null,
+  request_headers?: Record<string, string[]> | null,
+  error_message?: string | null,
+  response_body?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

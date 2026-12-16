@@ -1,0 +1,50 @@
+# Display copy for the generated docs and the catalog, plus one call
+# example per operation. Generated with the plugin from Expensify's OpenAPI spec;
+# docs-examples.test.ts parses every example with its input schema.
+displayName: Expensify
+category: finance
+domain: expensify.com
+description: "Export Expensify reports and manage policies, reimbursements and expense records."
+recommendedAuth: api_key
+overviewNote: |
+  In the API key field, save a JSON object with partnerUserID and partnerUserSecret. Approved OAuth partners can save a JSON object with authToken instead. Report exports return a file name for exports.download. Report data uses integer minor units for money. Writing expense, policy, employee, or reimbursement data can affect a live workspace.
+examples:
+  read:
+    path: policies.list
+    title: List accessible policies
+    args: {}
+  write:
+    path: policies.create
+    title: Create an expense policy
+    args: {"inputSettings": {"policyName": "Example Policy"}}
+apiExamples:
+  cards.listDomain:
+    args: {"inputSettings": {"domain": "example.test"}}
+  employees.update:
+    args: {"data": [{"employeeEmail": "employee@example.test", "managerEmail": "manager@example.test", "employeeID": "test-employee-1", "policyID": "ABCD1234ABCD1234", "role": "user"}], "dry-run": true}
+  expenses.create:
+    args: {"inputSettings": {"transactionList": [{"merchant": "Example Merchant", "currency": "USD", "amount": 1250, "created": "2026-01-20"}]}}
+  exports.createReconciliation:
+    args: {"inputSettings": {"startDate": "2026-01-01", "endDate": "2026-01-31", "domain": "example.test", "type": "All"}, "template": "<#list cards as card>${card.cardID}\n</#list>"}
+  exports.createReport:
+    args: {"inputSettings": {"filters": {"reportIDList": "R123456"}}, "template": "<#list reports as report>${report.reportID}\n</#list>", "outputSettings": {"fileExtension": "csv"}}
+  exports.download:
+    args: {"fileName": "example-export.csv"}
+  policies.create:
+    args: {"inputSettings": {"policyName": "Example Policy"}}
+  policies.get:
+    args: {"inputSettings": {"policyIDList": ["ABCD1234ABCD1234"], "fields": ["tax"]}}
+  policies.list:
+    args: {}
+  policies.update:
+    args: {"inputSettings": {"policyID": "ABCD1234ABCD1234"}, "categories": {"action": "merge", "data": [{"name": "Travel", "enabled": true}]}}
+  policies.updateTagApprovers:
+    args: {"inputSettings": {"policyID": "ABCD1234ABCD1234"}, "tagApprovers": [{"name": "Travel", "approver": "manager@example.test"}]}
+  reports.create:
+    args: {"inputSettings": {"employeeEmail": "employee@example.test", "policyID": "ABCD1234ABCD1234", "report": {"title": "Conference"}, "expenses": [{"merchant": "Example Merchant", "currency": "USD", "amount": 1250, "date": "2026-01-20"}]}}
+  reports.markReimbursed:
+    args: {"inputSettings": {"filters": {"reportIDList": "R123456"}}}
+  rules.create:
+    args: {"inputSettings": {"policyID": "ABCD1234ABCD1234", "employeeEmail": "employee@example.test", "actions": {"tag": "Travel"}}}
+  rules.update:
+    args: {"inputSettings": {"policyID": "ABCD1234ABCD1234", "employeeEmail": "employee@example.test", "actions": {"tag": "Travel"}, "ruleID": 0}}

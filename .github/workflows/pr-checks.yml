@@ -127,6 +127,11 @@ jobs:
       - name: Typecheck review scripts
         run: pnpm exec tsc -p scripts/pr-review
 
+      # The catalog test imports Clerk and bexio. Only the full lane installs both.
+      - name: Test Explorer catalog authentication
+        if: needs.scope.outputs.lane == 'full'
+        run: node --experimental-strip-types --test scripts/build-explorer-catalog.test.ts
+
       # parse-greptile.test.ts is left out: its fixture matches the
       # `**/fixtures` rule in .gitignore, so it fails on every fresh checkout.
       - name: Test review scripts
@@ -141,6 +146,7 @@ jobs:
           scripts/pr-review/affected.test.ts
           scripts/pr-review/prune-turbo-cache.test.ts
           scripts/pr-review/pr-scope.test.ts
+          scripts/pr-review/codeql-scope.test.ts
           scripts/plugin-docs-requirements.test.ts
           scripts/plugin-docs-urls.test.ts
           scripts/plugin-categories.test.ts

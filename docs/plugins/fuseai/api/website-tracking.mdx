@@ -1,0 +1,116 @@
+---
+title: "Fuse AI API: Website Tracking"
+sidebarTitle: "Website Tracking"
+description: "Fuse AI API reference for Website Tracking: 2 `fuseai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fuse AI API reference](/plugins/fuseai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`websiteTracking.get`
+
+Tracking config: domains, pages, script, credit limit. The Settings &gt; Website state in one response: the tracked domains and page paths, the HTML script tag to install in the site's head (null when the plan includes no website intent) and the monthly deanonymization credit budget — `credits.limit` is the monthly cap (null when uncapped) and `credits.used` the credits spent so far. An account that has never set tracking up reads back empty rather than 404. Website tracking is the team's: every key on a team reads the team owner's. Rate limit: 30 requests per minute, 2000 per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.fuseai.api.websiteTracking.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tracking` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tracking full type">
+
+```text
+{
+  domains?: string[] | null,
+  trackedPages?: string[] | null,
+  script?: string | null | null,
+  credits?: {
+    limit?: any | null,
+    used?: number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`websiteTracking.update`
+
+Update tracked domains/pages or the monthly credit limit.
+
+**Risk:** `write`
+
+```ts
+await corsair.fuseai.api.websiteTracking.update({
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  domains?: string[],
+  trackedPages?: string[],
+  monthlyCreditLimit?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tracking?: {
+    domains?: string[] | null,
+    trackedPages?: string[] | null,
+    script?: string | null | null,
+    credits?: {
+      limit?: any | null,
+      used?: number | null
+    } | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

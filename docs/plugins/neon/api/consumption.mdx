@@ -1,55 +1,89 @@
 ---
 title: "Neon API: Consumption"
 sidebarTitle: "Consumption"
-description: "Neon API reference for Consumption: 2 `neon.api.*` operations with input and output types."
+description: "Neon API reference for Consumption: 3 `neon.api.*` operations with input and output types."
+robots: "noindex"
 ---
 
 <Info>
 Part of the [Neon API reference](/plugins/neon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
-## getConsumptionHistoryPerAccount
+## getConsumptionHistoryPerBranchV2
 
-`consumption.getConsumptionHistoryPerAccount`
+`consumption.getConsumptionHistoryPerBranchV2`
 
-Retrieve account consumption metrics (legacy, deprecated)
+Retrieve branch consumption metrics. Returns consumption metrics for each branch across one or more projects listed in `project_ids` (1 to 100 projects). Available for accounts on paid usage-based Launch, Scale, Agent, and Enterprise plans. History starts when the account first ingests branch-level consumption data. The `metrics` query parameter is required. These values are supported on this endpoint: `compute_unit_seconds`, `root_branch_bytes_month`, `child_branch_bytes_month`, `instant_restore_bytes_month`, `public_network_transfer_bytes`, `private_network_transfer_bytes`, `functions_active_capacity_microseconds`, `functions_waiting_capacity_microseconds`, `functions_invocations`, `functions_egress_bytes`, `ai_gateway_input_tokens`, `ai_gateway_output_tokens`, `ai_gateway_total_tokens`, `ai_gateway_cached_input_tokens`, `ai_gateway_cache_creation_tokens`, `ai_gateway_reasoning_tokens`,...
 
 **Risk:** `read`
 
 ```ts
-await corsair.neon.api.consumption.getConsumptionHistoryPerAccount({});
+await corsair.neon.api.consumption.getConsumptionHistoryPerBranchV2({});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `cursor` | `string` | No | Cursor from the previous response (`pagination.cursor`). Pass it to fetch the next page of branches. Pages are ordered by project ID, then branch ID. |
+| `limit` | `number` | No | Maximum number of branches per page. Allowed range: 1 to 1000. Default: 100. |
+| `project_ids` | `string[]` | Yes | Project IDs to include (required, 1 to 100). Returns metrics for branches in these projects. Pass multiple IDs as repeated query parameters or a comma-separated list: - `project_ids=cold-poetry-09157238&project_ids=quiet-snow-71788278` - `project_ids=cold-poetry-09157238,quiet-snow-71788278` |
+| `branch_ids` | `string[]` | No | Optional branch IDs to filter the response (up to 100). If omitted, all branches in the listed projects are included. Pass multiple IDs as repeated query parameters or a comma-separated list: - `branch_ids=br-aged-salad-637688&branch_ids=br-sweet-breeze-497520` - `branch_ids=br-aged-salad-637688,br-sweet-breeze-497520` |
+| `from` | `string` | Yes | Specify the start `date-time` for the consumption period. The `date-time` value is rounded according to the specified `granularity`. For example, `2024-03-15T15:30:00Z` for `daily` granularity will be rounded to `2024-03-15T00:00:00Z`. The specified `date-time` value must respect the specified `granularity`: - For `hourly`, consumption metrics are limited to the last 168 hours. - For `daily`, consumption metrics are limited to the last 60 days. |
+| `to` | `string` | Yes | Specify the end `date-time` for the consumption period. The `date-time` value is rounded according to the specified `granularity`. For example, `2024-03-15T15:30:00Z` for `daily` granularity will be rounded to `2024-03-15T00:00:00Z`. The specified `date-time` value must respect the specified `granularity`: - For `hourly`, consumption metrics are limited to the last 168 hours. - For `daily`, consumption metrics are limited to the last 60 days. |
+| `granularity` | `hourly \| daily \| monthly` | Yes | Specify the granularity of consumption metrics. Hourly, daily, and monthly metrics are available for the last 168 hours, 60 days, and 1 year, respectively. |
+| `org_id` | `string` | Yes | Organization ID. Metrics are returned for projects in this organization. |
+| `metrics` | `string[]` | Yes | Required. List the metrics to return. Only these values are supported: - `compute_unit_seconds` - `root_branch_bytes_month` - `child_branch_bytes_month` - `instant_restore_bytes_month` - `public_network_transfer_bytes` - `private_network_transfer_bytes` - `functions_active_capacity_microseconds` - `functions_waiting_capacity_microseconds` - `functions_invocations` - `functions_egress_bytes` - `ai_gateway_input_tokens` - `ai_gateway_output_tokens` - `ai_gateway_total_tokens` -... |
+| `group_by` | `model` | No | Optional. `model` returns each AI Gateway metric once per model, with the model name in each metric value's `model` field. Every requested metric must be an `ai_gateway_*` metric, and summing a metric over its models gives the ungrouped value. Omit it for the default response, which has no `model` field. Only available to organizations that have it enabled. |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branches` | `object[] \| null` | No | Per-branch consumption history records returned for the requested time range. |
+| `degraded_sources` | `(ai_gateway \| string \| null)[] \| null` | No | Sources whose data is missing from this response because their read failed or their feature flag could not be evaluated. Only `ai_gateway` is reported today; failures of other sources are not listed here. When a source is listed, the absence of its metrics means the read failed, not that there was no usage, so retry the request before treating the usage as zero. |
+| `pagination` | `object \| null` | No | Cursor-based pagination. The `cursor` value reflects the endpoint's sort field (for example, an ID or timestamp), so pass it back unchanged. |
+
+<AccordionGroup>
+<Accordion title="branches full type">
+
+```text
+(
+  {
+    project_id?: string | null,
+    branch_id?: string | null,
+    periods?: (
+      {
+        period_id?: string | null,
+        period_plan?: string | null,
+        period_start?: string | null,
+        period_end?: string | null,
+        consumption?: (
+          {
+            timeframe_start?: string | null,
+            timeframe_end?: string | null,
+            metrics?: (any | null)[] | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -58,7 +92,7 @@ await corsair.neon.api.consumption.getConsumptionHistoryPerAccount({});
 
 `consumption.getConsumptionHistoryPerProject`
 
-Retrieve project consumption metrics (legacy plans)
+Retrieve project consumption metrics (legacy plans). Retrieves consumption metrics for Scale, Business, and Enterprise plan projects. History begins at the time of upgrade. Results are ordered by time in ascending order (oldest to newest). Issuing a call to this API does not wake a project's compute endpoint.
 
 **Risk:** `read`
 
@@ -70,32 +104,143 @@ await corsair.neon.api.consumption.getConsumptionHistoryPerProject({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `project_id` | `string` | No | — |
-| `branch_id` | `string` | No | — |
-| `database_name` | `string` | No | — |
-| `role_name` | `string` | No | — |
-| `endpoint_id` | `string` | No | — |
-| `operation_id` | `string` | No | — |
-| `permission_id` | `string` | No | — |
-| `request_id` | `string` | No | — |
-| `jwks_id` | `string` | No | — |
-| `key_id` | `string` | No | — |
-| `org_id` | `string` | No | — |
-| `member_id` | `string` | No | — |
-| `oauth_provider_id` | `string` | No | — |
-| `auth_user_id` | `string` | No | — |
-| `source_org_id` | `string` | No | — |
-| `region_id` | `string` | No | — |
-| `vpc_endpoint_id` | `string` | No | — |
-| `snapshot_id` | `string` | No | — |
-| `body` | `any` | No | — |
-| `query` | `Record<string, any>` | No | — |
-| `headers` | `Record<string, string>` | No | — |
-| `baseUrl` | `string` | No | — |
+| `cursor` | `string` | No | Specify the cursor value from the previous response to get the next batch of projects. |
+| `limit` | `number` | No | Specify a value from 1 to 100 to limit number of projects in the response. |
+| `project_ids` | `string[]` | No | Specify a list of project IDs to filter the response. If omitted, the response will contain all projects. A list of project IDs can be specified as an array of parameter values or as a comma-separated list in a single parameter value. - As an array of parameter values: `project_ids=cold-poetry-09157238%20&project_ids=quiet-snow-71788278` - As a comma-separated list in a single parameter value: `project_ids=cold-poetry-09157238,quiet-snow-71788278` |
+| `from` | `string` | Yes | Specify the start `date-time` for the consumption period. The `date-time` value is rounded according to the specified `granularity`. For example, `2024-03-15T15:30:00Z` for `daily` granularity will be rounded to `2024-03-15T00:00:00Z`. The specified `date-time` value must respect the specified `granularity`: - For `hourly`, consumption metrics are limited to the last 168 hours. - For `daily`, consumption metrics are limited to the last 60 days. |
+| `to` | `string` | Yes | Specify the end `date-time` for the consumption period. The `date-time` value is rounded according to the specified granularity. For example, `2024-03-15T15:30:00Z` for `daily` granularity will be rounded to `2024-03-15T00:00:00Z`. The specified `date-time` value must respect the specified `granularity`: - For `hourly`, consumption metrics are limited to the last 168 hours. - For `daily`, consumption metrics are limited to the last 60 days. |
+| `granularity` | `hourly \| daily \| monthly` | Yes | Specify the granularity of consumption metrics. Hourly, daily, and monthly metrics are available for the last 168 hours, 60 days, and 1 year, respectively. |
+| `org_id` | `string` | No | Specify the organization for which the project consumption metrics should be returned. If this parameter is not provided, the endpoint will return the metrics for the authenticated user's projects. |
+| `include_v1_metrics` | `boolean` | No | The field is deprecated and no longer has any effect: the only metric it used to add (`data_storage_bytes_hour`) is retired and always returns 0. Please use `metrics` instead. If `metrics` is specified, this field is ignored. |
+| `metrics` | `string[]` | No | Specify a list of metrics to include in the response. If omitted, active_time, compute_time, written_data are returned. Possible values: - `active_time_seconds` - `compute_time_seconds` - `written_data_bytes` - `synthetic_storage_size_bytes` (deprecated: always returns 0; use the consumption history v2 endpoints instead) - `data_storage_bytes_hour` (deprecated: always returns 0; use the consumption history v2 endpoints instead) - `logical_size_bytes` - `logical_size_bytes_hour` A list of... |
 
 
 
-**Output:** `any`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | Per-project consumption history records included in the response. |
+| `pagination` | `object \| null` | No | Cursor-based pagination. The `cursor` value reflects the endpoint's sort field (for example, an ID or timestamp), so pass it back unchanged. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+(
+  {
+    project_id?: string | null,
+    periods?: (
+      {
+        period_id?: string | null,
+        period_plan?: string | null,
+        period_start?: string | null,
+        period_end?: string | null,
+        consumption?: (
+          {
+            timeframe_start?: string | null,
+            timeframe_end?: string | null,
+            active_time_seconds?: number | null,
+            compute_time_seconds?: number | null,
+            written_data_bytes?: number | null,
+            logical_size_bytes?: number | null,
+            logical_size_bytes_hour?: number | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConsumptionHistoryPerProjectV2
+
+`consumption.getConsumptionHistoryPerProjectV2`
+
+Retrieve project consumption metrics. Returns consumption metrics for up to `limit` projects per page. If `project_ids` is omitted, projects in the organization are included across pages (use `cursor`). If `project_ids` is provided, the response is limited to those projects (up to 100). Available for accounts on Launch, Scale, Agent, Business, and Enterprise plans. History starts when the account upgrades to an eligible plan. The `metrics` query parameter is required. Supported values: `compute_unit_seconds`, `root_branch_bytes_month`, `child_branch_bytes_month`, `instant_restore_bytes_month`, `public_network_transfer_bytes`, `private_network_transfer_bytes`, `extra_branches_month`, `snapshot_storage_bytes_month`, `functions_active_capacity_microseconds`, `functions_waiting_capacity_microseconds`, `functions_invocations`, `functions_egress_bytes`, `ai_gateway_input_tokens`, `ai_gateway_output_tokens`,...
+
+**Risk:** `read`
+
+```ts
+await corsair.neon.api.consumption.getConsumptionHistoryPerProjectV2({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor from the previous response (`pagination.cursor`). Pass it to fetch the next page of projects. Pages are ordered by project creation order (newest first). |
+| `limit` | `number` | No | Maximum number of projects per page. Allowed range: 1 to 100. Default: 10. |
+| `project_ids` | `string[]` | No | Optional project IDs to filter the response (up to 100). If omitted, projects in the organization are included across pages (use `cursor` and `limit`). Pass multiple IDs as repeated query parameters or a comma-separated list: - `project_ids=cold-poetry-09157238&project_ids=quiet-snow-71788278` - `project_ids=cold-poetry-09157238,quiet-snow-71788278` |
+| `from` | `string` | Yes | Specify the start `date-time` for the consumption period. The `date-time` value is rounded according to the specified `granularity`. For example, `2024-03-15T15:30:00Z` for `daily` granularity will be rounded to `2024-03-15T00:00:00Z`. The specified `date-time` value must respect the specified `granularity`: - For `hourly`, consumption metrics are limited to the last 168 hours. - For `daily`, consumption metrics are limited to the last 60 days. |
+| `to` | `string` | Yes | Specify the end `date-time` for the consumption period. The `date-time` value is rounded according to the specified `granularity`. For example, `2024-03-15T15:30:00Z` for `daily` granularity will be rounded to `2024-03-15T00:00:00Z`. The specified `date-time` value must respect the specified `granularity`: - For `hourly`, consumption metrics are limited to the last 168 hours. - For `daily`, consumption metrics are limited to the last 60 days. |
+| `granularity` | `hourly \| daily \| monthly` | Yes | Specify the granularity of consumption metrics. Hourly, daily, and monthly metrics are available for the last 168 hours, 60 days, and 1 year, respectively. |
+| `org_id` | `string` | Yes | Organization ID. Metrics are returned for projects in this organization. |
+| `metrics` | `string[]` | Yes | Required. List the metrics to return. Supported values: - `compute_unit_seconds` - `root_branch_bytes_month` - `child_branch_bytes_month` - `instant_restore_bytes_month` - `public_network_transfer_bytes` - `private_network_transfer_bytes` - `extra_branches_month` - `snapshot_storage_bytes_month` - `functions_active_capacity_microseconds` - `functions_waiting_capacity_microseconds` - `functions_invocations` - `functions_egress_bytes` - `ai_gateway_input_tokens` - `ai_gateway_output_tokens` -... |
+| `group_by` | `model` | No | Optional. `model` returns each AI Gateway metric once per model, with the model name in each metric value's `model` field. Every requested metric must be an `ai_gateway_*` metric, and summing a metric over its models gives the ungrouped value. Omit it for the default response, which has no `model` field. Only available to organizations that have it enabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projects` | `object[] \| null` | No | Per-project consumption history entries for the requested time range. |
+| `degraded_sources` | `(ai_gateway \| string \| null)[] \| null` | No | Sources whose data is missing from this response because their read failed or their feature flag could not be evaluated. Only `ai_gateway` is reported today; failures of other sources are not listed here. When a source is listed, the absence of its metrics means the read failed, not that there was no usage, so retry the request before treating the usage as zero. |
+| `pagination` | `object \| null` | No | Cursor-based pagination. The `cursor` value reflects the endpoint's sort field (for example, an ID or timestamp), so pass it back unchanged. |
+
+<AccordionGroup>
+<Accordion title="projects full type">
+
+```text
+(
+  {
+    project_id?: string | null,
+    periods?: (
+      {
+        period_id?: string | null,
+        period_plan?: string | null,
+        period_start?: string | null,
+        period_end?: string | null,
+        consumption?: (
+          {
+            timeframe_start?: string | null,
+            timeframe_end?: string | null,
+            metrics?: (any | null)[] | null
+          } | null
+        )[] | null
+      } | null
+    )[] | null
+  } | null
+)[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

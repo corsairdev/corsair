@@ -1,0 +1,83 @@
+---
+title: "3CX API: Calls"
+sidebarTitle: "Calls"
+description: "3CX API reference for Calls: 1 `threecx.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [3CX API reference](/plugins/threecx/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calls.create`
+
+Start an outbound call from a specific device. The call can incur PSTN charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.threecx.api.calls.create({
+	dnnumber: '211',
+	deviceid: 'sip:211@pbx.example.com',
+	body: { destination: '211', timeout: 30 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dnnumber` | `string` | Yes | — |
+| `deviceid` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  destination: string,
+  timeout: number,
+  attacheddata?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  finalstatus?: string | null,
+  reason?: string | null,
+  reasontext?: string | null,
+  result?: {
+    id?: number | null,
+    status?: string | null,
+    dn?: string | null,
+    device_id?: string | null,
+    callid?: number | null,
+    legid?: number | null,
+    direct_control?: boolean | null,
+    party_dn?: string | null
+  } | null
+} | {
+  ok: true,
+  status: number,
+  body?: JsonValue,
+  warning?: string,
+  location?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

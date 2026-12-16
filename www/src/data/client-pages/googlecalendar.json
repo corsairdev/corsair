@@ -1,0 +1,365 @@
+{
+  "id": "googlecalendar",
+  "name": "Google Calendar",
+  "signin": {
+    "label": "Google Calendar sign-in",
+    "text": "Corsair's own Google sign-in is switched on per workspace. If yours does not have it, connect Google Calendar with your own Google OAuth app. Your AI client never sees the token.",
+    "warn": "Creating or changing an event that has guests can notify them. Deleting an event removes it for you and, as organiser, can remove it for guests."
+  },
+  "compare": {
+    "h2": "Google's Calendar MCP server or Corsair",
+    "cols": ["Google's Calendar server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Make or pick a Google Cloud project, enable the APIs and the MCP service, set up the OAuth consent screen, then configure your client.",
+          "Sign in with Google in Corsair, or use your own Google OAuth app. No Cloud project is needed with Corsair's sign-in."
+        ]
+      },
+      {
+        "k": "Tools",
+        "cells": [
+          "Nine: list calendars, get, list and search events, create, update and delete events, respond to an event and suggest a time.",
+          "Six: list events, get an event, check availability, create, update and delete. 3 read, 2 write, 1 destructive. No respond or suggest time."
+        ]
+      },
+      {
+        "k": "Approval",
+        "cells": [
+          "The tools inherit your permissions. The page names no per-call approval level.",
+          "One mode on every call. In Cautious mode, deleting an event asks first."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Calendar only. Google has separate servers for its other products.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Google's Calendar MCP guide",
+        "url": "https://developers.google.com/workspace/calendar/api/guides/configure-mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "events.create",
+      "label": "Create an event"
+    },
+    "destructive": {
+      "op": "events.delete",
+      "label": "Delete an event"
+    }
+  },
+  "stats": {
+    "total": 6,
+    "read": 3,
+    "write": 2,
+    "destructive": 1
+  },
+  "tools": {
+    "events.getMany": {
+      "label": "List events",
+      "desc": "Events in a time window.",
+      "risk": "read"
+    },
+    "calendar.getAvailability": {
+      "label": "Check availability",
+      "desc": "Busy time ranges only, with no event details.",
+      "risk": "read"
+    },
+    "events.update": {
+      "label": "Update an event",
+      "desc": "Change time, title or details. Guests can be notified.",
+      "risk": "write"
+    },
+    "events.create": {
+      "label": "Create an event",
+      "desc": "A new event. Guests you add can be notified.",
+      "risk": "write"
+    },
+    "events.delete": {
+      "label": "Delete an event",
+      "desc": "Removes an event. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "events.get": {
+      "label": "Get an event",
+      "desc": "One event by its ID.",
+      "risk": "read"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Google Calendar MCP in Claude: audit your week and move meetings",
+      "desc": "Connect Google Calendar to the Claude app through Corsair: total your meeting hours, find free gaps and move a meeting. Compared with Google's Calendar MCP server.",
+      "hero": "Add Corsair to the Claude app and sign in with Google, and Claude can total your meeting hours, find free gaps in your Google Calendar and move a meeting for you.",
+      "approvalNote": "Moving a meeting is only a write, so Cautious mode does it at once and guests can be notified. Deleting an event asks first. Set Strict to see each change first.",
+      "prompts": [
+        {
+          "q": "Show next week's meetings in a table and total the hours by type. Which day is the most overloaded?",
+          "p": "Claude calls List events for the week and sums the hours. Your calendar stays as it is.",
+          "uses": ["events.getMany"]
+        },
+        {
+          "q": "Find three 45 minute gaps next week when I am free, and avoid anything before 10.",
+          "p": "Claude calls Check availability and picks the gaps from the busy ranges. It shows no event details.",
+          "uses": ["calendar.getAvailability"]
+        },
+        {
+          "q": "Move my Thursday design review to Friday at 10 and keep the same guests.",
+          "p": "Claude calls List events to find it, then Update an event. In Cautious mode the change is made at once.",
+          "uses": ["events.getMany", "events.update"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes. Google's guide names Claude as a client you can connect.",
+          "Yes, as one custom connector."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Calendar, and you can make a Google Cloud project?</b> Google's server also has respond-to-event and suggest-time tools."
+          },
+          {
+            "t": "<b>Calendar with mail, tickets and docs in one Claude chat, and no Cloud project?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude email my guests when it moves a meeting?",
+          "a": "It can. Updating an event can notify guests. In Cautious mode the update runs at once, so use Strict if you want to check it first."
+        },
+        {
+          "q": "Do I need Corsair if Claude already has a Google Calendar connector?",
+          "a": "Not for Calendar alone. Google makes the connector in Claude's directory, and its nine tools include accepting invitations and suggesting times. Corsair is for Calendar next to your other apps, behind one link with approval modes."
+        },
+        {
+          "q": "Can Claude see other people's calendars?",
+          "a": "Only what your Google account can see. Availability returns busy ranges without event details."
+        },
+        {
+          "q": "Can Claude accept an invitation for me?",
+          "a": "Corsair cannot do that, because it has no respond operation. Google's own server has one."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Google Calendar MCP in Claude Code: plan around your release dates",
+      "desc": "Use Google Calendar from Claude Code through one Corsair link: check release dates against your calendar, add deploy windows and remove placeholder events.",
+      "hero": "Connect Google Calendar to Claude Code through Corsair and the agent can check your release dates against your calendar, add deploy windows from a config file and remove placeholder events.",
+      "approvalNote": "Creating an event is a write, so Cautious mode adds it unasked, and a loop over a config file can add many. Deleting events asks first.",
+      "prompts": [
+        {
+          "q": "Read the dates in docs/release.md and tell me which of them clash with meetings on my calendar.",
+          "p": "Claude Code reads the file, calls List events for those dates and prints the clashes. Nothing changes.",
+          "uses": ["events.getMany"]
+        },
+        {
+          "q": "Create an event for each deploy window in deploy.yaml, with the service name as the title.",
+          "p": "Claude Code reads the YAML file and calls Create an event for each window.",
+          "uses": ["events.create"]
+        },
+        {
+          "q": "Delete the placeholder events titled TBD deploy that I made last sprint.",
+          "p": "Claude Code calls List events, picks the matches, then Delete an event for each. Cautious mode holds each delete until you approve.",
+          "uses": ["events.getMany", "events.delete"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server you set up with your own OAuth client.",
+          "Yes, with the two commands above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Calendar only, and a Cloud project is fine?</b> Use Google's server for that."
+          },
+          {
+            "t": "<b>Calendar next to your repo, tracker and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code add guests?",
+          "a": "Create an event takes details such as guests. Guests you add can be notified, so check your prompt first."
+        },
+        {
+          "q": "Does it need my whole calendar?",
+          "a": "It calls the Google Calendar API as you. Ask for a window of dates to keep the results small."
+        },
+        {
+          "q": "How many Calendar operations are there?",
+          "a": "Six. Three read, two write and one destructive."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Google Calendar MCP in ChatGPT: chart your meeting load and clear holds",
+      "desc": "Use Google Calendar in ChatGPT through Corsair: chart meeting hours per week, add an event and delete old holds with approval.",
+      "hero": "Add Corsair to ChatGPT and sign in with Google, and ChatGPT can chart your Google Calendar meeting hours per week, add a Budget review and delete December holds after you approve.",
+      "approvalNote": "Adding an event is a write that runs in Cautious mode. Deleting the holds is destructive, so each one asks first.",
+      "prompts": [
+        {
+          "q": "Chart my meeting hours per week for the last eight weeks and say when it got worse.",
+          "p": "ChatGPT calls List events for eight weeks and draws a chart. No Your calendar data is changed.",
+          "uses": ["events.getMany"]
+        },
+        {
+          "q": "Create a 30 minute Budget review next Wednesday at 2pm. Put the agenda in the description.",
+          "p": "ChatGPT calls Create an event with the agenda text. In Cautious mode the event appears at once.",
+          "uses": ["events.create"]
+        },
+        {
+          "q": "Delete every event called Hold in December. They are all stale.",
+          "p": "ChatGPT calls List events, then Delete an event for each match. You approve each delete in Cautious mode.",
+          "uses": ["events.getMany", "events.delete"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Possible on a plan that allows custom servers, after a Cloud project setup.",
+          "Yes, from ChatGPT's plugin directory."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Calendar and a plan with custom servers?</b> Google's server is an option if you can set up a Cloud project."
+          },
+          {
+            "t": "<b>Calendar beside your other apps in one ChatGPT plugin?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does ChatGPT delete all holds in one go?",
+          "a": "No. One approval covers one delete, so ten holds mean ten approval links in Cautious mode."
+        },
+        {
+          "q": "Can ChatGPT find a time that suits three people?",
+          "a": "It can check your own availability. For others it needs access to their calendars, which your Google account may not have."
+        },
+        {
+          "q": "What time zone does it use?",
+          "a": "Say the zone in your prompt, for example the one on your calendar. Do not rely on a default."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Google Calendar MCP in Cursor / Grok Build: focus time and milestones from your repo",
+      "desc": "Use Google Calendar in Cursor / Grok Build through Corsair: find a focus block, copy a demo agenda into your docs and create events for roadmap milestones.",
+      "hero": "Connect Google Calendar to Cursor / Grok Build through Corsair and the agent can find a long focus block, copy a demo's agenda into your docs and create events for each milestone in ROADMAP.md.",
+      "approvalNote": "Creating milestone events is a write, so Cautious mode adds them all unasked. A delete asks for your approval.",
+      "prompts": [
+        {
+          "q": "When is my next free block of two hours or more? Suggest it for the refactor of the module in this folder.",
+          "p": "Cursor reads the module's files for its size, calls Check availability for the next five days, then names the first block that fits.",
+          "uses": ["calendar.getAvailability"]
+        },
+        {
+          "q": "Get the Sprint demo event and copy its agenda into docs/demo.md.",
+          "p": "Cursor calls List events to find it, then Get an event and writes the description into the file.",
+          "uses": ["events.getMany", "events.get"]
+        },
+        {
+          "q": "Create an event for each milestone in ROADMAP.md on its due date.",
+          "p": "Cursor reads the file and calls Create an event once per milestone.",
+          "uses": ["events.create"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server with your own OAuth client.",
+          "Yes, with the Add to Cursor link."
+        ],
+        "picks": [
+          {
+            "t": "<b>Calendar only, with a Cloud project already?</b> Google's server works."
+          },
+          {
+            "t": "<b>Calendar next to your repo and tracker in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can it read event notes?",
+          "a": "Yes. Get an event returns the details of one event, including its description."
+        },
+        {
+          "q": "Does Availability show who I meet?",
+          "a": "No. It returns busy time ranges only. List events shows the events themselves."
+        },
+        {
+          "q": "Will the agent put events on a shared calendar?",
+          "a": "Only if you name it. Say which calendar in your prompt."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Google Calendar MCP in Codex: export a week, edit handoff notes, clean up events",
+      "desc": "Use Google Calendar in Codex through Corsair: export your week to JSON, update an on-call handoff event and delete the events in a cleanup list.",
+      "hero": "Connect Google Calendar to Codex through Corsair and Codex can export your week to a JSON file, update an on-call handoff event from your notes and delete the events in a cleanup list after approval.",
+      "approvalNote": "Updating an event is a write that runs in Cautious mode. Deleting asks first, once for each event.",
+      "prompts": [
+        {
+          "q": "Save this week's events to events.json and print the total hours of meetings.",
+          "p": "Codex calls List events, writes the file in your repo and adds up the hours in the terminal.",
+          "uses": ["events.getMany"]
+        },
+        {
+          "q": "Put the notes in handoff.md into the description of the On-call handoff event.",
+          "p": "Codex reads the file, finds the event with List events, then calls Update an event.",
+          "uses": ["events.getMany", "events.update"]
+        },
+        {
+          "q": "Delete the events listed in cal-cleanup.txt and print what was removed.",
+          "p": "Codex reads the file, then calls Delete an event once per line. You approve each in Cautious mode.",
+          "uses": ["events.delete"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Yes, as a remote server with your own OAuth client.",
+          "Yes, with the command above."
+        ],
+        "picks": [
+          {
+            "t": "<b>Calendar only in Codex?</b> Google's server is the direct route if you can set up a Cloud project."
+          },
+          {
+            "t": "<b>Scripts that mix Calendar with Git and chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does Codex ask before it updates an event?",
+          "a": "Not in Cautious mode, where updates run at once. Strict asks first."
+        },
+        {
+          "q": "Is the exported file private?",
+          "a": "It holds event titles and times. Keep it out of commits if your calendar is private."
+        },
+        {
+          "q": "Does Update an event replace the description?",
+          "a": "Read the event first and keep a copy of the old text. Check the result in your calendar."
+        }
+      ]
+    }
+  }
+}

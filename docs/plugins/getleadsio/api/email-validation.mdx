@@ -1,0 +1,307 @@
+---
+title: "GetLeads.io API: Email Validation"
+sidebarTitle: "Email Validation"
+description: "GetLeads.io API reference for Email Validation: 7 `getleadsio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetLeads.io API reference](/plugins/getleadsio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`emailValidation.download`
+
+Download a completed verification CSV via the provider redirect without returning the signed download link.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.emailValidation.download({ jobId: '6a4082d5-5de3-4a26-bf30-5dac8cba42cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`emailValidation.get`
+
+Poll a wallet-funded validation job. Completed jobs report verified and billed counts. Use emailValidation.download for the CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.emailValidation.get({ jobId: '6a4082d5-5de3-4a26-bf30-5dac8cba42cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `rows_verified` | `number \| null` | No | — |
+| `rows_billed` | `number \| null` | No | — |
+| `rows_temp_error` | `number \| null` | No | — |
+| `charged_usd` | `number \| null` | No | — |
+
+
+
+---
+
+## quote
+
+`emailValidation.quote`
+
+Quote the wallet cost for 1–20 email addresses sent as JSON (no CSV upload). Returns cost_usd, will_verify, skipped_for_wallet, and wallet balance (exact + rounded). $0.0005 per unique address from the dollar wallet.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.emailValidation.quote({
+	emails: ['sam@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `email_count` | `number \| null` | No | — |
+| `will_verify` | `number \| null` | No | — |
+| `skipped_for_wallet` | `number \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+| `wallet_balance_usd` | `string \| null` | No | — |
+| `wallet_balance_usd_rounded` | `string \| null` | No | — |
+
+
+
+---
+
+## quoteCsv
+
+`emailValidation.quoteCsv`
+
+Parse a CSV of email addresses and return the wallet quote without charging. Detects an `email` / `work_email` / `emails` column, otherwise the first column. Caps at 50,000 raw rows. Price is $0.0005 per unique address from the dollar wallet. `will_verify` never exceeds what the current balance can pay for.
+
+**Risk:** `read`
+
+```ts
+await corsair.getleadsio.api.emailValidation.quoteCsv({
+	file: { base64: 'ZW1haWwKc2FtQGV4YW1wbGUuY29tCg==', filename: 'contacts.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | CSV of emails. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `email_count` | `number \| null` | No | — |
+| `will_verify` | `number \| null` | No | — |
+| `skipped_for_wallet` | `number \| null` | No | — |
+| `cost_cents` | `number \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+| `wallet_balance_cents` | `number \| null` | No | — |
+| `wallet_balance_usd` | `string \| null` | No | — |
+| `rate_usd` | `string \| null` | No | — |
+
+
+
+---
+
+## resume
+
+`emailValidation.resume`
+
+Starts a new job for only the emails the given job skipped because the wallet was short (`can_resume: true` on that job). Top up first. Emails the original job already verified are not resubmitted or charged. If the wallet still cannot cover all of them, the new job verifies what it can and reports its own `skipped_for_wallet` / `can_resume`. A job can be resumed once; calling again returns 409 with `child_job_id` (unless that child job failed, in which case it can be retried).
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.emailValidation.resume({ jobId: '6a4082d5-5de3-4a26-bf30-5dac8cba42cd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | Job id of the original job with skipped emails. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `rows_verified` | `number \| null` | No | — |
+| `rows_billed` | `number \| null` | No | — |
+| `rows_temp_error` | `number \| null` | No | — |
+| `charged_usd` | `number \| null` | No | — |
+
+
+
+---
+
+## start
+
+`emailValidation.start`
+
+Submit 1–20 unique email addresses as JSON. Holds wallet cash, creates an InboxTrue order. Returns 202 with job_id. Poll GET /api/v1/email/validate/bulk/&#123;job_id&#125; until completed. $0.0005 per unique address from the dollar wallet. Review the corresponding wallet quote before submitting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.emailValidation.start({
+	emails: ['sam@example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `job_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `will_verify` | `number \| null` | No | — |
+| `cost_usd` | `string \| null` | No | — |
+
+
+
+---
+
+## startCsv
+
+`emailValidation.startCsv`
+
+Limits: up to 50,000 emails per file (use POST /api/v1/email/validate for up to 20 inline). A file with more than 50,000 rows is cut to the first 50,000 and the response has `truncated: true`. Caps the unique email list to what the wallet can pay and holds that amount. Returns 202 within seconds with `job_status: queued`; the provider order is created in the background. Poll GET /api/v1/email/validate/bulk/&#123;job_id&#125; until `job_status` is `completed` or `failed`. Billing: the hold is settled to the rows actually checked. Rows with a temporary error (`validity: temp_error`) are refunded and not charged. If the job fails, the full hold is released. Short wallet: when the wallet covers only part of the list, the covered emails are verified and the rest are skipped (`skipped_for_wallet`, `amount_needed_usd`, `can_resume: true`). Top up, then call POST /api/v1/email/validate/bulk/&#123;job_id&#125;/resume to verify only the skipped emails. Already-verified emails are never charged again. Zero affordable addresses returns 402 insufficient_wallet with a top-up link. Review the corresponding wallet quote before submitting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getleadsio.api.emailValidation.startCsv({
+	file: { base64: 'ZW1haWwKc2FtQGV4YW1wbGUuY29tCg==', filename: 'contacts.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object \| custom` | Yes | CSV of emails, up to 50,000 rows. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `job_id` | `string \| null` | No | — |
+| `job_status` | `string \| null` | No | — |
+| `email_count` | `number \| null` | No | — |
+| `will_verify` | `number \| null` | No | — |
+| `skipped_for_wallet` | `number \| null` | No | — |
+| `cost_usd` | `string \| null` | No | Amount held. Final charge excludes temp_error rows. |
+| `wallet_balance_usd` | `string \| null` | No | — |
+| `truncated` | `boolean \| null` | No | True when the file had more than 50,000 rows and only the first 50,000 were read. |
+| `amount_needed_usd` | `string \| null` | No | Present when emails were skipped for wallet. Top-up needed to verify them. |
+| `can_resume` | `boolean \| null` | No | Present when emails were skipped for wallet. |
+| `message` | `string \| null` | No | — |
+
+
+
+---

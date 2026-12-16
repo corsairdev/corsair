@@ -6,6 +6,9 @@
 
 import type { FileOutput } from 'corsair/http';
 
+/** A speak result: the audio file and the characters Deepgram bills for it. */
+export type DeepgramSpeakOutput = FileOutput & { characters?: number };
+
 export type DeepgramJsonValue =
 	| null
 	| boolean
@@ -2019,8 +2022,8 @@ export type DeepgramOperationInputs = {
 };
 
 export type DeepgramOperationOutputs = {
-	'audio.generate': FileOutput;
-	'audio.generateLegacy': FileOutput;
+	'audio.generate': DeepgramSpeakOutput;
+	'audio.generateLegacy': DeepgramSpeakOutput;
 	'balances.get': DeepgramGetProjectBalanceV1Response;
 	'balances.list': DeepgramListProjectBalancesV1Response;
 	'billing.listBreakdowns': DeepgramBillingBreakdownV1Response;

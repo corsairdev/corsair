@@ -1,0 +1,155 @@
+---
+title: "bexio plugin"
+sidebarTitle: "Overview"
+description: "Manage bexio contacts, additional addresses and relationships."
+---
+
+Use **bexio** through Corsair: one client, typed API calls.
+
+The [bexio contacts API](https://docs.bexio.com/) requires contact_edit for mutations. Contact updates use the full contact form. Supply the current values for fields you want to keep.
+The [bexio API reference](https://docs.bexio.com/) does not document outbound webhook delivery for contacts, additional addresses or relationships. Poll the relevant list endpoints to check for changes.
+To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+Create an OAuth app in the [developer portal](https://developer.bexio.com/) and register the callback URL. Select oauth_2 for third-party integrations. Request openid, contact_edit and offline_access. Reconnect existing read-only grants before editing contacts. Never share a personal token. Review [section 4.4](https://cdn.www.bexio.com/assets/content/documents/legal/bexio_marketplace_agb_EN.pdf) before connecting multiple businesses. To page through records, advance offset by the number returned. The show_archived filter selects archived contacts only.
+For personal use, select api_key and store your own personal token on the account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+
+**What you get:**
+
+- 16 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bexio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bexio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bexio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bexio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bexio } from '@corsair-dev/bexio';
+
+export const corsair = createCorsair({
+	plugins: [
+		bexio({
+			authType: 'oauth_2',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your bexio OAuth app.
+
+```ts
+bexio({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="API Key">
+
+Store the bexio API key before the first call: `pnpm corsair setup --plugin=bexio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+bexio({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bexio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List contacts by offset or select archived contacts only**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bexio.api.contacts.list({ limit: 10, offset: 0, order_by: 'name_1' });
+```
+
+
+**`contacts.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bexio.api.contacts.create({
+	contact_type_id: 1,
+	name_1: 'Example',
+	owner_id: 1,
+	user_id: 2,
+});
+```
+
+
+See the full list on the [API](/plugins/bexio/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bexio/api">
+    Every `bexio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

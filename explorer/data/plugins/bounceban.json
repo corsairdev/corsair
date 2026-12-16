@@ -1,0 +1,527 @@
+{
+  "id": "bounceban",
+  "displayName": "BounceBan",
+  "description": "Verify email addresses and manage BounceBan bulk tasks, results and credits.",
+  "npmPackageName": "@corsair-dev/bounceban",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 11,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "bounceban.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the verification credit balance and request limits",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "owner_email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "available_credits",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "rate_limit",
+            "optional": false,
+            "type": "{ api: string, limit: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.bulk.create",
+      "shortPath": "bulk.create",
+      "description": "Submit a verification task using one credit per address",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "regular | deepverify"
+          },
+          {
+            "key": "greylisting_bypass",
+            "optional": true,
+            "type": "auto | speed | robust"
+          },
+          {
+            "key": "disable_catchall_verify",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.bulk.delete",
+      "shortPath": "bulk.delete",
+      "description": "Permanently delete a task and its results",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "ok"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.bulk.getResults",
+      "shortPath": "bulk.getResults",
+      "description": "Get results for up to 100 addresses from a finished task",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "({ status: success, email: string, result: deliverable | risky | undeliverable | unknown, score: number, is_disposable?: boolean | null, is_accept_all?: boolean | null, is_role?: boolean | null, is_free?: boolean | null, mx_records?: string[] | null, smtp_provider?: string | null, verify_at?: string | null } | { email: string, status: canceled })[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.bulk.getStatus",
+      "shortPath": "bulk.getStatus",
+      "description": "Read task progress, verification totals and refunds",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "importing | queue | queued | verifying | finished"
+          },
+          {
+            "key": "total_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "finished_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "pushed_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "deliverable_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "undeliverable_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "risky_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "unknown_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "catchall_count",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stopped",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "not_verified_count",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.bulk.listResults",
+      "shortPath": "bulk.listResults",
+      "description": "Read a page of verified rows and pass the cursor back until null",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "deliverable | risky | undeliverable | unknown"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "retrieve_all",
+            "optional": true,
+            "type": "1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "({ status: success, email: string, result: deliverable | risky | undeliverable | unknown, score: number, is_disposable?: boolean | null, is_accept_all?: boolean | null, is_role?: boolean | null, is_free?: boolean | null, mx_records?: string[] | null, smtp_provider?: string | null, verify_at?: string | null } | { email: string, status: canceled })[]"
+          },
+          {
+            "key": "cursor",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.bulk.stop",
+      "shortPath": "bulk.stop",
+      "description": "Stop a running verification and refund unverified addresses",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "ok"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "verifying | finished"
+          },
+          {
+            "key": "stopped",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "msg",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.bulk.upload",
+      "shortPath": "bulk.upload",
+      "description": "Upload CSV data for verification using one credit per address",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filename",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email_column",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mode_column",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "greylisting_bypass",
+            "optional": true,
+            "type": "auto | speed | robust"
+          },
+          {
+            "key": "disable_catchall_verify",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.email.check",
+      "shortPath": "email.check",
+      "description": "Check domain type or syntax using one separate Check Plan credit",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "success"
+          },
+          {
+            "key": "domain_type",
+            "optional": false,
+            "type": "work | free | disposable"
+          },
+          {
+            "key": "username_type",
+            "optional": true,
+            "type": "role | personal"
+          },
+          {
+            "key": "syntax_valid",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "credits_consumed",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "credits_remaining",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "bounceban.api.email.getResult",
+      "shortPath": "email.getResult",
+      "description": "Poll at most ten times per ID in five minutes without resubmitting",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: success, email: string, result: deliverable | risky | undeliverable | unknown, score: number, is_disposable?: boolean | null, is_accept_all?: boolean | null, is_role?: boolean | null, is_free?: boolean | null, mx_records?: string[] | null, smtp_provider?: string | null, verify_at?: string | null, id: string, credits_consumed?: number, credits_remaining?: number } | { id: string, status: queue | verifying, try_again_at?: number, msg?: string }"
+      }
+    },
+    {
+      "path": "bounceban.api.email.verify",
+      "shortPath": "email.verify",
+      "description": "Spend one credit to verify an address once and poll if queued",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "regular | deepverify"
+          },
+          {
+            "key": "disable_catchall_verify",
+            "optional": true,
+            "type": "0 | 1"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: success, email: string, result: deliverable | risky | undeliverable | unknown, score: number, is_disposable?: boolean | null, is_accept_all?: boolean | null, is_role?: boolean | null, is_free?: boolean | null, mx_records?: string[] | null, smtp_provider?: string | null, verify_at?: string | null, id: string, credits_consumed?: number, credits_remaining?: number } | { id: string, status: queue | verifying, try_again_at?: number, msg?: string }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

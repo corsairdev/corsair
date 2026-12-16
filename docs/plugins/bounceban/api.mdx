@@ -1,0 +1,518 @@
+---
+title: "BounceBan API reference"
+sidebarTitle: "API"
+description: "API reference for the BounceBan plugin in Corsair: every `bounceban.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the verification credit balance and request limits
+
+**Risk:** `read`
+
+```ts
+await corsair.bounceban.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_email` | `string` | Yes | — |
+| `available_credits` | `number` | Yes | — |
+| `rate_limit` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rate_limit full type">
+
+```text
+{
+  api: string,
+  limit: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Bulk
+
+### create
+
+`bulk.create`
+
+Submit a verification task using one credit per address
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bounceban.api.bulk.create({
+	emails: ['reader@example.org'],
+	name: 'Contacts',
+	mode: 'regular',
+	greylisting_bypass: 'robust',
+	disable_catchall_verify: '1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `string[]` | Yes | — |
+| `name` | `string` | No | — |
+| `mode` | `regular \| deepverify` | No | — |
+| `greylisting_bypass` | `auto \| speed \| robust` | No | — |
+| `disable_catchall_verify` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credits_remaining` | `number` | Yes | — |
+
+
+
+---
+
+### delete
+
+`bulk.delete`
+
+Permanently delete a task and its results
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bounceban.api.bulk.delete({ id: 'batch123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `ok` | Yes | — |
+
+
+
+---
+
+### getResults
+
+`bulk.getResults`
+
+Get results for up to 100 addresses from a finished task
+
+**Risk:** `read`
+
+```ts
+await corsair.bounceban.api.bulk.getResults({
+	id: 'batch123',
+	emails: ['reader@example.org'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `emails` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `ok` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    status: success,
+    email: string,
+    result: deliverable | risky | undeliverable | unknown,
+    score: number,
+    is_disposable?: boolean | null,
+    is_accept_all?: boolean | null,
+    is_role?: boolean | null,
+    is_free?: boolean | null,
+    mx_records?: string[] | null,
+    smtp_provider?: string | null,
+    verify_at?: string | null
+  } | {
+    email: string,
+    status: canceled
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getStatus
+
+`bulk.getStatus`
+
+Read task progress, verification totals and refunds
+
+**Risk:** `read`
+
+```ts
+await corsair.bounceban.api.bulk.getStatus({ id: 'batch123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `status` | `importing \| queue \| queued \| verifying \| finished` | Yes | — |
+| `total_count` | `number` | Yes | — |
+| `finished_count` | `number` | No | — |
+| `pushed_count` | `number` | No | — |
+| `deliverable_count` | `number` | No | — |
+| `undeliverable_count` | `number` | No | — |
+| `risky_count` | `number` | No | — |
+| `unknown_count` | `number` | No | — |
+| `catchall_count` | `number` | No | — |
+| `credits_consumed` | `number` | No | — |
+| `credits_remaining` | `number` | No | — |
+| `stopped` | `boolean` | No | — |
+| `not_verified_count` | `number` | No | — |
+
+
+
+---
+
+### listResults
+
+`bulk.listResults`
+
+Read a page of verified rows and pass the cursor back until null
+
+**Risk:** `read`
+
+```ts
+await corsair.bounceban.api.bulk.listResults({
+	id: 'batch123',
+	state: 'deliverable',
+	cursor: 'page+2',
+	page_size: 100,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `state` | `deliverable \| risky \| undeliverable \| unknown` | No | — |
+| `cursor` | `string` | No | — |
+| `page_size` | `number` | No | — |
+| `retrieve_all` | `1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `ok` | Yes | — |
+| `items` | `object[]` | Yes | — |
+| `cursor` | `string \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+(
+  {
+    status: success,
+    email: string,
+    result: deliverable | risky | undeliverable | unknown,
+    score: number,
+    is_disposable?: boolean | null,
+    is_accept_all?: boolean | null,
+    is_role?: boolean | null,
+    is_free?: boolean | null,
+    mx_records?: string[] | null,
+    smtp_provider?: string | null,
+    verify_at?: string | null
+  } | {
+    email: string,
+    status: canceled
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### stop
+
+`bulk.stop`
+
+Stop a running verification and refund unverified addresses
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bounceban.api.bulk.stop({ id: 'batch123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `ok` | Yes | — |
+| `id` | `string` | Yes | — |
+| `status` | `verifying \| finished` | Yes | — |
+| `stopped` | `true` | Yes | — |
+| `msg` | `string` | No | — |
+
+
+
+---
+
+### upload
+
+`bulk.upload`
+
+Upload CSV data for verification using one credit per address
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bounceban.api.bulk.upload({
+	filename: 'readers.csv',
+	content: 'reader@example.org',
+	name: 'Readers',
+	email_column: 0,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filename` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `name` | `string` | No | — |
+| `email_column` | `number` | No | — |
+| `mode_column` | `number` | No | — |
+| `greylisting_bypass` | `auto \| speed \| robust` | No | — |
+| `disable_catchall_verify` | `0 \| 1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `credits_remaining` | `number` | Yes | — |
+
+
+
+---
+
+## Email
+
+### check
+
+`email.check`
+
+Check domain type or syntax using one separate Check Plan credit
+
+**Risk:** `read`
+
+```ts
+await corsair.bounceban.api.email.check({ email: 'reader@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `domain` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `success` | Yes | — |
+| `domain_type` | `work \| free \| disposable` | Yes | — |
+| `username_type` | `role \| personal` | No | — |
+| `syntax_valid` | `boolean` | No | — |
+| `credits_consumed` | `number` | Yes | — |
+| `credits_remaining` | `number` | Yes | — |
+
+
+
+---
+
+### getResult
+
+`email.getResult`
+
+Poll at most ten times per ID in five minutes without resubmitting
+
+**Risk:** `read`
+
+```ts
+await corsair.bounceban.api.email.getResult({ id: 'single123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: success,
+  email: string,
+  result: deliverable | risky | undeliverable | unknown,
+  score: number,
+  is_disposable?: boolean | null,
+  is_accept_all?: boolean | null,
+  is_role?: boolean | null,
+  is_free?: boolean | null,
+  mx_records?: string[] | null,
+  smtp_provider?: string | null,
+  verify_at?: string | null,
+  id: string,
+  credits_consumed?: number,
+  credits_remaining?: number
+} | {
+  id: string,
+  status: queue | verifying,
+  try_again_at?: number,
+  msg?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### verify
+
+`email.verify`
+
+Spend one credit to verify an address once and poll if queued
+
+**Risk:** `read`
+
+```ts
+await corsair.bounceban.api.email.verify({ email: 'reader@example.org', mode: 'deepverify', disable_catchall_verify: '0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `mode` | `regular \| deepverify` | No | — |
+| `disable_catchall_verify` | `0 \| 1` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status: success,
+  email: string,
+  result: deliverable | risky | undeliverable | unknown,
+  score: number,
+  is_disposable?: boolean | null,
+  is_accept_all?: boolean | null,
+  is_role?: boolean | null,
+  is_free?: boolean | null,
+  mx_records?: string[] | null,
+  smtp_provider?: string | null,
+  verify_at?: string | null,
+  id: string,
+  credits_consumed?: number,
+  credits_remaining?: number
+} | {
+  id: string,
+  status: queue | verifying,
+  try_again_at?: number,
+  msg?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

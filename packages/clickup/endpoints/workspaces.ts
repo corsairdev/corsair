@@ -30,7 +30,7 @@ export async function get(
 ): Promise<WorkspacesGetResponse> {
 	const response = await makeClickupRequest<WorkspacesGetResponse>(
 		'team',
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -44,7 +44,7 @@ export async function authorizedUser(
 ): Promise<WorkspacesAuthorizedUserResponse> {
 	const response = await makeClickupRequest<WorkspacesAuthorizedUserResponse>(
 		'user',
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -63,7 +63,7 @@ export async function plan(
 ): Promise<WorkspacesPlanResponse> {
 	const response = await makeClickupRequest<WorkspacesPlanResponse>(
 		`team/${input.team_id}/plan`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -82,7 +82,7 @@ export async function seats(
 ): Promise<WorkspacesSeatsResponse> {
 	const response = await makeClickupRequest<WorkspacesSeatsResponse>(
 		`workspaces/${input.workspace_id}/seats`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', version: 'v3' },
 	);
 
@@ -101,7 +101,7 @@ export async function sharedHierarchy(
 ): Promise<WorkspacesSharedHierarchyResponse> {
 	const response = await makeClickupRequest<WorkspacesSharedHierarchyResponse>(
 		`team/${input.team_id}/shared`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -121,7 +121,7 @@ export async function customRoles(
 	const { team_id, ...query } = input;
 	const response = await makeClickupRequest<WorkspacesCustomRolesResponse>(
 		`team/${team_id}/customroles`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', query },
 	);
 
@@ -140,7 +140,7 @@ export async function customTaskTypes(
 ): Promise<WorkspacesCustomTaskTypesResponse> {
 	const response = await makeClickupRequest<WorkspacesCustomTaskTypesResponse>(
 		`team/${input.team_id}/custom_item`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -159,7 +159,7 @@ export async function teamFields(
 ): Promise<WorkspacesTeamFieldsResponse> {
 	const response = await makeClickupRequest<WorkspacesTeamFieldsResponse>(
 		`team/${input.team_id}/field`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -179,7 +179,7 @@ export async function everythingViewsGet(
 	const response =
 		await makeClickupRequest<WorkspacesEverythingViewsGetResponse>(
 			`team/${input.team_id}/view`,
-			ctx.key,
+			ctx,
 			{ method: 'GET' },
 		);
 
@@ -200,7 +200,7 @@ export async function everythingViewsCreate(
 	const response =
 		await makeClickupRequest<WorkspacesEverythingViewsCreateResponse>(
 			`team/${team_id}/view`,
-			ctx.key,
+			ctx,
 			{ method: 'POST', body },
 		);
 

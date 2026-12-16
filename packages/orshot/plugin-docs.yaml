@@ -1,0 +1,327 @@
+displayName: "Orshot"
+description: "Render designs and manage Orshot templates, assets, and workflows."
+category: design
+docsUrl: https://orshot.com/docs/api-reference
+recommendedAuth: api_key
+overviewNote: |
+  Use a workspace API key and keep it in Corsair's encrypted account keys. Render images, PDFs and videos with template data. Poll render jobs when the request uses async mode. Approvals and workflow operations require access to the corresponding Enterprise API.
+
+  For signed workspace events, register the callback in Orshot. Store the workspace ID and its endpoint signing secrets in the tenant account. Configure the workspace ID as the webhook routing link. Set webhook_secrets to a JSON array of up to five endpoint secrets and set workspace_id to the numeric Orshot workspace ID. To receive async render events, store render_webhook_secret and append workspace_id to the callback URL's query. Workspace and render deliveries are verified when you call processWebhook on a self-hosted instance.
+examples:
+  read:
+    path: templates.list
+    title: List studio templates
+    args: {"page": 1, "limit": 10}
+  write:
+    path: renders.create
+    title: Render a template
+    args: {"body": {"templateId": 101, "modifications": {"title": "Custom Title", "imageUrl": "https://acme.com/cover.png"}, "response": {"type": "url", "format": "png"}}}
+exampleWebhook:
+  path: events.socialCommentReceived
+apiExamples:
+  aiPresets.list:
+    args: {}
+  aiVideos.estimate:
+    args: {"body": {"prompt": "a sneaker drops onto wet asphalt at night, neon reflections", "duration": 10, "fullHd": true}}
+  aiVideos.create:
+    args: {"body": {"prompt": "a ceramic coffee cup on a wooden table by a window, morning light", "duration": 5, "preset": "product-hero", "look": "clean-studio", "aspect": "9:16"}}
+  comments.create:
+    args: {"templateId": 101, "body": {"body": "@[Priya Shah](user:9a4c7e2b-1d6f-4e3a-8b5c-2f7d0e9a4c61) can you check the claim in the headline?"}}
+  comments.list:
+    args: {"templateId": 101}
+  comments.delete:
+    args: {"comment": 5}
+  comments.update:
+    args: {"comment": 4, "body": {"body": "@[Priya Shah](user:9a4c7e2b-1d6f-4e3a-8b5c-2f7d0e9a4c61) can you check the \"50% off\" claim in the headline?"}}
+  comments.resolve:
+    args: {"comment": 4, "body": {"resolved": true}}
+  approvalDecisions.approve:
+    args: {"flow": "brand-and-legal", "item": 1, "body": {"reviewedVersion": "5b8e2f7a-3c1d-4e9b-a6f0-7d2c8e1b4a93", "conditions": {"fields": {"headline": {"maxLength": 40}}}, "comment": "Cleared. Keep the headline under 40 characters."}}
+  approvalDecisions.bulkApprove:
+    args: {"flow": "brand-and-legal", "body": {"items": [{"item": 3, "reviewedVersion": "5b8e2f7a-3c1d-4e9b-a6f0-7d2c8e1b4a93"}]}}
+  approvalDecisions.requestChanges:
+    args: {"flow": "brand-and-legal", "item": 2, "body": {"reviewedVersion": "5b8e2f7a-3c1d-4e9b-a6f0-7d2c8e1b4a93", "comment": "The logo is too small on mobile."}}
+  approvalDecisions.revoke:
+    args: {"flow": "brand-and-legal", "item": 3, "body": {"reason": "Approved the wrong template"}}
+  approvalActivity.list:
+    args: {"templateId": 101, "limit": 2}
+  approvalFlows.archive:
+    args: {"flow": "developers", "body": {"confirm": true}}
+  approvalFlows.create:
+    args: {"body": {"name": "Developers", "blocksRenders": false, "stages": [{"name": "To do", "category": "open"}, {"name": "Done", "category": "done"}]}}
+  approvalFlows.list:
+    args: {}
+  approvalFlows.duplicate:
+    args: {"flow": "brand-and-legal", "body": {"targetWorkspaceId": 53, "includeGrants": true}}
+  approvalFlows.createFromPreset:
+    args: {"body": {"preset": "brand-legal"}}
+  approvalFlows.get:
+    args: {"flow": "brand-and-legal"}
+  approvalFlows.update:
+    args: {"flow": "developers", "body": {"description": "Templates the dev team wires into automation workflows"}}
+  workspaceGroups.archive:
+    args: {"group": "design", "body": {"confirm": true}}
+  workspaceGroups.create:
+    args: {"body": {"name": "Legal"}}
+  workspaceGroups.list:
+    args: {}
+  workspaceGroups.get:
+    args: {"group": "legal"}
+  workspaceGroups.update:
+    args: {"group": "legal", "body": {"name": "Legal team"}}
+  workspaceGroupMembers.add:
+    args: {"group": "legal", "body": {"userIds": ["9a4c7e2b-1d6f-4e3a-8b5c-2f7d0e9a4c61", "2d8f5a1c-6e4b-4a97-9c3d-7b0e5f1a8d24"]}}
+  workspaceGroupMembers.remove:
+    args: {"group": "legal", "body": {"userIds": ["2d8f5a1c-6e4b-4a97-9c3d-7b0e5f1a8d24"]}}
+  approvalInbox.get:
+    args: {}
+  approvalItems.add:
+    args: {"flow": "brand-and-legal", "body": {"templateId": 101}}
+  approvalItems.list:
+    args: {"flow": "brand-and-legal", "stage": "draft", "limit": 2}
+  approvalItems.bulkAdd:
+    args: {"flow": "brand-and-legal", "body": {"templateIds": [102, 103]}}
+  approvalItems.bulkMove:
+    args: {"flow": "brand-and-legal", "body": {"items": [{"item": 2, "revision": 1}, {"item": 3, "revision": 1}], "toStage": "brand-review"}}
+  approvalItems.finishEdit:
+    args: {"flow": "brand-and-legal", "item": 1, "body": {"action": "approve", "reviewedVersion": "5b8e2f7a-3c1d-4e9b-a6f0-7d2c8e1b4a93"}}
+  approvalItems.move:
+    args: {"flow": "brand-and-legal", "item": 1, "body": {"toStage": "brand-review", "revision": 1, "comment": "Ready for brand review"}}
+  approvalItems.remove:
+    args: {"flow": "brand-and-legal", "item": 2, "body": {"reason": "Replaced by a new design", "confirm": true}}
+  approvalItems.startEdit:
+    args: {"flow": "brand-and-legal", "item": 1, "body": {"mode": "keep"}}
+  notifications.archive:
+    args: {"body": {"ids": [29]}}
+  notifications.list:
+    args: {"limit": 2}
+  notifications.read:
+    args: {"body": {"ids": [29]}}
+  approvalPeople.list:
+    args: {}
+  approvalPermissions.get:
+    args: {"flow": "brand-and-legal"}
+  approvalPermissions.set:
+    args: {"flow": "brand-and-legal", "body": {"grants": [{"stage": "brand-review", "grantee": {"type": "user", "id": "9a4c7e2b-1d6f-4e3a-8b5c-2f7d0e9a4c61"}, "permission": "decide"}, {"stage": "legal-review", "grantee": {"type": "group", "id": "legal"}, "permission": "decide"}, {"grantee": {"type": "role", "id": "reviewer"}, "permission": "review"}]}}
+  notificationPreferences.get:
+    args: {}
+  notificationPreferences.set:
+    args: {"body": {"preferences": [{"eventKind": "*", "channel": "email", "mode": "digest"}], "timezone": "Europe/Berlin"}}
+  approvalPresets.list:
+    args: {}
+  approvalStages.archive:
+    args: {"flow": "developers", "stage": "code-review", "body": {"confirm": true}}
+  approvalStages.create:
+    args: {"flow": "developers", "body": {"name": "Code review", "category": "review", "after": "to-do"}}
+  approvalStages.list:
+    args: {"flow": "brand-and-legal"}
+  approvalStages.reorder:
+    args: {"flow": "developers", "body": {"order": ["to-do", "code-review", "done"]}}
+  approvalStages.update:
+    args: {"flow": "developers", "stage": "code-review", "body": {"name": "QA review"}}
+  templateApprovals.get:
+    args: {"templateId": 101}
+  templateWatchers.set:
+    args: {"templateId": 101, "body": {"state": "watching"}}
+  renderJobs.cancel:
+    args: {"id": "1204"}
+  renderJobs.get:
+    args: {"id": "1204"}
+  renderJobs.list:
+    args: {}
+  brandImages.delete:
+    args: {"id": 101}
+  brandImages.list:
+    args: {}
+  brandImages.create:
+    args: {"body": {"file": "https://example.com/path/to/image.png", "fileName": "company-logo.png", "fileType": "image/png", "tags": ["logo", "brand"]}}
+  brandAssets.search:
+    args: {"query": "logo"}
+  brandImages.update:
+    args: {"id": 101, "body": {"tags": ["logo", "brand", "website"]}}
+  brandAudio.delete:
+    args: {"id": 42}
+  brandAudio.list:
+    args: {}
+  brandAudio.create:
+    args: {"body": {"file": "https://example.com/audio/background-music.mp3", "name": "background-music.mp3", "tags": ["intro", "music"], "metadata": {"duration": 169.5, "description": "Background music track"}}}
+  brandAudio.update:
+    args: {"id": 42, "body": {"tags": ["intro", "music", "upbeat"]}}
+  brandColors.delete:
+    args: {"id": 123}
+  brandColors.list:
+    args: {}
+  brandColors.create:
+    args: {"body": {"type": "hex", "value": "#FF5733", "tags": ["primary", "brand"]}}
+  brandColors.update:
+    args: {"id": 123, "body": {"tags": ["primary", "brand", "buttons"]}}
+  brandVideos.delete:
+    args: {"id": 789}
+  brandVideos.list:
+    args: {}
+  brandVideos.create:
+    args: {"body": {"file": "https://example.com/videos/brand-intro.mp4", "name": "brand-intro.mp4", "tags": ["intro", "brand"], "metadata": {"description": "Brand introduction video", "category": "marketing"}}}
+  brandVideos.update:
+    args: {"id": 789, "body": {"tags": ["intro", "brand", "marketing"]}}
+  brandFonts.delete:
+    args: {"id": 456}
+  brandFonts.list:
+    args: {}
+  brandFonts.create:
+    args: {"body": {"file": "https://example.com/fonts/BrandFont-Bold.ttf", "name": "BrandFont-Bold.ttf", "tags": ["heading", "brand"]}}
+  brandFonts.update:
+    args: {"id": 456, "body": {"tags": ["heading", "brand", "serif"]}}
+  templates.importCanva:
+    args: {"body": {"url": "https://www.canva.com/design/DAGxxxxxxxx/view", "name": "Open house flyer", "convertPlaceholders": true, "tags": ["real-estate", "flyer"]}}
+  templates.generateVariants:
+    args: {"templateId": "12345", "body": {"variants": [{"width": 1080, "height": 1080}, {"width": 1080, "height": 1920}], "output": "pages"}}
+  templates.bulkCreate:
+    args: {"body": {"templates": [{"name": "Instagram Post - Square", "description": "1:1 aspect ratio for Instagram feed", "canvas_width": 1080, "canvas_height": 1080}, {"name": "Instagram Story", "description": "9:16 aspect ratio for Instagram stories", "canvas_width": 1080, "canvas_height": 1920}, {"name": "Facebook Cover", "description": "Facebook page cover photo", "canvas_width": 820, "canvas_height": 312}, {"name": "Twitter Header", "description": "Twitter profile header image", "canvas_width": 1500, "canvas_height": 500}, {"name": "LinkedIn Banner", "description": "LinkedIn company page banner", "canvas_width": 1128, "canvas_height": 191}]}}
+  templates.create:
+    args: {"body": {"name": "Product Banner", "description": "E-commerce product showcase banner", "canvas_width": 1200, "canvas_height": 628, "embed_user_id": "your-external-user-id"}}
+  templates.update:
+    args: {"templateId": "12345", "body": {"name": "Summer Sale Banner - Updated", "description": "Updated promotional banner for the summer 2026 campaign", "tags": ["sale", "summer", "promotional"]}}
+  templates.updateLayers:
+    args: {"templateId": "12345", "body": {"operations": [{"op": "update", "parameter_id": "headline", "page_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890", "set": {"transitions": {"enter": {"type": "slideInUp", "duration": 0.6}, "showAt": 1.2}, "style": {"color": "#FFFFFF"}}}]}}
+  templates.updateModifications:
+    args: {"templateId": "12345", "body": {"data": [{"page": 1, "modifications": {"headline": "Flash Sale: 24 Hours Only!", "subtitle": "Don't miss out on amazing deals", "product_image": "https://cdn.example.com/sale-banner.png", "price": "$49.99"}}], "embed_user_id": "your-external-user-id"}}
+  templates.updatePages:
+    args: {"templateId": "12345", "body": {"base_updated_at": "2026-10-02T09:12:44.120Z", "operations": [{"op": "add", "page_data": {"name": "Pricing", "canvas": {"width": 1080, "height": 1080, "backgroundColor": "#0F172A"}, "elements": [{"type": "text", "content": "Plans from $9", "x": 80, "y": 120, "width": 920, "height": 120, "parameterizable": true, "parameterId": "price_line"}]}}]}}
+  profile.get:
+    args: {}
+  profile.update:
+    args: {"body": {"full_name": "John Doe", "work_role": "Founder", "work_url": "https://acme.com"}}
+  renders.create:
+    args: {"body": {"templateId": 101, "modifications": {"title": "Custom Title", "imageUrl": "https://acme.com/cover.png"}, "response": {"type": "url", "format": "png"}}}
+  renders.createFromUtility:
+    args: {"renderType": "images", "body": {"templateId": "website-screenshot", "response": {"format": "png", "type": "base64"}, "modifications": {"websiteUrl": "https://pinterest.com", "fullCapture": false, "delay": 500, "width": 1200, "height": 1000}}}
+  socialAccounts.disconnect:
+    args: {"accountId": 2291}
+  socialAccounts.list:
+    args: {}
+  socialAnalytics.accounts:
+    args: {"from": "2026-07-14"}
+  socialAnalytics.daily:
+    args: {"from": "2026-08-01", "to": "2026-08-13"}
+  socialAnalytics.insights:
+    args: {}
+  socialAnalytics.list:
+    args: {"from": "2026-08-01", "to": "2026-08-13", "sort": "engagement"}
+  socialAnalytics.post:
+    args: {"postId": "512"}
+  community.list:
+    args: {"state": "open", "kind": "comment", "limit": 20}
+  community.countOpen:
+    args: {}
+  community.get:
+    args: {"id": 1204}
+  community.moderate:
+    args: {"id": "1204", "body": {"hidden": false}}
+  community.delete:
+    args: {"id": "1204"}
+  community.reply:
+    args: {"id": "1204", "body": {"text": "Example"}}
+  community.privateReply:
+    args: {"id": "1204", "body": {"text": "Example"}}
+  connectSessions.cancel:
+    args: {"sessionId": "cs_9kq2N0xYv3b8ZtQ1mL7wPA"}
+  connectSessions.get:
+    args: {"sessionId": "cs_9kq2N0xYv3b8ZtQ1mL7wPA"}
+  conversations.list:
+    args: {"state": "open", "unread": true}
+  conversations.get:
+    args: {"id": 1204}
+  conversations.markDoneOrRead:
+    args: {"id": "1204", "body": {"state": "done"}}
+  messages.list:
+    args: {"id": "1204", "limit": 25}
+  messages.send:
+    args: {"id": "1204", "body": {"text": "Thanks for reaching out."}}
+  socialPosts.discard:
+    args: {"postId": "512"}
+  socialPosts.get:
+    args: {"postId": "512"}
+  socialPosts.update:
+    args: {"postId": "512", "body": {"content": "Our new pricing is live. Same features, simpler tiers."}}
+  socialPosts.publish:
+    args: {"postId": "512"}
+  socialPosts.list:
+    args: {"status": "draft", "limit": 10}
+  socialPosts.publishNow:
+    args: {"body": {"accounts": [1, 2], "content": "Check out our latest design!", "media_url": "https://storage.orshot.com/.../image.png"}}
+  templates.delete:
+    args: {"templateId": 123}
+  templates.duplicate:
+    args: {"templateId": "123", "body": {"workspaceId": 890, "name": "New Template Copy", "description": "Duplicated for Q2 campaign", "embed_user_id": "your-external-user-id"}}
+  templates.get:
+    args: {"templateId": "123"}
+  templates.list:
+    args: {"page": 1, "limit": 10}
+  templates.move:
+    args: {"templateId": 123, "body": {"folder_id": 11}}
+  folders.delete:
+    args: {"folderId": 11}
+  folders.update:
+    args: {"folderId": 11, "body": {"name": "Instagram Posts"}}
+  folders.list:
+    args: {}
+  folders.create:
+    args: {"body": {"name": "Social Posts"}}
+  templateSharing.get:
+    args: {"templateId": 123}
+  templateSharing.post:
+    args: {"templateId": 123, "body": {"enabled": true, "allow_duplication": true}}
+  versions.create:
+    args: {"templateId": "12345", "body": {"label": "Approved for launch"}}
+  versions.list:
+    args: {"templateId": "12345"}
+  versions.delete:
+    args: {"templateId": "12345", "versionId": "48"}
+  versions.get:
+    args: {"templateId": "12345", "versionId": "57", "snapshot": true}
+  versions.update:
+    args: {"templateId": "12345", "versionId": "48", "body": {"label": "Before the rebrand"}}
+  versions.duplicate:
+    args: {"templateId": "12345", "versionId": "48", "body": {"name": "Launch banner (spring edition)"}}
+  versions.restore:
+    args: {"templateId": "12345", "versionId": "48"}
+  workflows.create:
+    args: {"body": {"name": "Renders from new Drive files", "status": "draft", "steps": [{"key": "google_drive_new_file", "type": "trigger", "config": {"folderId": "", "pollInterval": 10}}, {"key": "render", "type": "action", "config": {"templateId": "1443", "format": "jpg", "mapping": {"headline": "name", "hero_image": "image_url"}}}, {"key": "orshot_url", "type": "destination", "config": {}}]}}
+  workflows.list:
+    args: {"status": "active", "limit": 20}
+  workflows.delete:
+    args: {"id": 44}
+  workflows.get:
+    args: {"id": 44}
+  workflows.update:
+    args: {"id": 44, "body": {"status": "active"}}
+  workflowRuns.get:
+    args: {"id": 44, "runId": 5121}
+  workflowRuns.create:
+    args: {"id": 44}
+  workflowRuns.list:
+    args: {"id": 44, "limit": 10}
+  workflowSharing.get:
+    args: {"id": 83}
+  workflowSharing.post:
+    args: {"id": 83, "body": {"enabled": true, "includeTemplate": true}}
+  workspace.get:
+    args: {}
+  workspace.update:
+    args: {"body": {"title": "Acme Marketing"}}
+  workspaceLogs.list:
+    args: {"limit": 50}
+  webhookEndpoints.list:
+    args: {}
+  webhookEndpoints.create:
+    args: {"body": {"url": "https://acme.com/hooks/orshot", "description": "Comments to support", "events": ["social.comment.received", "social.message.received"]}}
+  webhookEndpoints.get:
+    args: {"id": "1"}
+  webhookEndpoints.update:
+    args: {"id": "1", "body": {"description": "Comments to support", "active": true}}
+  webhookEndpoints.delete:
+    args: {"id": "1"}
+  webhookEndpoints.sendTest:
+    args: {"id": "1"}
+  webhookEndpoints.listDeliveries:
+    args: {"limit": 20, "status": "failed", "id": "1"}

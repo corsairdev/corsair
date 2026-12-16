@@ -57,7 +57,7 @@ export async function channelsList(
 	const { workspace_id, ...query } = input;
 	const response = await makeClickupRequest<ChatChannelsListResponse>(
 		channelsBase(workspace_id),
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -76,7 +76,7 @@ export async function channelsGet(
 ): Promise<ChatChannelsGetResponse> {
 	const response = await makeClickupRequest<ChatChannelsGetResponse>(
 		`${channelsBase(input.workspace_id)}/${input.channel_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3 },
 	);
 
@@ -96,7 +96,7 @@ export async function channelsCreate(
 	const { workspace_id, ...body } = input;
 	const response = await makeClickupRequest<ChatChannelsCreateResponse>(
 		channelsBase(workspace_id),
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -116,7 +116,7 @@ export async function channelsCreateLocation(
 	const { workspace_id, ...body } = input;
 	const response = await makeClickupRequest<ChatChannelsCreateLocationResponse>(
 		`${channelsBase(workspace_id)}/location`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -136,7 +136,7 @@ export async function channelsCreateDm(
 	const { workspace_id, ...body } = input;
 	const response = await makeClickupRequest<ChatChannelsCreateDmResponse>(
 		`${channelsBase(workspace_id)}/direct_message`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -156,7 +156,7 @@ export async function channelsUpdate(
 	const { workspace_id, channel_id, ...body } = input;
 	const response = await makeClickupRequest<ChatChannelsUpdateResponse>(
 		`${channelsBase(workspace_id)}/${channel_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PATCH', ...V3, body },
 	);
 
@@ -175,7 +175,7 @@ export async function channelsDelete(
 ): Promise<ChatChannelsDeleteResponse> {
 	const response = await makeClickupRequest<ChatChannelsDeleteResponse>(
 		`${channelsBase(input.workspace_id)}/${input.channel_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', ...V3 },
 	);
 
@@ -194,7 +194,7 @@ export async function channelsMembers(
 ): Promise<ChatChannelsMembersResponse> {
 	const response = await makeClickupRequest<ChatChannelsMembersResponse>(
 		`${channelsBase(input.workspace_id)}/${input.channel_id}/members`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3 },
 	);
 
@@ -214,7 +214,7 @@ export async function channelsFollowers(
 	const { workspace_id, channel_id, ...query } = input;
 	const response = await makeClickupRequest<ChatChannelsFollowersResponse>(
 		`${channelsBase(workspace_id)}/${channel_id}/followers`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -234,7 +234,7 @@ export async function messagesList(
 	const { workspace_id, channel_id, ...query } = input;
 	const response = await makeClickupRequest<ChatMessagesListResponse>(
 		`${channelsBase(workspace_id)}/${channel_id}/messages`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -254,7 +254,7 @@ export async function messagesCreate(
 	const { workspace_id, channel_id, ...body } = input;
 	const response = await makeClickupRequest<ChatMessagesCreateResponse>(
 		`${channelsBase(workspace_id)}/${channel_id}/messages`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -274,7 +274,7 @@ export async function messagesUpdate(
 	const { workspace_id, message_id, ...body } = input;
 	const response = await makeClickupRequest<ChatMessagesUpdateResponse>(
 		`workspaces/${workspace_id}/chat/messages/${message_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PATCH', ...V3, body },
 	);
 
@@ -293,7 +293,7 @@ export async function messagesDelete(
 ): Promise<ChatMessagesDeleteResponse> {
 	const response = await makeClickupRequest<ChatMessagesDeleteResponse>(
 		`workspaces/${input.workspace_id}/chat/messages/${input.message_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', ...V3 },
 	);
 
@@ -313,7 +313,7 @@ export async function repliesGet(
 	const { workspace_id, message_id, ...query } = input;
 	const response = await makeClickupRequest<ChatRepliesGetResponse>(
 		`workspaces/${workspace_id}/chat/messages/${message_id}/replies`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -333,7 +333,7 @@ export async function repliesCreate(
 	const { workspace_id, message_id, ...body } = input;
 	const response = await makeClickupRequest<ChatRepliesCreateResponse>(
 		`workspaces/${workspace_id}/chat/messages/${message_id}/replies`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -353,7 +353,7 @@ export async function reactionsGet(
 	const { workspace_id, message_id, ...query } = input;
 	const response = await makeClickupRequest<ChatReactionsGetResponse>(
 		`workspaces/${workspace_id}/chat/messages/${message_id}/reactions`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -373,7 +373,7 @@ export async function reactionsCreate(
 	const { workspace_id, message_id, ...body } = input;
 	const response = await makeClickupRequest<ChatReactionsCreateResponse>(
 		`workspaces/${workspace_id}/chat/messages/${message_id}/reactions`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -393,7 +393,7 @@ export async function reactionsDelete(
 	const { workspace_id, message_id, reaction } = input;
 	const response = await makeClickupRequest<ChatReactionsDeleteResponse>(
 		`workspaces/${workspace_id}/chat/messages/${message_id}/reactions/${reaction}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE', ...V3 },
 	);
 
@@ -412,7 +412,7 @@ export async function taggedUsers(
 ): Promise<ChatTaggedUsersResponse> {
 	const response = await makeClickupRequest<ChatTaggedUsersResponse>(
 		`workspaces/${input.workspace_id}/chat/messages/${input.message_id}/tagged_users`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3 },
 	);
 
@@ -431,7 +431,7 @@ export async function subtypes(
 ): Promise<ChatSubtypesResponse> {
 	const response = await makeClickupRequest<ChatSubtypesResponse>(
 		`workspaces/${input.workspace_id}/comments/types/${input.comment_type}/subtypes`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3 },
 	);
 

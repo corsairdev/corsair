@@ -1,0 +1,1399 @@
+---
+title: "Lumos API: Access Reviews"
+sidebarTitle: "Access Reviews"
+description: "Lumos API reference for Access Reviews: 16 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAppsToAccessReview
+
+`accessReviews.addAppsToAccessReview`
+
+Add apps to an access review that isn't completed. The app reviews are created, and each app's accounts and entitlements imported, asynchronously. Poll `GET /v1/operations/{id}` until `done` is true: every app review exists once it is. Until then, an app review you added may not be listed yet, and its settings can't be changed with `PATCH /v1/access-reviews/{access_review_id}`. The operation covers every app review in the access review, so it also waits for one that was already importing. It ends in `access_review_import.failed` if the import ends before every app review is created, and in an error listing any app review that failed to import. Retry a failed one with `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`. Use operations.getOperation to poll a returned operation ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.addAppsToAccessReview({
+	access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3',
+	apps: [{ app_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', review_type: 'accounts' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `apps` | `object[]` | Yes | The apps to add, at most 1000. If any of them can't be added, none are. |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  app_id: string,
+  review_type: accounts | entitlements,
+  filters?: {
+    field: string,
+    operator: EQ | NEQ | BEFORE | AFTER | CONTAINS | NOT_CONTAINS | IS_SET | NOT_SET | LAST_N_DAYS | NEXT_N_DAYS | LAST_N_WEEKS | NEXT_N_WEEKS | LAST_N_MONTHS | NEXT_N_MONTHS | IN_DATE_RANGE | MORE_THAN_N_DAYS_AGO | MORE_THAN_N_WEEKS_AGO | MORE_THAN_N_MONTHS_AGO | GT | GTE | LT | LTE,
+    values?: string[]
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  operation: {
+    id: string,
+    done: boolean,
+    result?: {
+    } | null | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      errors?: {
+        field?: string | null,
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null | null,
+    metadata?: Record<string, string> | null | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## assignReviewers
+
+`accessReviews.assignReviewers`
+
+Assign reviewers to every subject a selection matches, by strategy or by naming them, and report each subject left unassigned. `filters` and `search` select subjects as `GET .../subjects` does, so a list call's predicates can be replayed here unchanged. `explicit` assigns every reviewer in `reviewer_ids` to every selected subject, so splitting subjects among different reviewers takes one call per reviewer. The other strategies find each subject's own reviewers. The call is synchronous. `matched_count` counts the subjects selected and `applied_count` those that have at least one of them. `skipped[]` names each subject `skip` left as it was, as `subject.already_assigned`, and `errors[]` names each of the rest, both by the subject's id in `field`. So `matched_count` is always `applied_count` plus the lengths of `skipped[]` and `errors[]`. An error's code is one of `reviewer.inactive`, `reviewer.own_account`, `subject.unmatched_account`, `reviewer.unresolved_manager`, `reviewer.unresolved_app_admin`, `reviewer.unresolved_permission_owner`, `subject.not_found`. Read the result back from `GET .../subjects`. Only active users and groups are assigned, and no one is assigned to review their own account. A subject whose managers or permission owners are all inactive is reported as `reviewer.inactive`; an app with no active admin reports `reviewer.unresolved_app_admin`. A reviewer either rule leaves off a subject is not reported when another reviewer lands on it: the app admin whose own account is under review is left off that account only. Reviewers can be assigned while the app review is assigning reviewers or in review; a reviewer assigned in review is notified.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.assignReviewers({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', strategy: 'app-admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+| `filters` | `object[]` | No | Predicates a subject must all match to be selected, in the form `GET .../subjects` takes them; `GET .../subject-filters` lists the fields. With neither `filters` nor `search`, every subject in the app review is selected. An `ids` filter names at most 1000 subjects. |
+| `search` | `string \| null` | No | Substring match over the account's name and email. |
+| `strategy` | `app-admin \| permission-owner \| manager \| explicit` | Yes | — |
+| `reviewer_ids` | `string[] \| null` | No | Ids of the users and groups to assign to every selected subject, each an active user or group of your organization. Required when `strategy` is `explicit`, and refused otherwise. |
+| `existing_assignees` | `skip \| add \| replace` | No | — |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: EQ | NEQ | BEFORE | AFTER | CONTAINS | NOT_CONTAINS | IS_SET | NOT_SET | LAST_N_DAYS | NEXT_N_DAYS | LAST_N_WEEKS | NEXT_N_WEEKS | LAST_N_MONTHS | NEXT_N_MONTHS | IN_DATE_RANGE | MORE_THAN_N_DAYS_AGO | MORE_THAN_N_WEEKS_AGO | MORE_THAN_N_MONTHS_AGO | GT | GTE | LT | LTE,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  matched_count?: number | null,
+  applied_count?: number | null,
+  skipped?: {
+    field?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null,
+  errors?: {
+    field?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`accessReviews.create`
+
+Create an access review, with the apps it reviews. The access review exists when the request returns, and its ID is the operation's `metadata.access_review_id`. Its app reviews are then created, and each app's accounts and entitlements imported, asynchronously. Poll `GET /v1/operations/{id}` until `done` is true. If the import ends before every app review is created, the operation ends in `access_review_import.failed`. If an app review fails to import, the operation ends in an error that lists it. Retry it with `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`. With no apps, the operation is already done. The access review is `in-preparation` while its apps import and `in-progress` after. With a `target_launch_date` it is `scheduled-in-preparation` and then `scheduled`. The users and groups in `owners` own it, or you alone when you leave `owners` out. To review what a set of people can access, send `identities`. Without `apps`, the apps are the ones where those people hold an account, each scoped to them. Use operations.getOperation to poll a returned operation ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.create({ name: 'Service Desk Access', deadline_at: '2027-06-01T10:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The access review's name, unique in your organization. Leading and trailing whitespace is removed, and the name must not be blank. |
+| `deadline_at` | `string` | Yes | When reviewers' decisions are due. Must be in the future. |
+| `target_launch_date` | `string \| null` | No | The date the access review launches on. It waits in `scheduled` until then, and Lumos launches it on that date once its apps are ready. Must not be in the past or after `deadline_at`. |
+| `recurrence_config` | `object \| null` | No | A recurrence rule, in `dateutil.rrule` terms, for running the access review again. Needs `target_launch_date`. Send this or `recurrence_days_frequency`, not both. The rule must be monthly (`freq` 1) and name the day it repeats on, with either a `bymonthday` from 1 to 28 or a `byweekday` with `n` from 1 to 4, and set no other `by*` field. For a cadence counted in days, such as weekly, use `recurrence_days_frequency`. |
+| `recurrence_days_frequency` | `number \| null` | No | The number of days between runs of the access review, from 1 to 365, such as 7 for weekly. Needs `target_launch_date`. Send this or `recurrence_config`, not both. |
+| `apps` | `object[]` | No | The apps to review, at most 1000. If any of them can't be added, nothing is created. Leave it empty to add apps later, or send `identities` without it to have the apps picked for you. |
+| `owners` | `object` | No | The full owner set. Both lists are replaced together, so a list you omit is cleared. |
+| `identities` | `string[]` | No | The users to review, by the `id` `GET /v1/users` returns, at most 1000. Each app review gets an `identity` filter for these users, on top of any `filters` its `apps` entry sends. Without `apps`, the access review gets every app where one of these users holds an account that an app review imports, each with the top-level `review_type`; more than 1000 such apps is a 422. If none of them hold such an account, the access review is created with no apps. Used once, at creation: the list is not stored, and apps added later are not scoped to these users. Each user counts toward each app review's 1000 filter values. |
+| `review_type` | `accounts \| entitlements` | No | What reviewers decide on: `accounts` reviews each account as a whole, `entitlements` reviews each entitlement an account holds. Applies to the apps picked from `identities`, so it is required when `identities` is sent without `apps`, and refused otherwise. An account with no entitlements has nothing to review under `entitlements`, so use `accounts` when every account must appear, as in an offboarding review. |
+
+<AccordionGroup>
+<Accordion title="recurrence_config full type">
+
+```text
+{
+  freq: number,
+  interval?: number | null,
+  count?: number | null,
+  until?: string | null,
+  byweekday?: (number | {
+    weekday: number,
+    n?: number | null
+  })[] | null,
+  bymonth?: number[] | null,
+  bymonthday?: number[] | null,
+  byyearday?: number[] | null,
+  byweekno?: number[] | null,
+  bysetpos?: number[] | null,
+  byhour?: number[] | null,
+  byminute?: number[] | null,
+  bysecond?: number[] | null,
+  wkst?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apps full type">
+
+```text
+{
+  app_id: string,
+  review_type: accounts | entitlements,
+  filters?: {
+    field: string,
+    operator: EQ | NEQ | BEFORE | AFTER | CONTAINS | NOT_CONTAINS | IS_SET | NOT_SET | LAST_N_DAYS | NEXT_N_DAYS | LAST_N_WEEKS | NEXT_N_WEEKS | LAST_N_MONTHS | NEXT_N_MONTHS | IN_DATE_RANGE | MORE_THAN_N_DAYS_AGO | MORE_THAN_N_WEEKS_AGO | MORE_THAN_N_MONTHS_AGO | GT | GTE | LT | LTE,
+    values?: string[]
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  users?: {
+    id: string
+  }[],
+  groups?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  operation: {
+    id: string,
+    done: boolean,
+    result?: {
+    } | null | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      errors?: {
+        field?: string | null,
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null | null,
+    metadata?: Record<string, string> | null | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accessReviews.delete`
+
+Delete an access review. It no longer appears in any response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.delete({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteApp
+
+`accessReviews.deleteApp`
+
+Remove an app from an access review that isn't completed. The app review no longer appears in any response.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.deleteApp({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accessReviews.get`
+
+Read one access review.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessReviews.get({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `expand` | `string[] \| null` | No | Related data to include. `apps` adds each access review's app reviews. `owners` adds the users and groups that own it, and needs permission to list users and groups. A field you don't request is absent from the response, not null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The access review's ID. |
+| `url` | `string \| null` | No | A link to this access review in the Lumos web app. |
+| `name` | `string \| null` | No | The access review's name, unique in your organization. |
+| `status` | `string \| null` | No | Where the access review is in its lifecycle. `in-preparation`: its apps are importing, and it moves to `in-progress` when they finish. `in-progress`: the review is under way. `scheduled`: it waits for `target_launch_date`, and Lumos launches it on that date. `scheduled-in-preparation`: it is scheduled and its apps are still importing. `duplicating`: it is being created as a copy of another access review. `completed`: the review is finished. |
+| `creation_path` | `string \| null` | No | How the access review was created: in the Lumos web app (`ui`), as the next run of a recurring review (`recurrence`), or through the API, CLI or MCP server (`api`, `cli`, `mcp`). |
+| `created_by_id` | `string \| null \| null` | No | The ID of the user who created the access review. |
+| `deadline_at` | `string \| null \| null` | No | When reviewers' decisions are due. |
+| `completed_at` | `string \| null \| null` | No | When the access review was completed. |
+| `target_launch_date` | `string \| null \| null` | No | The date a scheduled access review launches on. Null when it isn't scheduled. |
+| `recurrence_config` | `object \| null` | No | The rule the access review recurs by. Null when it doesn't recur by rule. `recurrence_config` and `recurrence_days_frequency` are never both set. |
+| `recurrence_days_frequency` | `number \| null \| null` | No | The number of days between runs of an access review that recurs on a fixed interval. Null when it doesn't. |
+| `created_at` | `string \| null \| null` | No | When the access review was created. |
+| `updated_at` | `string \| null \| null` | No | When the access review was last updated. |
+| `apps` | `object[] \| null` | No | The access review's app reviews. Requires `expand=apps`. |
+| `owners` | `object \| null` | No | The users and groups that own the access review, as the same `User` and `Group` that `GET /v1/users` and `GET /v1/groups` return. Owners can update the access review and get its owner notifications. Requires `expand=owners`. |
+
+<AccordionGroup>
+<Accordion title="recurrence_config full type">
+
+```text
+{
+  freq?: number | null,
+  interval?: number | null | null,
+  count?: number | null | null,
+  until?: string | null | null,
+  byweekday?: (number | {
+    weekday?: number | null,
+    n?: number | null | null
+  })[] | null | null,
+  bymonth?: number[] | null | null,
+  bymonthday?: number[] | null | null,
+  byyearday?: number[] | null | null,
+  byweekno?: number[] | null | null,
+  bysetpos?: number[] | null | null,
+  byhour?: number[] | null | null,
+  byminute?: number[] | null | null,
+  bysecond?: number[] | null | null,
+  wkst?: number | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  launched_at?: string | null | null,
+  url?: string | null,
+  app_id?: string | null,
+  app_name?: string | null,
+  app_sources?: string[] | null,
+  review_type?: string | null,
+  app_last_synced_at?: string | null | null,
+  last_synced_at?: string | null | null,
+  completed_at?: string | null | null,
+  removal_workflow?: {
+    id?: string | null,
+    deleted?: boolean | null
+  } | null | null,
+  evidence_upload_setting?: string | null | null,
+  filters?: {
+    field?: string | null,
+    operator?: string | null,
+    values?: string[] | null
+  }[] | null,
+  omitted_filters?: {
+    field?: string | null | null,
+    label?: string | null,
+    reason?: string | null
+  }[] | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  users?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    app_id?: string | null | null,
+    integration_specific_id?: string | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    group_lifecycle?: string | null | null,
+    source_app_id?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubject
+
+`accessReviews.getSubject`
+
+Read one subject: what is being reviewed, who is reviewing it, what they decided, and what removal that decision led to. What a subject is follows from the app review's type — an accounts review reviews accounts, an entitlements review reviews the entitlements an account holds — and `subject_type` says which. An entitlement subject also names the account it belongs to, so one shape serves both. `removal` comes back under `expand=removal`. Its `status` is current even while the removal runs, and its `itsm_tickets` lists every ticket filed for it. Evidence is reported beside `removal` rather than in it (`is_evidence_attached`, `evidence_required_by`, and the files under `expand=evidence`), since an approved subject can owe evidence too. `removal.error` says which capability failed and what the integration reported. It does not say whether retrying will help; a removal waiting on a person clears only once that person acts.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessReviews.getSubject({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', subject_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+| `subject_id` | `string` | Yes | The subject's ID. A subject is one thing under review in the app review that `app_review_id` names: an account, or one entitlement an account holds. |
+| `expand` | `string[] \| null` | No | Comma-separated related data to load: `ai_recommendation`, `evidence`, `removal`. A field not asked for is absent from the response rather than null. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The subject's ID. |
+| `subject_type` | `string \| null` | No | — |
+| `account_name` | `string \| null \| null` | No | The account's name in the app being reviewed. |
+| `identity` | `object \| null` | No | The Lumos user the account belongs to. Null for an account that matched no user — an unmatched account is still reviewed. |
+| `reviewers` | `object[] \| null` | No | Who is assigned to decide this subject. Empty before reviewers are assigned. |
+| `entitlement` | `object \| null` | No | The entitlement under review. Present only when `subject_type` is `account-entitlement`. |
+| `decision` | `string \| null` | No | What the reviewer decided. `pending` until someone decides. |
+| `decided_by` | `object \| null` | No | Who made the decision. |
+| `decided_at` | `string \| null \| null` | No | When the decision was made. |
+| `note` | `string \| null \| null` | No | The note the reviewer left for the auditor alongside the decision. |
+| `removal` | `object \| null` | No | The removal this decision led to. Null when the decision leaves the access in place, or when removals have not started. Requires `expand=removal`. |
+| `is_evidence_attached` | `boolean \| null \| null` | No | Whether any evidence is attached to this subject. Whether any is owed is `evidence_required_by`. |
+| `evidence_required_by` | `string \| null \| null` | No | Why evidence is owed, as the highest-ranked reason that applies: `review-setting-all-removals` when the app review asks for evidence on every removal, `decision-reason` when the decision's reason does, `manual-action` when a person acted on the removal or still must, `no-removal-request` when no workflow could carry the removal. Null when nothing asks for evidence. Read apart from `removal`, so an approved subject whose decision reason asks for evidence carries it too. |
+| `evidence` | `object[] \| null` | No | Files attached as evidence for this subject, identifying fields only and no download link. Requires `expand=evidence`. |
+| `ai_recommendation` | `object \| null` | No | What AI Assist recommended for this subject, if it reached one. Requires `expand=ai_recommendation`. |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="reviewers full type">
+
+```text
+{
+  id?: string | null | null,
+  group_id?: string | null | null,
+  group_name?: string | null | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entitlement full type">
+
+```text
+{
+  id?: string | null | null,
+  label?: string | null | null,
+  type?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="decided_by full type">
+
+```text
+{
+  id?: string | null,
+  email?: string | null | null,
+  given_name?: string | null | null,
+  family_name?: string | null | null,
+  status?: string | null | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="removal full type">
+
+```text
+{
+  status?: string | null,
+  method?: string | null | null,
+  assignees?: {
+    id?: string | null | null,
+    group_id?: string | null | null,
+    group_name?: string | null | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null
+  }[] | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  itsm_tickets?: {
+    external_id?: string | null | null,
+    url?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+
+<Accordion title="evidence full type">
+
+```text
+{
+  filename?: string | null,
+  content_type?: string | null | null,
+  description?: string | null | null,
+  uploaded_by?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  uploaded_at?: string | null
+}[] | null | null
+```
+</Accordion>
+
+<Accordion title="ai_recommendation full type">
+
+```text
+{
+  decision?: string | null,
+  decision_category?: string | null | null,
+  reasoning?: string | null | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## launchAppReview
+
+`accessReviews.launchAppReview`
+
+Launch one app review: transition `assigning-reviewers` → `in-review`, freeze the snapshot, and notify assigned reviewers. The launch runs synchronously on the request thread (status flip and notification enqueue), so the response is `200 OK` with the updated app review — including idempotent replays of an already-launched review. `202` is reserved for async work that returns an `OperationEnvelope` (see `:sync`); this endpoint does not. Notification delivery is background. `custom_note` is not part of the retry-protection key: a reworded retry is still the same launch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.launchAppReview({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+| `custom_note` | `string \| null` | No | Free-text note included in the launch notification, at most 5,000 characters. Omitted or `null` sends the default copy. Newlines and hyperlinks must survive intact in the delivered notification. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  status?: string | null,
+  launched_at?: string | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`accessReviews.list`
+
+List the access reviews in your organization, newest first. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessReviews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `string[] \| null` | No | Related data to include. `apps` adds each access review's app reviews. `owners` adds the users and groups that own it, and needs permission to list users and groups. A field you don't request is absent from the response, not null. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `access_reviews` | `object[] \| null` | No | Access reviews returned in this page. |
+
+<AccordionGroup>
+<Accordion title="access_reviews full type">
+
+```text
+{
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  status?: string | null,
+  creation_path?: string | null,
+  created_by_id?: string | null | null,
+  deadline_at?: string | null | null,
+  completed_at?: string | null | null,
+  target_launch_date?: string | null | null,
+  recurrence_config?: {
+    freq?: number | null,
+    interval?: number | null | null,
+    count?: number | null | null,
+    until?: string | null | null,
+    byweekday?: (number | {
+      weekday?: number | null,
+      n?: number | null | null
+    })[] | null | null,
+    bymonth?: number[] | null | null,
+    bymonthday?: number[] | null | null,
+    byyearday?: number[] | null | null,
+    byweekno?: number[] | null | null,
+    bysetpos?: number[] | null | null,
+    byhour?: number[] | null | null,
+    byminute?: number[] | null | null,
+    bysecond?: number[] | null | null,
+    wkst?: number | null | null
+  } | null | null,
+  recurrence_days_frequency?: number | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  apps?: {
+    id?: string | null,
+    status?: string | null,
+    launched_at?: string | null | null,
+    url?: string | null,
+    app_id?: string | null,
+    app_name?: string | null,
+    app_sources?: string[] | null,
+    review_type?: string | null,
+    app_last_synced_at?: string | null | null,
+    last_synced_at?: string | null | null,
+    completed_at?: string | null | null,
+    removal_workflow?: {
+      id?: string | null,
+      deleted?: boolean | null
+    } | null | null,
+    evidence_upload_setting?: string | null | null,
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }[] | null,
+    omitted_filters?: {
+      field?: string | null | null,
+      label?: string | null,
+      reason?: string | null
+    }[] | null
+  }[] | null | null,
+  owners?: {
+    users?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      app_id?: string | null | null,
+      integration_specific_id?: string | null | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      group_lifecycle?: string | null | null,
+      source_app_id?: string | null | null
+    }[] | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listScopeFilters
+
+`accessReviews.listScopeFilters`
+
+List the fields this app review can be scoped by, for the `filters` of `POST /v1/access-reviews/{access_review_id}/apps/{app_review_id}:sync`. Which fields appear depends on the review's type and on what its last import captured, so the set is only known at runtime. Entitlement types and the entitlements, users, groups and accounts a `discovery_endpoint` lists reflect the app's current data, not the last import. An entitlement or account removed from the app since the import is no longer listed, and one added since matches nothing until a `:sync` that pulls new data. Dates are RFC 3339 timestamps with an offset, and values are always strings. This list isn't paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessReviews.listScopeFilters({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Fields to scope by. Filters on different fields must all match. There is one exception. On an `entitlements` review, filters on different `entitlements.<type>` fields that list entitlement ids or use `IS_SET` are alternatives, and an entitlement is in scope when it matches any one of them. A filter whose values include `none` is not one of those alternatives. On either review type it applies to the whole account. An account that holds an entitlement of that type, and none of the filter's listed ones, is out of scope together with all its entitlements. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string | null,
+  label?: string | null,
+  datatype?: string | null,
+  operators?: string[] | null,
+  values?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null,
+  discovery_endpoint?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubjectFilters
+
+`accessReviews.listSubjectFilters`
+
+List the fields this app review's subjects can be filtered on, each with its datatype, the operators that datatype permits, and — for a field drawn from a fixed set — the values it accepts. Read this before building a `filters` array: the filterable set depends on what the app's data carries and on how far the review has progressed, so it is only known at runtime. A reviewer filter appears once reviewers are being assigned, a decision filter once the review has launched, and a removal filter once removals have started. Copy an option's `value` verbatim into `values`; `label` is display-only and is rejected as a value. Values are always strings, so a numeric or date argument is `["90"]` rather than `[90]`. A field whose values come from the app review's own data — permission, entitlement type, team, title, manager, reviewer — lists no `values` and carries a `discovery_endpoint` instead: page through it for the values to send. Those values are the app review's snapshot, as imported, not live user or entitlement data. An empty `values` with no `discovery_endpoint` means the field takes free-form input. This list isn't paginated.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessReviews.listSubjectFilters({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | Fields this app review's subjects can be filtered on. Use a field's `field` and one of its `operators` to build a `filters` entry, and an option's `value` — never its `label` — inside `values`. |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string | null,
+  label?: string | null,
+  datatype?: string | null,
+  operators?: string[] | null,
+  values?: {
+    value?: string | null,
+    label?: string | null
+  }[] | null,
+  discovery_endpoint?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubjectFilterValues
+
+`accessReviews.listSubjectFilterValues`
+
+Page through the values an open-ended subject filter field takes — the field names its `discovery_endpoint` in `GET .../subject-filters`. Values are what the app review imported, not live data. A subject's team, title or manager, or an app's entitlements, may have changed since, so a value here can differ from what `/v1/users` or `/v1/apps/{app_id}/entitlements` returns now. A manager is named by user ID, and a reviewer by `user:` or `group:` followed by the ID. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessReviews.listSubjectFilterValues({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', field: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+| `field` | `string` | Yes | The open-ended field, as `subject-filters` names it. |
+| `search` | `string \| null` | No | Case-insensitive substring to narrow the values by — the name or email for a manager or reviewer. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `values` | `object[] \| null` | No | Values found among this app review's subjects, as imported. Copy a `value` into a filter's `values` unchanged; `label` is for display. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  value?: string | null,
+  label?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubjects
+
+`accessReviews.listSubjects`
+
+List this app review's subjects: who is assigned, what was decided, and what removal that decision led to. What a subject is follows from the app review's type — an accounts review reviews accounts, an entitlements review reviews the entitlements an account holds — and `subject_type` says which. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one. Subjects are ordered by `account_name` ascending, with subjects that have none last. Ties fall into a fixed order, so walking every page returns each subject exactly once. A caller who administers the app review sees every subject in it; a reviewer sees the subjects assigned to them. `filters` and `search` are the same fields a bulk action takes, so a "search, select all, act" replay uses one predicate set end to end.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessReviews.listSubjects({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+| `filters` | `string \| null` | No | JSON array of `{field, operator, values}` predicates, AND'ed together. Same shape a bulk action takes in its body. Discover valid fields via `GET .../subject-filters`. Values are always strings. |
+| `search` | `string \| null` | No | Substring match over the account's name and email. |
+| `expand` | `string[] \| null` | No | Comma-separated related data to load: `ai_recommendation`, `evidence`, `removal`. A field not asked for is absent from the response rather than null. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 100 are clamped to 100 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `subjects` | `object[] \| null` | No | Subjects matching the request, ordered by `account_name` ascending, with subjects that have none last and ties in a fixed order. Page until `next_page_token` is absent. |
+
+<AccordionGroup>
+<Accordion title="subjects full type">
+
+```text
+{
+  id?: string | null,
+  subject_type?: string | null,
+  account_name?: string | null | null,
+  identity?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  reviewers?: {
+    id?: string | null | null,
+    group_id?: string | null | null,
+    group_name?: string | null | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null
+  }[] | null,
+  entitlement?: {
+    id?: string | null | null,
+    label?: string | null | null,
+    type?: string | null | null
+  } | null | null,
+  decision?: string | null,
+  decided_by?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  } | null | null,
+  decided_at?: string | null | null,
+  note?: string | null | null,
+  removal?: {
+    status?: string | null,
+    method?: string | null | null,
+    assignees?: {
+      id?: string | null | null,
+      group_id?: string | null | null,
+      group_name?: string | null | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null
+    }[] | null,
+    error?: {
+      code?: string | null,
+      message?: string | null
+    } | null | null,
+    itsm_tickets?: {
+      external_id?: string | null | null,
+      url?: string | null | null
+    }[] | null
+  } | null | null,
+  is_evidence_attached?: boolean | null | null,
+  evidence_required_by?: string | null | null,
+  evidence?: {
+    filename?: string | null,
+    content_type?: string | null | null,
+    description?: string | null | null,
+    uploaded_by?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    } | null | null,
+    uploaded_at?: string | null
+  }[] | null | null,
+  ai_recommendation?: {
+    decision?: string | null,
+    decision_category?: string | null | null,
+    reasoning?: string | null | null
+  } | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## syncAppReview
+
+`accessReviews.syncAppReview`
+
+Run the sync for one app review, optionally replacing its scope filters in the same call. The sync runs asynchronously: the request returns `202 Accepted` with an operation. Poll `GET /v1/operations/{id}` until `done` is true. Rebuilding the subject set is what re-scoping means. Reviewer assignments survive for subjects that survive; subjects that fall out of scope take their assignments with them. A caller that re-scopes after assigning should re-check how many subjects are still unassigned before launching. Only an app review at or before `assigning-reviewers` can be synced — once the review has launched, reviewers hold decisions a sync would invalidate. Use operations.getOperation to poll a returned operation ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.syncAppReview({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+| `filters` | `object[] \| null` | No | Replaces the app review's scope filters wholesale — this POST replaces the filters, so send the full set you want and omit the field entirely to sync against the filters already set. An empty list clears them. `GET /v1/access-reviews/{access_review_id}/apps/{app_review_id}/scope-filters` lists the fields, operators and values this app review accepts. A whole-number field takes one `GTE` and one `LTE` together, for a range. The filters can name at most 1,000 values in all. |
+| `skip_new_data` | `boolean` | No | When true, rebuilds the subject set from data already synced instead of pulling fresh data from the integration — the fast path when only the filters changed. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: EQ | NEQ | BEFORE | AFTER | CONTAINS | NOT_CONTAINS | IS_SET | NOT_SET | LAST_N_DAYS | NEXT_N_DAYS | LAST_N_WEEKS | NEXT_N_WEEKS | LAST_N_MONTHS | NEXT_N_MONTHS | IN_DATE_RANGE | MORE_THAN_N_DAYS_AGO | MORE_THAN_N_WEEKS_AGO | MORE_THAN_N_MONTHS_AGO | GT | GTE | LT | LTE,
+  values?: string[]
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  operation: {
+    id: string,
+    done: boolean,
+    result?: {
+    } | null | null,
+    error?: {
+      code?: string | null,
+      message?: string | null,
+      errors?: {
+        field?: string | null,
+        code?: string | null,
+        message?: string | null
+      }[] | null
+    } | null | null,
+    metadata?: Record<string, string> | null | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassignReviewers
+
+`accessReviews.unassignReviewers`
+
+Remove reviewers from every subject a selection matches, and report each subject left as it was. `filters` and `search` select subjects as `GET .../subjects` does. With `reviewer_ids`, each selected subject loses the listed users and groups and keeps its other reviewers. The removal matches IDs and applies to assignments that were already present. Without it, each selected subject loses every reviewer it has, as clearing reviewers in the UI does. A `reviewer` filter only selects subjects: it picks the subjects those users or groups review, and takes nothing off them by itself, so pair it with `reviewer_ids` to remove only that reviewer. With neither `filters` nor `search`, every subject in the app review is selected. Removers are never unassigned. The call is synchronous. `matched_count` counts the subjects selected and `applied_count` those that lost at least one reviewer. `skipped[]` names each subject that had no reviewer to remove (none at all, or none of `reviewer_ids`), as `subject.not_assigned`, and `errors[]` names each `ids` value that names no subject in this app review, as `subject.not_found`, both by the subject's id in `field`. So `matched_count` is always `applied_count` plus the lengths of `skipped[]` and `errors[]`. Repeating a call removes nothing more and reports the subjects in `skipped[]`. Read the result back from `GET .../subjects`. Reviewers can be unassigned while the app review is assigning reviewers or in review.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.unassignReviewers({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3', app_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `app_review_id` | `string` | Yes | The app review's ID. An app review is one app within the access review that `access_review_id` names. `GET /v1/access-reviews/{access_review_id}?expand=apps` returns this ID as the `id` of an entry in `apps`. |
+| `filters` | `object[]` | No | Predicates a subject must all match to be selected, in the form `GET .../subjects` takes them; `GET .../subject-filters` lists the fields. With neither `filters` nor `search`, every subject in the app review is selected. An `ids` filter names at most 1000 subjects. A `reviewer` filter only selects subjects: without `reviewer_ids`, each subject it selects loses every reviewer it has, not only the ones the filter names. |
+| `search` | `string \| null` | No | Substring match over the account's name and email. |
+| `reviewer_ids` | `string[] \| null` | No | Ids of the users and groups to remove. Each selected subject loses only these reviewers, at every review stage, and keeps the rest; a subject that has none of them is reported in `skipped[]` as `subject.not_assigned`. Inactive users and groups can be named. Omitted or `null`, each selected subject loses every reviewer it has. An empty list is refused. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  field: string,
+  operator: EQ | NEQ | BEFORE | AFTER | CONTAINS | NOT_CONTAINS | IS_SET | NOT_SET | LAST_N_DAYS | NEXT_N_DAYS | LAST_N_WEEKS | NEXT_N_WEEKS | LAST_N_MONTHS | NEXT_N_MONTHS | IN_DATE_RANGE | MORE_THAN_N_DAYS_AGO | MORE_THAN_N_WEEKS_AGO | MORE_THAN_N_MONTHS_AGO | GT | GTE | LT | LTE,
+  values?: string[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  matched_count?: number | null,
+  applied_count?: number | null,
+  skipped?: {
+    field?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null,
+  errors?: {
+    field?: string | null,
+    code?: string | null,
+    message?: string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accessReviews.update`
+
+Update an access review. `name`, `deadline_at`, `apps` and `owners` can't be `null`. `owners` replaces every owner, so it can't leave the access review with none. `apps` doesn't add or remove app reviews. Use `POST /v1/access-reviews/{access_review_id}/apps` and `DELETE /v1/access-reviews/{access_review_id}/apps/{app_review_id}` for that. The response doesn't include `apps` or `owners`. Read them with `GET /v1/access-reviews/{access_review_id}?expand=apps,owners`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessReviews.update({ access_review_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_review_id` | `string` | Yes | The access review's ID, which `GET /v1/access-reviews` returns as `id`. |
+| `name` | `string` | No | The access review's name, unique in your organization. Leading and trailing whitespace is removed, and the name must not be blank. |
+| `deadline_at` | `string` | No | When reviewers' decisions are due. Must be in the future. |
+| `target_launch_date` | `string \| null` | No | The date the access review launches on. It waits in `scheduled` until then, and Lumos launches it on that date once its apps are ready. Must not be in the past or after `deadline_at`. Send `null` to unschedule the access review, which also stops it recurring. Can't change while the access review is `in-preparation` or `scheduled-in-preparation`. |
+| `recurrence_config` | `object \| null` | No | A recurrence rule, in `dateutil.rrule` terms, for running the access review again. Needs `target_launch_date`. Send this or `recurrence_days_frequency`, not both. The rule must be monthly (`freq` 1) and name the day it repeats on, with either a `bymonthday` from 1 to 28 or a `byweekday` with `n` from 1 to 4, and set no other `by*` field. For a cadence counted in days, such as weekly, use `recurrence_days_frequency`. Send `null` to stop it recurring. |
+| `recurrence_days_frequency` | `number \| null` | No | The number of days between runs of the access review, from 1 to 365, such as 7 for weekly. Needs `target_launch_date`. Send this or `recurrence_config`, not both. Send `null` to stop it recurring. |
+| `apps` | `object[]` | No | Settings to change on some of the access review's app reviews, at most 200, each named once. App reviews you leave out keep their settings. |
+| `owners` | `object` | No | The full owner set. Both lists are replaced together, so a list you omit is cleared. |
+
+<AccordionGroup>
+<Accordion title="recurrence_config full type">
+
+```text
+{
+  freq: number,
+  interval?: number | null,
+  count?: number | null,
+  until?: string | null,
+  byweekday?: (number | {
+    weekday: number,
+    n?: number | null
+  })[] | null,
+  bymonth?: number[] | null,
+  bymonthday?: number[] | null,
+  byyearday?: number[] | null,
+  byweekno?: number[] | null,
+  bysetpos?: number[] | null,
+  byhour?: number[] | null,
+  byminute?: number[] | null,
+  bysecond?: number[] | null,
+  wkst?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="apps full type">
+
+```text
+{
+  app_review_id: string,
+  removal_workflow?: {
+    id: string
+  },
+  evidence_upload_setting?: always | default
+}[]
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  users?: {
+    id: string
+  }[],
+  groups?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  id?: string | null,
+  url?: string | null,
+  name?: string | null,
+  status?: string | null,
+  creation_path?: string | null,
+  created_by_id?: string | null | null,
+  deadline_at?: string | null | null,
+  completed_at?: string | null | null,
+  target_launch_date?: string | null | null,
+  recurrence_config?: {
+    freq?: number | null,
+    interval?: number | null | null,
+    count?: number | null | null,
+    until?: string | null | null,
+    byweekday?: (number | {
+      weekday?: number | null,
+      n?: number | null | null
+    })[] | null | null,
+    bymonth?: number[] | null | null,
+    bymonthday?: number[] | null | null,
+    byyearday?: number[] | null | null,
+    byweekno?: number[] | null | null,
+    bysetpos?: number[] | null | null,
+    byhour?: number[] | null | null,
+    byminute?: number[] | null | null,
+    bysecond?: number[] | null | null,
+    wkst?: number | null | null
+  } | null | null,
+  recurrence_days_frequency?: number | null | null,
+  created_at?: string | null | null,
+  updated_at?: string | null | null,
+  apps?: {
+    id?: string | null,
+    status?: string | null,
+    launched_at?: string | null | null,
+    url?: string | null,
+    app_id?: string | null,
+    app_name?: string | null,
+    app_sources?: string[] | null,
+    review_type?: string | null,
+    app_last_synced_at?: string | null | null,
+    last_synced_at?: string | null | null,
+    completed_at?: string | null | null,
+    removal_workflow?: {
+      id?: string | null,
+      deleted?: boolean | null
+    } | null | null,
+    evidence_upload_setting?: string | null | null,
+    filters?: {
+      field?: string | null,
+      operator?: string | null,
+      values?: string[] | null
+    }[] | null,
+    omitted_filters?: {
+      field?: string | null | null,
+      label?: string | null,
+      reason?: string | null
+    }[] | null
+  }[] | null | null,
+  owners?: {
+    users?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      app_id?: string | null | null,
+      integration_specific_id?: string | null | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      group_lifecycle?: string | null | null,
+      source_app_id?: string | null | null
+    }[] | null
+  } | null | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---

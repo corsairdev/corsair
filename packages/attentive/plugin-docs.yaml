@@ -1,0 +1,89 @@
+# Display copy for the generated docs and the catalog, plus one call example per operation.
+# Examples come from the specs' own example values; docs-examples.test.ts parses each one.
+displayName: Attentive
+domain: attentive.com
+category: marketing
+description: "Subscribe and unsubscribe SMS and email subscribers, send eCommerce and custom events, set user attributes and identifiers, manage segments, coupons, catalog uploads, privacy deletion requests and webhooks through the Attentive API v1 and v2 (33 operations)."
+recommendedAuth: api_key
+overviewNote: |
+  Create an app in Attentive (Marketplace > Create app) with the scopes you need and store its API key as `api_key`; the plugin sends it as a Bearer token. The default tenant can pass `key` as an option.
+
+  Subscribing a person texts them Attentive's legal opt-in or welcome message, and custom and eCommerce events start journeys that message them, so those calls need approval, as do opt-outs, privacy deletion requests, clearing or archiving a segment and webhook changes. Writes are never replayed; reads are retried on a 5xx. An empty answer to a read comes back as `{ noData: true, status }`.
+
+  Left out: the OAuth code exchange (partner app sign-in) and the catalog upload, which answers with a pre-signed S3 URL that the catalog file is then PUT to directly. Receiving Attentive webhooks is not built yet.
+examples:
+  read:
+    path: segments.list
+    title: List segments
+    args: {}
+  write:
+    path: segments.create
+    title: Create a segment
+    args: {"name": "VIP customers", "description": "Spent over $500 in the last year"}
+apiExamples:
+  attributes.get:
+    args: {}
+  attributes.set:
+    args: {"properties": {"Favorite color": "blue", "Loyalty tier": "gold"}, "user": {"phone": "+13115552368", "email": "jane.doe@example.com"}}
+  bulkJobs.get:
+    args: {"bulkJobId": "bj_01HK153X00VZ1K15Z3HYC0QGPN"}
+  coupons.addCodes:
+    args: {"coupon-pool-id": 12345, "codes": ["SPRING-10-7KQ2", "SPRING-10-9TX4"]}
+  events.addToCart:
+    args: {"items": [{"productId": "AB12345", "productVariantId": "CD12345", "productImage": "http://my.cdn.com/products/new-product.png", "productUrl": "http://my-store.com/products/shirts/my-shirt", "name": "T-Shirt", "price": [{"value": 19.99, "currency": "USD"}], "quantity": 1}], "occurredAt": "2021-03-30T14:38:29+0000", "user": {"phone": "+13115552368", "email": "test@gmail.com"}}
+  events.custom:
+    args: {"type": "Order Shipped", "externalEventId": "37fb97a9-6cfd-4983-bd65-68d104d53b70", "occurredAt": "2021-03-30T14:38:29.000Z", "user": {"phone": "+13115552368", "email": "test@gmail.com"}}
+  events.productView:
+    args: {"items": [{"productId": "AB12345", "productVariantId": "CD12345", "productImage": "http://my.cdn.com/products/new-product.png", "productUrl": "http://my-store.com/products/shirts/my-shirt", "name": "T-Shirt", "price": [{"value": 19.99, "currency": "USD"}], "quantity": 1}], "occurredAt": "2021-03-30T14:38:29+0000", "user": {"phone": "+13115552368", "email": "test@gmail.com"}}
+  events.purchase:
+    args: {"items": [{"productId": "AB12345", "productVariantId": "CD12345", "productImage": "http://my.cdn.com/products/new-product.png", "productUrl": "http://my-store.com/products/shirts/my-shirt", "name": "T-Shirt", "price": [{"value": 19.99, "currency": "USD"}], "quantity": 1}], "salesChannel": {"channelType": "WEB"}, "occurredAt": "2021-03-30T14:38:29+0000", "user": {"phone": "+13115552368", "email": "test@gmail.com"}}
+  identity.addIdentifiers:
+    args: {"email": "jane.doe@example.com", "clientUserId": "cust-58291"}
+  me.get:
+    args: {}
+  me.getV2:
+    args: {}
+  privacy.createDeleteRequest:
+    args: {"subjectEmail": "jane.doe@example.com"}
+  privacy.getDeleteRequest:
+    args: {"id": "f7a2c91e3b"}
+  productCatalog.getUpload:
+    args: {"uploadId": "f2a1c3d4-5b6e-4f70-8a9b-0c1d2e3f4a5b"}
+  productCatalog.listUploads:
+    args: {}
+  segments.addMembers:
+    args: {"externalId": "loyalty_gold_2025", "members": [{"email": "customer1@example.com", "phone": "+14155551234"}, {"email": "customer2@example.com", "clientUserId": "user-abc-123"}, {"phone": "+14155555678", "clientUserId": "user-xyz-789"}]}
+  segments.archive:
+    args: {"externalId": "loyalty_gold_2025"}
+  segments.clear:
+    args: {"externalId": "loyalty_gold_2025"}
+  segments.create:
+    args: {"name": "Loyalty Gold Members", "description": "Customers with gold loyalty status", "externalId": "SEG_abc123def456"}
+  segments.get:
+    args: {"externalId": "loyalty_gold_2025"}
+  segments.getClearStatus:
+    args: {"externalId": "loyalty_gold_2025"}
+  segments.list:
+    args: {}
+  segments.removeMembers:
+    args: {"externalId": "loyalty_gold_2025", "members": [{"email": "former.customer1@example.com", "phone": "+14155551234"}, {"email": "former.customer2@example.com", "clientUserId": "user-def-456"}, {"phone": "+14155559999", "clientUserId": "user-ghi-789"}]}
+  segments.update:
+    args: {"externalId": "loyalty_gold_2025", "name": "Loyalty Gold Members Updated", "description": "Updated description"}
+  subscriptions.get:
+    args: {}
+  subscriptions.subscribe:
+    args: {"user": {"phone": "+13115552368", "email": "test@gmail.com"}, "locale": {"language": "en", "country": "US"}, "subscriptionType": "MARKETING"}
+  subscriptions.unsubscribe:
+    args: {"user": {"phone": "+13115552368", "email": "test@gmail.com"}, "subscriptions": [{"type": "MARKETING", "channel": "TEXT"}]}
+  users.bulkUpsert:
+    args: {"users": [{"identifiers": {"email": "jane.doe@example.com"}, "attributes": {"firstName": "Jane", "lastName": "Doe"}}]}
+  users.upsert:
+    args: {"attributes": {"firstName": "John", "lastName": "Doe"}, "subscriptions": [{"channel": "TEXT", "signUpSourceId": "1234567"}, {"channel": "EMAIL", "signUpSourceId": "1234567"}], "identifiers": {"email": "john.doe@example.com", "phone": "+15551234567"}}
+  webhooks.create:
+    args: {"url": "https://example.com/webhooks", "events": ["sms.sent", "phone.subscribed"]}
+  webhooks.delete:
+    args: {"webhookId": "d4c3b2a1-0000-4000-8000-000000000001"}
+  webhooks.list:
+    args: {}
+  webhooks.update:
+    args: {"webhookId": "d4c3b2a1-0000-4000-8000-000000000001", "url": "https://example.com/attentive-hooks", "events": ["sms.subscribed", "sms.unsubscribed"]}

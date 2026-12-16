@@ -1,0 +1,1506 @@
+{
+  "id": "tumblr",
+  "displayName": "Tumblr",
+  "description": "Read blogs and posts, publish NPF content, and manage social activity.",
+  "npmPackageName": "@corsair-dev/tumblr",
+  "authTypes": ["api_key", "oauth_2"],
+  "counts": {
+    "api": 47,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://www.tumblr.com/docs/en/api/v2",
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "tumblr.api.blocks.create",
+      "shortPath": "blocks.create",
+      "description": "Block a blog or an anonymous post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blocked_tumblelog",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "post_id",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blocks.createMany",
+      "shortPath": "blocks.createMany",
+      "description": "Block comma-separated blog identifiers. The force flag can cancel existing Post+ subscriptions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blocked_tumblelogs",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "force",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blocks.delete",
+      "shortPath": "blocks.delete",
+      "description": "Remove a block from a blog or remove anonymous blocks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "blocked_tumblelog",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "anonymous_only",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blocks.list",
+      "shortPath": "blocks.list",
+      "description": "Page through the blogs a Tumblr blog blocks.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blogs.get",
+      "shortPath": "blogs.get",
+      "description": "Read public blog metadata and its theme.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fields",
+            "optional": true,
+            "type": "{ blog?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blogs.isFollowedBy",
+      "shortPath": "blogs.isFollowedBy",
+      "description": "Check whether a named blog follows the authenticated blog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blogs.listFollowers",
+      "shortPath": "blogs.listFollowers",
+      "description": "Page through blogs that follow the authenticated blog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blogs.listFollowing",
+      "shortPath": "blogs.listFollowing",
+      "description": "Page through the blogs the authenticated blog follows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blogs.listLikes",
+      "shortPath": "blogs.listLikes",
+      "description": "Page through a blog’s public likes. Use offset or a timestamp cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.blogs.listNotifications",
+      "shortPath": "blogs.listNotifications",
+      "description": "Read the blog’s recent activity with optional categories and cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "types",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "rollups",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "omit_post_ids",
+            "optional": true,
+            "type": "(number | string)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.get",
+      "shortPath": "communities.get",
+      "description": "Read a community and its settings. The edit context adds settings available to edit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "context",
+            "optional": true,
+            "type": "edit"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.join",
+      "shortPath": "communities.join",
+      "description": "Join an open community, accept a pending invitation, or join with an invite hash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "invite_hash",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.list",
+      "shortPath": "communities.list",
+      "description": "List the communities joined by the authenticated user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {}[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.listMembers",
+      "shortPath": "communities.listMembers",
+      "description": "Page through community members with an optional relationship or role filter.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "all | admin | moderator | following | mutual"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.listTimeline",
+      "shortPath": "communities.listTimeline",
+      "description": "Read recent, polls, or discover posts from a community.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "recent | polls | discover"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.mute",
+      "shortPath": "communities.mute",
+      "description": "Mute notifications from a community.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.communities.unmute",
+      "shortPath": "communities.unmute",
+      "description": "Resume notifications from a community.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "community-handle",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.filters.addContent",
+      "shortPath": "filters.addContent",
+      "description": "Add one or more content strings to the dashboard filter.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filtered_content",
+            "optional": false,
+            "type": "string | string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.filters.addTags",
+      "shortPath": "filters.addTags",
+      "description": "Add tags to the dashboard filter list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filtered_tags",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.filters.deleteContent",
+      "shortPath": "filters.deleteContent",
+      "description": "Remove one content filter.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filtered_content",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.filters.deleteTag",
+      "shortPath": "filters.deleteTag",
+      "description": "Remove a tag from the dashboard filter list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.filters.listContent",
+      "shortPath": "filters.listContent",
+      "description": "List content strings filtered on the dashboard.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.filters.listTags",
+      "shortPath": "filters.listTags",
+      "description": "List filtered tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.create",
+      "shortPath": "posts.create",
+      "description": "Create a Tumblr post in Neue Post Format. The default state is published and publishing can notify followers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ type: rows, display: { blocks: number[], mode?: { type: weighted | carousel } }[], truncate_after?: number }[]"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "published | queue | draft | private"
+          },
+          {
+            "key": "publish_on",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "send_to_twitter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_private",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interactability_reblog",
+            "optional": true,
+            "type": "everyone | noone"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.delete",
+      "shortPath": "posts.delete",
+      "description": "Permanently delete a post by its numeric ID or id_string.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.get",
+      "shortPath": "posts.get",
+      "description": "Get the full content of one post in NPF or legacy format.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "post-id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "post_format",
+            "optional": true,
+            "type": "npf | legacy"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.like",
+      "shortPath": "posts.like",
+      "description": "Like a post. Use the ID and reblog_key from the referenced post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "reblog_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.list",
+      "shortPath": "posts.list",
+      "description": "Read published blog posts. Use before for time-based pagination or offset for offsets. A list of up to four tags matches all supplied tags.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "text | quote | link | answer | video | audio | photo | chat"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string | string[]"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "text | raw"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc"
+          },
+          {
+            "key": "reblog_info",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "notes_info",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "npf",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: { posts?: { id?: number | string | null, id_string?: string | null, summary?: string | null, post_url?: string | null }[] | null, total_posts?: number | null, _links?: {} | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.listDrafts",
+      "shortPath": "posts.listDrafts",
+      "description": "List posts in draft state. Use before_id to request an older page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "before_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "text | raw"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: { posts?: { id?: number | string | null, id_string?: string | null, summary?: string | null, post_url?: string | null }[] | null, total_posts?: number | null, _links?: {} | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.listNotes",
+      "shortPath": "posts.listNotes",
+      "description": "Read notes for a post. Continue with the before_timestamp in the response link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "before_timestamp",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "all | likes | conversation | rollup | reblogs_with_tags"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.listQueued",
+      "shortPath": "posts.listQueued",
+      "description": "List posts waiting in the publish queue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "text | raw"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: { posts?: { id?: number | string | null, id_string?: string | null, summary?: string | null, post_url?: string | null }[] | null, total_posts?: number | null, _links?: {} | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.listSubmissions",
+      "shortPath": "posts.listSubmissions",
+      "description": "List submitted posts for the blog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "text | raw"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: { posts?: { id?: number | string | null, id_string?: string | null, summary?: string | null, post_url?: string | null }[] | null, total_posts?: number | null, _links?: {} | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.mute",
+      "shortPath": "posts.mute",
+      "description": "Stop notifications for one post. Omit the duration to mute indefinitely.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "post-id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "mute_length_seconds",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.reblog",
+      "shortPath": "posts.reblog",
+      "description": "Reblog a post into the destination blog. The default state publishes the reblog.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ type: rows, display: { blocks: number[], mode?: { type: weighted | carousel } }[], truncate_after?: number }[]"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "published | queue | draft | private"
+          },
+          {
+            "key": "publish_on",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "send_to_twitter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_private",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interactability_reblog",
+            "optional": true,
+            "type": "everyone | noone"
+          },
+          {
+            "key": "parent_tumblelog_uuid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "parent_post_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "reblog_key",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "hide_trail",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "exclude_trail_items",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.reorderQueue",
+      "shortPath": "posts.reorderQueue",
+      "description": "Move a queued post after another post, or to the front when insert_after is omitted.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "post_id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "insert_after",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.shuffleQueue",
+      "shortPath": "posts.shuffleQueue",
+      "description": "Randomize the whole publish queue.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.unlike",
+      "shortPath": "posts.unlike",
+      "description": "Unlike a post. Use the ID and reblog_key from the referenced post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "reblog_key",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.unmute",
+      "shortPath": "posts.unmute",
+      "description": "Resume notifications for one post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "post-id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.posts.update",
+      "shortPath": "posts.update",
+      "description": "Edit Neue Post Format content, layout, or scheduling. This call can publish the post and replace content.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blog-identifier",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "post-id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "({ type: text, text: string, subtype?: heading1 | heading2 | quirky | quote | indented | chat | ordered-list-item | unordered-list-item, indent_level?: number, formatting?: { start: number, end: number, type: bold | italic | strikethrough | small | link | mention | color, url?: string, blog?: { name?: string, uuid?: string, url?: string }, hex?: string }[] } | { type: image, media: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string, caption?: string, colors?: Record<string, string> } | { type: link, url: string, title?: string, description?: string, author?: string, site_name?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: video, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, poster?: { url: string, type?: string, width?: number, height?: number }[], alt_text?: string } | { type: audio, media?: { url: string, type?: string, width?: number, height?: number }, url?: string, provider?: string, title?: string, artist?: string, album?: string, poster?: { url: string, type?: string, width?: number, height?: number }[] } | { type: paywall })[]"
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ type: rows, display: { blocks: number[], mode?: { type: weighted | carousel } }[], truncate_after?: number }[]"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "published | queue | draft | private"
+          },
+          {
+            "key": "publish_on",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "source_url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "send_to_twitter",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_private",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "slug",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "interactability_reblog",
+            "optional": true,
+            "type": "everyone | noone"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.tags.listPosts",
+      "shortPath": "tags.listPosts",
+      "description": "Browse posts for a tag. Supply the prior page’s oldest timestamp as before.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "text | raw"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {}[] | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.users.follow",
+      "shortPath": "users.follow",
+      "description": "Follow a blog by URL or by a discoverable email address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.users.getCurrent",
+      "shortPath": "users.getCurrent",
+      "description": "Read the authenticated user profile and their blogs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.users.getLimits",
+      "shortPath": "users.getLimits",
+      "description": "Read limits for the authenticated Tumblr user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.users.listDashboard",
+      "shortPath": "users.listDashboard",
+      "description": "Page through the current user’s dashboard posts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "text | quote | link | answer | video | audio | photo | chat"
+          },
+          {
+            "key": "since_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "reblog_info",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "notes_info",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "npf",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: { posts?: { id?: number | string | null, id_string?: string | null, summary?: string | null, post_url?: string | null }[] | null, total_posts?: number | null, _links?: {} | null } | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.users.listFollowing",
+      "shortPath": "users.listFollowing",
+      "description": "Page through blogs the current user follows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.users.listLikes",
+      "shortPath": "users.listLikes",
+      "description": "Page through the current user’s likes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    },
+    {
+      "path": "tumblr.api.users.unfollow",
+      "shortPath": "users.unfollow",
+      "description": "Unfollow a blog by URL.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ meta?: { status?: number | null, msg?: string | null } | null, response?: {} | null } | { ok: true, status: number } | { ok: true, status: number, body: any }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

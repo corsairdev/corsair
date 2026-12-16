@@ -1,0 +1,1994 @@
+---
+title: "Sequenzy API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Sequenzy API reference for Campaigns: 19 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`campaigns.cancel`
+
+Cancel campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.cancel({ campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null,
+  preheader?: string | null,
+  preheaderText?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  shareUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## check
+
+`campaigns.check`
+
+Check campaign before sending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.check({
+	campaignId: 'example',
+	body: { subscriberId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberId?: string,
+  subscriber?: {
+    email: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    customAttributes?: Record<string, JsonValue>,
+    tags?: string[]
+  },
+  variables?: Record<string, JsonValue>,
+  locale?: string,
+  variantId?: string,
+  variationId?: string,
+  links?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `score` | `number \| null` | No | — |
+| `grade` | `A \| B \| C \| D \| F \| null` | No | — |
+| `placement` | `Primary \| Promotions \| Spam \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `issues` | `object[] \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+| `linkSummary` | `object \| null` | No | — |
+| `linksChecked` | `boolean \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `previewText` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `unresolvedMergeTags` | `object[] \| null` | No | — |
+| `unevaluatedConditions` | `Record<string, JsonValue>[] \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="categories full type">
+
+```text
+{
+  subject?: {
+    score?: number | null,
+    maxScore?: number | null
+  } | null,
+  preview?: {
+    score?: number | null,
+    maxScore?: number | null
+  } | null,
+  content?: {
+    score?: number | null,
+    maxScore?: number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="issues full type">
+
+```text
+{
+  category: subject | preview | content,
+  severity: error | warning | info,
+  message: string,
+  rule?: string | null,
+  blockId?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  url?: string | null,
+  kind?: link | image | null,
+  label?: string | null,
+  blockId?: string | null,
+  blockType?: string | null,
+  status: ok | broken | invalid | server_error | unreachable | restricted | personalized | not_checked,
+  httpStatus?: number | null,
+  finalUrl?: string | null,
+  message?: string | null,
+  findings?: {
+    rule?: string | null,
+    severity?: error | warning | info | null,
+    message?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="linkSummary full type">
+
+```text
+{
+  total?: number | null,
+  checked?: number | null,
+  ok?: number | null,
+  broken?: number | null,
+  warnings?: number | null,
+  restricted?: number | null,
+  notChecked?: number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unresolvedMergeTags full type">
+
+```text
+{
+  tag?: string | null,
+  reason?: unknown | no_value | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  type?: campaign | sequence_step | template | null,
+  id: string,
+  variantId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.create({
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  subject?: string,
+  previewText?: string | null,
+  preheaderText?: string | null,
+  trackingCode?: string | null,
+  status?: draft | sent,
+  sentAt?: string | null,
+  html?: string,
+  blocks?: Record<string, JsonValue>[],
+  prompt?: string,
+  style?: string,
+  tone?: string,
+  emailPreset?: branded | minimal,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[],
+  labels?: string[],
+  label?: string[],
+  templateId?: string,
+  segmentId?: string,
+  listIds?: string[],
+  targetLists?: Record<string, JsonValue>,
+  fromEmail?: string,
+  fromName?: string,
+  senderProfileId?: string,
+  replyTo?: string,
+  replyToName?: string,
+  replyProfileId?: string,
+  attachments?: {
+    filename: string,
+    content?: string,
+    path?: string,
+    contentType?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `ignoredFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  status?: string | null,
+  sentAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  url?: string | null,
+  previewUrl?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ignoredFields full type">
+
+```text
+{
+  path: string,
+  reason: unknown_field | not_an_object
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createCampaignForAudience
+
+`campaigns.createCampaignForAudience`
+
+Create a campaign for a selected group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.createCampaignForAudience({
+	body: {
+		selection: { source: 'contacts' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  selection: {
+    source: contacts | email_activity,
+    contacts?: {
+      subscriberIds?: string[],
+      excludedSubscriberIds?: string[],
+      filters?: {
+        id: string,
+        field: string,
+        operator: string,
+        value: string
+      }[],
+      root?: {
+        kind: group,
+        id: string,
+        joinOperator: and | or,
+        children: Record<string, JsonValue>[]
+      },
+      filterJoinOperator?: and | or,
+      activeOnly?: boolean,
+      search?: string,
+      listId?: string,
+      segmentId?: string
+    },
+    activity?: {
+      eventType: send | delivery | open | click | bounce | unsubscribe,
+      campaignId?: string,
+      automationId?: string,
+      automationNodeId?: string,
+      transactionalId?: string,
+      audience?: {
+        type: list | segment,
+        id: string
+      },
+      period?: all | 1h | 24h | 7d | 30d | 90d,
+      includeMachineEngagement?: boolean,
+      search?: string,
+      bounceType?: Permanent | Transient | Soft | Blocked,
+      bounceSubType?: string,
+      mailboxProvider?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `object` | Yes | — |
+| `audience` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  companyId: string,
+  name: string,
+  status: draft,
+  emailId: string,
+  targetLists: {
+    type: rules,
+    include: JsonValue[],
+    includedSubscriberIds: string[]
+  },
+  email?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="audience full type">
+
+```text
+{
+  source: contacts | email_activity,
+  selectedCount: number,
+  eligibleCount: number,
+  selectedAt: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.delete({ campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## duplicate
+
+`campaigns.duplicate`
+
+Duplicate campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.duplicate({
+	campaignId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  mode?: campaign | ab_test | variant,
+  variantId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null,
+  preheader?: string | null,
+  preheaderText?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  shareUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.campaigns.get({ campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null,
+  preheader?: string | null,
+  preheaderText?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  shareUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaignAudience
+
+`campaigns.getCampaignAudience`
+
+Get campaign audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.campaigns.getCampaignAudience({ campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaignId` | `string \| null` | No | — |
+| `campaignName` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduledAt` | `string \| null` | No | — |
+| `audience` | `object \| null` | No | — |
+| `recipientCount` | `number \| null` | No | — |
+| `targetLists` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="audience full type">
+
+```text
+{
+  type?: unset | all | lists | segment | filtered | rules | null,
+  summary?: string | null,
+  isUnset?: boolean | null,
+  lists?: {
+    id: string,
+    name?: string | null,
+    missing?: boolean | null
+  }[] | null,
+  segments?: {
+    id: string,
+    name?: string | null,
+    missing?: boolean | null
+  }[] | null,
+  filters?: Record<string, JsonValue>[] | null,
+  filterJoinOperator?: and | or | null,
+  includeJoinOperator?: and | or | null,
+  include?: {
+    type?: all | lists | segments | filtered | null,
+    lists?: {
+      id: string,
+      name?: string | null,
+      missing?: boolean | null
+    }[] | null,
+    segments?: {
+      id: string,
+      name?: string | null,
+      missing?: boolean | null
+    }[] | null,
+    filters?: Record<string, JsonValue>[] | null
+  }[] | null,
+  exclude?: {
+    type?: all | lists | segments | filtered | null,
+    lists?: {
+      id: string,
+      name?: string | null,
+      missing?: boolean | null
+    }[] | null,
+    segments?: {
+      id: string,
+      name?: string | null,
+      missing?: boolean | null
+    }[] | null,
+    filters?: Record<string, JsonValue>[] | null
+  }[] | null,
+  excludedSubscriberIds?: string[] | null,
+  includedSubscriberIds?: string[] | null,
+  excludedCampaignOpenerIds?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.campaigns.list({ limit: 1, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `draft \| scheduled \| sent \| sending \| cancelled \| paused \| waiting_approval \| rejected` | No | — |
+| `label` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaigns` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaigns full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | null,
+  offset?: number | null,
+  count: number,
+  total?: number | null,
+  hasMore?: boolean | null,
+  page?: number | null,
+  totalPages?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`campaigns.pause`
+
+Pause campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.pause({ campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null,
+  preheader?: string | null,
+  preheaderText?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  shareUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## render
+
+`campaigns.render`
+
+Render campaign HTML.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.campaigns.render({
+	campaignId: 'example',
+	body: { subscriberId: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscriberId?: string,
+  subscriber?: {
+    email: string,
+    firstName?: string | null,
+    lastName?: string | null,
+    customAttributes?: Record<string, JsonValue>,
+    tags?: string[]
+  },
+  variables?: Record<string, JsonValue>,
+  locale?: string,
+  variantId?: string,
+  variationId?: string,
+  tracking?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `html` | `string` | Yes | — |
+| `subject` | `string` | Yes | — |
+| `previewText` | `string \| null` | Yes | — |
+| `locale` | `string` | Yes | — |
+| `personalized` | `boolean` | Yes | — |
+| `trackingApplied` | `boolean` | Yes | — |
+| `unresolvedMergeTags` | `object[]` | Yes | — |
+| `unevaluatedConditions` | `object[]` | Yes | — |
+| `warnings` | `string[] \| null` | No | — |
+| `entity` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="unresolvedMergeTags full type">
+
+```text
+{
+  tag: string,
+  reason: unknown | no_value
+}[]
+```
+</Accordion>
+
+<Accordion title="unevaluatedConditions full type">
+
+```text
+{
+  field: string,
+  operator: string,
+  value: string,
+  description: string,
+  reason: requires_stored_subscriber | invalid_filter | evaluation_failed,
+  hint: string
+}[]
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  type: campaign | sequence_step | template | inline,
+  id: string | null,
+  variantId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resendCampaignToNonOpeners
+
+`campaigns.resendCampaignToNonOpeners`
+
+Resend campaign to non-openers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.resendCampaignToNonOpeners({ campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+| `estimatedNonOpenerCount` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null,
+  preheader?: string | null,
+  preheaderText?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  shareUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resume
+
+`campaigns.resume`
+
+Resume campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.resume({
+	campaignId: 'example',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spreadOverHours?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null,
+  preheader?: string | null,
+  preheaderText?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  shareUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveCampaignAudienceAsSegment
+
+`campaigns.saveCampaignAudienceAsSegment`
+
+Save campaign audience as segment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.saveCampaignAudienceAsSegment({
+	campaignId: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaignId` | `string \| null` | No | — |
+| `segment` | `object \| null` | No | — |
+| `omitsManualAdjustments` | `boolean \| null` | No | — |
+| `includesOpenerExclusions` | `boolean \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="segment full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  filters?: Record<string, JsonValue>[] | null,
+  filterJoinOperator?: and | or | null,
+  format?: v1 | v2 | null,
+  root?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## schedule
+
+`campaigns.schedule`
+
+Schedule campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.schedule({
+	campaignId: 'example',
+	body: { scheduledAt: '2026-08-02T00:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  scheduledAt: string,
+  targetLists?: Record<string, JsonValue>,
+  listIds?: string[],
+  sendTimeOptimization?: boolean,
+  sendTimeWindowHours?: number,
+  spreadOverHours?: number | null,
+  maxRecipients?: number | null,
+  sendInRecipientTimezone?: boolean,
+  scheduledTimezone?: string | null,
+  recurringInterval?: weekly | monthly | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `scheduledAt` | `string` | Yes | — |
+| `jobId` | `string \| null` | No | — |
+| `previewUrl` | `string` | Yes | — |
+| `campaign` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  subject?: string | null,
+  status?: scheduled | waiting_approval | null,
+  maxRecipients?: number | null,
+  estimatedRecipientCount?: number | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  url?: string | null,
+  previewUrl?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Send campaign immediately.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.send({
+	campaignId: 'example',
+	body: {
+		listIds: ['list_123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  targetLists?: Record<string, JsonValue>,
+  listIds?: string[],
+  sendTimeOptimization?: boolean,
+  sendTimeWindowHours?: number,
+  spreadOverHours?: number | null,
+  maxRecipients?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `scheduledAt` | `string` | Yes | — |
+| `previewUrl` | `string` | Yes | — |
+| `campaign` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+---
+
+## sendCampaignTest
+
+`campaigns.sendCampaignTest`
+
+Send campaign test.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.sendCampaignTest({
+	campaignId: 'example',
+	body: { to: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `message` | `string \| null` | No | — |
+| `campaignId` | `string \| null` | No | — |
+| `recipientEmail` | `string \| null` | No | — |
+| `emailSendId` | `string \| null` | No | — |
+| `jobId` | `string \| null` | No | — |
+
+
+
+---
+
+## unschedule
+
+`campaigns.unschedule`
+
+Unschedule campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.unschedule({ campaignId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  type?: email | sms | push | in_app | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  hasAudience?: boolean | null,
+  status?: draft | scheduled | waiting_approval | rejected | sending | paused | sent | cancelled | null,
+  rejectionComment?: string | null,
+  rejectionCategory?: content_not_allowed | audience_consent | fixable_content | other | null | null,
+  rejectedAt?: string | null,
+  trackingCode?: string | null,
+  labels?: string[] | null,
+  scheduledAt?: string | null,
+  sentAt?: string | null,
+  createdAt?: string | null,
+  spreadOverHours?: number | null,
+  sendTimeOptimization?: boolean | null,
+  sendTimeWindowHours?: number | null,
+  sendInRecipientTimezone?: boolean | null,
+  scheduledTimezone?: string | null,
+  maxRecipients?: number | null,
+  publicArchive?: boolean | null,
+  archiveUrl?: string | null,
+  archiveLive?: boolean | null,
+  preheader?: string | null,
+  preheaderText?: string | null,
+  blocks?: {
+    id?: string | null,
+    type: text | html | heading | list | button | spacer | divider | image | columns | group | conditional-group | repeat | card | cta | social | logo | header | footer | video | product | discount-code | code | countdown | hero | testimonial | gallery | badge | table | features | image-card | pricing | author | article | rating | stats | steps | product-grid | poll,
+    content?: string | null,
+    label?: string | null,
+    layout?: stack | row | grid | overlay | null,
+    columns?: number | null,
+    gap?: number | null,
+    stackOnMobile?: boolean | null,
+    padding?: number | null,
+    overlayColor?: string | null,
+    overlayShade?: number | null,
+    overlayPosition?: top | center | bottom | null,
+    children?: Record<string, JsonValue>[] | null,
+    styles?: {
+      paddingTop?: number | null,
+      paddingBottom?: number | null,
+      paddingLeft?: number | null,
+      paddingRight?: number | null,
+      backgroundColor?: string | null,
+      backgroundOpacity?: number | null,
+      textColor?: string | null,
+      textAlign?: left | center | right | null,
+      keepAlign?: boolean | null,
+      borderRadius?: number | null,
+      borderColor?: string | null,
+      borderWidth?: number | null,
+      bleed?: boolean | null
+    } | null,
+    conditions?: {
+      id: string,
+      field: variable | attribute | email | firstName | lastName,
+      operator: is | is_not | contains | not_contains | gt | gte | lt | lte | is_empty | is_not_empty,
+      value: string
+    }[] | null,
+    variant?: string | null
+  }[] | null,
+  emailTheme?: Record<string, JsonValue> | null,
+  fontFamily?: string | null,
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  senderProfileId?: string | null,
+  fromName?: string | null,
+  fromEmail?: string | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  shareUrl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Update a draft campaign or a paused campaign's content.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.campaigns.update({
+	campaignId: 'example',
+	body: { name: 'Weekly updates' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  subject?: string,
+  previewText?: string | null,
+  preheaderText?: string | null,
+  trackingCode?: string | null,
+  html?: string,
+  blocks?: Record<string, JsonValue>[],
+  emailPreset?: branded | minimal,
+  fromEmail?: string,
+  fromName?: string,
+  senderProfileId?: string,
+  replyTo?: string,
+  replyProfileId?: string,
+  replyToName?: string,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    content?: string,
+    path?: string,
+    contentType?: string
+  }[] | null,
+  labels?: string[],
+  label?: string[],
+  campaignData?: Record<string, JsonValue> | null,
+  computedLists?: Record<string, JsonValue>[],
+  targetLists?: Record<string, JsonValue> | null,
+  segmentId?: string,
+  listIds?: string[],
+  sendTimeOptimization?: boolean,
+  sendTimeWindowHours?: number,
+  maxRecipients?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `campaign` | `object` | Yes | — |
+| `warnings` | `string[] \| null` | No | — |
+| `ignoredFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  subject?: string | null,
+  emailId?: string | null,
+  emailPreset?: branded | minimal | null | null,
+  status?: string | null,
+  maxRecipients?: number | null,
+  labels?: string[] | null,
+  targetLists?: Record<string, JsonValue> | null,
+  replyProfileId?: string | null,
+  replyToName?: string | null,
+  replyToEmail?: string | null,
+  ccEmails?: string[] | null,
+  bccEmails?: string[] | null,
+  attachments?: {
+    filename: string,
+    path: string
+  }[] | null,
+  url?: string | null,
+  previewUrl?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="ignoredFields full type">
+
+```text
+{
+  path: string,
+  reason: unknown_field | not_an_object
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

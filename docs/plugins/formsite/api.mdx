@@ -1,0 +1,234 @@
+---
+title: "Formsite API reference"
+sidebarTitle: "API"
+description: "API reference for the Formsite plugin in Corsair: every `formsite.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Forms
+
+### get
+
+`forms.get`
+
+Read one form directory and name
+
+**Risk:** `read`
+
+```ts
+await corsair.formsite.api.forms.get({ form_dir: 'demoform' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_dir` | `string` | Yes | — |
+
+Returns one form. form_dir is the form directory.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `directory` | `string` | No | — |
+| `name` | `string` | No | — |
+| `state` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`forms.list`
+
+List form directories and names
+
+**Risk:** `read`
+
+```ts
+await corsair.formsite.api.forms.list({});
+```
+
+**Input:** _empty object_
+
+Returns directory, name, and state. Embed code is omitted.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `forms` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="forms full type">
+
+```text
+{
+  directory?: string,
+  name?: string,
+  state?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Items
+
+### list
+
+`items.list`
+
+List item ids and labels
+
+**Risk:** `read`
+
+```ts
+await corsair.formsite.api.items.list({ form_dir: 'demoform' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_dir` | `string` | Yes | — |
+
+Returns item id, position, and label.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string,
+  position?: number,
+  label?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Results
+
+### list
+
+`results.list`
+
+List result ids, dates, and answer text
+
+**Risk:** `read`
+
+```ts
+await corsair.formsite.api.results.list({ form_dir: 'demoform', limit: 10, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_dir` | `string` | Yes | — |
+| `limit` | `number` | No | — |
+| `page` | `number` | No | — |
+| `after_date` | `string` | No | — |
+| `before_date` | `string` | No | — |
+| `after_id` | `string` | No | — |
+| `before_id` | `string` | No | — |
+| `sort_id` | `string` | No | — |
+| `sort_direction` | `string` | No | — |
+
+Returns result id, date, and string answers.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string,
+  date?: string,
+  values: Record<string, string>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Webhooks
+
+### list
+
+`webhooks.list`
+
+List webhook events and callback URLs
+
+**Risk:** `read`
+
+```ts
+await corsair.formsite.api.webhooks.list({ form_dir: 'demoform' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_dir` | `string` | Yes | — |
+
+Returns event and URL. Handshake keys are omitted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  event?: string,
+  url?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

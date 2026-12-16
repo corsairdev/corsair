@@ -1,0 +1,628 @@
+{
+  "id": "teamviewer",
+  "displayName": "TeamViewer",
+  "description": "Inspect TeamViewer managed devices, groups and software inventory, and maintain group names and custom field definitions.",
+  "npmPackageName": "@corsair-dev/teamviewer",
+  "authTypes": ["api_key", "oauth_2"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 25,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "teamviewer.api.account.ping",
+      "shortPath": "account.ping",
+      "description": "Check whether TeamViewer accepts the connected account token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { token_valid?: boolean | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.company.get",
+      "shortPath": "company.get",
+      "description": "Read the company record associated with the current TeamViewer account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { companyId?: number | null, companyName?: string | null, createdAt?: { _underlyingValue?: string | null } | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.contactGroups.get",
+      "shortPath": "contactGroups.get",
+      "description": "Read one group in the legacy Computers & Contacts address book.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "GroupId of group"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null, permissions?: string | null, policy_id?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.contactGroups.list",
+      "shortPath": "contactGroups.list",
+      "description": "List groups in the legacy Computers & Contacts address book, optionally filtered by name and sharing state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of the group"
+          },
+          {
+            "key": "shared",
+            "optional": true,
+            "type": "boolean",
+            "description": "Is group shared or not"
+          },
+          {
+            "key": "shouldMatchFullName",
+            "optional": true,
+            "type": "boolean",
+            "description": "Is name should match completely or not"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { groups?: { id?: string | null, name?: string | null, permissions?: string | null, policy_id?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.customFieldDefinitions.create",
+      "shortPath": "customFieldDefinitions.create",
+      "description": "Create a text field definition for devices in the current company.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fieldKey",
+            "optional": false,
+            "type": "string",
+            "description": "The name (key) of the custom field. Required."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The optional description of the custom field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { fieldKeyId?: string | null, fieldKey?: string | null, fieldType?: string | null, description?: string | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.customFieldDefinitions.delete",
+      "shortPath": "customFieldDefinitions.delete",
+      "description": "Remove a company device custom field definition and its stored values.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the custom field definition."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamviewer.api.customFieldDefinitions.list",
+      "shortPath": "customFieldDefinitions.list",
+      "description": "List the company definitions for managed-device custom fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { fieldKeyId?: string | null, fieldKey?: string | null, fieldType?: string | null, description?: string | null, createdAt?: string | null, updatedAt?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.customFieldDefinitions.update",
+      "shortPath": "customFieldDefinitions.update",
+      "description": "Change the label and description of a device custom field definition.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The unique identifier of the custom field definition."
+          },
+          {
+            "key": "fieldKey",
+            "optional": false,
+            "type": "string",
+            "description": "The name (key) of the custom field. Required."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "The optional description of the custom field."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { fieldKeyId?: string | null, fieldKey?: string | null, fieldType?: string | null, description?: string | null, createdAt?: string | null, updatedAt?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.inventory.getHardware",
+      "shortPath": "inventory.getHardware",
+      "description": "Read the hardware inventory for an enrolled monitoring device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { teamviewer_id?: number | string | null, device_name?: string | null, group_name?: string | null, items?: { name?: string | null, type?: number | null, details?: string | null, manufacturer?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.inventory.getSoftware",
+      "shortPath": "inventory.getSoftware",
+      "description": "Read the software and security-update inventory for an enrolled monitoring device.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deviceId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { teamviewer_id?: number | string | null, device_name?: string | null, group_name?: string | null, items?: { Id?: string | null, type?: number | null, name?: string | null, version?: string | null, modified_date?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedDevices.get",
+      "shortPath": "managedDevices.get",
+      "description": "Read the inventory and online status for one managed device by its management ID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The management ID of the device."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { teamviewerPolicyId?: string | null, inheritedPolicyGroupId?: string | null, teamViewerVersion?: string | null, id?: string | null, teamviewerId?: number | string | null, name?: string | null, isOnline?: boolean | null, last_seen?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedDevices.list",
+      "shortPath": "managedDevices.list",
+      "description": "List devices directly managed by the connected account. Return nextPaginationToken when another page is available.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Used for pagination. To fetch the next batch of result items, provide the value received as \"nextPaginationToken\" from the previous call. Will fetch the first page if not given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { id?: string | null, teamviewerId?: number | string | null, name?: string | null, isOnline?: boolean | null, last_seen?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedDevices.listCompany",
+      "shortPath": "managedDevices.listCompany",
+      "description": "List company-managed devices one page at a time. Use nextPaginationToken to fetch another page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Used for pagination. To fetch the next page of result items, provide the value received as \"nextPaginationToken\" from the previous call. Will fetch the first page if not given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { id?: string | null, teamviewerId?: number | string | null, name?: string | null, isOnline?: boolean | null, last_seen?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedDevices.listGroups",
+      "shortPath": "managedDevices.listGroups",
+      "description": "List managed groups a device belongs to, with the next page cursor when present.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The management ID of the device."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { id?: string | null, name?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedDevices.updateDescription",
+      "shortPath": "managedDevices.updateDescription",
+      "description": "Change the inventory description on a single managed device.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The management ID of the device."
+          },
+          {
+            "key": "deviceDescription",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.create",
+      "shortPath": "managedGroups.create",
+      "description": "Create a managed group and add the current account as its administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the managed group to create."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.delete",
+      "shortPath": "managedGroups.delete",
+      "description": "Remove a managed group. Its devices leave the group when they next come online.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The managed group ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ok",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.get",
+      "shortPath": "managedGroups.get",
+      "description": "Read the name and ID of one managed group by UUID.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The managed group ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.list",
+      "shortPath": "managedGroups.list",
+      "description": "List managed groups for the current account. Pass nextPaginationToken back as paginationToken for the next page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Used for pagination. To fetch the next batch of result items, provide the value received as \"nextPaginationToken\" from the previous call. Will fetch the first page if not given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { id?: string | null, name?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.listCompany",
+      "shortPath": "managedGroups.listCompany",
+      "description": "List the managed groups for the current company. Use nextPaginationToken to continue paging.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Used for pagination. To fetch the next batch of result items, provide the value received as \"nextPaginationToken\" from the previous call. Will fetch the first page if not given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { id?: string | null, name?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.listDevices",
+      "shortPath": "managedGroups.listDevices",
+      "description": "List devices in a managed group, continuing with nextPaginationToken when present.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The managed group ID."
+          },
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Used for pagination. To fetch the next batch of result items, provide the value received as \"nextPaginationToken\" from the previous call. Will fetch the first page if not given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { id?: string | null, teamviewerId?: number | string | null, name?: string | null, isOnline?: boolean | null, last_seen?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.listPendingDevices",
+      "shortPath": "managedGroups.listPendingDevices",
+      "description": "List devices awaiting a managed group change, with a cursor for additional pages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The managed group ID."
+          },
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Used for pagination. To fetch the next batch of result items, provide the value received as \"nextPaginationToken\" from the previous call. Will fetch the first page if not given."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { pendingOperation?: number | null, id?: string | null, teamviewerId?: number | string | null, name?: string | null, isOnline?: boolean | null, last_seen?: string | null }[] | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.managedGroups.rename",
+      "shortPath": "managedGroups.rename",
+      "description": "Change the managed group alias and return its updated record.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string",
+            "description": "The managed group ID."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: string | null, name?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.userGroups.get",
+      "shortPath": "userGroups.get",
+      "description": "Read the name and default license reference for a company user group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { id?: number | string | null, name?: string | null, creationSourceType?: number | null, defaultTeamViewerLicenseId?: string | null }"
+      }
+    },
+    {
+      "path": "teamviewer.api.userGroups.list",
+      "shortPath": "userGroups.list",
+      "description": "List company user groups, with a continuation token for subsequent pages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "paginationToken",
+            "optional": true,
+            "type": "string",
+            "description": "Used for pagination. To fetch the next batch of result items, provide the value received as \"nextPaginationToken\" from the previous call. Will fetch the first page if not given."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Optionally limit the number of items returned per page. If not given, the default page size is used."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ ok: true, status: number } | { currentPaginationToken?: string | null, nextPaginationToken?: string | null, resources?: { id?: number | string | null, name?: string | null, creationSourceType?: number | null, defaultTeamViewerLicenseId?: string | null }[] | null }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

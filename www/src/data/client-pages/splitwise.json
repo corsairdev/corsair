@@ -1,0 +1,290 @@
+{
+  "id": "splitwise",
+  "name": "Splitwise",
+  "signin": {
+    "label": "Splitwise key",
+    "text": "Splitwise connects with an API key. Paste it in Corsair when asked. Expenses, comments and group changes you record show to the other people involved, as they would if you made them in Splitwise. Your AI client never sees the key."
+  },
+  "compare": null,
+  "noneChecked": "Checked 15 Dec 2026: one search for an official Splitwise MCP server returned only third-party servers.",
+  "approval": {
+    "write": {
+      "op": "users.update",
+      "label": "Change your Splitwise profile"
+    },
+    "destructive": {
+      "op": "expenses.create",
+      "label": "Record an expense"
+    }
+  },
+  "stats": {
+    "total": 27,
+    "read": 12,
+    "write": 4,
+    "destructive": 11
+  },
+  "tools": {
+    "groups.list": {
+      "label": "List groups",
+      "desc": "Your groups with members, balances and simplified debts.",
+      "risk": "read"
+    },
+    "expenses.list": {
+      "label": "List expenses",
+      "desc": "Your expenses, filtered by group, friend or date.",
+      "risk": "read"
+    },
+    "categories.list": {
+      "label": "List categories",
+      "desc": "Expense categories and their subcategories.",
+      "risk": "read"
+    },
+    "expenses.create": {
+      "label": "Record an expense",
+      "desc": "Adds an expense that everyone in the split sees. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    },
+    "friends.list": {
+      "label": "List friends",
+      "desc": "Your friends with the balance owed either way.",
+      "risk": "read"
+    },
+    "users.update": {
+      "label": "Change your profile",
+      "desc": "Changes your name, email, password, locale or default currency.",
+      "risk": "write"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Splitwise MCP in Claude: check balances and add expenses",
+      "desc": "Use Splitwise in Claude through Corsair: see who owes whom, review expenses and add new ones after your approval.",
+      "hero": "Add Corsair to Claude, paste a Splitwise API key once, and Claude can show who owes whom in each group and add expenses after you approve them.",
+      "approvalNote": "Recording an expense is destructive in Corsair, so Cautious mode asks first. Changing your profile is only a write, so Cautious mode runs it at once, and that includes your email and password.",
+      "prompts": [
+        {
+          "q": "Who owes whom in my Lisbon trip group, and what is the smallest set of payments that settles it?",
+          "p": "Claude calls List groups, reads the simplified debts for the trip group and writes them out as a short table.",
+          "uses": ["groups.list"]
+        },
+        {
+          "q": "List my expenses from this month in the Flat 4B group and tell me which category took the most.",
+          "p": "Claude calls List expenses and List categories, adds up each category and shows the top three.",
+          "uses": ["expenses.list", "categories.list"]
+        },
+        {
+          "q": "Add 48.50 euros for the groceries I paid for in Flat 4B, split equally.",
+          "p": "Claude finds the group with List groups, then calls Record an expense. In Cautious mode you get an approval link first, and nothing is recorded until you approve.",
+          "uses": ["groups.list", "expenses.create"]
+        }
+      ],
+      "choose": {
+        "none": "We searched for an official Splitwise MCP server on 15 Dec 2026 and found only servers made by other people, so there is no vendor option to set against Corsair here.",
+        "picks": [
+          {
+            "t": "<b>You want Splitwise in Claude with a say over every new expense?</b> Use Corsair. Recording an expense waits for your approval in the default mode.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude add an expense without asking me?",
+          "a": "No, unless your link is in Open mode. Recording an expense is destructive, so Cautious asks first and Strict refuses it."
+        },
+        {
+          "q": "Will my friends see what Claude adds?",
+          "a": "Yes. An expense you record shows to the people in its split, as it would if you typed it in Splitwise."
+        },
+        {
+          "q": "Can Claude settle a debt for me?",
+          "a": "Corsair's Splitwise tools record and edit expenses and groups. They do not send money."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Splitwise MCP in Claude Code: script your shared expenses",
+      "desc": "Add Splitwise to Claude Code with two commands. Import costs from a file in your repo and export expenses for your budget scripts.",
+      "hero": "Run two commands and paste a Splitwise API key once. Claude Code can then import costs from a file in your repo and export your expenses to your own scripts.",
+      "approvalNote": "Recording an expense is destructive, so Cautious mode asks first, row by row if you ask for a whole file. Changing your profile is only a write and runs at once.",
+      "prompts": [
+        {
+          "q": "Read <code>trip-costs.csv</code> in this repo and record each row as an expense in my Lisbon group.",
+          "p": "Claude Code reads the file, finds the group with List groups and calls Record an expense per row. In Cautious mode each one waits for your approval.",
+          "uses": ["groups.list", "expenses.create"]
+        },
+        {
+          "q": "Export my expenses for this quarter to <code>expenses.json</code> so the budget script in this repo can read them.",
+          "p": "Claude Code calls List expenses and writes the JSON file to your working tree. Splitwise stays untouched.",
+          "uses": ["expenses.list"]
+        },
+        {
+          "q": "Make <code>categoryMap.ts</code> match Splitwise's own categories, and list any that are missing in my code.",
+          "p": "Claude Code calls List categories, compares the result with the file and edits it. Read the diff, then commit.",
+          "uses": ["categories.list"]
+        }
+      ],
+      "choose": {
+        "none": "A search on 15 Dec 2026 for an official Splitwise MCP server found only third-party ones, so we compare Corsair with none for Claude Code.",
+        "picks": [
+          {
+            "t": "<b>Splitwise next to your repo, GitHub and Linear?</b> Use Corsair. A bulk import then pauses for approval in the default mode.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Will Claude Code ask 30 times for a 30-row file?",
+          "a": "In Cautious mode, yes: each recorded expense is its own approval link. Ask for fewer, grouped rows or use Open mode if you trust the file."
+        },
+        {
+          "q": "Where does the Splitwise key live?",
+          "a": "Corsair keeps it encrypted. It is not in your repo or in <code>.env</code> files."
+        },
+        {
+          "q": "Can I run this inside a script or CI job?",
+          "a": "Not as such. Corsair works through Claude Code's session. A CI job would need the Corsair SDK instead."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Splitwise MCP in ChatGPT: spending charts and new expenses",
+      "desc": "Use Splitwise in ChatGPT through Corsair: chart group spending, compare balances and add expenses after your approval.",
+      "hero": "Add Corsair to ChatGPT, paste a Splitwise API key once, and ChatGPT can chart your group spending and add expenses that wait for your approval.",
+      "approvalNote": "New expenses are destructive, so Cautious mode asks first. Your profile settings are only a write, so ChatGPT can change them without asking in Cautious mode.",
+      "prompts": [
+        {
+          "q": "Chart what each person in Flat 4B spent last month, by category.",
+          "p": "ChatGPT calls List expenses and List categories, adds up the shares and draws a stacked chart.",
+          "uses": ["expenses.list", "categories.list"]
+        },
+        {
+          "q": "Which of my friends owe me the most right now? Put the top five in a table.",
+          "p": "ChatGPT calls List friends and sorts the balances.",
+          "uses": ["friends.list"]
+        },
+        {
+          "q": "Record 62 dollars for the pizza night at Tomas's place, split between me and Ines.",
+          "p": "ChatGPT calls Record an expense. You get an approval link in Cautious mode, and nothing is added until you approve it.",
+          "uses": ["expenses.create"]
+        }
+      ],
+      "choose": {
+        "none": "We looked for an official Splitwise MCP server on 15 Dec 2026 and found none, only third-party servers, so ChatGPT users have no vendor option to weigh.",
+        "picks": [
+          {
+            "t": "<b>Splitwise in ChatGPT, with approval before anything is recorded?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT delete an expense?",
+          "a": "Yes, but deleting is destructive, so Cautious mode asks first. A deleted expense can be restored."
+        },
+        {
+          "q": "Does ChatGPT keep a copy of my groups?",
+          "a": "It sees what each call returns inside the chat. Corsair keeps your key encrypted and adds it per call."
+        },
+        {
+          "q": "What if ChatGPT picks the wrong group?",
+          "a": "The approval link shows the exact expense and its group before anything is recorded. Deny it and say which group you meant."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Splitwise MCP in Cursor / Grok Build: expenses next to your code",
+      "desc": "Add Splitwise to Cursor / Grok Build with one hosted MCP URL. Use real categories and balances in your own expense app.",
+      "hero": "Add Corsair to Cursor / Grok Build, paste a Splitwise API key once, and the agent can read your groups and expenses while you build an expense tool.",
+      "approvalNote": "Recording an expense is destructive, so Cautious mode asks first. Restoring a deleted expense is only a write and runs at once.",
+      "prompts": [
+        {
+          "q": "Use my real Splitwise categories to fill the dropdown in <code>ExpenseForm.tsx</code>.",
+          "p": "Cursor calls List categories and edits the component. Go through the diff first.",
+          "uses": ["categories.list"]
+        },
+        {
+          "q": "Pull this month's expenses for Flat 4B and use them as the seed data for the demo in this project.",
+          "p": "Cursor calls List expenses and writes the seed file in your project. Replace real names before you commit.",
+          "uses": ["expenses.list"]
+        },
+        {
+          "q": "Record the receipt total in <code>receipts/dinner.txt</code> as an expense in my Lisbon group.",
+          "p": "Cursor reads the file, calls List groups, then Record an expense. In Cautious mode you approve the exact amount first.",
+          "uses": ["groups.list", "expenses.create"]
+        }
+      ],
+      "choose": {
+        "none": "We searched on 15 Dec 2026 and found no official Splitwise MCP server, only third-party ones. There is no vendor option to compare in Cursor / Grok Build.",
+        "picks": [
+          {
+            "t": "<b>Splitwise with your repo and tracker in one agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the demo data contain my friends' names?",
+          "a": "It can. Ask the agent to swap them for made-up names before you commit."
+        },
+        {
+          "q": "Can the agent split a receipt unevenly?",
+          "a": "Yes. Recording an expense can use an explicit paid and owed share per person."
+        },
+        {
+          "q": "Can the agent restore an expense I deleted by mistake?",
+          "a": "Yes. Restoring is a write, so Cautious mode runs it at once."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Splitwise MCP in Codex: import and export expenses from the terminal",
+      "desc": "Add Splitwise to Codex with one command. Import costs from files and export expenses with scripts, with approval before anything is recorded.",
+      "hero": "Run one command, sign in to Corsair and paste a Splitwise API key. Codex can then export your expenses and record new ones from a file in your repo.",
+      "approvalNote": "Each recorded expense is destructive, so Cautious mode asks first. Your profile is only a write, so Codex can change your email there without asking.",
+      "prompts": [
+        {
+          "q": "List my expenses since 1 November and write them to <code>out/expenses.csv</code> in this repo.",
+          "p": "Codex calls List expenses and writes the CSV file. Splitwise is left untouched.",
+          "uses": ["expenses.list"]
+        },
+        {
+          "q": "Check which friends I owe, then write a shell script in this folder that prints a reminder line for each.",
+          "p": "Codex calls List friends and writes the script. It does not send anything.",
+          "uses": ["friends.list"]
+        },
+        {
+          "q": "Read <code>rent.txt</code> and record this month's rent as an expense in the Flat 4B group.",
+          "p": "Codex finds the group with List groups, then calls Record an expense. Cautious mode puts the approval link first.",
+          "uses": ["groups.list", "expenses.create"]
+        }
+      ],
+      "choose": {
+        "none": "A search on 15 Dec 2026 for an official Splitwise MCP server returned only servers from other developers. This page therefore compares Corsair with no vendor option.",
+        "picks": [
+          {
+            "t": "<b>Splitwise and the rest of your tools in one Codex session?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex approve its own expense?",
+          "a": "No. The approval link is for you. Codex cannot approve it."
+        },
+        {
+          "q": "Which currencies can Codex use?",
+          "a": "The ones Splitwise accepts. Corsair has a call that lists the currency codes."
+        },
+        {
+          "q": "How do I remove Corsair from Codex?",
+          "a": "Run <code>codex mcp remove corsair</code>. That does not touch your Splitwise data."
+        }
+      ]
+    }
+  }
+}

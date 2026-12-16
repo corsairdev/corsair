@@ -1,0 +1,174 @@
+---
+title: "7shifts API: Dining Options"
+sidebarTitle: "Dining Options"
+description: "7shifts API reference for Dining Options: 3 `sevenshifts.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [7shifts API reference](/plugins/sevenshifts/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`diningOptions.get`
+
+Retrieve a single dining option previously sent by your integration, by its external_id. Returns 404 if no match exists.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.diningOptions.get({ company_id: 1, location_id: 1, external_id: 'takeout-12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company_id |
+| `location_id` | `number` | Yes | The 7shifts location this dining option belongs to. |
+| `external_id` | `string` | Yes | The POS system's unique identifier for the dining option. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: string | null,
+  name?: string | null,
+  location_id?: number | null,
+  type?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`diningOptions.list`
+
+List the dining options for this location, from any integration, in cursor-paginated pages.
+
+**Risk:** `read`
+
+```ts
+await corsair.sevenshifts.api.diningOptions.list({ company_id: 1, location_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company_id |
+| `location_id` | `number` | Yes | The 7shifts location these dining options belong to. |
+| `cursor` | `string` | No | Cursor for the next or previous page of results. |
+| `limit` | `number` | No | The number of results desired per page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: string | null,
+  name?: string | null,
+  location_id?: number | null,
+  type?: string | null | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: {
+    current?: string | null | null,
+    prev?: string | null | null,
+    next?: string | null | null,
+    count?: number | null | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`diningOptions.upsert`
+
+Create or update a dining option by its external_id. The request body contains a display name and an optional type. Sending the same request again has no further effect, and the endpoint returns 200 for both create and update. External IDs are scoped to a location, so send the dining option to each location that uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.sevenshifts.api.diningOptions.upsert({
+	company_id: 1,
+	external_id: 'takeout-12',
+	location_id: 1,
+	name: 'Takeout',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number` | Yes | The company_id |
+| `external_id` | `string` | Yes | The POS system's unique identifier for the dining option. |
+| `location_id` | `number` | Yes | The 7shifts location this dining option belongs to. |
+| `name` | `string` | Yes | Display name of the dining option. |
+| `type` | `string \| null` | No | The POS system's service-mode classification of the dining option, such as dine_in, takeout, or delivery. Free-form text. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  external_id?: string | null,
+  name?: string | null,
+  location_id?: number | null,
+  type?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

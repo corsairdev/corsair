@@ -42,7 +42,6 @@ export const GATEWAY_PLANS: readonly GatewayPlan[] = [
 			'30 connections',
 			'10,000 tool calls a month',
 			'100 credits a month',
-			'5 GB of files',
 		],
 		cta: { label: 'Claim your URL', href: CLAIM_HREF },
 	},

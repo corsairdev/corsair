@@ -1,0 +1,545 @@
+---
+title: "Resend API: Domains"
+sidebarTitle: "Domains"
+description: "Resend API reference for Domains: 11 `resend.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Resend API reference](/plugins/resend/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`domains.create`
+
+Add a new sending domain
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.domains.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `region` | `us-east-1 \| eu-west-1 \| sa-east-1` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `not_started \| validation \| scheduled \| ready \| error \| verified \| pending \| failed \| partially_verified \| partially_failed` | Yes | — |
+| `created_at` | `Date \| null` | No | — |
+| `region` | `string` | No | — |
+
+
+
+---
+
+## createClaim
+
+`domains.createClaim`
+
+Start a claim for a domain that another Resend account has already verified. The domain is recreated under your account with fresh DKIM keys, so the previous account's DNS records cannot be reused. Returns a TXT record to add to your DNS to prove ownership. Uses the same request body as creating a domain.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.domains.createClaim({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the domain you want to claim. |
+| `region` | `us-east-1 \| eu-west-1 \| sa-east-1 \| ap-northeast-1` | No | The region where emails will be sent from. Possible values are us-east-1 \| eu-west-1 \| sa-east-1 \| ap-northeast-1 |
+| `custom_return_path` | `string` | No | For advanced use cases, choose a subdomain for the Return-Path address. Defaults to 'send' (i.e., send.yourdomain.tld). |
+| `open_tracking` | `boolean` | No | Track the open rate of each email. |
+| `click_tracking` | `boolean` | No | Track clicks within the body of each HTML email. |
+| `tracking_subdomain` | `string` | No | The subdomain to use for click and open tracking. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the claim. |
+| `name` | `string \| null` | No | The name of the domain being claimed. |
+| `status` | `pending \| verified \| completed \| blocked \| expired \| superseded \| canceled \| failed \| string \| null` | No | The status of the claim. |
+| `domain_id` | `string \| null \| null` | No | The ID of the placeholder domain created for the claim. |
+| `region` | `us-east-1 \| eu-west-1 \| sa-east-1 \| ap-northeast-1 \| null \| null \| null` | No | The region where the claimed domain will send from. |
+| `record` | `object \| null` | No | The TXT record to add to your DNS to prove ownership of the claimed domain. |
+| `blocked_reason` | `grace_period \| recent_owner_activity \| pending_scheduled_emails \| null \| null \| null` | No | Why the claim is currently blocked, if applicable. |
+| `failure_reason` | `string \| null \| null` | No | Why the claim failed, if applicable. |
+| `created_at` | `string \| null` | No | The date and time the claim was created. |
+| `expires_at` | `string \| null` | No | The date and time the claim expires if not verified. |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  type?: TXT | string | null,
+  name?: string | null,
+  value?: string | null,
+  ttl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`domains.delete`
+
+Remove a sending domain [DESTRUCTIVE · IRREVERSIBLE]
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.resend.api.domains.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `object` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+## enableForge
+
+`domains.enableForge`
+
+Start moving a domain onto Resend Forge. The response holds the DNS changes Forge needs: a Forge record to add, and for a domain that receives email a new receiving MX value that replaces the current MX record (a receive-only domain gets only the MX). Make the changes, run domains.verify with scope ["forge"], and poll domains.get until the new records show verified; sending keeps using the current records meanwhile. Read resend.com/docs/forge before replacing the MX record: it lists what must be true first (such as DKIM verified, so inbound mail is not discarded, and tracking settings). Resend answers forge_unavailable for a domain that cannot use Forge.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.domains.enableForge({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | The ID of the domain. |
+| `custom_return_path` | `string` | No | The subdomain for the Forge Return-Path address, for example `forge` on `example.com` produces a `CNAME` record for `forge.example.com`. It must start with a letter, end with a letter or digit, and contain only letters, digits, and hyphens, and is stored lowercased. When omitted, Resend picks a subdomain that is free in your DNS. It is set once, when Forge is enabled, and cannot be changed afterwards. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the domain. |
+| `name` | `string \| null` | No | The name of the domain. |
+| `status` | `pending \| verified \| failed \| not_started \| partially_verified \| partially_failed \| string \| null` | No | The status of the domain. |
+| `created_at` | `string \| null` | No | The date and time the domain was created. |
+| `region` | `string \| null` | No | The region where the domain is hosted. |
+| `open_tracking` | `boolean \| null` | No | Whether open tracking is enabled for this domain. |
+| `click_tracking` | `boolean \| null` | No | Whether click tracking is enabled for this domain. |
+| `tracking_subdomain` | `string \| null` | No | The subdomain used for click and open tracking. |
+| `capabilities` | `object \| null` | No | Configure the domain capabilities for sending and receiving emails. At least one capability must be enabled. |
+| `records` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  sending?: enabled | disabled | string | null,
+  receiving?: enabled | disabled | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="records full type">
+
+```text
+(
+  {
+    record?: SPF | DKIM | Receiving | Tracking | TrackingCAA | string | null,
+    name?: string | null,
+    type?: MX | TXT | CNAME | CAA | string | null,
+    ttl?: string | null,
+    status?: pending | verified | failed | temporary_failure | not_started | string | null,
+    value?: string | null,
+    priority?: number | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`domains.get`
+
+Get info about a sending domain
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.domains.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `name` | `string` | Yes | — |
+| `status` | `not_started \| validation \| scheduled \| ready \| error \| verified \| pending \| failed \| partially_verified \| partially_failed` | Yes | — |
+| `created_at` | `Date \| null` | No | — |
+| `region` | `string` | No | — |
+
+
+
+---
+
+## getClaim
+
+`domains.getClaim`
+
+Retrieve the latest claim for the placeholder domain created by the claim.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.domains.getClaim({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | The ID of the placeholder domain created by the claim. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the claim. |
+| `name` | `string \| null` | No | The name of the domain being claimed. |
+| `status` | `pending \| verified \| completed \| blocked \| expired \| superseded \| canceled \| failed \| string \| null` | No | The status of the claim. |
+| `domain_id` | `string \| null \| null` | No | The ID of the placeholder domain created for the claim. |
+| `region` | `us-east-1 \| eu-west-1 \| sa-east-1 \| ap-northeast-1 \| null \| null \| null` | No | The region where the claimed domain will send from. |
+| `record` | `object \| null` | No | The TXT record to add to your DNS to prove ownership of the claimed domain. |
+| `blocked_reason` | `grace_period \| recent_owner_activity \| pending_scheduled_emails \| null \| null \| null` | No | Why the claim is currently blocked, if applicable. |
+| `failure_reason` | `string \| null \| null` | No | Why the claim failed, if applicable. |
+| `created_at` | `string \| null` | No | The date and time the claim was created. |
+| `expires_at` | `string \| null` | No | The date and time the claim expires if not verified. |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  type?: TXT | string | null,
+  name?: string | null,
+  value?: string | null,
+  ttl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConnectLink
+
+`domains.getConnectLink`
+
+Returns a Domain Connect link for a domain. The link opens the domain's DNS provider, where the domain owner signs in and approves the records Resend needs. When Domain Connect can't set up the domain at its DNS provider, the response has `supported: false` and no links.
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.domains.getConnectLink({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | The ID of the domain. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `supported` | `boolean \| null` | No | Whether Domain Connect can set up the domain at its DNS provider. |
+| `dns_provider` | `string \| null` | No | The name of the domain's DNS provider. Only present when `supported` is `true`. |
+| `links` | `object[] \| null` | No | The Domain Connect links. Only present when `supported` is `true`. |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+(
+  {
+    purpose?: mail | tracking | string | null,
+    url?: string | null
+  } | null
+)[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`domains.list`
+
+List all sending domains
+
+**Risk:** `read`
+
+```ts
+await corsair.resend.api.domains.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | No | — |
+| `has_more` | `boolean` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string,
+  name: string,
+  status: not_started | validation | scheduled | ready | error | verified | pending | failed | partially_verified | partially_failed,
+  created_at?: Date | null,
+  region?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`domains.update`
+
+Update an existing domain
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.domains.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | The ID of the domain. |
+| `open_tracking` | `boolean` | No | Track the open rate of each email. |
+| `click_tracking` | `boolean` | No | Track clicks within the body of each HTML email. |
+| `tls` | `opportunistic \| enforced` | No | enforced \| opportunistic. |
+| `capabilities` | `object` | No | Configure the domain capabilities for sending and receiving emails. At least one capability must be enabled. |
+| `tracking_subdomain` | `string` | No | The subdomain to use for click and open tracking. |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  sending?: enabled | disabled,
+  receiving?: enabled | disabled
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The ID of the updated domain. |
+| `object` | `string \| null` | No | The object type representing the updated domain. |
+
+
+
+---
+
+## verify
+
+`domains.verify`
+
+Trigger DNS verification for a domain
+
+**Risk:** `write`
+
+```ts
+await corsair.resend.api.domains.verify({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `scope` | `forge[]` | No | Limit the check to specific records. forge checks only the Forge record (Forge must be enabled on the domain); omit it to check all records. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string` | No | — |
+| `id` | `string` | No | — |
+| `records` | `object[]` | No | — |
+| `status` | `not_started \| validation \| scheduled \| ready \| error \| verified \| pending` | No | — |
+| `created_at` | `Date \| null` | No | — |
+| `region` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  record: string,
+  name: string,
+  type: string,
+  value: string,
+  status: not_started | validation | scheduled | ready | error | verified | pending,
+  ttl?: string,
+  priority?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## verifyClaim
+
+`domains.verifyClaim`
+
+Trigger asynchronous DNS verification and ownership transfer for a domain claim. The claim stays `pending` while verification runs; poll the retrieve endpoint for status. Once `completed`, the transferred domain has new DKIM records that must be added to DNS and verified via the standard domain verify endpoint.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.resend.api.domains.verifyClaim({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `domain_id` | `string` | Yes | The ID of the placeholder domain created by the claim. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `object` | `string \| null` | No | The type of object. |
+| `id` | `string \| null` | No | The ID of the claim. |
+| `name` | `string \| null` | No | The name of the domain being claimed. |
+| `status` | `pending \| verified \| completed \| blocked \| expired \| superseded \| canceled \| failed \| string \| null` | No | The status of the claim. |
+| `domain_id` | `string \| null \| null` | No | The ID of the placeholder domain created for the claim. |
+| `region` | `us-east-1 \| eu-west-1 \| sa-east-1 \| ap-northeast-1 \| null \| null \| null` | No | The region where the claimed domain will send from. |
+| `record` | `object \| null` | No | The TXT record to add to your DNS to prove ownership of the claimed domain. |
+| `blocked_reason` | `grace_period \| recent_owner_activity \| pending_scheduled_emails \| null \| null \| null` | No | Why the claim is currently blocked, if applicable. |
+| `failure_reason` | `string \| null \| null` | No | Why the claim failed, if applicable. |
+| `created_at` | `string \| null` | No | The date and time the claim was created. |
+| `expires_at` | `string \| null` | No | The date and time the claim expires if not verified. |
+
+<AccordionGroup>
+<Accordion title="record full type">
+
+```text
+{
+  type?: TXT | string | null,
+  name?: string | null,
+  value?: string | null,
+  ttl?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

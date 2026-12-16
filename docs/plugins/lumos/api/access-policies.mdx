@@ -1,0 +1,774 @@
+---
+title: "Lumos API: Access Policies"
+sidebarTitle: "Access Policies"
+description: "Lumos API reference for Access Policies: 10 `lumos.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lumos API reference](/plugins/lumos/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accessPolicies.create`
+
+Create an access policy. Returns 201 with the created policy. Grant entitlements by Entitlement UUID under `apps[].entitlements`, or leave them out to grant access to the app itself. Send `is_everyone_condition: true` for a policy that applies to everyone, or an `access_condition` for one that doesn't; sending both returns 400. The everyone condition a read returns in `access_condition` counts as `is_everyone_condition: true`, so a body built from a read can be sent back as is. An `access_condition` may use only the attributes and operators the Lumos condition builder offers, with one operator per attribute, and a date-time value needs a time zone offset (`2026-01-01T00:00:00Z`). Any other condition returns 400 naming each problem. A policy is created as a draft unless `status` is `published`. A draft can't be enabled, so sending `is_enabled: true` without `status: published` returns 400. Creating a published policy whose condition matches another published policy also returns 400. A draft with the same condition is allowed. When your organization requires approval before publishing, `status: published` returns 400. Listing an app twice, or an entitlement twice under one app, returns 400. An app or entitlement that doesn't resolve returns 404 without saying which. `owners` replaces both owner lists together, so a list you leave out is cleared, and the response includes the owners. Two empty lists clear every owner. Sending a user or group twice returns 400. An owner that doesn't resolve returns 404 without saying which. Changing owners needs permission to update the policy's owners, or the request returns 403. Without `owners`, the creator is the only owner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessPolicies.create({
+	name: 'Service Desk Access',
+	business_justification: 'Provide incident triage access',
+	is_everyone_condition: true,
+	apps: [{ id: 'a8c7993a-94c3-4aac-8032-c237050994cf' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the access policy. |
+| `business_justification` | `string` | Yes | Explanation for why this policy exists. |
+| `status` | `draft \| published \| null` | No | The status of the access policy, `draft` or `published`. Defaults to `draft`. |
+| `is_enabled` | `boolean \| null` | No | Whether the access policy is enabled. Defaults to false when supported. |
+| `access_condition` | `object \| null` | No | The Lumos Condition object determining which identities qualify for this policy. Required unless `is_everyone_condition` is `true`. This is a recursive JSON structure that allows you to define complex rules for filtering and matching identities using operators like `equals`, `in`, `and`, `or`, and `not`. For more information, see the [Lumos Conditions documentation](https://docs.lumos.com/kb/life_cycle_management/building-conditions-in-lumos). |
+| `is_everyone_condition` | `boolean` | No | Whether the access policy applies to everyone. Send `true` without `access_condition`, or `false` (the default) with one; sending both returns 400, unless `access_condition` is the everyone condition a read returns. |
+| `apps` | `object[]` | Yes | The apps granted by this access policy. |
+| `owners` | `object` | No | The full owner set. Both lists are replaced together, so a list you omit is cleared. |
+
+<AccordionGroup>
+<Accordion title="access_condition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="apps full type">
+
+```text
+{
+  id: string,
+  is_preapproved?: boolean | null,
+  entitlements?: {
+    id: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  users?: {
+    id: string
+  }[],
+  groups?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  name?: string | null,
+  business_justification?: string | null,
+  apps?: {
+    id?: string | null,
+    label?: string | null,
+    is_preapproved?: boolean | null,
+    entitlements?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  access_condition?: {
+  } | null,
+  id?: string | null,
+  status?: string | null,
+  is_enabled?: boolean | null,
+  owners?: {
+    users?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      app_id?: string | null | null,
+      integration_specific_id?: string | null | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      group_lifecycle?: string | null | null,
+      source_app_id?: string | null | null
+    }[] | null
+  } | null | null,
+  is_everyone_condition?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createDraft
+
+`accessPolicies.createDraft`
+
+Create a draft of an access policy by copying its published version. Takes no body. Returns 201 with the draft. The published version keeps applying until the draft is published, and owners don't change. Returns 409 if the policy already has a draft, or has no published version to copy, or if another request deletes the new draft before the response is built. Returns 404 if the ID is unknown in your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessPolicies.createDraft({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  name?: string | null,
+  business_justification?: string | null,
+  apps?: {
+    id?: string | null,
+    label?: string | null,
+    is_preapproved?: boolean | null,
+    entitlements?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  access_condition?: {
+  } | null,
+  is_everyone_condition?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`accessPolicies.delete`
+
+Delete an access policy. Returns 204, or 404 if the ID is unknown in your organization. Deleting also removes the policy's pre-approval rules. It doesn't revoke access that users already received through the policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessPolicies.delete({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteDraft
+
+`accessPolicies.deleteDraft`
+
+Delete the draft of an access policy. Takes no body. Returns 204. The draft is deleted for good, and the published version and owners don't change. Returns 404 if the policy has no draft or the ID is unknown in your organization. A policy that has only a draft returns 409, since its draft is the whole policy: use `DELETE /v1/access-policies/{id}` instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessPolicies.deleteDraft({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  success: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`accessPolicies.get`
+
+Get an access policy by ID. A policy with a published version returns that version. A policy that has only a draft returns the draft. Returns 404 if the ID is unknown in your organization. `expand=owners` returns the owners as ids. `owners.users` and `owners.groups` return the full users and groups. Any owners expand needs permission to list both users and groups, or the request returns 403.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessPolicies.get({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+| `expand` | `string[] \| null` | No | Fields to expand: `owners`, `owners.users`, `owners.groups`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the access policy. |
+| `business_justification` | `string \| null` | No | Explanation for why this policy exists. |
+| `apps` | `object[] \| null` | No | The apps and entitlements granted by this access policy. |
+| `access_condition` | `object \| null` | No | The Lumos Condition object determining which identities qualify for this policy. For more information, see the [Lumos Conditions documentation](https://docs.lumos.com/kb/life_cycle_management/building-conditions-in-lumos). |
+| `id` | `string \| null` | No | The unique ID of the access policy. |
+| `status` | `string \| null` | No | The status of the access policy. |
+| `is_enabled` | `boolean \| null` | No | Whether the access policy is enabled. |
+| `owners` | `object \| null` | No | The users and groups that own this access policy. Returned only with `expand=owners`, `owners.users`, or `owners.groups`. |
+| `is_everyone_condition` | `boolean \| null` | No | True when the policy applies to everyone in your organization. In that case, `access_condition` holds the condition Lumos uses to match everyone. |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  is_preapproved?: boolean | null,
+  entitlements?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access_condition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  users?: {
+    id?: string | null,
+    email?: string | null | null,
+    given_name?: string | null | null,
+    family_name?: string | null | null,
+    status?: string | null | null
+  }[] | null,
+  groups?: {
+    id?: string | null,
+    app_id?: string | null | null,
+    integration_specific_id?: string | null | null,
+    name?: string | null | null,
+    description?: string | null | null,
+    group_lifecycle?: string | null | null,
+    source_app_id?: string | null | null
+  }[] | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDraft
+
+`accessPolicies.getDraft`
+
+Get the draft of an access policy: its name, business justification, condition and apps. Owners, status and enablement belong to the policy, so read them from `GET /v1/access-policies/{id}`. Returns 404 if the policy has no draft or the ID is unknown in your organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessPolicies.getDraft({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | The name of the access policy. |
+| `business_justification` | `string \| null` | No | Explanation for why this policy exists. |
+| `apps` | `object[] \| null` | No | The apps and entitlements granted by this access policy. |
+| `access_condition` | `object \| null` | No | The Lumos Condition object determining which identities qualify for this policy. For more information, see the [Lumos Conditions documentation](https://docs.lumos.com/kb/life_cycle_management/building-conditions-in-lumos). |
+| `is_everyone_condition` | `boolean \| null` | No | True when the policy applies to everyone in your organization. In that case, `access_condition` holds the condition Lumos uses to match everyone. |
+
+<AccordionGroup>
+<Accordion title="apps full type">
+
+```text
+{
+  id?: string | null,
+  label?: string | null,
+  is_preapproved?: boolean | null,
+  entitlements?: {
+    id?: string | null,
+    label?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="access_condition full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accessPolicies.list`
+
+List the access policies in your organization, newest first. `expand=owners` returns the owners as ids. `owners.users` and `owners.groups` return the full users and groups. Any owners expand needs permission to list both users and groups, or the request returns 403. Paginated via opaque cursor: pass the `next_page_token` value from the previous response back as the `page_token` query parameter to fetch the next page. When `next_page_token` is `null`, the current page is the last one.
+
+**Risk:** `read`
+
+```ts
+await corsair.lumos.api.accessPolicies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | Filter by policy name (case insensitive) |
+| `expand` | `string[] \| null` | No | Fields to expand: `owners`, `owners.users`, `owners.groups`. |
+| `page_token` | `string \| null` | No | Opaque cursor from a previous response's `next_page_token`. Omit to fetch the first page. Treat as opaque: do not decode, construct, or interpret it. |
+| `page_size` | `number` | No | Maximum number of items to return per page. Values above 1000 are clamped to 1000 rather than rejected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_page_token` | `string \| null \| null` | No | Token for the next page, or null when this is the last page. An absent token is the only end-of-results signal. A page holding fewer than `page_size` items does not mean the results are exhausted. Treat the value as opaque: do not decode, construct, or interpret it. |
+| `access_policies` | `object[] \| null` | No | Access policies returned in this page. |
+
+<AccordionGroup>
+<Accordion title="access_policies full type">
+
+```text
+{
+  name?: string | null,
+  business_justification?: string | null,
+  apps?: {
+    id?: string | null,
+    label?: string | null,
+    is_preapproved?: boolean | null,
+    entitlements?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  access_condition?: {
+  } | null,
+  id?: string | null,
+  status?: string | null,
+  is_enabled?: boolean | null,
+  owners?: {
+    users?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      app_id?: string | null | null,
+      integration_specific_id?: string | null | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      group_lifecycle?: string | null | null,
+      source_app_id?: string | null | null
+    }[] | null
+  } | null | null,
+  is_everyone_condition?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patchDraft
+
+`accessPolicies.patchDraft`
+
+Update the draft of an access policy; any field you omit keeps its draft value. `apps`, when sent, replaces the draft's grants wholesale. No field can be `null`. Send `is_everyone_condition: true` to reset the condition to everyone. Returns the updated draft. The published version and owners don't change. `owners`, `status` and `is_enabled` belong to the policy, so sending them returns 400. Use `PATCH /v1/access-policies/{id}` for owners. Returns 404 if the policy has no draft. Returns 409 if another request deletes the draft before the response is built; the update was saved. Listing an app twice, or an entitlement twice under one app, returns 400. An app or entitlement that doesn't resolve returns 404 without saying which. An `access_condition` may use only the attributes and operators the Lumos condition builder offers, with one operator per attribute, and a date-time value needs a time zone offset (`2026-01-01T00:00:00Z`). Any other condition returns 400 naming each problem.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessPolicies.patchDraft({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+| `name` | `string` | No | The name of the access policy. |
+| `business_justification` | `string` | No | Explanation for why this policy exists. |
+| `access_condition` | `object` | No | The Lumos Condition object determining which identities qualify for this policy. Cannot be sent together with `is_everyone_condition: true`. For more information, see the [Lumos Conditions documentation](https://docs.lumos.com/kb/life_cycle_management/building-conditions-in-lumos). |
+| `is_everyone_condition` | `boolean` | No | Send `true` to make the access policy apply to everyone, replacing its `access_condition`. `false` changes nothing. The everyone condition a read returns in `access_condition` counts as `true`. |
+| `apps` | `object[]` | No | The apps granted by this access policy. Replaces the current apps wholesale. |
+
+<AccordionGroup>
+<Accordion title="access_condition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="apps full type">
+
+```text
+{
+  id: string,
+  is_preapproved?: boolean | null,
+  entitlements?: {
+    id: string
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  name?: string | null,
+  business_justification?: string | null,
+  apps?: {
+    id?: string | null,
+    label?: string | null,
+    is_preapproved?: boolean | null,
+    entitlements?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  access_condition?: {
+  } | null,
+  is_everyone_condition?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## publishAccessPolicyDraft
+
+`accessPolicies.publishAccessPolicyDraft`
+
+Publish the draft of an access policy. Takes no body. The draft becomes the published version, no draft remains, and owners don't change. Returns the policy in the same shape as `GET /v1/access-policies/{id}`. Returns 409 if your organization requires approval and the draft isn't approved (submit it for approval in Lumos first), or if the draft has no changes from the published version. Returns 400 if another published policy has the same condition. Returns 404 if the policy has no draft or the ID is unknown in your organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessPolicies.publishAccessPolicyDraft({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  name?: string | null,
+  business_justification?: string | null,
+  apps?: {
+    id?: string | null,
+    label?: string | null,
+    is_preapproved?: boolean | null,
+    entitlements?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  access_condition?: {
+  } | null,
+  id?: string | null,
+  status?: string | null,
+  is_enabled?: boolean | null,
+  owners?: {
+    users?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      app_id?: string | null | null,
+      integration_specific_id?: string | null | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      group_lifecycle?: string | null | null,
+      source_app_id?: string | null | null
+    }[] | null
+  } | null | null,
+  is_everyone_condition?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`accessPolicies.update`
+
+Update an access policy; any field you omit keeps its value. `apps`, when sent, replaces the policy's complete set of grants wholesale, so leave it out to keep every grant. No field can be `null`. Send `is_everyone_condition: true` to reset the condition to everyone; sending it together with a different `access_condition` returns 400. Listing an app twice, or an entitlement twice under one app, returns 400. An app or entitlement that doesn't resolve returns 404 without saying which. `owners` replaces both owner lists together, so a list you leave out is cleared, and the response includes the owners. Two empty lists clear every owner. Sending a user or group twice returns 400. An owner that doesn't resolve returns 404 without saying which. Changing owners needs permission to update the policy's owners, or the request returns 403. A request that sends only `owners` changes nothing else. An `access_condition` may use only the attributes and operators the Lumos condition builder offers, with one operator per attribute, and a date-time value needs a time zone offset (`2026-01-01T00:00:00Z`). Any other condition returns 400 naming each problem.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lumos.api.accessPolicies.update({ access_policy_id: '85786053-5d8f-4caf-afc4-97f02f1532d3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_policy_id` | `string` | Yes | The access policy's ID, which `GET /v1/access-policies` returns as `id`. |
+| `name` | `string` | No | The name of the access policy. |
+| `business_justification` | `string` | No | Explanation for why this policy exists. |
+| `access_condition` | `object` | No | The Lumos Condition object determining which identities qualify for this policy. Cannot be sent together with `is_everyone_condition: true`. For more information, see the [Lumos Conditions documentation](https://docs.lumos.com/kb/life_cycle_management/building-conditions-in-lumos). |
+| `is_everyone_condition` | `boolean` | No | Send `true` to make the access policy apply to everyone, replacing its `access_condition`. `false` changes nothing. The everyone condition a read returns in `access_condition` counts as `true`. |
+| `apps` | `object[]` | No | The apps granted by this access policy. Replaces the current apps wholesale. |
+| `status` | `draft \| published` | No | The status of the access policy, `draft` or `published`. |
+| `is_enabled` | `boolean` | No | Whether the access policy is enabled. |
+| `owners` | `object` | No | The full owner set. Both lists are replaced together, so a list you omit is cleared. |
+
+<AccordionGroup>
+<Accordion title="access_condition full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="apps full type">
+
+```text
+{
+  id: string,
+  is_preapproved?: boolean | null,
+  entitlements?: {
+    id: string
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="owners full type">
+
+```text
+{
+  users?: {
+    id: string
+  }[],
+  groups?: {
+    id: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true,
+  status: number,
+  responseVerified: false,
+  response?: any
+} | {
+  name?: string | null,
+  business_justification?: string | null,
+  apps?: {
+    id?: string | null,
+    label?: string | null,
+    is_preapproved?: boolean | null,
+    entitlements?: {
+      id?: string | null,
+      label?: string | null
+    }[] | null
+  }[] | null,
+  access_condition?: {
+  } | null,
+  id?: string | null,
+  status?: string | null,
+  is_enabled?: boolean | null,
+  owners?: {
+    users?: {
+      id?: string | null,
+      email?: string | null | null,
+      given_name?: string | null | null,
+      family_name?: string | null | null,
+      status?: string | null | null
+    }[] | null,
+    groups?: {
+      id?: string | null,
+      app_id?: string | null | null,
+      integration_specific_id?: string | null | null,
+      name?: string | null | null,
+      description?: string | null | null,
+      group_lifecycle?: string | null | null,
+      source_app_id?: string | null | null
+    }[] | null
+  } | null | null,
+  is_everyone_condition?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,1037 @@
+{
+  "source": "https://agiloft-public.atlassian.net/wiki/spaces/HELP/pages/43715778",
+  "fetched": "2026-12-11",
+  "operations": [
+    {
+      "id": "actions.run",
+      "method": "POST",
+      "path": "/ewws/async/EWActionButton/.json",
+      "tag": "actions",
+      "summary": "Run an action button asynchronously. It can trigger configured workflows and returns a callback ID for jobs.get",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "id", "name"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "attachments.list",
+      "method": "GET",
+      "path": "/ewws/EWAttachInfo/.json",
+      "tag": "attachments",
+      "summary": "List attachment filenames, byte sizes and field positions for a record",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ],
+            "x-corsair-in": "query"
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "id", "field"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "fileName": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "size": {
+                  "type": "integer"
+                },
+                "filePosition": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "jobs.get",
+      "method": "GET",
+      "path": "/ewws/EWAsyncStatus",
+      "tag": "jobs",
+      "summary": "Read the status of an asynchronous action by its callback ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "callbackId": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "callbackId"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "const": true
+          },
+          "status": {
+            "type": "integer"
+          },
+          "state": {
+            "enum": ["complete", "queued", "in_progress", "failed", "unknown"]
+          }
+        }
+      }
+    },
+    {
+      "id": "locks.acquire",
+      "method": "PUT",
+      "path": "/ewws/EWLock",
+      "tag": "locks",
+      "summary": "Lock a record to prevent other users from editing it",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "table_id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "locked_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lock_status": {
+            "enum": ["NO_LOCK", "LOCKED"]
+          },
+          "lock_expires_in_minutes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "locks.get",
+      "method": "GET",
+      "path": "/ewws/EWLock",
+      "tag": "locks",
+      "summary": "Read the lock status of a record",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "table_id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "locked_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lock_status": {
+            "enum": ["NO_LOCK", "LOCKED"]
+          },
+          "lock_expires_in_minutes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "locks.release",
+      "method": "DELETE",
+      "path": "/ewws/EWLock",
+      "tag": "locks",
+      "summary": "Release the current user’s lock on a record",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "table_id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "locked_by": {
+            "type": "string",
+            "minLength": 1
+          },
+          "lock_status": {
+            "enum": ["NO_LOCK", "LOCKED"]
+          },
+          "lock_expires_in_minutes": {
+            "type": "integer"
+          }
+        }
+      }
+    },
+    {
+      "id": "records.create",
+      "method": "POST",
+      "path": "/ewws/EWCreate/.json",
+      "tag": "records",
+      "summary": "Create one record using the logical field names defined on the table. Record rules can run",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          "fields": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "description": "Map logical field names to values. Repeated values are sent in the order supplied."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "fields"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "records.delete",
+      "method": "POST",
+      "path": "/ewws/EWDelete/.json",
+      "tag": "records",
+      "summary": "Permanently delete the supplied records. The deletion rule determines how dependent records are handled",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          "ids": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              ]
+            }
+          },
+          "deleteRule": {
+            "enum": [
+              "ERROR_IF_DEPENDANTS",
+              "APPLY_DELETE_WHERE_POSSIBLE",
+              "DELETE_WHERE_POSSIBLE_OTHERWISE_UNLINK",
+              "APPLY_UNLINK",
+              "UNLINK_WHERE_POSSIBLE_OTHERWISE_DELETE",
+              "REPLACE_WITH_ANOTHER"
+            ]
+          },
+          "replacementIds": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "string",
+                  "pattern": "^[1-9][0-9]*$"
+                }
+              ]
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "ids", "deleteRule"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "records.get",
+      "method": "GET",
+      "path": "/ewws/EWRead/.json",
+      "tag": "records",
+      "summary": "Read the fields of a record by its ID",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ],
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "id"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "records.search",
+      "method": "GET",
+      "path": "/ewws/EWSearch/.json",
+      "tag": "records",
+      "summary": "Search records by query, saved search label, or both. Pagination is zero-based. Keep the same filters while paging and finish one search per session before starting another",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "savedSearch": {
+            "type": "string",
+            "minLength": 1,
+            "x-corsair-in": "query"
+          },
+          "fields": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+            },
+            "x-corsair-in": "query"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "x-corsair-in": "query"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "records.update",
+      "method": "POST",
+      "path": "/ewws/EWUpdate/.json",
+      "tag": "records",
+      "summary": "Update the supplied fields of one record. Record rules can run",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          "id": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 1
+              },
+              {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*$"
+              }
+            ]
+          },
+          "fields": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "description": "Map logical field names to values. Repeated values are sent in the order supplied."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "id", "fields"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "records.upsert",
+      "method": "POST",
+      "path": "/ewws/EWUpsert/.json",
+      "tag": "records",
+      "summary": "Create a record or update the single record that matches the query. Use a unique external field. Multiple matches fail",
+      "request": "form",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list."
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fields": {
+            "type": "object",
+            "minProperties": 1,
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "oneOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "boolean"
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "description": "Map logical field names to values. Repeated values are sent in the order supplied."
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "query", "fields"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tables.getChoiceId",
+      "method": "GET",
+      "path": "/ewws/EWGetChoiceLineId/.json",
+      "tag": "tables",
+      "summary": "Get the internal ID of a choice field value",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "x-corsair-in": "query"
+          },
+          "value": {
+            "type": "string",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table", "field", "value"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tables.list",
+      "method": "GET",
+      "path": "/ewws/EWTable/.json",
+      "tag": "tables",
+      "summary": "List accessible tables and their field metadata, optionally for a single logical table",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "x-corsair-in": "query"
+          },
+          "includeLinkedInfo": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          },
+          "skipColumnsInfo": {
+            "type": "boolean",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {}
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "tables.listSavedSearches",
+      "method": "GET",
+      "path": "/ewws/EWSavedSearch/.json",
+      "tag": "tables",
+      "summary": "List a table’s saved search labels, names and IDs",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "description": "Case-sensitive logical table name from tables.list.",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false,
+        "required": ["table"]
+      },
+      "output": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          },
+          "message": {
+            "type": "string"
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "description": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    {
+      "id": "webhookSubscriptions.list",
+      "method": "GET",
+      "path": "/ewws/webhooks",
+      "tag": "webhookSubscriptions",
+      "summary": "List webhook configurations and filter by status, event type, table or field",
+      "request": "none",
+      "response": "json",
+      "input": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "enum": ["Active", "Inactive", "All"],
+            "x-corsair-in": "query"
+          },
+          "eventType": {
+            "enum": ["Create", "Update", "Delete"],
+            "x-corsair-in": "query"
+          },
+          "table": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "x-corsair-in": "query"
+          },
+          "field": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$",
+            "x-corsair-in": "query"
+          }
+        },
+        "additionalProperties": false
+      },
+      "output": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "webhook_id": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string",
+              "minLength": 1
+            },
+            "webhook_status": {
+              "type": "string",
+              "minLength": 1
+            },
+            "table_name": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_][A-Za-z0-9_.-]*$"
+            },
+            "event_type": {
+              "type": "string",
+              "minLength": 1
+            },
+            "entry_fields": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "definitions": {}
+}

@@ -1,0 +1,185 @@
+---
+title: "Goodbits API reference"
+sidebarTitle: "API"
+description: "API reference for the Goodbits plugin in Corsair: every `goodbits.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Links
+
+### create
+
+`links.create`
+
+Save an article URL in the content library
+
+**Risk:** `write`
+
+```ts
+await corsair.goodbits.api.links.create({ url: 'https://example.com/article', title: 'Article' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | — |
+| `title` | `string` | No | — |
+| `description` | `string` | No | — |
+
+Saves an article URL in the content library. The description is not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `url` | `string` | No | — |
+| `title` | `string` | No | — |
+
+
+
+---
+
+## Newsletter
+
+### get
+
+`newsletter.get`
+
+Read the newsletter id and name
+
+**Risk:** `read`
+
+```ts
+await corsair.goodbits.api.newsletter.get({});
+```
+
+**Input:** _empty object_
+
+Reads the newsletter id and name for the token.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+---
+
+## Subscribers
+
+### create
+
+`subscribers.create`
+
+Add a subscriber email
+
+**Risk:** `write`
+
+```ts
+await corsair.goodbits.api.subscribers.create({ email: 'reader@example.com', first_name: 'Ada' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+
+Adds an email. first_name and last_name are optional.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+
+### delete
+
+`subscribers.delete`
+
+Mark a subscriber deleted
+
+**Risk:** `destructive`
+
+```ts
+await corsair.goodbits.api.subscribers.delete({ email: 'reader@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+Marks the subscriber deleted so later issues are not sent.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+
+
+
+---
+
+### update
+
+`subscribers.update`
+
+Unsubscribe or delete a subscriber; the API cannot set them active again
+
+**Risk:** `destructive`
+
+```ts
+await corsair.goodbits.api.subscribers.update({ email: 'reader@example.com', status: 'unsubscribed' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `status` | `unsubscribed \| cleaned \| pending \| deleted` | Yes | — |
+
+Sets status to unsubscribed, cleaned, pending, or deleted.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `first_name` | `string` | No | — |
+| `last_name` | `string` | No | — |
+| `status` | `string` | No | — |
+
+
+
+---
+

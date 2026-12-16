@@ -1,0 +1,435 @@
+---
+title: "OptimoRoute API reference"
+sidebarTitle: "API"
+description: "API reference for the OptimoRoute plugin in Corsair: every `optimoroute.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Dispatch
+
+### get
+
+`dispatch.get`
+
+Check dispatch status for live routes or a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimoroute.api.dispatch.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | No | — |
+| `includeRouteChanges` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `date` | `string \| null` | Yes | — |
+| `live` | `boolean` | Yes | — |
+| `routes` | `object` | Yes | — |
+| `notifications` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="routes full type">
+
+```text
+{
+  state: string,
+  sentAtUtc?: string | null,
+  scheduledForUtc?: string | null,
+  changes?: {
+    totalCnt: number,
+    addedCnt: number,
+    modifiedCnt: number,
+    removedCnt: number
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="notifications full type">
+
+```text
+{
+  state: string,
+  sentAtUtc?: string | null,
+  scheduledForUtc?: string | null,
+  changes?: {
+    totalCnt: number,
+    addedCnt: number,
+    modifiedCnt: number,
+    removedCnt: number
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Events
+
+### list
+
+`events.list`
+
+Read up to 500 driver events. Pass the returned tag as after_tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimoroute.api.events.list({ after_tag: '' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after_tag` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `events` | `object[]` | Yes | — |
+| `tag` | `string` | Yes | — |
+| `remainingEvents` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  id?: string | null,
+  event: string,
+  unixTimestamp: number,
+  utcTime: string,
+  localTime: string,
+  plannedStartTime?: {
+    unixTimestamp: number,
+    utcTime: string,
+    localTime: string
+  } | null,
+  position?: {
+    timestamp: number,
+    latitude: number,
+    longitude: number,
+    distanceToLocation?: number | null,
+    accuracy?: number | null,
+    speed?: number | null,
+    heading?: number | null
+  } | null,
+  orderNo?: string | null,
+  orderId?: string | null,
+  driverSerial?: string | null,
+  driverExternalId?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Orders
+
+### getSchedule
+
+`orders.getSchedule`
+
+Check whether an order has been scheduled by ID or order number.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimoroute.api.orders.getSchedule({ orderNo: 'ORD/1' });
+```
+
+**Input:** `object`
+
+<AccordionGroup>
+<Accordion title="Input full type">
+
+```text
+{
+  id: string
+} | {
+  orderNo: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `orderScheduled` | `boolean` | Yes | — |
+| `scheduleInformation` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scheduleInformation full type">
+
+```text
+{
+  liveEstimate?: {
+    arrivalTimeDt: string | null,
+    startTimeDt: string | null
+  } | null,
+  driverSerial: string,
+  driverExternalId?: string | null,
+  vehicleRegistration?: string | null,
+  stopNumber: number,
+  scheduledAt: string,
+  scheduledAtDt?: string | null,
+  arrivalTimeDt?: string | null,
+  travelTime?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### search
+
+`orders.search`
+
+Search orders by reference or date range and continue with after_tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimoroute.api.orders.search({
+	dateRange: { from: '2026-01-02', to: '2026-01-02' },
+	includeOrderData: true,
+	after_tag: 'page+/=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | No | — |
+| `dateRange` | `object` | No | — |
+| `orderStatus` | `string[]` | No | — |
+| `includeOrderData` | `boolean` | No | — |
+| `includeScheduleInformation` | `boolean` | No | — |
+| `after_tag` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+(
+  {
+    id: string
+  } | {
+    orderNo: string
+  }
+)[]
+```
+</Accordion>
+
+<Accordion title="dateRange full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `orders` | `object[]` | Yes | — |
+| `after_tag` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  id: string,
+  scheduleInformation?: {
+    liveEstimate?: {
+      arrivalTimeDt: string | null,
+      startTimeDt: string | null
+    } | null,
+    driverSerial: string,
+    driverExternalId?: string | null,
+    vehicleRegistration?: string | null,
+    stopNumber: number,
+    scheduledAt: string,
+    scheduledAtDt?: string | null,
+    arrivalTimeDt?: string | null,
+    travelTime?: number | null
+  } | null,
+  data?: {
+    orderNo?: string | null,
+    date?: string | null,
+    type?: string | null,
+    duration?: number | null,
+    priority?: string | null,
+    id?: string | null,
+    notes?: string | null,
+    email?: string | null,
+    phone?: string | null,
+    customField1?: string | null,
+    customField2?: string | null,
+    customField3?: string | null,
+    customField4?: string | null,
+    customField5?: string | null,
+    notificationPreference?: string | null,
+    load1?: number | null,
+    load2?: number | null,
+    load3?: number | null,
+    load4?: number | null,
+    location?: {
+      locationNo?: string | null,
+      locationName?: string | null,
+      address?: string | null,
+      latitude?: number | null,
+      longitude?: number | null,
+      notes?: string | null,
+      valid?: boolean | null,
+      checkInTime?: number | null
+    } | null,
+    skills?: string[] | null,
+    vehicleFeatures?: string[] | null,
+    allowedWeekdays?: string[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Planning
+
+### get
+
+`planning.get`
+
+Check progress for an existing planning job.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimoroute.api.planning.get({ planningId: 82 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `planningId` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `status` | `N \| R \| C \| F \| E` | Yes | — |
+| `percentageComplete` | `number \| null` | No | — |
+
+
+
+---
+
+## Routes
+
+### list
+
+`routes.list`
+
+List route stops and scheduled times for a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimoroute.api.routes.list({ date: '2026-01-02', driverSerial: '011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | — |
+| `driverSerial` | `string` | No | — |
+| `driverExternalId` | `string` | No | — |
+| `vehicleRegistration` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | — |
+| `routes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="routes full type">
+
+```text
+{
+  driverSerial?: string | null,
+  driverExternalId?: string | null,
+  vehicleRegistration?: string | null,
+  duration?: number | null,
+  distance?: number | null,
+  locked?: boolean | null,
+  stops: {
+    stopNumber: number,
+    orderNo?: string | null,
+    id?: string | null,
+    scheduledAt?: string | null,
+    scheduledAtDt?: string | null,
+    arrivalTimeDt?: string | null,
+    distance?: number | null,
+    travelTime?: number | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

@@ -1,3 +1,4 @@
+import { bindWebhooksRecursively } from '../core/webhooks/bind';
 import { processWebhook } from '../webhooks/index';
 
 // MS Graph notifications are shape-identical across outlook/onedrive/
@@ -66,5 +67,29 @@ describe('processWebhook plugin hint (hub-verified deliveries)', () => {
 		// wildcard matchers still win order-first on direct routes — the hint
 		// exists because hub deliveries must not depend on this
 		expect(result.plugin).toBe('sharepoint');
+	});
+});
+
+it('acknowledges a webhook cancelled by before without calling its handler or after', async () => {
+	const app = makeCorsair([]);
+	const handler = jest.fn(async () => ({ success: true }));
+	const after = jest.fn();
+	const before = jest.fn(() => ({ continue: false }));
+	bindWebhooksRecursively({
+		webhooks: { chats: { message: { match: () => true, handler } } },
+		hooks: { chats: { message: { before, after } } },
+		ctx: {},
+		webhooksTree: app.teams.webhooks,
+	});
+	const result = await processWebhook(app, headers, graphBody, undefined, {
+		plugin: 'teams',
+	});
+	expect(before).toHaveBeenCalledTimes(1);
+	expect(handler).not.toHaveBeenCalled();
+	expect(after).not.toHaveBeenCalled();
+	expect(result).toMatchObject({
+		plugin: 'teams',
+		action: 'chats.message',
+		response: { success: true },
 	});
 });

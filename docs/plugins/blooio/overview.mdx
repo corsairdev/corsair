@@ -1,0 +1,170 @@
+---
+title: "Blooio plugin"
+sidebarTitle: "Overview"
+description: "Send messages, manage chats, calls and contacts, and track deliveries across Blooio channels."
+---
+
+Use **Blooio** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Use a [Blooio v4](https://docs.blooio.com/) API key scoped to the required channels. Pass next_cursor as cursor on cursor-based lists. Send request fields inside body. Use dry_run for message previews and a unique Idempotency-Key per intended send. Number purchases, calls and messages can incur charges.
+To connect on behalf of a user, choose `blooio({ authType: 'oauth_2' })`. Register a confidential [Blooio app](https://docs.blooio.com/oauth-authorization) with the exact redirect URI and the resource scopes you need. Reauthorize when adding scopes. The plugin requests messaging, chat, channel, contact, number, call, webhook, group, ticket and event access. It omits scopes for managing API keys, organization members and billing.
+The hosted setup below requires a Hub deployment with the Blooio provider and JSON token exchange enabled. If Blooio is unavailable in Hub, use an API key or handle the callback on your server. For a server callback, use the JSON exchange helper `exchangeBlooioCode` from `@corsair-dev/blooio`. Pass `clientId`, `clientSecret`, `redirectUri`, the callback's `code` and `state`, and the one-time `expectedState` from your server session. Include `codeVerifier` if you sent a PKCE challenge. Keep credentials and tokens server-side. Core's generic local callback uses form encoding.
+For local refresh, save the client ID and secret on the integration. Store the returned access and refresh tokens on the account, and set `expires_at` to the current Unix time in seconds plus `expires_in`, as a string. The SDK refreshes short-lived access tokens using JSON and persists rotated tokens. A scope refusal requires reauthorization.
+For [multi-organization grants](https://docs.blooio.com/oauth-api-tokens), call `account.keys.set_organization_id` with the target organization ID. The SDK sends this as `X-Organization-Id`. One installation can omit the ID. Revoke unwanted grants in Blooio's Integrations settings.
+Register a v4 [webhook](https://docs.blooio.com/webhooks) with an HTTPS endpoint. Save the signing secret from the dashboard using set_webhook_signature. Forward X-Blooio-Signature and the exact raw body. Deduplicate deliveries by event ID. Handlers return routing information without message bodies or phone numbers. Legacy v2 payloads are unsupported.
+When calling webhooks.create, set replaceSigningSecret to true to save the one-time secret on this account. This replaces the previous signing key. Otherwise provision signing separately. The result never exposes the secret.
+Use stored credentials for each account. The key option applies only to API-key authentication on the default tenant without an explicit account.
+If a call throws `PermissionRequiredError`, check its `reason` before continuing.
+- `pending` means approval is required. If the message includes an approval link, share it with the approver. If the message provides a setup hint instead, configure Hub or `manual.approvalBaseUrl` so the approver can reach the request.
+- `policy` means the configuration blocks the action. Ask the administrator to review the Corsair permission policy. The action can run only if the policy allows it.
+- `denied` means the approver rejected the action. Stop and await further instructions without retrying.
+- `timeout` means this caller stopped waiting. The request may still be open. Check its status before taking further action. If the approval timeout is zero, this caller creates no new request. A matching request that is already pending stays open, so check it. Ask the administrator to set a positive timeout.
+
+**What you get:**
+
+- 115 typed API operations
+- 49 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/blooio better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/blooio better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/blooio better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/blooio better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { blooio } from '@corsair-dev/blooio';
+
+export const corsair = createCorsair({
+	plugins: [
+		blooio({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Blooio API key before the first call: `pnpm corsair setup --plugin=blooio --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+blooio({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Blooio OAuth app.
+
+```ts
+blooio({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'blooio',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`channels.list`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.blooio.api.channels.list({ limit: 10 });
+```
+
+
+**`contacts.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.blooio.api.contacts.create({
+	body: { name: 'Robin', identifier: '+12025550123' },
+});
+```
+
+
+See the full list on the [API](/plugins/blooio/api) page.
+
+## Webhooks
+
+This plugin registers **49** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/blooio/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/blooio/api">
+    Every `blooio.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/blooio/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

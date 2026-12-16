@@ -1,0 +1,1614 @@
+---
+title: "Microsoft Dataverse API reference"
+sidebarTitle: "API"
+description: "API reference for Microsoft Dataverse: every `microsoftdataverse.api.*` operation with input and output types."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Actions
+
+### run
+
+`actions.run`
+
+Run a Dataverse action (POST): a built-in message such as SendEmail, WinOpportunity, QualifyLead, Merge, GrantAccess, ExecuteWorkflow or CloseIncident, or a custom API. Unbound, bound to a table (`entitySet`) or bound to a row (`entitySet` + `id`). Actions can send email, share rows, start workflows and change many rows at once, so each run needs approval. Returns the action's documented response, or `{ success: true }` when it has none.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftdataverse.api.actions.run({
+	name: 'SendEmail',
+	entitySet: 'emails',
+	id: '2a6e7b1c-4d3f-ef11-a316-000d3a5c2f91',
+	parameters: { IssueSend: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The action: `SendEmail`, `WinOpportunity`, `QualifyLead`, `Merge`, `GrantAccess`, `ExecuteWorkflow`, `AddToQueue`, `CloseIncident`, or a custom API. |
+| `entitySet` | `string` | No | For a function or action bound to a table: its entity set (`accounts`). With `id` it is bound to one row; without, to the table. |
+| `id` | `string` | No | For one bound to a row: the row id. |
+| `parameters` | `Record<string, any>` | No | The action's parameters, as its Web API reference shows them (`{ "IssueSend": true }` for SendEmail, `{ "OpportunityClose": { "subject": "Won", "opportunityid@odata.bind": "/opportunities(00000000-0000-0000-0000-000000000003)" }, "Status": 3 }` for WinOpportunity). |
+
+
+
+**Output:** `Record<string, any> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, any> | {
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Columns
+
+### list
+
+`columns.list`
+
+List a table's columns (EntityDefinitions(LogicalName=…)/Attributes): logical and schema names, type, display name, required level and whether each can be set on create or update.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.columns.list({ table: 'account', filter: 'IsCustomAttribute eq true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | The table's logical name (singular, lowercase): `account`, `contact`, `contoso_project`. |
+| `filter` | `string` | No | An OData filter on column properties: `IsCustomAttribute eq true`, `AttributeType eq Microsoft.Dynamics.CRM.AttributeTypeCode'Lookup'`. |
+| `select` | `string[]` | No | Column properties to return. Default: LogicalName, SchemaName, AttributeType, AttributeTypeName, DisplayName, Description, RequiredLevel, IsPrimaryId, IsPrimaryName, IsValidForCreate, IsValidForUpdate, IsValidForRead, IsCustomAttribute, AttributeOf. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+
+
+
+---
+
+### listOptions
+
+`columns.listOptions`
+
+Read the values and labels of a choice, multi-select choice, status, state or Yes/No column (the column's OptionSet, and its global choice when it uses one). Use the numbers it returns when you filter or write the column.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.columns.listOptions({ table: 'account', column: 'industrycode', kind: 'choice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | The table's logical name (singular, lowercase): `account`, `contact`, `contoso_project`. |
+| `column` | `string` | Yes | The choice column: `industrycode`, `statuscode`, `statecode`, `donotemail`. |
+| `kind` | `choice \| choices \| state \| status \| boolean` | Yes | The column type: `choice` (Picklist), `choices` (multi-select), `state` (statecode), `status` (statuscode), `boolean` (Yes/No). |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete the file or image stored in a row's file or image column (DELETE /&lt;entitySet&gt;(&lt;id&gt;)/&lt;column&gt;). The file can't be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftdataverse.api.files.delete({ entitySet: 'accounts', id: '8f4c3f92-312b-ee11-bdf4-000d3a993550', column: 'sample_filecolumn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | Yes | The row's primary key (a GUID). |
+| `column` | `string` | Yes | The file or image column: `contoso_contract`, `entityimage`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### download
+
+`files.download`
+
+Download the file or image stored in a row's file or image column (GET /&lt;entitySet&gt;(&lt;id&gt;)/&lt;column&gt;/$value), in one request. Image columns return the 144 x 144 thumbnail unless `fullSize` is set and the column keeps full-size images.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.files.download({ entitySet: 'accounts', id: '8f4c3f92-312b-ee11-bdf4-000d3a993550', column: 'sample_filecolumn' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | Yes | The row's primary key (a GUID). |
+| `column` | `string` | Yes | The file or image column: `contoso_contract`, `entityimage`. |
+| `fullSize` | `boolean` | No | For an image column that keeps full-size images: download the full-size image (`size=full`) instead of the 144 x 144 thumbnail. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file (under 128 MB) to a row's file or image column in one request (PATCH with `application/octet-stream`, the name in `x-ms-file-name`). A file already in the column is replaced and can't be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftdataverse.api.files.upload({
+	entitySet: 'accounts',
+	id: '8f4c3f92-312b-ee11-bdf4-000d3a993550',
+	column: 'sample_filecolumn',
+	fileName: '4094kb.txt',
+	file: { base64: 'U2FtcGxlIGZpbGUgY29udGVudA==', filename: '4094kb.txt' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | Yes | The row's primary key (a GUID). |
+| `column` | `string` | Yes | The file or image column: `contoso_contract`, `entityimage`. |
+| `file` | `string \| object` | Yes | The file: a public URL, `{ url }` or `{ base64 }`. Under 128 MB, and within the column's own maximum size (`MaxSizeInKB`). |
+| `fileName` | `string` | Yes | The name Dataverse stores with the file: `signed-contract.pdf`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Functions
+
+### run
+
+`functions.run`
+
+Run a built-in Dataverse function (GET) that reads: RetrieveUserPrivileges, RetrieveRecordChangeHistory, RetrievePrincipalAccess, RetrieveTotalRecordCount, InitializeFrom and the like. Parameters go as aliases (`Name(Target=@Target)?@Target=…`). Refused: functions that return a key or an access link (RetrieveDataEncryptionKey, GetFileSasUrl, RetrieveSharedLinks, GetComponentManagedIdentityFIC), functions that change data (ResetInheritedAccess, CalculateRollupField, IncrementKnowledgeArticleViewCount) and custom APIs (publisher-prefixed names), which run the environment's own plug-in code.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.functions.run({ name: 'RetrieveUserPrivileges', entitySet: 'systemusers', id: '4026be43-6b69-e111-8f65-78e7d1620f5e' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | A built-in function: `RetrieveUserPrivileges`, `RetrieveRecordChangeHistory`, `InitializeFrom`, `RetrieveUserQueues`, `RetrieveTotalRecordCount`. Functions that return keys or access links, or that change data, and custom APIs (publisher-prefixed names) are refused. |
+| `entitySet` | `string` | No | For a function or action bound to a table: its entity set (`accounts`). With `id` it is bound to one row; without, to the table. |
+| `id` | `string` | No | For one bound to a row: the row id. |
+| `parameters` | `Record<string, any>` | No | Parameters by name. Strings are sent as quoted OData strings; numbers, booleans and null as they are; objects and lists as JSON (`{ "@odata.id": "accounts(00000000-0000-0000-0000-000000000001)" }` for an entity reference). |
+| `literalParameters` | `Record<string, string>` | No | Parameters written as OData literals, sent as is: GUIDs (`00000000-0000-0000-0000-000000000001`) and enum values (`Microsoft.Dynamics.CRM.EntityFilters'Entity'`). |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## Option Sets
+
+### get
+
+`optionSets.get`
+
+Get a global choice (GlobalOptionSetDefinitions(Name=…)) with its values and labels.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.optionSets.get({ name: 'budgetstatus' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The global choice's name: `budgetstatus`, `contoso_region`. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### list
+
+`optionSets.list`
+
+List the environment's global choices (GlobalOptionSetDefinitions): name, type, display name.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.optionSets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+
+
+
+---
+
+## Organization
+
+### get
+
+`organization.get`
+
+Get the environment (RetrieveCurrentOrganization): organization id, unique and friendly name, version, environment id, geo, state and its service endpoints.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.organization.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Detail` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Detail full type">
+
+```text
+{
+  OrganizationId?: string | null,
+  FriendlyName?: string | null,
+  UniqueName?: string | null,
+  UrlName?: string | null,
+  OrganizationVersion?: string | null,
+  EnvironmentId?: string | null,
+  Geo?: string | null,
+  TenantId?: string | null,
+  State?: string | null,
+  OrganizationType?: string | null,
+  Endpoints?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getVersion
+
+`organization.getVersion`
+
+Get the Dataverse version of the environment (RetrieveVersion).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.organization.getVersion({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Version` | `string` | Yes | — |
+
+
+
+---
+
+## Records
+
+### associate
+
+`records.associate`
+
+Link two rows through a collection-valued navigation property (POST /&lt;entitySet&gt;(&lt;id&gt;)/&lt;navigationProperty&gt;/$ref), for one-to-many and many-to-many relationships. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.associate({
+	entitySet: 'accounts',
+	id: '00000000-0000-0000-0000-000000000001',
+	navigationProperty: 'contact_customer_accounts',
+	relatedEntitySet: 'contacts',
+	relatedId: '00000000-0000-0000-0000-000000000002',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | Yes | The row's primary key (a GUID). |
+| `navigationProperty` | `string` | Yes | The collection-valued navigation property that links the two rows: `contact_customer_accounts`, `opportunitycompetitors_association`. To set a single lookup, use records.update with `<lookup>@odata.bind`. |
+| `relatedEntitySet` | `string` | Yes | The entity set of the row to link: `contacts`, `competitors`. |
+| `relatedId` | `string` | Yes | The id of the row to link. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### create
+
+`records.create`
+
+Create a row in a table (POST /&lt;entitySet&gt;) and return it (`Prefer: return=representation`). Set lookups with `<navigation property>@odata.bind`. Duplicate detection runs only when `detectDuplicates` is set. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.create({
+	entitySet: 'accounts',
+	record: {
+		name: 'Sample Account',
+		creditonhold: false,
+		description: 'This is the description of the sample account',
+		revenue: 5000000,
+		accountcategorycode: 1,
+	},
+	select: ['name', 'revenue'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `record` | `Record<string, any>` | Yes | Column values by logical name. Set a lookup with `<navigation property>@odata.bind`, such as `"primarycontactid@odata.bind": "/contacts(00000000-0000-0000-0000-000000000002)"`. |
+| `select` | `string[]` | No | Columns of the new row to return. Leave it out for all of them. |
+| `detectDuplicates` | `boolean` | No | Run the environment's duplicate detection rules (`MSCRM.SuppressDuplicateDetection: false`): a duplicate is refused with error 0x80040333. |
+
+
+
+**Output:** `Record<string, any> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, any> | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### createMany
+
+`records.createMany`
+
+Create up to 1,000 rows of one table in one call (the CreateMultiple message), and return their ids. Not every standard table supports it; all elastic tables do. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.createMany({
+	entitySet: 'sample_examples',
+	table: 'sample_example',
+	records: [{ sample_name: 'sample record 0000001' }, { sample_name: 'sample record 0000002' }, { sample_name: 'sample record 0000003' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `table` | `string` | Yes | The table's logical name, which each row's `@odata.type` names: `account` for `accounts`. |
+| `records` | `Record<string, any>[]` | Yes | The rows to create (1 to 1,000; Microsoft suggests 100 to 1,000 for standard tables and 100 for elastic tables). |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Ids: string[],
+  @odata.context?: string | null
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### delete
+
+`records.delete`
+
+Delete a row by id or alternate key (DELETE /&lt;entitySet&gt;(&lt;key&gt;)). Related rows are deleted, unlinked or kept as each relationship's cascade setting says. Pass `etag` to delete only an unchanged row.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftdataverse.api.records.delete({ entitySet: 'accounts', id: '00000000-0000-0000-0000-000000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | No | The row's primary key (a GUID). |
+| `alternateKey` | `Record<string, string \| number \| boolean>` | No | An alternate key instead of `id`: the key columns and their values, such as `{ "accountnumber": "ACC-1042" }`. The table must define that alternate key. |
+| `etag` | `string` | No | Only change the row if it still has this version (its `@odata.etag`, such as `W/"1234567"`). Otherwise Dataverse answers 412. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### deleteMany
+
+`records.deleteMany`
+
+Delete up to 1,000 rows of an elastic table in one call (the DeleteMultiple message). Standard tables refuse it ("DeleteMultiple has not yet been implemented"); delete their rows one by one with records.delete.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftdataverse.api.records.deleteMany({
+	entitySet: 'contoso_sensordatas',
+	table: 'contoso_sensordata',
+	records: [{ contoso_sensordataid: '3f56361a-b210-4a74-8708-3c664038fa41', partitionid: 'deviceid-001' }, { contoso_sensordataid: 'e682715b-1bba-415e-b2bc-de9327308423', partitionid: 'deviceid-002' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `table` | `string` | Yes | The table's logical name, which each row's `@odata.type` names: `account` for `accounts`. |
+| `records` | `Record<string, any>[]` | Yes | The rows to delete (1 to 1,000), each with its primary key column, plus `partitionid` when the elastic table is partitioned: `{ "contoso_sensordataid": "…", "partitionid": "deviceid-001" }`. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### disassociate
+
+`records.disassociate`
+
+Remove a link between two rows (DELETE /&lt;entitySet&gt;(&lt;id&gt;)/&lt;navigationProperty&gt;(&lt;relatedId&gt;)/$ref), or clear a single-valued lookup (no `relatedId`). Neither row is deleted. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview).
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.disassociate({
+	entitySet: 'accounts',
+	id: '00000000-0000-0000-0000-000000000001',
+	navigationProperty: 'contact_customer_accounts',
+	relatedId: '00000000-0000-0000-0000-000000000002',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | Yes | The row's primary key (a GUID). |
+| `navigationProperty` | `string` | Yes | The navigation property that links the rows: a collection-valued one (`contact_customer_accounts`) with `relatedId`, or a single-valued lookup (`primarycontactid`) without it, which clears the lookup. |
+| `relatedId` | `string` | No | The linked row to remove, for a collection-valued navigation property. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### get
+
+`records.get`
+
+Get one row by id or alternate key (GET /&lt;entitySet&gt;(&lt;key&gt;)), with `select` columns and `expand`ed related rows. Lookups come back as `_<column>_value` ids; `formattedValues` adds labels and display values.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.records.get({
+	entitySet: 'accounts',
+	id: '00000000-0000-0000-0000-000000000001',
+	select: ['name', 'revenue'],
+	expand: 'primarycontactid($select=contactid,fullname)',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | No | The row's primary key (a GUID). |
+| `alternateKey` | `Record<string, string \| number \| boolean>` | No | An alternate key instead of `id`: the key columns and their values, such as `{ "accountnumber": "ACC-1042" }`. The table must define that alternate key. |
+| `select` | `string[]` | No | Columns to return (`$select`). Leave it out and Dataverse returns every column, which is slow on wide tables. |
+| `expand` | `string` | No | Related rows to include (`$expand`): `primarycontactid($select=fullname,emailaddress1)` or `contact_customer_accounts($select=fullname;$top=5)`. |
+| `formattedValues` | `boolean` | No | Also return display values (`<column>@OData.Community.Display.V1.FormattedValue`: choice labels, formatted dates and money, lookup names) and lookup table names. |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### list
+
+`records.list`
+
+Query a table's rows with OData (GET /&lt;entitySet&gt;): `select`, `filter`, `orderby`, `expand`, `top`, `count`, and `apply` for aggregates. Returns 100 rows a page unless `maxPageSize` or `top` says otherwise (Dataverse's own default is 5,000); pass `@odata.nextLink` back as `nextLink` for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.records.list({
+	entitySet: 'accounts',
+	select: ['name', 'revenue', 'statecode'],
+	filter: 'statecode eq 0',
+	orderby: ['name asc'],
+	maxPageSize: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | No | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `select` | `string[]` | No | Columns to return (`$select`). Leave it out and Dataverse returns every column, which is slow on wide tables. |
+| `filter` | `string` | No | An OData filter (`$filter`): `statecode eq 0 and contains(name,'Contoso')`, `createdon ge 2026-01-01T00:00:00Z`, `_primarycontactid_value eq 00000000-0000-0000-0000-000000000002`. |
+| `orderby` | `string[]` | No | Sort order (`$orderby`): `["name asc", "createdon desc"]`. |
+| `expand` | `string` | No | Related rows to include (`$expand`): `primarycontactid($select=fullname,emailaddress1)` or `contact_customer_accounts($select=fullname;$top=5)`. |
+| `top` | `number` | No | At most this many rows in all (`$top`); no next page is returned. |
+| `count` | `boolean` | No | Also return the number of matching rows (`$count`, up to 5,000). |
+| `maxPageSize` | `number` | No | Rows per page (the `Prefer: odata.maxpagesize` header). The plugin asks for 100 unless you set this or `top`; Dataverse's own default is 5,000 standard rows. |
+| `formattedValues` | `boolean` | No | Also return display values (`<column>@OData.Community.Display.V1.FormattedValue`: choice labels, formatted dates and money, lookup names) and lookup table names. |
+| `nextLink` | `string` | No | The `@odata.nextLink` of the previous page. Pass it with the same `maxPageSize` and `formattedValues`, and nothing else. |
+| `apply` | `string` | No | Aggregate and group (`$apply`): `groupby((statecode),aggregate($count as count))` or `aggregate(revenue with sum as total)`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | Pass it as `nextLink` to read the next page. |
+| `@odata.count` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcount` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded` | `boolean \| null` | No | — |
+
+
+
+---
+
+### listChanges
+
+`records.listChanges`
+
+Read what changed in a table since the last call (`Prefer: odata.track-changes`). The first call returns every row and an `@odata.deltaLink`; calling with that `deltaLink` returns only rows created or changed since, and deleted rows as `{ "id", "reason": "deleted" }`. The table needs change tracking turned on (tables.get `ChangeTrackingEnabled`).
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.records.listChanges({
+	entitySet: 'accounts',
+	select: ['name', 'accountnumber', 'telephone1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | No | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `select` | `string[]` | No | Columns to return (`$select`). Leave it out and Dataverse returns every column, which is slow on wide tables. |
+| `deltaLink` | `string` | No | The `@odata.deltaLink` from the previous call: returns only what changed since then. |
+| `maxPageSize` | `number` | No | Rows per page (the `Prefer: odata.maxpagesize` header). The plugin asks for 100 unless you set this or `top`; Dataverse's own default is 5,000 standard rows. |
+| `nextLink` | `string` | No | The `@odata.nextLink` of the previous page. Pass it with the same `maxPageSize` and `formattedValues`, and nothing else. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | Pass it as `nextLink` to read the next page. |
+| `@odata.count` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcount` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded` | `boolean \| null` | No | — |
+| `@odata.deltaLink` | `string \| null` | No | Pass it as `deltaLink` later to get the changes since this call. |
+
+
+
+---
+
+### listRelated
+
+`records.listRelated`
+
+List the rows linked to a row through a collection-valued navigation property (GET /&lt;entitySet&gt;(&lt;key&gt;)/&lt;navigationProperty&gt;): an account's contacts, a case's tasks. Pages like records.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.records.listRelated({
+	entitySet: 'accounts',
+	id: '00000000-0000-0000-0000-000000000001',
+	navigationProperty: 'Account_Tasks',
+	select: ['subject', 'scheduledend'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | No | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | No | The row's primary key (a GUID). |
+| `alternateKey` | `Record<string, string \| number \| boolean>` | No | An alternate key instead of `id`: the key columns and their values, such as `{ "accountnumber": "ACC-1042" }`. The table must define that alternate key. |
+| `navigationProperty` | `string` | No | A collection-valued navigation property of the row: `contact_customer_accounts`, `Account_Tasks`, `opportunity_customer_accounts`. relationships.list names them (`ReferencedEntityNavigationPropertyName`). |
+| `select` | `string[]` | No | Columns to return (`$select`). Leave it out and Dataverse returns every column, which is slow on wide tables. |
+| `filter` | `string` | No | An OData filter (`$filter`): `statecode eq 0 and contains(name,'Contoso')`, `createdon ge 2026-01-01T00:00:00Z`, `_primarycontactid_value eq 00000000-0000-0000-0000-000000000002`. |
+| `orderby` | `string[]` | No | Sort order (`$orderby`): `["name asc", "createdon desc"]`. |
+| `top` | `number` | No | At most this many rows in all (`$top`); no next page is returned. |
+| `count` | `boolean` | No | Also return the number of matching rows (`$count`, up to 5,000). |
+| `maxPageSize` | `number` | No | Rows per page (the `Prefer: odata.maxpagesize` header). The plugin asks for 100 unless you set this or `top`; Dataverse's own default is 5,000 standard rows. |
+| `formattedValues` | `boolean` | No | Also return display values (`<column>@OData.Community.Display.V1.FormattedValue`: choice labels, formatted dates and money, lookup names) and lookup table names. |
+| `nextLink` | `string` | No | The `@odata.nextLink` of the previous page. Pass it with the same `maxPageSize` and `formattedValues`, and nothing else. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | Pass it as `nextLink` to read the next page. |
+| `@odata.count` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcount` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded` | `boolean \| null` | No | — |
+
+
+
+---
+
+### queryFetchXml
+
+`records.queryFetchXml`
+
+Run a FetchXML query (GET /&lt;entitySet&gt;?fetchXml=…): joins (`link-entity`), aggregates and conditions OData can't express. Returns 5,000 rows at most per page; page with the `page` and `paging-cookie` attributes on `<fetch>`, using `@Microsoft.Dynamics.CRM.fetchxmlpagingcookie` from the previous answer.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.records.queryFetchXml({ entitySet: 'accounts', fetchXml: '<fetch top="3"><entity name="account"><attribute name="name" /><filter><condition attribute="statecode" operator="eq" value="0" /></filter></entity></fetch>' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The entity set of the FetchXML `<entity name>` table: `accounts` for `<entity name="account">`. |
+| `fetchXml` | `string` | Yes | A FetchXML query: `<fetch top="10"><entity name="account"><attribute name="name"/><filter><condition attribute="statecode" operator="eq" value="0"/></filter></entity></fetch>`. Page with `page` and `paging-cookie` on `<fetch>`. |
+| `formattedValues` | `boolean` | No | Also return display values (`<column>@OData.Community.Display.V1.FormattedValue`: choice labels, formatted dates and money, lookup names) and lookup table names. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+| `@odata.nextLink` | `string \| null` | No | Pass it as `nextLink` to read the next page. |
+| `@odata.count` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcount` | `number \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded` | `boolean \| null` | No | — |
+| `@Microsoft.Dynamics.CRM.fetchxmlpagingcookie` | `string \| null` | No | The paging cookie for the next page (`paging-cookie` on `<fetch>`). |
+| `@Microsoft.Dynamics.CRM.morerecords` | `boolean \| null` | No | — |
+
+
+
+---
+
+### update
+
+`records.update`
+
+Change columns of an existing row by id or alternate key (PATCH with `If-Match: *`, so a missing row is a 404, never created) and return the row. Pass `etag` to change it only if no one else did. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.update({
+	entitySet: 'accounts',
+	id: '00000000-0000-0000-0000-000000000001',
+	record: { name: 'Updated Sample Account', creditonhold: true, revenue: 6000000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | No | The row's primary key (a GUID). |
+| `alternateKey` | `Record<string, string \| number \| boolean>` | No | An alternate key instead of `id`: the key columns and their values, such as `{ "accountnumber": "ACC-1042" }`. The table must define that alternate key. |
+| `record` | `Record<string, any>` | Yes | Column values by logical name. Set a lookup with `<navigation property>@odata.bind`, such as `"primarycontactid@odata.bind": "/contacts(00000000-0000-0000-0000-000000000002)"`. |
+| `select` | `string[]` | No | Columns of the row to return after the change. Leave it out for all of them. |
+| `detectDuplicates` | `boolean` | No | Run the environment's duplicate detection rules (`MSCRM.SuppressDuplicateDetection: false`): a duplicate is refused with error 0x80040333. |
+| `etag` | `string` | No | Only change the row if it still has this version (its `@odata.etag`, such as `W/"1234567"`). Otherwise Dataverse answers 412. |
+
+
+
+**Output:** `Record<string, any> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, any> | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateConsent
+
+`records.updateConsent`
+
+Change a person's opt-out columns on a row (contact, lead, account): donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout. Setting one to false undoes the opt-out, so this needs approval; the other row writes refuse it. Returns the changed columns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.microsoftdataverse.api.records.updateConsent({
+	entitySet: 'contacts',
+	id: '6d81597f-0f9f-e711-8122-000d3aa2331c',
+	consent: { donotemail: false, donotbulkemail: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | No | The row's primary key (a GUID). |
+| `alternateKey` | `Record<string, string \| number \| boolean>` | No | An alternate key instead of `id`: the key columns and their values, such as `{ "accountnumber": "ACC-1042" }`. The table must define that alternate key. |
+| `consent` | `Record<string, boolean>` | Yes | Opt-out columns and their new values: `{ "donotemail": false, "donotbulkemail": true }`. false lets the environment contact the person that way again. |
+
+
+
+**Output:** `Record<string, any> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, any> | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### updateMany
+
+`records.updateMany`
+
+Change up to 1,000 rows of one table in one call (the UpdateMultiple message); each row carries its key. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.updateMany({
+	entitySet: 'sample_examples',
+	table: 'sample_example',
+	records: [{ sample_exampleid: '8f4c3f92-312b-ee11-bdf4-000d3a993550', sample_name: 'sample record 0000001 updated' }, { sample_exampleid: '904c3f92-312b-ee11-bdf4-000d3a993550', sample_name: 'sample record 0000002 updated' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `table` | `string` | Yes | The table's logical name, which each row's `@odata.type` names: `account` for `accounts`. |
+| `records` | `Record<string, any>[]` | Yes | The rows to change (1 to 1,000), each with its primary key column (`accountid`) or an alternate key. A row sent twice is changed once. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upsert
+
+`records.upsert`
+
+Create or change a row by id or alternate key (PATCH without `If-Match`): Dataverse changes the row if it exists and creates it if not. `createOnly` refuses an existing row. Returns the row. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.upsert({
+	entitySet: 'sample_examples',
+	alternateKey: { sample_keyattribute: '0000001' },
+	record: { sample_name: 'sample record 0000001' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `id` | `string` | No | The row's primary key (a GUID). |
+| `alternateKey` | `Record<string, string \| number \| boolean>` | No | An alternate key instead of `id`: the key columns and their values, such as `{ "accountnumber": "ACC-1042" }`. The table must define that alternate key. |
+| `record` | `Record<string, any>` | Yes | Column values by logical name. Set a lookup with `<navigation property>@odata.bind`, such as `"primarycontactid@odata.bind": "/contacts(00000000-0000-0000-0000-000000000002)"`. |
+| `select` | `string[]` | No | Columns of the row to return after the change. Leave it out for all of them. |
+| `detectDuplicates` | `boolean` | No | Run the environment's duplicate detection rules (`MSCRM.SuppressDuplicateDetection: false`): a duplicate is refused with error 0x80040333. |
+| `createOnly` | `boolean` | No | Create the row with this key, never update an existing one (`If-None-Match: *`): Dataverse answers 412 when it exists. |
+
+
+
+**Output:** `Record<string, any> \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, any> | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### upsertMany
+
+`records.upsertMany`
+
+Create or change up to 1,000 rows of one table in one call (the UpsertMultiple message), each identified by its primary or alternate key. Refuses the tables that hold users, security roles, teams, business units, workflows, webhooks and plug-in steps, connection references, environment variables, custom APIs and solutions (see the overview). Setting an opt-out column (donotemail, donotbulkemail, donotphone, donotpostalmail, donotfax, donotsendmm, msdyn_gdproptout) to false is refused: that goes through records.updateConsent.
+
+**Risk:** `write`
+
+```ts
+await corsair.microsoftdataverse.api.records.upsertMany({
+	entitySet: 'sample_examples',
+	table: 'sample_example',
+	records: [{ sample_name: 'sample record 0000001', '@odata.id': 'sample_examples(sample_keyattribute=\'0000001\')' }, { sample_name: 'sample record 0000002', '@odata.id': 'sample_examples(sample_keyattribute=\'0000002\')' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entitySet` | `string` | Yes | The table's entity set name, the plural name in Web API URLs: `accounts`, `contacts`, `incidents`, `contoso_projects`. tables.list returns each table's `EntitySetName`. |
+| `table` | `string` | Yes | The table's logical name, which each row's `@odata.type` names: `account` for `accounts`. |
+| `records` | `Record<string, any>[]` | Yes | The rows to create or change (1 to 1,000), each with its key: `"@odata.id": "contoso_projects(contoso_code='P-1042')"` for an alternate key, or the primary key column. Two rows with the same key fail the call. |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success: true
+} | {
+  success: true,
+  status?: number,
+  note: string,
+  body?: any
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Relationships
+
+### list
+
+`relationships.list`
+
+List a table's relationships: one-to-many, many-to-one or many-to-many, with the navigation property names that `expand`, records.listRelated and records.associate take.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.relationships.list({ table: 'account', kind: 'oneToMany' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | The table's logical name (singular, lowercase): `account`, `contact`, `contoso_project`. |
+| `kind` | `oneToMany \| manyToOne \| manyToMany` | Yes | `oneToMany`: rows of other tables that point at this table (their navigation properties list related rows); `manyToOne`: this table's lookups; `manyToMany`: N:N relationships. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+
+
+
+---
+
+## Search
+
+### autocomplete
+
+`search.autocomplete`
+
+Complete what a user is typing from Dataverse search (searchautocomplete). The environment needs Dataverse search turned on.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.search.autocomplete({ search: 'Con', fuzzy: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The text to complete (1 to 100 characters). |
+| `entities` | `object[]` | No | Tables to search, with the columns to search and return: `[{ "name": "account", "selectColumns": ["name", "address1_city"], "searchColumns": ["name"], "filter": "statecode eq 0" }]`. Default: every table configured for search. |
+| `filter` | `string` | No | A filter on columns every searched table has: `modifiedon ge 2026-01-01T00:00:00Z`. |
+| `fuzzy` | `boolean` | No | Allow misspellings (default false). |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  name: string,
+  selectColumns?: string[],
+  searchColumns?: string[],
+  filter?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Error` | `object \| null` | No | — |
+| `Value` | `string \| null` | No | — |
+| `Facets` | `Record<string, any[]> \| null` | No | — |
+| `Count` | `number \| null` | No | — |
+| `QueryContext` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="Error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### query
+
+`search.query`
+
+Search rows across tables with Dataverse search (searchquery): relevance-ranked results with highlights, facets and a count; simple or Lucene syntax. Returns 50 results unless `top` is set (100 at most); page with `skip`. The environment needs Dataverse search turned on, and only tables and columns configured for search are searched.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.search.query({
+	search: 'Contoso',
+	entities: [{
+		name: 'account',
+		selectColumns: ['name', 'createdon'],
+		searchColumns: ['name'],
+		filter: 'statecode eq 0',
+	}, {
+		name: 'contact',
+		selectColumns: ['fullname', 'createdon'],
+		searchColumns: ['fullname'],
+		filter: 'statecode eq 0',
+	}],
+	orderby: ['createdon desc'],
+	filter: 'createdon gt 2022-08-15',
+	top: 7,
+	count: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The text to search for (1 to 100 characters). |
+| `entities` | `object[]` | No | Tables to search, with the columns to search and return: `[{ "name": "account", "selectColumns": ["name", "address1_city"], "searchColumns": ["name"], "filter": "statecode eq 0" }]`. Default: every table configured for search. |
+| `filter` | `string` | No | A filter on columns every searched table has: `modifiedon ge 2026-01-01T00:00:00Z`. |
+| `facets` | `string[]` | No | Facets to count: `["entityname,count:100", "ownerid,count:100"]`. |
+| `orderby` | `string[]` | No | Sort order: `["@search.score desc", "modifiedon desc"]`. |
+| `top` | `number` | No | Results to return (Dataverse returns 50 unless set, at most 100). |
+| `skip` | `number` | No | Results to skip, for the next page. |
+| `count` | `boolean` | No | Also return the number of matches. |
+| `options` | `object` | No | Search options: `querytype` simple or lucene (wildcards, fuzzy `~`, proximity, boosting), `searchmode` any or all terms, `besteffortsearchenabled`, `grouprankingenabled`. |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  name: string,
+  selectColumns?: string[],
+  searchColumns?: string[],
+  filter?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  querytype?: simple | lucene,
+  searchmode?: any | all,
+  besteffortsearchenabled?: boolean,
+  grouprankingenabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Error` | `object \| null` | No | — |
+| `Value` | `object[]` | Yes | — |
+| `Facets` | `Record<string, any[]> \| null` | No | — |
+| `Count` | `number \| null` | No | — |
+| `QueryContext` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="Error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Value full type">
+
+```text
+{
+  Id?: string | null,
+  EntityName?: string | null,
+  ObjectTypeCode?: number | null,
+  Attributes?: Record<string, any> | null,
+  Highlights?: Record<string, string[]> | null,
+  Score?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### suggest
+
+`search.suggest`
+
+Suggest rows as a user types (searchsuggest, 3 characters or more): matching text and the row it came from. The environment needs Dataverse search turned on.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.search.suggest({ search: 'Cont', top: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | The start of what the user typed (3 to 100 characters). |
+| `entities` | `object[]` | No | Tables to search, with the columns to search and return: `[{ "name": "account", "selectColumns": ["name", "address1_city"], "searchColumns": ["name"], "filter": "statecode eq 0" }]`. Default: every table configured for search. |
+| `filter` | `string` | No | A filter on columns every searched table has: `modifiedon ge 2026-01-01T00:00:00Z`. |
+| `fuzzy` | `boolean` | No | Allow misspellings (default false). |
+| `orderby` | `string[]` | No | Sort order: `["@search.score desc", "modifiedon desc"]`. |
+| `top` | `number` | No | Suggestions to return (default 5). |
+| `options` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="entities full type">
+
+```text
+{
+  name: string,
+  selectColumns?: string[],
+  searchColumns?: string[],
+  filter?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  advancedsuggestenabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Error` | `object \| null` | No | — |
+| `Value` | `object[]` | Yes | — |
+| `Facets` | `Record<string, any[]> \| null` | No | — |
+| `Count` | `number \| null` | No | — |
+| `QueryContext` | `any` | No | — |
+
+<AccordionGroup>
+<Accordion title="Error full type">
+
+```text
+{
+  code?: string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Value full type">
+
+```text
+{
+  Text?: string | null,
+  Document?: Record<string, any> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Tables
+
+### countRows
+
+`tables.countRows`
+
+Count the rows in one or more tables (RetrieveTotalRecordCount). The counts are a snapshot Dataverse takes once a day, not live.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.tables.countRows({
+	tables: ['account', 'contact'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tables` | `string[]` | Yes | Logical names of the tables to count: `["account", "contact"]`. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityRecordCountCollection` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="EntityRecordCountCollection full type">
+
+```text
+{
+  Count?: number | null,
+  IsReadOnly?: boolean | null,
+  Keys?: string[] | null,
+  Values?: number[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`tables.get`
+
+Get one table's definition (EntityDefinitions(LogicalName=…)): entity set name, primary id and name columns, type, change tracking, and optionally its columns and alternate keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.tables.get({ table: 'account', includeKeys: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `string` | Yes | The table's logical name (singular, lowercase): `account`, `contact`, `contoso_project`. |
+| `select` | `string[]` | No | Table properties to return. Default: LogicalName, SchemaName, EntitySetName, LogicalCollectionName, DisplayName, PrimaryIdAttribute, PrimaryNameAttribute, ObjectTypeCode, IsCustomEntity, IsActivity, TableType, ChangeTrackingEnabled. |
+| `includeColumns` | `boolean` | No | Also return the columns (`$expand=Attributes` with LogicalName, AttributeType, DisplayName and RequiredLevel). Use columns.list for more column detail. |
+| `includeKeys` | `boolean` | No | Also return the table's alternate keys (`Keys`). |
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+### list
+
+`tables.list`
+
+List the environment's tables (EntityDefinitions): logical, schema and entity set names, display name, primary id and name columns, whether custom, activity or elastic. Use it to find the `entitySet` the record operations take.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.tables.list({ filter: 'IsCustomEntity eq true' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | An OData filter on table properties: `IsCustomEntity eq true`, `IsActivity eq true`, `TableType eq 'Elastic'`. |
+| `select` | `string[]` | No | Table properties to return. Default: LogicalName, SchemaName, EntitySetName, LogicalCollectionName, DisplayName, PrimaryIdAttribute, PrimaryNameAttribute, ObjectTypeCode, IsCustomEntity, IsActivity, TableType, ChangeTrackingEnabled. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `Record<string, any>[]` | Yes | — |
+| `@odata.context` | `string \| null` | No | — |
+
+
+
+---
+
+## Users
+
+### getCurrent
+
+`users.getCurrent`
+
+Get the signed-in user or application user (WhoAmI): user id, business unit id and organization id.
+
+**Risk:** `read`
+
+```ts
+await corsair.microsoftdataverse.api.users.getCurrent({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `BusinessUnitId` | `string \| null` | No | — |
+| `UserId` | `string \| null` | No | — |
+| `OrganizationId` | `string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,457 @@
+---
+title: "LeadOcean API: Exports"
+sidebarTitle: "Exports"
+description: "LeadOcean API reference for Exports: 6 `leadocean.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LeadOcean API reference](/plugins/leadocean/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`exports.cancel`
+
+A queued export never runs and releases its reservation. A running one stops at its next checkpoint; rows written stay billed and downloadable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadocean.api.exports.cancel({ id: '45ab3ae7-e8f9-4bac-9db1-107035946e42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdBy?: string | null,
+  createdByEmail?: string | null | null,
+  downloadNote?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  requested?: number | null,
+  estimatedTotal?: number | null | null,
+  filters?: {
+  } | null,
+  reveal?: string | null,
+  columns?: string[] | null,
+  rows?: number | null,
+  billed?: number | null,
+  released?: number | null,
+  pollAfter?: number | null | null,
+  file?: {
+    bytes?: number | null,
+    sha256?: string | null,
+    expiresAt?: string | null,
+    expired?: boolean | null,
+    downloads?: number | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  remaining?: number | null | null,
+  perRow?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`exports.download`
+
+Download a completed CSV export with the account API key. Files remain available for seven days.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.exports.download({ id: '45ab3ae7-e8f9-4bac-9db1-107035946e42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`exports.get`
+
+Get export status, rows written and records billed. Wait for a completed status before calling exports.download.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.exports.get({ id: '45ab3ae7-e8f9-4bac-9db1-107035946e42' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdBy?: string | null,
+  createdByEmail?: string | null | null,
+  downloadNote?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  requested?: number | null,
+  estimatedTotal?: number | null | null,
+  filters?: {
+  } | null,
+  reveal?: string | null,
+  columns?: string[] | null,
+  rows?: number | null,
+  billed?: number | null,
+  released?: number | null,
+  pollAfter?: number | null | null,
+  file?: {
+    bytes?: number | null,
+    sha256?: string | null,
+    expiresAt?: string | null,
+    expired?: boolean | null,
+    downloads?: number | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  remaining?: number | null | null,
+  perRow?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`exports.list`
+
+List your exports, newest first, with the status and usage for each. Use exports.download with a completed export ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.exports.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `queued \| running \| done \| failed \| cancelled` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdBy?: string | null,
+  createdByEmail?: string | null | null,
+  downloadNote?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  requested?: number | null,
+  estimatedTotal?: number | null | null,
+  filters?: {
+  } | null,
+  reveal?: string | null,
+  columns?: string[] | null,
+  rows?: number | null,
+  billed?: number | null,
+  released?: number | null,
+  pollAfter?: number | null | null,
+  file?: {
+    bytes?: number | null,
+    sha256?: string | null,
+    expiresAt?: string | null,
+    expired?: boolean | null,
+    downloads?: number | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  remaining?: number | null | null,
+  perRow?: number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  distinctCompanies?: number | null | null,
+  distinctCompaniesIsExact?: boolean | null,
+  facetCompanies?: boolean | null,
+  facetCompaniesWithheld?: string | null,
+  notice?: {
+    code?: string | null,
+    message?: string | null,
+    throttledTo?: string | null,
+    resetsAt?: string | null,
+    contact?: string | null
+  } | null,
+  source?: string | null,
+  schema?: string | null,
+  count?: number | null,
+  total?: number | null | null,
+  totalIsExact?: boolean | null,
+  totalCapped?: boolean | null,
+  facetsCachedAt?: string | null,
+  totalWithheld?: {
+    reason?: string | null,
+    filters?: string[] | null,
+    employerLimit?: number | null,
+    message?: string | null
+  } | null,
+  nextCursor?: string | null | null,
+  depthCapped?: boolean | null,
+  credits?: number | null,
+  unsupportedFilters?: string[] | null,
+  limit?: number | null,
+  records?: number | null,
+  facets?: {
+  } | null,
+  companyIds?: number[] | null,
+  key_hash?: string | null,
+  stability?: string | null,
+  countOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listColumns
+
+`exports.listColumns`
+
+Every column an export can carry: id, group, whether the thin search row already has it (`search: true` — one record per row) or an enrichment is needed (`reveal`), and for numbered blocks (emails, phones, past roles, education, certifications, awards) the cap key and default cap. Plus the account-independent ceilings.
+
+**Risk:** `read`
+
+```ts
+await corsair.leadocean.api.exports.listColumns({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  columns?: {
+  }[] | null,
+  defaults?: {
+  } | null,
+  ceilings?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`exports.start`
+
+Admitted or refused on the spot; a worker does the walk. RESERVES up to `limit` records on the account at once (times 2 when a column needs the full record) and bills each row written. Ceilings per account: 50,000 rows per export, 500,000 per day, 10,000,000 per period — on top of the records quota. On Solo the rows draw from the weekly enrichment allowance (50,000, shared with API enrichments): one file is at most what the week has left — a larger `limit` is trimmed (the 202 carries `week: { weekLimit, weekLeft, trimmedFrom, resetsAt }`) and an empty week is refused. On other paced plans the rows draw on the account's fair-use windows: an export with contact points (`reveal`) counts one enrichment lookup per row, found or not, on the enrichment windows; any other export counts its rows on the search windows. A `limit` above what the tightest of those windows has left is trimmed to it (the 202 carries `pace: { kind, window, windowLabel, limit, left, resetsAt, trimmedFrom }`), a used-up window is refused (429 limit_reached, with window and resetsAt), and a window filled while the file is written stops it at the next checkpoint (failed, limit_reached; the rows written are kept and billed). At least one filter that narrows who is exported is required: a body with none is refused (400 export_needs_filters, naming the arguments that did arrive) before anything is counted, and a key that is neither an export field nor a filter is refused (400 unknown_argument, with the nearest known name), never dropped. The 202 echoes `filters` as applied. `estimatedTotal` is null when the audience could not be counted in time; the export runs all the same. Refusals: 400 export_needs_filters / unknown_argument / export_limit_rows / export_filter_unsupported, 429 export_limit_daily / export_limit_monthly / export_limit_week (with remaining, resetsAt), 402 quota (with remaining, perRow), 403 when contact columns are asked without the enrich scope, 503 when storage is off. One export runs per account at a time; others queue. Poll GET /v1/exports/&#123;id&#125;; when done, GET /v1/exports/&#123;id&#125;/download. A single export can reserve up to 100,000 records when full-record columns are requested.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.leadocean.api.exports.start({
+	filters: {
+		title: ['Sales'],
+		country: ['US'],
+	},
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `filters` | `object` | Yes | A people search filter set — every /v1/people/search filter except cursor, limit, count and facets. At least one filter that narrows who is exported; excludeViewed, viewedSet, excludeIds and maxPerCompany alone do not. |
+| `limit` | `number` | Yes | Rows to export; at most the per-export ceiling (50,000) |
+| `columns` | `string[]` | No | Column ids from /v1/exports/columns, in order. Omit to use a preset; the default preset is `full`. |
+| `preset` | `search \| full` | No | A named column set. `full` (default, 45 columns): identity, profile, address, contact flags, emails 1–3, phones 1–2, current role, education, skills — needs the enrich scope. `search` (27 columns): only what the search row carries, no contact points. Every row costs one record whatever the columns. |
+| `caps` | `object` | No | Numbered-block sizes 1–10: emails (3), phones (2), past (3), educations (2), certifications (2), awards (1) |
+| `reveal` | `none \| email \| email_phone` | No | Derived from the columns when omitted |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+}
+```
+</Accordion>
+
+<Accordion title="caps full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  createdBy?: string | null,
+  createdByEmail?: string | null | null,
+  downloadNote?: string | null,
+  name?: string | null | null,
+  status?: string | null,
+  requested?: number | null,
+  estimatedTotal?: number | null | null,
+  filters?: {
+  } | null,
+  reveal?: string | null,
+  columns?: string[] | null,
+  rows?: number | null,
+  billed?: number | null,
+  released?: number | null,
+  pollAfter?: number | null | null,
+  file?: {
+    bytes?: number | null,
+    sha256?: string | null,
+    expiresAt?: string | null,
+    expired?: boolean | null,
+    downloads?: number | null
+  } | null | null,
+  error?: {
+    code?: string | null,
+    message?: string | null
+  } | null | null,
+  createdAt?: string | null,
+  startedAt?: string | null | null,
+  finishedAt?: string | null | null,
+  remaining?: number | null | null,
+  perRow?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

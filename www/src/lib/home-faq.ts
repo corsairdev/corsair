@@ -43,7 +43,7 @@ export const FAQ_ITEMS = [
 		question: 'What is an MCP URL?',
 		answer:
 			'One address, such as yourname.lug.dev/work, that you add to Claude, ChatGPT, Cursor, Codex or any MCP client. Behind it are the apps you connected to Corsair. The agent sees a short list of tools and looks up an app’s operations only when it needs them, so 1,000+ apps don’t fill its context window.',
-		link: { href: '/#mcp-gateway', label: 'What an MCP gateway does' },
+		link: { href: '/#how-it-works', label: 'How it works' },
 	},
 	{
 		id: 'clients',

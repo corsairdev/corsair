@@ -1,0 +1,736 @@
+---
+title: "Filtrat API: Finder Jobs"
+sidebarTitle: "Finder Jobs"
+description: "Filtrat API reference for Finder Jobs: 12 `filtrat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Filtrat API reference](/plugins/filtrat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`finderJobs.delete`
+
+Deletes a job and its rows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.finderJobs.delete({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The finder job's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `true` | Yes | Filtrat accepted the call; it answered with no body. |
+
+
+
+---
+
+## exportCsv
+
+`finderJobs.exportCsv`
+
+The job's rows as a CSV, with your original columns. Rate limit: 10 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.finderJobs.exportCsv({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The finder job's ID. |
+| `status` | `string \| null` | No | Only rows with this status (`found`, `not_found` or `skipped`); every row when omitted. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a Files id (fil_…): pass it to another app wherever that app takes a file URL, or read a text file or PDF with files.read_text. |
+
+
+
+---
+
+## get
+
+`finderJobs.get`
+
+Status, progress and how many emails were found. Poll until `state` is `done`. With `include=rows`, a done job's answer also carries every row (jobs up to 10,000 rows; larger ones: page through `GET /bulk-finder/jobs/{job_id}/rows`). Rate limit: 60 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.finderJobs.get({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The finder job's ID. |
+| `include` | `string \| null` | No | `rows`: once `state` is `done`, the response also has every row (jobs up to 10,000 rows) |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | The job's ID. |
+| `file_name` | `string \| null` | No | The job's name: the uploaded file's name, or `file_name` for a JSON list. |
+| `total` | `number \| null` | No | Rows in the job, after duplicates, invalid rows and excluded rows were left out. |
+| `processed` | `number \| null` | No | Rows done so far, skipped rows included. |
+| `found` | `number \| null` | No | Rows where an email was found. |
+| `not_found` | `number \| null` | No | Rows where no email was found. |
+| `error_count` | `number \| null` | No | Rows that ended in an error. |
+| `skipped` | `number \| null` | No | Rows skipped because you ran out of credits or the job was stopped before reaching them. |
+| `credits_charged` | `number \| null` | No | Credits charged for emails found, retried rows included (LinkedIn lookups are in `lookup_credits`). |
+| `status` | `string \| null` | No | `pending`, `running`, `completed`, `stopped` or `failed`. |
+| `error` | `string \| null \| null` | No | Why the job stopped or failed, when known; null otherwise. |
+| `linkedin_phase` | `string \| null \| null` | No | running while LinkedIn lookups are in progress, then done |
+| `linkedin_mode` | `string \| null \| null` | No | Who is looked up on LinkedIn: missing (people not found on the file's domain), all, or off |
+| `linkedin_lookups` | `number \| null` | No | LinkedIn profiles returned by the LinkedIn lookup. |
+| `lookup_credits` | `number \| null` | No | Credits charged for LinkedIn lookups (10 per profile returned). |
+| `resumable` | `number \| null` | No | Rows skipped for lack of credits or by Stop, which Resume runs |
+| `resolve_catchall` | `boolean \| null` | No | Catch-all domains are resolved: a found email costs 25 credits instead of 20 |
+| `with_linkedin` | `number \| null` | No | Rows with a LinkedIn URL (who the LinkedIn lookup can look up) |
+| `state` | `string \| null \| null` | No | The whole job in one word: `queued` \| `pending` \| `running` \| `done` \| `failed` \| `stopped`. Poll until `done` |
+| `rows` | `object[] \| null` | No | With `include=rows` once `state` is `done`: every row, as `GET /jobs/{job_id}/rows` returns them (jobs up to 10,000 rows) |
+| `rows_omitted` | `string \| null \| null` | No | Why `rows` isn't included although asked for (a job over 10,000 rows: page through `GET /jobs/{job_id}/rows`) |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | null,
+  index?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  domain?: string | null,
+  found_email?: string | null | null,
+  status?: string | null,
+  pattern_used?: string | null | null,
+  confidence?: number | null,
+  mx_provider?: string | null,
+  is_catchall?: boolean | null,
+  catchall_unverified?: boolean | null,
+  deliverability_index?: string | null,
+  company_name?: string | null | null,
+  company_country?: string | null | null,
+  linkedin_url?: string | null | null,
+  headline?: string | null | null,
+  current_title?: string | null | null,
+  current_company?: string | null | null,
+  company_linkedin_url?: string | null | null,
+  linkedin_lookup_pending?: boolean | null,
+  linkedin_looked_up?: boolean | null,
+  work_history?: {
+  }[] | null | null,
+  error_message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`finderJobs.list`
+
+Your finder jobs, newest first. Rate limit: 30 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.finderJobs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Jobs per page (1 to 100, default 20). |
+| `offset` | `number` | No | Jobs to skip before the first one returned. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | Your finder jobs on this page, newest first. |
+| `total` | `number \| null` | No | How many finder jobs you have. |
+| `page` | `number \| null \| null` | No | The page returned, from 1. |
+| `per_page` | `number \| null \| null` | No | Jobs per page (the `limit`). |
+| `total_pages` | `number \| null \| null` | No | How many pages there are. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  job_id?: string | null,
+  file_name?: string | null,
+  total?: number | null,
+  processed?: number | null,
+  found?: number | null,
+  not_found?: number | null,
+  error_count?: number | null,
+  skipped?: number | null,
+  credits_charged?: number | null,
+  status?: string | null,
+  created_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRows
+
+`finderJobs.listRows`
+
+The job's results, one row per person, paginated and filterable. Rate limit: 60 requests a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.finderJobs.listRows({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The finder job's ID. |
+| `offset` | `number` | No | Rows to skip before the first one returned. |
+| `limit` | `number` | No | Rows per page (1 to 500, default 200). |
+| `page` | `number \| null` | No | Page number, from 1. When set, it replaces `offset`. |
+| `status` | `string \| null` | No | Only rows with this status: `found`, `not_found`, `skipped` or `queued`. |
+| `q` | `string \| null` | No | Only rows whose first name, last name, domain or found email contains this text (case-insensitive). |
+| `filters` | `string \| null` | No | JSON filter state (FinderFiltersIn) |
+| `sort_by` | `string \| null` | No | index (default), first_name, last_name, domain, found_email, status, current_title, current_company, deliverability_index, mx_provider, updated_at |
+| `sort_dir` | `string \| null` | No | asc (default) or desc |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[] \| null` | No | The rows on this page, in file order. |
+| `total` | `number \| null` | No | Rows in the job. |
+| `filtered_total` | `number \| null` | No | Rows matching `status` and `q`. |
+| `next_offset` | `number \| null` | No | The `offset` for the next page. |
+| `page` | `number \| null \| null` | No | The page returned, from 1. |
+| `per_page` | `number \| null \| null` | No | Rows per page (the `limit`). |
+| `total_pages` | `number \| null \| null` | No | How many pages of matching rows there are. |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | null,
+  index?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  domain?: string | null,
+  found_email?: string | null | null,
+  status?: string | null,
+  pattern_used?: string | null | null,
+  confidence?: number | null,
+  mx_provider?: string | null,
+  is_catchall?: boolean | null,
+  catchall_unverified?: boolean | null,
+  deliverability_index?: string | null,
+  company_name?: string | null | null,
+  company_country?: string | null | null,
+  linkedin_url?: string | null | null,
+  headline?: string | null | null,
+  current_title?: string | null | null,
+  current_company?: string | null | null,
+  company_linkedin_url?: string | null | null,
+  linkedin_lookup_pending?: boolean | null,
+  linkedin_looked_up?: boolean | null,
+  work_history?: {
+  }[] | null | null,
+  error_message?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewRefind
+
+`finderJobs.previewRefind`
+
+How many rows a re-find would search again, and what it would cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.filtrat.api.finderJobs.previewRefind({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The earlier finder job to search again. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `status_filter` | `string[] \| null` | No | Re-find rows with these statuses: found, not_found, skipped. Omit to re-find all. |
+| `row_ids` | `string[] \| null` | No | Specific row IDs to re-find. Takes priority over status_filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source_job_id` | `string \| null` | No | The job the rows come from. |
+| `source_file_name` | `string \| null` | No | That job's name. |
+| `total_in_job` | `number \| null` | No | Rows in that job. |
+| `contacts_to_refind` | `number \| null` | No | Rows a re-find would search again. |
+| `breakdown` | `Record<string, number> \| null` | No | Those rows counted by their current status, e.g. `{"not_found": 120, "skipped": 4}`. |
+| `credit_cost` | `number \| null` | No | The most the re-find can cost: 20 credits per row if every email were found. Not-found rows are free. |
+| `user_balance` | `number \| null` | No | Your current credit balance. |
+| `can_afford` | `boolean \| null` | No | `true` when your balance covers `credit_cost`. |
+
+
+
+---
+
+## reFind
+
+`finderJobs.reFind`
+
+Starts a new job searching again for the not-found rows of an earlier job.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.finderJobs.reFind({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The earlier finder job to search again. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `status_filter` | `string[] \| null` | No | Re-find rows with these statuses: found, not_found, skipped. |
+| `row_ids` | `string[] \| null` | No | Specific row IDs to re-find. Takes priority over status_filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | The new job's ID; poll `GET /bulk-finder/jobs/{job_id}` for progress. |
+| `file_name` | `string \| null` | No | The new job's name: `Re-find:` and the earlier job's name, with the statuses chosen. |
+| `total` | `number \| null` | No | Rows in the new job. |
+| `status` | `string \| null` | No | `pending` when the job is created. |
+
+
+
+---
+
+## resume
+
+`finderJobs.resume`
+
+Continues the rows a job skipped when it ran out of credits. Rate limit: 5 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.finderJobs.resume({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The finder job's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | The job's ID. |
+| `file_name` | `string \| null` | No | The job's name: the uploaded file's name, or `file_name` for a JSON list. |
+| `total` | `number \| null` | No | Rows in the job, after duplicates, invalid rows and excluded rows were left out. |
+| `processed` | `number \| null` | No | Rows done so far, skipped rows included. |
+| `found` | `number \| null` | No | Rows where an email was found. |
+| `not_found` | `number \| null` | No | Rows where no email was found. |
+| `error_count` | `number \| null` | No | Rows that ended in an error. |
+| `skipped` | `number \| null` | No | Rows skipped because you ran out of credits or the job was stopped before reaching them. |
+| `credits_charged` | `number \| null` | No | Credits charged for emails found, retried rows included (LinkedIn lookups are in `lookup_credits`). |
+| `status` | `string \| null` | No | `pending`, `running`, `completed`, `stopped` or `failed`. |
+| `error` | `string \| null \| null` | No | Why the job stopped or failed, when known; null otherwise. |
+| `linkedin_phase` | `string \| null \| null` | No | running while LinkedIn lookups are in progress, then done |
+| `linkedin_mode` | `string \| null \| null` | No | Who is looked up on LinkedIn: missing (people not found on the file's domain), all, or off |
+| `linkedin_lookups` | `number \| null` | No | LinkedIn profiles returned by the LinkedIn lookup. |
+| `lookup_credits` | `number \| null` | No | Credits charged for LinkedIn lookups (10 per profile returned). |
+| `resumable` | `number \| null` | No | Rows skipped for lack of credits or by Stop, which Resume runs |
+| `resolve_catchall` | `boolean \| null` | No | Catch-all domains are resolved: a found email costs 25 credits instead of 20 |
+| `with_linkedin` | `number \| null` | No | Rows with a LinkedIn URL (who the LinkedIn lookup can look up) |
+| `state` | `string \| null \| null` | No | The whole job in one word: `queued` \| `pending` \| `running` \| `done` \| `failed` \| `stopped`. Poll until `done` |
+| `rows` | `object[] \| null` | No | With `include=rows` once `state` is `done`: every row, as `GET /jobs/{job_id}/rows` returns them (jobs up to 10,000 rows) |
+| `rows_omitted` | `string \| null \| null` | No | Why `rows` isn't included although asked for (a job over 10,000 rows: page through `GET /jobs/{job_id}/rows`) |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | null,
+  index?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  domain?: string | null,
+  found_email?: string | null | null,
+  status?: string | null,
+  pattern_used?: string | null | null,
+  confidence?: number | null,
+  mx_provider?: string | null,
+  is_catchall?: boolean | null,
+  catchall_unverified?: boolean | null,
+  deliverability_index?: string | null,
+  company_name?: string | null | null,
+  company_country?: string | null | null,
+  linkedin_url?: string | null | null,
+  headline?: string | null | null,
+  current_title?: string | null | null,
+  current_company?: string | null | null,
+  company_linkedin_url?: string | null | null,
+  linkedin_lookup_pending?: boolean | null,
+  linkedin_looked_up?: boolean | null,
+  work_history?: {
+  }[] | null | null,
+  error_message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retryRow
+
+`finderJobs.retryRow`
+
+Searches again for one skipped or not-found row. Rate limit: 10 requests a minute.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.finderJobs.retryRow({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d', row_id: 'd6198f37-7c2e-50ed-b7c3-ad5d2d0e7cab' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The finder job's ID. |
+| `row_id` | `string` | Yes | The row's `id`, from `GET /bulk-finder/jobs/{job_id}/rows`. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | The row's ID, used by `POST /bulk-finder/jobs/{job_id}/rows/{row_id}/retry`. |
+| `index` | `number \| null` | No | The row's position in the job, from 0. |
+| `first_name` | `string \| null` | No | First name searched. Empty for a row with only a LinkedIn URL until its profile is read. |
+| `last_name` | `string \| null` | No | Last name searched. Empty for a row with only a LinkedIn URL until its profile is read. |
+| `domain` | `string \| null` | No | Company domain searched; empty for a row with only a LinkedIn URL. |
+| `found_email` | `string \| null \| null` | No | The email found; null when none was found. |
+| `status` | `string \| null` | No | `queued` (not searched yet), `found`, `not_found` or `skipped` (see `error_message`). |
+| `pattern_used` | `string \| null \| null` | No | The naming pattern of the found address (e.g. `first.last`); null when nothing was found or the pattern isn't known. |
+| `confidence` | `number \| null` | No | 0 to 100, 0 when nothing was found. Highest when the mail server confirmed the address, lower for a catch-all address that couldn't be confirmed or when only part of the name was given. |
+| `mx_provider` | `string \| null` | No | The domain's mail provider (e.g. `Google Workspace`, `Microsoft 365`); empty when unknown. |
+| `is_catchall` | `boolean \| null` | No | `true` when the domain accepts mail for any address (catch-all). |
+| `catchall_unverified` | `boolean \| null` | No | `true` when `found_email` is the most likely address on a catch-all domain, not confirmed. |
+| `deliverability_index` | `string \| null` | No | Receiver-side deliverability assessment. Possible values: `high` (emails land normally), `moderate` (some filtering in place), `low` (strict filtering active), `very_low` (enterprise-grade filtering, cold outreach likely blocked) |
+| `company_name` | `string \| null \| null` | No | Company name from the uploaded file |
+| `company_country` | `string \| null \| null` | No | Company country from the uploaded file |
+| `linkedin_url` | `string \| null \| null` | No | The person's LinkedIn profile URL, from your file or found for them; null when unknown. |
+| `headline` | `string \| null \| null` | No | The person's LinkedIn headline, when their profile was read. |
+| `current_title` | `string \| null \| null` | No | The person's current job title from LinkedIn, when their profile was read. |
+| `current_company` | `string \| null \| null` | No | The person's current company from LinkedIn, when their profile was read. |
+| `company_linkedin_url` | `string \| null \| null` | No | The LinkedIn page of the person's current company, when known. |
+| `linkedin_lookup_pending` | `boolean \| null` | No | An uploaded file's row whose LinkedIn profile hasn't been looked up yet (retrying it does) |
+| `linkedin_looked_up` | `boolean \| null` | No | Its LinkedIn profile was looked up (work_history is empty when nothing came back) |
+| `work_history` | `object[] \| null` | No | Jobs from the LinkedIn profile: title, company, domain, company_url, start, end, current |
+| `error_message` | `string \| null \| null` | No | A note on the row: why it was skipped (`Insufficient credits`, `Stopped`), a temporary problem worth retrying, or a caveat about the found address. Null when there is none. |
+
+<AccordionGroup>
+<Accordion title="work_history full type">
+
+```text
+{
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startFromFile
+
+`finderJobs.startFromFile`
+
+Upload a CSV (multipart) and map its name, domain and company columns. Rate limit: 5 requests a minute. Each found result costs up to 25 credits with catch-all resolution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.finderJobs.startFromFile({
+	file: { base64: 'Zmlyc3RfbmFtZSxsYXN0X25hbWUsZG9tYWluCkphbmUsRG9lLGFjbWUuY29tCg==', filename: 'finderJobs.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `file` | `string \| object \| custom` | Yes | The CSV or XLSX file, with a header row. |
+| `first_name_column` | `string \| null` | No | Header of the first-name column. Detected from the headers when omitted; not needed with `full_name_column`. |
+| `last_name_column` | `string \| null` | No | Header of the last-name column. Detected from the headers when omitted; not needed with `full_name_column`. |
+| `full_name_column` | `string \| null` | No | Header of a full-name column, split into first and last name. Use instead of `first_name_column` and `last_name_column`. |
+| `domain_column` | `string \| null` | No | Header of the company domain or website column. Detected from the headers when omitted. Each row needs a domain or a LinkedIn URL. |
+| `company_name_column` | `string \| null` | No | Header of the company name column (optional). It helps correct a domain that doesn't receive mail. |
+| `country_column` | `string \| null` | No | Header of the company country column (optional), e.g. `united states`. It helps pick the right company domain. |
+| `linkedin_url_column` | `string \| null` | No | Header of the LinkedIn profile URL column (optional). Rows with a URL can be looked up on LinkedIn (see `linkedin_lookup`); invalid URLs are ignored. |
+| `linkedin_lookup` | `string` | No | Who is looked up on LinkedIn, among rows with a LinkedIn URL: `missing` (default: people not found on the file's domain), `all`, or `off`. 10 credits per profile returned; the person's current jobs are then searched for an email. |
+| `resolve_catchall` | `boolean` | No | On catch-all domains, resolve the address to a confirmed one (25 credits per email found instead of 20). Off: the most likely address is returned unverified. Default `true`. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+} | custom
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | The job's ID; poll `GET /bulk-finder/jobs/{job_id}` for progress. |
+| `file_name` | `string \| null` | No | The job's name: the uploaded file's name, or `file_name` for a JSON list. |
+| `total` | `number \| null` | No | Rows in the job, after duplicates, invalid rows and excluded rows were left out. |
+| `status` | `string \| null` | No | `pending` when the job is created. |
+| `excluded` | `number \| null` | No | Rows left out because their company or LinkedIn profile is on one of your exclusion lists. |
+
+
+
+---
+
+## startFromList
+
+`finderJobs.startFromList`
+
+Starts finding emails for a list of `contacts` (a name and a domain; add `company_name` and `linkedin_url` when you have them). Returns the job; poll `GET /bulk-finder/jobs/{job_id}`. 20 credits per email found (25 when it needed catch-all resolution). Contacts with a `linkedin_url` can be looked up on LinkedIn (10 credits per profile returned): `linkedin_lookup` `missing` (default, as for a file upload: only people not found on their domain), `all`, or `off` to skip the lookup and its credits. Rate limit: 5 requests a minute. Each found result costs up to 25 credits with catch-all resolution.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.finderJobs.startFromList({
+	contacts: [{}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+| `contacts` | `object[]` | Yes | Array of contacts to find emails for (1–100,000). Duplicates are deduplicated automatically. |
+| `file_name` | `string \| null` | No | Optional label for this job (shown in the dashboard and history). Defaults to `Find: N people · 17 Oct` (the count and the date). |
+| `resolve_catchall` | `boolean` | No | On catch-all domains, resolve the address to a confirmed one (+5 credits per email it finds, 25 in all). Off: the most likely address is returned unverified (20 credits). |
+| `linkedin_lookup` | `missing \| all \| off` | No | Who is looked up on LinkedIn, among contacts with a `linkedin_url`: `missing` (default, as for a file upload: people not found on their domain), `all`, or `off` (no lookup, no lookup credits). 10 credits per profile returned; the person's current jobs are then searched for an email. |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  full_name?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  domain?: string | null,
+  company_name?: string | null,
+  company_country?: string | null,
+  linkedin_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | The job's ID; poll `GET /bulk-finder/jobs/{job_id}` for progress. |
+| `file_name` | `string \| null` | No | The job's name: the uploaded file's name, or `file_name` for a JSON list. |
+| `total` | `number \| null` | No | Rows in the job, after duplicates, invalid rows and excluded rows were left out. |
+| `status` | `string \| null` | No | `pending` when the job is created. |
+| `excluded` | `number \| null` | No | Rows left out because their company or LinkedIn profile is on one of your exclusion lists. |
+
+
+
+---
+
+## stop
+
+`finderJobs.stop`
+
+Stops a running job. Rows already done keep their results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.filtrat.api.finderJobs.stop({ job_id: '9a0b940a-ae2d-4c82-b30c-a8039fe2018d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | The finder job's ID. |
+| `workspaceId` | `string` | No | Choose a Filtrat workspace by ID or name. The account default is used when omitted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| null` | No | The job's ID. |
+| `file_name` | `string \| null` | No | The job's name: the uploaded file's name, or `file_name` for a JSON list. |
+| `total` | `number \| null` | No | Rows in the job, after duplicates, invalid rows and excluded rows were left out. |
+| `processed` | `number \| null` | No | Rows done so far, skipped rows included. |
+| `found` | `number \| null` | No | Rows where an email was found. |
+| `not_found` | `number \| null` | No | Rows where no email was found. |
+| `error_count` | `number \| null` | No | Rows that ended in an error. |
+| `skipped` | `number \| null` | No | Rows skipped because you ran out of credits or the job was stopped before reaching them. |
+| `credits_charged` | `number \| null` | No | Credits charged for emails found, retried rows included (LinkedIn lookups are in `lookup_credits`). |
+| `status` | `string \| null` | No | `pending`, `running`, `completed`, `stopped` or `failed`. |
+| `error` | `string \| null \| null` | No | Why the job stopped or failed, when known; null otherwise. |
+| `linkedin_phase` | `string \| null \| null` | No | running while LinkedIn lookups are in progress, then done |
+| `linkedin_mode` | `string \| null \| null` | No | Who is looked up on LinkedIn: missing (people not found on the file's domain), all, or off |
+| `linkedin_lookups` | `number \| null` | No | LinkedIn profiles returned by the LinkedIn lookup. |
+| `lookup_credits` | `number \| null` | No | Credits charged for LinkedIn lookups (10 per profile returned). |
+| `resumable` | `number \| null` | No | Rows skipped for lack of credits or by Stop, which Resume runs |
+| `resolve_catchall` | `boolean \| null` | No | Catch-all domains are resolved: a found email costs 25 credits instead of 20 |
+| `with_linkedin` | `number \| null` | No | Rows with a LinkedIn URL (who the LinkedIn lookup can look up) |
+| `state` | `string \| null \| null` | No | The whole job in one word: `queued` \| `pending` \| `running` \| `done` \| `failed` \| `stopped`. Poll until `done` |
+| `rows` | `object[] \| null` | No | With `include=rows` once `state` is `done`: every row, as `GET /jobs/{job_id}/rows` returns them (jobs up to 10,000 rows) |
+| `rows_omitted` | `string \| null \| null` | No | Why `rows` isn't included although asked for (a job over 10,000 rows: page through `GET /jobs/{job_id}/rows`) |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  id?: string | null,
+  index?: number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  domain?: string | null,
+  found_email?: string | null | null,
+  status?: string | null,
+  pattern_used?: string | null | null,
+  confidence?: number | null,
+  mx_provider?: string | null,
+  is_catchall?: boolean | null,
+  catchall_unverified?: boolean | null,
+  deliverability_index?: string | null,
+  company_name?: string | null | null,
+  company_country?: string | null | null,
+  linkedin_url?: string | null | null,
+  headline?: string | null | null,
+  current_title?: string | null | null,
+  current_company?: string | null | null,
+  company_linkedin_url?: string | null | null,
+  linkedin_lookup_pending?: boolean | null,
+  linkedin_looked_up?: boolean | null,
+  work_history?: {
+  }[] | null | null,
+  error_message?: string | null | null
+}[] | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

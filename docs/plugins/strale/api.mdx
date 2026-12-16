@@ -1,0 +1,1297 @@
+---
+title: "Strale API reference"
+sidebarTitle: "API"
+description: "API reference for the Strale plugin in Corsair: every `strale.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### delete
+
+`account.delete`
+
+Primary key required. Irreversible: revokes all keys, clears customer content except legal holds, and forfeits the wallet balance. Processing records and integrity hashes are retained.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strale.api.account.delete({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## Capabilities
+
+### execute
+
+`capabilities.execute`
+
+Run one supported finance capability. The requested max_price_cents limits the cost to at most 2000 euro cents. For an asynchronous result, poll transactions.get with transaction_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strale.api.capabilities.execute({
+	capability_slug: 'iban-validate',
+	inputs: { iban: 'SE4550000000058398257466' },
+	max_price_cents: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | Caller-generated key to safely replay the same paid synchronous execution. |
+| `capability_slug` | `bank-bic-lookup \| country-tax-rates \| currency-convert \| cz-bank-account-validate \| exchange-rate \| iban-to-bank \| iban-validate \| invoice-extract \| invoice-validate \| lei-lookup \| no-bankruptcy-check \| receipt-categorize \| swift-message-parse \| swift-validate \| tax-id-validate \| vat-validate` | Yes | Direct capability slug to execute. |
+| `inputs` | `object` | Yes | Capability-specific input fields. |
+| `max_price_cents` | `number` | Yes | Maximum price willing to pay (EUR cents). Required for authenticated requests to paid capabilities. |
+| `timeout_seconds` | `number` | No | Execution budget for synchronous paid wallet calls, in seconds (default 30; effective minimum 5 and maximum 60). Positive values below 5, including fractional values from existing clients, are clamped to 5; values above 60 are clamped to 60. Starts immediately before execution, including retries, and also bounds Anthropic SDK calls. On expiry: HTTP 503 timeout_exceeded, no wallet charge, reservation released. Late executor completion cannot charge. Does not change free-tier, async or solution execution. An executing Idempotency-Key returns HTTP 409 request_in_progress with details.retryable=true and details.retry_after_seconds=2; a completed key replays HTTP 200 with meta.idempotency_replay=true; use a new key to attempt execution again. |
+| `dry_run` | `boolean` | No | If true, returns matched capability without executing. |
+| `callback_url` | `string` | No | Optional public https URL that receives one signed POST when an async execution (HTTP 202) reaches a terminal state. Body: &#123;event: job.completed\|job.failed, transaction_id, status, capability_slug, completed_at, poll_url&#125;; no output is sent, read it from poll_url. Headers: Strale-Signature (t=&lt;unix seconds&gt;,v1=&lt;hex HMAC-SHA256 of '&lt;t&gt;.&lt;raw body&gt;'&gt; keyed by the secret from GET /v1/jobs/webhook-secret) and Strale-Event-Id (the transaction id, stable across retries). Up to 6 attempts over about 7 hours on a non-2xx answer; redirects are not followed. Ignored when the capability executes synchronously, since the result is in the response. An invalid or non-public URL is HTTP 400 before any charge. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    transaction_id?: string | null,
+    status?: string | null,
+    capability_used?: string | null,
+    price_cents?: number | null,
+    latency_ms?: number | null,
+    wallet_balance_cents?: number | null,
+    output?: {
+    } | null | null,
+    provenance?: {
+      source?: string | null,
+      fetched_at?: string | null
+    } | null
+  } | null,
+  meta?: {
+    audit?: {
+    } | null
+  } | null,
+  free_tier?: boolean | null,
+  usage?: {
+  } | null,
+  upgrade?: {
+  } | null
+} | {
+  transaction_id?: string | null,
+  status?: string | null,
+  capability_used?: string | null,
+  price_cents?: number | null,
+  poll_url?: string | null
+} | {
+  transaction_id?: string | null,
+  status?: string | null,
+  capability_used?: string | null,
+  price_cents?: number | null,
+  poll_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### executeBatch
+
+`capabilities.executeBatch`
+
+Run up to 100 queries using one supported finance capability. Set max_total_price_cents to cap the total charge at up to 10000 euro cents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strale.api.capabilities.executeBatch({
+	capability_slug: 'iban-validate',
+	inputs: [{ iban: 'SE4550000000058398257466' }],
+	max_total_price_cents: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capability_slug` | `bank-bic-lookup \| country-tax-rates \| currency-convert \| cz-bank-account-validate \| exchange-rate \| iban-to-bank \| iban-validate \| invoice-extract \| invoice-validate \| lei-lookup \| no-bankruptcy-check \| receipt-categorize \| swift-message-parse \| swift-validate \| tax-id-validate \| vat-validate` | Yes | — |
+| `inputs` | `object[]` | Yes | One object of the tool's parameters per item, as `inputs` on POST /v1/do. |
+| `max_total_price_cents` | `number` | Yes | The most the whole batch may cost, in EUR cents. |
+| `timeout_seconds` | `number` | No | Time budget per item in seconds; values are clamped to 5–60. |
+| `dry_run` | `boolean` | No | Validate and quote without reserving or running anything. |
+
+<AccordionGroup>
+<Accordion title="inputs full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `capability_used` | `string \| null` | No | — |
+| `item_count` | `number \| null` | No | — |
+| `succeeded` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `not_run` | `number \| null` | No | — |
+| `unit_price_cents` | `number \| null` | No | — |
+| `quoted_total_cents` | `number \| null` | No | — |
+| `charged_cents` | `number \| null` | No | — |
+| `released_cents` | `number \| null` | No | Held but not charged: quoted_total_cents − charged_cents. |
+| `wallet_balance_cents` | `number \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index?: number | null,
+  status?: string | null,
+  transaction_id?: string | null | null,
+  price_cents?: number | null,
+  latency_ms?: number | null | null,
+  output?: any | null,
+  provenance?: any | null,
+  error?: {
+    error_code?: string | null,
+    message?: string | null,
+    retryable?: boolean | null,
+    detail?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  idempotency_replay?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### get
+
+`capabilities.get`
+
+Returns detailed information for a specific capability including its input/output schema, pricing, and which solutions include it.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilities.get({ slug: 'iban-validate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `price_cents` | `number \| null` | No | Price in EUR cents (0 = free tier) |
+| `input_schema` | `object \| null` | No | — |
+| `output_schema` | `object \| null` | No | — |
+| `transparency_tag` | `string \| null \| null` | No | — |
+| `geography` | `string \| null \| null` | No | — |
+| `data_source` | `string \| null \| null` | No | — |
+| `is_free_tier` | `boolean \| null` | No | — |
+| `search_tags` | `string[] \| null` | No | Searchability tags |
+| `freshness_level` | `string \| null` | No | Test data freshness |
+| `last_tested_at` | `string \| null \| null` | No | When this capability was last tested |
+| `cost_class` | `string \| null \| null` | No | Per-capability cost classification (Phase A0b, DEC-20260512-A). NULL means the capability has not yet been classified. |
+| `last_customer_call_at` | `string \| null \| null` | No | Timestamp of the most recent customer-initiated completed invocation. Excludes internal test runs. Used by clients to distinguish 'paid capability awaiting first customer call' from 'capability with genuine quality issues.' |
+
+<AccordionGroup>
+<Accordion title="input_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+
+<Accordion title="output_schema full type">
+
+```text
+{
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getHealth
+
+`capabilities.getHealth`
+
+Read capability health summary using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilities.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### getTrust
+
+`capabilities.getTrust`
+
+Read trust capabilities batch using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilities.getTrust({ slugs: 'iban-validate,vat-validate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slugs` | `string` | Yes | Comma-separated slugs (maximum 100). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`capabilities.list`
+
+Returns the full catalog of active capabilities with their pricing and input schemas. No authentication required.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilities.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `capabilities` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="capabilities full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  price_cents?: number | null,
+  input_schema?: {
+  } | null,
+  output_schema?: {
+  } | null,
+  transparency_tag?: string | null | null,
+  geography?: string | null | null,
+  data_source?: string | null | null,
+  is_free_tier?: boolean | null,
+  search_tags?: string[] | null,
+  freshness_level?: string | null,
+  last_tested_at?: string | null | null,
+  cost_class?: string | null | null,
+  last_customer_call_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listLimitations
+
+`capabilities.listLimitations`
+
+Read limitations capabilities for a slug using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilities.listLimitations({ slug: 'iban-validate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### suggest
+
+`capabilities.suggest`
+
+Fast keyword-based autocomplete for capability and solution names. Queries are truncated to the first 200 characters before matching.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilities.suggest({ q: 'VAT validation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Search query; only the first 200 characters are considered. |
+| `limit` | `number` | No | — |
+| `geo` | `string` | No | Geography filter |
+| `type` | `capability \| solution` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  type?: string | null,
+  price_cents?: number | null | null,
+  category?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Capability Tests
+
+### get
+
+`capabilityTests.get`
+
+Read tests capabilities for a slug using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilityTests.get({ slug: 'iban-validate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listHistory
+
+`capabilityTests.listHistory`
+
+Read tests capabilities for a slug history using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilityTests.listHistory({ slug: 'iban-validate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listRuns
+
+`capabilityTests.listRuns`
+
+Read tests capabilities for a slug runs using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilityTests.listRuns({ slug: 'iban-validate' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listSituations
+
+`capabilityTests.listSituations`
+
+Read tests situations using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.capabilityTests.listSituations({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## Demand Signals
+
+### list
+
+`demandSignals.list`
+
+Read unmet demand signals using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.demandSignals.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### listCategories
+
+`demandSignals.listCategories`
+
+Read demand signal categories using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.demandSignals.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## Dependencies
+
+### getHealth
+
+`dependencies.getHealth`
+
+Read tests dependency-health summary using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.dependencies.getHealth({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### listHistory
+
+`dependencies.listHistory`
+
+Read tests dependency-health history using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.dependencies.listHistory({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## Platform
+
+### getFacts
+
+`platform.getFacts`
+
+Read current platform facts using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.platform.getFacts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### getOnboardingReadiness
+
+`platform.getOnboardingReadiness`
+
+Read onboarding readiness using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.platform.getOnboardingReadiness({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### listEvents
+
+`platform.listEvents`
+
+Read events using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.platform.listEvents({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+## Solutions
+
+### get
+
+`solutions.get`
+
+Returns detailed solution information including individual steps, input mapping, pricing breakdown, and related solutions.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.solutions.get({ slug: 'kyb-essentials-se' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `category` | `string \| null` | No | — |
+| `price_cents` | `number \| null` | No | — |
+| `step_count` | `number \| null` | No | — |
+| `geography` | `string \| null` | No | — |
+| `transparency_tag` | `string \| null \| null` | No | Data transparency category |
+| `compliance_coverage` | `string[] \| null` | No | Compliance frameworks covered |
+| `search_tags` | `string[] \| null` | No | Searchability tags |
+| `capabilities` | `string[] \| null` | No | Step capability slugs |
+| `data_sources` | `string[] \| null` | No | Unique data sources across steps |
+| `freshness_level` | `string \| null` | No | Worst step freshness |
+| `last_tested_at` | `string \| null \| null` | No | Oldest step last-tested timestamp |
+
+
+
+---
+
+### getTrust
+
+`solutions.getTrust`
+
+Read trust solutions batch using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.solutions.getTrust({ slugs: 'kyb-essentials-se' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slugs` | `string` | Yes | Comma-separated slugs (maximum 100). |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### list
+
+`solutions.list`
+
+Returns all active bundled solutions with pricing and step counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.solutions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `string` | No | Filter by category slug |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `solutions` | `object[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="solutions full type">
+
+```text
+{
+  slug?: string | null,
+  name?: string | null,
+  description?: string | null,
+  category?: string | null,
+  price_cents?: number | null,
+  step_count?: number | null,
+  geography?: string | null,
+  transparency_tag?: string | null | null,
+  compliance_coverage?: string[] | null,
+  search_tags?: string[] | null,
+  capabilities?: string[] | null,
+  data_sources?: string[] | null,
+  freshness_level?: string | null,
+  last_tested_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listLimitations
+
+`solutions.listLimitations`
+
+Read limitations solutions for a slug using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.solutions.listLimitations({ slug: 'kyb-essentials-se' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Solution Tests
+
+### get
+
+`solutionTests.get`
+
+Read tests solutions for a slug using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.solutionTests.get({ slug: 'kyb-essentials-se' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### listRuns
+
+`solutionTests.listRuns`
+
+Read tests solutions for a slug runs using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.solutionTests.listRuns({ slug: 'kyb-essentials-se' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Transactions
+
+### delete
+
+`transactions.delete`
+
+Primary key required. Clears customer content and hides the transaction; integrity hashes remain. Legal holds prevent deletion.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.strale.api.transactions.delete({ id: 'bba7ce65-0542-45cd-a057-ed6199422028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+### get
+
+`transactions.get`
+
+Get transaction status, output, and metadata for files produced by asynchronous execution.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.transactions.get({ id: 'bba7ce65-0542-45cd-a057-ed6199422028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `capability_slug` | `string \| null` | No | — |
+| `output` | `object \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `price_cents` | `number \| null` | No | — |
+| `latency_ms` | `number \| null` | No | — |
+| `provenance` | `object \| null` | No | — |
+| `transparency_marker` | `string \| null` | No | — |
+| `data_jurisdiction` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `completed_at` | `string \| null \| null` | No | — |
+| `body_redacted` | `boolean \| null` | No | Present and true on unauth free-tier lookups; indicates body fields are redacted. |
+| `files` | `object[] \| null` | No | Metadata for files produced by an asynchronous execution. |
+| `callback` | `object \| null` | No | Present when the request set callback_url. state is pending, delivered or failed. |
+| `body_redacted_reason` | `string \| null` | No | Human-readable explanation of why the body is redacted. |
+
+<AccordionGroup>
+<Accordion title="output full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="provenance full type">
+
+```text
+{
+} | null | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  file_id?: string | null,
+  name?: string | null,
+  content_type?: string | null,
+  size_bytes?: number | null,
+  sha256?: string | null,
+  url_expires_at?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="callback full type">
+
+```text
+{
+  state?: string | null,
+  attempts?: number | null,
+  next_attempt_at?: string | null | null,
+  last_status_code?: number | null | null,
+  delivered_at?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`transactions.list`
+
+Returns history of capability executions for the authenticated user.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.transactions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | null,
+  status?: string | null,
+  capability_slug?: string | null,
+  price_cents?: number | null,
+  latency_ms?: number | null,
+  created_at?: string | null,
+  completed_at?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verify
+
+`transactions.verify`
+
+Recompute a transaction's SHA-256 content hash and walk the recorded chain backward from it, up to a bounded depth. Public, no auth required.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.transactions.verify({ transactionId: 'bba7ce65-0542-45cd-a057-ed6199422028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | — |
+| `depth` | `number` | No | Max chain depth to verify (default 20, max 50). F-A-012: values &gt;50 are clamped to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| null` | No | — |
+| `verified` | `boolean \| null` | No | True if hash is valid and chain has no broken links |
+| `hash_valid` | `boolean \| null` | No | True if recomputed hash matches stored hash |
+| `chain` | `object \| null` | No | — |
+| `transaction_metadata` | `object \| null` | No | — |
+| `methodology_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chain full type">
+
+```text
+{
+  length?: number | null,
+  verified_links?: number | null,
+  broken_links?: number | null,
+  reaches_genesis?: boolean | null,
+  chain_start_date?: string | null | null,
+  chain_end_date?: string | null,
+  max_depth?: number | null,
+  truncated?: boolean | null,
+  truncated_reason?: string | null | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transaction_metadata full type">
+
+```text
+{
+  created_at?: string | null,
+  capability_slug?: string | null | null,
+  transparency_marker?: string | null,
+  data_jurisdiction?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### verifyIntegrity
+
+`transactions.verifyIntegrity`
+
+Verify a transaction integrity chain using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.transactions.verifyIntegrity({ id: 'bba7ce65-0542-45cd-a057-ed6199422028' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## Wallet
+
+### getBalance
+
+`wallet.getBalance`
+
+Get wallet balance using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.wallet.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `balance_cents` | `number \| null` | No | Balance in EUR cents |
+| `currency` | `string \| null` | No | — |
+
+
+
+---
+
+### listTransactions
+
+`wallet.listTransactions`
+
+Returns wallet top-up and credit history.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.wallet.listTransactions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transactions full type">
+
+```text
+{
+  id?: string | null,
+  amount_cents?: number | null,
+  type?: string | null,
+  description?: string | null,
+  created_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Web3Assurance
+
+### getBridgeConfig
+
+`web3Assurance.getBridgeConfig`
+
+Read the bridge configuration index using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.web3Assurance.getBridgeConfig({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### getMethodology
+
+`web3Assurance.getMethodology`
+
+Read Web3 assurance methodology using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.web3Assurance.getMethodology({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### getSourceQuality
+
+`web3Assurance.getSourceQuality`
+
+Read Web3 source quality using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.web3Assurance.getSourceQuality({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---
+
+### getTrustIndex
+
+`web3Assurance.getTrustIndex`
+
+Read the Web3 trust index using the Strale API for the current catalog or connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.strale.api.web3Assurance.getTrustIndex({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** _empty object_
+
+
+---

@@ -1,0 +1,679 @@
+{
+  "id": "buffer",
+  "displayName": "Buffer",
+  "description": "Create and schedule social posts, manage ideas and tags, and read connected channels through Buffer’s GraphQL API.",
+  "npmPackageName": "@corsair-dev/buffer",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 30,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developers.buffer.com/reference.html",
+  "category": "social",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "buffer.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the authenticated Buffer account and its organizations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string | null, timezone: string | null, organizations: { id: string, name: string, channelCount: number }[] } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.assets.list",
+      "shortPath": "assets.list",
+      "description": "List media assets with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ ids: string[], organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ edges: { cursor: string, node: { id: string | null, source: string, mimeType: string, type: string, status: string, thumbnail: string } }[], pageInfo: { startCursor: string | null, endCursor: string | null, hasNextPage: boolean, hasPreviousPage: boolean } } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.channels.get",
+      "shortPath": "channels.get",
+      "description": "Read a connected social channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, displayName: string | null, service: string, organizationId: string, timezone: string, isQueuePaused: boolean, isDisconnected: boolean, externalLink: string | null } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List connected channels for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ filter?: { isLocked?: boolean | null, product?: analyze | buffer | comments | engage | publish | startPage | null } | null, organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, displayName: string | null, service: string, organizationId: string, timezone: string, isQueuePaused: boolean, isDisconnected: boolean, externalLink: string | null }[] | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.ideas.create",
+      "shortPath": "ideas.create",
+      "description": "Save a content idea for an organization.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ content: { aiAssisted?: boolean | null, date?: string | null, media?: { id?: string | null, url?: string | null, alt?: string | null, thumbnailUrl?: string | null, type: image | gif | video | link | document | unsupported, size?: number | null, source?: { name: string, id?: string | null, trigger?: string | null, author?: string | null, authorUrl?: string | null } | null }[] | null, services?: (bluesky | facebook | googlebusiness | instagram | linkedin | mastodon | pinterest | startPage | substack | threads | tiktok | twitter | whatsapp | youtube)[] | null, tags?: { id: string, name: string, color: string }[] | null, text?: string | null, title?: string | null }, cta?: string | null, group?: { groupId?: string | null, placeAfterId?: string | null } | null, organizationId: string, templateId?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: Idea, id: string, organizationId: string, groupId: string | null, position: number | null, createdAt: number, updatedAt: number, content: { title: string | null, text: string | null, aiAssisted: boolean, date: string | null, services: string[] } } | { __typename: IdeaResponse, idea: { id: string, organizationId: string, groupId: string | null, position: number | null, createdAt: number, updatedAt: number, content: { title: string | null, text: string | null, aiAssisted: boolean, date: string | null, services: string[] } } | null, refreshIdeas: boolean } | { __typename: InvalidInputError, message: string } | { __typename: UnauthorizedError, message: string } | { __typename: UnexpectedError, message: string } | { __typename: LimitReachedError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.ideas.list",
+      "shortPath": "ideas.list",
+      "description": "List ideas for an organization with cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ groupFilter?: { groups?: string[] | null, membership?: grouped | ungrouped | null } | null, organizationId: string, tagsFilter?: { in: string[], isEmpty: boolean } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ edges: { cursor: string, node: { id: string, organizationId: string, groupId: string | null, position: number | null, createdAt: number, updatedAt: number, content: { title: string | null, text: string | null, aiAssisted: boolean, date: string | null, services: string[] } } }[], pageInfo: { startCursor: string | null, endCursor: string | null, hasNextPage: boolean, hasPreviousPage: boolean } } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.ideas.listGroups",
+      "shortPath": "ideas.listGroups",
+      "description": "List idea groups for an organization.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, isLocked: boolean }[] | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.links.shorten",
+      "shortPath": "links.shorten",
+      "description": "Create a shortened link.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ channelId: string, url: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: ShortenLinkSuccess, longUrl: string, url: string } | { __typename: VoidMutationError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.create",
+      "shortPath": "posts.create",
+      "description": "Create a Buffer draft, schedule a post, or publish it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ aiAssisted?: boolean | null, assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], channelId: string, draftId?: string | null, dueAt?: string | null, ideaId?: string | null, metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null } | null, facebook?: { annotations?: { content: string, indices: number[], text: string, url: string }[] | null, firstComment?: string | null, linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null, type: post | reel | story } | null, google?: { detailsEvent?: { button?: book | call | learn_more | none | order | shop | signup | null, endDate?: string | null, isFullDayEvent: boolean, link?: string | null, startDate?: string | null, title?: string | null } | null, detailsOffer?: { code?: string | null, endDate?: string | null, link?: string | null, startDate?: string | null, terms?: string | null, title?: string | null } | null, detailsWhatsNew?: { button?: book | call | learn_more | none | order | shop | signup | null, link?: string | null } | null, title?: string | null, type: event | offer | whats_new } | null, instagram?: { audio?: { audioId: string, audioVolume?: number | null, creatorUsername?: string | null, displayArtist?: string | null, duration: number, title: string, type: music | originalSound, videoVolume?: number | null } | null, collaborators?: string[] | null, firstComment?: string | null, geolocation?: { id?: string | null, text?: string | null } | null, isAiGenerated?: boolean | null, link?: string | null, shouldShareToFeed: boolean, stickerFields?: { music?: string | null, other?: string | null, products?: string | null, text?: string | null, topics?: string | null } | null, trialReelGraduationStrategy?: automatic | manual | null, type: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new } | null, linkedin?: { annotations?: { id: string, entity: string, length: number, link: string, localizedName: string, start: number, vanityName: string }[] | null, firstComment?: string | null, linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, mastodon?: { spoilerText?: string | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null } | null, pinterest?: { boardServiceId?: string | null, title?: string | null, url?: string | null } | null, substack?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null, locationId?: string | null, locationName?: string | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null, topic?: string | null, type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null } | null, tiktok?: { isAiGenerated?: boolean | null, isBrandedContent?: boolean | null, isBrandOrganic?: boolean | null, title?: string | null } | null, twitter?: { isAiGenerated?: boolean | null, retweet?: { id: string, comment?: string | null } | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null } | null, youtube?: { categoryId?: string | null, embeddable?: boolean | null, isAiGenerated?: boolean | null, license?: creativeCommon | youtube | null, madeForKids?: boolean | null, notifySubscribers?: boolean | null, privacy?: private | public | unlisted | null, title?: string | null, type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null } | null } | null, mode: addToQueue | customScheduled | shareNext | shareNow, needsApproval: boolean, saveToDraft?: boolean | null, schedulingType: automatic | notification, source?: string | null, tagIds?: string[] | null, text?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: PostActionSuccess, post: { id: string, text: string, status: string, dueAt: string | null, sentAt: string | null, createdAt: string, updatedAt: string, channelId: string, channelService: string, externalLink: string | null, schedulingType: string | null, shareMode: string, assets: { id: string | null, source: string, mimeType: string, type: string, status: string, thumbnail: string }[], error: { message: string, supportUrl: string | null } | null, tags: { id: string, name: string, color: string }[] } } | { __typename: NotFoundError, message: string } | { __typename: UnauthorizedError, message: string } | { __typename: UnexpectedError, message: string } | { __typename: RestProxyError, message: string } | { __typename: LimitReachedError, message: string } | { __typename: InvalidInputError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.dailyLimits",
+      "shortPath": "posts.dailyLimits",
+      "description": "Read the daily publishing limits for social channels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ channelIds: string[], date?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ channelId: string, isAtLimit: boolean, limit: number | null, scheduled: number, sent: number }[] | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.delete",
+      "shortPath": "posts.delete",
+      "description": "Delete a Buffer post.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: DeletePostSuccess, id: string } | { __typename: VoidMutationError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.get",
+      "shortPath": "posts.get",
+      "description": "Read a Buffer post and its publication state.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, text: string, status: string, dueAt: string | null, sentAt: string | null, createdAt: string, updatedAt: string, channelId: string, channelService: string, externalLink: string | null, schedulingType: string | null, shareMode: string, assets: { id: string | null, source: string, mimeType: string, type: string, status: string, thumbnail: string }[], error: { message: string, supportUrl: string | null } | null, tags: { id: string, name: string, color: string }[] } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.list",
+      "shortPath": "posts.list",
+      "description": "List Buffer posts with filters and cursor pagination.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ filter?: { channelIds?: string[] | null, dueAt?: { end?: string | null, start?: string | null } | null, dueAtPresence?: absent | present | null, endDate?: string | null, postTypes?: (carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new)[] | null, startDate?: string | null, status?: (draft | error | needs_approval | scheduled | sending | sent)[] | null, tagIds?: string[] | null, tags?: { in: string[], isEmpty: boolean } | null, createdAt?: { end?: string | null, start?: string | null } | null } | null, organizationId: string, sort?: { direction: asc | desc, field: dueAt | createdAt }[] | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ edges: { cursor: string, node: { id: string, text: string, status: string, dueAt: string | null, sentAt: string | null, createdAt: string, updatedAt: string, channelId: string, channelService: string, externalLink: string | null, schedulingType: string | null, shareMode: string, assets: { id: string | null, source: string, mimeType: string, type: string, status: string, thumbnail: string }[], error: { message: string, supportUrl: string | null } | null, tags: { id: string, name: string, color: string }[] } }[] | null, pageInfo: { startCursor: string | null, endCursor: string | null, hasNextPage: boolean, hasPreviousPage: boolean } } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.metrics",
+      "shortPath": "posts.metrics",
+      "description": "Read aggregate metrics for eligible posts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ channelIds?: string[] | null, endDateTime: string, organizationId: string, startDateTime: string, tags?: { in: string[], isEmpty: boolean } | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ metrics: { name: string, description: string, type: string, unit: string, value: number }[], metricsUpdatedAt: string | null } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.moveInQueue",
+      "shortPath": "posts.moveInQueue",
+      "description": "Move a queued post to the top or bottom. Experimental.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string, position: bottom | top }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: PostActionSuccess, post: { id: string, text: string, status: string, dueAt: string | null, sentAt: string | null, createdAt: string, updatedAt: string, channelId: string, channelService: string, externalLink: string | null, schedulingType: string | null, shareMode: string, assets: { id: string | null, source: string, mimeType: string, type: string, status: string, thumbnail: string }[], error: { message: string, supportUrl: string | null } | null, tags: { id: string, name: string, color: string }[] } } | { __typename: VoidMutationError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.publishNow",
+      "shortPath": "posts.publishNow",
+      "description": "Send an eligible post for immediate publishing. Experimental.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: PostActionSuccess, post: { id: string, text: string, status: string, dueAt: string | null, sentAt: string | null, createdAt: string, updatedAt: string, channelId: string, channelService: string, externalLink: string | null, schedulingType: string | null, shareMode: string, assets: { id: string | null, source: string, mimeType: string, type: string, status: string, thumbnail: string }[], error: { message: string, supportUrl: string | null } | null, tags: { id: string, name: string, color: string }[] } } | { __typename: NotFoundError, message: string } | { __typename: UnauthorizedError, message: string } | { __typename: UnexpectedError, message: string } | { __typename: RestProxyError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.posts.update",
+      "shortPath": "posts.update",
+      "description": "Edit a Buffer post and its schedule.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string, aiAssisted?: boolean | null, approvalChange?: request | revert | null, assets?: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[] | null, draftId?: string | null, dueAt?: string | null, ideaId?: string | null, metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null } | null, facebook?: { annotations?: { content: string, indices: number[], text: string, url: string }[] | null, firstComment?: string | null, linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null, type: post | reel | story } | null, google?: { detailsEvent?: { button?: book | call | learn_more | none | order | shop | signup | null, endDate?: string | null, isFullDayEvent: boolean, link?: string | null, startDate?: string | null, title?: string | null } | null, detailsOffer?: { code?: string | null, endDate?: string | null, link?: string | null, startDate?: string | null, terms?: string | null, title?: string | null } | null, detailsWhatsNew?: { button?: book | call | learn_more | none | order | shop | signup | null, link?: string | null } | null, title?: string | null, type: event | offer | whats_new } | null, instagram?: { audio?: { audioId: string, audioVolume?: number | null, creatorUsername?: string | null, displayArtist?: string | null, duration: number, title: string, type: music | originalSound, videoVolume?: number | null } | null, collaborators?: string[] | null, firstComment?: string | null, geolocation?: { id?: string | null, text?: string | null } | null, isAiGenerated?: boolean | null, link?: string | null, shouldShareToFeed: boolean, stickerFields?: { music?: string | null, other?: string | null, products?: string | null, text?: string | null, topics?: string | null } | null, trialReelGraduationStrategy?: automatic | manual | null, type: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new } | null, linkedin?: { annotations?: { id: string, entity: string, length: number, link: string, localizedName: string, start: number, vanityName: string }[] | null, firstComment?: string | null, linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, mastodon?: { spoilerText?: string | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null } | null, pinterest?: { boardServiceId?: string | null, title?: string | null, url?: string | null } | null, substack?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null, locationId?: string | null, locationName?: string | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null, topic?: string | null, type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null } | null, tiktok?: { isAiGenerated?: boolean | null, isBrandedContent?: boolean | null, isBrandOrganic?: boolean | null, title?: string | null } | null, twitter?: { isAiGenerated?: boolean | null, retweet?: { id: string, comment?: string | null } | null, thread?: { assets: { document?: { id?: string | null, thumbnailUrl?: string | null, title: string, url?: string | null } | null, image?: { id?: string | null, metadata?: { altText: string, animatedThumbnail?: string | null, dimensions?: { height: number, width: number } | null, userTags?: { handle: string, x: number, y: number }[] | null } | null, thumbnailUrl?: string | null, url?: string | null } | null, video?: { id?: string | null, metadata?: { thumbnailOffset?: number | null, title?: string | null } | null, thumbnailUrl?: string | null, url?: string | null } | null }[], metadata?: { bluesky?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null, threads?: { linkAttachment?: { description?: string | null, thumbnail?: { id?: string | null, url?: string | null } | null, title?: string | null, url: string } | null } | null } | null, text?: string | null }[] | null } | null, youtube?: { categoryId?: string | null, embeddable?: boolean | null, isAiGenerated?: boolean | null, license?: creativeCommon | youtube | null, madeForKids?: boolean | null, notifySubscribers?: boolean | null, privacy?: private | public | unlisted | null, title?: string | null, type?: carousel | event | ghost_post | offer | post | reel | regularVideo | short | story | thread | whats_new | null } | null } | null, mode?: addToQueue | customScheduled | shareNext | shareNow | null, saveToDraft?: boolean | null, schedulingType?: automatic | notification | null, source?: string | null, tagIds?: string[] | null, text?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: PostActionSuccess, post: { id: string, text: string, status: string, dueAt: string | null, sentAt: string | null, createdAt: string, updatedAt: string, channelId: string, channelService: string, externalLink: string | null, schedulingType: string | null, shareMode: string, assets: { id: string | null, source: string, mimeType: string, type: string, status: string, thumbnail: string }[], error: { message: string, supportUrl: string | null } | null, tags: { id: string, name: string, color: string }[] } } | { __typename: NotFoundError, message: string } | { __typename: UnauthorizedError, message: string } | { __typename: UnexpectedError, message: string } | { __typename: RestProxyError, message: string } | { __typename: LimitReachedError, message: string } | { __typename: InvalidInputError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create an organization tag. Experimental.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ organizationId: string, tag: { color: string, name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: TagActionSuccess, tag: { id: string, name: string, color: string, colorName: string | null } } | { __typename: InvalidInputError, message: string } | { __typename: DuplicateError, message: string } | { __typename: LimitReachedError, message: string } | { __typename: NotFoundError, message: string } | { __typename: UnauthorizedError, message: string } | { __typename: UnexpectedError, message: string } | { __typename: RestProxyError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.tags.delete",
+      "shortPath": "tags.delete",
+      "description": "Delete an organization tag. Experimental.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: DeleteTagActionSuccess, id: string } | { __typename: InvalidInputError, message: string } | { __typename: NotFoundError, message: string } | { __typename: UnauthorizedError, message: string } | { __typename: UnexpectedError, message: string } | { __typename: RestProxyError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.tags.get",
+      "shortPath": "tags.get",
+      "description": "Read an organization tag. Experimental.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, name: string, color: string, colorName: string | null } | null | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.tags.list",
+      "shortPath": "tags.list",
+      "description": "List organization tags with pagination. Experimental.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ filter?: { isLocked?: boolean | null } | null, organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ edges: { cursor: string, node: { id: string, name: string, color: string, colorName: string | null } }[], pageInfo: { startCursor: string | null, endCursor: string | null, hasNextPage: boolean, hasPreviousPage: boolean } } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.tags.update",
+      "shortPath": "tags.update",
+      "description": "Update an organization tag. Experimental.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string, tag: { color: string, name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: TagActionSuccess, tag: { id: string, name: string, color: string, colorName: string | null } } | { __typename: InvalidInputError, message: string } | { __typename: DuplicateError, message: string } | { __typename: NotFoundError, message: string } | { __typename: UnauthorizedError, message: string } | { __typename: UnexpectedError, message: string } | { __typename: RestProxyError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.catalog",
+      "shortPath": "templates.catalog",
+      "description": "List entries in the public template catalog.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ filter?: { categories?: string[] | null, channels?: string[] | null, formats?: string[] | null, intents?: string[] | null, madeFor?: string[] | null, search?: string | null } | null, organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ edges: { cursor: string, node: { id: string, slug: string, title: string, body: string, description: string, emoji: string, categories: string[], channels: string[], format: string, intent: string, madeFor: string[] } }[], pageInfo: { startCursor: string | null, endCursor: string | null, hasNextPage: boolean, hasPreviousPage: boolean }, totalCount: number } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.catalogEntry",
+      "shortPath": "templates.catalogEntry",
+      "description": "Read a post template catalog entry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string, organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, slug: string, title: string, body: string, description: string, emoji: string, categories: string[], channels: string[], format: string, intent: string, madeFor: string[] } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.create",
+      "shortPath": "templates.create",
+      "description": "Create a reusable post template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ body: string, description: string, emoji?: string | null, organizationId: string, title: string, visibility?: internal | private | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: CreatePostTemplateSuccess, postTemplate: { id: string, title: string, body: string, description: string, emoji: string, organizationId: string, visibility: string, createdAt: string, updatedAt: string } } | { __typename: VoidMutationError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.delete",
+      "shortPath": "templates.delete",
+      "description": "Delete a reusable post template.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: EmptySuccess, _empty: string } | { __typename: VoidMutationError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Read an organization post template.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string, title: string, body: string, description: string, emoji: string, organizationId: string, visibility: string, createdAt: string, updatedAt: string } | null | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.list",
+      "shortPath": "templates.list",
+      "description": "List organization post templates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "first",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ filter?: { visibility?: internal | private | public | null } | null, organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ edges: { cursor: string, node: { id: string, title: string, body: string, description: string, emoji: string, organizationId: string, visibility: string, createdAt: string, updatedAt: string } }[], pageInfo: { startCursor: string | null, endCursor: string | null, hasNextPage: boolean, hasPreviousPage: boolean } } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.taxonomy",
+      "shortPath": "templates.taxonomy",
+      "description": "Read available template catalog filters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ organizationId: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ categories: { slug: string, label: string, value: string, description: string | null }[], channels: { slug: string, label: string, value: string, description: string | null }[], formats: { slug: string, label: string, value: string, description: string | null }[], intents: { slug: string, label: string, value: string, description: string | null }[], madeFor: { slug: string, label: string, value: string, description: string | null }[] } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    },
+    {
+      "path": "buffer.api.templates.update",
+      "shortPath": "templates.update",
+      "description": "Update a reusable post template.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "input",
+            "optional": false,
+            "type": "{ id: string, body?: string | null, description?: string | null, emoji?: string | null, title?: string | null, visibility?: internal | private | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ __typename: UpdatePostTemplateSuccess, postTemplate: { id: string, title: string, body: string, description: string, emoji: string, organizationId: string, visibility: string, createdAt: string, updatedAt: string } } | { __typename: VoidMutationError, message: string } | { ok: true, status: number, bodyUnavailable: true } | { ok: true, status: number, body: any } | { ok: true, status: number }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

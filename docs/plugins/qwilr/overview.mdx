@@ -1,0 +1,140 @@
+---
+title: "Qwilr plugin"
+sidebarTitle: "Overview"
+description: "Create and publish Qwilr proposals, update quotes and taxes, and manage page event subscriptions."
+---
+
+Use **Qwilr** through Corsair: one client, typed API calls.
+
+Create a bearer token in Qwilr API Settings. The [public API](https://docs.qwilr.com/api-reference) works against the live account. Create a draft with a template ID or saved blocks and check it before publishing. Supplying blocks on update replaces existing page content.
+Pass nextCursor back as cursor until it is null. Supply status, tags and expand as arrays.
+Register each page event separately with subscriptions.create and an HTTPS targetUrl. Qwilr documents no signature for these deliveries. Use an external receiver that authenticates the source and checks the page with pages.get before acting. This plugin manages subscriptions only.
+Store each API key on its account. The key option only applies when the SDK confirms the default tenant has no explicit account. Use readonly mode to block changes. For a held operation, share the confirmation URL with an approver and wait for a decision before continuing.
+
+**What you get:**
+
+- 14 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/qwilr better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/qwilr better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/qwilr better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/qwilr better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { qwilr } from '@corsair-dev/qwilr';
+
+export const corsair = createCorsair({
+	plugins: [
+		qwilr({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Store the Qwilr API key before the first call: `pnpm corsair setup --plugin=qwilr --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+
+```ts
+qwilr({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'qwilr',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**`pages.list`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.qwilr.api.pages.list({
+	limit: 10,
+	status: ['draft', 'live'],
+	expand: ['metadata'],
+});
+```
+
+
+**`pages.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.qwilr.api.pages.create({ name: 'Pilot', templateId: 'aaaaaaaaaaaaaaaaaaaaaaaa', published: false });
+```
+
+
+See the full list on the [API](/plugins/qwilr/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/qwilr/api">
+    Every `qwilr.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

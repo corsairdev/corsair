@@ -26,7 +26,7 @@ export async function list(
 ): Promise<GoalsListResponse> {
 	const response = await makeClickupRequest<GoalsListResponse>(
 		`team/${input.team_id}/goal`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -45,7 +45,7 @@ export async function get(
 ): Promise<GoalsGetResponse> {
 	const response = await makeClickupRequest<GoalsGetResponse>(
 		`goal/${input.goal_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET' },
 	);
 
@@ -65,7 +65,7 @@ export async function create(
 	const { team_id, ...body } = input;
 	const response = await makeClickupRequest<GoalsCreateResponse>(
 		`team/${team_id}/goal`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -85,7 +85,7 @@ export async function update(
 	const { goal_id, ...body } = input;
 	const response = await makeClickupRequest<GoalsUpdateResponse>(
 		`goal/${goal_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -104,7 +104,7 @@ export async function deleteFn(
 ): Promise<GoalsDeleteResponse> {
 	const response = await makeClickupRequest<GoalsDeleteResponse>(
 		`goal/${input.goal_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
@@ -124,7 +124,7 @@ export async function keyResultsCreate(
 	const { goal_id, ...body } = input;
 	const response = await makeClickupRequest<KeyResultsCreateResponse>(
 		`goal/${goal_id}/key_result`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', body },
 	);
 
@@ -144,7 +144,7 @@ export async function keyResultsUpdate(
 	const { key_result_id, ...body } = input;
 	const response = await makeClickupRequest<KeyResultsUpdateResponse>(
 		`key_result/${key_result_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', body },
 	);
 
@@ -163,7 +163,7 @@ export async function keyResultsDelete(
 ): Promise<KeyResultsDeleteResponse> {
 	const response = await makeClickupRequest<KeyResultsDeleteResponse>(
 		`key_result/${input.key_result_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'DELETE' },
 	);
 
