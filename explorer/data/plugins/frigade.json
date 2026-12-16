@@ -1,0 +1,632 @@
+{
+  "id": "frigade",
+  "displayName": "Frigade",
+  "description": "Manage Frigade Engage flows, progress, users, groups and tracking events.",
+  "npmPackageName": "@corsair-dev/frigade",
+  "authTypes": ["api_key"],
+  "counts": {
+    "api": 12,
+    "webhooks": 5,
+    "db": 0
+  },
+  "category": "developer",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "frigade.api.flows.delete",
+      "shortPath": "flows.delete",
+      "description": "Delete a flow by numeric ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "numericFlowId",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "204"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.flows.get",
+      "shortPath": "flows.get",
+      "description": "Read one flow by slug.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "targetingLogic",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.flows.list",
+      "shortPath": "flows.list",
+      "description": "List flows with their slugs and numeric IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number, slug: string, name?: string | null, status?: string | null, data?: string | null, type?: string | null, version?: number | null, targetingLogic?: string | null, createdAt?: string | null, modifiedAt?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.flows.update",
+      "shortPath": "flows.update",
+      "description": "Change flow content, targeting or availability.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "numericFlowId",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, data?: string, description?: string, targetingLogic?: string, type?: ANNOUNCEMENT | BANNER | CARD | CHECKLIST | CUSTOM | FORM | SURVEY | TOUR, active?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "slug",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "version",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "targetingLogic",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.flowStates.get",
+      "shortPath": "flowStates.get",
+      "description": "Read flow eligibility and progress for a user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eligibleFlows",
+            "optional": false,
+            "type": "{ flowSlug: string, flowName?: string | null, flowType?: string | null, version?: number | null, $state?: { completed?: boolean | null, started?: boolean | null, skipped?: boolean | null, visible?: boolean | null, lastActionAt?: string | null, flowResponses?: { flowSlug: string, stepId?: string | null, actionType: string, createdAt: string }[] | null, currentStepId?: string | null, currentStepIndex?: number | null } | null, data?: { steps?: { id: string, $state?: { completed?: boolean | null, started?: boolean | null, skipped?: boolean | null, visible?: boolean | null, lastActionAt?: string | null, flowResponses?: { flowSlug: string, stepId?: string | null, actionType: string, createdAt: string }[] | null, blocked?: boolean | null } | null }[] | null } | null }[]"
+          },
+          {
+            "key": "ineligibleFlows",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.flowStates.update",
+      "shortPath": "flowStates.update",
+      "description": "Record a user action on a flow or step.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ userId: string, groupId?: string, flowSlug: string, stepId?: string, data?: string, actionType: STARTED_STEP | COMPLETED_STEP | SKIPPED_STEP | NOT_STARTED_STEP | STARTED_FLOW | COMPLETED_FLOW | SKIPPED_FLOW | NOT_STARTED_FLOW }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eligibleFlows",
+            "optional": false,
+            "type": "{ flowSlug: string, flowName?: string | null, flowType?: string | null, version?: number | null, $state?: { completed?: boolean | null, started?: boolean | null, skipped?: boolean | null, visible?: boolean | null, lastActionAt?: string | null, flowResponses?: { flowSlug: string, stepId?: string | null, actionType: string, createdAt: string }[] | null, currentStepId?: string | null, currentStepIndex?: number | null } | null, data?: { steps?: { id: string, $state?: { completed?: boolean | null, started?: boolean | null, skipped?: boolean | null, visible?: boolean | null, lastActionAt?: string | null, flowResponses?: { flowSlug: string, stepId?: string | null, actionType: string, createdAt: string }[] | null, blocked?: boolean | null } | null }[] | null } | null }[]"
+          },
+          {
+            "key": "ineligibleFlows",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete a group by external ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Read a group and its membership count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trackingEvents",
+            "optional": true,
+            "type": "{ event: string }[] | null"
+          },
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "membersCount",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.groups.upsert",
+      "shortPath": "groups.upsert",
+      "description": "Create or update a group and optionally append tracking events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ properties?: Record<string, JsonValue>, events?: { event: string, properties?: Record<string, JsonValue> }[], groupId: string, userId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "201"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete a user by external ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "foreignId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "200"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.users.get",
+      "shortPath": "users.get",
+      "description": "Look up a user and their flow history.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "foreignId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modifiedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trackingEvents",
+            "optional": true,
+            "type": "{ event: string }[] | null"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "isGuest",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "userFlowStates",
+            "optional": true,
+            "type": "{ flowSlug: string, flowState: string, flowResponses?: { flowSlug: string, stepId?: string | null, actionType: string, createdAt: string }[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "frigade.api.users.upsert",
+      "shortPath": "users.upsert",
+      "description": "Create or update a user and optionally append tracking events.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ properties?: Record<string, JsonValue>, events?: { event: string, properties?: Record<string, JsonValue> }[], userId: string, bootstrapFlowStates?: boolean, linkGuestId?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "201"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "frigade.webhooks.flowResponse.completedFlow",
+      "shortPath": "flowResponse.completedFlow",
+      "description": "A user completed a flow.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "flowResponse.completedFlow"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, flowId: string, flowSlug: string, actionType: COMPLETED_FLOW, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean }"
+          }
+        ]
+      },
+      "responseType": "{ type: flowResponse.completedFlow, data: { id: string, flowId: string, flowSlug: string, actionType: COMPLETED_FLOW, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean } }",
+      "usageExample": "frigade({\n    webhookHooks: {\n        flowResponse: {\n            completedFlow: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "frigade.webhooks.flowResponse.completedStep",
+      "shortPath": "flowResponse.completedStep",
+      "description": "A user completed a step.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "flowResponse.completedStep"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, flowId: string, flowSlug: string, actionType: COMPLETED_STEP, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean }"
+          }
+        ]
+      },
+      "responseType": "{ type: flowResponse.completedStep, data: { id: string, flowId: string, flowSlug: string, actionType: COMPLETED_STEP, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean } }",
+      "usageExample": "frigade({\n    webhookHooks: {\n        flowResponse: {\n            completedStep: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "frigade.webhooks.flowResponse.skippedFlow",
+      "shortPath": "flowResponse.skippedFlow",
+      "description": "A user skipped a flow.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "flowResponse.skippedFlow"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, flowId: string, flowSlug: string, actionType: SKIPPED_FLOW, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean }"
+          }
+        ]
+      },
+      "responseType": "{ type: flowResponse.skippedFlow, data: { id: string, flowId: string, flowSlug: string, actionType: SKIPPED_FLOW, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean } }",
+      "usageExample": "frigade({\n    webhookHooks: {\n        flowResponse: {\n            skippedFlow: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "frigade.webhooks.flowResponse.startedFlow",
+      "shortPath": "flowResponse.startedFlow",
+      "description": "A user started a flow.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "flowResponse.startedFlow"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, flowId: string, flowSlug: string, actionType: STARTED_FLOW, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean }"
+          }
+        ]
+      },
+      "responseType": "{ type: flowResponse.startedFlow, data: { id: string, flowId: string, flowSlug: string, actionType: STARTED_FLOW, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean } }",
+      "usageExample": "frigade({\n    webhookHooks: {\n        flowResponse: {\n            startedFlow: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "frigade.webhooks.flowResponse.startedStep",
+      "shortPath": "flowResponse.startedStep",
+      "description": "A user started a step.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "flowResponse.startedStep"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, flowId: string, flowSlug: string, actionType: STARTED_STEP, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean }"
+          }
+        ]
+      },
+      "responseType": "{ type: flowResponse.startedStep, data: { id: string, flowId: string, flowSlug: string, actionType: STARTED_STEP, createdAt: string, stepId?: string | null, blocked?: boolean, hidden?: boolean } }",
+      "usageExample": "frigade({\n    webhookHooks: {\n        flowResponse: {\n            startedStep: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

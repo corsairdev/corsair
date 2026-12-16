@@ -5,7 +5,7 @@ export const responses = {
 	profile: z.looseObject({
 		data: z
 			.looseObject({
-				id: z.looseObject({}).nullish(),
+				id: z.string().nullish(),
 			})
 			.nullish(),
 		meta: z

@@ -31,10 +31,6 @@ const MCP_PROTOCOL_VERSION = '2025-06-18';
 // than core's 20 s default.
 const REQUEST_TIMEOUT_MS = 60_000;
 
-// Provider text tells an agent what to change ("Tool x not found", "Searching
-// transcripts is only available to paid Granola tiers"), so it is kept, capped.
-const MAX_ERROR_TEXT = 500;
-
 const RPC_ID = 1;
 
 type JsonRpcReply = {
@@ -46,9 +42,22 @@ type JsonRpcReply = {
 	error?: { code?: number; message?: string };
 };
 
-function describe(prefix: string, text: string | undefined): string {
-	const detail = text?.replace(/\s+/g, ' ').trim().slice(0, MAX_ERROR_TEXT);
-	return detail ? `${prefix}: ${detail}` : prefix;
+// Provider messages can quote a transcript line, note text or a search query.
+// Only expose fixed guidance and the numeric JSON-RPC code to callers and logs.
+function describe(prefix: string, toolName: string, text?: string): string {
+	if (toolName === 'create_meeting_note_from_transcript') {
+		return (
+			prefix +
+			'. Check the speaker and timestamp format and split long transcripts into parts of at most 100,000 characters.'
+		);
+	}
+	if (
+		typeof text === 'string' &&
+		/only available to paid Granola tiers/i.test(text)
+	) {
+		return prefix + '. This operation requires a paid Granola plan.';
+	}
+	return prefix;
 }
 
 function isRpcReply(value: unknown): value is JsonRpcReply {
@@ -130,7 +139,7 @@ export async function callGranolaMcpTool(
 
 	if (reply.error) {
 		throw new GranolaMcpAPIError(
-			describe('Granola MCP request failed', reply.error.message),
+			describe('Granola MCP request failed', toolName, reply.error.message),
 			typeof reply.error.code === 'number'
 				? String(reply.error.code)
 				: undefined,
@@ -149,7 +158,11 @@ export async function callGranolaMcpTool(
 			.map((block) => block.text)
 			.join(' ');
 		throw new GranolaMcpAPIError(
-			describe(`Granola MCP tool ${toolName} reported an error`, text),
+			describe(
+				`Granola MCP tool ${toolName} reported an error`,
+				toolName,
+				text,
+			),
 		);
 	}
 	return result;

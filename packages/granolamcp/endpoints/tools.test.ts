@@ -2,6 +2,7 @@ import { logEventFromContext } from 'corsair/core';
 import type { GranolaMcpContext } from '../index';
 import { granolaMcpEndpointsNested } from './index';
 import type { GranolaMcpEndpointInputs } from './types';
+import { MeetingsCreateFromTranscriptInputSchema } from './types';
 
 jest.mock('corsair/core', () => {
 	const actual = jest.requireActual('corsair/core') as Record<string, unknown>;
@@ -233,4 +234,20 @@ describe('input passthrough', () => {
 		const body = JSON.parse(String(fetchMock.mock.calls[0]![1]?.body));
 		expect(body.params.arguments).toEqual({ query: 'x', future_param: true });
 	});
+});
+
+it('accepts up to 100,000 characters per transcript part', () => {
+	const input = {
+		...cases['meetings.createFromTranscript'].valid,
+		transcript: 'a'.repeat(100_000),
+	};
+	expect(MeetingsCreateFromTranscriptInputSchema.safeParse(input).success).toBe(
+		true,
+	);
+	expect(
+		MeetingsCreateFromTranscriptInputSchema.safeParse({
+			...input,
+			transcript: input.transcript + 'a',
+		}).success,
+	).toBe(false);
 });

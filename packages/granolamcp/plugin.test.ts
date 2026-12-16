@@ -118,7 +118,7 @@ describe('granolamcp OAuth', () => {
 
 	it("declares Granola's MCP authorization server with PKCE and a registered redirect", () => {
 		expect(granolamcp().oauthConfig).toEqual({
-			providerName: 'Granola',
+			providerName: 'Granola MCP',
 			authUrl: 'https://mcp-auth.granola.ai/oauth2/authorize',
 			tokenUrl: 'https://mcp-auth.granola.ai/oauth2/token',
 			scopes: ['openid', 'offline_access'],
@@ -139,9 +139,11 @@ describe('granolamcp keyBuilder', () => {
 		plugin: ReturnType<typeof granolamcp>,
 		authType: string,
 		source: 'endpoint' | 'webhook' = 'endpoint',
+		tenantId = 'default',
+		hasExplicitAccount = false,
 	) =>
 		(plugin.keyBuilder as KeyBuilder)(
-			{ authType, keys: {}, tenantId: 'default' } as never,
+			{ authType, keys: {}, tenantId, hasExplicitAccount } as never,
 			source,
 		);
 
@@ -151,6 +153,25 @@ describe('granolamcp keyBuilder', () => {
 		).resolves.toBe('static-token');
 		expect(getOAuthAccessToken).not.toHaveBeenCalled();
 	});
+
+	it.each([
+		['default', true],
+		['another-tenant', false],
+	] as const)(
+		'uses scoped credentials for tenant %s, explicit account %s',
+		async (tenant, explicit) => {
+			getOAuthAccessToken.mockResolvedValueOnce('scoped-token');
+			await expect(
+				build(
+					granolamcp({ key: 'default-token' }),
+					'oauth_2',
+					'endpoint',
+					tenant,
+					explicit,
+				),
+			).resolves.toBe('scoped-token');
+		},
+	);
 
 	it('gets an oauth_2 token from core, which refreshes it at the Granola token URL', async () => {
 		getOAuthAccessToken.mockResolvedValueOnce('access-token');

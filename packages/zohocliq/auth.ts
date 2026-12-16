@@ -9,6 +9,7 @@ const REGION_DOMAIN = {
 	cn: 'com.cn',
 	uk: 'uk',
 	sg: 'sg',
+	ae: 'ae',
 } as const;
 
 const REGION_ACCOUNTS_DOMAIN: Record<ZohoCliqRegion, string> = {
@@ -22,6 +23,7 @@ const REGION_ACCOUNTS_DOMAIN: Record<ZohoCliqRegion, string> = {
 	cn: 'accounts.zoho.com.cn',
 	uk: 'accounts.zoho.uk',
 	sg: 'accounts.zoho.sg',
+	ae: 'accounts.zoho.ae',
 };
 
 export function zohocliqRegionFromApiDomain(

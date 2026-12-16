@@ -2,6 +2,7 @@
 title: "Zoho Cliq API: Messages"
 sidebarTitle: "Messages"
 description: "Zoho Cliq API reference for Messages: 8 `zohocliq.api.*` operations with input and output types."
+robots: "noindex"
 ---
 
 <Info>
@@ -241,7 +242,7 @@ await corsair.zohocliq.api.messages.forward({
 
 `messages.list`
 
-Search Messages in Zoho Cliq.
+Search messages in Zoho Cliq by text, chat, sender, file and time range. from_time and to_time take epoch milliseconds or an ISO 8601 date-time; pass next_token back as returned for the next page.
 
 **Risk:** `read`
 
@@ -255,7 +256,7 @@ await corsair.zohocliq.api.messages.list({});
 |------|------|----------|-------------|
 | `query` | `string` | No | Full-text search query to match message content. Supports keywords and phrases (in quotes)&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: 1000 characters. |
 | `limit` | `number` | No | Maximum number of messages to return per page. Default is 50, maximum allowed is 50. |
-| `next_token` | `number` | No | Pagination cursor returned from a previous response. Pass the &lt;code&gt;next_token&lt;/code&gt; value exactly as received to fetch the next page. This value is a 64-bit integer cursor. |
+| `next_token` | `string \| number` | No | Pagination cursor returned from a previous response. Pass the &lt;code&gt;next_token&lt;/code&gt; value exactly as received to fetch the next page. Zoho documents a 64-bit integer cursor but sends it as a string; either form is accepted. |
 | `from_user_ids` | `string` | No | Filter by sender ZUIDs. Provide a comma-separated list of user IDs to restrict results to messages sent by specific users.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
 | `to_user_ids` | `string` | No | Filter by recipient ZUIDs. Provide a comma-separated list of user IDs to restrict results to messages sent to specific users.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
 | `mentioned_user_ids` | `string` | No | Filter messages that mention specific users. Provide a comma-separated list of user IDs to find messages that contain mentions of those users.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
@@ -265,8 +266,8 @@ await corsair.zohocliq.api.messages.list({});
 | `channel_type` | `string` | No | Filter by channel type when searching within channels. Comma-separated list in one string, for example &lt;code&gt;team,external&lt;/code&gt;.&lt;br&gt; &lt;b&gt;Allowed values:&lt;/b&gt;&lt;br&gt; &lt;ul&gt; &lt;li&gt;&lt;code&gt;personal&lt;/code&gt;: Returns personal channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;organisation&lt;/code&gt;: Returns organisation channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;team&lt;/code&gt;: Returns team channels.&lt;/li&gt; &lt;li&gt;&lt;code&gt;external&lt;/code&gt;: Returns external channels.&lt;/li&gt; &lt;/ul&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;4&lt;/code&gt; |
 | `team_ids` | `string` | No | Filter by team IDs when searching within team channels. Provide a comma-separated list of team IDs to restrict results to channels associated with specific teams.&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;5&lt;/code&gt; |
 | `include_allowed_channels` | `boolean` | No | When true, include messages from channels that the user has access to, even if they are not explicitly listed in the chat_ids parameter. This allows users to find relevant messages in channels they are part of without needing to specify each channel ID. |
-| `from_time` | `string` | No | Start of the date range for the search. Accepts epoch time in milliseconds (Long) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; format (e.g., 2024-01-01T00:00:00Z). Messages sent at or after this time will be included in the results. |
-| `to_time` | `string` | No | End of the date range for the search. Accepts epoch time in milliseconds (Long) or &lt;a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank"&gt;ISO 8601&lt;/a&gt; format (e.g., 2024-01-01T00:00:00Z). Note: from_time must be earlier than to_time, otherwise the request fails. |
+| `from_time` | `number \| string` | No | Start of the date range for the search, in epoch milliseconds (for example &lt;code&gt;1797292800000&lt;/code&gt;). Corsair also takes an ISO 8601 date or date-time (for example &lt;code&gt;2026-12-15T00:00:00Z&lt;/code&gt;) and sends it as epoch milliseconds; a date-time without an offset is read as UTC. Messages sent at or after this time will be included in the results. |
+| `to_time` | `number \| string` | No | End of the date range for the search, in epoch milliseconds (for example &lt;code&gt;1797292800000&lt;/code&gt;). Corsair also takes an ISO 8601 date or date-time (for example &lt;code&gt;2026-12-15T00:00:00Z&lt;/code&gt;) and sends it as epoch milliseconds; a date-time without an offset is read as UTC. Note: from_time must be earlier than to_time, otherwise the request fails. |
 | `file_name` | `string` | No | Match by file name for messages that contain attachments. Supports partial matches and wildcards (e.g., "report*" to match "report_Q1.pdf"). Accepts a comma-separated list of file names.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt; |
 | `file_type` | `string` | No | Filter by file type for messages that contain attachments. Provide a comma-separated list of MIME types (e.g., &lt;code&gt;image/png&lt;/code&gt;, &lt;code&gt;application/pdf&lt;/code&gt;) to find messages with specific types of attached files.&lt;br&gt; &lt;b&gt;Maximum length&lt;/b&gt;: &lt;code&gt;500&lt;/code&gt; characters&lt;br&gt; &lt;b&gt;Maximum items&lt;/b&gt;: &lt;code&gt;10&lt;/code&gt; |
 | `file_content_query` | `string` | No | Full-text search query to match the content of attached files. This allows you to find messages based on the text within attachments, such as documents or PDFs. Supports keywords, phrases (in quotes), and boolean operators (AND, OR, NOT).&lt;br&gt; &lt;b&gt;Maximum length:&lt;/b&gt; 500 characters. |
@@ -283,7 +284,7 @@ await corsair.zohocliq.api.messages.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `messages` | `object[] \| null` | No | List of messages matching the search criteria. |
-| `next_token` | `number \| null` | No | Pass this in the next request to fetch the following page of results. Absent when there are no more results. |
+| `next_token` | `string \| number \| null` | No | Pass this in the next request to fetch the following page of results. Absent when there are no more results. Zoho documents a 64-bit integer but sends it as a string. |
 | `matched_search_value` | `string \| null` | No | The query value that was searched. Included when query was provided. |
 
 <AccordionGroup>

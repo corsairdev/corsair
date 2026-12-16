@@ -138,7 +138,7 @@ pnpm add @corsair-dev/square
 
 ## Auth
 
-Auth: API key, OAuth 2.0 (default API key). Set `authType` on the plugin factory to pick one.
+Auth: API key, OAuth 2.0, Managed OAuth (default API key). Set `authType` on the plugin factory to pick one. Managed OAuth signs in through Corsair's production Square app, so it doesn't work with `environment: 'sandbox'`.
 
 ## Webhooks
 

@@ -3,6 +3,27 @@ import { makeMondayRequest } from '../client';
 import type { MondayEndpoints } from '../index';
 import type { MondayEndpointOutputs } from './types';
 
+type ColumnValueWithColumn = {
+	title?: string;
+	column?: { title?: string | null } | null;
+};
+
+/**
+ * monday's API no longer has `title` on a column value (it moved to
+ * `column { title }`); copy it back so callers keep reading `title`.
+ */
+function withColumnTitles(
+	items: Array<{ column_values?: ColumnValueWithColumn[] }> | undefined,
+): void {
+	for (const item of items ?? []) {
+		for (const value of item.column_values ?? []) {
+			const title = value.column?.title;
+			if (value.title === undefined && typeof title === 'string')
+				value.title = title;
+		}
+	}
+}
+
 export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 	const result = await makeMondayRequest<MondayEndpointOutputs['itemsList']>(
 		`query($boardId: ID!, $limit: Int, $cursor: String) {
@@ -21,7 +42,9 @@ export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 						}
 						column_values {
 							id
-							title
+							column {
+								title
+							}
 							text
 							value
 							type
@@ -30,7 +53,7 @@ export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			limit: input.limit,
@@ -44,6 +67,8 @@ export const list: MondayEndpoints['itemsList'] = async (ctx, input) => {
 		{ ...input },
 		'completed',
 	);
+	for (const board of result.boards ?? [])
+		withColumnTitles(board.items_page?.items);
 	return result;
 };
 
@@ -65,18 +90,21 @@ export const get: MondayEndpoints['itemsGet'] = async (ctx, input) => {
 				}
 				column_values {
 					id
-					title
+					column {
+						title
+					}
 					text
 					value
 					type
 				}
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ itemId: input.item_id },
 	);
 
 	await logEventFromContext(ctx, 'monday.items.get', { ...input }, 'completed');
+	withColumnTitles(result.items);
 	return result;
 };
 
@@ -88,7 +116,7 @@ export const create: MondayEndpoints['itemsCreate'] = async (ctx, input) => {
 				name
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			itemName: input.item_name,
@@ -113,7 +141,7 @@ export const update: MondayEndpoints['itemsUpdate'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			boardId: input.board_id,
 			itemId: input.item_id,
@@ -138,7 +166,7 @@ export const move: MondayEndpoints['itemsMove'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{
 			itemId: input.item_id,
 			groupId: input.group_id,
@@ -161,7 +189,7 @@ export const archive: MondayEndpoints['itemsArchive'] = async (ctx, input) => {
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ itemId: input.item_id },
 	);
 
@@ -184,7 +212,7 @@ export const deleteitem: MondayEndpoints['itemsDelete'] = async (
 				id
 			}
 		}`,
-		ctx.key,
+		ctx,
 		{ itemId: input.item_id },
 	);
 

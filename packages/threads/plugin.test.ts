@@ -42,6 +42,7 @@ describe('threads plugin', () => {
 		expect(plugin.authConfig).toEqual({
 			api_key: {},
 			oauth_2: { account: ['token_fingerprint'] },
+			managed: {},
 		});
 	});
 

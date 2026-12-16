@@ -1,4 +1,4 @@
-import { resolveIntegrationAccountIds } from '../core/account-lookup';
+import { clientCanRunAs } from '../core/account-lookup';
 import { BaseProviders } from '../core/constants';
 import { tryGetCorsairInternal } from '../core/utils/corsair-instance';
 import type {
@@ -68,25 +68,6 @@ type CorsairInstance = Record<string, PluginWithWebhooks | undefined> & {
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
-
-/**
- * Whether the handler can run as this account. A single-tenant client cannot be
- * bound to one: it always runs as the first `default` account (findAccountRow).
- */
-async function clientCanRunAs(
-	corsair: CorsairInstance,
-	pluginId: string,
-	accountId: string,
-): Promise<boolean> {
-	const database = tryGetCorsairInternal(corsair)?.database;
-	if (corsair.withTenant || !database) return true;
-	const first = await resolveIntegrationAccountIds({
-		database,
-		integrationName: pluginId,
-		tenantId: 'default',
-	}).catch(() => undefined);
-	return first?.accountId === accountId;
-}
 
 /**
  * Checks if a value is a bound webhook object with match and handler.

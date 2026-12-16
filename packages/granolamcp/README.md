@@ -1,6 +1,6 @@
 # @corsair-dev/granolamcp
 
-Granola MCP plugin for Corsair — speaks Granola's official MCP server (https://mcp.granola.ai/mcp) over Streamable HTTP JSON-RPC, with OAuth sign-in.
+Sign in with any Granola account to use [Granola MCP](https://www.granola.ai/mcp). Free accounts can read their own notes from the last 30 days. For API keys, webhooks and workspace administration on Business or Enterprise, use [Granola](https://docs.corsair.dev/plugins/granola/overview).
 
 ## Install
 
@@ -35,7 +35,7 @@ pnpm add @corsair-dev/granolamcp
 
 ## Auth
 
-Auth: OAuth 2.0, Managed OAuth (default OAuth 2.0). Set `authType` on the plugin factory to pick one.
+OAuth 2.0 with PKCE is the default. [Register a client](https://docs.corsair.dev/plugins/granolamcp/overview) for your exact callback URL and save its client ID and secret. Managed OAuth requires a separately configured Corsair app.
 
 ## Webhooks
 

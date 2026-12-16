@@ -13,6 +13,7 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
+import { resolveManagedAccessToken } from 'corsair/hub';
 import {
 	getValidHelpScoutAccessToken,
 	HELPSCOUT_AUTH_URL,
@@ -45,11 +46,13 @@ export type HelpScoutPluginOptions = {
 	 * `oauth_2` (default): the authorization-code flow through an OAuth app
 	 * (Corsair's, or your own registered in Hub); the refresh token renews the
 	 * 2-day access token.
+	 * `managed`: the same sign-in through Corsair's Help Scout app; Hub keeps
+	 * the app secret and renews the token.
 	 * `api_key`: the account's own Help Scout app. Store its App ID and App
 	 * Secret as `client_id` and `client_secret`; the plugin mints a 2-day
 	 * client-credentials token, keeps it in `api_key` and renews it.
 	 */
-	authType?: PickAuth<'oauth_2' | 'api_key'>;
+	authType?: PickAuth<'oauth_2' | 'api_key' | 'managed'>;
 	key?: string;
 	hooks?: InternalHelpScoutPlugin['hooks'];
 	errorHandlers?: CorsairErrorHandler;
@@ -685,6 +688,7 @@ export const helpScoutEndpointMeta = {
 // Help Scout has no API keys: apps get 2-day OAuth tokens, refreshed here.
 export const helpScoutAuthConfig = {
 	oauth_2: {},
+	managed: {},
 	api_key: {
 		// The account's own Help Scout app (Your Profile > My Apps): its App ID
 		// and App Secret mint client-credentials tokens for the account that
@@ -755,6 +759,9 @@ export function helpscout<const T extends HelpScoutPluginOptions>(
 			if (options.key) return options.key;
 			if (ctx.authType === 'api_key') {
 				return ownAppAccessToken(ctx);
+			}
+			if (ctx.authType === 'managed') {
+				return resolveManagedAccessToken(ctx, 'helpscout');
 			}
 			if (!ctx.keys || ctx.authType !== 'oauth_2') {
 				throw new AuthMissingError('helpscout', 'oauth_2');

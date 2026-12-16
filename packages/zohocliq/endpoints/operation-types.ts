@@ -1621,8 +1621,8 @@ export type ZohoCliqMessagesSearchMessagesResponse = {
 		/** For thread messages - the state of the thread. */
 		thread_state?: string | null;
 	}> | null;
-	/** Pass this in the next request to fetch the following page of results. Absent when there are no more results. */
-	next_token?: number | null;
+	/** Pass this in the next request to fetch the following page of results. Absent when there are no more results. Zoho documents a 64-bit integer but sends it as a string. */
+	next_token?: string | number | null;
 	/** The query value that was searched. Included when query was provided. */
 	matched_search_value?: string | null;
 };
@@ -2301,10 +2301,10 @@ export type ZohoCliqOperationInputs = {
 		search?: string;
 		/** Pagination cursor from the previous response.<br> <b>Maximum length</b>: <code>250</code> */
 		next_token?: string;
-		/** Start of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds */
-		from_time?: number;
-		/** End of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds */
-		to_time?: number;
+		/** Start of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds. Corsair also takes an ISO 8601 date or date-time and sends it as epoch milliseconds; a date-time without an offset is read as UTC. */
+		from_time?: number | string;
+		/** End of the time range.<br> <b>Format</b>: <code>int64</code><br> <b>Unit</b>: Epoch milliseconds. Corsair also takes an ISO 8601 date or date-time and sends it as epoch milliseconds; a date-time without an offset is read as UTC. */
+		to_time?: number | string;
 		/** Maximum number of results per page.<br> <b>Default</b>: <code>50</code><br> <b>Maximum</b>: <code>50</code> */
 		limit?: number;
 	};
@@ -3686,9 +3686,9 @@ export type ZohoCliqOperationInputs = {
 	};
 	'mentions.list': {
 		/** <ul> <li>Return mentions created after this epoch time (ms).</li> <li>By default, mentions from the last 30 days are returned.</li> <li>If both <code>from_time</code> and <code>to_time</code> are provided, the API will return mentions created within that time range.</li> </ul> <b>Example:</b>… */
-		from_time?: number;
+		from_time?: number | string;
 		/** <ul> <li>Return mentions created before this epoch time (ms).</li> <li>By default, mentions up to the current time are returned.</li> <li>If both <code>from_time</code> and <code>to_time</code> are provided, the API will return mentions created within that time range.</li> </ul> <b>Example:</b>… */
-		to_time?: number;
+		to_time?: number | string;
 		/** Maximum number of mentions to return in the response.<br> <ul> <li>Default value is 25 if not specified.</li> <li>Maximum allowed value is 100.</li> <li>If the total number of mentions exceeds this limit, a pagination token will be provided in the response to fetch the next set of results.</li>… */
 		limit?: number;
 		/** Pagination token to retrieve the next set of mentions when the total number exceeds the specified limit. This token is provided in the response when there are more mentions to fetch. */
@@ -3861,8 +3861,8 @@ export type ZohoCliqOperationInputs = {
 		query?: string;
 		/** Maximum number of messages to return per page. Default is 50, maximum allowed is 50. */
 		limit?: number;
-		/** Pagination cursor returned from a previous response. Pass the <code>next_token</code> value exactly as received to fetch the next page. This value is a 64-bit integer cursor. */
-		next_token?: number;
+		/** Pagination cursor returned from a previous response. Pass the <code>next_token</code> value exactly as received to fetch the next page. Zoho documents a 64-bit integer cursor but sends it as a string; either form is accepted. */
+		next_token?: string | number;
 		/** Filter by sender ZUIDs. Provide a comma-separated list of user IDs to restrict results to messages sent by specific users.<br> <b>Maximum items</b>: <code>5</code> */
 		from_user_ids?: string;
 		/** Filter by recipient ZUIDs. Provide a comma-separated list of user IDs to restrict results to messages sent to specific users.<br> <b>Maximum items</b>: <code>5</code> */
@@ -3881,10 +3881,10 @@ export type ZohoCliqOperationInputs = {
 		team_ids?: string;
 		/** When true, include messages from channels that the user has access to, even if they are not explicitly listed in the chat_ids parameter. This allows users to find relevant messages in channels they are part of without needing to specify each channel ID. */
 		include_allowed_channels?: boolean;
-		/** Start of the date range for the search. Accepts epoch time in milliseconds (Long) or <a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank">ISO 8601</a> format (e.g., 2024-01-01T00:00:00Z). Messages sent at or after this time will be included in the results. */
-		from_time?: string;
-		/** End of the date range for the search. Accepts epoch time in milliseconds (Long) or <a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank">ISO 8601</a> format (e.g., 2024-01-01T00:00:00Z). Note: from_time must be earlier than to_time, otherwise the request fails. */
-		to_time?: string;
+		/** Start of the date range for the search, in epoch milliseconds (for example <code>1797292800000</code>). Corsair also takes an ISO 8601 date or date-time and sends it as epoch milliseconds; a date-time without an offset is read as UTC. Messages sent at or after this time will be included in the results. */
+		from_time?: number | string;
+		/** End of the date range for the search, in epoch milliseconds. Corsair also takes an ISO 8601 date or date-time and sends it as epoch milliseconds; a date-time without an offset is read as UTC. Note: from_time must be earlier than to_time, otherwise the request fails. */
+		to_time?: number | string;
 		/** Match by file name for messages that contain attachments. Supports partial matches and wildcards (e.g., "report*" to match "report_Q1.pdf"). Accepts a comma-separated list of file names.<br> <b>Maximum length</b>: <code>500</code> characters<br> <b>Maximum items</b>: <code>10</code> */
 		file_name?: string;
 		/** Filter by file type for messages that contain attachments. Provide a comma-separated list of MIME types (e.g., <code>image/png</code>, <code>application/pdf</code>) to find messages with specific types of attached files.<br> <b>Maximum length</b>: <code>500</code> characters<br> <b>Maximum… */
@@ -4729,9 +4729,9 @@ export type ZohoCliqOperationInputs = {
 			| 'follow_up'
 			| 'all';
 		/** <ul> <li>Lower bound timestamp for the time the message was starred.</li> <li>Accepts epoch milliseconds (for example, <code>1704067200000</code>) or <a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank">ISO 8601</a> datetime strings (for example,… */
-		from_time?: string;
+		from_time?: number | string;
 		/** <ul> <li>Upper bound timestamp for the time the message was starred.</li> <li>Accepts epoch milliseconds (for example, <code>1735689599999</code>) or <a href="https://en.wikipedia.org/wiki/ISO_8601" target="_blank">ISO 8601</a> datetime strings (for example,… */
-		to_time?: string;
+		to_time?: number | string;
 		/** Maximum number of starred messages to return in the response.<br> <b>Maximum limit</b>:50<br> <b>Default</b>:50<br> If the total number of starred messages exceeds this limit, a pagination token will be included in the response to retrieve the next page of results. */
 		limit?: number;
 		/** Opaque pagination token to retrieve the next page of results.<br> <b>Maximum length</b>: <code>200</code> characters<br> <ul> <li>This token is provided in the response when there are more results available than can fit in a single response.</li> <li>To retrieve the next page, include this token… */

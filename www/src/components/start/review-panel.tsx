@@ -37,7 +37,9 @@ export function ReviewPanel({ api }: { api: PassageApi }) {
 							)}
 						>
 							<ClientIcon domain={c.domain} size={16} />
-							<span className="min-w-0 flex-1">{c.name}</span>
+							<span className="min-w-0 flex-1" translate="no">
+								{c.name}
+							</span>
 							{on ? (
 								<Check />
 							) : (

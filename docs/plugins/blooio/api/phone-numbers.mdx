@@ -1,0 +1,335 @@
+---
+title: "Blooio API: Phone Numbers"
+sidebarTitle: "Phone Numbers"
+description: "Blooio API reference for Phone Numbers: 3 `blooio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Blooio API reference](/plugins/blooio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batchLookup
+
+`phoneNumbers.batchLookup`
+
+Batch phone number lookup.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.phoneNumbers.batchLookup({
+	body: {
+		numbers: ['+12025550123'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  numbers: string[],
+  enrich?: (portability | carrier | caller_name | enhanced_caller_name | caller_identity)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input: string,
+  valid: boolean,
+  error?: string,
+  possible?: boolean,
+  e164?: string,
+  national?: string,
+  international?: string,
+  country_calling_code?: string,
+  country?: string | null,
+  national_number?: string,
+  type?: string | null,
+  location?: {
+    city?: string,
+    region?: string,
+    region_name?: string
+  } | null,
+  area_code?: string,
+  exchange?: string,
+  area_code_region?: string,
+  portability?: {
+    ported?: boolean | null,
+    ported_date?: string | null,
+    line_type?: string | null,
+    lrn?: string | null,
+    ocn?: string | null,
+    spid?: string | null,
+    spid_carrier_name?: string | null,
+    city?: string | null,
+    state?: string | null
+  } | null,
+  carrier?: {
+    name?: string | null,
+    normalized_name?: string | null,
+    line_type?: string | null,
+    mobile_country_code?: string | null,
+    mobile_network_code?: string | null
+  } | null,
+  caller_name?: string | null,
+  enhanced_caller_name?: {
+    name?: string | null,
+    entity_type?: string | null
+  } | null,
+  caller_identity?: {
+    name?: string | null,
+    address?: {
+      street_line_1?: string | null,
+      street_line_2?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      postal_code?: string | null,
+      zip4?: string | null,
+      country_code?: string | null
+    } | null,
+    confidence_score?: number | null
+  } | null,
+  enriched_with?: (portability | carrier | caller_name | enhanced_caller_name | caller_identity)[],
+  enrichment_error?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookup
+
+`phoneNumbers.lookup`
+
+Look up a phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.phoneNumbers.lookup({
+	number: '+12025550123',
+	enrich: ['carrier', 'caller_name'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | Yes | — |
+| `enrich` | `(portability \| carrier \| caller_name \| enhanced_caller_name \| caller_identity)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input: string,
+  valid: boolean,
+  error?: string,
+  possible?: boolean,
+  e164?: string,
+  national?: string,
+  international?: string,
+  country_calling_code?: string,
+  country?: string | null,
+  national_number?: string,
+  type?: string | null,
+  location?: {
+    city?: string,
+    region?: string,
+    region_name?: string
+  } | null,
+  area_code?: string,
+  exchange?: string,
+  area_code_region?: string,
+  portability?: {
+    ported?: boolean | null,
+    ported_date?: string | null,
+    line_type?: string | null,
+    lrn?: string | null,
+    ocn?: string | null,
+    spid?: string | null,
+    spid_carrier_name?: string | null,
+    city?: string | null,
+    state?: string | null
+  } | null,
+  carrier?: {
+    name?: string | null,
+    normalized_name?: string | null,
+    line_type?: string | null,
+    mobile_country_code?: string | null,
+    mobile_network_code?: string | null
+  } | null,
+  caller_name?: string | null,
+  enhanced_caller_name?: {
+    name?: string | null,
+    entity_type?: string | null
+  } | null,
+  caller_identity?: {
+    name?: string | null,
+    address?: {
+      street_line_1?: string | null,
+      street_line_2?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      postal_code?: string | null,
+      zip4?: string | null,
+      country_code?: string | null
+    } | null,
+    confidence_score?: number | null
+  } | null,
+  enriched_with?: (portability | carrier | caller_name | enhanced_caller_name | caller_identity)[],
+  enrichment_error?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## lookupPhoneNumberPost
+
+`phoneNumbers.lookupPhoneNumberPost`
+
+Look up a phone number (POST).
+
+**Risk:** `read`
+
+```ts
+await corsair.blooio.api.phoneNumbers.lookupPhoneNumberPost({
+	body: { number: '+12025550123' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  number: string,
+  enrich?: (portability | carrier | caller_name | enhanced_caller_name | caller_identity)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  input: string,
+  valid: boolean,
+  error?: string,
+  possible?: boolean,
+  e164?: string,
+  national?: string,
+  international?: string,
+  country_calling_code?: string,
+  country?: string | null,
+  national_number?: string,
+  type?: string | null,
+  location?: {
+    city?: string,
+    region?: string,
+    region_name?: string
+  } | null,
+  area_code?: string,
+  exchange?: string,
+  area_code_region?: string,
+  portability?: {
+    ported?: boolean | null,
+    ported_date?: string | null,
+    line_type?: string | null,
+    lrn?: string | null,
+    ocn?: string | null,
+    spid?: string | null,
+    spid_carrier_name?: string | null,
+    city?: string | null,
+    state?: string | null
+  } | null,
+  carrier?: {
+    name?: string | null,
+    normalized_name?: string | null,
+    line_type?: string | null,
+    mobile_country_code?: string | null,
+    mobile_network_code?: string | null
+  } | null,
+  caller_name?: string | null,
+  enhanced_caller_name?: {
+    name?: string | null,
+    entity_type?: string | null
+  } | null,
+  caller_identity?: {
+    name?: string | null,
+    address?: {
+      street_line_1?: string | null,
+      street_line_2?: string | null,
+      city?: string | null,
+      state_code?: string | null,
+      postal_code?: string | null,
+      zip4?: string | null,
+      country_code?: string | null
+    } | null,
+    confidence_score?: number | null
+  } | null,
+  enriched_with?: (portability | carrier | caller_name | enhanced_caller_name | caller_identity)[],
+  enrichment_error?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

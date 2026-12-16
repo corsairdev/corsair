@@ -123,7 +123,9 @@ export function Swatch({
 			<div className="flex flex-1 flex-col gap-1 border-t border-border p-3">
 				<div className="flex items-baseline justify-between gap-2">
 					<span className="text-sm font-medium text-foreground">{name}</span>
-					<code className="text-[11px] text-muted-foreground">{token}</code>
+					<code translate="no" className="text-[11px] text-muted-foreground">
+						{token}
+					</code>
 				</div>
 				<p className="text-[13px] leading-snug text-muted-foreground">{role}</p>
 			</div>

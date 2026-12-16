@@ -243,7 +243,7 @@ export function granolamcp<const T extends GranolaMcpPluginOptions>(
 		// themselves at https://mcp-auth.granola.ai/oauth2/register (RFC 7591)
 		// with their redirect URIs, so the redirect must be the registered one.
 		oauthConfig: {
-			providerName: 'Granola',
+			providerName: 'Granola MCP',
 			authUrl: GRANOLA_OAUTH_AUTHORIZE_URL,
 			tokenUrl: GRANOLA_OAUTH_TOKEN_URL,
 			scopes: ['openid', 'offline_access'],
@@ -270,7 +270,12 @@ export function granolamcp<const T extends GranolaMcpPluginOptions>(
 			};
 		})(),
 		keyBuilder: async (ctx: GranolaMcpKeyBuilderContext, source) => {
-			if (source === 'endpoint' && options.key) {
+			if (
+				source === 'endpoint' &&
+				ctx.tenantId === 'default' &&
+				ctx.hasExplicitAccount === false &&
+				options.key
+			) {
 				return options.key;
 			}
 

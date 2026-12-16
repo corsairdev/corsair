@@ -1,0 +1,2189 @@
+---
+title: "Sequenzy API: Subscribers"
+sidebarTitle: "Subscribers"
+description: "Sequenzy API reference for Subscribers: 28 `sequenzy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sequenzy API reference](/plugins/sequenzy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`subscribers.addTag`
+
+Add tag to subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.addTag({
+	body: { tag: 'example', email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  tag: string,
+  customAttributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `tag` | `object \| null` | No | — |
+| `optIn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  tags?: string[] | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tag full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="optIn full type">
+
+```text
+{
+  required?: boolean | null,
+  emailQueued?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addTagsBulk
+
+`subscribers.addTagsBulk`
+
+Add several tags to one subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.addTagsBulk({
+	body: {
+		tags: ['example'],
+		email: 'customer@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  tags: string[],
+  customAttributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `tags` | `object \| null` | No | — |
+| `optIn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  tags?: string[] | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  added?: string[] | null,
+  created?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="optIn full type">
+
+```text
+{
+  required?: boolean | null,
+  emailQueued?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkAddSubscriberTags
+
+`subscribers.bulkAddSubscriberTags`
+
+Add tags to many subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.bulkAddSubscriberTags({
+	body: {
+		tags: ['example'],
+		emails: ['customer@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Supply 1 to 500 subscriber identifiers across emails, externalIds and subscriberIds.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[],
+  emails?: string[],
+  externalIds?: string[],
+  subscriberIds?: string[],
+  triggerAutomations?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `matched` | `number \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+| `unchanged` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `notFound` | `object \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+| `triggeredAutomations` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notFound full type">
+
+```text
+{
+  emails?: string[] | null,
+  externalIds?: string[] | null,
+  subscriberIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  subscriberId?: string | null,
+  email?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkRemoveSubscriberTags
+
+`subscribers.bulkRemoveSubscriberTags`
+
+Remove tags from many subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.bulkRemoveSubscriberTags({
+	body: {
+		tags: ['example'],
+		emails: ['customer@example.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Supply 1 to 500 subscriber identifiers across emails, externalIds and subscriberIds.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[],
+  emails?: string[],
+  externalIds?: string[],
+  subscriberIds?: string[],
+  triggerAutomations?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `tags` | `string[] \| null` | No | — |
+| `requested` | `number \| null` | No | — |
+| `matched` | `number \| null` | No | — |
+| `updated` | `number \| null` | No | — |
+| `unchanged` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `notFound` | `object \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+| `triggeredAutomations` | `boolean \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notFound full type">
+
+```text
+{
+  emails?: string[] | null,
+  externalIds?: string[] | null,
+  subscriberIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  subscriberId?: string | null,
+  email?: string | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkUpdate
+
+`subscribers.bulkUpdate`
+
+Bulk update existing subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.bulkUpdate({
+	body: {
+		subscribers: [{ email: 'customer@example.com', firstName: 'Alex' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subscribers: {
+    email?: string,
+    externalId?: string,
+    subscriberId?: string,
+    firstName?: string,
+    lastName?: string,
+    timezone?: string | null,
+    phone?: string | null,
+    phoneCountry?: string | null,
+    smsConsent?: boolean,
+    status?: active | not_subscribed | unsubscribed | bounced | complained,
+    tags?: string[],
+    customAttributes?: Record<string, JsonValue>,
+    customAttributesStrategy?: merge | replace,
+    onlyIfStatus?: (active | not_subscribed | unsubscribed | bounced)[]
+  }[],
+  customAttributesStrategy?: merge | replace,
+  onlyIfStatus?: (active | not_subscribed | unsubscribed | bounced)[],
+  triggerAutomations?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `total` | `number` | Yes | — |
+| `updated` | `number` | Yes | — |
+| `unchanged` | `number` | Yes | — |
+| `skipped` | `number` | Yes | — |
+| `notFound` | `number` | Yes | — |
+| `failed` | `number` | Yes | — |
+| `triggeredAutomations` | `boolean` | Yes | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  index: number,
+  email?: string | null,
+  externalId?: string | null,
+  subscriberId?: string | null,
+  success: boolean,
+  outcome: updated | unchanged | skipped | not_found | failed,
+  previousStatus?: active | not_subscribed | unsubscribed | bounced | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  reason?: status_mismatch | null,
+  error?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`subscribers.create`
+
+Create or update subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.create({
+	body: { email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  timezone?: string | null,
+  phone?: string | null,
+  phoneCountry?: string | null,
+  smsConsent?: boolean,
+  status?: active | not_subscribed | unsubscribed | bounced,
+  optInMode?: default | confirmed | double_opt_in,
+  tags?: string[],
+  lists?: string[],
+  customAttributes?: Record<string, JsonValue>,
+  enrollInSequences?: boolean,
+  enrollSequenceIds?: string[],
+  createdAt?: string,
+  duplicateStrategy?: skip | merge | overwrite
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequencesStarted` | `object[] \| null` | No | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `optIn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequencesStarted full type">
+
+```text
+{
+  id: string,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null,
+  created?: boolean | null,
+  updated?: boolean | null,
+  skipped?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="optIn full type">
+
+```text
+{
+  required?: boolean | null,
+  emailQueued?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubscriberNote
+
+`subscribers.createSubscriberNote`
+
+Create subscriber note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.createSubscriberNote({
+	email: 'customer@example.com',
+	body: { body: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id: string,
+  companyId?: string | null,
+  subscriberId?: string | null,
+  authorId?: string | null,
+  body?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  author?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSubscriberNoteByExternalId
+
+`subscribers.createSubscriberNoteByExternalId`
+
+Create subscriber note by external ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.createSubscriberNoteByExternalId({
+	externalId: 'example',
+	body: { body: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `note` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="note full type">
+
+```text
+{
+  id: string,
+  companyId?: string | null,
+  subscriberId?: string | null,
+  authorId?: string | null,
+  body?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  author?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`subscribers.delete`
+
+Delete subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.delete({ email: 'customer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteSubscriberByExternalId
+
+`subscribers.deleteSubscriberByExternalId`
+
+Delete subscriber by external ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.deleteSubscriberByExternalId({ externalId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteSubscriberByExternalIdPath
+
+`subscribers.deleteSubscriberByExternalIdPath`
+
+Delete subscriber by external ID path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.deleteSubscriberByExternalIdPath({ externalId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `deleted` | `boolean \| null` | No | — |
+
+
+
+---
+
+## deleteSubscriberNote
+
+`subscribers.deleteSubscriberNote`
+
+Delete subscriber note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.deleteSubscriberNote({ noteId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `noteId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+| `deleted` | `boolean \| null` | No | — |
+| `id` | `string` | Yes | — |
+| `subscriberId` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`subscribers.get`
+
+Get subscriber by email.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.get({ email: 'customer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `includeMachineEngagement` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `subscriber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null,
+  lists?: {
+    id: string,
+    name?: string | null,
+    description?: string | null,
+    isPrivate?: boolean | null,
+    subscribedAt?: string | null,
+    unsubscribedAt?: string | null
+  }[] | null,
+  sequenceEnrollments?: {
+    tokenId?: string | null,
+    sequenceId?: string | null,
+    sequenceName?: string | null,
+    sequenceStatus?: string | null,
+    enrollmentStatus?: string | null,
+    currentNodeId?: string | null,
+    currentNodeType?: string | null,
+    currentNodeLabel?: string | null,
+    scheduledFor?: string | null,
+    enteredAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  notes?: {
+    id: string,
+    companyId?: string | null,
+    subscriberId?: string | null,
+    authorId?: string | null,
+    body?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    author?: {
+      id: string,
+      name?: string | null,
+      email?: string | null
+    } | null
+  }[] | null,
+  emailStats?: {
+    sent?: number | null,
+    delivered?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    bounced?: number | null,
+    unsubscribed?: number | null,
+    complained?: number | null
+  } | null | null,
+  activity?: {
+    id: string,
+    eventType?: string | null,
+    eventTime?: string | null,
+    emailSendId?: string | null,
+    campaignId?: string | null,
+    clickedUrl?: string | null,
+    machine?: boolean | null,
+    engagementQuality?: human | machine | asset | null,
+    classificationReasons?: string[] | null,
+    bounceType?: string | null,
+    smsSendId?: string | null,
+    smsErrorCode?: string | null,
+    smsSegments?: number | null,
+    eventName?: string | null,
+    properties?: Record<string, JsonValue> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAccountInfo
+
+`subscribers.getAccountInfo`
+
+Get account info.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.getAccountInfo({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `account` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="account full type">
+
+```text
+{
+  companyId?: string | null,
+  companyName?: string | null,
+  apiKeyType?: company | personal | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriberByExternalId
+
+`subscribers.getSubscriberByExternalId`
+
+Get subscriber by external ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.getSubscriberByExternalId({ externalId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+| `includeMachineEngagement` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `subscriber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null,
+  lists?: {
+    id: string,
+    name?: string | null,
+    description?: string | null,
+    isPrivate?: boolean | null,
+    subscribedAt?: string | null,
+    unsubscribedAt?: string | null
+  }[] | null,
+  sequenceEnrollments?: {
+    tokenId?: string | null,
+    sequenceId?: string | null,
+    sequenceName?: string | null,
+    sequenceStatus?: string | null,
+    enrollmentStatus?: string | null,
+    currentNodeId?: string | null,
+    currentNodeType?: string | null,
+    currentNodeLabel?: string | null,
+    scheduledFor?: string | null,
+    enteredAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  notes?: {
+    id: string,
+    companyId?: string | null,
+    subscriberId?: string | null,
+    authorId?: string | null,
+    body?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    author?: {
+      id: string,
+      name?: string | null,
+      email?: string | null
+    } | null
+  }[] | null,
+  emailStats?: {
+    sent?: number | null,
+    delivered?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    bounced?: number | null,
+    unsubscribed?: number | null,
+    complained?: number | null
+  } | null | null,
+  activity?: {
+    id: string,
+    eventType?: string | null,
+    eventTime?: string | null,
+    emailSendId?: string | null,
+    campaignId?: string | null,
+    clickedUrl?: string | null,
+    machine?: boolean | null,
+    engagementQuality?: human | machine | asset | null,
+    classificationReasons?: string[] | null,
+    bounceType?: string | null,
+    smsSendId?: string | null,
+    smsErrorCode?: string | null,
+    smsSegments?: number | null,
+    eventName?: string | null,
+    properties?: Record<string, JsonValue> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSubscriberByExternalIdPath
+
+`subscribers.getSubscriberByExternalIdPath`
+
+Get subscriber by external ID path.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.getSubscriberByExternalIdPath({ externalId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+| `includeMachineEngagement` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `subscriber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null,
+  lists?: {
+    id: string,
+    name?: string | null,
+    description?: string | null,
+    isPrivate?: boolean | null,
+    subscribedAt?: string | null,
+    unsubscribedAt?: string | null
+  }[] | null,
+  sequenceEnrollments?: {
+    tokenId?: string | null,
+    sequenceId?: string | null,
+    sequenceName?: string | null,
+    sequenceStatus?: string | null,
+    enrollmentStatus?: string | null,
+    currentNodeId?: string | null,
+    currentNodeType?: string | null,
+    currentNodeLabel?: string | null,
+    scheduledFor?: string | null,
+    enteredAt?: string | null,
+    updatedAt?: string | null
+  }[] | null,
+  notes?: {
+    id: string,
+    companyId?: string | null,
+    subscriberId?: string | null,
+    authorId?: string | null,
+    body?: string | null,
+    createdAt?: string | null,
+    updatedAt?: string | null,
+    author?: {
+      id: string,
+      name?: string | null,
+      email?: string | null
+    } | null
+  }[] | null,
+  emailStats?: {
+    sent?: number | null,
+    delivered?: number | null,
+    opened?: number | null,
+    clicked?: number | null,
+    bounced?: number | null,
+    unsubscribed?: number | null,
+    complained?: number | null
+  } | null | null,
+  activity?: {
+    id: string,
+    eventType?: string | null,
+    eventTime?: string | null,
+    emailSendId?: string | null,
+    campaignId?: string | null,
+    clickedUrl?: string | null,
+    machine?: boolean | null,
+    engagementQuality?: human | machine | asset | null,
+    classificationReasons?: string[] | null,
+    bounceType?: string | null,
+    smsSendId?: string | null,
+    smsErrorCode?: string | null,
+    smsSegments?: number | null,
+    eventName?: string | null,
+    properties?: Record<string, JsonValue> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importSubscriberEvents
+
+`subscribers.importSubscriberEvents`
+
+Import events for many subscribers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.importSubscriberEvents({
+	body: {
+		events: [{ name: 'Weekly updates', eventId: 'example', email: 'customer@example.com' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Give each event a stable eventId and an email or externalId. An externalId alone must resolve to an existing subscriber.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  events: {
+    email?: string | null,
+    externalId?: string | null,
+    name: string,
+    properties?: Record<string, JsonValue>,
+    occurredAt?: string | null,
+    eventId: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `recorded` | `number \| null` | No | — |
+| `duplicates` | `number \| null` | No | — |
+| `failed` | `number \| null` | No | — |
+| `sideEffectFailed` | `number \| null` | No | — |
+| `subscribers` | `number \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+| `sideEffectFailures` | `object[] \| null` | No | — |
+| `error` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="failures full type">
+
+```text
+{
+  index?: number | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sideEffectFailures full type">
+
+```text
+{
+  index?: number | null,
+  stages?: string[] | null,
+  error?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`subscribers.list`
+
+List subscribers.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.list({ page: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `includeTotal` | `false` | No | — |
+| `status` | `active \| not_subscribed \| unsubscribed \| bounced \| all` | No | — |
+| `query` | `string` | No | — |
+| `email` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `attribute` | `string` | No | — |
+| `attributeOperator` | `is \| contains \| gt \| gte \| lt \| lte \| is_not_empty` | No | — |
+| `list` | `string` | No | — |
+| `listId` | `string` | No | — |
+| `listName` | `string` | No | — |
+| `segmentId` | `string` | No | — |
+| `unsubscribedAfter` | `string` | No | — |
+| `unsubscribedBefore` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `subscribers` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscribers full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  page?: number | null,
+  limit?: number | null,
+  total?: number | null,
+  totalPages?: number | null,
+  nextCursor?: string | null,
+  hasMore?: boolean | null,
+  orderBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriberAttributes
+
+`subscribers.listSubscriberAttributes`
+
+List subscriber attributes.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.listSubscriberAttributes({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeNested` | `true \| false` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `attributes` | `object[]` | Yes | — |
+| `sampledContacts` | `number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  key: string,
+  valueType: string | number | boolean,
+  isArray: boolean,
+  mixedTypes: boolean,
+  sampleValue: string | null,
+  sampledContacts: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriberNotes
+
+`subscribers.listSubscriberNotes`
+
+List subscriber notes.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.listSubscriberNotes({ email: 'customer@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `notes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id: string,
+  companyId?: string | null,
+  subscriberId?: string | null,
+  authorId?: string | null,
+  body?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  author?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSubscriberNotesByExternalId
+
+`subscribers.listSubscriberNotesByExternalId`
+
+List subscriber notes by external ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.listSubscriberNotesByExternalId({ externalId: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `notes` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  id: string,
+  companyId?: string | null,
+  subscriberId?: string | null,
+  authorId?: string | null,
+  body?: string | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  author?: {
+    id: string,
+    name?: string | null,
+    email?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewSubscriberSequences
+
+`subscribers.previewSubscriberSequences`
+
+Preview sequences for adding a subscriber.
+
+**Risk:** `read`
+
+```ts
+await corsair.sequenzy.api.subscribers.previewSubscriberSequences({
+	body: {
+		listIds: ['example'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listIds?: string[],
+  lists?: string[],
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequences` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sequences full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  trigger?: {
+    type?: contact_added | tag_added | contact_subscribed | null,
+    listId?: string | null,
+    listName?: string | null,
+    tagName?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`subscribers.removeTag`
+
+Remove tag from one subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.removeTag({
+	body: { tag: 'example', email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  tag: string,
+  firstName?: string,
+  lastName?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `subscriber` | `object \| null` | No | — |
+| `tag` | `object \| null` | No | — |
+| `subscriberFound` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  tags?: string[] | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tag full type">
+
+```text
+{
+  name: string,
+  removed?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerEvent
+
+`subscribers.triggerEvent`
+
+Trigger event for subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.triggerEvent({
+	body: { event: 'example', email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  event: string,
+  properties?: Record<string, JsonValue>,
+  customAttributes?: Record<string, JsonValue>,
+  occurredAt?: string,
+  account?: string | {
+    externalId: string,
+    name?: string | null,
+    domain?: string | null,
+    role?: owner | admin | member,
+    attributes?: Record<string, JsonValue>
+  },
+  eventId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `account` | `object \| null` | No | — |
+| `accountIgnored` | `object \| null` | No | — |
+| `duplicate` | `boolean \| null` | No | — |
+| `historical` | `boolean \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `inserted` | `number \| null` | No | — |
+| `duplicates` | `number \| null` | No | — |
+| `sideEffectFailures` | `string[] \| null` | No | — |
+| `optIn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  definitionCreated?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="account full type">
+
+```text
+{
+  externalId?: string | null,
+  role?: owner | admin | member | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="accountIgnored full type">
+
+```text
+{
+  reason?: accounts_not_enabled | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  occurredAt?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optIn full type">
+
+```text
+{
+  required?: boolean | null,
+  emailQueued?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## triggerEventsBulk
+
+`subscribers.triggerEventsBulk`
+
+Trigger multiple events for subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.triggerEventsBulk({
+	body: {
+		events: [{ name: 'Weekly updates' }],
+		email: 'customer@example.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+Identify the subscriber by email or an existing externalId. Use an email to create a new subscriber.
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  events: {
+    name: string,
+    properties?: Record<string, JsonValue>,
+    occurredAt?: string,
+    eventId?: string
+  }[],
+  customAttributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+| `events` | `object[] \| null` | No | — |
+| `optIn` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events full type">
+
+```text
+{
+  id: string,
+  name?: string | null,
+  definitionCreated?: boolean | null,
+  duplicate?: boolean | null,
+  sideEffectFailures?: string[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="optIn full type">
+
+```text
+{
+  required?: boolean | null,
+  emailQueued?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscribers.update`
+
+Update subscriber.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.update({
+	email: 'customer@example.com',
+	body: { email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  timezone?: string | null,
+  phone?: string | null,
+  phoneCountry?: string | null,
+  smsConsent?: boolean,
+  status?: active | not_subscribed | unsubscribed | bounced | complained,
+  tags?: string[],
+  customAttributes?: Record<string, JsonValue>,
+  customAttributesStrategy?: replace | merge
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubscriberByExternalId
+
+`subscribers.updateSubscriberByExternalId`
+
+Update subscriber by external ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.updateSubscriberByExternalId({
+	externalId: 'example',
+	body: { email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  timezone?: string | null,
+  phone?: string | null,
+  phoneCountry?: string | null,
+  smsConsent?: boolean,
+  status?: active | not_subscribed | unsubscribed | bounced | complained,
+  tags?: string[],
+  customAttributes?: Record<string, JsonValue>,
+  customAttributesStrategy?: replace | merge
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `sequenceTriggersRan` | `boolean \| null` | No | — |
+| `sequenceTriggersSkippedReason` | `missing_scope \| not_requested \| historical \| null` | No | — |
+| `warnings` | `string[] \| null` | No | — |
+| `subscriber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSubscriberByExternalIdPath
+
+`subscribers.updateSubscriberByExternalIdPath`
+
+Update subscriber by external ID path.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sequenzy.api.subscribers.updateSubscriberByExternalIdPath({
+	externalId: 'example',
+	body: { email: 'customer@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  externalId?: string,
+  firstName?: string,
+  lastName?: string,
+  timezone?: string | null,
+  phone?: string | null,
+  phoneCountry?: string | null,
+  smsConsent?: boolean,
+  status?: active | not_subscribed | unsubscribed | bounced | complained,
+  tags?: string[],
+  customAttributes?: Record<string, JsonValue>,
+  customAttributesStrategy?: replace | merge
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `subscriber` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscriber full type">
+
+```text
+{
+  id: string,
+  email?: string | null,
+  externalId?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  timezone?: string | null,
+  phone?: string | null,
+  smsStatus?: not_subscribed | pending | subscribed | unsubscribed | null,
+  status?: active | not_subscribed | unsubscribed | bounced | null,
+  unsubscribedAt?: string | null,
+  emailProvider?: string | null,
+  tags?: string[] | null,
+  customAttributes?: Record<string, JsonValue> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  phoneCountry?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---

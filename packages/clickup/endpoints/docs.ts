@@ -29,7 +29,7 @@ export async function search(
 	const { workspace_id, ...query } = input;
 	const response = await makeClickupRequest<DocsSearchResponse>(
 		`workspaces/${workspace_id}/docs`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -49,7 +49,7 @@ export async function create(
 	const { workspace_id, ...body } = input;
 	const response = await makeClickupRequest<DocsCreateResponse>(
 		`workspaces/${workspace_id}/docs`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -68,7 +68,7 @@ export async function content(
 ): Promise<DocsContentResponse> {
 	const response = await makeClickupRequest<DocsContentResponse>(
 		`workspaces/${input.workspace_id}/docs/${input.doc_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3 },
 	);
 
@@ -88,7 +88,7 @@ export async function pages(
 	const { workspace_id, doc_id, ...query } = input;
 	const response = await makeClickupRequest<DocsPagesResponse>(
 		`workspaces/${workspace_id}/docs/${doc_id}/pages`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -108,7 +108,7 @@ export async function pageListing(
 	const { workspace_id, doc_id, ...query } = input;
 	const response = await makeClickupRequest<DocsPageListingResponse>(
 		`workspaces/${workspace_id}/docs/${doc_id}/page_listing`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -128,7 +128,7 @@ export async function pageContent(
 	const { workspace_id, doc_id, page_id, ...query } = input;
 	const response = await makeClickupRequest<DocsPageContentResponse>(
 		`workspaces/${workspace_id}/docs/${doc_id}/pages/${page_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'GET', ...V3, query },
 	);
 
@@ -148,7 +148,7 @@ export async function createPage(
 	const { workspace_id, doc_id, ...body } = input;
 	const response = await makeClickupRequest<DocsCreatePageResponse>(
 		`workspaces/${workspace_id}/docs/${doc_id}/pages`,
-		ctx.key,
+		ctx,
 		{ method: 'POST', ...V3, body },
 	);
 
@@ -168,7 +168,7 @@ export async function updatePage(
 	const { workspace_id, doc_id, page_id, ...body } = input;
 	const response = await makeClickupRequest<DocsUpdatePageResponse>(
 		`workspaces/${workspace_id}/docs/${doc_id}/pages/${page_id}`,
-		ctx.key,
+		ctx,
 		{ method: 'PUT', ...V3, body },
 	);
 

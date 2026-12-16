@@ -1,0 +1,48 @@
+displayName: GrowthBook
+description: "Manage GrowthBook projects and feature flags and inspect experiments."
+category: developer
+domain: growthbook.io
+recommendedAuth: api_key
+overviewNote: |
+  For read-only access to the [GrowthBook REST API](https://docs.growthbook.io/api/introduction), use a secret key with a read-only role scoped to the projects and environments you need. Grant project or feature write permissions only for operations that change those resources. Feature changes may affect production. If a write returns a held action, share confirmation.url with the approver and wait for a decision. Do not repeat the write.
+  In [GrowthBook Event Webhooks](https://docs.growthbook.io/app/webhooks/event-webhooks), choose JSON events and POST to the Corsair HTTPS endpoint. Select created, updated and deleted events for features and experiments. Use project filters to narrow delivery. Store the full webhook signing key using the account’s set_webhook_signature method. Preserve X-GrowthBook-Signature and the raw body. Handle repeat deliveries idempotently. Legacy SDK webhooks use a different format.
+  To restrict the plugin to reads, set `permissions: { mode: "readonly" }`. Review destructive operations before enabling them.
+  Set offset to nextOffset while hasMore is true. Flag details include the enabled state by environment, without targeting rules or flag payloads. Only GrowthBook Cloud is supported.
+  Store the API key on each account. The key option works only when the SDK confirms the default tenant has no account selection. Older SDKs require stored credentials.
+examples:
+  read:
+    path: projects.list
+    title: List projects accessible to this key
+    args: {"limit": 10, "offset": 0}
+  write:
+    path: projects.create
+    args: {"name": "Trial"}
+apiExamples:
+  projects.create:
+    args: {"name": "Trial"}
+  projects.update:
+    args: {"id": "prj_1", "name": "Trial"}
+  projects.delete:
+    args: {"id": "prj_1"}
+  features.create:
+    args: {"id": "trial", "project": "prj_1", "valueType": "boolean", "defaultValue": "false"}
+  features.update:
+    args: {"id": "trial", "defaultValue": "false"}
+  features.delete:
+    args: {"id": "trial"}
+  projects.list:
+    args: {"limit": 10, "offset": 0}
+  projects.get:
+    args: {"id": "prj_example"}
+  environments.list:
+    args: {}
+  features.keys:
+    args: {"projectId": "prj_example"}
+  features.list:
+    args: {"limit": 10, "offset": 0, "projectId": "prj_example", "archived": false}
+  features.get:
+    args: {"id": "checkout.cart"}
+  experiments.list:
+    args: {"limit": 10, "offset": 0, "projectId": "prj_example", "status": "stopped"}
+  experiments.get:
+    args: {"id": "exp_example"}

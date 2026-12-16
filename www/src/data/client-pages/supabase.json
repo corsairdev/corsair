@@ -1,0 +1,413 @@
+{
+  "id": "supabase",
+  "name": "Supabase",
+  "signin": {
+    "label": "Supabase sign-in",
+    "text": "Sign in with Supabase, or paste an access token from supabase.com/dashboard/account/tokens. The token starts with sbp_, and a project's anon or service_role key will not work. Corsair then reaches your live projects: a SQL query or a migration changes your real database, and a project delete removes the project. Your AI client never sees the token.",
+    "warn": "Running SQL is a write call, and it can drop tables. Use Read mode, or Strict mode, on a project that holds real data."
+  },
+  "compare": {
+    "h2": "Supabase's own MCP server or Corsair",
+    "cols": ["Supabase's MCP server"],
+    "checked": "15 Dec 2026",
+    "rows": [
+      {
+        "k": "Setup",
+        "cells": [
+          "Add <code>https://mcp.supabase.com/mcp</code> to your client and sign in with Supabase in the browser. No personal access token.",
+          "Add Corsair once, then sign in with Supabase or paste an access token."
+        ]
+      },
+      {
+        "k": "Safety controls",
+        "cells": [
+          "Scope the server to one project, switch on read-only, and choose feature groups.",
+          "One mode for the whole link: Read, Cautious, Strict or Open, with a risk level on every call."
+        ]
+      },
+      {
+        "k": "Other apps",
+        "cells": [
+          "Supabase only.",
+          "1,000+ apps behind the same link, up to five accounts each."
+        ]
+      }
+    ],
+    "src": [
+      {
+        "label": "Supabase MCP docs",
+        "url": "https://supabase.com/docs/guides/ai-tools/mcp"
+      },
+      {
+        "label": "Supabase remote MCP launch post",
+        "url": "https://supabase.com/blog/mcp-server"
+      }
+    ]
+  },
+  "noneChecked": null,
+  "approval": {
+    "write": {
+      "op": "database.runSqlQuery",
+      "label": "Run a SQL query"
+    },
+    "destructive": {
+      "op": "projects.deleteProject",
+      "label": "Delete a project"
+    }
+  },
+  "stats": {
+    "total": 121,
+    "read": 63,
+    "write": 44,
+    "destructive": 14
+  },
+  "tools": {
+    "projects.listAllProjects": {
+      "label": "List projects",
+      "desc": "Every project in your organisations.",
+      "risk": "read"
+    },
+    "projects.getHealth": {
+      "label": "Check project health",
+      "desc": "API health of one project.",
+      "risk": "read"
+    },
+    "analytics.getProjectLogs": {
+      "label": "Read project logs",
+      "desc": "Recent logs of a project.",
+      "risk": "read"
+    },
+    "advisors.getSecurityAdvisors": {
+      "label": "Get security advisors",
+      "desc": "Security findings for a project.",
+      "risk": "read"
+    },
+    "database.runReadOnlyQuery": {
+      "label": "Run a read-only query",
+      "desc": "A SQL query that cannot change data.",
+      "risk": "read"
+    },
+    "database.generateTypescriptTypes": {
+      "label": "Generate TypeScript types",
+      "desc": "Types from your tables.",
+      "risk": "read"
+    },
+    "environments.createDatabaseBranch": {
+      "label": "Create a database branch",
+      "desc": "A branch to test changes on.",
+      "risk": "write"
+    },
+    "database.applyMigration": {
+      "label": "Apply a migration",
+      "desc": "Changes the schema of the live database. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "database.listTables": {
+      "label": "List tables",
+      "desc": "Tables in the database.",
+      "risk": "read"
+    },
+    "advisors.getPerformanceAdvisors": {
+      "label": "Get performance advisors",
+      "desc": "Performance findings for a project.",
+      "risk": "read"
+    },
+    "database.getTableSchemas": {
+      "label": "Get table schemas",
+      "desc": "Columns and types of the tables.",
+      "risk": "read"
+    },
+    "edgeFunctions.listFunctions": {
+      "label": "List Edge Functions",
+      "desc": "Functions deployed to a project.",
+      "risk": "read"
+    },
+    "edgeFunctions.deployFunction": {
+      "label": "Deploy an Edge Function",
+      "desc": "Ships a function to the live project. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "database.runSqlQuery": {
+      "label": "Run a SQL query",
+      "desc": "Any SQL, including statements that change or drop data. Runs in Cautious mode.",
+      "risk": "write"
+    },
+    "projects.deleteProject": {
+      "label": "Delete a project",
+      "desc": "Removes the project. Waits for you in Cautious mode.",
+      "risk": "destructive"
+    }
+  },
+  "pairs": {
+    "claude": {
+      "title": "Supabase MCP in Claude: use Supabase's server or Corsair",
+      "desc": "Use Supabase in Claude through Corsair: check project health, read logs, review security advisors. Compared with Supabase's own MCP server.",
+      "hero": "Add Corsair to Claude, sign in with Supabase, and Claude can check your project health, read logs and explain security advice. If Supabase is your main need, Supabase's own server has finer safety controls.",
+      "approvalNote": "Running SQL is only a write in Corsair, so Claude can run any statement at once in Cautious mode, even one that drops a table. Use Strict or Read on a project with real data.",
+      "prompts": [
+        {
+          "q": "Which of my Supabase projects look unhealthy right now, and what do the latest logs say about the worst one?",
+          "p": "Claude calls List projects and Check project health, then Read project logs for the worst one, and summarises the errors.",
+          "uses": [
+            "projects.listAllProjects",
+            "projects.getHealth",
+            "analytics.getProjectLogs"
+          ]
+        },
+        {
+          "q": "Show me the security advisors for the Orbit project and explain each one in plain words, most serious first.",
+          "p": "Claude calls Get security advisors and writes a ranked list with a short fix for each. Nothing changes in the project.",
+          "uses": ["advisors.getSecurityAdvisors"]
+        },
+        {
+          "q": "How many users signed up per day last week? Run a read-only query and chart it.",
+          "p": "Claude calls Run a read-only query on the users table and draws the chart from the counts.",
+          "uses": ["database.runReadOnlyQuery"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Add it as a custom connector in Claude, with the project scoping and read-only options in the URL.",
+          "Add Corsair as a custom connector, then sign in with Supabase."
+        ],
+        "picks": [
+          {
+            "t": "<b>Supabase is your main need, and you want one project and read-only built in?</b> Take Supabase's server."
+          },
+          {
+            "t": "<b>Supabase beside Sentry, GitHub and Slack in one Claude chat?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude change my database through Corsair?",
+          "a": "Yes. Run a SQL query and Apply a migration are writes. They run in Cautious mode and ask first in Strict mode."
+        },
+        {
+          "q": "How do I keep Claude from writing at all?",
+          "a": "Use Read as the mode of the link. Then Claude can use the read-only query tool and the advisors, and every write is refused."
+        },
+        {
+          "q": "Which key does Corsair need?",
+          "a": "Sign in with Supabase, or paste an access token that starts with sbp_. A project's anon key or service_role key is refused by the API Corsair uses."
+        }
+      ]
+    },
+    "claude-code": {
+      "title": "Supabase MCP for Claude Code: add it in 2 commands",
+      "desc": "Add Supabase to Claude Code through Corsair: types from your tables, migrations from your repo, logs next to your code. Compared with Supabase's own MCP server.",
+      "hero": "Run two commands and sign in with Supabase once. Claude Code can then read your tables, generate types and check logs while it works in your repo.",
+      "approvalNote": "A migration is only a write, so it runs at once in Cautious mode and changes the live schema. Use Strict, or a database branch, for schema work.",
+      "prompts": [
+        {
+          "q": "Generate TypeScript types from the Orbit project's tables and replace the hand-written ones in src/db/types.ts.",
+          "p": "Claude Code calls Generate TypeScript types, then edits the types file in your terminal session. You can review the diff afterwards.",
+          "uses": ["database.generateTypescriptTypes"]
+        },
+        {
+          "q": "The signup endpoint returns 500. Read the project logs and find the failing query in this repo.",
+          "p": "Claude Code calls Read project logs, then searches your code for the query named in the error.",
+          "uses": ["analytics.getProjectLogs"]
+        },
+        {
+          "q": "Apply the SQL in migrations/0042_add_invoices.sql to a new branch first, then tell me if it succeeds.",
+          "p": "Claude Code calls Create a database branch, then Apply a migration with the file's SQL.",
+          "uses": [
+            "environments.createDatabaseBranch",
+            "database.applyMigration"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Supabase has a Claude Code command with project scoping and read-only options.",
+          "Two commands, then sign in with Supabase."
+        ],
+        "picks": [
+          {
+            "t": "<b>You build only on Supabase and want a project-scoped, read-only option?</b> Go with Supabase's server."
+          },
+          {
+            "t": "<b>Supabase with GitHub, Sentry and Linear in Claude Code?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Claude Code run a migration on production?",
+          "a": "It can, if the link allows writes. In Cautious mode a migration runs at once. Choose Strict to approve each one yourself."
+        },
+        {
+          "q": "Can it drop a table?",
+          "a": "A SQL statement can. Corsair marks Run a SQL query as a write, so it does not wait in Cautious mode. Keep Strict on for real data."
+        },
+        {
+          "q": "What is a database branch for?",
+          "a": "It gives you a copy to test changes on. Create it first, run the migration there, then decide."
+        }
+      ]
+    },
+    "chatgpt": {
+      "title": "Supabase MCP in ChatGPT: setup in 3 steps",
+      "desc": "Use Supabase in ChatGPT through Corsair: ask questions of your data, review advisors, check project health. Compared with Supabase's own MCP server.",
+      "hero": "Add Corsair to ChatGPT, sign in with Supabase, and ChatGPT can query your data read-only, chart usage and explain your project's security advice.",
+      "approvalNote": "A SQL query that changes data is only a write, so ChatGPT can run it at once in Cautious mode. Ask for read-only queries, or set Read mode.",
+      "prompts": [
+        {
+          "q": "Chart weekly orders for the last 12 weeks from my Orbit database.",
+          "p": "ChatGPT calls Run a read-only query to count orders per week, then draws the chart.",
+          "uses": ["database.runReadOnlyQuery"]
+        },
+        {
+          "q": "List my tables and tell me which ones have no row level security rule worth flagging.",
+          "p": "ChatGPT calls List tables and Get security advisors, then lists the tables the advisors mention.",
+          "uses": ["database.listTables", "advisors.getSecurityAdvisors"]
+        },
+        {
+          "q": "What are the performance advisors saying about my busiest project?",
+          "p": "ChatGPT calls Get performance advisors and explains each item in plain words.",
+          "uses": ["advisors.getPerformanceAdvisors"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Supabase's docs list ChatGPT as a client for its remote server.",
+          "Add Corsair from ChatGPT's plugin directory, then sign in with Supabase."
+        ],
+        "picks": [
+          {
+            "t": "<b>Supabase only, with one project and read-only mode?</b> Pick Supabase's server."
+          },
+          {
+            "t": "<b>Supabase next to your mail and calendar in ChatGPT?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can ChatGPT change my data?",
+          "a": "Yes, through Run a SQL query. The call is a write, so Cautious mode lets it through. Use Read mode if ChatGPT should only look."
+        },
+        {
+          "q": "Does ChatGPT see my service role key?",
+          "a": "No. Corsair holds the Supabase sign-in and ChatGPT gets only results."
+        },
+        {
+          "q": "Can ChatGPT delete a project?",
+          "a": "It can request it. Delete a project is destructive, so Cautious mode waits for your approval and Strict refuses it."
+        }
+      ]
+    },
+    "cursor": {
+      "title": "Supabase MCP in Cursor / Grok Build: add it with one link",
+      "desc": "Add Supabase to Cursor / Grok Build through Corsair: tables and types beside your code, logs on demand, migrations with approval. Compared with Supabase's own MCP server.",
+      "hero": "Add Corsair to Cursor / Grok Build and sign in with Supabase. The agent can read your tables and logs while it writes code against your schema.",
+      "approvalNote": "Deploying an Edge Function is a write and runs in Cautious mode. Use Strict if the agent should ask before it ships.",
+      "prompts": [
+        {
+          "q": "What tables exist in the Orbit database, and do the query helper files in src/db use any column that is missing?",
+          "p": "The agent calls List tables and Get table schemas, then checks your query helpers against the columns.",
+          "uses": ["database.listTables", "database.getTableSchemas"]
+        },
+        {
+          "q": "List the Edge Functions in the project and compare them with the folder supabase/functions in this repo.",
+          "p": "The agent calls List Edge Functions and compares the names with your folder.",
+          "uses": ["edgeFunctions.listFunctions"]
+        },
+        {
+          "q": "Deploy the function in supabase/functions/send-digest to the project.",
+          "p": "The agent reads the function files, then calls Deploy an Edge Function. In Cautious mode it deploys at once.",
+          "uses": ["edgeFunctions.deployFunction"]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Supabase has install steps for Cursor with project scoping and read-only options.",
+          "One link, then sign in with Supabase."
+        ],
+        "picks": [
+          {
+            "t": "<b>Supabase and Cursor only?</b> Go with Supabase's own server. It is built for that setup."
+          },
+          {
+            "t": "<b>Supabase, GitHub and Sentry for the same agent?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Does the agent get the data in my tables?",
+          "a": "Only when it runs a query. Schema tools return columns and types, not rows."
+        },
+        {
+          "q": "Can I stop deploys?",
+          "a": "Set your link to Read, or Strict. Read refuses writes. Strict gives you an approval link first."
+        },
+        {
+          "q": "Does it work with a local Supabase?",
+          "a": "Corsair reaches your hosted projects. Supabase's own server also supports local instances made with its CLI."
+        }
+      ]
+    },
+    "codex": {
+      "title": "Supabase MCP for Codex: add it in 2 commands",
+      "desc": "Add Supabase to Codex through Corsair: read schemas, check advisors and logs, test migrations on a branch. Compared with Supabase's own MCP server.",
+      "hero": "Run one command, sign in with Supabase, and Codex can read your schema, advisors and logs while it works on your backend code from the terminal or the Codex app.",
+      "approvalNote": "Creating a database branch is a write and runs in Cautious mode. A SQL query that changes data is a write too.",
+      "prompts": [
+        {
+          "q": "Read the table schemas and write a test in this repo that checks our seed script fills every non-null column.",
+          "p": "Codex calls Get table schemas, then adds the test and runs it in your terminal.",
+          "uses": ["database.getTableSchemas"]
+        },
+        {
+          "q": "Check the security advisors and fix the ones that are about our own migration files in this repo.",
+          "p": "Codex calls Get security advisors, then edits the migration files and shows you the diff.",
+          "uses": ["advisors.getSecurityAdvisors"]
+        },
+        {
+          "q": "Create a branch named codex-test and run my pending migration on it, not on the main database.",
+          "p": "Codex calls Create a database branch, then Apply a migration against it.",
+          "uses": [
+            "environments.createDatabaseBranch",
+            "database.applyMigration"
+          ]
+        }
+      ],
+      "choose": {
+        "inclient": [
+          "Supabase's server works as a remote server in Codex's config.",
+          "One command, then sign in with Supabase."
+        ],
+        "picks": [
+          {
+            "t": "<b>Only Supabase, and you want project scoping?</b> Choose Supabase's server."
+          },
+          {
+            "t": "<b>Supabase with GitHub and your error tracker in Codex?</b> Use Corsair.",
+            "us": true
+          }
+        ]
+      },
+      "faq": [
+        {
+          "q": "Can Codex run in a CI job against Supabase?",
+          "a": "It needs your link and its mode. Use Read or Strict for any job that runs without you watching."
+        },
+        {
+          "q": "Will Codex touch my production database?",
+          "a": "Only if the project it names is production and your mode allows writes. Name the branch in your prompt."
+        },
+        {
+          "q": "What if Codex asks to delete a project?",
+          "a": "Cautious mode gives you an approval link. Strict and Read turn the call down, and Open lets it go."
+        }
+      ]
+    }
+  }
+}

@@ -123,16 +123,6 @@ export default async function UseCaseRoute({ params }: PageProps) {
 	const actions = await catalogActions(useCase);
 	const related = relatedUseCases(useCase);
 	const appNames = useCase.apps.map(useCaseAppName);
-	// ChatGPT personal plans only get a custom server's read tools, so say so
-	// when the prompt writes or sets up an automation (a repo write).
-	// A tool missing from the catalog counts as a write, as the runtime does.
-	const needsWrites =
-		Boolean(useCase.runs) ||
-		useCase.operations.some(
-			(operation) =>
-				(actions.get(`${operation.app}:${operation.id}`)?.riskLevel ??
-					'write') !== 'read',
-		);
 
 	return (
 		<main className="pb-16">
@@ -235,15 +225,10 @@ export default async function UseCaseRoute({ params }: PageProps) {
 									Steps for each client
 								</Link>
 							</p>
-							{needsWrites ? (
-								<p className="mt-2 text-sm">
-									ChatGPT personal plans get read tools only, and this prompt{' '}
-									{useCase.runs
-										? 'sets up a routine'
-										: 'changes things in your apps'}
-									. On those plans, use Claude, Cursor or Claude Code instead.
-								</p>
-							) : null}
+							<p className="mt-2 text-sm">
+								In ChatGPT, install Corsair from the plugin directory. OpenAI
+								lists custom MCP servers for Business, Enterprise and Edu plans.
+							</p>
 						</Step>
 						<Step number={3} title="Paste the prompt">
 							<p>

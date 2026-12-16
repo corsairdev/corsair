@@ -23,6 +23,19 @@ describe('WakaTime schema', () => {
 			}),
 		).toEqual({ data: { id: 'user-1', email: 'user@example.com' } });
 
+		// A new account has no username yet: WakaTime sends null.
+		const fresh = {
+			data: {
+				id: 'user-2',
+				username: null,
+				display_name: null,
+				email: 'new@example.com',
+			},
+		};
+		expect(WakaTimeEndpointOutputSchemas.getCurrentUser.parse(fresh)).toEqual(
+			fresh,
+		);
+
 		expect(() =>
 			WakaTimeEndpointOutputSchemas.getCurrentUser.parse({
 				data: { id: 42 },

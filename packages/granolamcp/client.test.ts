@@ -92,9 +92,7 @@ describe('callGranolaMcpTool', () => {
 		).catch((e: unknown) => e);
 		expect(error).toBeInstanceOf(GranolaMcpAPIError);
 		expect((error as GranolaMcpAPIError).code).toBe('-32602');
-		expect((error as Error).message).toBe(
-			'Granola MCP request failed: Tool no_such_tool not found',
-		);
+		expect((error as Error).message).toBe('Granola MCP request failed');
 	});
 
 	it("raises a tool result with isError as GranolaMcpAPIError carrying Granola's text", async () => {
@@ -117,26 +115,29 @@ describe('callGranolaMcpTool', () => {
 		await expect(
 			callGranolaMcpTool('token-123', 'search_transcripts', { query: 'x' }),
 		).rejects.toThrow(
-			'Granola MCP tool search_transcripts reported an error: Searching transcripts is only available to paid Granola tiers.',
+			'Granola MCP tool search_transcripts reported an error. This operation requires a paid Granola plan.',
 		);
 	});
 
-	it('caps long provider error text at 500 characters', async () => {
+	it.each([
+		{ error: { code: -32602, message: 'private transcript line' } },
+		{
+			result: {
+				isError: true,
+				content: [{ type: 'text', text: 'private transcript line' }],
+			},
+		},
+	])('keeps rejected transcript lines out of errors', async (reply) => {
 		fetchMock.mockResolvedValueOnce(
-			sseResponse({
-				jsonrpc: '2.0',
-				id: 1,
-				result: {
-					content: [{ type: 'text', text: 'x'.repeat(2000) }],
-					isError: true,
-				},
-			}),
+			sseResponse({ jsonrpc: '2.0', id: 1, ...reply }),
 		);
-		const error = (await callGranolaMcpTool('t', 'get_meetings', {}).catch(
-			(e: unknown) => e,
-		)) as Error;
-		const prefix = 'Granola MCP tool get_meetings reported an error: ';
-		expect(error.message.length).toBe(prefix.length + 500);
+		const call = callGranolaMcpTool(
+			't',
+			'create_meeting_note_from_transcript',
+			{ transcript: 'private transcript line' },
+		);
+		await expect(call).rejects.toThrow('split long transcripts');
+		await expect(call).rejects.not.toThrow('private transcript line');
 	});
 
 	it('lets a 401 through as core ApiError so core can refresh the OAuth token', async () => {

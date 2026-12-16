@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 const CONTACT_EMAIL = 'team@corsair.dev';
-const LAST_UPDATED = 'December 9, 2026';
+const LAST_UPDATED = 'December 15, 2026';
 const LIABILITY_LOOKBACK_MONTHS = 12;
 
 export default function TermsOfServicePage() {
@@ -39,7 +39,8 @@ export default function TermsOfServicePage() {
 					<strong className="font-medium text-foreground">Corsair Cloud</strong>
 					&rdquo;), and related services (collectively, the &ldquo;
 					<strong className="font-medium text-foreground">Service</strong>
-					&rdquo;), provided by Corsair (&ldquo;
+					&rdquo;), provided by Demeter AI, Inc., doing business as Corsair
+					(&ldquo;
 					<strong className="font-medium text-foreground">Corsair</strong>
 					,&rdquo; &ldquo;
 					<strong className="font-medium text-foreground">we</strong>,&rdquo;
@@ -78,9 +79,11 @@ export default function TermsOfServicePage() {
 					<li>
 						<strong className="font-medium text-foreground">The SDK</strong>:
 						developer libraries (including{' '}
-						<code className="text-sm">corsair</code> and plugin packages) that
-						Customer integrates to store encrypted credentials and call
-						third-party APIs; and
+						<code translate="no" className="text-sm">
+							corsair
+						</code>{' '}
+						and plugin packages) that Customer integrates to store encrypted
+						credentials and call third-party APIs; and
 					</li>
 					<li>
 						<strong className="font-medium text-foreground">

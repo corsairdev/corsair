@@ -45,20 +45,28 @@ describe('googleads plugin definition', () => {
 	const plugin = googleads();
 	const meta = metaOf(plugin);
 
-	it('registers as googleads with oauth_2 auth only', () => {
+	it('registers as googleads with oauth_2 as the default and managed beside it', () => {
 		expect(plugin.id).toBe('googleads');
 		expect(plugin.options?.authType).toBe('oauth_2');
-		expect(Object.keys(googleAdsAuthConfig)).toEqual(['oauth_2']);
+		expect(Object.keys(googleAdsAuthConfig)).toEqual(['oauth_2', 'managed']);
 	});
 
-	it('stores the developer token on the integration, not the account', () => {
-		// The developer token identifies the application, so it is one per
-		// integration; only the OAuth token varies per tenant.
+	it('keeps both optional values on the oauth_2 integration', () => {
+		// Core requires no integration field beyond client_id and client_secret,
+		// so neither is reported missing. Google ignores the developer token
+		// since 2026-09-09; the field stays so older setups keep working.
 		expect([...googleAdsAuthConfig.oauth_2.integration]).toEqual([
 			'developer_token',
 			'login_customer_id',
 		]);
 		expect(googleAdsAuthConfig.oauth_2.account).toEqual([]);
+	});
+
+	it('stores no extra fields on a managed connection', () => {
+		// A required-looking account field would report a working connection
+		// as missing one; the manager comes per call as loginCustomerId.
+		expect(googleAdsAuthConfig.managed.account).toEqual([]);
+		expect('integration' in googleAdsAuthConfig.managed).toBe(false);
 	});
 
 	it('requests only the adwords scope, the one Google Ads accepts', () => {
@@ -198,7 +206,7 @@ describe('googleads key builder', () => {
 		).rejects.toBeInstanceOf(AuthMissingError);
 	});
 
-	it('refuses a non-oauth auth type', async () => {
+	it('refuses an auth type it does not support', async () => {
 		await expect(
 			googleads().keyBuilder?.(resolverContext('api_key'), 'endpoint'),
 		).rejects.toBeInstanceOf(AuthMissingError);

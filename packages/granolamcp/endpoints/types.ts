@@ -643,7 +643,7 @@ export const MeetingsCreateFromTranscriptInputSchema = z
 		transcript: z
 			.string()
 			.min(1)
-			.max(200000)
+			.max(100_000)
 			.describe(
 				'The transcript as plain text: the whole transcript, or one part of it. One utterance per line, in order, as "Speaker name [mm:ss]: text", where the time in square brackets is time since the meeting started ([h:mm:ss] past an hour; convert clock times by subtracting the start time), for example:\nAlice Smith [00:01:23]: Let\'s start with the roadmap.\nIt\'s a long one, so bear with me.\nSpeaker 2 [00:01:31]: Sounds good.\nBob Lee (chat) [00:01:40]: Here\'s the doc.\nUse the source\'s speaker labels; use a generic label such as "Speaker 2" or "Room" when it has one, and "Unknown speaker" when the source doesn\'t say who spoke. When the source has no times, use [00:00] on every line; when it has no speakers or line breaks, start a new line at each paragraph. Write meeting chat messages as their own lines with "(chat)" after the name. Copy every word of what was said exactly, including asides in brackets or parentheses: never summarize, shorten, correct, translate or drop text. A line without the "Speaker name [mm:ss]:" prefix continues the utterance above it, as the second line above does. Each utterance allows at most 20 continuation lines and 10,000 continuation characters; join wrapped lines or start a new "Speaker name [mm:ss]:" line for longer turns. A transcript in another format is rejected with the line to fix, and nothing is imported. At most 100,000 characters, about 15,000 words, per call; send a longer transcript in parts.',
 			),

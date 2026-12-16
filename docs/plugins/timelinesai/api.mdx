@@ -1,0 +1,502 @@
+---
+title: "TimelinesAI API reference"
+sidebarTitle: "API"
+description: "API reference for the TimelinesAI plugin in Corsair: every `timelinesai.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accounts
+
+### list
+
+`accounts.list`
+
+List connected WhatsApp account status
+
+**Risk:** `read`
+
+```ts
+await corsair.timelinesai.api.accounts.list({});
+```
+
+**Input:** _empty object_
+
+Returns account status and profile name. Phone numbers and owner emails are not returned.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accounts` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="accounts full type">
+
+```text
+{
+  status?: string,
+  account_name?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Chats
+
+### list
+
+`chats.list`
+
+List chats by id and name
+
+**Risk:** `read`
+
+```ts
+await corsair.timelinesai.api.chats.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+
+Returns chat id, name, and whether it is a group. Phone numbers are not returned. When has_more_pages is true, request the next page.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chats` | `object[]` | Yes | — |
+| `has_more_pages` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="chats full type">
+
+```text
+{
+  id: string,
+  name?: string,
+  is_group?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### messages
+
+`chats.messages`
+
+List message ids and timestamps for a chat
+
+**Risk:** `read`
+
+```ts
+await corsair.timelinesai.api.chats.messages({ chat_id: '1000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `before_message` | `string` | No | — |
+
+Returns message uid, direction, and timestamp, newest first. Message text and phone numbers are not returned. When has_more_pages is true, pass the last uid as before_message for older messages.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[]` | Yes | — |
+| `has_more_pages` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  uid: string,
+  from_me?: boolean,
+  timestamp?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### send
+
+`chats.send`
+
+Send a text message into an existing chat
+
+**Risk:** `destructive`
+
+```ts
+await corsair.timelinesai.api.chats.send({ chat_id: '1000001', text: 'Hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chat_id` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+Sends text into an existing chat and returns the message uid.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_uid` | `string` | No | — |
+
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete an uploaded file
+
+**Risk:** `destructive`
+
+```ts
+await corsair.timelinesai.api.files.delete({ file_uid: '90d353e6-44c1-48ff-b15b-69b7721e5450' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_uid` | `string` | Yes | — |
+
+Deletes an uploaded file.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Read one uploaded file
+
+**Risk:** `read`
+
+```ts
+await corsair.timelinesai.api.files.get({ file_uid: '90d353e6-44c1-48ff-b15b-69b7721e5450' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_uid` | `string` | Yes | — |
+
+Returns file metadata. The temporary download URL is not returned.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uid` | `string` | No | — |
+| `filename` | `string` | No | — |
+| `size` | `number` | No | — |
+| `mime_type` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List uploaded files
+
+**Risk:** `read`
+
+```ts
+await corsair.timelinesai.api.files.list({});
+```
+
+**Input:** _empty object_
+
+Returns file uid, name, size, and mime type. Uploader emails are not returned.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  uid: string,
+  filename?: string,
+  size?: number,
+  mime_type?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Messages
+
+### send
+
+`messages.send`
+
+Send a text message to a phone number
+
+**Risk:** `destructive`
+
+```ts
+await corsair.timelinesai.api.messages.send({ phone: '+14840000000', text: 'Hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | — |
+| `text` | `string` | Yes | — |
+
+Sends text to a phone number and returns the message uid.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_uid` | `string` | No | — |
+
+
+
+---
+
+## Webhooks
+
+### create
+
+`webhooks.create`
+
+Create a webhook subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.timelinesai.api.webhooks.create({ event_type: 'message:received:new', url: 'https://example.com/hooks/timelines' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | — |
+| `url` | `string` | Yes | — |
+
+Creates an HTTPS subscription and does not echo the URL.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event_type` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+---
+
+### delete
+
+`webhooks.delete`
+
+Delete a webhook subscription
+
+**Risk:** `destructive`
+
+```ts
+await corsair.timelinesai.api.webhooks.delete({ webhook_id: '7654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+Deletes a subscription.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `true` | Yes | — |
+
+
+
+---
+
+### get
+
+`webhooks.get`
+
+Read one webhook subscription
+
+**Risk:** `read`
+
+```ts
+await corsair.timelinesai.api.webhooks.get({ webhook_id: '7654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+
+Returns one subscription without its destination URL.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event_type` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+---
+
+### list
+
+`webhooks.list`
+
+List webhook subscriptions
+
+**Risk:** `read`
+
+```ts
+await corsair.timelinesai.api.webhooks.list({});
+```
+
+**Input:** _empty object_
+
+Returns subscription id, event, and enabled flag. Destination URLs are not returned.
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  id: string,
+  event_type?: string,
+  enabled?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`webhooks.update`
+
+Enable or pause a webhook subscription
+
+**Risk:** `write`
+
+```ts
+await corsair.timelinesai.api.webhooks.update({ webhook_id: '7654321', enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `string` | Yes | — |
+| `enabled` | `boolean` | Yes | — |
+
+Pauses or resumes a subscription.
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `event_type` | `string` | No | — |
+| `enabled` | `boolean` | No | — |
+
+
+
+---
+
