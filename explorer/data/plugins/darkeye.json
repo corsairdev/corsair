@@ -1,0 +1,126 @@
+{
+  "id": "darkeye",
+  "displayName": "DarkEye",
+  "description": "Ransomware-leak and breach exposure checks with DarkEye - look a domain up in HaveIBeenRansom breach metadata and search Breach House ransomware, breach, lead and stealer records.",
+  "npmPackageName": "@corsair-dev/darkeye",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 2,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "security",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "breachhouse_api_key"]
+    }
+  ],
+  "api": [
+    {
+      "path": "darkeye.api.breachhouse.search",
+      "shortPath": "breachhouse.search",
+      "description": "Breach House: free-text search across ransomware victims, breaches, leads and stealer logs, answered per source with a total and results",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "Free text matched against titles, descriptions, websites, countries and names across all four sources; a bare domain works, as vendor due diligence usually wants."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum results per source. Breach House defaults to 25 and caps at 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "ransomware",
+            "optional": true,
+            "type": "{ total?: number | null, results?: { id?: string | number | null, victim_id?: string | null, post_title?: string | null, group_name?: string | null, country?: string | null, website?: string | null, description?: string | null, discovered?: string | null, post_url?: string | null, post_url_locked?: boolean | null, t2_time?: string | null, hibr_indexed?: boolean | null, is_indexed?: boolean | null, indexed?: string | null, leak_status?: string | null, download_available?: boolean | null, download_locked?: boolean | null }[] | null } | null"
+          },
+          {
+            "key": "breaches",
+            "optional": true,
+            "type": "{ total?: number | null, results?: { id?: string | number | null, victim_id?: string | null, post_title?: string | null, group_name?: string | null, country?: string | null, website?: string | null, description?: string | null, discovered?: string | null, post_url?: string | null, post_url_locked?: boolean | null, t2_time?: string | null, hibr_indexed?: boolean | null, is_indexed?: boolean | null, indexed?: string | null, leak_status?: string | null, download_available?: boolean | null, download_locked?: boolean | null }[] | null } | null"
+          },
+          {
+            "key": "leads",
+            "optional": true,
+            "type": "{ total?: number | null, results?: { id?: string | number | null, victim_id?: string | null, post_title?: string | null, group_name?: string | null, country?: string | null, website?: string | null, description?: string | null, discovered?: string | null, post_url?: string | null, post_url_locked?: boolean | null, t2_time?: string | null, hibr_indexed?: boolean | null, is_indexed?: boolean | null, indexed?: string | null, leak_status?: string | null, download_available?: boolean | null, download_locked?: boolean | null }[] | null } | null"
+          },
+          {
+            "key": "stealers",
+            "optional": true,
+            "type": "{ total?: number | null, results?: { id?: string | number | null, victim_id?: string | null, post_title?: string | null, group_name?: string | null, country?: string | null, website?: string | null, description?: string | null, discovered?: string | null, post_url?: string | null, post_url_locked?: boolean | null, t2_time?: string | null, hibr_indexed?: boolean | null, is_indexed?: boolean | null, indexed?: string | null, leak_status?: string | null, download_available?: boolean | null, download_locked?: boolean | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "darkeye.api.haveibeenransom.domainLookup",
+      "shortPath": "haveibeenransom.domainLookup",
+      "description": "HaveIBeenRansom: list the ransomware leaks and data breaches that cite a domain, one page (20 sources) at a time, optionally limited to one dataset",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "1-based page of results, 20 per page. Defaults to 1; stop when `pagination.has_next` is false."
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "ransomware | breach",
+            "description": "Limit the sources to ransomware leaks (`ransomware`) or traditional breaches (`breach`). Omit it to search every dataset."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "results",
+            "optional": true,
+            "type": "{ id?: string | number | null, id_source?: string | number | null, group_name?: string | null, post_title?: string | null, post_url?: string | null, post_url_locked?: boolean | null, website?: string | null, country?: string | null, description?: string | null, discovered?: string | null, indexed?: string | null, Identities Found?: number | null }[] | null"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ current_page?: number | null, total_pages?: number | null, total_sources?: number | null, has_next?: boolean | null, has_previous?: boolean | null } | null"
+          },
+          {
+            "key": "dataset",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
