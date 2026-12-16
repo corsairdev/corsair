@@ -469,7 +469,7 @@ export const resendGeneratedEndpointMeta = {
 	},
 	'domains.enableForge': {
 		description:
-			'Start moving a domain onto Resend Forge. The response holds the DNS records Forge needs: a Forge record, and for a domain that receives email a new receiving MX value. Add them, run domains.verify with scope ["forge"], and poll domains.get until the Forge record is verified; sending keeps using the current records meanwhile. Read resend.com/docs/forge before changing the MX record: it lists what must be true first (such as DKIM verified, so inbound mail is not discarded, and tracking settings). Resend answers forge_unavailable for a domain that cannot use Forge.',
+			'Start moving a domain onto Resend Forge. The response holds the DNS changes Forge needs: a Forge record to add, and for a domain that receives email a new receiving MX value that replaces the current MX record (a receive-only domain gets only the MX). Make the changes, run domains.verify with scope ["forge"], and poll domains.get until the new records show verified; sending keeps using the current records meanwhile. Read resend.com/docs/forge before replacing the MX record: it lists what must be true first (such as DKIM verified, so inbound mail is not discarded, and tracking settings). Resend answers forge_unavailable for a domain that cannot use Forge.',
 		riskLevel: 'destructive',
 	},
 	'domains.getClaim': {
