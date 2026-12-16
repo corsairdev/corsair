@@ -65,7 +65,7 @@ export function IntegrationDetailHero({
 				</span>
 				{counts.webhooks > 0 ? (
 					<span>
-						{counts.webhooks} {counts.webhooks === 1 ? 'webhook' : 'webhooks'}
+						{counts.webhooks} {counts.webhooks === 1 ? 'trigger' : 'triggers'}
 					</span>
 				) : null}
 				{link ? (
@@ -125,9 +125,7 @@ export function IntegrationHeroActions({
 				</a>
 			</div>
 			<p className="reading-note mt-4">
-				Connect <span translate="no">{displayName}</span> once in Corsair, then
-				add one MCP address to your agent. Building your own app on the Corsair
-				SDK?{' '}
+				Building your own app on the Corsair SDK?{' '}
 				<a
 					href={hubWwwPluginLoginUrl(id)}
 					target="_blank"

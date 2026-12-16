@@ -743,7 +743,7 @@
 @layer components {
 	/* an address or a command in a step is short: keep it near its text */
 	.reading-step .reading-code {
-		max-width: 36rem;
+		max-width: 640px;
 	}
 }
 
@@ -759,6 +759,109 @@
 		}
 		.reading-code button {
 			height: 40px;
+		}
+	}
+}
+
+@layer components {
+	/* no outline: no rail, and the title lines up with the content */
+	@media (min-width: 1024px) {
+		.reading-norail .reading-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.reading-norail .reading-head {
+			margin-left: 0;
+		}
+	}
+
+	/* the outline on screens without the rail */
+	.reading-toc-mobile {
+		margin: -24px 0 40px;
+		border-block: 1px solid var(--read-line);
+	}
+	@media (min-width: 1024px) {
+		.reading-toc-mobile {
+			display: none;
+		}
+	}
+	.reading-toc-mobile summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		min-height: 48px;
+		cursor: pointer;
+		list-style: none;
+		font-family: var(--font-sign);
+		font-size: 11px;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--read-ink);
+	}
+	.reading-toc-mobile summary::-webkit-details-marker {
+		display: none;
+	}
+	.reading-toc-mobile summary::after {
+		content: "";
+		width: 10px;
+		height: 10px;
+		background:
+			linear-gradient(currentColor, currentColor) center / 10px 1.5px no-repeat,
+			linear-gradient(currentColor, currentColor) center / 1.5px 10px no-repeat;
+		transition: transform 240ms var(--ease-cantilever);
+	}
+	.reading-toc-mobile[open] summary::after {
+		transform: rotate(45deg);
+	}
+	.reading-toc-mobile ol {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 12px;
+	}
+	.reading-toc-mobile a {
+		display: block;
+		padding: 10px 0;
+		font-size: 16px;
+		color: var(--read-ink);
+		text-decoration: none;
+	}
+
+	/* blocks inside the reading column end on one edge */
+	.reading-plane,
+	.reading-tabs [role="tablist"] {
+		max-width: 640px;
+	}
+
+	/* the section after an article gets the same gap above as below */
+	:is(.reading-prose, .reading-plane) + .reading-section {
+		margin-top: 56px;
+	}
+	@media (min-width: 768px) {
+		:is(.reading-prose, .reading-plane) + .reading-section {
+			margin-top: 72px;
+		}
+	}
+
+	@media (max-width: 639px) {
+		/* tables fit a phone: smaller type, no op ids in the head */
+		.reading-table {
+			font-size: 14px;
+		}
+		.reading-table thead code {
+			display: none;
+		}
+		.reading-table :is(th, td) {
+			padding-right: 10px;
+		}
+		/* the address keeps its full width; Copy drops below it */
+		.reading-code {
+			flex-wrap: wrap;
+		}
+		.reading-code button {
+			margin-left: auto;
+		}
+		/* tabs that run off the edge fade out */
+		.reading-tabs [role="tablist"] {
+			mask-image: linear-gradient(90deg, #000 85%, transparent);
 		}
 	}
 }

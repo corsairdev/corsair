@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
 import { BlogProse } from '@/components/blog/blog-prose';
+import { CodeLine } from '@/components/site/reading/code-line';
 import {
-	CrumbSeparator,
 	ReadingCrumbs,
 	ReadingFrame,
 	ReadingSection,
@@ -25,6 +25,7 @@ import {
 } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
 import { urlForImage } from '@/lib/sanity/client';
+import { CLAIM_HREF, MCP_URL } from '@/lib/site-links';
 
 type PageProps = {
 	params: Promise<{ slug: string }>;
@@ -142,8 +143,6 @@ export default async function BlogArticlePage({ params }: PageProps) {
 					<>
 						<ReadingCrumbs>
 							<Link href="/blog">Blog</Link>
-							<CrumbSeparator />
-							<span>{formatPostDate(post.publishedAt)}</span>
 						</ReadingCrumbs>
 						<h1 className="reading-title">{post.title}</h1>
 						{showLede ? (
@@ -168,6 +167,26 @@ export default async function BlogArticlePage({ params }: PageProps) {
 				<article className="reading-prose">
 					<BlogProse value={post.body} />
 				</article>
+				{/* The post's one action: the same address every app page gives. */}
+				<aside className="reading-plane mt-14 max-w-[580px]">
+					<p className="text-[17px] font-semibold text-[var(--read-ink)]">
+						Try it with your own agent
+					</p>
+					<p className="reading-copy mt-1.5">
+						Add this address to Claude, ChatGPT, Cursor or Codex, then connect
+						the apps you use.
+					</p>
+					<CodeLine code={MCP_URL} />
+					<div className="mt-5">
+						<Link
+							href={CLAIM_HREF}
+							className="reading-button"
+							data-variant="primary"
+						>
+							Get started
+						</Link>
+					</div>
+				</aside>
 				{more.length ? (
 					<ReadingSection id="more" title="Keep reading">
 						<ul className="reading-rows">

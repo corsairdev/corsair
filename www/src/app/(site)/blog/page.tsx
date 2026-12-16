@@ -30,7 +30,7 @@ export default async function BlogPage() {
 				toc={[]}
 				head={
 					<>
-						<h1 className="reading-title">Articles</h1>
+						<h1 className="reading-title">Blog</h1>
 						<p className="reading-lede">
 							Thoughts on building integrations for AI agents, shipping
 							multi-tenant OAuth, and growing the Corsair open-source ecosystem.

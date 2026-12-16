@@ -113,45 +113,54 @@ export function IntegrationToolsSection({
 	return (
 		<ReadingSection
 			id="tools"
-			title={`${displayName} tools and triggers`}
+			title={
+				triggerCount > 0
+					? `${displayName} tools and triggers`
+					: `${displayName} tools`
+			}
 			intro={
 				<>
 					Tools are what your agent can do in {displayName} through
-					Corsair&apos;s MCP server. Triggers are the {displayName} events a
-					routine can start from.
+					Corsair&apos;s MCP server.
+					{triggerCount > 0
+						? ` Triggers are the ${displayName} events a routine can start from.`
+						: null}
 				</>
 			}
 		>
-			<div className="reading-tabs">
-				<div role="tablist" aria-label={`${displayName} tools or triggers`}>
-					{(
-						[
-							['tools', 'Tools', toolTotal],
-							['triggers', 'Triggers', triggerCount],
-						] as const
-					).map(([value, label, count]) => (
-						<button
-							key={value}
-							type="button"
-							role="tab"
-							aria-selected={kind === value}
-							disabled={count === 0}
-							onClick={() => switchKind(value)}
-							className="disabled:cursor-not-allowed disabled:opacity-40"
-						>
-							{label}{' '}
-							<span className="font-[family-name:var(--font-code)] text-[13px] font-normal text-[var(--read-muted)]">
-								{count}
-							</span>
-						</button>
-					))}
+			{/* No triggers: no tabs, so nothing points at an empty list. */}
+			{triggerCount > 0 ? (
+				<div className="reading-tabs">
+					<div role="tablist" aria-label={`${displayName} tools or triggers`}>
+						{(
+							[
+								['tools', 'Tools', toolTotal],
+								['triggers', 'Triggers', triggerCount],
+							] as const
+						).map(([value, label, count]) => (
+							<button
+								key={value}
+								type="button"
+								role="tab"
+								aria-selected={kind === value}
+								disabled={count === 0}
+								onClick={() => switchKind(value)}
+								className="disabled:cursor-not-allowed disabled:opacity-40"
+							>
+								{label}{' '}
+								<span className="font-[family-name:var(--font-code)] text-[13px] font-normal text-[var(--read-muted)]">
+									{count}
+								</span>
+							</button>
+						))}
+					</div>
 				</div>
-			</div>
+			) : null}
 
 			<div className="mt-5 flex flex-col gap-3 sm:flex-row">
 				<label
 					htmlFor={searchId}
-					className="flex h-11 flex-1 items-center gap-2.5 rounded-md border border-[var(--read-line)] px-3.5 transition-colors focus-within:border-[var(--read-ink)]"
+					className="flex h-11 w-full items-center sm:flex-1 gap-2.5 rounded-md border border-[var(--read-line)] px-3.5 transition-colors focus-within:border-[var(--read-ink)]"
 				>
 					<MagnifyingGlass
 						size={16}
@@ -181,7 +190,7 @@ export function IntegrationToolsSection({
 							onChange={(event) => setResource(event.target.value)}
 							className="h-11 w-full appearance-none rounded-md border border-[var(--read-line)] bg-transparent pr-9 pl-3.5 text-[15px] text-[var(--read-ink)] outline-none transition-colors focus:border-[var(--read-ink)]"
 						>
-							<option value="all">All areas ({cards.length})</option>
+							<option value="all">All areas</option>
 							{groups.map((group) => (
 								<option key={group.resource} value={group.resource}>
 									{group.resourceLabel} ({group.actions.length})
@@ -219,13 +228,13 @@ export function IntegrationToolsSection({
 								)}
 							>
 								<h3
-									className="mb-3 flex items-baseline justify-between gap-4"
+									className="mb-3 flex items-baseline justify-between gap-4 font-[family-name:var(--font-body)] normal-case tracking-normal"
 									aria-label={`${group.resourceLabel}, ${groupCards.length}`}
 								>
 									<span className="font-[family-name:var(--font-sign)] text-[11px] font-normal uppercase tracking-[0.18em] text-[var(--read-ink)]">
 										{group.resourceLabel}
 									</span>
-									<span className="font-[family-name:var(--font-code)] text-[13px] text-[var(--read-muted)]">
+									<span className="font-[family-name:var(--font-code)] text-[13px] tracking-normal text-[var(--read-muted)]">
 										{groupCards.length}
 									</span>
 								</h3>

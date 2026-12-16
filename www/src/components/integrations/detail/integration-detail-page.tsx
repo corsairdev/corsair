@@ -6,6 +6,7 @@ import { IntegrationToolsSection } from '@/components/integrations/detail/integr
 import { IntegrationUseCasesSection } from '@/components/integrations/detail/integration-use-cases-section';
 import { ReadingFrame } from '@/components/site/reading/reading-frame';
 import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
+import { clientPagesFor, getClientPage } from '@/lib/client-pages';
 import { getWorksWith } from '@/lib/combined-integrations';
 import {
 	countActions,
@@ -28,6 +29,14 @@ const MAX_TOOLS_ON_PAGE = 300;
 
 // Order: how to connect first, then what the app can do (prompts, then every
 // tool), then related apps and questions.
+/** Operations the app's client guides use, as featured fallbacks. */
+async function guideOperationIds(appId: string): Promise<string[]> {
+	const guide = clientPagesFor(appId)[0];
+	if (!guide) return [];
+	const page = await getClientPage(appId, guide.client);
+	return page ? Object.keys(page.app.tools) : [];
+}
+
 export async function IntegrationDetailPage({
 	integration,
 }: {
@@ -45,10 +54,10 @@ export async function IntegrationDetailPage({
 		displayName: integration.displayName,
 		faqs,
 	});
-	const allOperations = orderCapabilityGroups(
-		integration.operations,
-		featuredOperationIds(integration.id),
-	);
+	const allOperations = orderCapabilityGroups(integration.operations, [
+		...featuredOperationIds(integration.id),
+		...(await guideOperationIds(integration.id)),
+	]);
 	const operations = limitCapabilityGroups(allOperations, MAX_TOOLS_ON_PAGE);
 	const triggers = orderCapabilityGroups(
 		visibleTriggerGroups(integration.triggers),

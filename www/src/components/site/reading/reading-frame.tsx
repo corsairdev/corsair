@@ -22,14 +22,32 @@ export function ReadingFrame({
 	children: ReactNode;
 	className?: string;
 }) {
+	const hasRail = toc.length >= 2;
 	return (
-		<div className={cn('reading pb-24', className)}>
+		<div
+			className={cn('reading pb-24', !hasRail && 'reading-norail', className)}
+		>
 			<div className="reading-wrap">
 				<header className="reading-head">{head}</header>
+				{hasRail ? (
+					// Below 1024px the rail is hidden; the same list folds here.
+					<details className="reading-toc-mobile">
+						<summary>{tocLabel ?? 'On this page'}</summary>
+						<ol>
+							{toc.map((item) => (
+								<li key={item.id}>
+									<a href={`#${item.id}`}>{item.label}</a>
+								</li>
+							))}
+						</ol>
+					</details>
+				) : null}
 				<div className="reading-grid">
-					<aside className="reading-rail">
-						<ReadingToc items={toc} label={tocLabel} />
-					</aside>
+					{hasRail ? (
+						<aside className="reading-rail">
+							<ReadingToc items={toc} label={tocLabel} />
+						</aside>
+					) : null}
 					<div className="reading-main">{children}</div>
 				</div>
 			</div>

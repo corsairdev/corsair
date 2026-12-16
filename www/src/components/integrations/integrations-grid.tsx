@@ -94,7 +94,7 @@ function CategoryList({
 									: undefined
 							}
 							onClick={() => onSelect(item.id)}
-							className={`shrink-0 rounded-full border px-3.5 py-2 text-sm whitespace-nowrap transition-colors ${on ? 'border-foreground bg-foreground text-background' : 'border-foreground/15 text-foreground/80 hover:text-foreground'}`}
+							className={`shrink-0 rounded-md border px-3.5 py-2 text-sm whitespace-nowrap transition-colors ${on ? 'border-foreground bg-foreground text-background' : 'border-foreground/15 text-foreground/80 hover:text-foreground'}`}
 						>
 							{item.id === ALL ? 'All' : item.label}
 						</button>

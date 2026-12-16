@@ -12,6 +12,7 @@ import {
 	ReadingSection,
 } from '@/components/site/reading/reading-frame';
 import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
+import { CopyPromptButton } from '@/components/use-cases/copy-prompt-button';
 import type {
 	ClientPageApp,
 	ClientPageClient,
@@ -256,6 +257,7 @@ export function ClientPage({
 							<span>{app.stats.read} read</span>
 							<span>{app.stats.write} write</span>
 							<span>{app.stats.destructive} destructive</span>
+							<span>{client.checkedShort}</span>
 						</p>
 						<div className="reading-actions">
 							<a
@@ -273,9 +275,6 @@ export function ClientPage({
 							>
 								Setup steps
 							</a>
-							<span className="reading-actions-note">
-								{client.checkedShort}
-							</span>
 						</div>
 					</>
 				}
@@ -333,7 +332,7 @@ export function ClientPage({
 						}
 					>
 						<div className="reading-table-scroll">
-							<table className="reading-table min-w-[520px]">
+							<table className="reading-table sm:min-w-[520px]">
 								<thead>
 									<tr>
 										<th scope="col">Mode</th>
@@ -392,18 +391,27 @@ export function ClientPage({
 						{pair.prompts.map((prompt) => {
 							const risk = promptRisk(app, prompt.uses);
 							return (
-								<li key={prompt.q} className="py-6">
-									<p className="max-w-[36rem] text-[17px] font-semibold leading-snug text-pretty text-[var(--read-ink)]">
-										&ldquo;{plain(prompt.q)}&rdquo;
-									</p>
-									<p
-										className="reading-copy reading-rich mt-2"
-										dangerouslySetInnerHTML={html(prompt.p)}
+								<li
+									key={prompt.q}
+									className="grid gap-x-8 gap-y-3 py-6 sm:grid-cols-[minmax(0,1fr)_auto]"
+								>
+									<div className="min-w-0">
+										<p className="max-w-[36rem] text-[17px] font-semibold leading-snug text-pretty text-[var(--read-ink)]">
+											&ldquo;{plain(prompt.q)}&rdquo;
+										</p>
+										<p
+											className="reading-copy reading-rich mt-2"
+											dangerouslySetInnerHTML={html(prompt.p)}
+										/>
+										<p className="reading-note mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+											<AccessLevel level={risk} />
+											<span>{SIGNAL[risk]}</span>
+										</p>
+									</div>
+									<CopyPromptButton
+										prompt={plain(prompt.q)}
+										className="h-10 self-start border border-[var(--read-line)] bg-transparent text-foreground hover:border-foreground/45 hover:bg-transparent"
 									/>
-									<p className="reading-note mt-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-										<AccessLevel level={risk} />
-										<span>{SIGNAL[risk]}</span>
-									</p>
 								</li>
 							);
 						})}
