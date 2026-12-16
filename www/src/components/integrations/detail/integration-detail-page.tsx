@@ -1,10 +1,13 @@
 import { WorksWithSection } from '@/components/integrations/combo/works-with-section';
 import { IntegrationDetailHero } from '@/components/integrations/detail/integration-detail-hero';
 import { IntegrationFaqSection } from '@/components/integrations/detail/integration-faq-section';
-import { IntegrationHubCta } from '@/components/integrations/detail/integration-hub-cta';
 import { IntegrationMcpSetup } from '@/components/integrations/detail/integration-mcp-setup';
 import { IntegrationToolsSection } from '@/components/integrations/detail/integration-tools-section';
 import { IntegrationUseCasesSection } from '@/components/integrations/detail/integration-use-cases-section';
+import { ReadingFrame } from '@/components/site/reading/reading-frame';
+import type { ReadingTocItem } from '@/components/site/reading/reading-toc';
+import { clientPagesFor, getClientPage } from '@/lib/client-pages';
+import { getWorksWith } from '@/lib/combined-integrations';
 import {
 	countActions,
 	limitCapabilityGroups,
@@ -17,8 +20,9 @@ import {
 	countToolsByRisk,
 	escapeJsonLd,
 	integrationMcpFaqs,
+	pageFaqs,
 } from '@/lib/integration-seo';
-import { featuredOperationIds } from '@/lib/use-cases';
+import { featuredOperationIds, useCasesForApp } from '@/lib/use-cases';
 
 // Covers all but the ~3% of apps with the largest APIs; those link to their docs
 // for the rest, so no page grows with its operation count.
@@ -26,71 +30,102 @@ const MAX_TOOLS_ON_PAGE = 300;
 
 // Order: how to connect first, then what the app can do (prompts, then every
 // tool), then related apps and questions.
-export function IntegrationDetailPage({
+/** Operations the app's client guides use, as featured fallbacks. */
+async function guideOperationIds(appId: string): Promise<string[]> {
+	const guide = clientPagesFor(appId)[0];
+	if (!guide) return [];
+	const page = await getClientPage(appId, guide.client);
+	return page ? Object.keys(page.app.tools) : [];
+}
+
+export async function IntegrationDetailPage({
 	integration,
 }: {
 	integration: IntegrationDetailData;
 }) {
-	const faqs = [
+	const faqs = pageFaqs([
 		...integration.faqs,
 		...integrationMcpFaqs(
 			integration.displayName,
 			countToolsByRisk(integration.operations),
 		),
-	];
+	]);
 	const jsonLd = buildIntegrationJsonLd({
 		id: integration.id,
 		displayName: integration.displayName,
 		faqs,
 	});
-	const allOperations = orderCapabilityGroups(
-		integration.operations,
-		featuredOperationIds(integration.id),
+	// First rank wins: an op both lists name keeps its use-case place.
+	const featured = Array.from(
+		new Set([
+			...featuredOperationIds(integration.id),
+			...(await guideOperationIds(integration.id)),
+		]),
 	);
+	const allOperations = orderCapabilityGroups(integration.operations, featured);
 	const operations = limitCapabilityGroups(allOperations, MAX_TOOLS_ON_PAGE);
 	const triggers = orderCapabilityGroups(
 		visibleTriggerGroups(integration.triggers),
 	);
 
+	const worksWith = await getWorksWith(integration.id);
+	const hasUseCases = useCasesForApp(integration.id).length > 0;
+	const toolTotal = countActions(allOperations);
+	const triggerTotal = countActions(triggers);
+	const toc: ReadingTocItem[] = [
+		{ id: 'connect', label: 'Setup' },
+		...(hasUseCases ? [{ id: 'use-cases', label: 'Prompts' }] : []),
+		...(toolTotal + triggerTotal > 0
+			? [{ id: 'tools', label: 'Tools', count: toolTotal }]
+			: []),
+		...(worksWith.length ? [{ id: 'works-with', label: 'Works with' }] : []),
+		...(faqs.length ? [{ id: 'faq', label: 'FAQ' }] : []),
+	];
+
 	return (
-		<main className="pb-16">
+		<main>
 			<script
 				type="application/ld+json"
 				dangerouslySetInnerHTML={{
 					__html: escapeJsonLd(JSON.stringify(jsonLd)),
 				}}
 			/>
-			<IntegrationDetailHero
-				integration={{
-					...integration,
-					// Match the Triggers tab, which leaves out webhook plumbing.
-					counts: {
-						...integration.counts,
-						webhooks: countActions(triggers),
-					},
-				}}
-			/>
-			<IntegrationMcpSetup integration={integration} />
-			<IntegrationHubCta
-				pluginId={integration.id}
-				displayName={integration.displayName}
-			/>
-			<IntegrationUseCasesSection
-				integrationId={integration.id}
-				displayName={integration.displayName}
-			/>
-			<IntegrationToolsSection
-				pluginId={integration.id}
-				displayName={integration.displayName}
-				operations={operations}
-				toolTotal={countActions(allOperations)}
-				triggers={triggers}
-			/>
-			<WorksWithSection
-				integrationId={integration.id}
-				displayName={integration.displayName}
-			/>
-			<IntegrationFaqSection faqs={faqs} />
+			<ReadingFrame
+				toc={toc}
+				head={
+					<IntegrationDetailHero
+						integration={{
+							...integration,
+							// Match the Triggers tab, which leaves out webhook plumbing.
+							counts: {
+								...integration.counts,
+								webhooks: triggerTotal,
+							},
+						}}
+					/>
+				}
+			>
+				<IntegrationMcpSetup integration={integration} />
+				<IntegrationUseCasesSection
+					integrationId={integration.id}
+					displayName={integration.displayName}
+				/>
+				<IntegrationToolsSection
+					pluginId={integration.id}
+					displayName={integration.displayName}
+					operations={operations}
+					toolTotal={toolTotal}
+					triggers={triggers}
+				/>
+				<WorksWithSection
+					displayName={integration.displayName}
+					items={worksWith}
+				/>
+				<IntegrationFaqSection
+					displayName={integration.displayName}
+					faqs={faqs}
+				/>
+			</ReadingFrame>
 		</main>
 	);
 }
