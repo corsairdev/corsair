@@ -665,6 +665,7 @@ export const BaseProviders = [
 	'hashnode',
 	'headout',
 	'helixdb',
+	'helpdesk',
 	'helpscout',
 	'helpwise',
 	'here',
@@ -2217,6 +2218,7 @@ export const ProviderDisplayNames = {
 	hashnode: 'Hashnode',
 	headout: 'Headout',
 	helixdb: 'HelixDB',
+	helpdesk: 'HelpDesk',
 	helpscout: 'Help Scout',
 	helpwise: 'Helpwise',
 	here: 'HERE',
@@ -3776,6 +3778,7 @@ export type AllProviders =
 	| 'hashnode'
 	| 'headout'
 	| 'helixdb'
+	| 'helpdesk'
 	| 'helpscout'
 	| 'helpwise'
 	| 'here'
