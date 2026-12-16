@@ -160,14 +160,34 @@ export const HIGHLEVEL_AGENCY_ONLY_SCOPES: readonly string[] = [
 ];
 
 /**
- * The scopes Corsair's managed HighLevel app requests (Hub's catalog keeps
- * the same list): every default scope a sub-account (Location) token can use.
- * HighLevel refuses a scope that isn't enabled on the app, so the app must
- * enable all of these.
+ * Every default scope a sub-account (Location) token can use. HighLevel
+ * refuses a scope that isn't enabled on the app, so Corsair's app enables
+ * all of these.
  */
 export const HIGHLEVEL_SUB_ACCOUNT_SCOPES: readonly string[] = scopes.filter(
 	(scope) => !HIGHLEVEL_AGENCY_ONLY_SCOPES.includes(scope),
 );
+
+/**
+ * Let an agency install open its sub-accounts: GET /oauth/installedLocations
+ * and POST /oauth/locationToken (location-token.ts). An agency user installing
+ * an app whose target is Sub-Account gets an agency (Company) token, which
+ * HighLevel refuses on every sub-account route.
+ */
+export const HIGHLEVEL_AGENCY_EXCHANGE_SCOPES: readonly string[] = [
+	'oauth.readonly',
+	'oauth.write',
+];
+
+/**
+ * The scopes Corsair's managed HighLevel app requests (Hub's catalog keeps
+ * the same list). Not the default for an app of your own: HighLevel refuses a
+ * scope the app hasn't enabled, and the oauth ones are opt-in there.
+ */
+export const HIGHLEVEL_MANAGED_SCOPES: readonly string[] = [
+	...HIGHLEVEL_SUB_ACCOUNT_SCOPES,
+	...HIGHLEVEL_AGENCY_EXCHANGE_SCOPES,
+];
 
 export type HighLevelPluginOptions = HighLevelAuthOptions & {
 	authType?: PickAuth<'api_key' | 'oauth_2' | 'managed'>;
