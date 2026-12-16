@@ -18,6 +18,11 @@ const VARIANTS = [
 		note: 'The TWA drawing hero and the drawing set, as it is.',
 	},
 	{
+		slug: 'twa-blueprint',
+		name: 'TWA blueprint',
+		note: 'The TWA page printed as a real blueprint: white lines on blueprint blue, glass that catches the light.',
+	},
+	{
 		slug: 'cyanotype',
 		name: 'Cyanotype',
 		note: 'A literal blueprint: one building of our own, drawn in every view, white on Bauhaus blue.',

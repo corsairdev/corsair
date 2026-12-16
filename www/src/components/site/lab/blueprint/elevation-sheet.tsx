@@ -19,12 +19,16 @@ export function ElevationSheet({
 } = {}) {
 	const twa = (
 		<figure className="bp-elevation">
-			<img
-				src="/lab-assets/twa-west-elevation.jpg"
-				alt="Measured drawing of the TWA Flight Center’s west elevation: two concrete wing roofs meeting over a central glass entrance."
-				width={3500}
-				height={670}
-			/>
+			<div className="bp-elev-stage">
+				<img
+					src="/lab-assets/twa-west-elevation.jpg"
+					alt="Measured drawing of the TWA Flight Center’s west elevation: two concrete wing roofs meeting over a central glass entrance."
+					width={3500}
+					height={670}
+				/>
+				{/* the glazing, lit as glass where a page turns it on (the blueprint print) */}
+				<span className="bp-glass" aria-hidden />
+			</div>
 			<figcaption>
 				<span>West elevation · TWA Flight Center, Eero Saarinen, 1962</span>
 				<span>Historic American Buildings Survey</span>
