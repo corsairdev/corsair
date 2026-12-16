@@ -1,0 +1,296 @@
+{
+  "id": "planyo",
+  "displayName": "Planyo",
+  "description": "Call the official Planyo API for reservations, availability, coupons, and reviews.",
+  "npmPackageName": "@corsair-dev/planyo",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "counts": {
+    "api": 7,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "api": [
+    {
+      "path": "planyo.api.addons.list",
+      "shortPath": "addons.list",
+      "description": "List Planyo add-on products",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "addons",
+            "optional": false,
+            "type": "{ id: string, name: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "planyo.api.availability.get",
+      "shortPath": "availability.get",
+      "description": "Check whether a Planyo resource is available",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "is_available",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "quantity_available",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "planyo.api.blackouts.list",
+      "shortPath": "blackouts.list",
+      "description": "List Planyo resource vacations",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "blackouts",
+            "optional": false,
+            "type": "{ id: string, start_time: string, end_time: string, resource_id: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "planyo.api.coupons.list",
+      "shortPath": "coupons.list",
+      "description": "List Planyo coupon ids",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "coupons",
+            "optional": false,
+            "type": "{ id: string, type: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "planyo.api.reservations.create",
+      "shortPath": "reservations.create",
+      "description": "Create a Planyo reservation and send customer notifications",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "quantity",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "planyo.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "List Planyo review ratings",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "resource_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reviews",
+            "optional": false,
+            "type": "{ rating: number, date: string, resource_id: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "planyo.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create or update a Planyo user",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "first_name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "is_new",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
