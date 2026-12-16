@@ -2,6 +2,8 @@ import type { PortableTextBlock } from '@portabletext/types';
 
 /** The plain text of a Portable Text block (its spans joined). */
 export function blockText(block: PortableTextBlock): string {
+	// `unknown`: Portable Text children are spans or inline objects, and only
+	// spans carry string text, so each child's text is checked before use.
 	const children = (block as { children?: { text?: unknown }[] }).children;
 	if (!Array.isArray(children)) return '';
 	return children
