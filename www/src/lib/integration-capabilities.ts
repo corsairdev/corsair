@@ -148,3 +148,50 @@ export function matchesCapabilityQuery(
 		`${card.label} ${card.description ?? ''} ${card.id} ${card.resourceLabel}`.toLowerCase();
 	return words.every((word) => haystack.includes(word));
 }
+
+// Verbs that act on many records keep the plural ("List credit reversals");
+// the rest act on one ("Create credit reversal", "Fund customer cash balance").
+const MANY_RECORD_VERBS = new Set([
+	'batch',
+	'bulk',
+	'count',
+	'export',
+	'find',
+	'list',
+	'query',
+	'search',
+	'sync',
+]);
+
+/**
+ * A catalog tool label as a sentence-case verb phrase, the way the client
+ * pages name tools: "Credit Reversals.Create" -> "Create credit reversal",
+ * "Add Tag" -> "Add tag". Words that are names keep their case: the app's
+ * own name, acronyms and mixed-case words such as GitHub.
+ */
+export function toolDisplayLabel(label: string, appName: string): string {
+	const appWords = new Set(appName.toLowerCase().split(/\s+/));
+	let words = label.trim().split(/\s+/);
+	const dotted = label.lastIndexOf('.');
+	if (dotted > 0) {
+		const noun = label.slice(0, dotted).replaceAll('.', ' ').split(/\s+/);
+		const [verb = '', ...rest] = label
+			.slice(dotted + 1)
+			.trim()
+			.split(/\s+/);
+		if (!MANY_RECORD_VERBS.has(verb.toLowerCase()) && noun.length > 0) {
+			noun[noun.length - 1] = singular(noun[noun.length - 1]);
+		}
+		words = [verb, ...noun, ...rest].filter(Boolean);
+	}
+	const keepsCase = (word: string) =>
+		/[A-Z].*[A-Z]/.test(word) ||
+		/\d/.test(word) ||
+		appWords.has(word.toLowerCase());
+	return words
+		.map((word, index) => {
+			if (index === 0) return word.charAt(0).toUpperCase() + word.slice(1);
+			return keepsCase(word) ? word : word.toLowerCase();
+		})
+		.join(' ');
+}

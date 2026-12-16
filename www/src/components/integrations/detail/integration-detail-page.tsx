@@ -20,6 +20,7 @@ import {
 	countToolsByRisk,
 	escapeJsonLd,
 	integrationMcpFaqs,
+	pageFaqs,
 } from '@/lib/integration-seo';
 import { featuredOperationIds, useCasesForApp } from '@/lib/use-cases';
 
@@ -42,13 +43,13 @@ export async function IntegrationDetailPage({
 }: {
 	integration: IntegrationDetailData;
 }) {
-	const faqs = [
+	const faqs = pageFaqs([
 		...integration.faqs,
 		...integrationMcpFaqs(
 			integration.displayName,
 			countToolsByRisk(integration.operations),
 		),
-	];
+	]);
 	const jsonLd = buildIntegrationJsonLd({
 		id: integration.id,
 		displayName: integration.displayName,

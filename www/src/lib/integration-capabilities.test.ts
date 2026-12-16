@@ -6,6 +6,7 @@ import {
 	limitCapabilityGroups,
 	matchesCapabilityQuery,
 	orderCapabilityGroups,
+	toolDisplayLabel,
 	triggerLabel,
 	visibleTriggerGroups,
 } from './integration-capabilities';
@@ -165,6 +166,47 @@ describe('limitCapabilityGroups', () => {
 				['records', ['records.get', 'records.list', 'records.create']],
 				['tables', ['tables.get']],
 			],
+		);
+	});
+});
+
+describe('toolDisplayLabel', () => {
+	it('turns dotted catalog labels into sentence-case verb phrases', () => {
+		assert.equal(
+			toolDisplayLabel('Credit Reversals.Create', 'Stripe'),
+			'Create credit reversal',
+		);
+		assert.equal(
+			toolDisplayLabel('Financial Accounts.Get Features', 'Stripe'),
+			'Get financial account features',
+		);
+		assert.equal(
+			toolDisplayLabel('Credit Reversals.List', 'Stripe'),
+			'List credit reversals',
+		);
+		assert.equal(
+			toolDisplayLabel('Issuing.Authorizations.Capture', 'Stripe'),
+			'Capture issuing authorization',
+		);
+		assert.equal(
+			toolDisplayLabel('Customers.Fund Cash Balance', 'Stripe'),
+			'Fund customer cash balance',
+		);
+	});
+
+	it('keeps names, acronyms and the app name in their case', () => {
+		assert.equal(toolDisplayLabel('Add Tag', 'Habitica'), 'Add tag');
+		assert.equal(
+			toolDisplayLabel('List Stripe Charges', 'Stripe'),
+			'List Stripe charges',
+		);
+		assert.equal(
+			toolDisplayLabel('Get GitHub Repo ID', 'GitHub'),
+			'Get GitHub repo ID',
+		);
+		assert.equal(
+			toolDisplayLabel('Entries.Delete', 'Contentful'),
+			'Delete entry',
 		);
 	});
 });

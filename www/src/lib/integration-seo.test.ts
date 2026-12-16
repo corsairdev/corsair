@@ -11,6 +11,7 @@ import {
 	integrationMcpFaqs,
 	integrationMetaDescription,
 	integrationMetaTitle,
+	pageFaqs,
 	withMcp,
 } from './integration-seo';
 
@@ -240,5 +241,37 @@ describe('withMcp', () => {
 			'Tavily MCP Server for Claude, ChatGPT & Cursor',
 		);
 		assert.equal(withMcp('McpHub'), 'McpHub MCP');
+	});
+});
+
+describe('pageFaqs', () => {
+	it('drops questions another section answers and keeps the rest', () => {
+		const questions = [
+			'How do I set up the Stripe integration?',
+			'Do I need special permissions or API keys for Stripe in Corsair?',
+			'Can I use Stripe with other apps in the same workflow?',
+			'What can an agent do with Stripe through Corsair?',
+			'What does Stripe cost on Corsair?',
+			'What if the Stripe API changes?',
+			'Does Corsair see my data?',
+			'Is there a Stripe MCP server I can use with Claude or Cursor?',
+			'How do I connect Stripe to Claude, ChatGPT or Cursor?',
+			'Can I make the agent ask before it changes anything in Stripe?',
+			'Can I use Stripe in Claude Duet?',
+			'Can I connect more than one Stripe account?',
+		];
+		assert.deepEqual(
+			pageFaqs(questions.map((question) => ({ question }))).map(
+				(faq) => faq.question,
+			),
+			[
+				'Do I need special permissions or API keys for Stripe in Corsair?',
+				'What does Stripe cost on Corsair?',
+				'Does Corsair see my data?',
+				'Is there a Stripe MCP server I can use with Claude or Cursor?',
+				'Can I make the agent ask before it changes anything in Stripe?',
+				'Can I connect more than one Stripe account?',
+			],
+		);
 	});
 });

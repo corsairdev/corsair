@@ -37,6 +37,14 @@ const html = (text: string) => ({ __html: text });
 const plain = (text: string) =>
 	text.replaceAll('<code>', '').replaceAll('</code>', '');
 
+/**
+ * The ChatGPT page says "Clip recorded" for a clip the page doesn't show;
+ * what it means is that the steps were run on that day.
+ */
+function checkedLabel(text: string) {
+	return text.replace(/^Clip recorded/, 'Steps tested');
+}
+
 function setupHref(href: string, appId: string) {
 	if (href === 'connect-app') return hubMcpConnectUrl(appId);
 	if (href === 'chatgpt-listing') return CHATGPT_LISTING_URL;
@@ -257,7 +265,7 @@ export function ClientPage({
 							<span>{app.stats.read} read</span>
 							<span>{app.stats.write} write</span>
 							<span>{app.stats.destructive} destructive</span>
-							<span>{client.checkedShort}</span>
+							<span>{checkedLabel(client.checkedShort)}</span>
 						</p>
 						<div className="reading-actions">
 							<a
@@ -265,7 +273,8 @@ export function ClientPage({
 								className="reading-button"
 								data-variant="primary"
 							>
-								{fill(client.cta.label)}
+								{/* One wording on every client page (the data says "Set up" for ChatGPT). */}
+								Add {N} to {C}
 								<ArrowRight size={16} weight="bold" aria-hidden />
 							</a>
 							<a

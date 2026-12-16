@@ -12,6 +12,7 @@ import {
 	countActions,
 	flattenCapabilityGroups,
 	matchesCapabilityQuery,
+	toolDisplayLabel,
 } from '@/lib/integration-capabilities';
 import type { IntegrationCapabilityGroup } from '@/lib/integration-page.types';
 import { pluginDocsUrl } from '@/lib/site-links';
@@ -35,7 +36,15 @@ function breakAtDots(id: string) {
 }
 
 /** One tool as a table row: name and id, what it does, what it may change. */
-function ToolRow({ card, hidden }: { card: CapabilityCard; hidden: boolean }) {
+function ToolRow({
+	card,
+	hidden,
+	label,
+}: {
+	card: CapabilityCard;
+	hidden: boolean;
+	label: string;
+}) {
 	return (
 		<li
 			className={cn(
@@ -45,7 +54,7 @@ function ToolRow({ card, hidden }: { card: CapabilityCard; hidden: boolean }) {
 		>
 			<div className="min-w-0">
 				<p className="text-[15px] font-semibold leading-snug text-[var(--read-ink)] [overflow-wrap:anywhere]">
-					{card.label}
+					{label}
 				</p>
 				<p
 					translate="no"
@@ -243,6 +252,11 @@ export function IntegrationToolsSection({
 										<ToolRow
 											key={`${card.resource}:${card.id}`}
 											card={card}
+											label={
+												kind === 'tools'
+													? toolDisplayLabel(card.label, displayName)
+													: card.label
+											}
 											hidden={
 												collapsed && visible.indexOf(card) >= COLLAPSED_COUNT
 											}
