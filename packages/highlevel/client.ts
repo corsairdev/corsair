@@ -8,6 +8,7 @@ import type {
 import { ApiError, request } from 'corsair/http';
 import type { HighLevelAuthOptions, HighLevelStoredKeys } from './auth';
 import { resolveHighLevelTarget } from './auth';
+import { highlevelKeyForRequest } from './location-token';
 
 /**
  * HighLevel's HTTP API (https://marketplace.gohighlevel.com/docs/2021-07-28/intro). Use a HighLevel OAuth access token or a permitted Private Integration Token. The API base and the
@@ -162,7 +163,10 @@ export async function makeHighLevelRequest(
 	if (!ctx.key) {
 		throw new AuthMissingError('highlevel', 'api_key');
 	}
-	const target = await resolveHighLevelTarget(ctx, options.host);
+	// An agency token is swapped for the sub-account's own token when the call
+	// names one (location-token.ts).
+	const sent = await highlevelKeyForRequest(ctx.key, options);
+	const target = await resolveHighLevelTarget({ key: sent.key }, options.host);
 	const base = target.base;
 	const config = configFor(
 		base,
@@ -190,10 +194,12 @@ export async function makeHighLevelRequest(
 			});
 		} catch (error) {
 			if (!(error instanceof ApiError)) throw error;
-			const safe = withoutRequestData(error, ctx.key, base, [
+			const scrubbed = withoutRequestData(error, ctx.key, base, [
 				...(options.sensitive ?? []),
 				...target.secrets,
 			]);
+			const safe =
+				sent.agency && !sent.locationId ? withAgencyHint(scrubbed) : scrubbed;
 			if (
 				error.status !== 429 ||
 				attempt >= maxRetries ||
@@ -207,6 +213,35 @@ export async function makeHighLevelRequest(
 			);
 		}
 	}
+}
+
+const AGENCY_SCOPE_REFUSAL = /authClass type is not allowed/i;
+
+/**
+ * HighLevel refuses an agency token on a sub-account route without saying how
+ * to get past it. The call named no sub-account, so say which to name.
+ */
+function withAgencyHint(error: ApiError): ApiError {
+	if (error.status !== 401 || !AGENCY_SCOPE_REFUSAL.test(error.message)) {
+		return error;
+	}
+	return new ApiError(
+		error.request,
+		{
+			url: error.url,
+			ok: false,
+			status: error.status,
+			statusText: error.statusText,
+			body: error.body,
+		},
+		`${error.message} This HighLevel connection is an agency: pass the sub-account's locationId (locations.search lists them), or connect the sub-account itself.`,
+		{
+			retryAfter: error.retryAfter,
+			rateLimitReset: error.rateLimitReset,
+			rateLimitRemaining: error.rateLimitRemaining,
+			rateLimitLimit: error.rateLimitLimit,
+		},
+	);
 }
 
 const REDACTED = '[REDACTED]';
